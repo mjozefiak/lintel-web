@@ -85,4 +85,4 @@ Phase 1B (metadata, JSON-LD, sitemap, robots, headers and CSP hashes, OG images,
 ### Phase 5: Verification
 
 - [x] 5.1 Playwright: reserved sizes, no horizontal overflow, axe, no third-party requests — 67fc8fd
-- [ ] 5.2 Lighthouse run, screenshots against the prototype, ADR update if numbers moved
+- [x] 5.2 Lighthouse run, screenshots against the prototype, ADR update if numbers moved — 9ac6ed2
