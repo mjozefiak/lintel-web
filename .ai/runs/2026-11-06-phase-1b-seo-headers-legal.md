@@ -39,7 +39,7 @@ Next's inline script set can change on upgrade (the post-build step recomputes h
 
 - [x] 2.1 scripts/headers post-build: `_headers`, `_redirects`, CSP hashes, cache rules — ad1f4fb
 - [x] 2.2 Tests: every inline script covered, no inline style attributes, limits; STRICT_CSP e2e probe — ad1f4fb
-- [ ] 2.3 CI byte-size budget assertion
+- [x] 2.3 CI byte-size budget assertion
 
 ### Phase 3: OG images and legal page (1.8, 1.9)
 
@@ -48,4 +48,4 @@ Next's inline script set can change on upgrade (the post-build step recomputes h
 
 ### Phase 4: Gate
 
-- [ ] 4.1 Full gate, ADR addendum, README/AGENTS updates
+- [x] 4.1 Full gate, ADR addendum, README/AGENTS updates
