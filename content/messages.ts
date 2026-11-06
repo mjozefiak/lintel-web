@@ -40,6 +40,10 @@ export type Messages = {
     correct: FeatureCopy & {
       compare: string;
       you: string;
+      ai: string;
+      heading: string;
+      pillBefore: string;
+      pillAfter: string;
       removed: string;
       added: string;
       restore: string;

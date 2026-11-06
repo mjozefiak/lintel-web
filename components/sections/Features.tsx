@@ -48,16 +48,16 @@ export function Features({ messages }: { messages: Messages }) {
         <div className="card">
           <div className="cmp-h">
             <span className="mono">{correct.compare}</span>
-            <span className="pill">AI 14:52</span>
+            <span className="pill">{correct.pillBefore}</span>
             <span aria-hidden="true">→</span>
-            <span className="pill you">{correct.you} 15:02</span>
+            <span className="pill you">{correct.pillAfter}</span>
           </div>
           <div className="diff">
-            <div className="dfl ctx">## Decisions</div>
+            <div className="dfl ctx">{correct.heading}</div>
             <div className="dfl del">
               <b>−</b>
               <span>{correct.removed}</span>
-              <em>AI</em>
+              <em>{correct.ai}</em>
             </div>
             <div className="dfl add">
               <b>+</b>

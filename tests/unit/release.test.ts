@@ -151,6 +151,52 @@ describe('loadRelease', () => {
   });
 });
 
+describe('hardening', () => {
+  it('rejects a repository value that is not owner/name, without any request', async () => {
+    for (const bad of [
+      'o',
+      'o/r/extra',
+      '../x',
+      'o/..',
+      './x',
+      'o/.',
+      'o/r?x=1',
+      'o/r#frag',
+      'o r/x',
+    ]) {
+      const fetchSpy = vi.fn();
+      const warn = vi.fn();
+      const info = await loadRelease({ GITHUB_REPO: bad }, fetchSpy, warn);
+      expect(fetchSpy, bad).not.toHaveBeenCalled();
+      expect(info.source).toBe('snapshot');
+      expect(info.repo, `${bad} must not reach links`).toBe(fromSnapshot({}).repo);
+      expect(warn).toHaveBeenCalledOnce();
+    }
+  });
+
+  it('never sends the token to the asset download', async () => {
+    const spy = fakeFetch({
+      [api]: release(),
+      'https://example.test/Lintel.dmg.sha256': `${sha} f`,
+    });
+    await loadRelease({ ...env, GITHUB_TOKEN: 'secret-token' }, spy, vi.fn());
+    const calls = spy.mock.calls as unknown as Array<[string, { headers: Record<string, string> }]>;
+    expect(calls).toHaveLength(2);
+    expect(calls[0]?.[1].headers.authorization).toBe('Bearer secret-token');
+    expect(calls[1]?.[1].headers.authorization).toBeUndefined();
+  });
+
+  it('gives every request a timeout so a hung GitHub cannot stall the build', async () => {
+    const spy = fakeFetch({
+      [api]: release(),
+      'https://example.test/Lintel.dmg.sha256': `${sha} f`,
+    });
+    await loadRelease(env, spy, vi.fn());
+    const calls = spy.mock.calls as unknown as Array<[string, { signal?: AbortSignal }]>;
+    for (const call of calls) expect(call[1].signal).toBeInstanceOf(AbortSignal);
+  });
+});
+
 describe('helpers', () => {
   it('parses shasum output only', () => {
     expect(parseChecksum(`${sha.toUpperCase()}  file`)).toBe(sha);

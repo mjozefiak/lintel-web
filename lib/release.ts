@@ -18,7 +18,20 @@ export type ReleaseInfo = {
 };
 
 type Env = Record<string, string | undefined>;
-type Fetch = (url: string, init?: { headers?: Record<string, string> }) => Promise<Response>;
+type Fetch = (
+  url: string,
+  init?: { headers?: Record<string, string>; signal?: AbortSignal },
+) => Promise<Response>;
+
+/** Network calls must not be able to stall a build: Next gives static generation 60 seconds. */
+export const REQUEST_TIMEOUT_MS = 10_000;
+
+// GitHub names never are "." or "..", and those would walk out of /repos/ in the API URL.
+const REPO_PATTERN = /^(?!\.{1,2}\/)[A-Za-z0-9_.-]+\/(?!\.{1,2}$)[A-Za-z0-9_.-]+$/;
+
+export function isValidRepo(value: string | undefined): value is string {
+  return typeof value === 'string' && REPO_PATTERN.test(value);
+}
 
 type GitHubAsset = { name: string; size: number; browser_download_url: string };
 type GitHubRelease = {
@@ -31,7 +44,7 @@ type GitHubRelease = {
 
 export function fromSnapshot(env: Env = {}): ReleaseInfo {
   return {
-    repo: env.GITHUB_REPO ?? snapshot.repo,
+    repo: isValidRepo(env.GITHUB_REPO) ? env.GITHUB_REPO : snapshot.repo,
     version: snapshot.version,
     publishedAt: snapshot.publishedAt,
     dmgUrl: snapshot.dmgUrl,
@@ -57,14 +70,22 @@ export async function loadRelease(
     warn('[release] GITHUB_REPO is not set: using release.snapshot.json (placeholder data).');
     return fromSnapshot(env);
   }
-  const headers: Record<string, string> = {
+  if (!isValidRepo(repo)) {
+    warn('[release] GITHUB_REPO is not in the form owner/name: using release.snapshot.json.');
+    return fromSnapshot({});
+  }
+  const publicHeaders: Record<string, string> = { 'user-agent': 'lintel-web-build' };
+  // The token goes to the GitHub API only, never to the (public) asset download.
+  const apiHeaders: Record<string, string> = {
+    ...publicHeaders,
     accept: 'application/vnd.github+json',
-    'user-agent': 'lintel-web-build',
   };
-  if (env.GITHUB_TOKEN) headers.authorization = `Bearer ${env.GITHUB_TOKEN}`;
+  if (env.GITHUB_TOKEN) apiHeaders.authorization = `Bearer ${env.GITHUB_TOKEN}`;
+  const signal = () => AbortSignal.timeout(REQUEST_TIMEOUT_MS);
   try {
     const response = await fetchImpl(`https://api.github.com/repos/${repo}/releases/latest`, {
-      headers,
+      headers: apiHeaders,
+      signal: signal(),
     });
     if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
     const release = (await response.json()) as GitHubRelease;
@@ -75,7 +96,10 @@ export async function loadRelease(
     const checksumAsset = release.assets.find((a) => a.name.endsWith('.dmg.sha256'));
     let sha256: string | null = null;
     if (checksumAsset) {
-      const checksum = await fetchImpl(checksumAsset.browser_download_url, { headers });
+      const checksum = await fetchImpl(checksumAsset.browser_download_url, {
+        headers: publicHeaders,
+        signal: signal(),
+      });
       sha256 = checksum.ok ? parseChecksum(await checksum.text()) : null;
     }
     if (!sha256)
