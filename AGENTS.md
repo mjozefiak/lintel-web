@@ -6,7 +6,7 @@ Instructions for coding agents (and humans) working in this repository.
 
 `lintel-web` is the marketing site for Lintel (`lintelapp.com`), English and Polish. It is a Next.js static export hosted on Cloudflare Pages, with Lighthouse 100 in every category, technically complete SEO and interactive demos that are prerendered in their final state and never shift the layout. The product is a native macOS app (separate repository); this site only describes it.
 
-**Status: Phase 0 (bootstrap and spike).** The accepted design and plan: `docs/specs/2026-11-06-landing-page.md` (phases 0 to 3, each step has a test). The accepted interactive prototype: `docs/prototype/index-accepted-v5.1.html` (portable HTML; open it in a browser). Everything marked **planned** below comes from the spec and does not exist yet; when you create it, follow the layout here or update this file in the same PR.
+**Status: Phase 0 done (skeleton, spike, CI), Phase 1 next.** The spike verdict is GO (`docs/decisions/0001-stack-and-budgets.md`: measurements, budgets and findings). The accepted design and plan: `docs/specs/2026-11-06-landing-page.md` (phases 0 to 3, each step has a test). The accepted interactive prototype: `docs/prototype/index-accepted-v5.1.html` (portable HTML; open it in a browser). Everything marked **planned** below comes from the spec and does not exist yet; when you create it, follow the layout here or update this file in the same PR.
 
 ## Task routing
 
@@ -25,7 +25,7 @@ Instructions for coding agents (and humans) working in this repository.
 
 ## Validation
 
-Validation gate, in order (also in `.ai/agentic.config.json`; the scripts are created in Phase 0.2 to 0.4, until then only the docs-only rule below applies):
+Validation gate, in order (also in `.ai/agentic.config.json`):
 
 1. `pnpm lint`
 2. `pnpm typecheck`

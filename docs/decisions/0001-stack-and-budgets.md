@@ -1,0 +1,64 @@
+# ADR 0001: Stack and budgets (Phase 0 spike)
+
+- Status: **accepted for Phase 1** (verdict GO), 2026-11-06
+- Spec: `docs/specs/2026-11-06-landing-page.md`, steps 0.2 to 0.4
+- Decides: whether Next.js static export with one idle-loaded client island can hold Lighthouse 100, and what budgets Phase 1 and 2 are held to.
+
+## Context
+
+The spec chose Next.js (decision D2) but made the choice conditional on a spike: a page with the real hero (headline, lead, CTA, scan-line canvas) and the real toolchain must reach Lighthouse 100 on mobile and desktop. A median below 0.98 Performance would mean the owner chooses between trimming islands and moving to Astro; nothing would be switched silently.
+
+## What the spike built
+
+Next.js 16.4.5 (App Router, `output: 'export'`, `trailingSlash: true`), React 19.3.1, `[locale]` segment for `en` and `pl`, system font stack, no third-party requests, no inline `style` attributes in page content, one client component (`HeroField`) that imports the canvas drawing code with `requestIdleCallback` after first paint. The drawing code (`lib/field/`) is pure geometry plus a thin DOM layer: assemble animation, pointer lens, click ripple, pause when the hero is off screen, one static frame under `prefers-reduced-motion`.
+
+## Measurements
+
+Lab, 5 runs per URL, median, `pnpm lhci` (Lighthouse CI 0.16, Lighthouse default simulated slow 4G and 4x CPU slowdown for mobile, desktop preset for desktop), Chrome on a developer Mac, `SITE_LIVE=1` build served by `scripts/serve.mjs` without compression headers. The spike page is small; Phase 1 adds content, so these are a best case, not a forecast.
+
+| Profile | URL    | Perf | A11y | Best practices | SEO | LCP    | TBT  | CLS |
+| ------- | ------ | ---- | ---- | -------------- | --- | ------ | ---- | --- |
+| mobile  | `/en/` | 100  | 100  | 100            | 100 | 753 ms | 3 ms | 0   |
+| mobile  | `/pl/` | 100  | 100  | 100            | 100 | 752 ms | 4 ms | 0   |
+| desktop | `/en/` | 100  | 100  | 100            | 100 | 202 ms | 0 ms | 0   |
+| desktop | `/pl/` | 100  | 100  | 100            | 100 | 202 ms | 0 ms | 0   |
+
+Transfer (gzip, `/en/`): HTML 2.7 KB; eager CSS 1.2 KB; **eager JavaScript 132.6 KB** (React and Next runtime, loaded `async`); the canvas island is a separate **1.9 KB** chunk loaded when idle; a 38.6 KB `nomodule` polyfill chunk is referenced but never downloaded by modern browsers (it is excluded from the eager figure by `scripts/size.mjs`).
+
+The first run scored Best Practices 96: `/favicon.ico` returned 404, which logs a console error. `app/icon.svg` fixes it; Phase 1.6 replaces it with the full icon set.
+
+## Findings that change the plan
+
+1. **The baseline is the framework.** About 130 KB gzip of eager JavaScript is React and Next themselves; the spike's own code is under 5 KB. Phase 1 and 2 have roughly 15 to 20 KB of headroom before the budget below, so every new client component needs a size justification, and demos stay lazy.
+2. **axe and Lighthouse cannot check contrast over the hero canvas.** For text that sits over the canvas axe returns `color-contrast` as _incomplete_ ("element's background color could not be determined because element contains an image node"), not as a violation, so a deliberately broken `--muted` did **not** fail the axe test. Mitigation now: `tests/unit/contrast.test.ts` computes the WCAG ratio for every token pair from `app/globals.css` and fails CI on a regression (verified by breaking `--muted`). Phase 1.1 extends it to every token pair of both themes. Keep large text off bright mark lines (mark alpha is already lowered on narrow screens); the thin lines average to the background, but this is a judgement, not a measurement, and it needs a manual check at launch.
+3. **Next injects one inline style attribute at runtime:** `<next-route-announcer style="position: absolute">`. With the policy `style-src 'self'` served by `scripts/serve.mjs` (`STRICT_CSP=1`) there were **no CSP violations**, so it is allowed (it is set through the CSSOM). The e2e check "no inline style attributes" therefore excludes that one element and says why.
+4. **Inline scripts exist.** `out/en/index.html` has 3 inline `<script>` blocks (243, 43 and 6,657 characters; the large one is the React Server Components payload). A strict `script-src` therefore needs a hash per inline script per page, generated after the build (spec step 1.7). The `_headers` line and rule limits on Cloudflare Pages are still to be confirmed in step 0.5.
+5. **`/` is a static page with `<meta http-equiv="refresh">`** to `/en/` because a static export cannot redirect by itself; step 1.7 replaces it with `_redirects` (302, spec assumption A2).
+6. **Tool versions.** TypeScript is pinned to **6.0.3**, not 7.0.2: `typescript-eslint` 8.72 requires `typescript < 6.1.0`. ESLint 10.14, Vitest 5.1, Playwright 1.65, `@axe-core/playwright` 4.14, `@lhci/cli` 0.16, pnpm 12.18 (via `corepack`) worked together without overrides. Revisit the TypeScript pin when `typescript-eslint` supports 7.
+
+## Decision
+
+**GO.** The trigger for escalation (median Performance below 0.98) did not occur: the median is 100 on both profiles with LCP 753 ms against a 1.2 s budget. The stack stays Next.js static export. Re-check at the Phase 1 exit criterion (Lighthouse 100 with full content, no demo JavaScript) and again at the Phase 2 exit; if either misses, the options are trimming islands or the Astro fallback, decided by the owner.
+
+## Budgets for Phase 1 and 2 (proposed final)
+
+| Budget                                                              | Value                                                                                                                                      | Spike result                  |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- |
+| Lighthouse Accessibility, Best Practices, SEO                       | 1.0 (CI gate)                                                                                                                              | 1.0                           |
+| Lighthouse Performance (median of 5)                                | at least 0.99 (CI gate)                                                                                                                    | 1.0                           |
+| LCP, mobile profile                                                 | at most 1.2 s (CI gate)                                                                                                                    | 0.75 s                        |
+| TBT                                                                 | at most 50 ms (CI gate)                                                                                                                    | at most 4 ms                  |
+| CLS                                                                 | 0 (CI gate)                                                                                                                                | 0                             |
+| Eager JavaScript, gzip                                              | at most **150 KB** (raised from the spec's provisional 110 KB, which the framework baseline alone exceeds); each lazy island at most 45 KB | 132.6 KB eager; island 1.9 KB |
+| HTML per locale, gzip                                               | at most 80 KB                                                                                                                              | 2.7 KB                        |
+| Eager CSS, gzip                                                     | at most 20 KB                                                                                                                              | 1.2 KB                        |
+| Third-party requests, cookies, inline `style` attributes in content | 0                                                                                                                                          | 0                             |
+
+`scripts/size.mjs` prints the byte budgets; turning them into a failing CI assertion is part of Phase 1.4.
+
+## How to reproduce and verify
+
+- Measurements: `pnpm lhci` (builds with `SITE_LIVE=1`, runs mobile and desktop, prints medians; set `CHROME_PATH` if Chrome is not found).
+- Sizes only: `pnpm build && node scripts/size.mjs`.
+- A failing contrast turns CI red: set `--muted` in `app/globals.css` to `#3a342d` and run `pnpm test` (the contrast unit test fails, 1.5:1). The axe test would not catch this over the canvas, see finding 2.
+- CSP probe: `STRICT_CSP=1 node scripts/serve.mjs`, open `/en/`, watch for `securitypolicyviolation` events.
