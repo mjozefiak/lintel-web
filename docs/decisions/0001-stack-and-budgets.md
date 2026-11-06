@@ -63,7 +63,7 @@ The first run scored Best Practices 96: `/favicon.ico` returned 404, which logs 
 - Measurements: `pnpm lhci` (builds with `SITE_LIVE=1`, runs mobile and desktop, prints medians; set `CHROME_PATH` if Chrome is not found).
 - Sizes only: `pnpm build && node scripts/size.mjs`.
 - A failing contrast turns CI red: set `--muted` in `app/globals.css` to `#3a342d` and run `pnpm test` (the contrast unit test fails, 1.5:1). The axe test would not catch this over the canvas, see finding 2.
-- CSP probe: `STRICT_CSP=1 node scripts/serve.mjs`, open `/en/`, watch for `securitypolicyviolation` events.
+- CSP probe: since Phase 1B `scripts/serve.mjs` applies the generated `out/_headers` (the real CSP), and `tests/e2e/seo.spec.ts` fails on any `securitypolicyviolation` (the earlier `STRICT_CSP=1` probe is gone).
 
 ## Update 2026-11-06 (Phase 1A: full static content)
 
@@ -86,3 +86,16 @@ What changed and what to watch:
 4. **`content-visibility: auto` was removed.** The prototype used it with `contain-intrinsic-size: auto 800px`. The first CI run failed axe `color-contrast` on `/pl/` at mobile width: the runner has no SF Pro, so a wider fallback font made the privacy section taller than its 800 px guess, and the teal install bar overlapped it while sections were rendered on demand (axe saw the accent colour behind the text, 1.15:1). The same guess makes the page jump when a section first scrolls into view and leaves full-page screenshots blank. The page is 9 KB of HTML, so the optimisation bought nothing. Regression tests: the CSS must not contain `content-visibility: auto`, and the document height must stay constant while scrolling with a wide font.
 5. **The FAQ has nine questions, not eight** as the spec says: the "Can I choose the models?" question was added after the spec text (decision D4).
 6. **Claims block the launch.** Five claims are registered as `unreleased` (Notes editing, the meeting recorder, the correction flow), one as `planned` (other models) and one as `assumption` (no telemetry). `launchBlockers()` returns them; the Phase 3.1 audit must make it return an empty list. It is a function and a test, not a build step, because the Lighthouse run needs a `SITE_LIVE=1` build.
+
+## Update 2026-11-06 (Phase 1B: SEO, headers, OG images, legal)
+
+Decisions made while implementing spec steps 1.6 to 1.9:
+
+1. **One CSP rule for the whole site, not one per page.** Cloudflare Pages sums the values of the same header from every matching `_headers` rule (two CSP headers would both be enforced) and serves one root `404.html` for every unknown path, so a per-page policy cannot also cover the 404. `scripts/postbuild.mjs` hashes every inline script of every built page and writes a single `/*` rule with the union (about 28 scripts, 10 distinct hashes, well under the 2000 characters per line limit). `Cache-Control` is never set in `/*` for the same reason; each cache policy lives in a rule whose paths no other rule matches (HTML paths, `/_next/static/*`, `/icons/*`, `/og/*`). A unit test models the merge behavior, and the e2e suite serves the generated file and fails on any CSP violation. **Not yet confirmed on Cloudflare** (the limits and the merge behavior come from the documentation; step 0.5 verifies them on a preview).
+2. **The 404 is one bilingual page.** The host cannot know the locale of an unknown path, so `app/global-not-found.tsx` (experimental `globalNotFound` flag in Next 16) renders English and Polish together with links to both homes, noindex.
+3. **Theme color is one value.** The spec asks for a `theme-color` per color scheme, but the site is dark unless the visitor picks light (there is no `prefers-color-scheme` switch), so a light OS would get a light browser bar over a dark page. One dark value is declared.
+4. **Structured data follows the claims registry.** `FAQPage` leaves out entries covered by a `planned` or `assumption` claim (`claims.items` marks the indexes), and `SoftwareApplication` carries `softwareVersion` and `downloadUrl` (and `Organization` its `sameAs`) only when the release data came from GitHub, never from the placeholder snapshot. Syntactic validity is tested; Rich Results eligibility is checked before launch (Phase 3.2).
+5. **OG images and icons are rendered once and committed** (`pnpm assets`, Playwright from an HTML template) so a build never depends on fonts or a browser. Tests assert the 1200x630 and icon sizes.
+6. **`security.txt` contact** is the GitHub private advisory form of the release repository; `Expires` is set to 300 days after each build (RFC 9116 asks for under a year), so a release deploy refreshes it. The owner may prefer an email address.
+7. **Byte budgets are now a CI step** (`pnpm size`): HTML 80 KB, eager JS 150 KB, eager CSS 20 KB, largest lazy chunk 45 KB, on all four pages. Eager JS is unchanged at 132.9 KB gzip; the legal page and the 404 add routes, not eager JavaScript.
+8. **The legal text is a placeholder** (publisher line in brackets) and is registered as an `unreleased` claim (`legal-placeholder`), so `launchBlockers()` keeps it on the Phase 3.1 list.

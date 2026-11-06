@@ -31,20 +31,20 @@ Next's inline script set can change on upgrade (the post-build step recomputes h
 
 ### Phase 1: SEO and crawl files (1.6)
 
-- [ ] 1.1 Site URL helper, metadata (canonical, hreflang, OG, Twitter, theme-color per scheme) for home and legal
-- [ ] 1.2 JSON-LD builders with schema-dts and tests
-- [ ] 1.3 sitemap, robots, manifest, icons, security.txt, bilingual 404, SITE_LIVE gating tests
+- [x] 1.1 Site URL helper, metadata (canonical, hreflang, OG, Twitter, theme-color per scheme) for home and legal — 35bfc83
+- [x] 1.2 JSON-LD builders with schema-dts and tests — 35bfc83
+- [x] 1.3 sitemap, robots, manifest, icons, security.txt, bilingual 404, SITE_LIVE gating tests — 35bfc83
 
 ### Phase 2: Headers and budgets (1.7)
 
-- [ ] 2.1 scripts/headers post-build: `_headers`, `_redirects`, CSP hashes, cache rules
-- [ ] 2.2 Tests: every inline script covered, no inline style attributes, limits; STRICT_CSP e2e probe
+- [x] 2.1 scripts/headers post-build: `_headers`, `_redirects`, CSP hashes, cache rules — ad1f4fb
+- [x] 2.2 Tests: every inline script covered, no inline style attributes, limits; STRICT_CSP e2e probe — ad1f4fb
 - [ ] 2.3 CI byte-size budget assertion
 
 ### Phase 3: OG images and legal page (1.8, 1.9)
 
-- [ ] 3.1 OG images per locale (script, committed PNGs, tests, references)
-- [ ] 3.2 Legal page in both locales, footer link, notices link, tests
+- [x] 3.1 OG images per locale (script, committed PNGs, tests, references) — b4cbeb8
+- [x] 3.2 Legal page in both locales, footer link, notices link, tests — 5b00abc
 
 ### Phase 4: Gate
 

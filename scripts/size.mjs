@@ -1,6 +1,6 @@
 // Prints gzip sizes of what the browser must load for /en/ (eager) and what is lazy.
 import { readFile, readdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
@@ -16,8 +16,9 @@ async function walk(dir) {
   return files.flat();
 }
 
-export async function measure(locale = 'en') {
-  const html = await readFile(join(out, locale, 'index.html'));
+/** `page` is a directory below `out/` such as `en` or `pl/legal`. */
+export async function measure(page = 'en') {
+  const html = await readFile(join(out, page, 'index.html'));
   const text = html.toString();
   // Scripts marked noModule are legacy polyfills that modern browsers never download.
   const referenced = new Set();
@@ -38,8 +39,15 @@ export async function measure(locale = 'en') {
   }
   const allJs = (await walk(join(out, '_next', 'static'))).filter((f) => f.endsWith('.js'));
   let totalJs = 0;
-  for (const file of allJs) totalJs += gz(await readFile(file));
+  let largestLazyChunk = 0;
+  for (const file of allJs) {
+    const size = gz(await readFile(file));
+    totalJs += size;
+    const url = `/${relative(out, file).split(sep).join('/')}`;
+    if (!referenced.has(url)) largestLazyChunk = Math.max(largestLazyChunk, size);
+  }
   return {
+    largestLazyChunk,
     html: gz(html),
     eagerJs: eager.js,
     eagerCss: eager.css,
@@ -48,11 +56,34 @@ export async function measure(locale = 'en') {
   };
 }
 
+/** Byte budgets (ADR 0001): gzip sizes of what the browser must load for one page. */
+export const BUDGETS = {
+  html: 80 * 1024,
+  eagerJs: 150 * 1024,
+  eagerCss: 20 * 1024,
+  largestLazyChunk: 45 * 1024,
+};
+
+/** Returns one message per exceeded budget (empty when the page is within all of them). */
+export function budgetProblems(measured, budgets = BUDGETS) {
+  return Object.entries(budgets)
+    .filter(([key, limit]) => measured[key] > limit)
+    .map(([key, limit]) => `${key} ${kb(measured[key])} exceeds ${kb(limit)}`);
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
-  for (const locale of ['en', 'pl']) {
-    const m = await measure(locale);
+  const check = process.argv.includes('--check');
+  let failed = false;
+  for (const page of ['en', 'pl', 'en/legal', 'pl/legal']) {
+    const m = await measure(page);
     console.log(
-      `/${locale}/  html ${kb(m.html)} gz | eager JS ${kb(m.eagerJs)} gz | eager CSS ${kb(m.eagerCss)} gz | lazy JS ${kb(m.lazyJs)} gz`,
+      `/${page}/  html ${kb(m.html)} gz | eager JS ${kb(m.eagerJs)} gz | eager CSS ${kb(m.eagerCss)} gz | lazy JS ${kb(m.lazyJs)} gz (largest chunk ${kb(m.largestLazyChunk)})`,
     );
+    if (!check) continue;
+    for (const problem of budgetProblems(m)) {
+      failed = true;
+      console.error(`  budget: /${page}/ ${problem}`);
+    }
   }
+  if (failed) process.exit(1);
 }

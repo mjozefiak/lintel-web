@@ -17,7 +17,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "lhci": "node scripts/lhci.mjs",
-    "assets": "node scripts/assets.mjs"
+    "assets": "node scripts/assets.mjs",
+    "size": "node scripts/size.mjs --check"
   },
   "dependencies": {
     "next": "16.4.5",

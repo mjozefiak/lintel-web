@@ -29,6 +29,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - name: Byte budgets (eager JS and CSS, HTML, lazy chunks)
+        run: pnpm size
       - name: Install the Playwright browser
         run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
