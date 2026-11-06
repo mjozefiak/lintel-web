@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { headersFor, inlineScriptHashes, parseHeaders } from '../../scripts/lib/headers.mjs';
 
+import { sitemapEntries } from '../../lib/crawl';
+
 const out = join(process.cwd(), 'out');
 const pages = ['/en/', '/pl/', '/en/legal/', '/pl/legal/'];
 const read = (path: string) => readFileSync(join(out, path, 'index.html'), 'utf8');
@@ -89,6 +91,18 @@ test.describe('built output', () => {
       for (const hash of inlineScriptHashes(html)) expect(csp, `${file} ${hash}`).toContain(hash);
       expect(html.match(/\sstyle="/g)?.length ?? 0, `${file} inline style`).toBe(0);
     }
+  });
+
+  test('has a sitemap entry for exactly the pages that exist in the export', () => {
+    const urls = sitemapEntries('https://lintelapp.com').map((e) => new URL(e.url).pathname);
+    expect(urls.sort()).toEqual([...pages].sort());
+    for (const path of urls) expect(existsSync(join(out, path, 'index.html')), path).toBe(true);
+  });
+
+  test('does not publish the 404 page under a URL that answers 200', () => {
+    expect(existsSync(join(out, '404.html'))).toBe(true);
+    expect(existsSync(join(out, '404', 'index.html'))).toBe(false);
+    expect(existsSync(join(out, '_not-found', 'index.html'))).toBe(false);
   });
 
   test('ships the crawl files for a preview: disallow-all robots, no sitemap, security.txt, manifest', () => {

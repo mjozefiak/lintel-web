@@ -19,9 +19,16 @@ const out = process.env.OUT_DIR
   : join(fileURLToPath(new URL('.', import.meta.url)), '..', 'out');
 const live = process.env.SITE_LIVE === '1';
 const site = new URL(process.env.SITE_URL || 'https://lintelapp.com').origin;
+// Same fallback as lib/release.ts: the repository named by the committed release snapshot.
+const snapshot = JSON.parse(
+  await readFile(
+    join(fileURLToPath(new URL('.', import.meta.url)), '..', 'release.snapshot.json'),
+    'utf8',
+  ),
+);
 const repo = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(process.env.GITHUB_REPO ?? '')
   ? process.env.GITHUB_REPO
-  : 'mjozefiak/Pounce';
+  : snapshot.repo;
 
 async function walk(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -31,6 +38,11 @@ async function walk(dir) {
   return nested.flat();
 }
 
+// Next also writes the 404 page to /404/ and /_not-found/, where it would answer 200 (a soft 404).
+await rm(join(out, '404'), { recursive: true, force: true });
+await rm(join(out, '_not-found', 'index.html'), { force: true });
+await rm(join(out, '_not-found', 'index.txt'), { force: true });
+
 const htmlFiles = (await walk(out)).filter((f) => f.endsWith('.html'));
 const hashes = [];
 const htmlPaths = [];
@@ -38,7 +50,7 @@ for (const file of htmlFiles) {
   hashes.push(...inlineScriptHashes(await readFile(file, 'utf8')));
   const rel = relative(out, file).split(sep).join('/');
   // 404 pages are served for unknown paths, so they get no path rule of their own.
-  if (rel === '404.html' || rel.startsWith('404/') || rel.startsWith('_not-found/')) continue;
+  if (rel === '404.html') continue;
   htmlPaths.push(rel === 'index.html' ? '/' : `/${rel.replace(/index\.html$/, '')}`);
 }
 
