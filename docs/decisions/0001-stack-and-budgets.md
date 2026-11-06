@@ -99,3 +99,28 @@ Decisions made while implementing spec steps 1.6 to 1.9:
 6. **`security.txt` contact** is the GitHub private advisory form of the release repository; `Expires` is set to 300 days after each build (RFC 9116 asks for under a year), so a release deploy refreshes it. The owner may prefer an email address.
 7. **Byte budgets are now a CI step** (`pnpm size`): HTML 80 KB, eager JS 150 KB, eager CSS 20 KB, largest lazy chunk 45 KB, on all four pages. Eager JS is unchanged at 132.9 KB gzip; the legal page and the 404 add routes, not eager JavaScript.
 8. **The legal text is a placeholder** (publisher line in brackets) and is registered as an `unreleased` claim (`legal-placeholder`), so `launchBlockers()` keeps it on the Phase 3.1 list.
+
+## Update 2026-11-06 (Phase 2: interactive demos)
+
+Lab: `pnpm lhci`, 5 runs per URL, median, Chrome on a developer Mac, `SITE_LIVE=1` build.
+
+| Profile | Page         | Perf | A11y | BP  | SEO | LCP     | TBT  | CLS |
+| ------- | ------------ | ---- | ---- | --- | --- | ------- | ---- | --- |
+| mobile  | `/en/`       | 100  | 100  | 100 | 100 | 1053 ms | 4 ms | 0   |
+| mobile  | `/pl/`       | 100  | 100  | 100 | 100 | 1051 ms | 4 ms | 0   |
+| mobile  | `/en/legal/` | 100  | 100  | 100 | 100 | 752 ms  | 4 ms | 0   |
+| desktop | `/en/`       | 100  | 100  | 100 | 100 | 282 ms  | 0 ms | 0   |
+| desktop | `/pl/`       | 100  | 100  | 100 | 100 | 281 ms  | 0 ms | 0   |
+
+Transfer (gzip, `/en/`): HTML 22.0 KB (budget 80), eager CSS 13.4 KB (budget 20), eager JavaScript 133.6 KB (budget 150; +0.7 KB, all of it `LazyIsland`), largest lazy chunk 38.6 KB (budget 45), six lazy chunks.
+
+Decisions and findings:
+
+1. **Islands.** Each demo is a server-rendered final state (SEO, no JS) and a lazy client chunk that replaces it inside the same fixed-size box: `idle` for the hero window, `view` (300 px before it scrolls in) for the rest. Hydration cannot move anything; `demos.spec.ts` compares every box size before and after, and a layout-shift observer stays under 0.001 over the whole tour (about 1e-5 per sub-pixel text node; Lighthouse still asserts exactly 0).
+2. **Lab server compresses now.** `scripts/serve.mjs` serves Brotli or gzip like Cloudflare Pages (`COMPRESS=0` restores raw bytes). Phases 0 and 1 measured raw bytes, which Lighthouse's simulated slow 4G charges in full: with the static demo markup (122 KB raw HTML, 61 KB raw CSS) the same build gives **1802 ms** mobile LCP uncompressed and **1053 ms** compressed. The budget is for visitors, who always get compressed bytes; the measurement setup now says so. This is a change of the lab, not of the budget, and is flagged in the PR for the owner.
+3. **Page-scoped CSS.** The window styles (`app/demos.css`) are imported by the home page only, so the legal page and the 404 keep the Phase 1B CSS (legal LCP 752 ms).
+4. **Shortcuts are scoped.** `⌘⇧M`, `⌘⇧H`, `⌘Space`, `⌘⇧V`, `⌃X` and `Esc` work only while focus is inside the demo that shows them; nothing is bound to `document`. Chips next to the launcher run the same actions for touch and pointer users.
+5. **Layout shifts found by the observer, not by eye.** Rows of a typing demo were moved when the ranking changed (the same keyed element moved 40 px): rows are now re-created when their place, key or highlight changes. The recording status line was right-aligned and moved its neighbours: it is left-aligned in a fixed slot.
+6. **Heading outline.** Windows contain notes with their own headings, so the replica uses `div`s styled as headings; the page keeps one `h1` and the `h2`s of its sections.
+7. **Motion controls (WCAG 2.2.2).** Record and Dictate show Skip while they play and Replay afterwards; reduced motion runs every step at once. Files and clipboard tiles run for under five seconds and stop; the hero field draws one frame under reduced motion, stops scheduling frames when idle and stays under 150 ms of blocking time on a 4x throttled CPU (`field.spec.ts`).
+8. **Cross-engine.** WebKit (desktop and iPhone profile) passes the layout and demo specs locally; one real WebKit difference was fixed (Safari does not focus a button on click, so the popover remembers what was clicked instead of reading `document.activeElement`). Firefox cannot launch under this Mac's sandbox, so it runs in CI only (`pnpm test:e2e:engines`).

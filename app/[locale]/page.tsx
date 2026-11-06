@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import '../demos.css';
 import { JsonLd } from '@/components/JsonLd';
 import { Footer } from '@/components/Footer';
 import { Nav } from '@/components/Nav';

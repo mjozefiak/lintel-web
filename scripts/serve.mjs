@@ -2,12 +2,34 @@
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
+import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { headersFor, parseHeaders } from './lib/headers.mjs';
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'out');
 const port = Number(process.env.PORT ?? 4173);
 const host = process.env.HOST ?? '127.0.0.1';
+// Cloudflare Pages serves Brotli or gzip; so does this server, so Lighthouse measures the bytes a
+// visitor downloads. `COMPRESS=0` serves raw bytes (the Phase 0 and 1 lab setup) for comparison.
+const compress = process.env.COMPRESS !== '0';
+const compressible = /^(text\/|application\/(json|xml|manifest\+json)|image\/svg)/;
+const encoded = new Map();
+
+function encode(file, body, type, accept) {
+  if (!compress || !compressible.test(type)) return { body };
+  const encoding = /\bbr\b/.test(accept) ? 'br' : /\bgzip\b/.test(accept) ? 'gzip' : null;
+  if (!encoding) return { body };
+  const key = `${encoding}:${file}`;
+  let out = encoded.get(key);
+  if (!out) {
+    out =
+      encoding === 'br'
+        ? brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } })
+        : gzipSync(body, { level: 9 });
+    encoded.set(key, out);
+  }
+  return { body: out, encoding };
+}
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -70,10 +92,18 @@ createServer(async (req, res) => {
     res.end(notFound);
     return;
   }
-  const headers = {
-    'content-type': types[extname(file)] ?? 'application/octet-stream',
+  const type = types[extname(file)] ?? 'application/octet-stream';
+  const { body, encoding } = encode(
+    file,
+    await readFile(file),
+    type,
+    String(req.headers['accept-encoding'] ?? ''),
+  );
+  res.writeHead(200, {
+    'content-type': type,
+    vary: 'accept-encoding',
+    ...(encoding ? { 'content-encoding': encoding } : {}),
     ...(await deployedHeaders(pathname)),
-  };
-  res.writeHead(200, headers);
-  res.end(await readFile(file));
+  });
+  res.end(body);
 }).listen(port, host, () => console.log(`serving out/ on http://${host}:${port}`));

@@ -45,3 +45,15 @@ for (const locale of ['en', 'pl'] as const) {
     });
   });
 }
+
+test('the preview server compresses text like the host does and leaves binaries alone', async ({
+  request,
+}) => {
+  const page = await request.get('/en/', { headers: { 'accept-encoding': 'br, gzip' } });
+  expect(page.headers()['content-encoding']).toBe('br');
+  expect(page.headers()['vary']).toContain('accept-encoding');
+  const plain = await request.get('/en/', { headers: { 'accept-encoding': 'identity' } });
+  expect(plain.headers()['content-encoding']).toBeUndefined();
+  const icon = await request.get('/apple-icon.png', { headers: { 'accept-encoding': 'br, gzip' } });
+  expect(icon.headers()['content-encoding']).toBeUndefined();
+});
