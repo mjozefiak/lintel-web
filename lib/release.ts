@@ -1,0 +1,131 @@
+import snapshot from '../release.snapshot.json';
+
+/**
+ * Release data for the install section, read at BUILD time (decision D9): the browser never calls
+ * GitHub. When the API fails, or the latest release is a draft or prerelease, or the repository is
+ * not configured, the committed snapshot is used and a warning is logged. A missing checksum asset
+ * leaves `sha256` null, and the install section then hides the SHA line instead of printing a guess.
+ */
+export type ReleaseInfo = {
+  repo: string;
+  version: string;
+  publishedAt: string;
+  dmgUrl: string;
+  dmgSizeBytes: number;
+  sha256: string | null;
+  /** Where the numbers came from; a `snapshot` is placeholder data until a real release exists. */
+  source: 'github' | 'snapshot';
+};
+
+type Env = Record<string, string | undefined>;
+type Fetch = (
+  url: string,
+  init?: { headers?: Record<string, string>; signal?: AbortSignal },
+) => Promise<Response>;
+
+/** Network calls must not be able to stall a build: Next gives static generation 60 seconds. */
+export const REQUEST_TIMEOUT_MS = 10_000;
+
+// GitHub names never are "." or "..", and those would walk out of /repos/ in the API URL.
+const REPO_PATTERN = /^(?!\.{1,2}\/)[A-Za-z0-9_.-]+\/(?!\.{1,2}$)[A-Za-z0-9_.-]+$/;
+
+export function isValidRepo(value: string | undefined): value is string {
+  return typeof value === 'string' && REPO_PATTERN.test(value);
+}
+
+type GitHubAsset = { name: string; size: number; browser_download_url: string };
+type GitHubRelease = {
+  tag_name: string;
+  draft: boolean;
+  prerelease: boolean;
+  published_at: string | null;
+  assets: GitHubAsset[];
+};
+
+export function fromSnapshot(env: Env = {}): ReleaseInfo {
+  return {
+    repo: isValidRepo(env.GITHUB_REPO) ? env.GITHUB_REPO : snapshot.repo,
+    version: snapshot.version,
+    publishedAt: snapshot.publishedAt,
+    dmgUrl: snapshot.dmgUrl,
+    dmgSizeBytes: snapshot.dmgSizeBytes,
+    sha256: snapshot.sha256,
+    source: 'snapshot',
+  };
+}
+
+/** `shasum -a 256 file` prints "<64 hex>  <name>"; anything else is not trusted. */
+export function parseChecksum(text: string): string | null {
+  const first = text.trim().split(/\s+/)[0] ?? '';
+  return /^[0-9a-fA-F]{64}$/.test(first) ? first.toLowerCase() : null;
+}
+
+export async function loadRelease(
+  env: Env,
+  fetchImpl: Fetch = fetch,
+  warn: (message: string) => void = (m) => console.warn(m),
+): Promise<ReleaseInfo> {
+  const repo = env.GITHUB_REPO;
+  if (!repo) {
+    warn('[release] GITHUB_REPO is not set: using release.snapshot.json (placeholder data).');
+    return fromSnapshot(env);
+  }
+  if (!isValidRepo(repo)) {
+    warn('[release] GITHUB_REPO is not in the form owner/name: using release.snapshot.json.');
+    return fromSnapshot({});
+  }
+  const publicHeaders: Record<string, string> = { 'user-agent': 'lintel-web-build' };
+  // The token goes to the GitHub API only, never to the (public) asset download.
+  const apiHeaders: Record<string, string> = {
+    ...publicHeaders,
+    accept: 'application/vnd.github+json',
+  };
+  if (env.GITHUB_TOKEN) apiHeaders.authorization = `Bearer ${env.GITHUB_TOKEN}`;
+  const signal = () => AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  try {
+    const response = await fetchImpl(`https://api.github.com/repos/${repo}/releases/latest`, {
+      headers: apiHeaders,
+      signal: signal(),
+    });
+    if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
+    const release = (await response.json()) as GitHubRelease;
+    if (release.draft || release.prerelease)
+      throw new Error('the latest release is a draft or a prerelease');
+    const dmg = release.assets.find((a) => a.name.endsWith('.dmg'));
+    if (!dmg) throw new Error('the latest release has no .dmg asset');
+    const checksumAsset = release.assets.find((a) => a.name.endsWith('.dmg.sha256'));
+    let sha256: string | null = null;
+    if (checksumAsset) {
+      const checksum = await fetchImpl(checksumAsset.browser_download_url, {
+        headers: publicHeaders,
+        signal: signal(),
+      });
+      sha256 = checksum.ok ? parseChecksum(await checksum.text()) : null;
+    }
+    if (!sha256)
+      warn('[release] no usable .dmg.sha256 asset: the install section will hide the SHA line.');
+    return {
+      repo,
+      version: release.tag_name.replace(/^v/, ''),
+      publishedAt: release.published_at ?? snapshot.publishedAt,
+      dmgUrl: dmg.browser_download_url,
+      dmgSizeBytes: dmg.size,
+      sha256,
+      source: 'github',
+    };
+  } catch (error) {
+    warn(`[release] ${(error as Error).message}: using release.snapshot.json.`);
+    return { ...fromSnapshot(env), repo };
+  }
+}
+
+export function megabytes(bytes: number): number {
+  return Math.max(1, Math.round(bytes / (1024 * 1024)));
+}
+
+let memo: Promise<ReleaseInfo> | undefined;
+/** One lookup per build, shared by every page. */
+export function getRelease(): Promise<ReleaseInfo> {
+  memo ??= loadRelease(process.env);
+  return memo;
+}

@@ -53,6 +53,7 @@ export function startField(canvas: HTMLCanvasElement, hero: HTMLElement, mark: H
       diameter,
       markAlpha: narrow ? 0.24 : 0.62,
     });
+    hero.classList.add('fx');
     draw(performance.now());
   }
 

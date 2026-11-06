@@ -6,12 +6,22 @@ export const en = {
     description:
       'Lintel records your meetings on your Mac, tells the speakers apart and writes notes you can edit, comment on and correct. Plus a fast launcher, clipboard history and dictation. Local first, your call.',
   },
+  a11y: {
+    skip: 'Skip to content',
+    primaryNav: 'Primary',
+    footerNav: 'Footer',
+    toggleTheme: 'Toggle theme',
+  },
   nav: {
     brand: 'Lintel',
+    features: 'features',
+    privacy: 'privacy',
+    install: 'install',
+    faq: 'faq',
+    star: 'star on github',
     download: 'Download for Mac',
     switchTo: 'PL',
     switchLabel: 'Polski',
-    skip: 'Skip to content',
   },
   hero: {
     eyebrow: 'meeting notes that stay on your Mac',
@@ -20,5 +30,224 @@ export const en = {
     lead: 'Lintel records your meetings, tells the speakers apart and writes notes you can edit, comment on and correct. It runs on models on your Mac, and you choose which ones.',
     cta: 'Download for Mac',
     requirements: 'macOS 26 · Apple silicon',
+    demoLabel: 'Lintel Notes window, interactive demo',
+    demoHint: 'try: comment a block, then press Revise. Or open another note.',
+    demoTitle: 'Orchard weekly sync',
+    demoSummary:
+      'The team agreed to ship the new onboarding on 12 Nov and to postpone the pricing page.',
+  },
+  stats: [
+    {
+      fact: 'meeting-length',
+      label: 'one meeting',
+      caption: 'Recorded, transcribed and written up, up to three hours.',
+    },
+    {
+      fact: 'audio-sources',
+      label: 'audio sources',
+      caption: 'Your microphone and the system audio.',
+    },
+    {
+      fact: 'retention-days',
+      label: 'kept, by default',
+      caption: 'You choose how long. Edited notes are never deleted.',
+      unit: 'days',
+    },
+    {
+      fact: 'uploads',
+      label: 'uploads',
+      caption: 'By default. Models run on your Mac, and the choice is yours.',
+    },
+  ],
+  manifesto:
+    'Meetings are where decisions get made and then forgotten. Lintel listens on your Mac, writes the notes, lets you correct them, and shows who wrote every line: the recognizer, the model or you.',
+  demo: {
+    placeholder: 'Interactive demo',
+    simulation: 'simulation with fictional data.',
+  },
+  features: {
+    record: {
+      number: '01 / 03',
+      title: 'Record',
+      text: 'Start a recording from the menu bar. Lintel captures your microphone and the system audio, then tells the speakers apart once the meeting is over. Polish and English, even in one sentence.',
+      bullets: [
+        'every point links to the moment it was said',
+        'the audio is encrypted while it waits and deleted once the notes are done',
+      ],
+      demoLabel: 'Meeting recording demo',
+      note: 'simulation with fictional data.',
+    },
+    correct: {
+      number: '02 / 03',
+      title: 'Correct',
+      text: 'Notes are a document, not a printout. Edit any line, comment on a block and ask the agent to revise only what you commented. It never overwrites a block you wrote, and every version stays in History.',
+      bullets: [
+        'each block shows who wrote it: AI, you or speech recognition',
+        'compare two versions and restore either',
+      ],
+      compare: 'compare',
+      you: 'You',
+      ai: 'AI',
+      heading: '## Decisions',
+      pillBefore: 'AI 14:52',
+      pillAfter: 'You 15:02',
+      removed: 'Pricing page moves to the next sprint.',
+      added: 'Pricing page moves to the next sprint (Marek confirmed).',
+      restore: 'Restore the AI version',
+      keep: 'Keep mine',
+      hint: 'Your version is current.',
+    },
+    dictate: {
+      number: '03 / 03',
+      title: 'Dictate',
+      text: 'Hold a key, speak, let go. A model on your Mac removes the “um”s and fixes the sentence, and the text lands where your cursor is. Every dictation is also saved as a note, so it is searchable next to your meetings.',
+      bullets: ['audio exists only in memory', 'the raw transcript is one shortcut away'],
+      doc: 'Messages · Team',
+      output: 'Your cleaned text appears here.',
+      start: 'Start dictating',
+      note: 'simulation. In the app you hold or tap your own shortcut.',
+    },
+  },
+  around: {
+    eyebrow: 'and the rest of your Mac',
+    title: 'A few keystrokes faster.',
+    text: 'Lintel is also the launcher you open with a shortcut: apps, files and clipboard history in one native panel. It is there so the rest of your day takes less effort, too.',
+    launcherLabel: 'Launcher panel, interactive demo',
+    performance: [
+      {
+        fact: 'panel-open',
+        label: 'panel open',
+        caption: '12–16 ms on a cold launch. The budget is 50.',
+      },
+      {
+        fact: 'file-search',
+        label: 'file search',
+        caption: 'p95 across 1,000,000 names.',
+      },
+      {
+        fact: 'memory',
+        label: 'memory',
+        caption: 'with an index of 510,000 files.',
+      },
+    ],
+    files: {
+      label: 'find files',
+      tabFiles: 'files',
+      tabPaths: 'paths',
+      note: 'Filenames only, from its own index kept fresh by FSEvents. Type ~/ to browse a folder.',
+      open: 'Open',
+      reveal: 'Reveal in Finder',
+    },
+    clipboard: {
+      label: 'clipboard',
+      tag: 'Clipboard',
+      all: 'All',
+      text: 'Text',
+      links: 'Links',
+      note: 'Encrypted with SQLCipher. Passwords from password managers are never saved.',
+    },
+  },
+  privacy: {
+    eyebrow: 'privacy',
+    title: 'Local first. Your call.',
+    items: [
+      {
+        label: 'no account',
+        title: 'Download, open, press the shortcut.',
+        text: 'There is nothing to sign up for and nobody to log in to.',
+      },
+      {
+        label: 'your models',
+        title: 'Models run on your Apple silicon.',
+        text: 'Lintel uses local models for speech and notes, and you pick which ones to download. Connecting other models is planned, and it will always be your choice.',
+      },
+      {
+        label: 'encrypted',
+        title: 'SQLCipher, key in your Keychain.',
+        text: 'Clipboard history and meetings are encrypted on disk.',
+      },
+    ],
+    source: 'read the source on github',
+    telemetry: 'no telemetry',
+  },
+  install: {
+    eyebrow: 'install',
+    title: 'Under a minute.',
+    download: 'Download for Mac',
+    allReleases: 'all releases',
+    steps: [
+      {
+        title: 'Download',
+        text: 'Get the DMG.',
+      },
+      {
+        title: 'Drag to Applications',
+        text: 'Open the DMG and drop Lintel into Applications.',
+      },
+      {
+        title: 'Press your shortcut',
+        text: 'Pick ⌘Space or ⌃⌥Space on the welcome screen.',
+      },
+    ],
+    gatekeeperLead: 'First launch:',
+    gatekeeperText:
+      'macOS may say Lintel cannot be opened because the build is signed with a self-signed certificate. Right-click Lintel, choose Open, then Open again. You only do this once.',
+    checksum: 'SHA-256',
+  },
+  faq: {
+    eyebrow: 'faq',
+    title: 'Questions',
+    items: [
+      {
+        question: 'Is my meeting audio uploaded anywhere?',
+        answer:
+          'No. Recording, transcription, speaker separation and note writing run on models on your Mac. Today Lintel uses only local models, downloaded once with checksums.',
+      },
+      {
+        question: 'Can I edit the notes Lintel writes?',
+        answer:
+          'Yes. Notes are a document. Every block shows whether speech recognition, the model or you wrote it, and every version stays in History, so you can compare and restore.',
+      },
+      {
+        question: 'What does the agent change when I comment?',
+        answer:
+          'Only the blocks you commented on. It never overwrites a block you edited, and the document is read-only while it writes.',
+      },
+      {
+        question: 'Can I choose the models?',
+        answer:
+          'Yes, among the local speech and notes models Lintel can download. Connecting other models, including cloud ones, is planned. It will always be opt-in, so nothing is sent anywhere unless you choose it.',
+      },
+      {
+        question: 'Which languages does it understand?',
+        answer:
+          'English and Polish, including both in one sentence. The interface is available in both too.',
+      },
+      {
+        question: 'Is Lintel free?',
+        answer: 'Yes. It is open source under the MIT license, with no account or subscription.',
+      },
+      {
+        question: 'Why Apple silicon and macOS 26 only?',
+        answer:
+          'The glass panel, the speech models and the on-device LLM are built for them. Supporting older systems would mean building a different app.',
+      },
+      {
+        question: 'Does it replace Spotlight?',
+        answer:
+          'If you want it to. Lintel has its own index and you can give it ⌘Space. If Spotlight holds that shortcut, Lintel suggests ⌃⌥Space.',
+      },
+      {
+        question: 'Can I write plugins?',
+        answer: 'Not yet. Features are built-in plugins today. A plugin catalog is planned.',
+      },
+    ],
+  },
+  footer: {
+    license: 'license',
+    github: 'github',
+    releases: 'releases',
+    notices: 'third-party notices',
+    privacy: 'privacy',
   },
 } satisfies Messages;
