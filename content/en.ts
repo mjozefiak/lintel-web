@@ -86,6 +86,7 @@ export const en = {
         'compare two versions and restore either',
       ],
       compare: 'compare',
+      you: 'You',
       removed: 'Pricing page moves to the next sprint.',
       added: 'Pricing page moves to the next sprint (Marek confirmed).',
       restore: 'Restore the AI version',

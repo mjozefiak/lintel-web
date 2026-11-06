@@ -50,7 +50,7 @@ export function Features({ messages }: { messages: Messages }) {
             <span className="mono">{correct.compare}</span>
             <span className="pill">AI 14:52</span>
             <span aria-hidden="true">→</span>
-            <span className="pill you">{messages.nav.brand} 15:02</span>
+            <span className="pill you">{correct.you} 15:02</span>
           </div>
           <div className="diff">
             <div className="dfl ctx">## Decisions</div>
@@ -62,7 +62,7 @@ export function Features({ messages }: { messages: Messages }) {
             <div className="dfl add">
               <b>+</b>
               <span>{correct.added}</span>
-              <em>{messages.nav.brand}</em>
+              <em>{correct.you}</em>
             </div>
           </div>
           <p className="note-sim">{correct.hint}</p>

@@ -64,3 +64,25 @@ The first run scored Best Practices 96: `/favicon.ico` returned 404, which logs 
 - Sizes only: `pnpm build && node scripts/size.mjs`.
 - A failing contrast turns CI red: set `--muted` in `app/globals.css` to `#3a342d` and run `pnpm test` (the contrast unit test fails, 1.5:1). The axe test would not catch this over the canvas, see finding 2.
 - CSP probe: `STRICT_CSP=1 node scripts/serve.mjs`, open `/en/`, watch for `securitypolicyviolation` events.
+
+## Update 2026-11-06 (Phase 1A: full static content)
+
+The same measurement, `pnpm lhci` (5 runs, median), on the full page with all sections, both locales, both themes, demos as reserved-size placeholders:
+
+| Profile | URL    | Perf | A11y | Best practices | SEO | LCP     | TBT  | CLS |
+| ------- | ------ | ---- | ---- | -------------- | --- | ------- | ---- | --- |
+| mobile  | `/en/` | 100  | 100  | 100            | 100 | 1051 ms | 2 ms | 0   |
+| mobile  | `/pl/` | 100  | 100  | 100            | 100 | 1051 ms | 3 ms | 0   |
+| desktop | `/en/` | 100  | 100  | 100            | 100 | 281 ms  | 0 ms | 0   |
+| desktop | `/pl/` | 100  | 100  | 100            | 100 | 281 ms  | 0 ms | 0   |
+
+Transfer (gzip, `/en/`): HTML 9.0 KB (budget 80), eager CSS 6.4 KB (budget 20), eager JavaScript 132.9 KB (budget 150; +0.3 KB over the spike, all of it the theme toggle and the `fx` class), island unchanged.
+
+What changed and what to watch:
+
+1. **Mobile LCP rose from 753 ms to 1051 ms** against a 1.2 s budget. Content grew only by static HTML and 5 KB of CSS, so the cause is the hero block (larger CSS, the demo placeholder inside the hero) rather than JavaScript. The headroom is now about 150 ms: Phase 2 must not add anything to the first screen, and the Notes window must mount inside the already-reserved box. The CI runner measured the spike about 10 ms slower than a Mac for LCP (761 against 752 ms), so expect it to sit near 1.06 s there.
+2. **Copy parity with the accepted prototype is mechanical.** `content/en.ts` and `content/pl.ts` were generated from the prototype's strings. Rendered sections compared pixel by pixel against the prototype at 1440 px: nav, stats and manifesto 0.0%, FAQ 0.1%, privacy 2.6%, install 2.4%, footer 1.3% (the remainder is a 1 px offset from the section border, and the SHA line, which is hidden while the release data is a placeholder). At 390 px the same sections differ 3 to 8% for the same reasons.
+3. **The 320 px viewport broke the nav bar** (logo, wordmark, language, theme and Download overflowed by 45 px). The prototype was only checked from 390 px. Fixed by hiding the wordmark at 360 px and below (the link keeps its accessible name); an e2e test now checks no horizontal overflow at 320, 390, 768 and 1440 px in both locales.
+4. **`content-visibility: auto` makes full-page screenshots blank** for sections that were never on screen. It does not affect visitors (browsers paint a section when it nears the viewport); the evidence screenshots inject `content-visibility: visible`.
+5. **The FAQ has nine questions, not eight** as the spec says: the "Can I choose the models?" question was added after the spec text (decision D4).
+6. **Claims block the launch.** Five claims are registered as `unreleased` (Notes editing, the meeting recorder, the correction flow) and one as `planned` (other models) or `assumption` (no telemetry). `launchBlockers()` returns them; the Phase 3.1 audit must make it return an empty list. It is a function and a test, not a build step, because the Lighthouse run needs a `SITE_LIVE=1` build.

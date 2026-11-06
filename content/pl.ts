@@ -86,6 +86,7 @@ export const pl = {
         'porównaj dwie wersje i przywróć każdą',
       ],
       compare: 'porównanie',
+      you: 'Ty',
       removed: 'Strona cennika przechodzi do następnego sprintu.',
       added: 'Strona cennika przechodzi do następnego sprintu (potwierdził Marek).',
       restore: 'Przywróć wersję AI',

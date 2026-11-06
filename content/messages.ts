@@ -39,6 +39,7 @@ export type Messages = {
     record: FeatureCopy & { demoLabel: string; note: string };
     correct: FeatureCopy & {
       compare: string;
+      you: string;
       removed: string;
       added: string;
       restore: string;
