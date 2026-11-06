@@ -224,14 +224,17 @@ export const notes: readonly NoteData[] = [
       {
         by: 'ai',
         at: '14:52',
-        text: ['Wrote the notes · Qwen3 4B · prompt v3', 'Napisał notatki · Qwen3 4B · prompt v3'],
+        text: [
+          'Wrote the notes · local model · prompt v3',
+          'Napisał notatki · model lokalny · prompt v3',
+        ],
       },
       {
         by: 'stt',
         at: '14:51',
         text: [
-          'Transcript · Parakeet Ultra · speakers separated',
-          'Transkrypt · Parakeet Ultra · rozdzieleni mówcy',
+          'Transcript · on this Mac · speakers separated',
+          'Transkrypt · na tym Macu · rozdzieleni mówcy',
         ],
       },
     ],
@@ -298,14 +301,17 @@ export const notes: readonly NoteData[] = [
       {
         by: 'ai',
         at: '17:12',
-        text: ['Wrote the notes · Qwen3 4B · prompt v3', 'Napisał notatki · Qwen3 4B · prompt v3'],
+        text: [
+          'Wrote the notes · local model · prompt v3',
+          'Napisał notatki · model lokalny · prompt v3',
+        ],
       },
       {
         by: 'stt',
         at: '17:11',
         text: [
-          'Transcript · Parakeet Ultra · speakers separated',
-          'Transkrypt · Parakeet Ultra · rozdzieleni mówcy',
+          'Transcript · on this Mac · speakers separated',
+          'Transkrypt · na tym Macu · rozdzieleni mówcy',
         ],
       },
     ],
@@ -345,7 +351,7 @@ export const notes: readonly NoteData[] = [
       {
         by: 'ai',
         at: '10:02',
-        text: ['Cleaned up · Qwen3 4B', 'Oczyszczono · Qwen3 4B'],
+        text: ['Cleaned up · local model', 'Oczyszczono · model lokalny'],
       },
       { by: 'stt', at: '10:02', text: ['Original transcript', 'Oryginalny zapis'] },
     ],
@@ -433,6 +439,7 @@ export const ui = {
   language: ['Language', 'Język'],
   speech: ['Speech', 'Mowa'],
   notesModel: ['Notes model', 'Model notatek'],
+  onDevice: ['On this Mac', 'Na tym Macu'],
   audio: ['Audio', 'Dźwięk'],
   deleted: ['deleted', 'usunięty'],
   keptUntil: ['Kept until', 'Zachowane do'],
@@ -474,7 +481,7 @@ export const record = {
   ],
   skip: ['Skip', 'Pomiń'],
   replay: ['Replay', 'Jeszcze raz'],
-  model: ['Notes model ready · Qwen3 4B', 'Model notatek gotowy · Qwen3 4B'],
+  model: ['Notes model ready', 'Model notatek gotowy'],
   encrypted: ['Encrypted on this Mac', 'Zaszyfrowane na tym Macu'],
   lines: [
     ['Kasia', '12:40'],
