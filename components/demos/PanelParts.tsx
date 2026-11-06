@@ -80,9 +80,11 @@ export function PanelList({
           {section.title ? <div className="sh">{section.title}</div> : null}
           {section.rows.map((row: PanelRow) => {
             const i = index++;
+            // A new element whenever the row at this place or its highlight changes, so a typing
+            // demo never moves an existing element (that would count as a layout shift).
             return (
               <div
-                key={row.key}
+                key={`${i}-${row.key}-${row.matches.join('.')}`}
                 id={`${idPrefix}-o${i}`}
                 className="row"
                 role="option"

@@ -2479,3 +2479,32 @@
 :root[data-theme='light'] .nw .tr2 .c.att {
   color: #8f4b00;
 }
+/* the status line and its control keep their place whatever the status text says */
+.nwv .crb .sp {
+  display: none;
+}
+.nwv .crb .pth {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.nwv .recst {
+  flex: 1 1 0;
+  justify-content: flex-start;
+  margin-left: 18px;
+  min-width: 0;
+}
+.demo-ctl {
+  min-width: 5.2em;
+  text-align: center;
+}
+/* the Comment button keeps its accent colour and readable key hint on hover and focus */
+.nw .fmt .f.cb {
+  color: var(--atext);
+}
+.nw .fmt .f.cb kbd {
+  color: var(--ink) !important;
+}
+.nw .fmt .f.cb:hover,
+.nw .fmt .f.cb:focus-visible {
+  color: var(--ink);
+}

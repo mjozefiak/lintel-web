@@ -45,16 +45,16 @@ demos, the launcher panel and the files and clipboard tiles. No layout shift, no
 
 ### Phase 1: foundations
 
-- [ ] 1.1 LazyIsland, hooks, Timeline, size contract
-- [ ] 1.2 HeroField checks
+- [x] 1.1 LazyIsland, hooks, Timeline, size contract
+- [x] 1.2 HeroField checks
 
 ### Phase 2: demos
 
-- [ ] 2.1 NotesWindow and reducer
-- [ ] 2.2 RecordDemo and DictateDemo
-- [ ] 2.3 LauncherPanel, FilesTile, ClipboardTile, ranker
+- [x] 2.1 NotesWindow and reducer
+- [x] 2.2 RecordDemo and DictateDemo
+- [x] 2.3 LauncherPanel, FilesTile, ClipboardTile, ranker
 
 ### Phase 3: quality
 
-- [ ] 3.1 Mobile, cross-engine, forced colors, Polish at 320 px
-- [ ] 3.2 Accessibility pass
+- [x] 3.1 Mobile, cross-engine, forced colors, Polish at 320 px
+- [x] 3.2 Accessibility pass

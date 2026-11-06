@@ -50,9 +50,6 @@ export default function NotesDemo({ locale }: { locale: Locale }) {
   const act = useCallback(
     (action: NotesAction) => {
       const current = stateRef.current;
-      if (action.type === 'openComment' && !current.locked) {
-        lastTrigger.current = document.activeElement as HTMLElement | null;
-      }
       if (action.type === 'startRevise') {
         const note = current.notes[current.current];
         if (!note || current.locked) return;
@@ -119,7 +116,16 @@ export default function NotesDemo({ locale }: { locale: Locale }) {
   };
 
   return (
-    <div ref={root} className="island-fill" onKeyDown={onKeyDown}>
+    <div
+      ref={root}
+      className="island-fill"
+      onKeyDown={onKeyDown}
+      // Safari does not focus a button on click, so remember what was clicked to give focus back.
+      onClickCapture={(event) => {
+        const button = (event.target as HTMLElement).closest('button');
+        if (button && !button.closest('.pop')) lastTrigger.current = button;
+      }}
+    >
       <NotesView
         locale={locale}
         state={state}

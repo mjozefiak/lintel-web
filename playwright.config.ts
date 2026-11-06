@@ -1,6 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const port = 4173;
+// WebKit and Firefox run a focused subset (layout and the demos); `pnpm test:e2e:engines` turns them on.
+const engines = process.env.PW_ENGINES === 'all';
+const focused = /(layout|demos)\.spec\.ts/;
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -18,5 +21,12 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
+    ...(engines
+      ? [
+          { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: focused },
+          { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: focused },
+          { name: 'webkit-mobile', use: { ...devices['iPhone 14'] }, testMatch: focused },
+        ]
+      : []),
   ],
 });
