@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import '../globals.css';
 import { getMessages, isLocale, locales } from '@/lib/i18n';
 import { robotsFor } from '@/lib/site';
+import { THEME_BOOTSTRAP } from '@/lib/theme';
 
 export const dynamicParams = false;
 
@@ -37,7 +38,10 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return (
-    <html lang={locale}>
+    <html lang={locale} data-theme="dark">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+      </head>
       <body>{children}</body>
     </html>
   );

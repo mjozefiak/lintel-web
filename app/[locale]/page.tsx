@@ -1,21 +1,41 @@
 import { notFound } from 'next/navigation';
-import { Hero } from '@/components/Hero';
+import { Footer } from '@/components/Footer';
 import { Nav } from '@/components/Nav';
+import { Around } from '@/components/sections/Around';
+import { Faq } from '@/components/sections/Faq';
+import { Features } from '@/components/sections/Features';
+import { Hero } from '@/components/sections/Hero';
+import { Install } from '@/components/sections/Install';
+import { Manifesto } from '@/components/sections/Manifesto';
+import { Privacy } from '@/components/sections/Privacy';
+import { Stats } from '@/components/sections/Stats';
 import { getMessages, isLocale } from '@/lib/i18n';
+import { getRelease } from '@/lib/release';
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const messages = getMessages(locale);
+  const release = await getRelease();
+  const repoUrl = `https://github.com/${release.repo}`;
   return (
     <>
       <a className="skip" href="#main">
-        {messages.nav.skip}
+        {messages.a11y.skip}
       </a>
-      <Nav locale={locale} messages={messages} />
+      <div className="scrollbar" aria-hidden="true" />
+      <Nav locale={locale} messages={messages} repoUrl={repoUrl} />
       <main id="main">
-        <Hero messages={messages} />
+        <Hero messages={messages} release={release} />
+        <Stats messages={messages} />
+        <Manifesto messages={messages} />
+        <Features messages={messages} />
+        <Around messages={messages} />
+        <Privacy messages={messages} repoUrl={repoUrl} />
+        <Install messages={messages} release={release} notarized={process.env.NOTARIZED === '1'} />
+        <Faq messages={messages} />
       </main>
+      <Footer messages={messages} repo={release.repo} />
     </>
   );
 }
