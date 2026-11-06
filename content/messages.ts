@@ -99,5 +99,16 @@ export type Messages = {
     releases: string;
     notices: string;
     privacy: string;
+    legal: string;
   };
+  legal: {
+    title: string;
+    description: string;
+    eyebrow: string;
+    intro: string;
+    sections: Array<{ heading: string; text: string }>;
+    notices: string;
+    back: string;
+  };
+  notFound: { title: string; text: string; home: string };
 };

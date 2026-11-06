@@ -2011,3 +2011,39 @@ body.review [data-assumption] {
     gap: 0;
   }
 }
+
+/* Legal page: plain reading column under the floating nav. */
+.legal {
+  padding: clamp(120px, 16vw, 180px) 0 clamp(56px, 8vw, 96px);
+}
+.legal .wrap {
+  max-width: 760px;
+}
+.legal section {
+  margin-top: 32px;
+}
+.legal h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.legal p {
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+.legal .lead {
+  margin: 16px 0 0;
+}
+.legal a {
+  color: var(--accent-text);
+  text-underline-offset: 3px;
+}
+
+.nf {
+  padding: clamp(96px, 16vw, 200px) 0;
+}
+.nf a {
+  color: var(--accent-text);
+  text-underline-offset: 3px;
+}
