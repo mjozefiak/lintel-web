@@ -61,28 +61,28 @@ Phase 1B (metadata, JSON-LD, sitemap, robots, headers and CSP hashes, OG images,
 
 ### Phase 1: Tokens and primitives (1.1, 1.3)
 
-- [ ] 1.1 Global CSS from the prototype, theme bootstrap, contrast tests for both themes
-- [ ] 1.2 Layout primitives: Nav, Footer, Button, LangSwitch, ThemeToggle, skip link
+- [x] 1.1 Global CSS from the prototype, theme bootstrap, contrast tests for both themes — cbc8f3c
+- [x] 1.2 Layout primitives: Nav, Footer, Button, LangSwitch, ThemeToggle, skip link — 1c5321b
 
 ### Phase 2: Content model (1.2)
 
-- [ ] 2.1 Messages type and EN copy generated from the prototype
-- [ ] 2.2 PL copy with parity test
-- [ ] 2.3 facts.ts, claims.ts and their tests
+- [x] 2.1 Messages type and EN copy generated from the prototype — e319b2c
+- [x] 2.2 PL copy with parity test — e319b2c
+- [x] 2.3 facts.ts, claims.ts and their tests — e319b2c
 
 ### Phase 3: Sections (1.4)
 
-- [ ] 3.1 Hero, stats, manifesto
-- [ ] 3.2 Features 01 to 03 with reserved-size demo boxes
-- [ ] 3.3 A few keystrokes faster: launcher, files tile, clipboard tile
-- [ ] 3.4 Privacy, install, FAQ, footer
+- [x] 3.1 Hero, stats, manifesto — 1c5321b
+- [x] 3.2 Features 01 to 03 with reserved-size demo boxes — 1c5321b
+- [x] 3.3 A few keystrokes faster: launcher, files tile, clipboard tile — 1c5321b
+- [x] 3.4 Privacy, install, FAQ, footer — 1c5321b
 
 ### Phase 4: Release data (1.5)
 
-- [ ] 4.1 lib/release.ts, snapshot and unit tests
-- [ ] 4.2 Install section reads ReleaseInfo
+- [x] 4.1 lib/release.ts, snapshot and unit tests — 51e2b64
+- [x] 4.2 Install section reads ReleaseInfo — 1c5321b
 
 ### Phase 5: Verification
 
-- [ ] 5.1 Playwright: reserved sizes, no horizontal overflow, axe, no third-party requests
+- [x] 5.1 Playwright: reserved sizes, no horizontal overflow, axe, no third-party requests — 67fc8fd
 - [ ] 5.2 Lighthouse run, screenshots against the prototype, ADR update if numbers moved
