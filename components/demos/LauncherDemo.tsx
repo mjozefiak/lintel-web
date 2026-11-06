@@ -19,7 +19,7 @@ const FILTERS: ClipFilter[] = ['all', 'text', 'link'];
  * history. The keyboard shortcuts only work while focus is inside this panel.
  */
 export default function LauncherDemo({ locale }: { locale: Locale }) {
-  const p = (k: keyof typeof panel) => pick(panel[k], locale);
+  const p = useCallback((k: keyof typeof panel) => pick(panel[k], locale), [locale]);
   const input = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<Mode>('search');
   const [query, setQuery] = useState('');
@@ -76,8 +76,7 @@ export default function LauncherDemo({ locale }: { locale: Locale }) {
       if (row.clip) flash(p('pasted'));
       else flash((reveal ? p('revealed') : p('opened')) + row.name);
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [content, flash, locale],
+    [content, flash, p],
   );
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {

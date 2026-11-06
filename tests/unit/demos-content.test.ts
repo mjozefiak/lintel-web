@@ -61,4 +61,13 @@ describe('demo copy', () => {
       }
     }
   });
+
+  it('names only the two models the claims audit knows about', () => {
+    // A new model name in a demo is a product claim: add it to content/claims.ts first.
+    const text = JSON.stringify(demos);
+    const found = new Set(
+      text.match(/Qwen\d[\w ]*?(?=[\s"·])|Parakeet \w+|Whisper|Llama|GPT|Claude|Gemma|Mistral/g),
+    );
+    expect([...found].map((n) => n.trim()).sort()).toEqual(['Parakeet Ultra', 'Qwen3']);
+  });
 });
