@@ -30,11 +30,11 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <div className="scrollbar" aria-hidden="true" />
       <Nav locale={locale} messages={messages} repoUrl={repoUrl} />
       <main id="main">
-        <Hero messages={messages} release={release} />
+        <Hero messages={messages} release={release} locale={locale} />
         <Stats messages={messages} />
         <Manifesto messages={messages} />
-        <Features messages={messages} />
-        <Around messages={messages} />
+        <Features messages={messages} locale={locale} />
+        <Around messages={messages} locale={locale} />
         <Privacy messages={messages} repoUrl={repoUrl} />
         <Install messages={messages} release={release} notarized={process.env.NOTARIZED === '1'} />
         <Faq messages={messages} />

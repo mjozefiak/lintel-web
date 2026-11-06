@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { notFound } from 'next/navigation';
 import '../globals.css';
+import '../demos.css';
 import { getMessages, isLocale, locales } from '@/lib/i18n';
 import { THEME_COLORS, pageMetadata } from '@/lib/seo';
 import { siteUrl } from '@/lib/site';
