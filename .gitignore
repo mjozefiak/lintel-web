@@ -16,3 +16,5 @@ test-results/
 
 # worktrees of automated runs
 .ai/tmp/
+*.tsbuildinfo
+next-env.d.ts
