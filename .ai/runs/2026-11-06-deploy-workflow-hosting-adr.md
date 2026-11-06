@@ -24,6 +24,6 @@ The deploy job cannot be exercised before the owner adds the two secrets, so it 
 
 ### Phase 1: Deploy and docs
 
-- [ ] 1.1 Name the two demo inputs
-- [ ] 1.2 deploy.yml with clean skip, concurrency, pinned actions
-- [ ] 1.3 ADR 0002 and cloudflare-setup.md update
+- [x] 1.1 Name the two demo inputs
+- [x] 1.2 deploy.yml with clean skip, concurrency, pinned actions
+- [x] 1.3 ADR 0002 and cloudflare-setup.md update
