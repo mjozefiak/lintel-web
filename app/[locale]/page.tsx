@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { JsonLd } from '@/components/JsonLd';
 import { Footer } from '@/components/Footer';
 import { Nav } from '@/components/Nav';
 import { Around } from '@/components/sections/Around';
@@ -10,7 +11,9 @@ import { Manifesto } from '@/components/sections/Manifesto';
 import { Privacy } from '@/components/sections/Privacy';
 import { Stats } from '@/components/sections/Stats';
 import { getMessages, isLocale } from '@/lib/i18n';
+import { homeGraph } from '@/lib/jsonld';
 import { getRelease } from '@/lib/release';
+import { siteUrl } from '@/lib/site';
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -20,6 +23,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const repoUrl = `https://github.com/${release.repo}`;
   return (
     <>
+      <JsonLd data={homeGraph({ site: siteUrl(process.env), locale, messages, release })} />
       <a className="skip" href="#main">
         {messages.a11y.skip}
       </a>
@@ -35,7 +39,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         <Install messages={messages} release={release} notarized={process.env.NOTARIZED === '1'} />
         <Faq messages={messages} />
       </main>
-      <Footer messages={messages} repo={release.repo} />
+      <Footer messages={messages} repo={release.repo} locale={locale} />
     </>
   );
 }

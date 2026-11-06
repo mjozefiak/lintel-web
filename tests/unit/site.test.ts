@@ -15,3 +15,16 @@ describe('SITE_LIVE flag', () => {
     }
   });
 });
+
+describe('site URL', () => {
+  it('defaults to the production origin and accepts only http(s) origins', async () => {
+    const { siteUrl, DEFAULT_SITE_URL } = await import('@/lib/site');
+    expect(siteUrl({})).toBe(DEFAULT_SITE_URL);
+    expect(siteUrl({ SITE_URL: 'https://preview.example.dev/path/' })).toBe(
+      'https://preview.example.dev',
+    );
+    for (const bad of ['javascript:alert(1)', 'not a url', 'ftp://x.test', '']) {
+      expect(siteUrl({ SITE_URL: bad }), bad).toBe(DEFAULT_SITE_URL);
+    }
+  });
+});

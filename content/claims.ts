@@ -14,6 +14,8 @@ export type Claim = {
   source: string;
   status: ClaimStatus;
   note?: string;
+  /** For a list key (`faq.items`): the indexes the claim covers; omitted means the whole value. */
+  items?: readonly number[];
 };
 
 export const claims: readonly Claim[] = [
@@ -79,7 +81,9 @@ export const claims: readonly Claim[] = [
   {
     id: 'other-models',
     key: 'faq.items',
-    source: 'docs/specs/2026-11-06-landing-page.md, decision D4 (other models planned, opt-in)',
+    items: [3, 8],
+    source:
+      'docs/specs/2026-11-06-landing-page.md, decision D4 (other models planned, opt-in; plugin catalog planned)',
     status: 'planned',
   },
   {
@@ -87,6 +91,14 @@ export const claims: readonly Claim[] = [
     key: 'privacy.telemetry',
     source: 'Owner confirmation pending (Phase 3.1 launch gate)',
     status: 'assumption',
+  },
+  {
+    id: 'legal-placeholder',
+    key: 'legal.sections',
+    source:
+      'docs/specs/2026-11-06-landing-page.md, step 1.9 (placeholder; real text is a Phase 3.1 gate item)',
+    status: 'unreleased',
+    note: 'Publisher details and the final legal text are owner input.',
   },
   {
     id: 'gatekeeper',
@@ -99,4 +111,22 @@ export const claims: readonly Claim[] = [
 
 export function launchBlockers(list: readonly Claim[] = claims): Claim[] {
   return list.filter((c) => c.status !== 'shipped');
+}
+
+/**
+ * Structured data publishes content to search engines, so it may only carry what is promised today:
+ * a list entry covered by a `planned` or `assumption` claim stays on the page (FAQ, privacy) but is
+ * left out of JSON-LD. `unreleased` content is fine on a preview and is cleared by `launchBlockers`.
+ */
+export function allowedInStructuredData(
+  key: string,
+  index: number,
+  list: readonly Claim[] = claims,
+): boolean {
+  return !list.some(
+    (c) =>
+      c.key === key &&
+      (c.status === 'planned' || c.status === 'assumption') &&
+      (c.items === undefined || c.items.includes(index)),
+  );
 }
