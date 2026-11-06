@@ -1,0 +1,51 @@
+# ADR 0002: Hosting on Cloudflare Pages (direct upload)
+
+Status: accepted, 2026-11-06. Live (noindex) at https://lintelapp.com.
+
+## Decision
+
+Host the static export (`out/`, with the generated `_headers` and `_redirects`) on **Cloudflare Pages**, in a **direct upload** project named `lintel-web` (account `3d380414c43e2b8add8dff9263cba141`, production branch `main`), deployed by `.github/workflows/deploy.yml`.
+
+## Why Pages and not Workers Static Assets
+
+`cf pages projects create` still works on a new account, `_headers` and `_redirects` are native to Pages, and the export needs no Worker code. Workers Static Assets would take the same files, so this stays reversible; revisit if Cloudflare retires Pages.
+
+## Why direct upload and not Git integration
+
+Git integration needs the Cloudflare GitHub app authorized in the dashboard, which the CLI cannot do, and it builds on Cloudflare's image where the build needs a pinned Node/pnpm and a release-data token. Building in GitHub Actions keeps one build environment (the same as CI), lets the app repo trigger a rebuild with `repository_dispatch` (no deploy hook exists for direct upload projects), and keeps `SITE_LIVE`, `RELEASE_REPO` and `NOTARIZED` as GitHub repository variables.
+
+## What is set up
+
+- Pages project `lintel-web`, `lintel-web.pages.dev`; custom domains `lintelapp.com` and `www.lintelapp.com`.
+- DNS (zone `lintelapp.com`, active): proxied `CNAME` records `lintelapp.com` and `www` pointing to `lintel-web.pages.dev`.
+- Zone redirect rule (phase `http_request_dynamic_redirect`): `www.lintelapp.com` to `https://lintelapp.com` with 301, path and query kept. Plain `http` is redirected to https by Cloudflare.
+- `/` redirects to `/en/` through `_redirects` (302).
+- First deploy done by hand: `wrangler pages deploy out --project-name lintel-web --branch main`.
+- `SITE_LIVE` is unset, so every page is `noindex`.
+
+## Verification (2026-11-06, production and `*.pages.dev`)
+
+- `/en/`, `/pl/`, `/en/legal/`, `/pl/legal/` return 200; `/nope` returns 404 with the bilingual page; `/sitemap.xml` returns 404; `robots.txt` is `Disallow: /`.
+- Exactly one `content-security-policy` header on a page (the per-page rules are not merged), plus `strict-transport-security`, `x-content-type-options`, `referrer-policy`, `permissions-policy`, `cross-origin-opener-policy`; `x-robots-tag: noindex, nofollow` and the robots meta tag.
+- No CSP violation in the browser console.
+- Lighthouse mobile: accessibility 100, best practices 100, SEO 66. The only failing SEO audit is "page is not blocked from indexing", expected until `SITE_LIVE=1`.
+- `www` returns 301 to the apex with path and query.
+
+## Deploys
+
+`deploy.yml` runs on push to `main`, on `repository_dispatch` of type `release-published` (sent by the app repository's release workflow) and by hand. It runs lint, typecheck and unit tests, builds with `SITE_URL=https://lintelapp.com`, checks the byte budgets and uploads with a pinned `wrangler`. It needs two repository secrets; without them it prints a notice and ends green, so merging this change is safe before they exist. The full e2e and Lighthouse gates stay in `ci.yml` on pull requests.
+
+## Owner actions
+
+1. Create a Cloudflare API token: My Profile, API Tokens, Create Custom Token, permission **Account > Cloudflare Pages > Edit**, account resources limited to this account. Add it as repository secret `CLOUDFLARE_API_TOKEN` and the account id above as `CLOUDFLARE_ACCOUNT_ID`.
+2. Repository variables (Settings, Variables): `RELEASE_REPO` (`owner/name` of the app repository, when its releases carry the DMG), `NOTARIZED=1` once the app is notarized. `SITE_LIVE=1` only at the launch cutover.
+3. In the app repository: secret `LINTEL_WEB_DISPATCH_TOKEN`, a fine-grained personal access token limited to `lintel-web` with Contents: read and write (needed for `repository_dispatch`).
+
+## Rollback
+
+Redeploy a previous build: Pages project, Deployments, choose an earlier deployment, "Rollback". To take the site down: remove the custom domains from the project (the zone then returns 522 or the DNS record can be deleted). To make the site noindex again after launch: unset the `SITE_LIVE` variable and rerun the deploy workflow.
+
+## Consequences
+
+- No preview deployments for pull requests (direct upload has no Git integration). The PR checks in `ci.yml` cover correctness; add a `wrangler pages deploy --branch <pr>` step later if previews are wanted.
+- The Cloudflare token lives in GitHub secrets; rotate it from the Cloudflare dashboard.

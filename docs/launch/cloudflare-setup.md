@@ -1,5 +1,17 @@
 # Cloudflare setup (spec step 0.5) and cutover (step 3.2)
 
+## Status (2026-11-06)
+
+Done: Pages project `lintel-web` (direct upload), custom domains `lintelapp.com` and `www` (301 to the apex), proxied DNS records, first deploy, header and noindex verification. Everything is recorded in [ADR 0002](../decisions/0002-hosting.md). The site is public and `noindex`.
+
+Remaining, owner side:
+
+1. Secrets `CLOUDFLARE_API_TOKEN` (Account > Cloudflare Pages > Edit) and `CLOUDFLARE_ACCOUNT_ID` so `.github/workflows/deploy.yml` can deploy; repository variables `RELEASE_REPO`, `NOTARIZED`.
+2. In the app repository: secret `LINTEL_WEB_DISPATCH_TOKEN` so a release rebuilds the site.
+3. Cutover (section 5): clear `claims-audit.md`, set `SITE_LIVE=1`, Search Console and Bing.
+
+Sections 1 to 4 below are the original instructions for a Git-integrated project. The project was created as direct upload instead (reasons in the ADR), so skip the Git, build-command and deploy-hook parts; section 4 (verification) was done and passed.
+
 Everything here needs the owner's Cloudflare account. The site builds to `out/` (static files plus the generated `_headers` and `_redirects`), so it runs on Cloudflare Pages or on Workers Static Assets unchanged. The site stays `noindex` until the cutover section.
 
 ## 1. Pages or Workers Static Assets
@@ -18,15 +30,17 @@ Cloudflare steers new projects to Workers Static Assets; Pages is still supporte
 - Node version: 24 (build variable `NODE_VERSION=24`). pnpm is provided via corepack: add build variable `ENABLE_EXPERIMENTAL_COREPACK=1` or set the install command to `corepack enable && pnpm install --frozen-lockfile`.
 - Environment variables (Production and Preview):
 
-| Variable       | Value                                      | Note                                                                                             |
-| -------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `SITE_URL`     | `https://lintelapp.com`                    | Canonical origin, used for canonical, hreflang, sitemap, OG.                                     |
-| `GITHUB_REPO`  | `<owner>/<app repo>`                       | The app repository whose releases carry the DMG. Unset: the site uses placeholder snapshot data. |
-| `GITHUB_TOKEN` | read-only token (public repo: no scopes)   | Optional; raises the API rate limit. Secret, never in the repo.                                  |
-| `NOTARIZED`    | unset until the app is notarized, then `1` | Drops the Gatekeeper note.                                                                       |
-| `SITE_LIVE`    | **unset**                                  | Set to `1` only at the cutover. Unset means `noindex` everywhere and no `sitemap.xml`.           |
+| Variable       | Value                                                                     | Note                                                                                             |
+| -------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `SITE_URL`     | `https://lintelapp.com`                                                   | Canonical origin, used for canonical, hreflang, sitemap, OG.                                     |
+| `GITHUB_REPO`  | `<owner>/<app repo>` (repository variable `RELEASE_REPO` in `deploy.yml`) | The app repository whose releases carry the DMG. Unset: the site uses placeholder snapshot data. |
+| `GITHUB_TOKEN` | read-only token (public repo: no scopes)                                  | Optional; raises the API rate limit. Secret, never in the repo.                                  |
+| `NOTARIZED`    | unset until the app is notarized, then `1`                                | Drops the Gatekeeper note.                                                                       |
+| `SITE_LIVE`    | **unset**                                                                 | Set to `1` only at the cutover. Unset means `noindex` everywhere and no `sitemap.xml`.           |
 
-## 3. Deploy hook (companion change C1)
+## 3. Deploy trigger (companion change C1)
+
+Direct upload projects have no deploy hook. The app repository sends a `repository_dispatch` event `release-published` to this repository, which runs `deploy.yml`. The original hook instructions below are kept for a Git-integrated project only.
 
 1. Project settings, Builds, Deploy hooks: create `release` for branch `main`; copy the URL.
 2. In the app repository add it as secret `LINTEL_WEB_DEPLOY_HOOK`. The `release.yml` step that calls it is in the C1 PR there (a failing hook is logged, never fails the release).
