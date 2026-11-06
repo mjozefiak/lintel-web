@@ -249,5 +249,33 @@ export const en = {
     releases: 'releases',
     notices: 'third-party notices',
     privacy: 'privacy',
+    legal: 'legal',
+  },
+  legal: {
+    title: 'Legal',
+    description: 'Publisher, privacy of this website and the license of Lintel.',
+    eyebrow: 'legal',
+    intro: 'Interim notice. The final legal text is added before this website goes live.',
+    sections: [
+      {
+        heading: 'Publisher',
+        text: '[Publisher name, address and contact: to be completed before launch.]',
+      },
+      {
+        heading: 'This website',
+        text: 'This website sets no cookies, runs no analytics and loads nothing from other domains. Your theme choice is kept only in your browser (local storage) and never sent anywhere. The host may keep standard server logs.',
+      },
+      {
+        heading: 'The app',
+        text: 'Lintel is open source under the MIT license. What the app stores, and where, is described in the privacy section of the home page and in the project repository.',
+      },
+    ],
+    notices: 'Third-party notices',
+    back: 'Back to Lintel',
+  },
+  notFound: {
+    title: 'Page not found',
+    text: 'There is nothing at this address.',
+    home: 'Go to the home page',
   },
 } satisfies Messages;

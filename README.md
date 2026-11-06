@@ -23,6 +23,8 @@ pnpm test           # Vitest unit tests
 pnpm build          # static export into out/ (noindex unless SITE_LIVE=1)
 pnpm exec playwright install chromium   # once
 pnpm test:e2e       # Playwright smoke + axe, serves out/ with scripts/serve.mjs
+pnpm size           # byte budgets (eager JS/CSS, HTML, lazy chunks) on the built export
+pnpm assets         # re-render the committed OG images and icons (needs Playwright's Chromium)
 pnpm lhci           # live build + Lighthouse CI, mobile and desktop, 5 runs each
 ```
 

@@ -18,6 +18,20 @@ for (const locale of ['en', 'pl'] as const) {
   }
 }
 
+for (const locale of ['en', 'pl'] as const) {
+  test(`/${locale}/legal/ has no axe violations (WCAG 2.2 AA)`, async ({ page }) => {
+    await page.goto(`/${locale}/legal/`);
+    const results = await new AxeBuilder({ page }).withTags(tags).analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+  });
+}
+
+test('/en/ 404 page has no axe violations', async ({ page }) => {
+  await page.goto('/missing/');
+  const results = await new AxeBuilder({ page }).withTags(tags).analyze();
+  expect(results.violations.map((v) => v.id)).toEqual([]);
+});
+
 test('keyboard: the skip link is the first focusable element', async ({ page }) => {
   await page.goto('/en/');
   await page.keyboard.press('Tab');

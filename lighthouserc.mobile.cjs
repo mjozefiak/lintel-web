@@ -17,7 +17,12 @@ module.exports = {
     collect: {
       startServerCommand: 'node scripts/serve.mjs',
       startServerReadyPattern: 'serving out',
-      url: ['http://127.0.0.1:4173/en/', 'http://127.0.0.1:4173/pl/'],
+      url: [
+        'http://127.0.0.1:4173/en/',
+        'http://127.0.0.1:4173/pl/',
+        'http://127.0.0.1:4173/en/legal/',
+        'http://127.0.0.1:4173/pl/legal/',
+      ],
       numberOfRuns: 5,
       settings: { chromeFlags: '--no-sandbox' },
     },

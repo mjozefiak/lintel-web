@@ -248,5 +248,33 @@ export const pl = {
     releases: 'wydania',
     notices: 'licencje komponentów',
     privacy: 'prywatność',
+    legal: 'informacje prawne',
+  },
+  legal: {
+    title: 'Informacje prawne',
+    description: 'Wydawca, prywatność tej strony i licencja Lintel.',
+    eyebrow: 'prawne',
+    intro: 'Wersja tymczasowa. Ostateczny tekst prawny zostanie dodany przed uruchomieniem strony.',
+    sections: [
+      {
+        heading: 'Wydawca',
+        text: '[Nazwa wydawcy, adres i dane kontaktowe: do uzupełnienia przed uruchomieniem.]',
+      },
+      {
+        heading: 'Ta strona',
+        text: 'Ta strona nie ustawia ciasteczek, nie uruchamia analityki i niczego nie ładuje z innych domen. Wybrany motyw zapisuje się tylko w Twojej przeglądarce (pamięć lokalna) i nigdzie nie jest wysyłany. Hosting może prowadzić standardowe logi serwera.',
+      },
+      {
+        heading: 'Aplikacja',
+        text: 'Lintel jest otwartym oprogramowaniem na licencji MIT. Co aplikacja zapisuje i gdzie, opisuje sekcja o prywatności na stronie głównej oraz repozytorium projektu.',
+      },
+    ],
+    notices: 'Licencje komponentów',
+    back: 'Wróć do Lintel',
+  },
+  notFound: {
+    title: 'Nie znaleziono strony',
+    text: 'Pod tym adresem nic nie ma.',
+    home: 'Przejdź na stronę główną',
   },
 } satisfies Messages;

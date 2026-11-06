@@ -6,6 +6,7 @@ const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   images: { unoptimized: true },
+  experimental: { globalNotFound: true },
 };
 
 export default config;

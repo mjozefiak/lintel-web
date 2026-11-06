@@ -1,0 +1,192 @@
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test } from '@playwright/test';
+import { headersFor, inlineScriptHashes, parseHeaders } from '../../scripts/lib/headers.mjs';
+
+import { sitemapEntries } from '../../lib/crawl';
+
+const out = join(process.cwd(), 'out');
+const pages = ['/en/', '/pl/', '/en/legal/', '/pl/legal/'];
+const read = (path: string) => readFileSync(join(out, path, 'index.html'), 'utf8');
+
+// These read the built export, so one project is enough (the other would repeat them).
+test.describe('built output', () => {
+  test.skip(({ isMobile }) => isMobile, 'run once');
+
+  test('every page names a self canonical and the same reciprocal hreflang set', () => {
+    for (const page of pages) {
+      const html = read(page);
+      const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+      expect(canonical, page).toBe(`https://lintelapp.com${page}`);
+      const alternates = [
+        ...html.matchAll(/<link rel="alternate" hrefLang="([^"]+)" href="([^"]+)"/g),
+      ].map((m) => `${m[1]} ${m[2]}`);
+      const slug = page.endsWith('legal/') ? 'legal/' : '';
+      expect(alternates.sort(), page).toEqual(
+        [
+          `en https://lintelapp.com/en/${slug}`,
+          `pl https://lintelapp.com/pl/${slug}`,
+          `x-default https://lintelapp.com/en/${slug}`,
+        ].sort(),
+      );
+      // every alternate points at a page that exists in the export and links back
+      for (const m of alternates) {
+        const target = new URL(m.split(' ')[1] ?? '').pathname;
+        expect(existsSync(join(out, target, 'index.html')), target).toBe(true);
+        expect(read(target)).toContain(`rel="alternate" hrefLang="${page.slice(1, 3)}"`);
+      }
+    }
+  });
+
+  test('has a title, a description, Open Graph and Twitter tags that reference real images', () => {
+    for (const page of pages) {
+      const html = read(page);
+      const locale = page.slice(1, 3);
+      expect(html, page).toMatch(/<title>[^<]{10,}<\/title>/);
+      expect(html).toMatch(/<meta name="description" content="[^"]{40,}"/);
+      expect(html).toContain(
+        `<meta property="og:image" content="https://lintelapp.com/og/${locale}.png"/>`,
+      );
+      expect(html).toContain('<meta property="og:image:width" content="1200"/>');
+      expect(html).toContain('<meta property="og:image:height" content="630"/>');
+      expect(html).toContain('<meta name="twitter:card" content="summary_large_image"/>');
+      expect(html).toContain(
+        `<meta property="og:locale" content="${locale === 'en' ? 'en_US' : 'pl_PL'}"/>`,
+      );
+      expect(existsSync(join(out, 'og', `${locale}.png`))).toBe(true);
+      expect(html.match(/<h1\b/g)?.length, 'one H1').toBe(1);
+    }
+  });
+
+  test('embeds JSON-LD that parses, with the home graph on the home pages', () => {
+    for (const page of pages) {
+      const blocks = [
+        ...read(page).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
+      ];
+      expect(blocks.length, page).toBeGreaterThan(0);
+      const parsed = blocks.map((m) => JSON.parse(m[1] ?? ''));
+      for (const data of parsed) expect(data['@context']).toBe('https://schema.org');
+      const types = parsed
+        .flatMap((d) => d['@graph'] ?? [d])
+        .map((n: { '@type': string }) => n['@type']);
+      if (page.endsWith('legal/')) expect(types).toEqual(['BreadcrumbList']);
+      else
+        expect(types).toEqual([
+          'Organization',
+          'WebSite',
+          'SoftwareApplication',
+          'FAQPage',
+          'BreadcrumbList',
+        ]);
+    }
+  });
+
+  test('covers every inline script with a CSP hash and has no inline style attributes', () => {
+    const rules = parseHeaders(readFileSync(join(out, '_headers'), 'utf8'));
+    const files = ['index.html', '404.html', ...pages.map((p) => `${p.slice(1)}index.html`)];
+    for (const file of files) {
+      const html = readFileSync(join(out, file), 'utf8');
+      const path = file === '404.html' ? '/unknown/' : `/${file.replace('index.html', '')}`;
+      const csp = headersFor(rules, path)['content-security-policy'] ?? '';
+      for (const hash of inlineScriptHashes(html)) expect(csp, `${file} ${hash}`).toContain(hash);
+      expect(html.match(/\sstyle="/g)?.length ?? 0, `${file} inline style`).toBe(0);
+    }
+  });
+
+  test('has a sitemap entry for exactly the pages that exist in the export', () => {
+    const urls = sitemapEntries('https://lintelapp.com').map((e) => new URL(e.url).pathname);
+    expect(urls.sort()).toEqual([...pages].sort());
+    for (const path of urls) expect(existsSync(join(out, path, 'index.html')), path).toBe(true);
+  });
+
+  test('does not publish the 404 page under a URL that answers 200', () => {
+    expect(existsSync(join(out, '404.html'))).toBe(true);
+    expect(existsSync(join(out, '404', 'index.html'))).toBe(false);
+    expect(existsSync(join(out, '_not-found', 'index.html'))).toBe(false);
+  });
+
+  test('ships the crawl files for a preview: disallow-all robots, no sitemap, security.txt, manifest', () => {
+    expect(readFileSync(join(out, 'robots.txt'), 'utf8')).toMatch(/Disallow: \//);
+    expect(existsSync(join(out, 'sitemap.xml'))).toBe(false);
+    expect(readFileSync(join(out, '.well-known', 'security.txt'), 'utf8')).toMatch(/^Expires: /m);
+    const manifest = JSON.parse(readFileSync(join(out, 'manifest.webmanifest'), 'utf8'));
+    for (const icon of manifest.icons) expect(existsSync(join(out, icon.src)), icon.src).toBe(true);
+    expect(readdirSync(out)).toContain('_redirects');
+  });
+});
+
+for (const page of pages) {
+  test(`${page} is served with the security headers and breaks no CSP rule`, async ({
+    page: tab,
+  }) => {
+    const violations: string[] = [];
+    await tab.exposeFunction('reportViolation', (v: string) => violations.push(v));
+    await tab.addInitScript(() => {
+      document.addEventListener('securitypolicyviolation', (e) =>
+        (window as unknown as { reportViolation(v: string): void }).reportViolation(
+          `${e.violatedDirective} ${e.blockedURI}`,
+        ),
+      );
+    });
+    const response = await tab.goto(page);
+    const headers = response?.headers() ?? {};
+    expect(headers['content-security-policy']).toContain("script-src 'self' 'sha256-");
+    expect(headers['x-content-type-options']).toBe('nosniff');
+    expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
+    expect(headers['cache-control']).toBe('public, max-age=0, must-revalidate');
+    // Without SITE_LIVE the preview must also say noindex in the header.
+    expect(headers['x-robots-tag']).toBe('noindex, nofollow');
+    await tab.waitForLoadState('networkidle');
+    await tab
+      .getByRole('button', { name: /theme|motyw/i })
+      .first()
+      .click();
+    expect(violations).toEqual([]);
+  });
+}
+
+test('redirects / to /en/ with a 302', async ({ request }) => {
+  const response = await request.get('/', { maxRedirects: 0 });
+  expect(response.status()).toBe(302);
+  expect(response.headers().location).toBe('/en/');
+});
+
+test('serves a bilingual noindex 404 with a 404 status', async ({ page }) => {
+  const response = await page.goto('/definitely/not/here/');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Page not found');
+  await expect(page.getByText('Nie znaleziono strony')).toBeVisible();
+  await expect(page.locator('a[href="/en/"]')).toBeVisible();
+  await expect(page.locator('a[href="/pl/"]')).toBeVisible();
+  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/);
+});
+
+for (const locale of ['en', 'pl'] as const) {
+  test(`/${locale}/legal/ exists, is linked from the footer of /${locale}/ and links the third-party notices`, async ({
+    page,
+  }) => {
+    await page.goto(`/${locale}/`);
+    const link = page.locator('footer a[href$="/legal/"]');
+    await expect(link).toHaveAttribute('href', `/${locale}/legal/`);
+    await link.click();
+    await expect(page).toHaveURL(new RegExp(`/${locale}/legal/$`));
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('main a[href$="THIRD_PARTY_NOTICES.txt"]')).toBeVisible();
+    // the nav on this page links back to the home sections and to the same page in the other language
+    await expect(page.locator(`header a[href="/${locale}/#faq"]`)).toHaveCount(1);
+    const other = locale === 'en' ? 'pl' : 'en';
+    await expect(page.locator(`header a[href="/${other}/legal/"]`)).toBeVisible();
+  });
+}
+
+test('serves security.txt, the manifest and robots with the right content types', async ({
+  request,
+}) => {
+  const security = await request.get('/.well-known/security.txt');
+  expect(security.status()).toBe(200);
+  expect(await security.text()).toMatch(/^Contact: https:\/\//m);
+  expect((await request.get('/manifest.webmanifest')).headers()['content-type']).toContain(
+    'manifest+json',
+  );
+  expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /');
+});

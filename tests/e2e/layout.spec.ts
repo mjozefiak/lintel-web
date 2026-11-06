@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
+// The test server applies the real CSP (see seo.spec.ts); the wider-font test injects a style tag.
+test.use({ bypassCSP: true });
+
 const widths = [320, 390, 768, 1440];
 const locales = ['en', 'pl'] as const;
 

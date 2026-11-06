@@ -1,6 +1,16 @@
 import type { Messages } from '@/content/messages';
+import type { Locale } from '@/lib/i18n';
+import { pathFor } from '@/lib/seo';
 
-export function Footer({ messages, repo }: { messages: Messages; repo: string }) {
+export function Footer({
+  messages,
+  repo,
+  locale,
+}: {
+  messages: Messages;
+  repo: string;
+  locale: Locale;
+}) {
   const { footer, a11y, nav } = messages;
   const base = `https://github.com/${repo}`;
   return (
@@ -20,7 +30,8 @@ export function Footer({ messages, repo }: { messages: Messages; repo: string })
           <a href={`${base}/blob/main/THIRD_PARTY_NOTICES.txt`} rel="noopener">
             {footer.notices}
           </a>
-          <a href="#privacy">{footer.privacy}</a>
+          <a href={`${pathFor(locale, '')}#privacy`}>{footer.privacy}</a>
+          <a href={pathFor(locale, 'legal')}>{footer.legal}</a>
         </nav>
       </div>
       <div className="mark" aria-hidden="true">
