@@ -1,0 +1,37 @@
+# BACKWARD_COMPATIBILITY.md
+
+Protected contract surfaces of `lintel-web`. A change to any of them is deliberate, noted in the PR body, and follows the path below. Review skills check changes against this file; implementation skills warn when a change violates it. Source: `docs/specs/2026-11-06-landing-page.md`.
+
+## 1. Public URLs and discovery
+
+- **Surface:** `/en/`, `/pl/`, their canonical URLs on `https://lintelapp.com`, the `hreflang` set (`en`, `pl`, `x-default` to `/en/`), `sitemap.xml` entries, `robots.txt`, the localized 404, `/.well-known/security.txt`, OG and Twitter image URLs.
+- **Breaking:** removing or renaming a published URL, changing a canonical, dropping a locale, changing trailing-slash behavior, changing an OG image path that was already shared.
+- **Path:** add a redirect (`_redirects`), keep the old URL for at least one release cycle, update sitemap and hreflang in the same PR, and say so in the PR body. `/` answers with a 302 to `/en/` on purpose (a 301 would be hard to reverse); do not change it to 301 without a decision.
+
+## 2. Release asset contract (consumed from the app repository)
+
+- **Surface:** the site reads the latest non-draft, non-prerelease GitHub release and expects exactly one asset ending in `.dmg` and one ending in `.dmg.sha256` (`shasum -a 256` format). Names are matched by pattern, not hard-coded (today `Pounce.dmg`, `Pounce.dmg.sha256`).
+- **Breaking (for the app repo):** publishing a release without either asset, changing the checksum format, renaming the repository without updating `GITHUB_REPO`.
+- **Path:** an app-repo change to the release workflow is announced in the app repo's `BACKWARD_COMPATIBILITY.md` and here; the site degrades (snapshot fallback, SHA line hidden) instead of failing, except in the production build when the snapshot is older than the last tag by more than one release.
+
+## 3. Build-time configuration
+
+- **Surface:** environment variable names and meanings: `SITE_URL`, `SITE_LIVE`, `GITHUB_REPO`, `GITHUB_TOKEN`, `NOTARIZED`; the Cloudflare deploy hook secret name `LINTEL_WEB_DEPLOY_HOOK` (stored in the app repo).
+- **Breaking:** renaming or changing the meaning of a variable; making `SITE_LIVE` default to on.
+- **Path:** document the change in the PR body and in `AGENTS.md`, keep reading the old name for one release cycle, update the Cloudflare project settings in the same rollout.
+
+## 4. Security headers and CSP
+
+- **Surface:** the generated `_headers` (CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, cache rules) and the rule that there are no inline `style` attributes and no third-party origins.
+- **Breaking:** loosening the CSP (`'unsafe-inline'`, new origins), enabling HSTS preload (hard to reverse), adding a cookie.
+- **Path:** needs an ADR and an explicit owner decision; tightening is always allowed.
+
+## 5. Content facts and claims
+
+- **Surface:** `Fact` and `Claim` registries and the product statements they back (local first, encrypted at rest, what the agent does and does not change).
+- **Breaking:** a statement that becomes false after a product change; promoting a `planned` claim to a normal section before it ships.
+- **Path:** product changes that affect a claim update the registry in the same rollout; the Phase 3.1 audit must pass before launch.
+
+## 6. Not protected
+
+Internal component APIs, CSS class names, file layout under `components/` and `lib/`, demo fixtures. Change them freely inside the gate.

@@ -8,3 +8,8 @@ out/
 .lighthouseci/
 playwright-report/
 test-results/
+
+# agent pipeline QA state (generated per run)
+.ai/qa/artifacts_*/
+.ai/qa/test-env.json
+.ai/qa/test-env.env
