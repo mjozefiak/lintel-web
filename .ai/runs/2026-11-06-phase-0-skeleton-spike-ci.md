@@ -52,11 +52,11 @@ Phase 1 content, SEO files (sitemap, JSON-LD, OG), headers generation, the real 
 
 ### Phase 1: Skeleton (0.2)
 
-- [ ] 1.1 Toolchain: package.json, TypeScript strict, ESLint, Prettier
-- [ ] 1.2 Next.js app with export config and [locale] routing
-- [ ] 1.3 Typed en/pl content and SITE_LIVE robots helper
-- [ ] 1.4 Vitest with locale parity and flag tests
-- [ ] 1.5 Playwright config, smoke test and scripts
+- [x] 1.1 Toolchain: package.json, TypeScript strict, ESLint, Prettier — 2df73d8
+- [x] 1.2 Next.js app with export config and [locale] routing — 1b23af1
+- [x] 1.3 Typed en/pl content and SITE_LIVE robots helper — e8dfb00
+- [x] 1.4 Vitest with locale parity and flag tests — 89e5c0a
+- [x] 1.5 Playwright config, smoke test and scripts — 89e5c0a
 
 ### Phase 2: Spike (0.3)
 
