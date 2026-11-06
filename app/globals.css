@@ -440,10 +440,6 @@ h1 .l2:after {
       transform: scaleX(1);
     }
   }
-  .below {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 800px;
-  }
 }
 /* features */
 .feat {

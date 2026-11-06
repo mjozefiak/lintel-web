@@ -54,6 +54,24 @@ for (const locale of locales) {
   }
 }
 
+test('the page height does not change while scrolling, even with a wider fallback font', async ({
+  page,
+}) => {
+  // CI runners have no SF Pro: a wider font moves line breaks, which exposed a size guess once.
+  await page.goto('/pl/');
+  await page.addStyleTag({
+    content: 'body,button{font-family:"DejaVu Sans",Verdana,sans-serif!important}',
+  });
+  await page.waitForLoadState('networkidle');
+  const before = await page.evaluate(() => document.documentElement.scrollHeight);
+  const steps = Math.ceil(before / 600);
+  for (let i = 0; i <= steps; i++) {
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), i * 600);
+    await page.waitForTimeout(40);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(before);
+});
+
 test('the two tiles are the same height', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/en/');

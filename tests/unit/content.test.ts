@@ -76,3 +76,12 @@ describe('copy limits', () => {
     expect(pl.install.steps).toHaveLength(en.install.steps.length);
   });
 });
+
+describe('layout stability', () => {
+  it('does not use content-visibility, whose guessed sizes make the page jump while scrolling', async () => {
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync(new URL('../../app/globals.css', import.meta.url), 'utf8');
+    expect(css).not.toMatch(/content-visibility\s*:\s*auto/);
+    expect(css).not.toMatch(/contain-intrinsic-size/);
+  });
+});
