@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'out');
 const port = Number(process.env.PORT ?? 4173);
+const host = process.env.HOST ?? '127.0.0.1';
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -18,9 +19,10 @@ const types = {
 };
 
 async function resolveFile(pathname) {
-  const safe = normalize(decodeURIComponent(pathname)).replace(/^(\.\.[/\\])+/, '');
-  let file = join(root, safe);
+  let file;
   try {
+    const safe = normalize(decodeURIComponent(pathname)).replace(/^(\.\.[/\\])+/, '');
+    file = join(root, safe);
     const info = await stat(file);
     if (info.isDirectory()) file = join(file, 'index.html');
     await stat(file);
@@ -31,8 +33,12 @@ async function resolveFile(pathname) {
 }
 
 createServer(async (req, res) => {
-  const url = new URL(req.url ?? '/', 'http://localhost');
-  const file = await resolveFile(url.pathname);
+  let file = null;
+  try {
+    file = await resolveFile(new URL(req.url ?? '/', 'http://localhost').pathname);
+  } catch {
+    // a malformed request must never take the server down
+  }
   if (!file) {
     const notFound = await readFile(join(root, '404.html')).catch(() => Buffer.from('Not found'));
     res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' });
@@ -46,4 +52,4 @@ createServer(async (req, res) => {
       "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'";
   res.writeHead(200, headers);
   res.end(await readFile(file));
-}).listen(port, () => console.log(`serving out/ on http://localhost:${port}`));
+}).listen(port, host, () => console.log(`serving out/ on http://${host}:${port}`));

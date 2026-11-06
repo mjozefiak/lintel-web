@@ -142,8 +142,10 @@ export function startField(canvas: HTMLCanvasElement, hero: HTMLElement, mark: H
     ripple = { ...p, start: performance.now() };
     kick();
   };
+  let resizeTimer = 0;
   const onResize = () => {
-    build();
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(build, 160);
   };
 
   build();
@@ -175,6 +177,7 @@ export function startField(canvas: HTMLCanvasElement, hero: HTMLElement, mark: H
       hero.removeEventListener('pointermove', onMove);
       hero.removeEventListener('pointerdown', onDown);
       window.removeEventListener('resize', onResize);
+      window.clearTimeout(resizeTimer);
       observer?.disconnect();
     },
   };

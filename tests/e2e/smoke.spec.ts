@@ -12,7 +12,10 @@ for (const locale of ['en', 'pl'] as const) {
     test('links to the other language with a real anchor', async ({ page }) => {
       await page.goto(`/${locale}/`);
       const other = locale === 'en' ? 'pl' : 'en';
-      await expect(page.locator(`a[href="/${other}/"]`).first()).toBeVisible();
+      const link = page.locator(`a[href="/${other}/"]`).first();
+      await expect(link).toBeVisible();
+      // WCAG 2.5.3 Label in Name: the visible text ("PL" or "EN") must be part of the accessible name.
+      await expect(link).toHaveAccessibleName(new RegExp(`^${other.toUpperCase()}`));
     });
 
     test('is noindex while SITE_LIVE is unset', async ({ page }) => {

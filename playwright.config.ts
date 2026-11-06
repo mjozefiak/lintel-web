@@ -8,10 +8,10 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: `http://localhost:${port}`, trace: 'retain-on-failure' },
+  use: { baseURL: `http://127.0.0.1:${port}`, trace: 'retain-on-failure' },
   webServer: {
     command: 'node scripts/serve.mjs',
-    url: `http://localhost:${port}/en/`,
+    url: `http://127.0.0.1:${port}/en/`,
     reuseExistingServer: !process.env.CI,
     env: { PORT: String(port) },
   },

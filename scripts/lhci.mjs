@@ -23,6 +23,11 @@ for (const profile of ['mobile', 'desktop']) {
   if (status !== 0) failed = true;
 }
 
+// Leave out/ as a normal (noindex) export so a following `pnpm test:e2e` still sees the preview build.
+const clean = { ...process.env };
+delete clean.SITE_LIVE;
+spawnSync('pnpm', ['build'], { cwd: root, env: clean, stdio: 'ignore' });
+
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b);
   return sorted[Math.floor(sorted.length / 2)];

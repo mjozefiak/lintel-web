@@ -10,9 +10,14 @@ export function Nav({ locale, messages }: { locale: Locale; messages: Messages }
           {messages.nav.brand}
         </a>
         <div className="tools">
-          <a className="ibtn" href={`/${other}/`} lang={other} hrefLang={other}>
-            <span aria-hidden="true">{messages.nav.switchTo}</span>
-            <span className="sr">{messages.nav.switchLabel}</span>
+          <a
+            className="ibtn"
+            href={`/${other}/`}
+            lang={other}
+            hrefLang={other}
+            aria-label={`${messages.nav.switchTo}, ${messages.nav.switchLabel}`}
+          >
+            {messages.nav.switchTo}
           </a>
           <a className="btn" href="#install">
             {messages.nav.download}

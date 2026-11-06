@@ -54,7 +54,7 @@ The first run scored Best Practices 96: `/favicon.ico` returned 404, which logs 
 | Eager CSS, gzip                                                     | at most 20 KB                                                                                                                              | 1.2 KB                        |
 | Third-party requests, cookies, inline `style` attributes in content | 0                                                                                                                                          | 0                             |
 
-`scripts/size.mjs` prints the byte budgets; turning them into a failing CI assertion is part of Phase 1.4.
+`scripts/size.mjs` prints the byte budgets, but no CI assertion enforces them yet. The spec does not schedule that; add it next to the headers and CSP work (spec step 1.7) so the budget fails the build instead of relying on review.
 
 ## How to reproduce and verify
 
