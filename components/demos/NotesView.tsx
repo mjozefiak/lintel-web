@@ -468,6 +468,7 @@ export function NotesView({ locale, state, dispatch, flash, uid, onCopy }: Notes
             <Icon name="search" />
             <input
               type="search"
+              name="notes-search"
               autoComplete="off"
               placeholder={t(ui.searchNotes, locale)}
               aria-label={t(ui.searchNotes, locale)}

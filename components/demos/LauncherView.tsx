@@ -54,6 +54,7 @@ export function LauncherView({
           <input
             ref={handlers?.inputRef}
             type="text"
+            name="query"
             role="combobox"
             aria-expanded="true"
             aria-controls="launcher-list"
