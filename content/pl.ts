@@ -254,19 +254,36 @@ export const pl = {
     title: 'Informacje prawne',
     description: 'Wydawca, prywatność tej strony i licencja Lintel.',
     eyebrow: 'prawne',
-    intro: 'Wersja tymczasowa. Ostateczny tekst prawny zostanie dodany przed uruchomieniem strony.',
+    intro:
+      'Wersja robocza do akceptacji. Dane wydawcy w nawiasach zostaną uzupełnione, a tekst zaakceptowany przed uruchomieniem strony.',
     sections: [
       {
         heading: 'Wydawca',
-        text: '[Nazwa wydawcy, adres i dane kontaktowe: do uzupełnienia przed uruchomieniem.]',
+        text: '[Nazwa wydawcy: do uzupełnienia] · [Adres siedziby: do uzupełnienia] · [E-mail kontaktowy: do uzupełnienia]',
       },
       {
         heading: 'Ta strona',
-        text: 'Ta strona nie ustawia ciasteczek, nie uruchamia analityki i niczego nie ładuje z innych domen. Wybrany motyw zapisuje się tylko w Twojej przeglądarce (pamięć lokalna) i nigdzie nie jest wysyłany. Hosting może prowadzić standardowe logi serwera.',
+        text: 'Ta strona nie ustawia ciasteczek, nie uruchamia analityki i niczego nie ładuje z innych domen. Wybrany motyw zapisuje się tylko w Twojej przeglądarce (pamięć lokalna) i nigdzie nie jest wysyłany.',
       },
       {
-        heading: 'Aplikacja',
-        text: 'Lintel jest otwartym oprogramowaniem na licencji MIT. Co aplikacja zapisuje i gdzie, opisuje sekcja o prywatności na stronie głównej oraz repozytorium projektu.',
+        heading: 'Logi serwera',
+        text: 'Nasz hosting może przechowywać standardowe logi serwera (adres IP, żądany adres, czas) w celu zapewnienia bezpieczeństwa i działania usługi. Dostawca hostingu: [do uzupełnienia].',
+      },
+      {
+        heading: 'Pobieranie aplikacji',
+        text: 'Instalator pobierasz z GitHub Releases. Od tego momentu obowiązują regulamin i polityka prywatności GitHuba, na które nie mamy wpływu.',
+      },
+      {
+        heading: 'Aplikacja i Twoje dane',
+        text: 'Lintel działa na Twoim Macu. Nagrania, transkrypty i notatki, które tworzy, zostają na Twoim Macu. Co aplikacja zapisuje i gdzie, opisuje sekcja o prywatności na stronie głównej oraz repozytorium projektu.',
+      },
+      {
+        heading: 'Licencja i gwarancja',
+        text: 'Lintel jest otwartym oprogramowaniem na licencji MIT, która udostępnia oprogramowanie w stanie „takim, jakie jest”, bez gwarancji. Komponenty osób trzecich mają własne licencje, wymienione poniżej.',
+      },
+      {
+        heading: 'Kontakt',
+        text: 'Pytania o prywatność lub tę informację: [e-mail kontaktowy: do uzupełnienia].',
       },
     ],
     notices: 'Licencje komponentów',
