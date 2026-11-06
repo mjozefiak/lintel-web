@@ -1,3 +1,5 @@
+import { en } from '@/content/en';
+import { pl } from '@/content/pl';
 import { describe, expect, it } from 'vitest';
 import * as demos from '@/content/demos';
 
@@ -62,12 +64,14 @@ describe('demo copy', () => {
     }
   });
 
-  it('names only the two models the claims audit knows about', () => {
-    // A new model name in a demo is a product claim: add it to content/claims.ts first.
-    const text = JSON.stringify(demos);
-    const found = new Set(
-      text.match(/Qwen\d[\w ]*?(?=[\s"·])|Parakeet \w+|Whisper|Llama|GPT|Claude|Gemma|Mistral/g),
-    );
-    expect([...found].map((n) => n.trim()).sort()).toEqual(['Parakeet Ultra', 'Qwen3']);
+  it('names no AI model or vendor in demos or page copy', () => {
+    // Owner decision 2026-11-06: demos say "local model". A model name is a product claim:
+    // add a claim to content/claims.ts and relax this test deliberately.
+    const text = JSON.stringify([demos, en, pl]);
+    expect(
+      text.match(
+        /Qwen|Parakeet|Whisper|Llama|GPT|Claude|Gemma|Mistral|Phi-?\d|Silero|Ollama|Anthropic|OpenAI/gi,
+      ),
+    ).toBeNull();
   });
 });

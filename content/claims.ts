@@ -24,7 +24,7 @@ export const claims: readonly Claim[] = [
     key: 'hero.lead',
     source: 'PR #56 (Notes workspace), .ai/specs/2026-11-04-notes-workspace.md',
     status: 'unreleased',
-    note: 'Notes are hidden until the last PR #56 commits ship. The demo windows (content/demos.ts) name the models Qwen3 4B and Parakeet Ultra: confirm or remove them in the Phase 3.1 audit.',
+    note: 'Notes are hidden until the last PR #56 commits ship. The demo windows (content/demos.ts) name no models (owner decision 2026-11-06); a test forbids model names until a claim covers them.',
   },
   {
     id: 'manifesto',
@@ -98,7 +98,7 @@ export const claims: readonly Claim[] = [
     source:
       'docs/specs/2026-11-06-landing-page.md, step 1.9 (placeholder; real text is a Phase 3.1 gate item)',
     status: 'unreleased',
-    note: 'Publisher details and the final legal text are owner input.',
+    note: 'EN/PL draft is in place (2026-11-06). Publisher name, address, contact and hosting provider are bracketed fields; the owner completes and accepts the text, then this claim becomes shipped.',
   },
   {
     id: 'gatekeeper',

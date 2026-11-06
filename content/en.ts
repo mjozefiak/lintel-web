@@ -255,19 +255,36 @@ export const en = {
     title: 'Legal',
     description: 'Publisher, privacy of this website and the license of Lintel.',
     eyebrow: 'legal',
-    intro: 'Interim notice. The final legal text is added before this website goes live.',
+    intro:
+      'Draft for review. The publisher details marked in brackets are completed and the text is accepted before this website goes live.',
     sections: [
       {
         heading: 'Publisher',
-        text: '[Publisher name, address and contact: to be completed before launch.]',
+        text: '[Publisher name: to be completed] · [Registered address: to be completed] · [Contact e-mail: to be completed]',
       },
       {
         heading: 'This website',
-        text: 'This website sets no cookies, runs no analytics and loads nothing from other domains. Your theme choice is kept only in your browser (local storage) and never sent anywhere. The host may keep standard server logs.',
+        text: 'This website sets no cookies, runs no analytics and loads nothing from other domains. Your theme choice is kept only in your browser (local storage) and is never sent anywhere.',
       },
       {
-        heading: 'The app',
-        text: 'Lintel is open source under the MIT license. What the app stores, and where, is described in the privacy section of the home page and in the project repository.',
+        heading: 'Server logs',
+        text: 'Our host may keep standard server logs (IP address, requested address, time) for security and operation of the service. Hosting provider: [to be completed].',
+      },
+      {
+        heading: 'Downloading the app',
+        text: 'The installer is downloaded from GitHub Releases. GitHub then acts under its own terms and privacy policy, which we do not control.',
+      },
+      {
+        heading: 'The app and your data',
+        text: 'Lintel runs on your Mac. The recordings, transcripts and notes it creates stay on your Mac. What the app stores, and where, is described in the privacy section of the home page and in the project repository.',
+      },
+      {
+        heading: 'License and warranty',
+        text: 'Lintel is open source under the MIT license, which provides the software as is, without warranty. Third-party components keep their own licenses, listed in the notices below.',
+      },
+      {
+        heading: 'Contact',
+        text: 'Questions about privacy or this notice: [contact e-mail: to be completed].',
       },
     ],
     notices: 'Third-party notices',

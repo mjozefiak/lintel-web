@@ -393,8 +393,8 @@ export function NotesView({ locale, state, dispatch, flash, uid, onCopy }: Notes
           <div className="ish">{t(ui.note, locale)}</div>
           {kv(ui.source, data.chips[2] ? t(data.chips[2], locale) : '')}
           {kv(ui.language, 'PL, EN')}
-          {kv(ui.speech, 'Parakeet Ultra')}
-          {kv(ui.notesModel, 'Qwen3 4B · v3')}
+          {kv(ui.speech, t(ui.onDevice, locale))}
+          {kv(ui.notesModel, `${t(ui.onDevice, locale)} · v3`)}
           {kv(ui.audio, t(ui.deleted, locale))}
           {kv(ui.keptUntil, t(ui.keptValue, locale))}
           <div className="ish">{t(ui.actions, locale)}</div>
@@ -698,7 +698,7 @@ export function NotesView({ locale, state, dispatch, flash, uid, onCopy }: Notes
               (state.locked
                 ? t(ui.agentWriting, locale) +
                   (state.progress ? `${state.progress.done}/${state.progress.total}` : '…')
-                : `${t(ui.modelReady, locale)} · Qwen3 4B`)}
+                : t(ui.modelReady, locale))}
           </span>
           <span>
             <Icon name="lock" /> {t(ui.encrypted, locale)}
