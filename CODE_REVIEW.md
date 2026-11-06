@@ -12,7 +12,7 @@ Review rules for `lintel-web`, applied automatically by `om-code-review` and `om
 ## Repo-specific checks
 
 - **No inline `style` attributes** anywhere; classes and CSS custom properties instead. Inline scripts must be covered by the generated CSP hashes.
-- `"use client"` only inside `components/demos/` and the theme and language controls; everything else is a server component. New client code must justify its JavaScript cost against the budget in the spec (first-load JS, island size).
+- `"use client"` only inside `components/demos/`, `components/islands/` and the theme and language controls; everything else is a server component. New client code must justify its JavaScript cost against the budget in the spec (first-load JS, island size).
 - **i18n:** a key added to one locale without the other fails CI; no hard-coded user-visible strings in components; Polish strings are checked at 320 px.
 - **Accessibility (WCAG 2.2 AA):** keyboard reach for every control, visible focus, contrast on every token pair, `prefers-reduced-motion` and `forced-colors` handled, Skip and Replay on anything that autoplays for more than five seconds, results announced through a live region. Page-wide shortcuts must be scoped to focus inside the demo that owns them.
 - **SEO:** one H1, self-referencing canonical, reciprocal `hreflang` with `x-default` to `/en/`, JSON-LD parses against `schema-dts`, sitemap entries exist in `out/`. With `SITE_LIVE` unset the output must be `noindex` everywhere.

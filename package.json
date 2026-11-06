@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:engines": "PW_ENGINES=all playwright test --project=webkit --project=firefox --project=webkit-mobile",
     "lhci": "node scripts/lhci.mjs",
     "assets": "node scripts/assets.mjs",
     "size": "node scripts/size.mjs --check"

@@ -9,14 +9,22 @@ export type DemoSize = 'hero' | 'record' | 'dictate' | 'launcher' | 'tile';
 export function DemoBox({
   size,
   label,
+  live = false,
   children,
 }: {
   size: DemoSize;
   label: string;
+  /** The content is a real replica (not a placeholder): drop the dashed placeholder frame. */
+  live?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <div className={`demo demo-${size}`} role="group" aria-label={label} data-demo={size}>
+    <div
+      className={`demo demo-${size}${live ? ' is-live' : ''}`}
+      role="group"
+      aria-label={label}
+      data-demo={size}
+    >
       {children}
     </div>
   );

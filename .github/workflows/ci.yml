@@ -34,6 +34,10 @@ jobs:
       - name: Install the Playwright browser
         run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
+      - name: Cross-engine pass (WebKit and Firefox, layout and demos)
+        run: |
+          pnpm exec playwright install --with-deps webkit firefox
+          pnpm test:e2e:engines
       # Rebuilds with SITE_LIVE=1 (an indexable export), so it must run after the e2e step.
       - name: Lighthouse CI (mobile and desktop, 5 runs each)
         run: pnpm lhci

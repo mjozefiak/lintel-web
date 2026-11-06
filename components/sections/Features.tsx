@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react';
 import { DemoBox } from '@/components/DemoBox';
+import { DICTATE_DONE, DictateView } from '@/components/demos/DictateView';
+import { RECORD_DONE, RecordView } from '@/components/demos/RecordView';
+import { LazyIsland } from '@/components/islands/LazyIsland';
+import type { Locale } from '@/lib/i18n';
 import type { FeatureCopy, Messages } from '@/content/messages';
 
 function Feature({
@@ -30,15 +34,16 @@ function Feature({
   );
 }
 
-export function Features({ messages }: { messages: Messages }) {
+export function Features({ messages, locale }: { messages: Messages; locale: Locale }) {
   const { record, correct, dictate } = messages.features;
-  const { demo } = messages;
   return (
     <div className="wrap" id="features">
       <Feature id="h-rec" screen="land-record" copy={record}>
         <div className="rec-wrap">
-          <DemoBox size="record" label={record.demoLabel}>
-            <span className="demo-caption">{demo.placeholder}</span>
+          <DemoBox size="record" label={record.demoLabel} live>
+            <LazyIsland name="record" locale={locale} trigger="view">
+              <RecordView locale={locale} state={RECORD_DONE} />
+            </LazyIsland>
           </DemoBox>
           <p className="note-sim">{record.note}</p>
         </div>
@@ -71,12 +76,10 @@ export function Features({ messages }: { messages: Messages }) {
 
       <Feature id="h-dict" screen="land-dictate" copy={dictate}>
         <div className="card demo-dictate-card">
-          <DemoBox size="dictate" label={dictate.doc}>
-            <div className="doc">
-              <small>{dictate.doc}</small>
-              <span>{dictate.output}</span>
-            </div>
-            <span className="demo-caption">{demo.placeholder}</span>
+          <DemoBox size="dictate" label={dictate.doc} live>
+            <LazyIsland name="dictate" locale={locale} trigger="view">
+              <DictateView locale={locale} state={DICTATE_DONE} />
+            </LazyIsland>
           </DemoBox>
           <p className="note-sim">{dictate.note}</p>
         </div>

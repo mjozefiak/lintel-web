@@ -1288,7 +1288,7 @@ footer a {
 .tile .lst {
   overflow: hidden;
 }
-.tile .field {
+.tile .pfield {
   height: 54px;
 }
 .qtxt {
@@ -1331,12 +1331,14 @@ footer a {
 }
 
 .recbody {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   height: 474px;
 }
 .feat .feat .qtxt {
   flex: 0 1 auto;
 }
-.field .tag {
+.pfield .tag {
   margin-left: auto;
 }
 .row.on {
