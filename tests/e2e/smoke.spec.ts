@@ -18,6 +18,17 @@ for (const locale of ['en', 'pl'] as const) {
       await expect(link).toHaveAccessibleName(new RegExp(`^${other.toUpperCase()}`));
     });
 
+    test('every form field has a name or an id (Chrome form-field issue)', async ({ page }) => {
+      await page.goto(`/${locale}/`);
+      await page.waitForLoadState('networkidle');
+      const unnamed = await page.evaluate(() =>
+        [...document.querySelectorAll('input, textarea, select')]
+          .filter((el) => !el.getAttribute('name') && !el.id)
+          .map((el) => el.outerHTML.slice(0, 80)),
+      );
+      expect(unnamed).toEqual([]);
+    });
+
     test('is noindex while SITE_LIVE is unset', async ({ page }) => {
       await page.goto(`/${locale}/`);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
