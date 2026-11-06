@@ -1,0 +1,1472 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-prototype-id="lintel-landing">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lintel: meeting notes that stay on your Mac</title>
+<meta name="description" content="Lintel records your meetings on your Mac, tells the speakers apart and writes notes you can edit, comment on and correct. Plus a fast launcher, clipboard history and dictation. Nothing is uploaded.">
+<link rel="canonical" href="https://lintelapp.com/en/">
+<link rel="alternate" hreflang="en" href="https://lintelapp.com/en/">
+<link rel="alternate" hreflang="pl" href="https://lintelapp.com/pl/">
+<link rel="alternate" hreflang="x-default" href="https://lintelapp.com/en/">
+<meta name="theme-color" content="#161310">
+<meta name="color-scheme" content="dark light">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lintel">
+<meta property="og:title" content="Lintel: meeting notes that stay on your Mac">
+<meta property="og:description" content="Meeting notes you can edit, comment on and correct. Local models by default. Launcher, clipboard and dictation. Open source.">
+<meta property="og:url" content="https://lintelapp.com/en/">
+<meta property="og:image" content="https://lintelapp.com/og/en.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='56' fill='%23161310'/%3E%3Cpath fill='%23F1EEE9' d='M99.01 19.82A112 112 0 1 1 19.82 99.01L64.25 110.92A66 66 0 1 0 110.92 64.25Z' transform='translate(28 28) scale(.78)'/%3E%3Ccircle cx='128' cy='128' r='27' fill='%236BBDAB'/%3E%3C/svg%3E">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Organization","@id":"https://lintelapp.com/#org","name":"Lintel","url":"https://lintelapp.com/","logo":"https://lintelapp.com/logo.png","sameAs":["https://github.com/lintel-app/lintel"]},
+{"@type":"WebSite","@id":"https://lintelapp.com/#site","url":"https://lintelapp.com/","name":"Lintel","inLanguage":["en","pl"],"publisher":{"@id":"https://lintelapp.com/#org"}},
+{"@type":"SoftwareApplication","name":"Lintel","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 26","processorRequirements":"Apple silicon","softwareVersion":"1.0.0","license":"https://opensource.org/licenses/MIT","downloadUrl":"https://github.com/lintel-app/lintel/releases/latest","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Meeting recording, transcripts with speakers and editable notes on your Mac, plus a native launcher, encrypted clipboard history and dictation."},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is my meeting audio uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Recording, transcription, speaker separation and note writing run on models on your Mac. Today Lintel uses only local models."}},
+{"@type":"Question","name":"Can I edit the notes Lintel writes?","acceptedAnswer":{"@type":"Answer","text":"Yes. Notes are an editable document. Every block shows whether speech recognition, the model or you wrote it, and every version stays in History."}},
+{"@type":"Question","name":"Is Lintel free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Lintel is open source under the MIT license and has no account or subscription."}},
+{"@type":"Question","name":"Can I choose the models?","acceptedAnswer":{"@type":"Answer","text":"Yes, among the local speech and notes models Lintel can download. Connecting other models, including cloud ones, is planned and will always be opt-in."}},
+{"@type":"Question","name":"Which languages are supported?","acceptedAnswer":{"@type":"Answer","text":"English and Polish, including both in one sentence."}},
+{"@type":"Question","name":"Which Macs are supported?","acceptedAnswer":{"@type":"Answer","text":"Macs with Apple silicon running macOS 26 or later."}},
+{"@type":"Question","name":"Does Lintel replace Spotlight?","acceptedAnswer":{"@type":"Answer","text":"If you want it to. Lintel has its own filename index and can use Command-Space."}},
+{"@type":"Question","name":"Can I write plugins?","acceptedAnswer":{"@type":"Answer","text":"Not yet. Features are built-in plugins today. A plugin catalog is planned."}}]},
+{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Lintel","item":"https://lintelapp.com/en/"}]}]}
+</script>
+<style>
+:root{--bg:#161310;--ink:#F1EEE9;--accent:#6BBDAB;--accent-text:#6BBDAB;--tint:rgba(107,189,171,.18);--secondary:#A39B8F;--glass:rgba(34,30,27,.58);--hair:rgba(255,255,255,.13);--ok:#32D74B;--att:#FF9F0A;--er:#FF6961;--fill:#201C18;--onacc:#161310;--elev:0 40px 90px -30px rgba(0,0,0,.85);--font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Segoe UI",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
+:root[data-theme="light"]{--bg:#F6F3ED;--ink:#191610;--accent:#267C6C;--accent-text:#036152;--tint:rgba(38,124,108,.14);--secondary:#6B645A;--glass:rgba(255,255,255,.55);--hair:rgba(25,22,16,.14);--ok:#1E8E3E;--att:#B25E00;--er:#D70015;--fill:#fff;--onacc:#fff;--elev:0 40px 90px -30px rgba(25,22,16,.35)}
+*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 18px/1.55 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.skip{position:absolute;left:16px;top:-60px;background:var(--ink);color:var(--bg);padding:10px 16px;z-index:100;font:500 14px var(--mono)}.skip:focus{top:12px}
+.wrap{width:min(1240px,100% - 48px);margin-inline:auto}
+h1,h2,h3{margin:0;font-weight:300;letter-spacing:-.045em;line-height:.98;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+.lbl{font:500 13px/1.4 var(--mono);color:var(--accent-text);letter-spacing:.01em;margin:0 0 20px}
+.lbl:before{content:"[ "}.lbl:after{content:" ]"}
+.mono{font-family:var(--mono)}
+kbd{font:500 .72em var(--mono);border:1px solid var(--hair);border-radius:4px;padding:1px 6px;color:inherit;white-space:nowrap}
+/* nav */
+.nav{position:sticky;top:0;z-index:50;height:64px;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(16px) saturate(1.3);border-bottom:1px solid var(--hair)}
+.nav .wrap{height:64px;display:flex;align-items:center;gap:28px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:500;font-size:1.1rem;letter-spacing:-.02em}.brand svg{width:26px;height:26px}
+.nav ul{display:flex;gap:6px;list-style:none;margin:0 auto;padding:0}
+.nav li a{display:block;padding:10px 12px;font:500 13px var(--mono);text-decoration:none;color:var(--secondary)}.nav li a:before{content:"[ "}.nav li a:after{content:" ]"}.nav li a:hover{color:var(--ink)}
+.tools{display:flex;gap:4px;align-items:center}
+.ibtn{min-width:44px;height:44px;display:grid;place-items:center;border:0;background:transparent;color:var(--ink);font:500 13px var(--mono);cursor:pointer}.ibtn:hover{color:var(--accent-text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 20px;border:1px solid var(--accent);background:var(--accent);color:var(--onacc);font:500 14px var(--mono);text-decoration:none;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.btn:hover{background:transparent;color:var(--accent-text)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--hair)}.btn.ghost:hover{border-color:var(--ink);color:var(--ink)}
+@media (max-width:900px){.nav ul{display:none}.nav .tools{margin-left:auto}.nav .btn.hide-s{display:none}}
+@media (max-width:480px){.nav .wrap{gap:8px}.btn.nav-dl{padding:0 12px;font-size:12px}}
+/* hero */
+.hero{position:relative;overflow:hidden;padding:clamp(40px,7vw,88px) 0 clamp(48px,6vw,80px)}
+#field{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.hero:not(.fx):before{content:"";position:absolute;inset:auto 0 0 0;height:60%;z-index:0;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--accent) 22%,transparent) 0 1px,transparent 1px 6px);-webkit-mask-image:linear-gradient(0deg,#000,transparent);mask-image:linear-gradient(0deg,#000,transparent)}
+.hero .wrap{position:relative;z-index:1}
+h1{font-size:clamp(3.4rem,11.5vw,10.5rem);display:grid}h1 .l2{text-align:right;color:var(--ink)}h1 .l2:after{content:"";}
+.top{display:grid;grid-template-columns:1.2fr 1fr;gap:32px 64px;align-items:end;margin-top:-1.2vw}
+.lead{font-size:clamp(1.05rem,1.8vw,1.35rem);color:color-mix(in srgb,var(--ink) 82%,var(--bg));max-width:34em}
+.cta-col{display:grid;gap:12px;justify-items:start}.cta-col .btn{min-height:56px;padding:0 28px;font-size:15px}
+.meta{font:400 12.5px var(--mono);color:var(--secondary)}
+@media (max-width:860px){.top{grid-template-columns:1fr}}
+.stage{margin:clamp(32px,4vw,48px) auto 0;min-height:420px;display:flex;flex-direction:column;align-items:center}
+.hint{margin-top:18px;font:400 13px var(--mono);color:var(--secondary);text-align:center}
+.hint kbd{color:var(--ink)}
+/* panel (lintel-brand) */
+.panel{width:min(760px,100%);text-align:left;background:var(--glass);backdrop-filter:blur(34px) saturate(1.4);-webkit-backdrop-filter:blur(34px) saturate(1.4);border:1px solid var(--hair);border-radius:16px;overflow:hidden;color:var(--ink);box-shadow:var(--elev);font:400 14px/1.35 var(--font)}
+.field{height:56px;display:flex;align-items:center;gap:12px;padding:0 18px}.field svg{flex:none}
+.field input{flex:1;min-width:0;height:100%;background:transparent;border:0;outline:0;color:var(--ink);font:300 20px var(--font);caret-color:var(--accent)}
+.field input::placeholder{color:var(--secondary);opacity:1}.panel:focus-within{outline:1px solid var(--accent);outline-offset:3px}
+.tag{font:500 11px var(--mono);color:var(--accent-text);border:1px solid var(--accent);padding:2px 8px;border-radius:5px}
+.body{display:flex;min-height:236px;max-height:360px}.lst{flex:1;min-width:0;overflow:auto;padding-bottom:6px}
+.sh{font:500 11px var(--mono);color:var(--secondary);padding:10px 16px 2px}
+.row{height:40px;margin:0 8px;border-radius:8px;display:flex;align-items:center;padding:0 8px;gap:10px;position:relative;cursor:pointer}
+.row[aria-selected=true],.mini .row.sel{background:var(--tint)}.row[aria-selected=true]:before,.mini .row.sel:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--accent)}
+.row[aria-selected=true] .s,.row[aria-selected=true] .r,.mini .row.sel .s{color:color-mix(in srgb,var(--ink) 80%,var(--bg))}
+.ai{flex:none;width:28px;height:28px;border-radius:7px;color:#fff;font:700 11px var(--font);display:grid;place-items:center}
+.t{font:400 14px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.t b{color:var(--accent-text);font-weight:700}.s{font-size:12px;color:var(--secondary);white-space:nowrap;flex:none}.r{margin-left:auto;font-size:12px;color:var(--secondary);flex:none}
+.msg{display:flex;gap:14px;align-items:center;padding:14px 20px;min-height:92px}.msg svg{width:44px;height:44px;flex:none}.mt{font-size:15px;font-weight:600}.ms{font-size:13px;color:var(--secondary)}
+.foot{border-top:1px solid var(--hair);height:34px;display:flex;gap:16px;align-items:center;padding:0 14px;font-size:12px;color:var(--secondary);white-space:nowrap;overflow:hidden}.foot .st{color:var(--ink);font-weight:600}
+.prev{width:42%;border-left:1px solid var(--hair);padding:14px 16px;overflow:auto;display:none;font-size:13px}.clip .prev{display:block}.prev pre{margin:0;white-space:pre-wrap;font:12.5px/1.5 var(--mono)}.prev .pm{margin-top:12px;color:var(--secondary);font-size:11.5px}
+.flt{display:none;gap:6px;padding:0 16px 6px}.clip .flt{display:flex}.flt button{font:500 12px var(--mono);border:1px solid var(--hair);border-radius:6px;padding:5px 10px;background:transparent;color:var(--ink);cursor:pointer;min-height:28px}.flt button[aria-pressed=true]{background:var(--accent);color:var(--onacc);border-color:var(--accent)}
+@media (max-width:640px){.prev{display:none!important}.foot span:nth-child(n+3){display:none}.field input{font-size:17px}}
+.keys{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:28px}
+.kc{display:inline-flex;align-items:center;gap:12px;min-height:44px;padding:0 16px;border:1px solid var(--hair);background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:blur(10px);color:var(--ink);font:400 13px var(--mono);cursor:pointer}.kc:hover{border-color:var(--accent)}.kc .k{color:var(--accent-text);font-weight:500}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--hair)}
+.stat{padding:36px 24px 36px 0;border-right:1px solid var(--hair)}.stat+.stat{padding-left:24px}.stat:last-child{border-right:0}
+.stat .n{font-size:clamp(2.6rem,5.5vw,5rem);letter-spacing:-.05em;line-height:1;font-weight:300}.stat .n small{font-size:.38em;letter-spacing:0;color:var(--secondary);margin-left:6px}
+.stat .l{margin-top:18px;font:500 12px var(--mono);color:var(--accent-text)}.stat .l:before{content:"[ "}.stat .l:after{content:" ]"}.stat .c{margin-top:6px;font-size:.88rem;color:var(--secondary);max-width:22ch}
+@media (max-width:860px){.stats{grid-template-columns:1fr 1fr}.stat{border-bottom:1px solid var(--hair)}.stat:nth-child(2){border-right:0}.stat:nth-child(3){padding-left:0}.stat:nth-child(3),.stat:nth-child(4){border-bottom:0}.stat:nth-child(4){padding-left:24px}}
+/* manifesto */
+.band{padding:clamp(80px,12vw,180px) 0}
+.mf{font-size:clamp(1.9rem,5.2vw,4.6rem);letter-spacing:-.04em;line-height:1.08;font-weight:300;max-width:18em;color:var(--ink)}
+@supports (animation-timeline:view()){
+ .mf span{color:var(--secondary);animation:lit linear both;animation-timeline:view();animation-range:cover calc(2% + var(--i)*.25%) cover calc(32% + var(--i)*.25%)}
+ @keyframes lit{to{color:var(--ink)}}
+ .scrollbar{position:fixed;left:0;top:0;height:2px;width:100%;pointer-events:none;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);animation:sb linear both;animation-timeline:scroll(root);z-index:60}
+ @keyframes sb{to{transform:scaleX(1)}}
+ .below{content-visibility:auto;contain-intrinsic-size:auto 800px}
+}
+/* features */
+.feat{display:grid;grid-template-columns:5fr 7fr;gap:48px 64px;border-top:1px solid var(--hair);padding:clamp(56px,8vw,120px) 0}
+.feat .hd{position:sticky;top:104px;align-self:start}.feat .no{font:500 13px var(--mono);color:var(--secondary);margin-bottom:28px}
+.feat h2{font-size:clamp(2.4rem,5.6vw,5.2rem)}.feat .tx{margin-top:24px;color:color-mix(in srgb,var(--ink) 80%,var(--bg));max-width:30em}
+.feat ul{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:8px;font:400 13px/1.5 var(--mono);color:var(--secondary)}.feat li:before{content:"→ ";color:var(--accent-text)}
+@media (max-width:860px){.feat{grid-template-columns:1fr}.feat .hd{position:static}}
+.card{border:1px solid var(--hair);background:var(--fill);padding:clamp(16px,2.6vw,28px)}
+.seg{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}.seg button{min-height:40px;padding:0 14px;border:1px solid var(--hair);background:transparent;color:var(--secondary);font:500 12.5px var(--mono);cursor:pointer}.seg button[aria-selected=true]{color:var(--onacc);background:var(--accent);border-color:var(--accent)}
+.mini .row{margin:0;cursor:default;font-size:14px}
+.clips{display:grid;gap:8px}.clip-i{display:flex;gap:12px;align-items:center;text-align:left;width:100%;min-height:52px;padding:8px 14px;border:1px solid var(--hair);background:transparent;color:var(--ink);font:300 .95rem var(--font);cursor:pointer}.clip-i:hover{border-color:var(--accent)}.clip-i small{margin-left:auto;color:var(--secondary);white-space:nowrap;font:400 12px var(--mono)}
+.doc{margin-top:14px;border:1px dashed var(--hair);padding:14px 16px;min-height:84px;font-size:.98rem}.doc small{display:block;color:var(--secondary);margin-bottom:6px;font:500 12px var(--mono)}
+.pasted{animation:pop .35s ease}@keyframes pop{from{opacity:.2;transform:translateY(6px)}}
+.capsule{white-space:nowrap;width:270px;max-width:100%;height:40px;border-radius:20px;background:var(--glass);backdrop-filter:blur(30px);border:1px solid var(--hair);display:flex;align-items:center;gap:10px;padding:0 14px;font:600 13px var(--font)}
+.mic{width:10px;height:16px;border-radius:5px;background:var(--ink);opacity:.8}.bars{display:flex;align-items:center;gap:3px;height:18px;margin-left:auto}.bars i{width:3px;height:6px;border-radius:2px;background:var(--accent);transition:height .12s}.hs{color:var(--secondary);font-weight:500;font-variant-numeric:tabular-nums}
+.wall{padding:26px;display:grid;place-items:center;margin-bottom:14px;border:1px solid var(--hair);background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--accent) 16%,transparent) 0 1px,transparent 1px 6px)}
+.heard{min-height:3.2em;font-size:.98rem;color:var(--secondary);font-style:italic}.heard.done{text-decoration:line-through;opacity:.7}
+.ctl{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.tr{display:grid;gap:12px;font-size:.95rem;max-height:300px;overflow:auto;min-height:60px}.tr p{display:grid;grid-template-columns:7.4em 1fr;gap:10px;animation:pop .35s ease}.sp{font:500 12.5px var(--mono);color:var(--accent-text);white-space:nowrap}.sp small{color:var(--secondary);display:block;font-weight:400}
+.notes{margin-top:20px;border-top:1px solid var(--hair);padding-top:18px}.notes h4{margin:14px 0 4px;font:500 12px var(--mono);color:var(--accent-text)}.notes h4:first-child{margin-top:0}.notes h4:before{content:"[ "}.notes h4:after{content:" ]"}.notes p,.notes li{font-size:.95rem}.notes ul{margin:0;padding-left:18px}.notes .ph{color:var(--secondary)}
+.pbar{height:2px;background:var(--hair);margin:0 0 14px}.pbar i{display:block;height:2px;background:var(--accent);width:0;transition:width .3s}
+.note-sim{margin-top:14px;font:400 12px var(--mono);color:var(--secondary)}
+/* privacy */
+.priv{border-top:1px solid var(--hair);padding:clamp(72px,10vw,160px) 0 clamp(56px,8vw,100px)}
+.priv h2{font-size:clamp(3rem,10vw,9rem);max-width:10em}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:clamp(40px,6vw,80px);border-top:1px solid var(--hair)}
+.col{padding:28px 28px 8px 0}.col+.col{padding-left:28px;border-left:1px solid var(--hair)}.col h3{font-size:1.5rem;letter-spacing:-.03em;font-weight:400;margin-top:10px}.col p{color:var(--secondary);margin-top:10px;font-size:.98rem;max-width:26em}
+@media (max-width:860px){.cols{grid-template-columns:1fr}.col,.col+.col{padding:24px 0;border-left:0;border-bottom:1px solid var(--hair)}}
+/* install */
+.inst{border-top:1px solid var(--hair);padding:clamp(72px,10vw,140px) 0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);margin:40px 0 0;padding:0;list-style:none;font:400 14px/1.5 var(--mono);border-top:1px solid var(--hair)}
+.steps li{padding:22px 24px 0 0;color:var(--secondary)}.steps li+li{padding-left:24px;border-left:1px solid var(--hair)}.steps b{display:block;color:var(--ink);font:500 15px var(--mono);margin-bottom:6px}.steps b:before{content:"[" counter(st) "] ";counter-increment:st;color:var(--accent-text)}.steps{counter-reset:st}
+@media (max-width:760px){.steps{grid-template-columns:1fr}.steps li,.steps li+li{padding:18px 0;border-left:0;border-bottom:1px solid var(--hair)}}
+.note{margin-top:28px;padding:14px 18px;border:1px solid color-mix(in srgb,var(--att) 55%,transparent);font:400 13px/1.6 var(--mono);max-width:70ch}
+.sha{margin-top:16px;font:400 12px var(--mono);color:var(--secondary);overflow-wrap:anywhere}
+/* faq */
+.faq{border-top:1px solid var(--hair);padding:clamp(56px,8vw,120px) 0}
+.faq .list{margin-top:40px;max-width:900px}
+details{border-bottom:1px solid var(--hair)}summary{list-style:none;cursor:pointer;padding:22px 0;font-size:1.3rem;letter-spacing:-.02em;display:flex;justify-content:space-between;gap:16px;min-height:44px}summary::-webkit-details-marker{display:none}summary:after{content:"+";font:300 1.6rem/1 var(--mono);color:var(--accent-text)}details[open] summary:after{content:"−"}details p{padding:0 0 24px;color:var(--secondary);max-width:44em}
+/* footer */
+footer{border-top:1px solid var(--hair);padding:40px 0 0;overflow:hidden;font:400 13px var(--mono);color:var(--secondary)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between}footer nav{display:flex;flex-wrap:wrap;gap:0 24px}footer a{display:inline-block;padding:12px 0;text-decoration:none}footer a:hover{color:var(--ink)}
+.mark{font-size:clamp(7rem,26vw,24rem);letter-spacing:-.07em;line-height:.78;font-weight:300;color:var(--ink);margin:40px 0 -.12em;text-align:center;font-family:var(--font);user-select:none}
+/* compare card */
+.cmp-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;font-size:13px}.cmp-h .pill{border:1px solid var(--hair);padding:2px 10px;font:500 12px var(--mono);border-radius:6px}.cmp-h .pill.you{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.diff{border:1px solid var(--hair);font:13px/1.55 var(--mono)}.dfl{display:grid;grid-template-columns:22px 1fr auto;gap:8px;padding:6px 12px;align-items:baseline}.dfl.ctx{color:var(--secondary)}.dfl.del{background:color-mix(in srgb,var(--er) 14%,transparent)}.dfl.add{background:color-mix(in srgb,var(--ok) 14%,transparent)}.dfl em{font-style:normal;color:var(--secondary);font-size:11.5px}.dfl.off{background:transparent;color:var(--secondary);text-decoration:line-through}.dfl.off em{color:var(--secondary)}
+.mini-stats{margin-top:56px;grid-template-columns:repeat(3,1fr)}.two{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:48px}@media (max-width:860px){.two{grid-template-columns:1fr}.mini-stats{grid-template-columns:1fr}.mini-stats .stat{border-right:0;border-bottom:1px solid var(--hair);padding-left:0}}
+.around .stage{margin-top:48px}
+
+@media (hover:none){.keys,.hint.kh{display:none}}
+section,.feat,[id]{scroll-margin-top:72px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;font:500 13px var(--mono);opacity:0;pointer-events:none;transition:.25s;z-index:90}.toast.on{opacity:1;transform:translate(-50%,0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.mf span{color:var(--ink)!important}}
+@media (forced-colors:active){.panel,.card,.stat{border:1px solid CanvasText}.row[aria-selected=true]{outline:2px solid Highlight}}
+body.review [data-screen]{outline:1px dashed var(--accent);outline-offset:-1px;position:relative}body.review [data-screen]:before{content:attr(data-screen);position:absolute;left:4px;top:4px;font:600 10px var(--mono);background:var(--accent);color:var(--onacc);padding:1px 6px;z-index:5}
+body.review [data-assumption]{background:color-mix(in srgb,var(--att) 28%,transparent)}
+/* ===== real app styles, scoped under .nw (from lintel-app) ===== */
+.nw{width:1040px;height:680px;display:flex;position:relative;font-size:calc(13px*var(--ts));background:var(--win);color:var(--ink);border:1px solid var(--hair);border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.22)}
+.nw .lights{display:flex;gap:7px;padding:14px 14px 6px}
+.nw .lights i{width:12px;height:12px;border-radius:50%;background:#8883}
+.nw .side{width:min(14.5em,215px);flex:none;background:var(--side);display:flex;flex-direction:column;padding-bottom:12px;border-right:1px solid var(--hair);overflow:hidden}
+.nw .brand{display:flex;gap:8px;align-items:center;font-weight:600;padding:8px 14px 12px;font-size:1.05em}
+.nw .brand svg{width:20px;height:20px}
+.nw .sg{font-size:.82em;font-weight:600;color:var(--sec);padding:10px 14px 3px}
+.nw .si{display:flex;gap:8px;align-items:center;margin:1px 8px;padding:5px 8px;border-radius:7px;color:var(--ink)}
+.nw .si .n{margin-left:auto;color:var(--sec);font-size:.9em}
+.nw .si .n.att-t{color:var(--att)}
+.nw .si.on{background:var(--tint)}
+.nw .si.on .l{color:var(--atext);font-weight:600}
+.nw .si.off .l{color:var(--sec)}
+.nw .si .off-t{margin-left:auto;font-size:.8em;color:var(--sec)}
+.nw .sp{flex:1}
+.nw .setbtn{margin:0 8px;display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:7px;border:0;background:none;font:inherit;color:var(--ink);text-align:left}
+.nw .setbtn kbd{margin-left:auto}
+.nw .ic{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
+.nw .si .ic{color:var(--sec)}
+.nw .si.on .ic{color:var(--atext)}
+.nw kbd{color:color-mix(in srgb,var(--ink) 78%,var(--win))!important;font:600 .82em -apple-system,sans-serif;background:var(--fill);border-radius:5px;padding:1px 6px;color:var(--sec)}
+.nw .list{width:min(23em,330px);flex:none;border-right:1px solid var(--hair);display:flex;flex-direction:column;background:var(--win)}
+.nw .lh{padding:12px 12px 8px}
+.nw .search{display:flex;gap:8px;align-items:center;background:var(--fill);border-radius:8px;padding:6px 10px;color:var(--sec)}
+.nw .search .q{color:var(--ink)}
+.nw .rows{overflow:hidden;flex:1;padding:0 6px}
+.nw .rw{display:flex;gap:10px;padding:8px;border-radius:8px;position:relative}
+.nw .rw.sel{background:var(--tint)}
+.nw .rw.sel:before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:2px;background:var(--accent)}
+.nw .kind{width:2em;height:2em;border-radius:7px;background:var(--fill);display:grid;place-items:center;color:var(--sec);flex:none}
+.nw .rw .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nw .rw .s{color:var(--sec);font-size:.92em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.nw .rw .m{color:var(--sec);font-size:.85em;margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.nw .rw .b1{min-width:0;flex:1}
+.nw mark{background:var(--tint);color:var(--atext);border-radius:3px;font-weight:600;padding:0 1px}
+.nw .badge{align-self:flex-start;font-size:.82em;border-radius:9px;padding:0 7px;border:1px solid var(--hair);color:var(--sec);white-space:nowrap}
+.nw .badge.att{color:var(--att);border-color:currentColor}
+.nw .badge.er{color:var(--er);border-color:currentColor}
+.nw .badge.acc{color:var(--atext);border-color:currentColor}
+.nw .rd{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--win)}
+.nw .rh{padding:18px 24px 10px}
+.nw .rh h3{margin:0;font-size:1.55em;line-height:1.2}
+.nw .rh .meta{color:var(--sec);margin-top:3px}
+.nw .acts{display:flex;gap:8px;margin:12px 0 0;flex-wrap:wrap}
+.nw .tabs{display:inline-flex;background:var(--fill);border-radius:8px;padding:2px;margin:12px 0 0}
+.nw .tabs span{padding:3px 14px;border-radius:6px}
+.nw .tabs .on{background:var(--card);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.nw .rb{padding:6px 24px 20px;overflow:auto;flex:1}
+.nw .rb h4{margin:16px 0 4px;font-size:.88em;color:var(--sec);text-transform:none}
+.nw .rb ul{margin:0;padding-left:1.2em}
+.nw .rb li{margin:3px 0}
+.nw .q{color:var(--atext);font-size:.85em;margin-left:6px;white-space:nowrap}
+.nw .spk{display:flex;gap:10px;padding:6px 0}
+.nw .spk .who{width:5.5em;flex:none;font-weight:600}
+.nw .spk .tm{color:var(--sec);font-size:.85em;width:3.2em;flex:none}
+.nw .btn{font:inherit;font-weight:600;border-radius:8px;padding:5px 12px;border:1px solid var(--hair);background:var(--card);color:var(--ink);display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.nw .btn.pri{background:var(--accent);color:var(--onacc);border-color:transparent}
+.nw .btn.dng{color:var(--er)}
+.nw .btn.dng.fill{background:var(--er);color:#fff;border-color:transparent}
+.nw .btn.sm{padding:2px 9px;font-size:.92em}
+.nw .btn[disabled]{opacity:.45}
+.nw .sw{width:2.5em;height:1.45em;border-radius:1em;background:var(--hair);position:relative;flex:none}
+.nw .sw:after{content:"";position:absolute;top:.15em;left:.15em;width:1.15em;height:1.15em;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.nw .sw.on{background:var(--accent)}
+.nw .sw.on:after{left:1.2em}
+.nw .sel-c{display:inline-flex;gap:6px;align-items:center;color:var(--sec)}
+.nw .prog{height:4px;border-radius:2px;background:var(--hair);margin-top:6px}
+.nw .prog i{display:block;height:4px;border-radius:2px;background:var(--accent)}
+.nw .sh{font-size:.82em;font-weight:600;color:var(--sec);margin:18px 0 5px 4px}
+.nw .card{background:var(--card);border:1px solid var(--hair);border-radius:10px;padding:2px 14px}
+.nw .ft{color:var(--sec);font-size:.88em;margin:5px 4px 0}
+.nw .chip{font-size:.8em;border-radius:9px;padding:0 7px;background:var(--fill);color:var(--sec);white-space:nowrap}
+.nw .ok-t{color:var(--ok)}
+.nw .att-t{color:var(--att)}
+.nw .er-t{color:var(--er)}
+.nw .dim{opacity:.5}
+.nw .btn.def{box-shadow:0 0 0 2px var(--accent)}
+.nw .menu{width:300px;border-radius:10px;background:var(--glass);backdrop-filter:blur(30px);border:1px solid var(--hair);padding:5px;font-size:calc(13px*var(--ts));color:var(--ink)}
+.nw .mi{display:flex;gap:8px;padding:3px 10px;border-radius:5px;align-items:center}
+.nw .mi kbd{margin-left:auto;background:none}
+.nw .mi.hl{background:var(--accent);color:var(--onacc)}
+.nw .mi.hl kbd{color:var(--onacc)}
+.nw .msep{height:1px;background:var(--hair);margin:4px 8px}
+.nw .rdot{width:.6em;height:.6em;border-radius:50%;background:var(--er)}
+.nw .cap{white-space:nowrap;height:2.9em;border-radius:1.5em;background:var(--glass);backdrop-filter:blur(30px);border:1px solid var(--hair);display:inline-flex;align-items:center;gap:10px;padding:0 14px;font-weight:500;color:var(--ink);font-size:calc(14px*var(--ts))}
+.nw .bars{display:inline-flex;gap:3px;align-items:center;height:1.2em}
+.nw .bars i{width:3px;border-radius:2px;background:var(--accent)}
+.nw .wall{width:640px;padding:22px 16px;border-radius:12px;background:linear-gradient(135deg,#c9c3b6,#9a948a);display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:center}
+.nw .dark .wall{background:linear-gradient(135deg,#3a3630,#1f1c18)}
+.nw .blur{filter:blur(6px);user-select:none}
+.nw .big{font-size:1.6em;margin:0 0 4px}
+.nw .bars i{animation:b 1s ease-in-out infinite alternate}
+.nw to{transform:scaleY(.5)}
+.nw{width:1180px;height:720px}
+.nw .side{width:min(19em,250px)}
+.nw{flex-direction:column;font-size:calc(12.5px*var(--ts))}
+.nw .nt .wb{flex:1;display:flex;min-height:0}
+.nw .sp{flex:1}
+.nw .dot{width:.55em;height:.55em;border-radius:50%;flex:none;background:var(--sec)}
+.nw .dot.ok{background:var(--ok)}
+.nw .dot.acc{background:var(--accent)}
+.nw .dot.att{background:var(--att)}
+.nw .dot.er{background:var(--er)}
+.nw .dot.mute{background:var(--hair)}
+.nw .dot.ne{background:var(--sec)}
+.nw .ex{width:min(19em,250px);flex:none;background:var(--side);border-right:1px solid var(--hair);display:flex;flex-direction:column;min-width:0}
+.nw .exs{display:flex;gap:8px;align-items:center;margin:6px 10px;padding:6px 10px;border-radius:7px;background:var(--fill);color:var(--sec)}
+.nw .exs .qq{color:var(--ink)}
+.nw .exl{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 4px;color:var(--sec);font-weight:600;font-size:.9em}
+.nw .exl b{font-weight:600;margin-left:4px;opacity:.7}
+.nw .exl .ico{display:flex;gap:10px}
+.nw .exb{flex:1;overflow:hidden;padding:2px 0}
+.nw .grp{display:flex;gap:6px;align-items:center;padding:6px 14px 2px;color:var(--sec);font-size:.85em;font-weight:600}
+.nw .grp span{margin-left:auto;font-weight:400}
+.nw .tr2{display:flex;gap:9px;padding:6px 10px;margin:1px 6px;border-radius:7px;align-items:flex-start}
+.nw .tr2 .dot{margin-top:.45em}
+.nw .tr2.on{background:var(--tint)}
+.nw .tr2 .tx{min-width:0;flex:1}
+.nw .tr2 .a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.nw .tr2.on .a{color:var(--atext)}
+.nw .tr2 .b{color:var(--sec);font-size:.88em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nw .tr2 .b mark{white-space:normal}
+.nw .tr2 .c{font-size:.85em;margin-top:1px;color:var(--sec)}
+.nw .tr2 .c.acc{color:var(--atext)}
+.nw .tr2 .c.att{color:var(--att)}
+.nw .tr2 .c.er{color:var(--er)}
+.nw .nr{padding:18px 18px;color:var(--sec);text-align:center}
+.nw .exf{display:flex;align-items:center;padding:8px 14px;border-top:1px solid var(--hair);color:var(--sec)}
+.nw .lnk2{display:inline-flex;gap:8px;align-items:center}
+.nw .cn{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--win);position:relative}
+.nw .tbs{display:flex;align-items:stretch;height:2.7em;background:var(--side);border-bottom:1px solid var(--hair)}
+.nw .tb{flex:0 1 12em;display:flex;gap:7px;align-items:center;padding:0 10px 0 12px;border-right:1px solid var(--hair);color:var(--sec);min-width:0;max-width:15em}
+.nw .tb .tt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nw .tb.on{background:var(--win);color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
+.nw .tb .x{opacity:.5;display:grid}
+.nw .tb.pl{padding:0 12px}
+.nw .mk{color:var(--att);font-size:.8em}
+.nw .spin{display:inline-grid;color:var(--atext)}
+.nw .cmdb{display:flex;gap:8px;align-items:center;padding:0 14px;color:var(--sec)}
+.nw .crb{display:flex;align-items:center;height:2.6em;padding:0 12px 0 16px;border-bottom:1px solid var(--hair);color:var(--sec)}
+.nw .pth{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em}
+.nw .ibs{display:flex;gap:2px}
+.nw .ib{width:2.1em;height:2.1em;display:grid;place-items:center;border-radius:6px;color:var(--sec)}
+.nw .ib.on{background:var(--tint);color:var(--atext)}
+.nw .fmt{display:flex;align-items:center;gap:2px;height:2.7em;padding:0 12px;border-bottom:1px solid var(--hair);background:var(--fill);color:var(--sec)}
+.nw .fmt .f{min-width:2em;height:2em;display:inline-grid;place-items:center;padding:0 5px;border-radius:6px;font-weight:600}
+.nw .fmt i{width:1px;height:1.3em;background:var(--hair);margin:0 6px}
+.nw .fmt .cb{margin-left:auto;gap:6px;display:inline-flex;align-items:center;color:var(--atext)}
+.nw .strip{display:flex;align-items:center;gap:10px;min-height:2.3em;padding:0 16px;border-bottom:1px solid var(--hair);font-size:.95em}
+.nw .strip.att{background:color-mix(in srgb,var(--att) 11%,transparent)}
+.nw .strip.er{background:color-mix(in srgb,var(--er) 11%,transparent)}
+.nw .strip.acc{background:var(--tint)}
+.nw .strip.ne{background:var(--fill)}
+.nw .lnk{color:var(--atext);font-weight:600;margin-left:10px;white-space:nowrap}
+.nw .ed{flex:1;overflow:auto;padding:0 0 24px}
+.nw .dh{padding:20px 24px 8px 5.4em}
+.nw .dh h1{margin:0;font-size:1.9em;line-height:1.2}
+.nw .dm{display:flex;gap:6px;align-items:center;margin-top:8px;color:var(--sec);flex-wrap:wrap}
+.nw .chip2{border:1px solid var(--hair);border-radius:6px;padding:0 8px;font-size:.9em}
+.nw .vs{display:inline-flex;background:var(--fill);border-radius:7px;padding:2px}
+.nw .vs span{padding:2px 12px;border-radius:5px}
+.nw .vs .on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.nw .blk{display:flex;padding:2px 28px 2px 0}
+.nw .gt{width:4.2em;flex:none;text-align:right;padding:.55em 10px 0 0;font:.74em ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--sec);position:relative;letter-spacing:.02em}
+.nw .gt:after{content:"";position:absolute;right:0;top:3px;bottom:3px;width:3px;border-radius:2px}
+.nw .gt.ag:after{background:var(--accent)}
+.nw .gt.you:after{background:var(--ink)}
+.nw .gt.stt:after{background:var(--sec);opacity:.5}
+.nw .noauth .gt{visibility:hidden}
+.nw .bd{flex:1;min-width:0;padding-left:6px;line-height:1.6;font-size:1.04em}
+.nw .bd h2{margin:.5em 0 .2em;font-size:1.3em}
+.nw .bd p{margin:.3em 0}
+.nw .bd ul{margin:.2em 0;padding-left:1.3em}
+.nw .qc{font:.82em ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--fill);border-radius:4px;padding:1px 6px;color:var(--atext)}
+.nw .bd table{border-collapse:collapse;width:100%;margin:.4em 0;font-size:.97em}
+.nw .bd th{text-align:left;color:var(--sec);font-weight:600;font-size:.88em}
+.nw .bd td,.nw .bd th{border:1px solid var(--hair);padding:7px 10px;vertical-align:top}
+.nw .bd tr.you td{background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.nw .by{font-size:.85em;color:var(--sec)}
+.nw .cm{background:var(--tint);border-bottom:2px solid var(--accent);border-radius:2px}
+.nw .sel{background:rgba(120,160,255,.35);border-radius:2px}
+.nw .pop{display:flex;flex-direction:column;gap:8px;position:absolute;margin-top:6px;width:20em;padding:10px;border-radius:10px;background:var(--card);border:1px solid var(--hair);box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:3;font-size:.95em}
+.nw .pop .pt{display:flex;gap:6px;align-items:center;font-weight:600}
+.nw .pop .pi{border:1px solid var(--accent);border-radius:7px;padding:6px 8px;display:block}
+.nw .pop .pa{display:flex;justify-content:flex-end;gap:12px;align-items:center}
+.nw .caret2{display:inline-block;width:1px;height:1em;background:var(--ink);vertical-align:-.15em;margin-left:1px}
+.nw .find{display:flex;align-items:center;gap:8px;margin:6px 28px 6px 5.4em;padding:5px 10px;border-radius:7px;background:var(--fill);color:var(--sec)}
+.nw .tl{display:flex;gap:12px;align-items:baseline}
+.nw .tl b{width:5.5em;flex:none}
+.nw .tl span{flex:1}
+.nw .was{margin:2px 0 4px 6.8em;color:var(--sec);text-decoration:line-through;font-size:.92em}
+.nw .df{margin:12px 28px 0 5.4em;border:1px solid var(--hair);border-radius:8px;overflow:hidden;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
+.nw .dl{display:flex;gap:10px;padding:5px 10px}
+.nw .dl .gm{width:1em;color:var(--sec)}
+.nw .dl .gx{flex:1}
+.nw .dl .by2{color:var(--sec);font-size:.85em}
+.nw .dl.rm{background:color-mix(in srgb,var(--er) 12%,transparent)}
+.nw .dl.rm .gm{color:var(--er)}
+.nw .dl.ad{background:color-mix(in srgb,var(--ok) 13%,transparent)}
+.nw .dl.ad .gm{color:var(--ok)}
+.nw .insp{width:min(23em,300px);flex:none;border-left:1px solid var(--hair);background:var(--side);display:flex;flex-direction:column;min-width:0}
+.nw .its{display:flex;align-items:center;gap:4px;height:2.7em;padding:0 10px;border-bottom:1px solid var(--hair);color:var(--sec)}
+.nw .it{display:inline-flex;gap:6px;align-items:center;padding:3px 8px;border-radius:6px}
+.nw .it.on{background:var(--tint);color:var(--atext)}
+.nw .it sup{font-size:.75em;color:var(--sec)}
+.nw .ip{flex:1;overflow:auto;padding:10px 12px}
+.nw .ipf{display:flex;gap:6px;margin-bottom:8px}
+.nw .chip3{border:1px solid var(--hair);border-radius:12px;padding:0 10px;font-size:.88em;color:var(--sec)}
+.nw .chip3.on{background:var(--tint);color:var(--atext);border-color:transparent}
+.nw .th{border:1px solid var(--hair);border-radius:8px;padding:8px 10px;margin-bottom:8px;background:var(--win)}
+.nw .th.res{opacity:.6}
+.nw .tq{color:var(--sec);font-size:.9em;border-left:2px solid var(--accent);padding-left:8px;margin-bottom:4px}
+.nw .tm{font-size:.88em;color:var(--sec)}
+.nw .tm b{color:var(--ink)}
+.nw .tx2{margin:3px 0}
+.nw .ta{display:flex;gap:2px}
+.nw .ta .lnk{margin:0 12px 0 0;font-size:.92em}
+.nw .ipb{padding:10px 12px;border-top:1px solid var(--hair)}
+.nw .hp2{color:var(--sec);font-size:.88em;margin-top:6px}
+.nw .he{display:flex;gap:10px;padding:0 0 12px;position:relative}
+.nw .hd{width:.7em;height:.7em;border-radius:50%;margin-top:.45em;flex:none;background:var(--sec)}
+.nw .hd.ag{background:var(--accent)}
+.nw .hd.you{background:var(--ink)}
+.nw .hm{font-size:.88em;color:var(--sec)}
+.nw .hm b{color:var(--ink);font-family:ui-monospace,Menlo,monospace}
+.nw .hx{margin:1px 0 2px}
+.nw .ish{font-size:.8em;font-weight:600;color:var(--sec);margin:14px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.nw .ish:first-child{margin-top:2px}
+.nw .tgr{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--hair)}
+.nw .kv{display:flex;justify-content:space-between;gap:10px;padding:4px 0;color:var(--sec)}
+.nw .kv span:last-child{color:var(--ink);text-align:right}
+.nw .acl{display:flex;flex-direction:column}
+.nw .acl span{display:flex;gap:8px;align-items:center;padding:6px 0}
+.nw .acl kbd{margin-left:auto}
+.nw .sbar{height:2.1em;flex:none;display:flex;align-items:center;gap:14px;padding:0 12px;background:var(--side);border-top:1px solid var(--hair);color:var(--sec);font-size:.9em}
+.nw .sbar .sb{display:inline-flex;gap:14px;align-items:center}
+.nw .sbar .sb>span{display:inline-flex;gap:6px;align-items:center}
+.nw .pb{display:inline-block;width:8em;height:4px;border-radius:2px;background:var(--hair);margin-left:8px}
+.nw .pb i{display:block;height:4px;border-radius:2px;background:var(--accent)}
+.nw .emp{flex:1;display:grid;place-items:center}
+.nw .em{text-align:center;max-width:26em}
+.nw .mk0{width:3.2em;height:3.2em;margin:0 auto 12px;color:var(--ink);opacity:.9}
+.nw .mk0 svg{width:100%;height:100%}
+.nw .e1{font-weight:600;font-size:1.2em}
+.nw .e2{color:var(--sec);margin:4px 0 14px}
+.nw .sr{display:flex;flex-direction:column;gap:6px;align-items:center;color:var(--sec)}
+.nw .sr span{display:flex;gap:16px;align-items:center;justify-content:space-between;width:19em}
+.nw .pal{position:absolute;left:50%;top:5em;transform:translateX(-50%);width:30em;background:var(--card);border:1px solid var(--hair);border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.45);overflow:hidden;z-index:5}
+.nw .pi2{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--hair);color:var(--sec)}
+.nw .pr{display:flex;justify-content:space-between;padding:7px 14px}
+.nw .pr.on{background:var(--tint)}
+.nw .pr.on span:first-child{color:var(--atext);font-weight:600}
+.nw .pm{color:var(--sec)}
+/* ===== v4: softer shapes, readability, nav, real app window ===== */
+:root{--muted:#C2BAAE}
+:root[data-theme="light"]{--muted:#554E45}
+body{font-weight:400}
+p{font-weight:400}
+.lead{color:var(--muted);font-weight:400;font-size:clamp(1.1rem,1.9vw,1.4rem);max-width:30em}
+.lbl{font:500 14px/1.4 var(--font);letter-spacing:.01em}
+.lbl:before,.lbl:after{content:none}
+.meta{font:400 15px var(--font);color:var(--muted)}
+.hint{font:400 15px var(--font);color:var(--muted)}
+.stage .hint,.hint{color:var(--muted)}
+.note-sim{font:400 14px/1.5 var(--font)!important;color:var(--muted)!important}
+/* nav: floating rounded bar, links centred, tools on the right */
+.nav{top:0;height:auto;background:none;border:0;backdrop-filter:none;padding:12px 0 0}
+.nav .wrap{height:60px;width:min(1180px,100% - 32px);padding:0 10px 0 18px;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);border:1px solid var(--hair);border-radius:20px;gap:12px}
+.nav .wrap>nav{margin-inline:auto}
+.nav ul{margin:0}
+.nav li a{font:500 15px var(--font);color:var(--muted);border-radius:10px;padding:10px 14px}
+.nav li a:before,.nav li a:after{content:none}.nav li a:hover{color:var(--ink);background:var(--tint)}
+.ibtn{border-radius:12px;font:600 14px var(--font)}.ibtn:hover{background:var(--tint)}
+/* buttons */
+.btn{border-radius:12px;font:600 15px var(--font);min-height:44px;padding:0 20px}
+.btn.ghost{border-color:var(--hair)}
+.cta-col .btn{border-radius:14px;min-height:56px;padding:0 30px;font-size:17px}
+.btn.sm{min-height:44px}
+/* hero: stacked text so the right side stays free for the mark */
+.top{grid-template-columns:1fr;gap:24px;margin-top:-1vw}
+.cta-col{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.hero .wrap{position:relative;z-index:1}
+/* rounded surfaces */
+.card{border-radius:22px;border:1px solid var(--hair)}
+.seg{gap:6px}.seg button{border-radius:10px;font:600 14px var(--font)}
+.kc{border-radius:12px;font:500 14px var(--font)}.kc .k{font-family:var(--mono);font-size:13px}
+.clip-i{border-radius:14px;font-size:1rem}.clip-i small{font:400 13px var(--font)}
+.doc{border-radius:14px;font-size:1rem}.doc small{font:500 13px var(--font);color:var(--muted)}
+.wall{border-radius:18px}
+.diff{border-radius:14px;overflow:hidden;font:14px/1.55 var(--mono)}
+.cmp-h .pill{border-radius:999px;padding:3px 12px;font:600 13px var(--font)}
+.note{border-radius:14px;font:400 15px/1.6 var(--font)}
+.panel{border-radius:20px}.flt button{border-radius:8px}.tag{border-radius:7px}
+.toast{border-radius:12px;font:500 14px var(--font)}
+.stats{border:0;gap:14px;grid-template-columns:repeat(4,1fr)}
+.stat,.stat+.stat{padding:30px 26px;border:1px solid var(--hair);border-radius:22px;background:color-mix(in srgb,var(--fill) 70%,transparent)}
+.stat .l{font:600 14px var(--font);color:var(--accent-text)}.stat .l:before,.stat .l:after{content:none}
+.stat .c{font-size:1rem;color:var(--muted);max-width:26ch}
+@media (max-width:860px){.stats,.mini-stats{grid-template-columns:1fr 1fr!important}.stat,.stat+.stat{padding:24px 20px}.stat:nth-child(n){border-right:1px solid var(--hair);border-bottom:1px solid var(--hair);padding-left:20px}}
+@media (max-width:480px){.stats,.mini-stats{grid-template-columns:1fr!important}}
+.mini-stats{margin-top:56px}
+.feat .tx{color:var(--muted);font-size:1.08rem}
+.feat ul{font:400 16px/1.5 var(--font);color:var(--muted)}.feat li:before{content:"→ "}
+.feat .no{font:500 14px var(--font);color:var(--muted)}
+.cols{border:0;gap:14px}
+.col,.col+.col{padding:28px;border:1px solid var(--hair);border-radius:22px;background:color-mix(in srgb,var(--fill) 70%,transparent)}
+.col p{color:var(--muted);font-size:1rem}.col h3{font-weight:500}
+.steps{border-top:0;gap:14px;font:400 16px/1.5 var(--font)}
+.steps li,.steps li+li{border:1px solid var(--hair);border-radius:20px;padding:24px;color:var(--muted)}
+.steps b{font:600 17px var(--font);color:var(--ink)}.steps b:before{font-family:var(--mono);font-size:14px}
+.sha,footer{font-family:var(--font)}.sha{font:400 13px var(--mono)}
+details{border:1px solid var(--hair);border-radius:18px;padding:0 22px;margin-bottom:10px;background:color-mix(in srgb,var(--fill) 55%,transparent)}
+details p{color:var(--muted);font-size:1.05rem}summary{font-size:1.2rem;font-weight:500}
+.dlbar{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:clamp(22px,4vw,44px) clamp(22px,3vw,44px);margin-top:clamp(32px,5vw,56px);border:1px solid var(--accent);border-radius:clamp(22px,3vw,36px);background:var(--accent);color:var(--onacc);text-decoration:none;font-size:clamp(1.8rem,6.4vw,5.6rem);letter-spacing:-.045em;line-height:1;font-weight:300;transition:background .2s,color .2s}
+.dlbar:hover{background:transparent;color:var(--accent-text)}.dlbar .arr{font-family:var(--mono);transition:transform .2s}.dlbar:hover .arr{transform:translateX(8px)}
+footer{font:400 14px var(--font);color:var(--muted)}footer a{color:var(--muted)}
+/* the real app window */
+.winwrap{margin:clamp(36px,5vw,56px) auto 0}
+.nw{--win:#1C1915;--side:#141210;--card:#26221E;--ink:#F1EEE9;--sec:#A39B8F;--hair:rgba(255,255,255,.11);--accent:#6BBDAB;--atext:#6BBDAB;--tint:rgba(107,189,171,.20);--onacc:#161310;--ok:#32D74B;--att:#FF9F0A;--er:#FF6961;--fill:rgba(255,255,255,.08)}
+:root[data-theme="light"] .nw{--win:#F6F4F0;--side:#E7E4DE;--card:#fff;--ink:#191610;--sec:#6B645A;--hair:rgba(25,22,16,.11);--accent:#267C6C;--atext:#036152;--tint:rgba(38,124,108,.14);--onacc:#fff;--ok:#1E8E3E;--att:#B25E00;--er:#D70015;--fill:rgba(25,22,16,.06)}
+.nw{display:flex;flex-direction:column;width:100%;height:min(700px,90vh);min-height:620px;font:400 13.5px/1.45 var(--font);letter-spacing:normal;text-align:left;background:var(--win);color:var(--ink);border:1px solid var(--hair);border-radius:16px;overflow:hidden;box-shadow:var(--elev);position:relative}
+.nw .wb{flex:1;display:flex;min-height:0}
+.nw .nw-fallback{padding:28px}.nw .nw-fallback h2{font-size:1.6rem;font-weight:700;letter-spacing:-.02em}.nw .nw-fallback p{margin-top:10px}
+.nw h1,.nw h2,.nw h3,.nw h4,.nw h5{letter-spacing:normal;line-height:1.2;text-wrap:wrap}
+.nw h1{font-weight:700}.nw h2{font-weight:700}
+.nw p{margin:.3em 0;font-weight:400}
+.nw button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left;padding:0}
+.nw .btn{min-height:0;padding:5px 12px;border-radius:8px;font:inherit;font-weight:600;text-decoration:none;transition:none;justify-content:flex-start}
+.nw .btn.pri{background:var(--accent);color:var(--onacc);border:1px solid transparent}.nw .btn.pri:hover{background:var(--accent);color:var(--onacc);filter:brightness(1.08)}
+.nw .btn[disabled]{opacity:.45;cursor:default;filter:none}.nw .btn.sm{padding:2px 9px;font-size:.92em;justify-content:center}
+.nw kbd{border:0;font-family:var(--font)}
+.nw input,.nw textarea{font:inherit;color:inherit}
+.nw .exs{cursor:text}.nw .exs input{flex:1;min-width:0;background:none;border:0;outline:0;padding:0;color:var(--ink)}.nw .exs input::placeholder{color:var(--sec);opacity:1}.nw .exs input::-webkit-search-cancel-button{display:none}
+.nw .tr2{width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}.nw .tr2:hover{background:var(--fill)}.nw .tr2.on{background:var(--tint)}
+.nw .tr2 .tx>span{display:block}
+.nw .tb{border:0;background:none;font:inherit;cursor:pointer;text-align:left;border-right:1px solid var(--hair)}
+.nw .crb .ib{border:0;background:none;cursor:pointer;padding:0}.nw .crb .ib:hover{background:var(--fill)}.nw .crb .ib.on{background:var(--tint);color:var(--atext)}
+.nw .fmt .f{border:0;background:none;color:inherit}.nw .fmt .cb{cursor:pointer;padding:0 8px;border-radius:6px}.nw .fmt .cb:hover{background:var(--tint)}
+.nw .vs span{cursor:pointer}
+.nw .it{border:0;background:none;color:var(--sec);cursor:pointer;font:inherit}.nw .it.on{background:var(--tint);color:var(--atext)}
+.nw .chip3{background:none;font:inherit;cursor:pointer;color:var(--sec)}.nw .chip3.on{background:var(--tint);color:var(--atext);border-color:transparent}
+.nw .th .ta .lnk{background:none;border:0;color:var(--atext);cursor:pointer;font:inherit;font-weight:600;margin:0 12px 0 0;padding:0}
+.nw .pop .pa .lnk{background:none;border:0;color:var(--atext);cursor:pointer;font:inherit;font-weight:600}
+.nw .ed{position:relative}
+.nw .blk{position:relative}
+.nw .cbub{position:absolute;right:14px;top:4px;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--card);border:1px solid var(--hair);color:var(--sec);opacity:0;cursor:pointer;padding:0}
+.nw .blk:hover .cbub,.nw .cbub:focus-visible{opacity:1}.nw .cbub:hover{color:var(--atext);border-color:var(--accent)}
+.nw .pop{left:5.4em;right:28px;width:auto;max-width:24em}.nw .pop .pi textarea{width:100%;background:none;border:0;outline:0;resize:none;color:var(--ink)}
+.nw .pop .tq{color:var(--sec);font-size:.9em;border-left:2px solid var(--accent);padding-left:8px}
+.nw .ed .dh h1{color:var(--ink)}
+.nw .sbar .sb>span,.nw .sbar .sb{gap:14px}
+.nw.hide .exb,.nw.hide .ed,.nw.hide .pth,.nw.hide .tbs .tt,.nw.hide .ip{filter:blur(7px);user-select:none}
+.nw.locked .ed{opacity:.8}
+.nw .df .dl{display:flex;gap:10px;padding:5px 10px}
+.nw .ex,.nw .insp{min-height:0}
+.nw .exb,.nw .ip,.nw .ed{overflow:auto}.nw .exb{overflow-x:hidden}
+.nw .nr{padding:18px}
+@media (max-width:980px){.nw .insp{display:none}}
+@media (max-width:720px){.nw{min-height:0;height:auto;max-height:none}.nw .wb{flex-direction:column}.nw .ex{width:auto;max-height:230px;border-right:0;border-bottom:1px solid var(--hair)}.nw .cn{min-height:520px}.nw .gt{display:none}.nw .dh{padding-left:18px}.nw .insp{display:flex;width:auto;border-left:0;border-top:1px solid var(--hair);max-height:380px}.nw .tbs .tb:nth-child(n+3){display:none}}
+
+.nw kbd,.nw .setbtn kbd{color:color-mix(in srgb,var(--ink) 78%,var(--win))}
+/* ===== v5: demos start by themselves, fixed-size boxes; real launcher tiles ===== */
+@keyframes bl{50%{opacity:0}}
+@keyframes shim{to{background-position:-200% 0}}
+@keyframes rdp{50%{opacity:.35}}
+/* meeting demo = a mini Notes window (same classes as the hero window) */
+.nw.nwv{height:auto;min-height:0;box-shadow:none;width:100%;border-radius:18px}
+.nwv .crb{height:2.8em}
+.nwv .recst{display:flex;align-items:center;gap:8px;color:var(--ink);font-size:.98em;min-width:0}
+.nwv .recst span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rdot{flex:none;width:9px;height:9px;border-radius:50%;background:var(--sec)}
+.rdot.rec{background:var(--er);animation:rdp 1.1s ease-in-out infinite}.rdot.gen{background:var(--accent)}.rdot.ok{background:var(--ok)}
+.recbody{display:grid;grid-template-columns:1fr 1fr;height:392px}
+.recpane{position:relative;min-width:0;overflow:hidden;padding:10px 0 12px}
+.recpane+.recpane{border-left:1px solid var(--hair)}
+.recpane .ish{padding-left:14px;margin:4px 0 8px}
+.nwv .blk{opacity:0;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease;padding:2px 14px 2px 0}
+.nwv .blk.on{opacity:1;transform:none}
+.nwv .gt{width:3.6em;font-size:.78em}
+.nwv .bd h2{font-size:1.15em}
+.nwv .bd{font-size:1em}
+.gen{position:absolute;left:16px;right:16px;top:44px;display:grid;gap:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.gen.show{opacity:1}
+.gen i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--fill),color-mix(in srgb,var(--accent) 35%,transparent),var(--fill));background-size:200% 100%;animation:shim 1.2s linear infinite}
+.gen i:nth-child(2){width:82%}.gen i:nth-child(3){width:64%}.gen i:nth-child(4){width:90%}
+@media (max-width:720px){.recbody{grid-template-columns:1fr;height:640px}.recpane+.recpane{border-left:0;border-top:1px solid var(--hair)}.nwv .gt{display:block}}
+/* dictation: reserve space for the longest state */
+.feat .card .heard{height:4.8em;overflow:hidden;margin:0 0 4px}
+.feat .card .doc{height:108px;overflow:hidden}
+/* tiles: real launcher panels, same fixed size */
+.two{align-items:stretch}
+.tile{display:flex;flex-direction:column;border:1px solid var(--hair);border-radius:26px;padding:24px;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--accent) 13%,transparent) 0 1px,transparent 1px 6px),color-mix(in srgb,var(--fill) 85%,transparent);min-width:0}
+.tile .lbl{margin-bottom:16px}
+.tile .panel{width:100%;box-shadow:0 24px 60px -28px rgba(0,0,0,.7)}
+.tile .body{height:268px;min-height:0;max-height:none}
+.tile .lst{overflow:hidden}
+.tile .field{height:54px}
+.qtxt{flex:1;min-width:0;font:300 20px var(--font);white-space:nowrap;overflow:hidden;text-overflow:clip}
+.qtxt.ph{color:var(--secondary)}
+.tcar{display:inline-block;width:2px;height:24px;margin-left:-8px;background:var(--accent);animation:bl 1s steps(2) infinite;flex:none}
+.tile .seg{margin:18px 0 0}
+.tile .note-sim{margin-top:14px;flex:1}
+.tile .prev{width:44%}
+@media (max-width:640px){.tile .prev{display:none!important}.tile{padding:16px}}
+
+.nw li:before{content:none!important}
+.recbody{height:474px}
+.feat .nw ul{display:block;font:inherit;color:inherit;list-style:disc;margin:.2em 0}.feat .nw li{margin:0}
+.qtxt{flex:0 1 auto}.field .tag{margin-left:auto}
+.row.on{background:var(--tint)}.row.on:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--accent)}.row.on .s,.row.on .r{color:color-mix(in srgb,var(--ink) 80%,var(--bg))}
+@media (max-width:720px){.recbody{grid-template-columns:1fr;height:780px}.recpane+.recpane{border-left:0;border-top:1px solid var(--hair)}}
+
+/* ===== v5.1 mobile ===== */
+@media (max-width:860px){
+ .top{margin-top:22px}
+ h1{font-size:clamp(3rem,15vw,5rem)}
+}
+@media (max-width:720px){
+ .winwrap{margin-top:28px}
+ .nw:not(.nwv) .ex{display:none}
+ .nw:not(.nwv){height:auto;min-height:0}
+ .nw:not(.nwv) .wb{flex-direction:column}
+ .nw:not(.nwv) .cn{flex:none;height:600px;min-height:0}
+ .nw:not(.nwv) .ed{flex:1;min-height:0}
+ .nw .tbs{overflow-x:auto;scrollbar-width:none}.nw .tbs::-webkit-scrollbar{display:none}
+ .nw .tbs .tb,.nw .tbs .tb:nth-child(n+3){display:flex;flex:0 0 auto;max-width:12em}
+ .nw .tbs .cmdb{display:none}
+ .nw .crb{min-width:0;gap:8px}
+ .nw .crb .pth{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .nw .crb .sp{display:none}
+ .nw .fmt{overflow-x:auto;scrollbar-width:none}.nw .fmt::-webkit-scrollbar{display:none}
+ .nw .fmt>*{flex:none}
+ .nw .fmt .cb{margin-left:8px}
+ .nw .dh{padding:16px 16px 6px}.nw .dh h1{font-size:1.45em}
+ .nw .dm .sp{display:none}
+ .nw .vs{margin-top:4px}
+ .nw:not(.nwv) .insp{display:flex;height:380px;max-height:none;width:auto}
+ .nw .pop{left:12px;right:12px;max-width:none}
+ .nw .sbar .sb>span:nth-child(2){display:none}
+}
+@media (max-width:480px){
+ .stats{grid-template-columns:1fr 1fr!important;gap:10px}
+ .stat,.stat+.stat{padding:18px 16px;border-radius:18px}
+ .stat .n{font-size:2.5rem}
+ .stat .l{margin-top:12px;font-size:13px}
+ .stat .c{font-size:.9rem;margin-top:4px}
+ .mini-stats{grid-template-columns:repeat(3,1fr)!important;gap:8px;margin-top:36px}
+ .mini-stats .stat,.mini-stats .stat+.stat{padding:14px 12px}
+ .mini-stats .stat .n{font-size:1.9rem}.mini-stats .stat .n small{font-size:.5em;margin-left:2px}
+ .mini-stats .stat .c{display:none}
+ .band{padding:72px 0}
+ .feat{padding:48px 0;gap:28px}
+ .feat h2{font-size:clamp(2.2rem,12vw,3rem)}
+ .dlbar{padding:20px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+<div class="scrollbar" aria-hidden="true"></div>
+
+<header class="nav" data-screen="land-nav" id="nav">
+ <div class="wrap">
+  <a class="brand" href="#top" aria-label="Lintel"><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M99.01 19.82A112 112 0 1 1 19.82 99.01L64.25 110.92A66 66 0 1 0 110.92 64.25Z"/><circle fill="var(--accent)" cx="128" cy="128" r="34"/></svg>Lintel</a>
+  <nav aria-label="Primary"><ul>
+   <li><a href="#features" data-i18n="nav.features">features</a></li>
+   <li><a href="#privacy" data-i18n="nav.privacy">privacy</a></li>
+   <li><a href="#install" data-i18n="nav.install">install</a></li>
+   <li><a href="#faq" data-i18n="nav.faq">faq</a></li>
+  </ul></nav>
+  <div class="tools">
+   <a class="btn ghost hide-s" href="https://github.com/lintel-app/lintel" rel="noopener" data-i18n="nav.star">star on github</a>
+   <button class="ibtn" id="lang" type="button" aria-label="PL, Polski" lang="pl">PL</button>
+   <button class="ibtn" id="theme" type="button" aria-label="Toggle theme"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="4"/><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M16 4l-1.4 1.4M5.4 14.6L4 16"/></svg></button>
+   <a class="btn nav-dl" href="#install" data-i18n="cta.dl">Download for Mac</a>
+  </div>
+ </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top" data-screen="land-hero">
+ <canvas id="field" aria-hidden="true"></canvas>
+ <div class="wrap">
+  <p class="lbl" data-i18n="hero.lbl">meeting notes that stay on your Mac</p>
+  <h1><span class="l1" data-i18n="hero.l1">Talk.</span><span class="l2" data-i18n="hero.l2">Lintel remembers.</span></h1>
+  <div class="top">
+   <p class="lead" data-i18n="hero.lead">Lintel records your meetings, tells the speakers apart and writes notes you can edit, comment on and correct. It runs on models on your Mac, and you choose which ones.</p>
+   <div class="cta-col">
+    <a class="btn" href="#install" data-i18n="cta.dl">Download for Mac</a>
+    <p class="meta"><span data-i18n="hero.req">macOS 26 · Apple silicon</span> · <span data-assumption="size">8 MB</span> · MIT</p>
+   </div>
+  </div>
+
+  <div class="winwrap">
+   <div class="nw" id="nw" data-screen="land-notes-window" role="group" aria-label="Lintel Notes window, interactive demo"><div class="nw-fallback"><h2>Orchard weekly sync</h2><p>The team agreed to ship the new onboarding on 12 Nov and to postpone the pricing page.</p></div></div>
+   <p class="hint" id="nwHint">try: comment a block, then press Revise. Or open another note.</p>
+  </div>
+ </div>
+</section>
+
+<div class="wrap" data-screen="land-stats">
+ <div class="stats">
+  <div class="stat"><div class="n">3<small>h</small></div><p class="l" data-i18n="st1l">one meeting</p><p class="c" data-i18n="st1c">Recorded, transcribed and written up, up to three hours.</p></div>
+  <div class="stat"><div class="n">2</div><p class="l" data-i18n="st2l">audio sources</p><p class="c" data-i18n="st2c">Your microphone and the system audio.</p></div>
+  <div class="stat"><div class="n">90<small data-i18n="st3u">days</small></div><p class="l" data-i18n="st3l">kept, by default</p><p class="c" data-i18n="st3c">You choose how long. Edited notes are never deleted.</p></div>
+  <div class="stat"><div class="n">0</div><p class="l" data-i18n="st4l">uploads</p><p class="c" data-i18n="st4c">By default. Models run on your Mac, and the choice is yours.</p></div>
+ </div>
+</div>
+
+<section class="band" data-screen="land-manifesto" aria-label="Manifesto">
+ <div class="wrap"><p class="mf" data-i18n="mf"><span style="--i:0">Meetings</span> <span style="--i:1">are</span> <span style="--i:2">where</span> <span style="--i:3">decisions</span> <span style="--i:4">get</span> <span style="--i:5">made</span> <span style="--i:6">and</span> <span style="--i:7">then</span> <span style="--i:8">forgotten.</span> <span style="--i:9">Lintel</span> <span style="--i:10">listens</span> <span style="--i:11">on</span> <span style="--i:12">your</span> <span style="--i:13">Mac,</span> <span style="--i:14">writes</span> <span style="--i:15">the</span> <span style="--i:16">notes,</span> <span style="--i:17">lets</span> <span style="--i:18">you</span> <span style="--i:19">correct</span> <span style="--i:20">them,</span> <span style="--i:21">and</span> <span style="--i:22">shows</span> <span style="--i:23">who</span> <span style="--i:24">wrote</span> <span style="--i:25">every</span> <span style="--i:26">line:</span> <span style="--i:27">the</span> <span style="--i:28">recognizer,</span> <span style="--i:29">the</span> <span style="--i:30">model</span> <span style="--i:31">or</span> <span style="--i:32">you.</span></p></div>
+</section>
+
+<div class="wrap" id="features">
+ <section class="feat below" data-screen="land-record" aria-labelledby="h-rec">
+  <div class="hd"><p class="no">01 / 03</p><h2 id="h-rec" data-i18n="f1.h">Record</h2><p class="tx" data-i18n="f1.p">Start a recording from the menu bar. Lintel captures your microphone and the system audio, then tells the speakers apart once the meeting is over. Polish and English, even in one sentence.</p>
+   <ul><li data-i18n="f1.l1">every point links to the moment it was said</li><li data-i18n="f1.l2">the audio is encrypted while it waits and deleted once the notes are done</li></ul></div>
+  <div class="rec-wrap">
+   <div class="nw nwv" id="rec" data-screen="land-record-demo" role="group" aria-label="Meeting recording demo">
+    <div class="crb"><span class="pth" id="recPath"></span><span class="sp"></span><span class="recst" aria-live="polite"><i class="rdot" id="recDot"></i><span id="recSt">Ready</span></span></div>
+    <div class="recbody">
+     <div class="recpane"><div class="ish" id="recH1">Transcript</div><div id="recTr"></div></div>
+     <div class="recpane"><div class="ish" id="recH2">Notes</div><div id="recNotes"></div><div class="gen" id="recGen" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+    </div>
+    <div class="sbar" id="recSb"></div>
+   </div>
+   <div class="ctl"><button class="btn" id="recBtn" type="button">Play the meeting</button></div>
+   <p class="note-sim" data-i18n="f1.note">simulation with fictional data.</p>
+  </div>
+ </section>
+
+ <section class="feat below" data-screen="land-trust" aria-labelledby="h-trust">
+  <div class="hd"><p class="no">02 / 03</p><h2 id="h-trust" data-i18n="f2.h">Correct</h2><p class="tx" data-i18n="f2.p">Notes are a document, not a printout. Edit any line, comment on a block and ask the agent to revise only what you commented. It never overwrites a block you wrote, and every version stays in History.</p>
+   <ul><li data-i18n="f2.l1">each block shows who wrote it: AI, you or speech recognition</li><li data-i18n="f2.l2">compare two versions and restore either</li></ul></div>
+  <div class="card">
+   <div class="cmp-h"><span class="mono" data-i18n="f2.cmp">compare</span><span class="pill">AI 14:52</span><span aria-hidden="true">→</span><span class="pill you">You 15:02</span></div>
+   <div class="diff" id="diff">
+    <div class="dfl ctx">## Decisions</div>
+    <div class="dfl del" id="dDel"><b>−</b><span data-i18n="f2.d1">Pricing page moves to the next sprint.</span><em>AI</em></div>
+    <div class="dfl add" id="dAdd"><b>+</b><span data-i18n="f2.d2">Pricing page moves to the next sprint (Marek confirmed).</span><em>You</em></div>
+   </div>
+   <div class="ctl"><button class="btn ghost" id="cmpAi" type="button" data-i18n="f2.restore">Restore the AI version</button><button class="btn" id="cmpYou" type="button" data-i18n="f2.keep">Keep mine</button></div>
+   <p class="note-sim" id="cmpNote" aria-live="polite" data-i18n="f2.hint">Your version is current.</p>
+  </div>
+ </section>
+
+ <section class="feat below" data-screen="land-dictate" aria-labelledby="h-dict">
+  <div class="hd"><p class="no">03 / 03</p><h2 id="h-dict" data-i18n="f3.h">Dictate</h2><p class="tx" data-i18n="f3.p">Hold a key, speak, let go. A model on your Mac removes the “um”s and fixes the sentence, and the text lands where your cursor is. Every dictation is also saved as a note, so it is searchable next to your meetings.</p>
+   <ul><li data-i18n="f3.l1">audio exists only in memory</li><li data-i18n="f3.l2">the raw transcript is one shortcut away</li></ul></div>
+  <div class="card">
+   <div class="wall"><div class="capsule" aria-hidden="true"><span class="mic"></span><span id="hud">Ready</span><span class="bars" id="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="hs" id="hudT">0:00</span></div></div>
+   <p class="heard" id="heard"></p>
+   <div class="doc"><small data-i18n="f3.doc">Messages · Team</small><span id="dOut" style="color:var(--secondary)" data-i18n="f3.dout">Your cleaned text appears here.</span></div>
+   <div class="ctl"><button class="btn" id="dBtn" type="button" data-i18n="f3.start">Start dictating</button></div>
+   <p class="note-sim" data-i18n="f3.dnote">simulation. In the app you hold or tap your own shortcut.</p>
+  </div>
+ </section>
+</div>
+
+<section class="band around" id="around" data-screen="land-around" aria-labelledby="h-around">
+ <div class="wrap">
+  <p class="lbl" data-i18n="ar.lbl">and the rest of your Mac</p>
+  <h2 id="h-around" style="font-size:clamp(2.4rem,7vw,6.4rem);max-width:12em" data-i18n="ar.h">A few keystrokes faster.</h2>
+  <p class="lead" style="margin-top:24px" data-i18n="ar.p">Lintel is also the launcher you open with a shortcut: apps, files and clipboard history in one native panel. It is there so the rest of your day takes less effort, too.</p>
+  <div class="stage" id="stage">
+   <div class="panel" id="panel" data-screen="land-hero-panel">
+    <div class="field">
+     <svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="var(--secondary)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+     <input id="q" type="text" role="combobox" aria-expanded="true" aria-controls="lst" aria-autocomplete="list" aria-label="Search apps, files and clipboard" placeholder="Search apps, files and clipboard" data-i18n-ph="panel.ph" autocomplete="off" autocapitalize="off" spellcheck="false">
+     <span class="tag" id="modeTag" hidden>Clipboard</span>
+    </div>
+    <div class="flt" id="flt" role="group" aria-label="Filter">
+     <button type="button" data-f="all" aria-pressed="true"><span data-i18n="fl.all">All</span> <kbd>⌘1</kbd></button>
+     <button type="button" data-f="text" aria-pressed="false"><span data-i18n="fl.text">Text</span> <kbd>⌘2</kbd></button>
+     <button type="button" data-f="link" aria-pressed="false"><span data-i18n="fl.link">Links</span> <kbd>⌘3</kbd></button>
+    </div>
+    <div class="body" id="pbody">
+     <div class="lst" id="lst" role="listbox" aria-label="Results">
+      <div class="sh">Suggested</div>
+      <div class="row" role="option" aria-selected="true"><span class="ai" style="background:#3B3A36">Li</span><span class="t">Lintel</span><span class="s">Application</span><span class="r">⌘1</span></div>
+      <div class="row" role="option"><span class="ai" style="background:#6E6455">Nt</span><span class="t">Notes</span><span class="s">Application</span><span class="r">⌘2</span></div>
+      <div class="row" role="option"><span class="ai" style="background:#59655F">Tx</span><span class="t">Terminal</span><span class="s">Application</span><span class="r">⌘3</span></div>
+      <div class="sh">Recently Used</div>
+      <div class="row" role="option"><span class="ai" style="background:#6F5E5A">Md</span><span class="t">lint-rules.md</span><span class="s">~/Notes/Dev</span></div>
+      <div class="row" role="option"><span class="ai" style="background:#A64B45">Pd</span><span class="t">Q4 roadmap.pdf</span><span class="s">~/Documents</span></div>
+     </div>
+     <div class="prev" id="prev" aria-label="Preview"></div>
+    </div>
+    <div class="foot" id="foot"><span><kbd>↩</kbd> <span data-i18n="p.open">Open</span></span><span><kbd>⌘↩</kbd> <span data-i18n="p.reveal">Reveal in Finder</span></span><span><kbd>⌘K</kbd> <span data-i18n="p.actions">Actions</span></span></div>
+   </div>
+   <p class="hint kh" id="hint"><span data-i18n="hero.hint">try:</span> <kbd>saf</kbd> <kbd>qr</kbd> <kbd>~/</kbd></p>
+   <div class="sr" id="live" role="status" aria-live="polite"></div>
+   <div class="keys" data-screen="land-shortcuts" role="group" aria-label="Try the real shortcuts">
+    <button class="kc" type="button" data-act="open"><span class="k">⌘ Space</span><span data-i18n="k.open">open the launcher</span></button>
+    <button class="kc" type="button" data-act="clip"><span class="k">⌘ ⇧ V</span><span data-i18n="k.clip">clipboard history</span></button>
+    <button class="kc" type="button" data-act="esc"><span class="k">Esc</span><span data-i18n="k.esc">close</span></button>
+   </div>
+  </div>
+  <div class="stats mini-stats">
+   <div class="stat"><div class="n">16<small>ms</small></div><p class="l" data-i18n="pf1l">panel open</p><p class="c" data-i18n="pf1c">12–16 ms on a cold launch. The budget is 50.</p></div>
+   <div class="stat"><div class="n">7<small>ms</small></div><p class="l" data-i18n="pf2l">file search</p><p class="c" data-i18n="pf2c">p95 across 1,000,000 names.</p></div>
+   <div class="stat"><div class="n">36<small>MB</small></div><p class="l" data-i18n="pf3l">memory</p><p class="c" data-i18n="pf3c">with an index of 510,000 files.</p></div>
+  </div>
+  <div class="two">
+   <div class="tile" id="fTile" data-screen="land-around-files">
+    <p class="lbl" data-i18n="ar.files">find files</p>
+    <div class="panel">
+     <div class="field"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="var(--secondary)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg><span class="qtxt" id="fQ"></span><i class="tcar" aria-hidden="true"></i></div>
+     <div class="body"><div class="lst" id="fList"></div></div>
+     <div class="foot"><span><kbd>↩</kbd> <span data-i18n="p.open">Open</span></span><span><kbd>⌘↩</kbd> <span data-i18n="p.reveal">Reveal in Finder</span></span><span id="fHint" hidden></span></div>
+    </div>
+    <div class="seg" role="tablist" aria-label="Search type" id="fTabs"><button role="tab" aria-selected="true" data-m="files" data-i18n="a.files">files</button><button role="tab" aria-selected="false" data-m="paths" data-i18n="a.paths">paths</button></div>
+    <p class="note-sim" data-i18n="ar.findp">Filenames only, from its own index kept fresh by FSEvents. Type ~/ to browse a folder.</p>
+   </div>
+   <div class="tile" id="cTile" data-screen="land-around-clipboard">
+    <p class="lbl" data-i18n="ar.clip">clipboard</p>
+    <div class="panel clip">
+     <div class="field"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="var(--secondary)" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg><span class="qtxt ph" id="cPh">Search clipboard</span><span class="tag" data-i18n="tag.clip">Clipboard</span></div>
+     <div class="flt" id="cFlt" role="group" aria-label="Filter"><button type="button" data-f="all" aria-pressed="true" data-i18n="fl.all">All</button><button type="button" data-f="text" aria-pressed="false" data-i18n="fl.text">Text</button><button type="button" data-f="link" aria-pressed="false" data-i18n="fl.link">Links</button></div>
+     <div class="body"><div class="lst" id="cList" role="listbox" aria-label="Clipboard history"></div><div class="prev" id="cPrev" aria-label="Preview"></div></div>
+     <div class="foot" id="cFoot"></div>
+    </div>
+    <p class="note-sim" data-i18n="ar.clipp">Encrypted with SQLCipher. Passwords from password managers are never saved.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="priv below" id="privacy" data-screen="land-privacy" aria-labelledby="h-priv">
+ <div class="wrap">
+  <p class="lbl" data-i18n="pv.eye">privacy</p>
+  <h2 id="h-priv" data-i18n="pv.h">Local first. Your call.</h2>
+  <div class="cols">
+   <div class="col"><p class="lbl" data-i18n="pv.a">no account</p><h3 data-i18n="pv.a2">Download, open, press the shortcut.</h3><p data-i18n="pv.a3">There is nothing to sign up for and nobody to log in to.</p></div>
+   <div class="col"><p class="lbl" data-i18n="pv.b">your models</p><h3 data-i18n="pv.b2">Models run on your Apple silicon.</h3><p data-i18n="pv.b3">Lintel uses local models for speech and notes, and you pick which ones to download. Connecting other models is planned, and it will always be your choice.</p></div>
+   <div class="col"><p class="lbl" data-i18n="pv.c">encrypted</p><h3 data-i18n="pv.c2">SQLCipher, key in your Keychain.</h3><p data-i18n="pv.c3">Clipboard history and meetings are encrypted on disk.</p></div>
+  </div>
+  <p class="meta" style="margin-top:32px"><a href="https://github.com/lintel-app/lintel" rel="noopener" data-i18n="pv.src">read the source on github</a> · <span data-assumption="telemetry" data-i18n="pv.tel">no telemetry</span></p>
+ </div>
+</section>
+
+<section class="inst below" id="install" data-screen="land-install" aria-labelledby="h-inst">
+ <div class="wrap">
+  <p class="lbl" data-i18n="in.eye">install</p>
+  <h2 id="h-inst" style="font-size:clamp(2.4rem,6vw,5.4rem)" data-i18n="in.h">Under a minute.</h2>
+  <a class="dlbar" href="https://github.com/lintel-app/lintel/releases/latest" rel="noopener"><span data-i18n="cta.dl">Download for Mac</span><span class="arr" aria-hidden="true">→</span></a>
+  <p class="meta" style="margin-top:14px"><span data-i18n="hero.req">macOS 26 · Apple silicon</span> · <span data-assumption="size">8 MB</span> · <a href="https://github.com/lintel-app/lintel/releases" rel="noopener" data-i18n="in.all">all releases</a></p>
+  <ol class="steps">
+   <li><b data-i18n="in.1">Download</b><span data-i18n="in.1p">Get the DMG.</span></li>
+   <li><b data-i18n="in.2">Drag to Applications</b><span data-i18n="in.2p">Open the DMG and drop Lintel into Applications.</span></li>
+   <li><b data-i18n="in.3">Press your shortcut</b><span data-i18n="in.3p">Pick ⌘Space or ⌃⌥Space on the welcome screen.</span></li>
+  </ol>
+  <p class="note" data-assumption="gatekeeper" data-i18n="in.gk"><b>First launch:</b> macOS may say Lintel cannot be opened because the build is signed with a self-signed certificate. Right-click Lintel, choose Open, then Open again. You only do this once.</p>
+  <p class="sha" data-assumption="sha">SHA-256: 9f2c…build-time-value</p>
+ </div>
+</section>
+
+<section class="faq below" id="faq" data-screen="land-faq" aria-labelledby="h-faq">
+ <div class="wrap">
+  <p class="lbl" data-i18n="fq.lbl">faq</p>
+  <h2 id="h-faq" style="font-size:clamp(2.4rem,6vw,5.4rem)" data-i18n="fq.h">Questions</h2>
+  <div class="list">
+   <details><summary data-i18n="fq.1">Is my meeting audio uploaded anywhere?</summary><p data-i18n="fq.1a">No. Recording, transcription, speaker separation and note writing run on models on your Mac. Today Lintel uses only local models, downloaded once with checksums.</p></details>
+   <details><summary data-i18n="fq.2">Can I edit the notes Lintel writes?</summary><p data-i18n="fq.2a">Yes. Notes are a document. Every block shows whether speech recognition, the model or you wrote it, and every version stays in History, so you can compare and restore.</p></details>
+   <details><summary data-i18n="fq.3">What does the agent change when I comment?</summary><p data-i18n="fq.3a">Only the blocks you commented on. It never overwrites a block you edited, and the document is read-only while it writes.</p></details>
+   <details><summary data-i18n="fq.m">Can I choose the models?</summary><p data-i18n="fq.ma">Yes, among the local speech and notes models Lintel can download. Connecting other models, including cloud ones, is planned. It will always be opt-in, so nothing is sent anywhere unless you choose it.</p></details>
+   <details><summary data-i18n="fq.4">Which languages does it understand?</summary><p data-i18n="fq.4a">English and Polish, including both in one sentence. The interface is available in both too.</p></details>
+   <details><summary data-i18n="fq.5">Is Lintel free?</summary><p data-i18n="fq.5a">Yes. It is open source under the MIT license, with no account or subscription.</p></details>
+   <details><summary data-i18n="fq.6">Why Apple silicon and macOS 26 only?</summary><p data-i18n="fq.6a">The glass panel, the speech models and the on-device LLM are built for them. Supporting older systems would mean building a different app.</p></details>
+   <details><summary data-i18n="fq.7">Does it replace Spotlight?</summary><p data-i18n="fq.7a">If you want it to. Lintel has its own index and you can give it ⌘Space. If Spotlight holds that shortcut, Lintel suggests ⌃⌥Space.</p></details>
+   <details><summary data-i18n="fq.8">Can I write plugins?</summary><p data-i18n="fq.8a">Not yet. Features are built-in plugins today. A plugin catalog is planned.</p></details>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer data-screen="land-footer">
+ <div class="wrap">
+  <p>© 2026 Lintel · MIT</p>
+  <nav aria-label="Footer"><a href="https://github.com/lintel-app/lintel" rel="noopener">github</a><a href="https://github.com/lintel-app/lintel/releases" rel="noopener">releases</a><a href="https://github.com/lintel-app/lintel/blob/main/LICENSE" rel="noopener">license</a><a href="https://github.com/lintel-app/lintel/blob/main/THIRD_PARTY_NOTICES.txt" rel="noopener" data-i18n="ft.notices">third-party notices</a><a href="#privacy" data-i18n="nav.privacy">privacy</a></nav>
+ </div>
+ <div class="mark" aria-hidden="true">lintel</div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+(function(){
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var params=new URLSearchParams(location.search);
+var lang="en";
+function T(k,d){return (lang==="pl"&&PL[k])||d}
+function words(t){return t.split(" ").map(function(w,i){return '<span style="--i:'+i+'">'+w+'</span>'}).join(" ")}
+var PL={
+"skip":"Przejdź do treści","nav.features":"funkcje","nav.privacy":"prywatność","nav.install":"instalacja","nav.faq":"faq","nav.star":"gwiazdka na github","cta.dl":"Pobierz na Maca",
+"hero.lbl":"notatki ze spotkań, które zostają na Twoim Macu","hero.l1":"Rozmawiaj.","hero.l2":"Lintel zapisze.","hero.lead":"Lintel nagrywa spotkania, rozróżnia mówców i pisze notatki, które możesz edytować, komentować i poprawiać. Działa na modelach na Twoim Macu, a Ty wybierasz, na których.","hero.req":"macOS 26 · Apple silicon","hero.hint":"spróbuj:",
+"panel.ph":"Szukaj aplikacji, plików i schowka","p.open":"Otwórz","p.reveal":"Pokaż w Finderze","p.actions":"Akcje",
+"k.open":"otwórz launcher","k.clip":"historia schowka","k.esc":"zamknij",
+"fl.all":"Wszystko","fl.text":"Tekst","fl.link":"Linki",
+"st1l":"jedno spotkanie","st1c":"Nagrane, przepisane i opisane, do trzech godzin.","st2l":"źródła dźwięku","st2c":"Twój mikrofon i dźwięk systemu.","st3u":"dni","st3l":"tyle domyślnie","st3c":"Sam wybierasz, jak długo. Edytowane notatki nigdy się nie kasują.","st4l":"wysyłek","st4c":"Domyślnie. Modele działają na Twoim Macu, a wybór należy do Ciebie.",
+"mf":"Na spotkaniach zapadają decyzje, które zaraz się zapomina. Lintel słucha na Twoim Macu, pisze notatki, pozwala je poprawiać i pokazuje, kto napisał każdą linię: rozpoznawanie mowy, model albo Ty.",
+"f1.h":"Nagraj","f1.p":"Zacznij nagranie z paska menu. Lintel zbiera dźwięk z mikrofonu i z systemu, a po spotkaniu rozróżnia mówców. Polski i angielski, nawet w jednym zdaniu.","f1.l1":"każdy punkt prowadzi do chwili, w której padł","f1.l2":"dźwięk czeka zaszyfrowany i znika, gdy notatki są gotowe","f1.play":"Odtwórz przykładowe spotkanie","f1.note":"symulacja z fikcyjnymi danymi.",
+"f2.h":"Popraw","f2.p":"Notatki to dokument, a nie wydruk. Edytuj każdą linię, skomentuj blok i poproś agenta, by poprawił tylko to, co skomentowałeś. Nigdy nie nadpisze bloku, który napisałeś, a każda wersja zostaje w Historii.","f2.l1":"każdy blok pokazuje autora: AI, Ty albo rozpoznawanie mowy","f2.l2":"porównaj dwie wersje i przywróć każdą","f2.cmp":"porównanie","f2.d1":"Strona cennika przechodzi do następnego sprintu.","f2.d2":"Strona cennika przechodzi do następnego sprintu (potwierdził Marek).","f2.restore":"Przywróć wersję AI","f2.keep":"Zostaw moją","f2.hint":"Aktualna jest Twoja wersja.","f2.doc2":"Notatki · Bez tytułu",
+"f3.h":"Dyktuj","f3.p":"Przytrzymaj klawisz, mów, puść. Model na Twoim Macu usuwa „yyy” i poprawia zdanie, a tekst ląduje tam, gdzie masz kursor. Każde dyktowanie zapisuje się też jako notatka, więc znajdziesz je obok spotkań.","f3.l1":"dźwięk istnieje tylko w pamięci","f3.l2":"surowy zapis jednym skrótem","f3.doc":"Wiadomości · Zespół","f3.dout":"Tu pojawi się oczyszczony tekst.","f3.start":"Zacznij dyktować","f3.dnote":"symulacja. W aplikacji przytrzymujesz albo stukasz własny skrót.",
+"ar.lbl":"i reszta Twojego Maca","ar.h":"Kilka klawiszy szybciej.","ar.p":"Lintel to także launcher otwierany skrótem: aplikacje, pliki i historia schowka w jednym natywnym panelu. Dzięki niemu reszta dnia kosztuje mniej wysiłku.","ar.find":"szukaj","ar.findp":"Tylko nazwy plików, z własnego indeksu odświeżanego przez FSEvents. Wpisz ~/, by przeglądać folder.","ar.files":"szukaj plików","tag.clip":"Schowek","ar.clip":"schowek","ar.clipp":"Zaszyfrowane w SQLCipher. Hasła z menedżerów haseł nigdy się nie zapisują.","ar.empty":"Kliknij wpis, by go tu wkleić.","a.apps":"aplikacje","a.files":"pliki","a.paths":"ścieżki",
+"pf1l":"otwarcie panelu","pf1c":"12–16 ms na zimnym starcie. Budżet to 50.","pf2l":"szukanie plików","pf2c":"p95 w 1 000 000 nazw.","pf3l":"pamięć","pf3c":"z indeksem 510 000 plików.",
+"pv.eye":"prywatność","pv.h":"Najpierw lokalnie. Decyzja jest Twoja.","pv.a":"bez konta","pv.a2":"Pobierz, otwórz, naciśnij skrót.","pv.a3":"Nie ma czego zakładać i nie ma się gdzie logować.","pv.b":"Twoje modele","pv.b2":"Modele działają na Twoim Apple silicon.","pv.b3":"Lintel używa lokalnych modeli mowy i notatek, a Ty wybierasz, które pobrać. Podłączanie innych modeli jest w planach i zawsze będzie Twoim wyborem.","pv.c":"szyfrowane","pv.c2":"SQLCipher, klucz w Keychain.","pv.c3":"Spotkania, notatki i historia schowka są zaszyfrowane na dysku.","pv.src":"zobacz kod na github","pv.tel":"bez telemetrii",
+"in.eye":"instalacja","in.h":"Mniej niż minuta.","in.all":"wszystkie wydania","in.1":"Pobierz","in.1p":"Pobierz DMG.","in.2":"Przeciągnij do Programów","in.2p":"Otwórz DMG i upuść Lintel do folderu Programy.","in.3":"Naciśnij skrót","in.3p":"Wybierz ⌘Spacja albo ⌃⌥Spacja na ekranie powitalnym.",
+"in.gk":"<b>Pierwsze uruchomienie:</b> macOS może napisać, że nie można otworzyć Lintela, bo build jest podpisany własnym certyfikatem. Kliknij Lintel prawym przyciskiem, wybierz Otwórz i jeszcze raz Otwórz. Robisz to tylko raz.",
+"fq.lbl":"faq","fq.h":"Pytania","fq.1":"Czy dźwięk ze spotkań gdzieś trafia?","fq.1a":"Nie. Nagrywanie, transkrypcja, rozdzielanie mówców i pisanie notatek działają na modelach na Twoim Macu. Dziś Lintel używa tylko modeli lokalnych, pobieranych raz, z sumami kontrolnymi.","fq.m":"Czy mogę wybrać modele?","fq.ma":"Tak, spośród lokalnych modeli mowy i notatek, które Lintel potrafi pobrać. Podłączanie innych modeli, także w chmurze, jest w planach. Zawsze będzie opcjonalne, więc nic nie zostanie nigdzie wysłane, dopóki sam tego nie zechcesz.","fq.2":"Czy mogę edytować notatki, które pisze Lintel?","fq.2a":"Tak. Notatki to dokument. Każdy blok pokazuje, czy napisało go rozpoznawanie mowy, model czy Ty, a każda wersja zostaje w Historii, więc możesz porównać i przywrócić.","fq.3":"Co zmienia agent, gdy skomentuję?","fq.3a":"Tylko bloki, które skomentowałeś. Nigdy nie nadpisze bloku, który edytowałeś, a dokument jest tylko do odczytu, gdy agent pisze.","fq.4":"Jakie języki rozumie?","fq.4a":"Polski i angielski, także w jednym zdaniu. Interfejs też jest w obu językach.","fq.5":"Czy Lintel jest darmowy?","fq.5a":"Tak. Jest open source na licencji MIT, bez konta i subskrypcji.","fq.6":"Dlaczego tylko Apple silicon i macOS 26?","fq.6a":"Szklany panel, modele mowy i lokalny LLM są pod nie zbudowane. Obsługa starszych systemów oznaczałaby inną aplikację.","fq.7":"Czy zastępuje Spotlight?","fq.7a":"Jeśli chcesz. Lintel ma własny indeks i może dostać ⌘Spacja. Jeśli Spotlight zajmuje ten skrót, Lintel proponuje ⌃⌥Spacja.","fq.8":"Czy mogę pisać wtyczki?","fq.8a":"Jeszcze nie. Funkcje to dziś wbudowane wtyczki. Katalog wtyczek jest w planach.","ft.notices":"licencje komponentów"
+};
+
+var EN={};
+$$("[data-i18n]").forEach(function(e){EN[e.dataset.i18n]=e.innerHTML});
+$$("[data-i18n-ph]").forEach(function(e){EN["ph:"+e.dataset.i18nPh]=e.placeholder});
+function setLang(l){
+ lang=l;document.documentElement.lang=l;
+ $$("[data-i18n]").forEach(function(e){var k=e.dataset.i18n;e.innerHTML=(l==="pl"&&PL[k])?(k==="mf"?words(PL[k]):PL[k]):EN[k]});
+ $$("[data-i18n-ph]").forEach(function(e){var k=e.dataset.i18nPh;e.placeholder=l==="pl"&&PL[k]?PL[k]:EN["ph:"+k];e.setAttribute("aria-label",e.placeholder)});
+ var lb=$("#lang");lb.textContent=l==="pl"?"EN":"PL";lb.lang=l==="pl"?"en":"pl";lb.setAttribute("aria-label",l==="pl"?"EN, English":"PL, Polski");
+ try{params.set("lang",l);history.replaceState(null,"",location.pathname+"?"+params.toString()+location.hash)}catch(e){}
+ renderPanel();renderMini();renderClips();resetDemos();NW.render();requestAnimationFrame(function(){FX.build()});
+}
+$("#lang").addEventListener("click",function(){setLang(lang==="en"?"pl":"en")});
+var root=document.documentElement;
+function setTheme(t){root.dataset.theme=t;try{localStorage.setItem("lintel-theme",t)}catch(e){}FX.build()}
+(function(){var t=params.get("theme");if(!t){try{t=localStorage.getItem("lintel-theme")}catch(e){}}if(t==="dark"||t==="light")root.dataset.theme=t}());
+$("#theme").addEventListener("click",function(){setTheme(root.dataset.theme==="light"?"dark":"light")});
+if(params.get("review")==="1")document.body.classList.add("review");
+var tt;function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("on")},2200)}
+
+/* ---------- launcher panel ---------- */
+var COL={Sa:"#3B6EA8",Sl:"#5B3F7A",Tx:"#59655F",Nt:"#6E6455",Li:"#3B3A36",Fi:"#6A4C8C",Xc:"#2F6F9F",Ca:"#B0483F",Ms:"#2F7A49",Se:"#6E6E73",Sp:"#2E7D4F",Vs:"#2F6FA3",Ch:"#8F6420",Md:"#6F5E5A",Pd:"#A64B45",Pn:"#6A5B48",Ky:"#4B6A8A",Fo:"#75633D"};
+function app(n,i){return {n:n,k:"app",ic:i,s:"Application"}}
+var ITEMS=[app("Safari","Sa"),app("Slack","Sl"),app("Terminal","Tx"),app("Notes","Nt"),app("Lintel","Li"),app("Figma","Fi"),app("Xcode","Xc"),app("Calendar","Ca"),app("Messages","Ms"),app("System Settings","Se"),app("Spotify","Sp"),app("Visual Studio Code","Vs"),app("Google Chrome","Ch"),
+{n:"Q4 roadmap.pdf",k:"file",ic:"Pd",s:"~/Documents"},{n:"invoice-2026-10.pdf",k:"file",ic:"Pd",s:"~/Documents/Finance"},{n:"safari-notes.md",k:"file",ic:"Md",s:"~/Notes"},{n:"lint-rules.md",k:"file",ic:"Md",s:"~/Notes/Dev"},{n:"Screenshot 2026-11-05.png",k:"file",ic:"Pn",s:"~/Desktop"},{n:"Lintel brand guide.key",k:"file",ic:"Ky",s:"~/Design"},{n:"meeting-2026-11-04.md",k:"file",ic:"Md",s:"~/Notes/Meetings"},{n:"quarterly-report.xlsx",k:"file",ic:"Pd",s:"~/Documents"},{n:"Q4 retro notes.md",k:"file",ic:"Md",s:"~/Notes/Meetings"},{n:"Q4 revenue.xlsx",k:"file",ic:"Pd",s:"~/Documents/Finance"},{n:"Q4 review.key",k:"file",ic:"Ky",s:"~/Design"}];
+var TREE={"~/":["Desktop/","Documents/","Downloads/","Notes/","Design/"],"~/Documents/":["Finance/","Q4 roadmap.pdf","Q4 revenue.xlsx","quarterly-report.xlsx","contract-draft.pdf"],"~/Notes/":["Dev/","Meetings/","safari-notes.md"],"~/Desktop/":["Screenshot 2026-11-05.png","todo.txt"],"~/Downloads/":["Lintel-1.0.dmg","photo-001.jpg"],"~/Design/":["Lintel brand guide.key","icons/"]};
+function fold(s){return s.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ł/g,"l").toLowerCase()}
+/* tiers: exact > prefix > word start/acronym > substring > fuzzy */
+function score(name,q){
+ var n=fold(name),m=[],i;
+ if(n===q){for(i=0;i<n.length;i++)m.push(i);return {t:5,s:0,m:m}}
+ if(n.indexOf(q)===0){for(i=0;i<q.length;i++)m.push(i);return {t:4,s:n.length,m:m}}
+ var words=[],re=/[a-z0-9]+/g,w;while((w=re.exec(n)))words.push(w.index);
+ for(var a=0;a<words.length;a++)if(n.substr(words[a],q.length)===q){for(i=0;i<q.length;i++)m.push(words[a]+i);return {t:3,s:words[a]+n.length/50,m:m}}
+ if(q.length>1&&q.length<=words.length){var ok=true;m=[];for(i=0;i<q.length;i++){if(n[words[i]]!==q[i]){ok=false;break}m.push(words[i])}if(ok)return {t:3,s:100+n.length/50,m:m}}
+ var p=n.indexOf(q);if(p>0){m=[];for(i=0;i<q.length;i++)m.push(p+i);return {t:2,s:p,m:m}}
+ m=[];var j=0,gaps=0,last=-1;for(i=0;i<n.length&&j<q.length;i++){if(n[i]===q[j]){if(last>=0&&i-last>1)gaps+=i-last;m.push(i);last=i;j++}}
+ if(j===q.length)return {t:1,s:gaps+n.length/50,m:m};
+ return null;
+}
+var CLIPS=[
+{t:"text",v:"Meet at 14:30 in the east room. Bring the Q4 numbers.",a:"Messages",ago:"2 min"},
+{t:"link",v:"https://github.com/lintel-app/lintel/releases",a:"Safari",ago:"9 min"},
+{t:"text",v:"ssh deploy@10.0.4.17 -p 2222",a:"Terminal",ago:"34 min"},
+{t:"text",v:"Dzień dobry, w załączniku przesyłam fakturę za październik.",a:"Mail",ago:"1 h"},
+{t:"link",v:"https://lintelapp.com/pl/",a:"Chrome",ago:"3 h"},
+{t:"text",v:"SELECT id, title FROM meeting WHERE started_at > date('now','-7 day');",a:"TablePlus",ago:"Yesterday"}];
+var st={q:"",sel:0,mode:"search",flt:"all",rows:[],armed:-1};
+var panel=$("#panel"),qi=$("#q"),lst=$("#lst"),foot=$("#foot"),prev=$("#prev"),live=$("#live");
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function hl(node,name,m){
+ var set={};m.forEach(function(i){set[i]=1});var buf="",on=false;
+ // name and folded string share indexes except for diacritic strip; ok for fixtures (ASCII)
+ for(var i=0;i<name.length;i++){var is=!!set[i];if(is!==on){if(buf)node.appendChild(on?el("b",null,buf):document.createTextNode(buf));buf="";on=is}buf+=name[i]}
+ if(buf)node.appendChild(on?el("b",null,buf):document.createTextNode(buf));
+}
+function mkRow(it,idx,r){
+ var row=el("div","row");row.setAttribute("role","option");row.id="o"+idx;row.setAttribute("aria-selected",idx===st.sel?"true":"false");
+ var ic=el("span","ai",it.ic);ic.style.background=COL[it.ic]||"#6E6E73";row.appendChild(ic);
+ var t=el("span","t");if(r&&r.m)hl(t,it.n,r.m);else t.textContent=it.n;row.appendChild(t);
+ row.appendChild(el("span","s",it.s));row.appendChild(el("span","r",it.sc||""));
+ row.addEventListener("mousemove",function(){if(st.sel!==idx){st.sel=idx;mark()}});
+ row.addEventListener("click",function(){st.sel=idx;mark();act(false)});
+ return row;
+}
+function section(txt){return el("div","sh",txt)}
+function renderPanel(){
+ var q=fold(st.q.trim()),rows=[];lst.textContent="";
+ panel.classList.toggle("clip",st.mode==="clip");$("#modeTag").hidden=st.mode!=="clip";$("#modeTag").textContent=lang==="pl"?"Schowek":"Clipboard";
+ qi.placeholder=st.mode==="clip"?(lang==="pl"?"Szukaj w schowku":"Search clipboard"):(lang==="pl"&&PL["panel.ph"]?PL["panel.ph"]:EN["ph:panel.ph"]);
+ if(st.mode==="clip"){
+  var f=$$("#flt button");f.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.f===st.flt?"true":"false")});
+  CLIPS.forEach(function(c,i){if(c.gone)return;if(st.flt!=="all"&&c.t!==st.flt)return;if(q&&fold(c.v).indexOf(q)<0)return;rows.push({it:{n:c.v,ic:c.t==="link"?"Ch":"Nt",s:c.a,sc:c.ago,clip:c},r:null})});
+  if(!rows.length){lst.appendChild(msg(lang==="pl"?"Nic w schowku":"Nothing in the clipboard",lang==="pl"?"Skopiuj coś albo zmień filtr.":"Copy something, or change the filter."))}
+  rows.forEach(function(x,i){lst.appendChild(mkRow(x.it,i,x.r))});
+ } else if(q.charAt(0)==="/"||q.charAt(0)==="~"){
+  var raw=st.q.trim(),cut=raw.lastIndexOf("/")+1,dir=raw.slice(0,cut),flt=fold(raw.slice(cut));
+  if(dir==="/"||dir==="~/"){dir="~/"}
+  var ents=TREE[dir];
+  if(!ents){lst.appendChild(msg(lang==="pl"?"Nie ma takiego folderu":"No such folder",lang==="pl"?"Spróbuj ~/Documents/.":"Try ~/Documents/."))}
+  else{
+   lst.appendChild(section(dir));
+   ents.forEach(function(n){var r=flt?score(n,flt):{t:0,s:0,m:[]};if(r)rows.push({it:{n:n,ic:n.slice(-1)==="/"?"Fo":"Md",s:n.slice(-1)==="/"?(lang==="pl"?"Folder":"Folder"):dir,sc:""},r:flt?r:null,o:r})});
+   rows.forEach(function(x,i){lst.appendChild(mkRow(x.it,i,x.r))});
+   if(!rows.length)lst.appendChild(msg(lang==="pl"?"Pusty folder":"Nothing matches",lang==="pl"?"W "+dir+" nic nie pasuje do „"+raw.slice(cut)+"”.":"Nothing in "+dir+" matches “"+raw.slice(cut)+"”."));
+  }
+ } else if(!q){
+  var sug=[ITEMS[4],ITEMS[3],ITEMS[2]],rec=[ITEMS[16],ITEMS[13]];
+  lst.appendChild(section(lang==="pl"?"Proponowane":"Suggested"));
+  sug.forEach(function(it,i){var c=Object.assign({},it);c.sc="⌘"+(i+1);rows.push({it:c});lst.appendChild(mkRow(c,i,null))});
+  lst.appendChild(section(lang==="pl"?"Ostatnio używane":"Recently Used"));
+  rec.forEach(function(it,i){rows.push({it:it});lst.appendChild(mkRow(it,i+3,null))});
+ } else {
+  var res=[];ITEMS.forEach(function(it){var r=score(it.n,q);if(r)res.push({it:it,r:r})});
+  res.sort(function(a,b){return b.r.t-a.r.t||a.r.s-b.r.s});
+  ["app","file"].forEach(function(k){
+   var g=res.filter(function(x){return x.it.k===k}).slice(0,k==="app"?5:4);
+   if(!g.length)return;
+   lst.appendChild(section(k==="app"?(lang==="pl"?"Aplikacje":"Applications"):(lang==="pl"?"Pliki":"Files")));
+   g.forEach(function(x){var idx=rows.length;rows.push(x);lst.appendChild(mkRow(x.it,idx,x.r))});
+  });
+  if(!rows.length)lst.appendChild(msg((lang==="pl"?"Brak wyników dla „":"No results for “")+st.q.trim()+(lang==="pl"?"”":"”"),lang==="pl"?"Sprawdź pisownię. Lintel szuka po nazwach plików, nie po ich treści.":"Check the spelling. Lintel searches filenames, not file contents."));
+ }
+ st.rows=rows;if(st.sel>=rows.length)st.sel=Math.max(0,rows.length-1);
+ mark(true);
+ live.textContent=rows.length?(lang==="pl"?rows.length+" wyników":rows.length+(rows.length===1?" result":" results")):(lang==="pl"?"Brak wyników":"No results");
+}
+function msg(t,s){
+ var d=el("div","msg");d.innerHTML='<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="var(--ink)" d="M99.01 19.82A112 112 0 1 1 19.82 99.01L64.25 110.92A66 66 0 1 0 110.92 64.25Z"/><circle fill="var(--accent)" cx="128" cy="128" r="34"/></svg>';
+ var w=el("div");w.appendChild(el("div","mt",t));w.appendChild(el("div","ms",s));d.appendChild(w);return d}
+function mark(skipScroll){
+ $$(".row",lst).forEach(function(r){r.setAttribute("aria-selected",r.id==="o"+st.sel?"true":"false")});
+ var cur=$("#o"+st.sel,lst);if(cur){qi.setAttribute("aria-activedescendant","o"+st.sel);if(!skipScroll)cur.scrollIntoView({block:"nearest"})}else qi.removeAttribute("aria-activedescendant");
+ prev.textContent="";
+ var x=st.rows[st.sel];
+ if(st.mode==="clip"&&x&&x.it.clip){var c=x.it.clip;prev.appendChild(el("pre",null,c.v));prev.appendChild(el("div","pm",c.a+" · "+c.ago+" · "+c.v.length+(lang==="pl"?" znaków":" characters")))}
+}
+var armTimer;
+function setFoot(txt){
+ if(txt){foot.textContent="";foot.appendChild(el("span","st",txt))}
+ else{foot.innerHTML=st.mode==="clip"?'<span><kbd>↩</kbd> '+(lang==="pl"?"Wklej":"Paste")+'</span><span><kbd>⌘↩</kbd> '+(lang==="pl"?"Tylko kopiuj":"Copy only")+'</span><span><kbd>⌃X</kbd> '+(lang==="pl"?"Usuń":"Delete")+'</span><span><kbd>Esc</kbd> '+(lang==="pl"?"Zamknij":"Close")+'</span>':'<span><kbd>↩</kbd> '+T("p.open","Open")+'</span><span><kbd>⌘↩</kbd> '+T("p.reveal","Reveal in Finder")+'</span><span><kbd>⌘K</kbd> '+T("p.actions","Actions")+'</span>'}
+}
+function act(reveal){
+ var x=st.rows[st.sel];if(!x)return;var n=x.it.n;
+ if(x.it.clip){setFoot(lang==="pl"?"Wklejono do Notatek":"Pasted into Notes");}
+ else if(reveal)setFoot((lang==="pl"?"Pokazano w Finderze: ":"Revealed in Finder: ")+n);
+ else setFoot((lang==="pl"?"Otwarto ":"Opened ")+n);
+ clearTimeout(armTimer);armTimer=setTimeout(function(){setFoot()},1800);
+}
+qi.addEventListener("input",function(){st.q=qi.value;st.sel=0;st.armed=-1;renderPanel();setFoot()});
+qi.addEventListener("keydown",function(e){
+ var k=e.key,n=st.rows.length;
+ if(k==="ArrowDown"){e.preventDefault();if(n){st.sel=(st.sel+1)%n;mark()}}
+ else if(k==="ArrowUp"){e.preventDefault();if(n){st.sel=(st.sel-1+n)%n;mark()}}
+ else if(k==="Enter"){e.preventDefault();act(e.metaKey)}
+ else if(k==="Escape"){e.preventDefault();closePanel()}
+ else if(e.ctrlKey&&(k==="x"||k==="X")&&st.mode==="clip"){e.preventDefault();var x=st.rows[st.sel];if(!x)return;
+  if(st.armed===st.sel){x.it.clip.gone=true;st.armed=-1;renderPanel();setFoot(lang==="pl"?"Usunięto":"Deleted");setTimeout(function(){setFoot()},1400)}
+  else{st.armed=st.sel;setFoot(lang==="pl"?"Naciśnij ⌃X ponownie, aby usunąć":"Press ⌃X again to delete")}}
+ else if(st.mode==="clip"&&e.metaKey&&/^[1-3]$/.test(k)){e.preventDefault();st.flt=["all","text","link"][+k-1];st.sel=0;renderPanel()}
+});
+$$("#flt button").forEach(function(b){b.addEventListener("click",function(){st.flt=b.dataset.f;st.sel=0;renderPanel();qi.focus()})});
+function openPanel(mode){
+ st.mode=mode;st.q="";qi.value="";st.sel=0;st.armed=-1;CLIPS.forEach(function(c){c.gone=false});
+ renderPanel();setFoot();
+ var r=$("#stage").getBoundingClientRect();if(r.top<56||r.bottom>innerHeight)$("#stage").scrollIntoView({block:"center",behavior:RM?"auto":"smooth"});
+ qi.focus({preventScroll:true});
+}
+function closePanel(){st.q="";qi.value="";st.mode="search";st.sel=0;renderPanel();setFoot();qi.blur()}
+document.addEventListener("keydown",function(e){
+ var tag=(e.target&&e.target.tagName)||"";
+ if((e.metaKey||e.ctrlKey)&&e.code==="Space"){e.preventDefault();openPanel("search");return}
+ if((e.metaKey||e.ctrlKey)&&e.shiftKey&&e.code==="KeyV"&&tag!=="TEXTAREA"){e.preventDefault();openPanel("clip");return}
+});
+$$(".kc").forEach(function(b){b.addEventListener("click",function(){var a=b.dataset.act;if(a==="open")openPanel("search");else if(a==="clip")openPanel("clip");else closePanel()})});
+
+/* ---------- demos: start by themselves when scrolled into view; every box has a fixed size ---------- */
+function later(f,ms){return setTimeout(f,RM?0:ms)}
+function whenVisible(node,cb,th){
+ if(!node)return;if(!("IntersectionObserver" in window)){cb();return}
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.disconnect();cb()}})},{threshold:th||.45});io.observe(node);
+}
+function L2(a){return a[lang==="pl"?1:0]}
+
+/* meeting: transcript, then notes */
+var REC=(function(){
+ var root=$("#rec");if(!root)return {render:function(){},play:function(){}};
+ var TR=[["Kasia","12:40",["Are we shipping the new onboarding on the twelfth?","Wypuszczamy nowy onboarding dwunastego?"]],["Marek","12:41",["Yes. And the pricing page waits.","Tak. A stronę cennika odkładamy."]],["You","12:42",["Fine, ship on the twelfth.","Dobrze, wypuszczamy dwunastego."]],["Marek","12:43",["I will send the demo build to QA today.","Wyślę dziś build demo do QA."]],["Kasia","12:44",["I will update the release checklist by Thursday.","Zaktualizuję checklistę wydania do czwartku."]],["Kasia","12:46",["Who reviews the Polish translation?","Kto sprawdza polskie tłumaczenie?"]]];
+ var NT=[["h",["Summary","Podsumowanie"]],["p",["The team agreed to ship the new onboarding on 12 Nov and to postpone the pricing page.","Zespół uzgodnił wypuszczenie nowego onboardingu 12 listopada i przesunięcie strony cennika."],"12:41"],
+  ["h",["Decisions","Decyzje"]],["li",["Ship onboarding on 12 Nov.","Wypuścić onboarding 12 listopada."],"12:42"],
+  ["h",["Tasks","Zadania"]],["li",["Marek: send the demo build to QA today.","Marek: wysłać dziś build demo do QA."],"12:43"],["li",["Kasia: update the release checklist by Thursday.","Kasia: zaktualizować checklistę wydania do czwartku."],"12:44"],
+  ["h",["Open questions","Otwarte pytania"]],["li",["Who reviews the Polish translation?","Kto sprawdza polskie tłumaczenie?"],"12:46"]];
+ var tr=$("#recTr"),nt=$("#recNotes"),gen=$("#recGen"),st=$("#recSt"),dot=$("#recDot"),btn=$("#recBtn"),run=0,played=false;
+ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+ function build(){
+  tr.innerHTML=TR.map(function(l){return '<div class="blk"><div class="gt">'+l[1]+'</div><div class="bd"><p><b>'+esc(l[0]==="You"?L2(["You","Ty"]):l[0])+'</b> '+esc(L2(l[2]))+'</p></div></div>'}).join("");
+  nt.innerHTML=NT.map(function(n){var g='<div class="gt ag">AI</div>';
+   if(n[0]==="h")return '<div class="blk">'+g+'<div class="bd"><h2>'+esc(L2(n[1]))+'</h2></div></div>';
+   var inner=esc(L2(n[1]))+' <span class="qc">'+n[2]+'</span>';
+   return '<div class="blk">'+g+'<div class="bd">'+(n[0]==="li"?'<ul><li>'+inner+'</li></ul>':'<p>'+inner+'</p>')+'</div></div>'}).join("");
+  $("#recH1").textContent=L2(["Transcript","Transkrypt"]);$("#recH2").textContent=L2(["Notes","Notatki"]);
+  $("#recPath").textContent=L2(["Today / Orchard weekly sync","Dzisiaj / Cotygodniowy sync Orchard"]);
+  btn.textContent=played?L2(["Replay","Jeszcze raz"]):L2(["Play the meeting","Odtwórz spotkanie"]);
+  $("#recSb").innerHTML='<span class="sb"><span><span class="dot ok"></span> '+esc(L2(["Notes model ready · Qwen3 4B","Model notatek gotowy · Qwen3 4B"]))+'</span></span><span class="sp"></span><span class="sb">'+esc(L2(["Encrypted on this Mac","Zaszyfrowane na tym Macu"]))+'</span>';
+ }
+ function setSt(k,txt){dot.className="rdot "+k;st.textContent=txt}
+ function all(on){$$(".blk",root).forEach(function(b){b.classList.toggle("on",on)})}
+ function showAll(){all(true);gen.classList.remove("show");setSt("ok",L2(["Notes ready · every point checked against the recording","Notatki gotowe · każdy punkt sprawdzony z nagraniem"]));btn.disabled=false}
+ function play(){
+  run++;var me=run;played=true;all(false);gen.classList.remove("show");btn.disabled=true;btn.textContent=L2(["Playing…","Odtwarzam…"]);
+  if(RM){showAll();btn.textContent=L2(["Replay","Jeszcze raz"]);return}
+  setSt("rec",L2(["Recording 12:40","Nagrywanie 12:40"]));
+  var tb=$$(".blk",tr),t=500;
+  tb.forEach(function(b,i){later(function(){if(me!==run)return;b.classList.add("on");setSt("rec",L2(["Recording ","Nagrywanie "])+TR[i][1]);tr.parentNode.scrollTop=0},t+i*850)});
+  t+=tb.length*850+600;
+  later(function(){if(me!==run)return;setSt("gen",L2(["Writing notes with the local model…","Piszę notatki lokalnym modelem…"]));gen.classList.add("show")},t);
+  t+=1500;
+  later(function(){if(me!==run)return;gen.classList.remove("show")},t);
+  var nb=$$(".blk",nt);
+  nb.forEach(function(b,i){later(function(){if(me!==run)return;b.classList.add("on")},t+150+i*230)});
+  later(function(){if(me!==run)return;setSt("ok",L2(["Notes ready · every point checked against the recording","Notatki gotowe · każdy punkt sprawdzony z nagraniem"]));btn.disabled=false;btn.textContent=L2(["Replay","Jeszcze raz"])},t+150+nb.length*230+300);
+ }
+ btn.addEventListener("click",play);
+ function render(){var was=played;build();if(was)showAll();else{all(false);setSt("",L2(["Ready","Gotowe"]))}}
+ whenVisible(root,function(){if(!played)play()},.5);
+ return {render:render,play:play};
+})();
+
+/* dictation */
+var DIC=(function(){
+ var btn=$("#dBtn");if(!btn)return {render:function(){},play:function(){}};
+ var D=function(){return lang==="pl"?{raw:"no więc yyy premiera jest przesunięta na czwartek a nie na środę",out:"Premiera jest przesunięta na czwartek, nie na środę.",l:"Słucham",c:"Porządkuję",r:"Gotowe",rd:"Gotowy",ph:"Tu pojawi się oczyszczony tekst.",rep:"Jeszcze raz",st:"Zacznij dyktować",ing:"Słucham…"}:{raw:"um so the the launch is moved to uh thursday not wednesday",out:"The launch is moved to Thursday, not Wednesday.",l:"Listening",c:"Cleaning up",r:"Done",rd:"Ready",ph:"Your cleaned text appears here.",rep:"Replay",st:"Start dictating",ing:"Listening…"}};
+ var bars=$$("#bars i"),bi,run=0,played=false;
+ function barsOn(on){clearInterval(bi);if(!on||RM){bars.forEach(function(b){b.style.height="6px"});return}bi=setInterval(function(){bars.forEach(function(b){b.style.height=(4+Math.random()*14|0)+"px"})},130)}
+ function idle(){var d=D();barsOn(false);$("#hud").textContent=d.rd;$("#hudT").textContent="0:00";var h=$("#heard");h.textContent="";h.className="heard";var o=$("#dOut");o.style.color="var(--secondary)";o.textContent=d.ph;btn.textContent=played?d.rep:d.st}
+ function finalState(){var d=D();barsOn(false);$("#hud").textContent=d.r;$("#hudT").textContent="0:05";var h=$("#heard");h.textContent=d.raw;h.className="heard done";var o=$("#dOut");o.style.color="var(--ink)";o.textContent=d.out;btn.textContent=d.rep;btn.disabled=false}
+ function play(){
+  run++;var me=run;played=true;var d=D();idle();btn.disabled=true;btn.textContent=d.ing;
+  if(RM){finalState();return}
+  var words=d.raw.split(" "),h=$("#heard");$("#hud").textContent=d.l;barsOn(true);
+  words.forEach(function(w,k){later(function(){if(me!==run)return;h.textContent=words.slice(0,k+1).join(" ");$("#hudT").textContent="0:0"+Math.min(9,Math.round((k+1)*.45))},400+k*320)});
+  var t=400+words.length*320+300;
+  later(function(){if(me!==run)return;barsOn(false);$("#hud").textContent=d.c;h.classList.add("done")},t);
+  later(function(){if(me!==run)return;var o=$("#dOut");o.style.color="var(--ink)";o.textContent=d.out;o.className="pasted";$("#hud").textContent=d.r;btn.disabled=false;btn.textContent=d.rep},t+900);
+ }
+ btn.addEventListener("click",play);
+ function render(){if(played)finalState();else idle()}
+ whenVisible($(".wall").closest(".card"),function(){if(!played)play()},.55);
+ return {render:render,play:play};
+})();
+function resetDemos(){REC.render();DIC.render()}
+
+/* files tile: a real launcher panel that types by itself */
+var FINDT=(function(){
+ var list=$("#fList");if(!list)return {render:function(){},start:function(){}};
+ var qt=$("#fQ"),S={mode:"files",q:"",iv:0,run:0},SAMPLE={files:"q4 r",paths:"~/Documents/q4"};
+ function rowsFor(q){
+  var raw=q.trim(),f=fold(raw),out=[],head;
+  if(S.mode==="paths"){
+   var cut=raw.lastIndexOf("/")+1,dir=raw.slice(0,cut);if(dir===""||dir==="/")dir="~/";var ents=TREE[dir];head=dir;
+   if(!ents)return {head:head,rows:[]};
+   var flt=fold(raw.slice(cut));ents.forEach(function(n){var r=flt?score(n,flt):{t:0,s:0,m:[]};if(r)out.push({n:n,m:flt?r.m:[],t:r.t,s:r.s,ic:n.slice(-1)==="/"?"Fo":"Md",sub:n.slice(-1)==="/"?L2(["Folder","Folder"]):dir})});
+   if(flt)out.sort(function(a,b){return b.t-a.t||a.s-b.s});
+   return {head:head,rows:out.slice(0,5)}}
+  head=f?L2(["Files","Pliki"]):L2(["Recently Used","Ostatnio używane"]);
+  ITEMS.forEach(function(it){if(it.k!=="file")return;var r=f?score(it.n,f):{t:0,s:0,m:[]};if(r)out.push({n:it.n,m:f?r.m:[],t:r.t,s:r.s,ic:it.ic,sub:it.s})});
+  if(f)out.sort(function(a,b){return b.t-a.t||a.s-b.s});
+  return {head:head,rows:out.slice(0,5)};
+ }
+ function paint(q){
+  var r=rowsFor(q);list.textContent="";qt.textContent=q;
+  list.appendChild(el("div","sh",r.head));
+  if(!r.rows.length){var m=el("div","msg");m.innerHTML='<div><div class="mt"></div><div class="ms"></div></div>';m.querySelector(".mt").textContent=L2(["Nothing here","Nic tu nie ma"]);m.querySelector(".ms").textContent=L2(["Lintel searches filenames, not file contents.","Lintel szuka po nazwach plików, nie po treści."]);list.appendChild(m);return}
+  r.rows.forEach(function(x,i){var row=el("div","row"+(i===0?" on":""));var ic=el("span","ai",x.ic);ic.style.background=COL[x.ic]||"#6E6E73";row.appendChild(ic);var t=el("span","t");if(x.m.length)hl(t,x.n,x.m);else t.textContent=x.n;row.appendChild(t);row.appendChild(el("span","s",x.sub));row.appendChild(el("span","r",i===0?"↩":""));list.appendChild(row)});
+ }
+ function typeTo(full){
+  clearInterval(S.iv);S.run++;var me=S.run;
+  if(RM){S.q=full;paint(full);return}
+  var n=0;S.q="";paint("");
+  S.iv=setInterval(function(){if(me!==S.run){clearInterval(S.iv);return}n++;S.q=full.slice(0,n);paint(S.q);if(n>=full.length)clearInterval(S.iv)},n0(full));
+ }
+ function n0(full){return full.length>9?120:170}
+ function setMode(m){S.mode=m;$$("#fTabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.m===m?"true":"false")});typeTo(SAMPLE[m])}
+ $$("#fTabs button").forEach(function(b){b.addEventListener("click",function(){setMode(b.dataset.m)})});
+ whenVisible($("#fTile"),function(){typeTo(SAMPLE[S.mode])},.5);
+ return {render:function(){clearInterval(S.iv);S.run++;paint(S.q||SAMPLE[S.mode]);0},start:function(){typeTo(SAMPLE[S.mode])}};
+})();
+function renderMini(){FINDT.render()}
+
+/* clipboard tile: list mode with preview */
+var CLIPT=(function(){
+ var list=$("#cList");if(!list)return {render:function(){},start:function(){}};
+ var prev=$("#cPrev"),foot=$("#cFoot"),S={sel:0,f:"all",auto:0,played:false,fh:0};
+ function vis(){return CLIPS.filter(function(c){return !c.gone&&(S.f==="all"||c.t===S.f)})}
+ function footTxt(msg){if(msg){foot.textContent="";foot.appendChild(el("span","st",msg))}else foot.innerHTML='<span><kbd>↩</kbd> '+L2(["Paste","Wklej"])+'</span><span><kbd>⌘↩</kbd> '+L2(["Copy only","Tylko kopiuj"])+'</span><span><kbd>⌃X</kbd> '+L2(["Delete","Usuń"])+'</span>'}
+ function paint(){
+  var v=vis();list.textContent="";if(S.sel>=v.length)S.sel=Math.max(0,v.length-1);
+  v.forEach(function(c,i){var row=el("div","row");row.setAttribute("aria-selected",i===S.sel?"true":"false");row.setAttribute("role","option");
+   var ic=el("span","ai",c.t==="link"?"Ln":"Tx");ic.style.background=c.t==="link"?"#8F6420":"#6E6455";row.appendChild(ic);row.appendChild(el("span","t",c.v));row.appendChild(el("span","s",c.a));row.appendChild(el("span","r",c.ago));
+   row.addEventListener("click",function(){S.auto++;S.sel=i;paint();footTxt(L2(["Pasted into Notes","Wklejono do Notatek"]));clearTimeout(S.fh);S.fh=setTimeout(function(){footTxt()},1600)});list.appendChild(row)});
+  var c=v[S.sel];prev.textContent="";if(c){prev.appendChild(el("pre",null,c.v));prev.appendChild(el("div","pm",c.a+" · "+c.ago+" · "+c.v.length+L2([" characters"," znaków"])))}
+  $$("#cFlt button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.f===S.f?"true":"false")});
+ }
+ $$("#cFlt button").forEach(function(b){b.addEventListener("click",function(){S.auto++;S.f=b.dataset.f;S.sel=0;paint()})});
+ function auto(){
+  if(RM){S.sel=2;paint();return}
+  S.auto++;var me=S.auto;S.sel=0;paint();footTxt();
+  [1,2].forEach(function(i,k){later(function(){if(me!==S.auto)return;S.sel=i;paint()},1100*(k+1))});
+  later(function(){if(me!==S.auto)return;footTxt(L2(["Pasted into Notes","Wklejono do Notatek"]));S.fh=setTimeout(function(){footTxt()},1800)},3500);
+ }
+ whenVisible($("#cTile"),auto,.5);
+ return {render:function(){paint();footTxt();$("#cPh").textContent=L2(["Search clipboard","Szukaj w schowku"])},start:auto};
+})();
+function renderClips(){CLIPT.render()}
+
+
+/* ---------- Notes window: replica of lintel-app lib-meeting (fictional data) ---------- */
+var NW=(function(){
+ const P={
+gear:'<circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/>',
+back:'<path d="M10 3L5 8l5 5"/>',fwd:'<path d="M6 3l5 5-5 5"/>',
+mic:'<rect x="6" y="1.5" width="4" height="8" rx="2"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5"/>',
+people:'<circle cx="6" cy="5.5" r="2.2"/><path d="M2 13c0-2.3 1.8-4 4-4s4 1.7 4 4"/><circle cx="11.5" cy="6" r="1.6"/><path d="M11 9.2c2 0 3.5 1.3 3.5 3.3"/>',
+doc:'<path d="M4 1.5h5l3 3v10H4z"/><path d="M9 1.5v3h3"/>',
+search:'<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/>',
+trash:'<path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4"/>',
+copy:'<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 5.5v-2a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2"/>',
+check:'<path d="M3 8.5l3.2 3L13 4.5"/>',
+warn:'<path d="M8 2l6.5 11.5h-13z"/><path d="M8 6.5v3.2M8 11.6v.2"/>',
+eye:'<path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/>',
+eyeoff:'<path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><path d="M2 2l12 12"/>',
+down:'<path d="M8 2v8M4.5 7L8 10.5 11.5 7M3 13.5h10"/>',
+dots:'<circle cx="3.5" cy="8" r=".9" fill="currentColor"/><circle cx="8" cy="8" r=".9" fill="currentColor"/><circle cx="12.5" cy="8" r=".9" fill="currentColor"/>',
+lock:'<rect x="3.5" y="7" width="9" height="6.5" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',
+x:'<path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/>',refresh:'<path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.5v3h-3"/>',
+folder:'<path d="M1.5 4h4.5l1.5 1.5h7v7.5h-13z"/>',info:'<circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 4.9v.2"/>',
+grid:'<rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/>',
+cube:'<path d="M8 1.5l6 3v7l-6 3-6-3v-7zM2 4.5l6 3 6-3M8 7.5v7"/>',sliders:'<path d="M2 4.5h12M2 11.5h12"/><circle cx="5.5" cy="4.5" r="1.6"/><circle cx="10.5" cy="11.5" r="1.6"/>',
+hand:'<path d="M5 8V3.5a1 1 0 0 1 2 0V7M7 7V2.5a1 1 0 0 1 2 0V7M9 7V3.5a1 1 0 0 1 2 0V9M11 7.5a1 1 0 0 1 2 0V10c0 2.5-1.5 4-4 4H8c-2 0-3-1-4-2.5L2.5 9a1 1 0 0 1 1.7-1L5 9"/>',
+bolt:'<path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8z"/>',pen:'<path d="M2.5 13.5l.7-3L11 2.7a1.4 1.4 0 0 1 2 2L5.2 12.5z"/>'};
+ Object.assign(P,{
+ comment:'<path d="M2.5 3h11v8h-6l-3 2.5V11h-2z"/>',clock:'<circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/>',
+ diff:'<path d="M5 2v8M3 4l2-2 2 2M11 14V6M9 12l2 2 2-2"/>',outline:'<path d="M2 4h12M4 8h10M6 12h8"/>',
+ sidebar:'<rect x="2" y="3" width="12" height="10" rx="2"/><path d="M6 3v10"/>',plus:'<path d="M8 3v10M3 8h10"/>',
+ caret:'<path d="M4 6l4 4 4-4"/>',filter:'<path d="M2 4h12M4 8h8M6 12h4"/>',play:'<path d="M5 3l8 5-8 5z"/>',
+ code:'<path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5"/>',quote:'<path d="M3 5h4v4H4.5c0 1.2.8 2 2.5 2M9 5h4v4h-2.5c0 1.2.8 2 2.5 2"/>',
+ link:'<path d="M6.5 9.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.8.8M9.5 6.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.8-.8"/>',
+ ul:'<path d="M6 4h8M6 8h8M6 12h8"/><circle cx="2.8" cy="4" r=".8" fill="currentColor"/><circle cx="2.8" cy="8" r=".8" fill="currentColor"/><circle cx="2.8" cy="12" r=".8" fill="currentColor"/>',
+ task:'<rect x="2" y="3" width="4" height="4" rx="1"/><path d="M8 5h6M8 11h6"/><path d="M2.5 11l1 1 2-2"/>'});
+ function ic(n){return '<svg class="ic" viewBox="0 0 16 16" aria-hidden="true">'+(P[n]||"")+'</svg>'}
+ function X(a){return a[lang==="pl"?1:0]}
+ function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+ var host=$("#nw");if(!host)return {render:function(){},pulse:function(){}};
+ var S={cur:"orch",layer:"notes",itab:"comments",cf:"open",hide:false,locked:false,writing:"",report:null,pop:null,q:"",cmp:{}};
+ var AU={ai:"AI",you:["You","Ty"],stt:"STT"};
+ var NOTES=[
+  {id:"orch",k:"m",grp:0,st:"ok",t:["Orchard weekly sync","Cotygodniowy sync Orchard"],b:["14:05 · 42 min · Zoom","14:05 · 42 min · Zoom"],c:["Edited by you 15:02","Edytowane przez Ciebie 15:02"],cc:"acc",
+   chips:[["3 Nov, 14:05","3 lis, 14:05"],["42 min","42 min"],["Zoom","Zoom"],["Kasia · Marek · You","Kasia · Marek · Ty"]],l2:["Transcript","Transkrypt"],revised:false,mark:true,
+   blocks:[
+    {id:"b1",a:"ai",t:"h",x:["Summary","Podsumowanie"]},
+    {id:"b2",a:"ai",t:"p",x:["The team agreed to ship the new onboarding on 12 Nov and to postpone the pricing page.","Zespół uzgodnił wypuszczenie nowego onboardingu 12 listopada i przesunięcie strony cennika."],q:"12:41"},
+    {id:"b3",a:"ai",t:"h",x:["Decisions","Decyzje"]},
+    {id:"b4",a:"ai",t:"li",x:["Ship onboarding on 12 Nov.","Wypuścić onboarding 12 listopada."],q:"12:42"},
+    {id:"b5",a:"you",t:"li",x:["Pricing page moves to the next sprint (Marek confirmed).","Strona cennika przechodzi do następnego sprintu (potwierdził Marek)."]},
+    {id:"b6",a:"ai",t:"h",x:["Tasks","Zadania"]},
+    {id:"b7",a:"ai",t:"tasks"},
+    {id:"b8",a:"ai",t:"h",x:["Open questions","Otwarte pytania"]},
+    {id:"b9",a:"ai",t:"li",x:["Who reviews the Polish translation?","Kto sprawdza polskie tłumaczenie?"],q:"12:46"}],
+   rows:[["T1",["Update the release checklist","Zaktualizować checklistę wydania"],"Kasia",["Thu","czw."],"12:44"],["T2",["Send the demo build to QA","Wysłać build demo do QA"],"Marek",["today","dziś"],"12:43"],["T3",["Ask legal about the pricing copy","Zapytać prawników o tekst cennika"],"Kasia",["—","—"],null]],
+   tr:[["Kasia","12:40",["Are we shipping the new onboarding on the twelfth?","Wypuszczamy nowy onboarding dwunastego?"]],["Marek","12:41",["Yes. And the pricing page waits.","Tak. A stronę cennika odkładamy."]],["You","12:42",["Fine, ship on the twelfth.","Dobrze, wypuszczamy dwunastego."]],["Marek","12:43",["I will send the demo build to QA today.","Wyślę dziś build demo do QA."]],["Kasia","12:44",["I will update the release checklist by Thursday.","Zaktualizuję checklistę wydania do czwartku."]],["Kasia","12:46",["Who reviews the Polish translation?","Kto sprawdza polskie tłumaczenie?"]]],
+   comments:[{id:1,b:"b5",q:["next sprint","następnego sprintu"],x:["Which sprint? Name it.","Który sprint? Podaj go."],w:"you",t:"14:58",st:"open"},{id:2,b:"b7",q:["Thu","czw."],x:["Give the date.","Podaj datę."],w:"you",t:"14:59",st:"open"},{id:3,b:"b7",q:["T2","T2"],x:["Added the owner to T2.","Dodano właściciela do T2."],w:"ai",t:"14:57",st:"resolved"}],
+   hist:[{a:"you",t:"15:02",x:["Edited 2 blocks, added task T3","Zmieniono 2 bloki, dodano zadanie T3"],cmp:[["Pricing page moves to the next sprint.","Strona cennika przechodzi do następnego sprintu."],["Pricing page moves to the next sprint (Marek confirmed).","Strona cennika przechodzi do następnego sprintu (potwierdził Marek)."]]},{a:"ai",t:"14:52",x:["Wrote the notes · Qwen3 4B · prompt v3","Napisał notatki · Qwen3 4B · prompt v3"]},{a:"stt",t:"14:51",x:["Transcript · Parakeet Ultra · speakers separated","Transkrypt · Parakeet Ultra · rozdzieleni mówcy"]}]},
+  {id:"call",k:"m",grp:1,st:"att",t:["Customer call","Rozmowa z klientem"],b:["16:40 · 31 min · Teams","16:40 · 31 min · Teams"],c:["Interrupted · finish it","Przerwane · dokończ"],cc:"att",
+   chips:[["2 Nov, 16:40","2 lis, 16:40"],["31 min","31 min"],["Teams","Teams"],["Anna · You","Anna · Ty"]],l2:["Transcript","Transkrypt"],
+   blocks:[{id:"c1",a:"ai",t:"h",x:["Summary","Podsumowanie"]},{id:"c2",a:"ai",t:"p",x:["The customer wants an export to Markdown and asked about retention. The call was interrupted before the pricing part.","Klient chce eksportu do Markdown i pytał o retencję. Rozmowa urwała się przed częścią o cenniku."],q:"16:52"},{id:"c3",a:"ai",t:"h",x:["Open questions","Otwarte pytania"]},{id:"c4",a:"ai",t:"li",x:["Which plan includes 365-day retention?","Który plan obejmuje retencję 365 dni?"],q:"16:58"}],
+   tr:[["Anna","16:52",["Can we export every note as Markdown?","Czy możemy eksportować każdą notatkę do Markdown?"]],["You","16:53",["Yes, one note or the whole library.","Tak, jedną notatkę albo całą bibliotekę."]],["Anna","16:58",["And how long do you keep them?","A jak długo je przechowujecie?"]]],comments:[],
+   hist:[{a:"ai",t:"17:12",x:["Wrote the notes · Qwen3 4B · prompt v3","Napisał notatki · Qwen3 4B · prompt v3"]},{a:"stt",t:"17:11",x:["Transcript · Parakeet Ultra · speakers separated","Transkrypt · Parakeet Ultra · rozdzieleni mówcy"]}]},
+  {id:"dict",k:"d",grp:1,st:"mute",t:["Reminder: renew the domain","Przypomnienie: odnowić domenę"],b:["10:02 · 0:07 · Notes","10:02 · 0:07 · Notes"],c:null,dict:true,
+   chips:[["2 Nov, 10:02","2 lis, 10:02"],["0:07","0:07"],["Dictation","Dyktowanie"]],l2:["Original","Oryginał"],
+   blocks:[{id:"d1",a:"ai",t:"p",x:["Renew the lintelapp.com domain before the end of the month.","Odnowić domenę lintelapp.com przed końcem miesiąca."]}],
+   raw:["uh renew the lintelapp dot com domain before the end of the uh month","yyy odnowić domenę lintelapp kropka com przed końcem yyy miesiąca"],comments:[],
+   hist:[{a:"ai",t:"10:02",x:["Cleaned up · Qwen3 4B","Oczyszczono · Qwen3 4B"]},{a:"stt",t:"10:02",x:["Original transcript","Oryginalny zapis"]}]}];
+ function note(){return NOTES.filter(function(n){return n.id===S.cur})[0]}
+ function openC(n){return n.comments.filter(function(c){return c.st==="open"})}
+ function hasOpen(n,b){return openC(n).some(function(c){return c.b===b})}
+ function grpName(g){return g===0?X(["Today","Dzisiaj"]):X(["Yesterday","Wczoraj"])}
+ function au(a){var v=AU[a];return typeof v==="string"?v:X(v)}
+
+ function shell(){
+  host.innerHTML='<div class="wb"><aside class="ex" aria-label="Notes"><div class="lights" style="padding-bottom:2px"><i></i><i></i><i></i><span style="margin-left:auto;color:var(--sec)">'+ic("sidebar")+'</span></div>'+
+   '<label class="exs">'+ic("search")+'<input id="nwQ" type="search" autocomplete="off" aria-label="Search notes"><kbd>⌘P</kbd></label>'+
+   '<div class="exl"><span id="nwLbl"></span><span class="ico">'+ic("filter")+ic("caret")+ic("plus")+'</span></div><div class="exb" id="nwList"></div>'+
+   '<div class="exf"><span>'+ic("gear")+'</span><span class="sp"></span><span class="lnk2"><span id="nwSet"></span> <kbd>⌘,</kbd></span></div></aside>'+
+   '<div class="cn"><div class="tbs" id="nwTabs" role="tablist" aria-label="Open notes"></div><div class="crb" id="nwCrumb"></div><div class="fmt" id="nwFmt"></div><div class="ed" id="nwEd"></div></div>'+
+   '<aside class="insp" aria-label="Comments and history"><div class="its" id="nwIts" role="tablist" aria-label="Inspector"></div><div class="ip" id="nwIp" aria-live="polite"></div><div class="ipb" id="nwIpb"></div></aside></div>'+
+   '<div class="sbar" id="nwSb"></div>';
+ }
+ function rList(){
+  var q=S.q.trim().toLowerCase(),h="",total=0;
+  [0,1].forEach(function(g){
+   var l=NOTES.filter(function(n){return n.grp===g&&(!q||(n.t[0]+" "+n.t[1]).toLowerCase().indexOf(q)>=0)});if(!l.length)return;total+=l.length;
+   h+='<div class="grp">'+ic("caret")+esc(grpName(g))+'<span>'+l.length+'</span></div>';
+   l.forEach(function(n){var c=n.c&&(n.id===S.cur||n.st!=="ok"&&n.st!=="mute")?X(n.c):"";
+    if(n.id==="orch"&&n.revised)c=X(["Revised by AI 15:10","Poprawione przez AI 15:10"]);
+    h+='<button class="tr2'+(n.id===S.cur?" on":"")+'" type="button" data-act="note" data-v="'+n.id+'"'+(n.id===S.cur?' aria-current="true"':"")+'><span class="dot '+n.st+'"></span><span class="tx"><span class="a">'+esc(X(n.t))+'</span><span class="b">'+esc(X(n.b))+'</span>'+(c?'<span class="c '+(n.cc||"acc")+'">'+esc(c)+'</span>':"")+'</span></button>'})});
+  if(!total)h='<div class="nr">'+esc(X(["No notes match.","Brak pasujących notatek."]))+'</div>';
+  $("#nwList").innerHTML=h;
+  $("#nwLbl").innerHTML=esc(X(["Notes","Notatki"]))+' <b>3</b>';$("#nwSet").textContent=X(["Settings","Ustawienia"]);
+  var qi2=$("#nwQ");qi2.placeholder=X(["Search notes","Szukaj w notatkach"]);
+ }
+ function rTabs(){
+  var h="";NOTES.forEach(function(n){h+='<button class="tb'+(n.id===S.cur?" on":"")+'" type="button" data-act="note" data-v="'+n.id+'" role="tab" aria-selected="'+(n.id===S.cur)+'">'+ic(n.k==="m"?"people":"mic")+'<span class="tt">'+esc(X(n.t))+'</span>'+(n.mark&&n.id===S.cur?'<span class="mk" title="'+esc(X(["Edited by you","Edytowane przez Ciebie"]))+'">●</span>':"")+'</button>'});
+  h+='<div class="tb pl">'+ic("plus")+'</div><span class="sp"></span><div class="cmdb">'+ic("play")+' <kbd>⌘K</kbd></div>';$("#nwTabs").innerHTML=h;
+  var n=note();$("#nwCrumb").innerHTML='<span class="pth">'+esc(grpName(n.grp))+' / '+esc(X(n.t))+'</span><span class="sp"></span><span class="ibs"><span class="ib on" title="'+esc(X(["Edit","Edytuj"]))+'">'+ic("pen")+'</span>'+
+   '<button class="ib" type="button" data-act="itab" data-v="history" title="'+esc(X(["Compare versions","Porównaj wersje"]))+'" aria-label="'+esc(X(["Compare versions","Porównaj wersje"]))+'">'+ic("diff")+'</button>'+
+   '<span class="ib" title="'+esc(X(["Outline","Konspekt"]))+'">'+ic("outline")+'</span>'+
+   '<button class="ib" type="button" data-act="copy" title="'+esc(X(["Copy Markdown","Kopiuj Markdown"]))+'" aria-label="'+esc(X(["Copy Markdown","Kopiuj Markdown"]))+'">'+ic("copy")+'</button>'+
+   '<button class="ib'+(S.hide?" on":"")+'" type="button" data-act="hide" aria-pressed="'+S.hide+'" title="'+esc(X(["Hide content","Ukryj treść"]))+' ⌘⇧H" aria-label="'+esc(X(["Hide content","Ukryj treść"]))+' ⌘⇧H">'+ic(S.hide?"eyeoff":"eye")+'</button></span>';
+  $("#nwFmt").innerHTML=["¶","H1","H2","H3"].map(function(t){return '<span class="f">'+t+'</span>'}).join("")+'<i></i><span class="f"><b>B</b></span><span class="f"><em>I</em></span><span class="f"><s>S</s></span><i></i><span class="f">'+ic("ul")+'</span><span class="f">'+ic("task")+'</span><span class="f">'+ic("quote")+'</span><span class="f">'+ic("link")+'</span><i></i><button class="f cb" type="button" data-act="cmt" data-v="'+(n.blocks[1]?n.blocks[1].id:"")+'">'+ic("comment")+' '+esc(X(["Comment","Komentarz"]))+' <kbd>⌘⇧M</kbd></button>';
+ }
+ function hl(txt,n,bid){
+  var c=openC(n).filter(function(c){return c.b===bid&&typeof c.q!=="string"})[0],s=esc(txt);if(!c)return s;var q=esc(X(c.q)),i=s.indexOf(q);
+  return i<0?s:s.slice(0,i)+'<span class="cm">'+q+'</span>'+s.slice(i+q.length);
+ }
+ function rDoc(){
+  var n=note(),h='<div class="dh"><h1>'+esc(X(n.t))+'</h1><div class="dm">'+n.chips.map(function(c){return '<span class="chip2">'+esc(X(c))+'</span>'}).join("")+'<span class="sp"></span><span class="vs" role="tablist" aria-label="'+esc(X(["Layer","Warstwa"]))+'">'+
+   '<span role="tab" tabindex="0" data-act="layer" data-v="notes" class="'+(S.layer==="notes"?"on":"")+'" aria-selected="'+(S.layer==="notes")+'">'+esc(n.dict?X(["Cleaned","Po formatowaniu"]):X(["Notes","Notatki"]))+'</span>'+
+   '<span role="tab" tabindex="0" data-act="layer" data-v="transcript" class="'+(S.layer==="transcript"?"on":"")+'" aria-selected="'+(S.layer==="transcript")+'">'+esc(X(n.l2))+'</span></span></div></div>';
+  if(S.layer==="transcript"){
+   if(n.raw)h+='<div class="blk"><div class="gt stt">STT</div><div class="bd"><p>'+esc(X(n.raw))+'</p></div></div>';
+   else n.tr.forEach(function(l){h+='<div class="blk"><div class="gt">'+esc(l[1])+'</div><div class="bd"><p><b>'+esc(l[0]==="You"?X(["You","Ty"]):l[0])+'</b> '+esc(X(l[2]))+'</p></div></div>'})}
+  else n.blocks.forEach(function(b){
+   var inner="";
+   if(b.t==="h")inner='<h2>'+esc(X(b.x))+'</h2>';
+   else if(b.t==="p")inner='<p>'+hl(X(b.x),n,b.id)+(b.q?' <span class="qc">'+b.q+'</span>':"")+'</p>';
+   else if(b.t==="li")inner='<ul><li>'+hl(X(b.x),n,b.id)+(b.q?' <span class="qc">'+b.q+'</span>':"")+'</li></ul>';
+   else{inner='<table><tr>'+[ "#",X(["Task","Zadanie"]),X(["Owner","Właściciel"]),X(["Due","Termin"]),X(["Source","Źródło"])].map(function(c){return '<th>'+esc(c)+'</th>'}).join("")+'</tr>';
+    n.rows.forEach(function(r,i){var due=i===0&&n.revised?X(["Thu 13 Nov","czw. 13 lis"]):X(r[3]);
+     if(i===0&&!n.revised&&hasOpen(n,"b7"))due='<span class="cm">'+esc(due)+'</span>';else due=esc(due);
+     inner+='<tr'+(r[4]?"":' class="you"')+'><td>'+r[0]+'</td><td>'+esc(X(r[1]))+'</td><td>'+esc(r[2])+'</td><td>'+due+'</td><td>'+(r[4]?'<span class="qc">'+r[4]+'</span>':'<span class="by">'+esc(X(["added by you","dodane przez Ciebie"]))+'</span>')+'</td></tr>'});inner+='</table>'}
+   h+='<div class="blk" data-b="'+b.id+'"><div class="gt '+(b.a==="ai"?"ag":b.a)+'">'+esc(au(b.a))+'</div><div class="bd">'+inner+'</div>'+(S.locked?"":'<button class="cbub" type="button" data-act="cmt" data-v="'+b.id+'" aria-label="'+esc(X(["Comment on this block","Skomentuj ten blok"]))+'" title="'+esc(X(["Comment","Komentarz"]))+'">'+ic("comment")+'</button>')+'</div>'});
+  var ed=$("#nwEd");ed.innerHTML=h+(S.pop?popHtml():"");
+  if(S.pop){var be=$('[data-b="'+S.pop.b+'"]',ed),p=$(".pop",ed);if(be&&p){p.style.top=(be.offsetTop+be.offsetHeight+4)+"px";var ta=$("#nwTa");if(ta&&S.pop.focus){S.pop.focus=false;ta.focus({preventScroll:true})}}}
+ }
+ function popHtml(){
+  var n=note(),b=n.blocks.filter(function(x){return x.id===S.pop.b})[0],qt=b&&b.x?X(b.x):X(["this block","ten blok"]);qt=qt.length>46?qt.slice(0,45)+"…":qt;
+  return '<div class="pop" role="dialog" aria-label="'+esc(X(["New comment","Nowy komentarz"]))+'"><div class="pt">'+ic("comment")+' '+esc(X(["Comment","Komentarz"]))+'</div><div class="tq">“'+esc(qt)+'”</div><label class="pi"><span class="sr">'+esc(X(["Write a comment","Napisz komentarz"]))+'</span><textarea id="nwTa" rows="2" placeholder="'+esc(X(["Write a comment","Napisz komentarz"]))+'"></textarea></label><div class="pa"><button type="button" class="lnk" data-act="pcancel">'+esc(X(["Cancel","Anuluj"]))+'</button><button type="button" class="btn pri sm" data-act="padd">'+esc(X(["Comment","Komentarz"]))+'</button></div></div>';
+ }
+ function rInsp(){
+  var n=note(),oc=openC(n).length;
+  $("#nwIts").innerHTML=[["comment","comments",X(["Comments","Komentarze"]),n.comments.length],["clock","history",X(["History","Historia"]),0],["sliders","details",X(["Details","Szczegóły"]),0]].map(function(t){var on=S.itab===t[1];
+   return '<button type="button" class="it'+(on?" on":"")+'" data-act="itab" data-v="'+t[1]+'" role="tab" aria-selected="'+on+'"'+(on?"":' aria-label="'+esc(t[2])+'"')+'>'+ic(t[0])+(on?'<b>'+esc(t[2])+'</b>':"")+(t[3]?'<sup>'+t[3]+'</sup>':"")+'</button>'}).join("")+'<span class="sp"></span><span class="it">'+ic("sidebar")+'</span>';
+  var h="",f="";
+  if(S.itab==="comments"){
+   var op=n.comments.filter(function(c){return c.st!=="resolved"}),rs=n.comments.filter(function(c){return c.st==="resolved"}),list=S.cf==="resolved"?rs:op;
+   h+='<div class="ipf"><button type="button" class="chip3'+(S.cf==="open"?" on":"")+'" data-act="cf" data-v="open">'+esc(X(["Open","Otwarte"]))+' '+op.length+'</button><button type="button" class="chip3'+(S.cf==="resolved"?" on":"")+'" data-act="cf" data-v="resolved">'+esc(X(["Resolved","Rozwiązane"]))+' '+rs.length+'</button></div>';
+   if(!list.length)h+='<div class="hp2">'+esc(X(["No comments here. Hover a block and press the comment button.","Brak komentarzy. Najedź na blok i wybierz przycisk komentarza."]))+'</div>';
+   list.forEach(function(c){var qt=typeof c.q==="string"?c.q:X(c.q),res=c.st==="resolved";
+    h+='<div class="th'+(res?" res":"")+'"><div class="tq">“'+esc(qt)+'”</div><div class="tm"><b>'+esc(c.w==="ai"?"AI":X(["You","Ty"]))+'</b> · '+esc(X(["today ","dziś "])+c.t)+'</div><div class="tx2">'+esc(typeof c.x==="string"?c.x:X(c.x))+'</div>';
+    if(c.st==="skipped")h+='<div class="by">'+esc(X(["Skipped: you edited this block","Pominięto: edytowałeś ten blok"]))+'</div>';
+    if(c.st==="demo")h+='<div class="by">'+esc(X(["Not rewritten in this demo","Nie przepisano w tym demo"]))+'</div>';
+    h+='<div class="ta"><button type="button" class="lnk" data-act="resolve" data-v="'+c.id+'">'+esc(res?X(["Reopen","Otwórz ponownie"]):X(["Resolve","Rozwiąż"]))+'</button>'+(res||S.locked?"":'<button type="button" class="lnk" data-act="ask" data-v="'+c.id+'">'+esc(X(["Ask agent","Zapytaj agenta"]))+'</button>')+'</div></div>'});
+   var lbl=S.locked?(S.writing||"…"):oc?(lang==="pl"?"Popraw według "+oc+(oc===1?" komentarza":" komentarzy"):"Revise with "+oc+(oc===1?" comment":" comments")):X(["No comments to revise","Brak komentarzy do poprawy"]);
+   f='<button type="button" class="btn pri" data-act="revise" style="justify-content:center;width:100%"'+(S.locked||!oc?" disabled":"")+'>'+ic("refresh")+' '+esc(lbl)+'</button>'+(S.report?'<div class="hp2" style="color:var(--ink)">'+esc(S.report)+'</div>':"")+'<div class="hp2">'+esc(X(["The agent rewrites only commented blocks. Your edits stay.","Agent poprawia tylko skomentowane bloki. Twoje zmiany zostają."]))+'</div>';
+  }else if(S.itab==="history"){
+   h+='<div class="ipf"><span class="chip3 on">'+esc(X(["All","Wszystko"]))+'</span><span class="chip3">AI</span><span class="chip3">'+esc(X(["You","Ty"]))+'</span></div>';
+   n.hist.forEach(function(e,i){h+='<div class="he"><span class="hd '+(e.a==="ai"?"ag":e.a)+'"></span><div><div class="hm"><b>'+esc(au(e.a))+'</b> · '+esc(X(["today ","dziś "])+e.t)+'</div><div class="hx">'+esc(X(e.x))+'</div>'+
+    (e.cmp?'<div class="ta"><button type="button" class="lnk" data-act="cmp" data-v="'+i+'">'+esc(S.cmp[i]?X(["Hide comparison","Ukryj porównanie"]):X(["Compare","Porównaj"]))+'</button></div>'+(S.cmp[i]?'<div class="df" style="margin:6px 0 0"><div class="dl rm"><span class="gm">−</span><span class="gx">'+esc(X(e.cmp[0]))+'</span></div><div class="dl ad"><span class="gm">+</span><span class="gx">'+esc(X(e.cmp[1]))+'</span></div></div>':""):"")+'</div></div>'});
+   f='<div class="hp2">'+esc(X(["History stays on this Mac, encrypted, as long as the note.","Historia zostaje na tym Macu, zaszyfrowana, tak długo jak notatka."]))+'</div>';
+  }else{
+   var kv=function(k,v){return '<div class="kv"><span>'+esc(k)+'</span><span>'+esc(v)+'</span></div>'};
+   h+='<div class="ish">'+esc(X(["Note","Notatka"]))+'</div>'+kv(X(["Source","Źródło"]),n.chips[2]?X(n.chips[2]):"")+kv(X(["Language","Język"]),"PL, EN")+kv(X(["Speech","Mowa"]),"Parakeet Ultra")+kv(X(["Notes model","Model notatek"]),"Qwen3 4B · v3")+kv(X(["Audio","Dźwięk"]),X(["deleted","usunięty"]))+kv(X(["Kept until","Zachowane do"]),X(["1 Feb (90 days)","1 lut (90 dni)"]));
+   h+='<div class="ish">'+esc(X(["Actions","Akcje"]))+'</div><div class="acl"><span>'+ic("copy")+' '+esc(X(["Copy Markdown","Kopiuj Markdown"]))+'<kbd>⌘⇧C</kbd></span><span>'+ic("down")+' '+esc(X(["Save .md…","Zapisz .md…"]))+'</span><span>'+ic("refresh")+' '+esc(X(["Regenerate notes…","Napisz notatki od nowa…"]))+'</span></div>';
+  }
+  $("#nwIp").innerHTML=h;$("#nwIpb").innerHTML=f;
+ }
+ function rSb(){
+  $("#nwSb").innerHTML='<span class="sb"><span><span class="dot '+(S.locked?"acc":"ok")+'"></span> '+esc(S.locked?S.writing:X(["Notes model ready","Model notatek gotowy"])+" · Qwen3 4B")+'</span><span>'+ic("lock")+' '+esc(X(["Encrypted on this Mac","Zaszyfrowane na tym Macu"]))+'</span></span><span class="sp"></span><span class="sb">'+esc(X(["3 notes","3 notatki"]))+'</span>';
+  host.classList.toggle("hide",S.hide);host.classList.toggle("locked",S.locked);host.setAttribute("aria-label",X(["Lintel Notes window, interactive demo","Okno Notatek Lintela, interaktywne demo"]));
+  var h=$("#nwHint");if(h)h.textContent=X(["try: comment a block, then press Revise. Or open another note.","spróbuj: skomentuj blok i wybierz Popraw. Albo otwórz inną notatkę."]);
+ }
+ function render(){if(!$("#nwList")){shell();bind()}rList();rTabs();rDoc();rInsp();rSb()}
+ function say(t){var l=$("#live");if(l)l.textContent=t}
+ function revise(only){
+  var n=note(),open=openC(n).filter(function(c){return !only||c.id===only});if(!open.length||S.locked)return;
+  S.locked=true;S.report=null;S.pop=null;var rev=0,skip=0,demo=0;S.writing=X(["Agent writing notes ","Agent pisze notatki "])+"0/"+open.length;FX.pulse();
+  open.forEach(function(c,i){later(function(){
+   S.writing=X(["Agent writing notes ","Agent pisze notatki "])+(i+1)+"/"+open.length;
+   var b=n.blocks.filter(function(x){return x.id===c.b})[0];
+   if(b&&b.a==="you"){c.st="skipped";skip++}
+   else if(c.b==="b7"&&!n.revised&&typeof c.q!=="string"&&c.q[0]==="Thu"){c.st="resolved";n.revised=true;rev++;
+    n.hist.unshift({a:"ai",t:"15:10",x:["Revised 1 block from the comment “Give the date.”","Poprawiono 1 blok wg komentarza „Podaj datę.”"],cmp:[["T1 · Due: Thu","T1 · Termin: czw."],["T1 · Due: Thu 13 Nov","T1 · Termin: czw. 13 lis"]]});S.cmp={};FX.pulse()}
+   else{c.st="demo";demo++}
+   render()},600+i*900)});
+  later(function(){S.locked=false;S.writing="";
+   S.report=lang==="pl"?rev+" blok poprawiony · "+skip+" pominięty (edytowałeś go)"+(demo?" · "+demo+" bez zmian w tym demo":""):rev+" block revised · "+skip+" skipped (you edited it)"+(demo?" · "+demo+" not rewritten in this demo":"");
+   render();say(S.report)},600+open.length*900+300);
+  render();
+ }
+ function bind(){
+  host.addEventListener("click",function(e){
+   var t=e.target.closest("[data-act]");if(!t)return;var a=t.dataset.act,v=t.dataset.v,n=note();
+   if(a==="note"){S.cur=v;S.layer="notes";S.pop=null;S.cmp={};render()}
+   else if(a==="layer"){S.layer=v;rDoc()}
+   else if(a==="itab"){S.itab=v;rInsp()}
+   else if(a==="cf"){S.cf=v;rInsp()}
+   else if(a==="cmt"){if(S.locked||!v)return;S.pop={b:v,focus:true};S.itab="comments";rDoc();rInsp()}
+   else if(a==="pcancel"){S.pop=null;rDoc()}
+   else if(a==="padd"){var ta=$("#nwTa"),tx=ta?ta.value.trim():"";if(!tx){if(ta)ta.focus();return}
+    var b=n.blocks.filter(function(x){return x.id===S.pop.b})[0],qt=b&&b.x?X(b.x):"";n.comments.unshift({id:Date.now(),b:S.pop.b,q:qt.length>30?qt.slice(0,29)+"…":qt,x:tx,w:"you",t:"15:08",st:"open"});S.pop=null;S.cf="open";render();FX.pulse()}
+   else if(a==="resolve"){var c=n.comments.filter(function(x){return String(x.id)===v})[0];if(c){c.st=c.st==="resolved"?"open":"resolved";render()}}
+   else if(a==="ask"){revise(Number(v)||v)}
+   else if(a==="revise"){revise()}
+   else if(a==="cmp"){S.cmp[v]=!S.cmp[v];rInsp()}
+   else if(a==="hide"){S.hide=!S.hide;rTabs();rSb()}
+   else if(a==="copy"){toast(X(["Copied as Markdown (demo)","Skopiowano jako Markdown (demo)"]))}
+  });
+  host.addEventListener("keydown",function(e){var t=e.target.closest&&e.target.closest('[data-act="layer"]');if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();S.layer=t.dataset.v;rDoc()}
+   if(e.key==="Escape"&&S.pop){S.pop=null;rDoc()}});
+  host.addEventListener("input",function(e){if(e.target.id==="nwQ"){S.q=e.target.value;rList()}});
+  document.addEventListener("keydown",function(e){if((e.metaKey||e.ctrlKey)&&e.shiftKey&&e.code==="KeyH"){e.preventDefault();S.hide=!S.hide;rTabs();rSb()}});
+ }
+ return {render:render,pulse:function(){}};
+})();
+
+/* ---------- hero field: scan lines that assemble into the Lintel mark and react to the pointer ---------- */
+var FX=(function(){
+ var cv=$("#field"),hero=$(".hero"),ctx=cv.getContext("2d");
+ var S={w:0,h:0,rows:[],step:6,dpr:1,t:1,col:"#6BBDAB",ready:false,t0:0,rip:null,lx:-999,ly:-999,lm:0,raf:0,cx:0,cy:0};
+ var MARK="M99.01 19.82A112 112 0 1 1 19.82 99.01L64.25 110.92A66 66 0 1 0 110.92 64.25Z";
+ function rng(seed){return function(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}}
+ function build(){
+  var r=hero.getBoundingClientRect();if(!r.width)return false;
+  var dpr=Math.min(devicePixelRatio||1,1.5);S.dpr=dpr;S.w=r.width;S.h=r.height;cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+  S.col=getComputedStyle(root).getPropertyValue("--accent").trim()||"#6BBDAB";
+  S.step=r.width<640?5:6;var n=Math.floor(S.h/S.step);
+  var h1r=$("h1").getBoundingClientRect(),narrow=r.width<900,cx=narrow?r.width/2:r.width*.78,cy=h1r.top-r.top+h1r.height*(narrow?.38:.5),D=Math.round(narrow?Math.min(r.width*.78,300):Math.min(r.width*.44,620));
+  S.cx=cx;S.cy=cy;
+  var m=document.createElement("canvas");m.width=m.height=D;var mc=m.getContext("2d");mc.scale(D/256,D/256);mc.fillStyle="#000";mc.fill(new Path2D(MARK));mc.beginPath();mc.arc(128,128,34,0,6.2832);mc.fill();
+  var data=mc.getImageData(0,0,D,D).data,R=rng(11),blocks=Math.ceil(S.w/44),hs=[],v=.3;
+  for(var b=0;b<blocks;b++){v+=(R()-.5)*.22;v=Math.max(.05,Math.min(.62,v));hs.push(v*(.5+.5*b/blocks)*.55+.04)}
+  S.rows=[];
+  for(var i=0;i<n;i++){
+   var py=i*S.step+S.step/2,spans=[],fromBottom=(S.h-py)/S.h,x=0;
+   while(x<S.w){var len=80+R()*340,gap=10+R()*150;if(R()<.6)spans.push([x,Math.min(S.w,x+len),.045+.05*R(),2]);x+=len+gap}
+   for(var k=0;k<blocks;k++){
+    if(hs[k]>=fromBottom){var x0=k*44,x1=x0+44;
+     while(k+1<blocks&&hs[k+1]>=fromBottom){k++;x1=(k+1)*44}
+     var a=x0;while(a<x1){var len2=30+R()*160,gap2=R()<.5?2+R()*10:0;spans.push([a,Math.min(x1,a+len2),.14+.16*R(),0]);a+=len2+gap2}
+    }
+   }
+   var ry=Math.floor(py-(cy-D/2));
+   if(ry>=0&&ry<D){var run=-1;for(var px=0;px<=D;px++){var on=px<D&&data[(ry*D+px)*4+3]>110;if(on&&run<0)run=px;if(!on&&run>=0){spans.push([cx-D/2+run,cx-D/2+px,narrow?.24:.62,1]);run=-1}}}
+   S.rows.push({y:py,s:spans})
+  }
+  S.ready=true;hero.classList.add("fx");return true
+ }
+ function draw(now){
+  ctx.setTransform(S.dpr,0,0,S.dpr,0,0);ctx.clearRect(0,0,S.w,S.h);ctx.fillStyle=S.col;
+  var n=S.rows.length,lh=S.dpr>1?1.5:1.2,t=S.t,a=Math.max(0,1-(now-S.lm)/1100),rip=S.rip,rr=-1,ox=0,oy=0;
+  if(rip){var q=(now-rip.t0)/900;if(q>=1)S.rip=rip=null;else{rr=q*Math.max(S.w,S.h)*.75;ox=rip.x;oy=rip.y}}
+  for(var i=0;i<n;i++){
+   var row=S.rows[i],d=(i/n)*.45,local=Math.max(0,Math.min(1,(t-d)/.55));if(local<=0)continue;local=1-Math.pow(1-local,3);
+   var dy=row.y-S.ly,rg=a>0?a*Math.exp(-(dy*dy)/(2*110*110)):0;
+   for(var j=0;j<row.s.length;j++){
+    var s=row.s[j],cxs=(s[0]+s[1])/2,w=(s[1]-s[0])*local,x0=s[0],al=s[2],hh=lh;
+    if(rg>.01){var dx=cxs-S.lx,gx=rg*Math.exp(-(dx*dx)/(2*300*300));if(gx>.02){x0+=(dx<0?-1:1)*gx*26;al+=gx*(s[3]===1?.35:.6);hh=lh*(1+gx*1.3);w+=gx*30}}
+    if(rr>=0){var ex=cxs-ox,ey=row.y-oy,dd=Math.sqrt(ex*ex+ey*ey),bo=Math.exp(-Math.pow((dd-rr)/70,2));if(bo>.02){al+=bo*.7;x0+=(ex<0?-1:1)*bo*10;hh=lh*(1+bo*1.1)}}
+    ctx.globalAlpha=al>1?1:al;ctx.fillRect(x0,row.y-(hh-lh)/2,w,hh)
+   }
+  }
+  ctx.globalAlpha=1
+ }
+ function frame(now){
+  S.raf=0;var go=false;
+  if(S.t<1){S.t=Math.min(1,(now-S.t0)/1300);go=true}
+  if(S.rip)go=true;if(now-S.lm<1100)go=true;
+  draw(now);if(go)S.raf=requestAnimationFrame(frame)
+ }
+ function kick(){if(!S.raf&&S.ready)S.raf=requestAnimationFrame(frame)}
+ function pos(e){var r=hero.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}
+ if(!RM){
+  hero.addEventListener("pointermove",function(e){if(e.pointerType==="touch")return;var p=pos(e);S.lx=p.x;S.ly=p.y;S.lm=performance.now();kick()},{passive:true});
+  hero.addEventListener("pointerdown",function(e){var p=pos(e);S.rip={x:p.x,y:p.y,t0:performance.now()};S.lx=p.x;S.ly=p.y;S.lm=performance.now();kick()},{passive:true});
+ }
+ return {
+  build:function(){var first=!S.ready;if(!build())return;if(first&&!RM){S.t=0;S.t0=performance.now();kick()}else{S.t=1;draw(performance.now())}},
+  pulse:function(x,y){if(RM||!S.ready)return;S.rip={x:x==null?S.cx:x,y:y==null?S.cy:y,t0:performance.now()};kick()}
+ }
+})();
+var rz;addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){FX.build()},160)});
+qi.addEventListener("input",function(){FX.pulse()});
+
+/* init */
+renderPanel();renderMini();renderClips();resetDemos();NW.render();
+if(params.get("lang")==="pl")setLang("pl");
+var q0=params.get("q");if(q0){qi.value=q0;st.q=q0;renderPanel()}
+if(params.get("mode")==="clip"){st.mode="clip";renderPanel();setFoot()}
+requestAnimationFrame(function(){requestAnimationFrame(function(){FX.build()})});
+})();
+</script>
+</body>
+</html>
