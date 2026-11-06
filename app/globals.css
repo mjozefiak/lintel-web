@@ -2047,3 +2047,12 @@ body.review [data-assumption] {
   color: var(--accent-text);
   text-underline-offset: 3px;
 }
+.nf h1 {
+  margin-bottom: 16px;
+}
+.nf .lead + .lead {
+  margin-top: 10px;
+}
+.legal section ~ p {
+  margin-top: 20px;
+}
