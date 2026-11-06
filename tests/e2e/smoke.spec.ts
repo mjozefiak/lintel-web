@@ -1,0 +1,47 @@
+import { expect, test } from '@playwright/test';
+
+for (const locale of ['en', 'pl'] as const) {
+  test.describe(`/${locale}/`, () => {
+    test('renders the hero and sets the document language', async ({ page }) => {
+      await page.goto(`/${locale}/`);
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.getByRole('main')).toBeVisible();
+    });
+
+    test('links to the other language with a real anchor', async ({ page }) => {
+      await page.goto(`/${locale}/`);
+      const other = locale === 'en' ? 'pl' : 'en';
+      const link = page.locator(`a[href="/${other}/"]`).first();
+      await expect(link).toBeVisible();
+      // WCAG 2.5.3 Label in Name: the visible text ("PL" or "EN") must be part of the accessible name.
+      await expect(link).toHaveAccessibleName(new RegExp(`^${other.toUpperCase()}`));
+    });
+
+    test('is noindex while SITE_LIVE is unset', async ({ page }) => {
+      await page.goto(`/${locale}/`);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+    });
+
+    test('makes no third-party requests and has no inline style attributes', async ({
+      page,
+      baseURL,
+    }) => {
+      const origin = new URL(baseURL ?? 'http://localhost:4173').origin;
+      const external: string[] = [];
+      page.on('request', (request) => {
+        const url = new URL(request.url());
+        if (url.protocol.startsWith('http') && url.origin !== origin) external.push(request.url());
+      });
+      await page.goto(`/${locale}/`);
+      await page.waitForLoadState('networkidle');
+      expect(external).toEqual([]);
+      // Next injects <next-route-announcer style="position:absolute"> at runtime (framework, set through the
+      // CSSOM, allowed by `style-src 'self'`, see ADR 0001). Page content must have none.
+      const inline = await page.evaluate(
+        () => document.querySelectorAll('[style]:not(next-route-announcer)').length,
+      );
+      expect(inline).toBe(0);
+    });
+  });
+}

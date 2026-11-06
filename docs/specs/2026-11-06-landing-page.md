@@ -8,18 +8,18 @@ Lintel has no public home that matches the product: the only page is the old Pou
 
 ## ✅ Decisions (owner, 2026-11-06)
 
-| # | Decision | Consequence |
-|---|---|---|
-| D1 | Brand Lintel approved; domain `lintelapp.com`; EN + PL | Routes `/en/`, `/pl/`, reciprocal `hreflang`, canonical on `lintelapp.com`. |
-| D2 | Next.js static export in a separate repo `lintel-web` (plugin catalog later) | No Swift toolchain in its CI; the catalog can be added as new routes. |
-| D3 | The main feature is Notes and meetings; launcher, clipboard, files and dictation are supporting | Hero is the Notes window; the launcher panel sits in "A few keystrokes faster". |
-| D4 | v1 uses local models only; other models (including cloud) are planned and always opt-in | Copy says "local first, your call"; it never says "nothing is ever uploaded". The plan appears only in the FAQ and the privacy section. |
-| D5 | The only CTA is the DMG download | No waitlist, pricing, account or newsletter. |
-| D6 | Launch date unknown, after PR #56 | Build flag `SITE_LIVE` (below). |
-| D7 (Q1) | **Cloudflare Pages** | `_headers` and `_redirects`, preview deploys, free plan (500 builds per month). Pricing check and the Workers note are in Risks. |
-| D8 (Q2) | Early preview deploy with `noindex`; at launch attach the domain and flip `SITE_LIVE`; remove the old landing in a separate PR here after launch | Phase 3. |
-| D9 (Q3) | Version, size and SHA-256 are read from the latest GitHub release **at build time** | No runtime API calls; a release triggers a rebuild. |
-| D10 (Q4) | **No analytics script, no cookies** | Privacy claims stay clean; no consent banner; success is read from host metrics and release download counts. |
+| #        | Decision                                                                                                                                         | Consequence                                                                                                                             |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| D1       | Brand Lintel approved; domain `lintelapp.com`; EN + PL                                                                                           | Routes `/en/`, `/pl/`, reciprocal `hreflang`, canonical on `lintelapp.com`.                                                             |
+| D2       | Next.js static export in a separate repo `lintel-web` (plugin catalog later)                                                                     | No Swift toolchain in its CI; the catalog can be added as new routes.                                                                   |
+| D3       | The main feature is Notes and meetings; launcher, clipboard, files and dictation are supporting                                                  | Hero is the Notes window; the launcher panel sits in "A few keystrokes faster".                                                         |
+| D4       | v1 uses local models only; other models (including cloud) are planned and always opt-in                                                          | Copy says "local first, your call"; it never says "nothing is ever uploaded". The plan appears only in the FAQ and the privacy section. |
+| D5       | The only CTA is the DMG download                                                                                                                 | No waitlist, pricing, account or newsletter.                                                                                            |
+| D6       | Launch date unknown, after PR #56                                                                                                                | Build flag `SITE_LIVE` (below).                                                                                                         |
+| D7 (Q1)  | **Cloudflare Pages**                                                                                                                             | `_headers` and `_redirects`, preview deploys, free plan (500 builds per month). Pricing check and the Workers note are in Risks.        |
+| D8 (Q2)  | Early preview deploy with `noindex`; at launch attach the domain and flip `SITE_LIVE`; remove the old landing in a separate PR here after launch | Phase 3.                                                                                                                                |
+| D9 (Q3)  | Version, size and SHA-256 are read from the latest GitHub release **at build time**                                                              | No runtime API calls; a release triggers a rebuild.                                                                                     |
+| D10 (Q4) | **No analytics script, no cookies**                                                                                                              | Privacy claims stay clean; no consent banner; success is read from host metrics and release download counts.                            |
 
 ## 📝 Problem Statement
 
@@ -41,10 +41,10 @@ One long page per locale, ten sections (the `land-*` IDs of the prototype): nav,
 
 Alternatives considered:
 
-- *Astro or plain HTML* (less JavaScript, easier 100): rejected by D2, but kept as the **fallback if the Phase 0 spike cannot reach Lighthouse 100** with Next.js and one hydrated island.
-- *Screenshots or video instead of replicas:* rejected; they prove nothing about editability and cost weight and translation work (two locales).
-- *Embedding the real app UI:* impossible (native SwiftUI); the replica is deliberately HTML and says so in a caption.
-- *Edge functions for language detection and release data:* rejected; static output keeps the site cacheable and keeps `no runtime calls` (D9). Language is chosen by the visitor through a link.
+- _Astro or plain HTML_ (less JavaScript, easier 100): rejected by D2, but kept as the **fallback if the Phase 0 spike cannot reach Lighthouse 100** with Next.js and one hydrated island.
+- _Screenshots or video instead of replicas:_ rejected; they prove nothing about editability and cost weight and translation work (two locales).
+- _Embedding the real app UI:_ impossible (native SwiftUI); the replica is deliberately HTML and says so in a caption.
+- _Edge functions for language detection and release data:_ rejected; static output keeps the site cacheable and keeps `no runtime calls` (D9). Language is chosen by the visitor through a link.
 
 ## 📝 Architecture
 
@@ -87,13 +87,13 @@ docs/decisions/            ADRs (stack and budgets, hosting, CSP)
 
 **Build flags (environment variables).**
 
-| Variable | Default | Effect |
-|---|---|---|
-| `SITE_URL` | `https://lintelapp.com` | Canonical, sitemap, OG URLs, JSON-LD. |
-| `SITE_LIVE` | unset | Unset: `noindex,nofollow` meta, `X-Robots-Tag: noindex` in `_headers`, `Disallow: /` in robots, no sitemap. Set to `1`: indexable. Set only on the production build after launch. |
-| `GITHUB_REPO` | owner decision at launch | Source of releases and the star link (today `mjozefiak/Pounce`; the prototype placeholder `lintel-app/lintel` is not real). |
-| `GITHUB_TOKEN` | read-only token | Lifts the unauthenticated API limit during builds; never exposed to the client. |
-| `NOTARIZED` | unset | When unset the install section shows the first-launch Gatekeeper note (the release is self-signed and not notarized, `docs/signing.md`). |
+| Variable       | Default                  | Effect                                                                                                                                                                            |
+| -------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SITE_URL`     | `https://lintelapp.com`  | Canonical, sitemap, OG URLs, JSON-LD.                                                                                                                                             |
+| `SITE_LIVE`    | unset                    | Unset: `noindex,nofollow` meta, `X-Robots-Tag: noindex` in `_headers`, `Disallow: /` in robots, no sitemap. Set to `1`: indexable. Set only on the production build after launch. |
+| `GITHUB_REPO`  | owner decision at launch | Source of releases and the star link (today `mjozefiak/Pounce`; the prototype placeholder `lintel-app/lintel` is not real).                                                       |
+| `GITHUB_TOKEN` | read-only token          | Lifts the unauthenticated API limit during builds; never exposed to the client.                                                                                                   |
+| `NOTARIZED`    | unset                    | When unset the install section shows the first-launch Gatekeeper note (the release is self-signed and not notarized, `docs/signing.md`).                                          |
 
 ## 📝 Data Model
 
@@ -138,16 +138,16 @@ All of the following is verified by automated tests in CI (Phase 1), not by insp
 
 Prototype: `.ai/prototypes/lintel-landing/index-accepted-v5.1.html`. Accepted by the owner on 2026-11-06 together with this spec (stated in the conversation; not recorded elsewhere). Scope: the whole page, EN and PL, light and dark, desktop and mobile.
 
-| Section (`data-screen`) | Contents | Must hold in the port |
-|---|---|---|
-| `land-nav` | Floating rounded bar, links centred, language, theme, Download | Language switch is a real link; no layout shift on sticky. |
-| `land-hero` + `land-notes-window` | Headline, lead, CTA, scan-line field, interactive Notes window | The window is a replica of the app's styles (`lintel-app` prototype), three notes, comment popover, Revise with lock, "skipped: you edited this block", History with Compare, Hide content. |
-| `land-stats` | Four fact tiles | Every number has a `Fact` with source and date. |
-| `land-manifesto` | Words lit by scroll (CSS `animation-timeline: view()`) | Falls back to fully lit text without support or with reduced motion; both states pass contrast. |
-| `land-record`, `land-trust`, `land-dictate` | Numbered features with demos | Autoplay when about half visible, once; fixed box; Replay and Skip. |
-| `land-around` | Launcher panel, perf facts, files tile, clipboard tile | The ranking is a visual replica of the tiers (exact, prefix, word start, substring, fuzzy) and says so; no claim of identical results. |
-| `land-privacy`, `land-install`, `land-faq`, `land-footer` | Local-first statement, three steps, Gatekeeper note (flag), eight FAQ items | Copy follows D4; install shows version, size, SHA from `ReleaseInfo`. |
-| `legal` (new) | Privacy notice and third-party notices | Says plainly: no cookies, no analytics, the host processes request logs; text supplied by the owner (launch gate). |
+| Section (`data-screen`)                                   | Contents                                                                    | Must hold in the port                                                                                                                                                                       |
+| --------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `land-nav`                                                | Floating rounded bar, links centred, language, theme, Download              | Language switch is a real link; no layout shift on sticky.                                                                                                                                  |
+| `land-hero` + `land-notes-window`                         | Headline, lead, CTA, scan-line field, interactive Notes window              | The window is a replica of the app's styles (`lintel-app` prototype), three notes, comment popover, Revise with lock, "skipped: you edited this block", History with Compare, Hide content. |
+| `land-stats`                                              | Four fact tiles                                                             | Every number has a `Fact` with source and date.                                                                                                                                             |
+| `land-manifesto`                                          | Words lit by scroll (CSS `animation-timeline: view()`)                      | Falls back to fully lit text without support or with reduced motion; both states pass contrast.                                                                                             |
+| `land-record`, `land-trust`, `land-dictate`               | Numbered features with demos                                                | Autoplay when about half visible, once; fixed box; Replay and Skip.                                                                                                                         |
+| `land-around`                                             | Launcher panel, perf facts, files tile, clipboard tile                      | The ranking is a visual replica of the tiers (exact, prefix, word start, substring, fuzzy) and says so; no claim of identical results.                                                      |
+| `land-privacy`, `land-install`, `land-faq`, `land-footer` | Local-first statement, three steps, Gatekeeper note (flag), eight FAQ items | Copy follows D4; install shows version, size, SHA from `ReleaseInfo`.                                                                                                                       |
+| `legal` (new)                                             | Privacy notice and third-party notices                                      | Says plainly: no cookies, no analytics, the host processes request logs; text supplied by the owner (launch gate).                                                                          |
 
 States to implement per demo: idle, playing, done, skipped, reduced-motion, no-JS (prerendered final), narrow (320 to 390 px) and the Polish strings (longest labels). Copy lives in `content/{en,pl}.ts`; adding a key to one locale without the other fails CI.
 
@@ -193,59 +193,59 @@ Source doc for each `om-auto-create-pr` run: this file. Validation gate for `lin
 
 ### Phase 0: bootstrap and spike (new repo `lintel-web`)
 
-- 0.1 Create the repo (owner action), license MIT, README, `.ai/agentic.config.json` through `om-setup-agent-pipeline`, issue labels. *Test:* the pipeline's own check passes on an empty PR.
-- 0.2 Next.js skeleton: static export, `[locale]` routing, strict TypeScript, ESLint, Prettier, Vitest, Playwright. *Test:* `pnpm build` produces `out/en/index.html` and `out/pl/index.html`.
-- 0.3 **Spike:** hero text, one idle-hydrated island with a canvas, system fonts, token CSS. Measure Lighthouse (mobile and desktop, 5 runs), first-load JS, LCP, TBT. Write ADR 0001 (stack and budgets) with the numbers. **Go/no-go:** below 0.98 Performance means the owner chooses between trimming islands and the Astro fallback. *Test:* numbers are reproducible with `pnpm lhci`.
-- 0.4 CI: lint, typecheck, test, build, Playwright smoke, `lhci` with the gate above, axe, branch protection. *Test:* a deliberately failing contrast change turns CI red.
-- 0.5 Cloudflare Pages project connected to the repo; preview deploys; confirm Pages versus Workers Static Assets and the `_headers` limits from the official docs; ADR 0002. *Test:* a preview URL serves `X-Robots-Tag: noindex`.
+- 0.1 Create the repo (owner action), license MIT, README, `.ai/agentic.config.json` through `om-setup-agent-pipeline`, issue labels. _Test:_ the pipeline's own check passes on an empty PR.
+- 0.2 Next.js skeleton: static export, `[locale]` routing, strict TypeScript, ESLint, Prettier, Vitest, Playwright. _Test:_ `pnpm build` produces `out/en/index.html` and `out/pl/index.html`.
+- 0.3 **Spike:** hero text, one idle-hydrated island with a canvas, system fonts, token CSS. Measure Lighthouse (mobile and desktop, 5 runs), first-load JS, LCP, TBT. Write ADR 0001 (stack and budgets) with the numbers. **Go/no-go:** below 0.98 Performance means the owner chooses between trimming islands and the Astro fallback. _Test:_ numbers are reproducible with `pnpm lhci`.
+- 0.4 CI: lint, typecheck, test, build, Playwright smoke, `lhci` with the gate above, axe, branch protection. _Test:_ a deliberately failing contrast change turns CI red.
+- 0.5 Cloudflare Pages project connected to the repo; preview deploys; confirm Pages versus Workers Static Assets and the `_headers` limits from the official docs; ADR 0002. _Test:_ a preview URL serves `X-Robots-Tag: noindex`.
 
 ### Phase 1: static shell, content, SEO
 
-- 1.1 Tokens and global styles from the `lintel-brand` prototype (dark first, light via `prefers-color-scheme` and a toggle; the theme bootstrap is a hashed inline script, no flash). *Test:* contrast test over every token pair.
-- 1.2 Content model: `Messages` type, `content/en.ts`, `content/pl.ts`, `facts.ts`, `claims.ts`, parity test. *Test:* removing a Polish key fails CI; a fact without a source fails the build.
-- 1.3 Layout and primitives: Nav (floating bar), Footer, Button, LangSwitch (real links), Theme. *Test:* axe clean; keyboard order test.
-- 1.4 Sections as server components with prerendered final-state demo placeholders of the right size. *Test:* Playwright asserts the reserved box sizes at 320, 390, 768, 1440 px in both locales.
-- 1.5 `lib/release.ts` with snapshot fallback and fixtures. *Test:* unit tests for success, API failure, missing checksum, draft and prerelease.
-- 1.6 SEO: metadata, JSON-LD, sitemap, robots, manifest, icons, security.txt, localized 404, `SITE_LIVE` gating. *Test:* hreflang reciprocity, canonical self-reference, JSON-LD parses and matches `schema-dts` (structured data is best-effort hygiene: syntactic validity gates Phase 1, rich-result eligibility does not), sitemap URLs exist in `out/`, unset `SITE_LIVE` emits noindex everywhere.
-- 1.7 `scripts/headers`: `_headers`, `_redirects`, CSP hashes, cache rules. *Test:* every inline script in `out/` is covered; no inline `style` attributes; header file parses within Cloudflare limits.
-- 1.8 OG images per locale. *Test:* both files exist at 1200×630 and are referenced by the pages.
-- 1.9 Legal page with **placeholder text** and the third-party notices link; the real text is a Phase 3.1 gate item. *Test:* page exists in both locales and is linked from the footer.
+- 1.1 Tokens and global styles from the `lintel-brand` prototype (dark first, light via `prefers-color-scheme` and a toggle; the theme bootstrap is a hashed inline script, no flash). _Test:_ contrast test over every token pair.
+- 1.2 Content model: `Messages` type, `content/en.ts`, `content/pl.ts`, `facts.ts`, `claims.ts`, parity test. _Test:_ removing a Polish key fails CI; a fact without a source fails the build.
+- 1.3 Layout and primitives: Nav (floating bar), Footer, Button, LangSwitch (real links), Theme. _Test:_ axe clean; keyboard order test.
+- 1.4 Sections as server components with prerendered final-state demo placeholders of the right size. _Test:_ Playwright asserts the reserved box sizes at 320, 390, 768, 1440 px in both locales.
+- 1.5 `lib/release.ts` with snapshot fallback and fixtures. _Test:_ unit tests for success, API failure, missing checksum, draft and prerelease.
+- 1.6 SEO: metadata, JSON-LD, sitemap, robots, manifest, icons, security.txt, localized 404, `SITE_LIVE` gating. _Test:_ hreflang reciprocity, canonical self-reference, JSON-LD parses and matches `schema-dts` (structured data is best-effort hygiene: syntactic validity gates Phase 1, rich-result eligibility does not), sitemap URLs exist in `out/`, unset `SITE_LIVE` emits noindex everywhere.
+- 1.7 `scripts/headers`: `_headers`, `_redirects`, CSP hashes, cache rules. _Test:_ every inline script in `out/` is covered; no inline `style` attributes; header file parses within Cloudflare limits.
+- 1.8 OG images per locale. _Test:_ both files exist at 1200×630 and are referenced by the pages.
+- 1.9 Legal page with **placeholder text** and the third-party notices link; the real text is a Phase 3.1 gate item. _Test:_ page exists in both locales and is linked from the footer.
 - **Exit:** Lighthouse 100 in all four categories, mobile and desktop, on the preview URL.
 
 ### Phase 2: interactive demos
 
-- 2.1 `LazyIsland`, in-view hook, reduced-motion hook, Skip and Replay control, size-reservation CSS contract. *Test:* island renders final state without JS; hydration does not change the box size.
-- 2.2 `HeroField` and `lib/field/` (seeded row builder, ring mask, pointer lens, ripple, visibility pause). *Test:* pure builder unit tests; frame-time budget measured on a throttled CPU; reduced motion draws one static frame.
-- 2.3 `NotesWindow` with a reducer for select note, add comment, Revise (lock, revise, skip edited, report), History with Compare, Hide content. *Test:* reducer tests for the skip rule and the lock; Playwright flow comment → Revise → History.
-- 2.4 `RecordDemo` and `DictateDemo` on a shared timeline hook with cancel and skip. *Test:* the box size is constant in every state; skip reaches the final state; language switch keeps the state.
-- 2.5 `LauncherPanel`, `FilesTile`, `ClipboardTile` with `lib/ranker.ts` replicating the tier order. *Test:* tier-order table tests (exact > prefix > word start > substring > fuzzy, frecency never crosses tiers is out of scope); tile heights equal across tab changes.
-- 2.6 Mobile layouts and cross-engine pass (Chromium, WebKit, Firefox), forced colors, Polish at 320 px. *Test:* no horizontal overflow at any width; CLS 0 observer in Playwright.
-- 2.7 Accessibility pass: pause controls, live regions, scoped shortcuts, focus management of the comment popover. *Test:* axe and keyboard-only Playwright script for every demo.
+- 2.1 `LazyIsland`, in-view hook, reduced-motion hook, Skip and Replay control, size-reservation CSS contract. _Test:_ island renders final state without JS; hydration does not change the box size.
+- 2.2 `HeroField` and `lib/field/` (seeded row builder, ring mask, pointer lens, ripple, visibility pause). _Test:_ pure builder unit tests; frame-time budget measured on a throttled CPU; reduced motion draws one static frame.
+- 2.3 `NotesWindow` with a reducer for select note, add comment, Revise (lock, revise, skip edited, report), History with Compare, Hide content. _Test:_ reducer tests for the skip rule and the lock; Playwright flow comment → Revise → History.
+- 2.4 `RecordDemo` and `DictateDemo` on a shared timeline hook with cancel and skip. _Test:_ the box size is constant in every state; skip reaches the final state; language switch keeps the state.
+- 2.5 `LauncherPanel`, `FilesTile`, `ClipboardTile` with `lib/ranker.ts` replicating the tier order. _Test:_ tier-order table tests (exact > prefix > word start > substring > fuzzy, frecency never crosses tiers is out of scope); tile heights equal across tab changes.
+- 2.6 Mobile layouts and cross-engine pass (Chromium, WebKit, Firefox), forced colors, Polish at 320 px. _Test:_ no horizontal overflow at any width; CLS 0 observer in Playwright.
+- 2.7 Accessibility pass: pause controls, live regions, scoped shortcuts, focus management of the comment popover. _Test:_ axe and keyboard-only Playwright script for every demo.
 - **Exit:** Lighthouse still 100/100/100/100; first-load JS within the Phase 0 budget.
 
 ### Phase 3: launch
 
-- 3.1 Claims audit: every `Claim` is `shipped`; stats re-measured or softened (`docs/perf.md` numbers come from one Mac); model names confirmed or removed; telemetry statement confirmed; `NOTARIZED` value set; legal text supplied. *Gate:* the audit file is committed and reviewed by the owner.
-- 3.2 Domain and cutover: attach `lintelapp.com`, `www` redirect, set `SITE_LIVE=1` for production, submit the sitemap to Search Console and Bing Webmaster Tools (owner action), run Rich Results Test and URL inspection. *Test:* production serves indexable headers, canonical and hreflang; the preview still serves noindex. The production build fails when the release snapshot is older than the last tag by more than one release.
+- 3.1 Claims audit: every `Claim` is `shipped`; stats re-measured or softened (`docs/perf.md` numbers come from one Mac); model names confirmed or removed; telemetry statement confirmed; `NOTARIZED` value set; legal text supplied. _Gate:_ the audit file is committed and reviewed by the owner.
+- 3.2 Domain and cutover: attach `lintelapp.com`, `www` redirect, set `SITE_LIVE=1` for production, submit the sitemap to Search Console and Bing Webmaster Tools (owner action), run Rich Results Test and URL inspection. _Test:_ production serves indexable headers, canonical and hreflang; the preview still serves noindex. The production build fails when the release snapshot is older than the last tag by more than one release.
 - 3.3 Post-launch checks (a week after): Search Console coverage, Core Web Vitals field data when available, broken-link check, a fresh release rebuilds the site end to end.
 
 ### Companion changes in the app repo (separate tickets and PRs; they do not block Phases 0 to 2)
 
-- **C1 Release hook and asset contract.** `release.yml` gets a final step that calls `LINTEL_WEB_DEPLOY_HOOK` (failure logged, never fails the release); the contract "one `*.dmg` and one `*.dmg.sha256` per release" is written into `BACKWARD_COMPATIBILITY.md`. *Test:* a dry-run release triggers a preview rebuild. Needed before Phase 3.2, and only for automation: until then `workflow_dispatch` on `lintel-web` rebuilds by hand.
-- **C2 Retire the old landing.** After Phase 3.2 is live: remove `docs/index.html` and `.github/workflows/pages.yml`, switch GitHub Pages off, update the "Landing page" row of `AGENTS.md` to point to `lintel-web`, and add "update the landing replica" to the UI-change checklist. *Test:* CI here stays green.
+- **C1 Release hook and asset contract.** `release.yml` gets a final step that calls `LINTEL_WEB_DEPLOY_HOOK` (failure logged, never fails the release); the contract "one `*.dmg` and one `*.dmg.sha256` per release" is written into `BACKWARD_COMPATIBILITY.md`. _Test:_ a dry-run release triggers a preview rebuild. Needed before Phase 3.2, and only for automation: until then `workflow_dispatch` on `lintel-web` rebuilds by hand.
+- **C2 Retire the old landing.** After Phase 3.2 is live: remove `docs/index.html` and `.github/workflows/pages.yml`, switch GitHub Pages off, update the "Landing page" row of `AGENTS.md` to point to `lintel-web`, and add "update the landing replica" to the UI-change checklist. _Test:_ CI here stays green.
 
 ## 🔗 Dependencies and owners
 
-| Item | Owner | Status | Blocks |
-|---|---|---|---|
-| Create repo `lintel-web` | owner | **created 2026-11-06 (private)** | none |
-| Prototype acceptance | owner | **accepted 2026-11-06** | none |
-| Cloudflare account, Pages project, deploy hook secret | owner | not started | Phase 0.5, C1 |
-| Domain `lintelapp.com` registered, DNS in Cloudflare | owner | not confirmed | Phase 3.2 |
-| Canonical GitHub repository name (`GITHUB_REPO`) | owner | undecided (today `mjozefiak/Pounce`) | Phase 1.5, 3.1 |
-| PR #56 visibility commits and Meetings registration (spec step 1.10) | app team | in progress, not shipped | Phase 3 (or an explicit owner exception) |
-| Legal text (privacy notice) | owner | not written | Phase 3.1 |
-| C1 and C2 | app repo | not started | Phase 3.2 and after launch |
+| Item                                                                 | Owner    | Status                               | Blocks                                   |
+| -------------------------------------------------------------------- | -------- | ------------------------------------ | ---------------------------------------- |
+| Create repo `lintel-web`                                             | owner    | **created 2026-11-06 (private)**     | none                                     |
+| Prototype acceptance                                                 | owner    | **accepted 2026-11-06**              | none                                     |
+| Cloudflare account, Pages project, deploy hook secret                | owner    | not started                          | Phase 0.5, C1                            |
+| Domain `lintelapp.com` registered, DNS in Cloudflare                 | owner    | not confirmed                        | Phase 3.2                                |
+| Canonical GitHub repository name (`GITHUB_REPO`)                     | owner    | undecided (today `mjozefiak/Pounce`) | Phase 1.5, 3.1                           |
+| PR #56 visibility commits and Meetings registration (spec step 1.10) | app team | in progress, not shipped             | Phase 3 (or an explicit owner exception) |
+| Legal text (privacy notice)                                          | owner    | not written                          | Phase 3.1                                |
+| C1 and C2                                                            | app repo | not started                          | Phase 3.2 and after launch               |
 
 ## ⚠️ Launch gates (not design blockers, tracked)
 

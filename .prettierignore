@@ -1,0 +1,10 @@
+.next
+out
+node_modules
+pnpm-lock.yaml
+next-env.d.ts
+.ai
+docs/prototype
+.lighthouseci
+playwright-report
+test-results

@@ -1,0 +1,7 @@
+# pnpm's minimumReleaseAge guard blocks very new releases. Playwright 1.65.0 was newer than the
+# guard window when it was installed, so these three packages are excluded at exactly this version.
+# Remove the exclusions once the version is older than the window.
+minimumReleaseAgeExclude:
+  - '@playwright/test@1.65.0'
+  - playwright-core@1.65.0
+  - playwright@1.65.0
