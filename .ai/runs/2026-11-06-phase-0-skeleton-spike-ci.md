@@ -60,13 +60,13 @@ Phase 1 content, SEO files (sitemap, JSON-LD, OG), headers generation, the real 
 
 ### Phase 2: Spike (0.3)
 
-- [ ] 2.1 Brand tokens and hero markup (system fonts, no inline styles)
-- [ ] 2.2 HeroField island with tested pure field builder
-- [ ] 2.3 Lighthouse CI config (5 runs, mobile and desktop, assertions)
-- [ ] 2.4 Measurements and ADR 0001 with go/no-go verdict
+- [x] 2.1 Brand tokens and hero markup (system fonts, no inline styles) — eca5193
+- [x] 2.2 HeroField island with tested pure field builder — eca5193
+- [x] 2.3 Lighthouse CI config (5 runs, mobile and desktop, assertions) — 7f544c3
+- [x] 2.4 Measurements and ADR 0001 with go/no-go verdict — 7f544c3
 
 ### Phase 3: CI (0.4)
 
-- [ ] 3.1 GitHub Actions workflow running the full gate
-- [ ] 3.2 axe check and the failing-contrast proof note
-- [ ] 3.3 README and AGENTS.md status update
+- [x] 3.1 GitHub Actions workflow running the full gate — 7f544c3
+- [x] 3.2 axe check and the failing-contrast proof note — 7f544c3
+- [x] 3.3 README and AGENTS.md status update — 7f544c3
