@@ -43,7 +43,7 @@ Git integration needs the Cloudflare GitHub app authorized in the dashboard, whi
 
 ## Rollback
 
-Redeploy a previous build: Pages project, Deployments, choose an earlier deployment, "Rollback". To take the site down: remove the custom domains from the project (the zone then returns 522 or the DNS record can be deleted). To make the site noindex again after launch: unset the `SITE_LIVE` variable and rerun the deploy workflow.
+Redeploy a previous build: Pages project, Deployments, choose an earlier deployment, "Rollback". To take the site down: remove the custom domains from the project and delete the two proxied `CNAME` records. To make the site noindex again after launch: unset the `SITE_LIVE` variable and rerun the deploy workflow.
 
 ## Consequences
 

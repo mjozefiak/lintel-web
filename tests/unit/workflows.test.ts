@@ -1,0 +1,47 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+const deploy = readFileSync('.github/workflows/deploy.yml', 'utf8');
+
+describe('deploy workflow invariants', () => {
+  it('pins every third-party action to a full commit SHA', () => {
+    const uses = [...deploy.matchAll(/^\s*(?:-\s*)?(?:if:.*\n\s*)?uses:\s*(\S+)/gm)].map(
+      (m) => m[1],
+    );
+    expect(uses.length).toBeGreaterThan(0);
+    for (const ref of uses) expect(ref).toMatch(/^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/);
+  });
+
+  it('keeps the token permissions read-only', () => {
+    expect(deploy).toMatch(/^permissions:\n {2}contents: read\n/m);
+    expect(deploy).not.toMatch(/write/);
+  });
+
+  it('never expands a secret inside a run script', () => {
+    const lines = deploy.split('\n');
+    lines.forEach((line, i) => {
+      if (!line.includes('${{ secrets.')) return;
+      // Allowed only as an env: value (a `NAME: ${{ secrets.X }}` line), never inline in a command.
+      expect(line).toMatch(/^\s+[A-Z_]+:\s*\$\{\{ secrets\.[A-Z_]+( != '')?[^}]*\}\}\s*$/);
+      expect(lines[i - 1] ?? '').not.toMatch(/run:\s*[|>]?\s*$/);
+    });
+  });
+
+  it('skips cleanly and only deploys with both Cloudflare secrets', () => {
+    expect(deploy).toContain(
+      "secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != ''",
+    );
+    expect(deploy).toContain('::notice');
+    expect(deploy).toMatch(/pages deploy out --project-name lintel-web --branch main/);
+  });
+
+  it('keeps the site noindex unless the SITE_LIVE variable is set', () => {
+    expect(deploy).toContain('SITE_LIVE: ${{ vars.SITE_LIVE }}');
+    expect(deploy).not.toMatch(/SITE_LIVE:\s*['"]?1/);
+  });
+
+  it('serialises deploys and listens to the release dispatch', () => {
+    expect(deploy).toMatch(/concurrency:\n {2}group: deploy\n {2}cancel-in-progress: false/);
+    expect(deploy).toContain('types: [release-published]');
+  });
+});
