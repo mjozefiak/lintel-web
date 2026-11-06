@@ -18,14 +18,16 @@ Legal text is a draft, not legal advice; the telemetry statement stays an `assum
 
 ## Progress
 
+PR: #6
+
 > Convention: `- [ ]` pending, `- [x]` done. Append ` — <commit sha>` when a step lands. Do not rename step titles.
 
 ### Phase 1: content
 
-- [ ] 1.1 Remove model names from demos and tests
-- [ ] 1.2 Legal draft EN/PL with publisher fields
+- [x] 1.1 Remove model names from demos and tests — b023d63
+- [x] 1.2 Legal draft EN/PL with publisher fields — 01eb84d
 
 ### Phase 2: launch docs
 
-- [ ] 2.1 claims-audit.md
-- [ ] 2.2 cloudflare-setup.md
+- [x] 2.1 claims-audit.md — d055f50
+- [x] 2.2 cloudflare-setup.md — d055f50
