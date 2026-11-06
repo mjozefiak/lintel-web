@@ -1,8 +1,16 @@
+import Link from 'next/link';
+
 export default function RootPage() {
   return (
     <main className="wrap">
       <p className="lead">
-        <a href="/en/">English</a> · <a href="/pl/" lang="pl">Polski</a>
+        <Link href="/en/" prefetch={false}>
+          English
+        </Link>{' '}
+        ·{' '}
+        <Link href="/pl/" lang="pl" prefetch={false}>
+          Polski
+        </Link>
       </p>
     </main>
   );
