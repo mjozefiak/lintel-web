@@ -4,6 +4,7 @@
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadAppcast } from './lib/appcast.mjs';
 import {
   buildCsp,
   buildHeaders,
@@ -54,7 +55,34 @@ for (const file of htmlFiles) {
   htmlPaths.push(rel === 'index.html' ? '/' : `/${rel.replace(/index\.html$/, '')}`);
 }
 
-const headers = buildHeaders({ csp: buildCsp(hashes), live, htmlPaths });
+// The update feed (a release asset of the app repository), copied byte for byte. Without a
+// configured repository (local and PR builds) it is skipped; a configured repository that GitHub
+// cannot answer fails the build, so a deploy never silently drops a feed that exists. No release
+// with an `appcast.xml` asset means no feed and a 404.
+let appcast = false;
+await rm(join(out, 'appcast.xml'), { force: true });
+if (!process.env.GITHUB_REPO) {
+  console.warn('postbuild: GITHUB_REPO is not set, /appcast.xml is not written.');
+} else {
+  if (repo !== process.env.GITHUB_REPO)
+    throw new Error(
+      'GITHUB_REPO is not in the form owner/name, so the update feed cannot be read.',
+    );
+  const found = await loadAppcast({
+    repo,
+    token: process.env.GITHUB_TOKEN,
+    apiBase: process.env.APPCAST_API_BASE || undefined,
+  });
+  if (found) {
+    await writeFile(join(out, 'appcast.xml'), found.bytes);
+    appcast = true;
+    console.log(`postbuild: /appcast.xml from ${found.tag} (${found.bytes.length} bytes)`);
+  } else {
+    console.log('postbuild: the newest published release has no appcast.xml, no feed written.');
+  }
+}
+
+const headers = buildHeaders({ csp: buildCsp(hashes), live, htmlPaths, appcast });
 const problems = headerProblems(headers);
 if (problems.length > 0)
   throw new Error(`_headers is not valid for Cloudflare Pages: ${problems.join('; ')}`);

@@ -5,6 +5,7 @@ Protected contract surfaces of `lintel-web`. A change to any of them is delibera
 ## 1. Public URLs and discovery
 
 - **Surface:** `/en/`, `/pl/`, their canonical URLs on `https://lintelapp.com`, the `hreflang` set (`en`, `pl`, `x-default` to `/en/`), `sitemap.xml` entries, `robots.txt`, the localized 404, `/.well-known/security.txt`, OG and Twitter image URLs.
+- **Update feed:** `/appcast.xml` is the app's signed update feed. `scripts/postbuild.mjs` copies the `appcast.xml` asset of the newest published (non-draft, pre-releases included) release of `GITHUB_REPO` byte for byte; without such an asset the URL is a 404. Once the app ships with this feed URL it is never renamed or removed.
 - **Breaking:** removing or renaming a published URL, changing a canonical, dropping a locale, changing trailing-slash behavior, changing an OG image path that was already shared.
 - **Path:** add a redirect (`_redirects`), keep the old URL for at least one release cycle, update sitemap and hreflang in the same PR, and say so in the PR body. `/` answers with a 302 to `/en/` on purpose (a 301 would be hard to reverse); do not change it to 301 without a decision.
 

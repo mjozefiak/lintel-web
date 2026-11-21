@@ -43,5 +43,6 @@ describe('deploy workflow invariants', () => {
   it('serialises deploys and listens to the release dispatch', () => {
     expect(deploy).toMatch(/concurrency:\n {2}group: deploy\n {2}cancel-in-progress: false/);
     expect(deploy).toContain('types: [release-published]');
+    expect(deploy).toMatch(/^ {2}workflow_dispatch:/m);
   });
 });
