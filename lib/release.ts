@@ -1,9 +1,13 @@
 import snapshot from '../release.snapshot.json';
+import { isValidRepo as validRepo, publishedNewestFirst } from '../scripts/lib/releases.mjs';
 
 /**
  * Release data for the install section, read at BUILD time (decision D9): the browser never calls
- * GitHub. When the API fails, or the latest release is a draft or prerelease, or the repository is
- * not configured, the committed snapshot is used and a warning is logged. A missing checksum asset
+ * GitHub. The release is the newest PUBLISHED one with a `.dmg` asset: drafts are excluded and
+ * pre-releases are included (owner decision of 2026-11-21, the first public builds are betas; the
+ * update feed follows the same rule, see `scripts/lib/releases.mjs`), and nothing on the page labels
+ * a pre-release. When the API fails, no release has a `.dmg`, or the repository is not configured,
+ * the committed snapshot is used and a warning is logged. A missing checksum asset
  * leaves `sha256` null, and the install section then hides the SHA line instead of printing a guess.
  */
 export type ReleaseInfo = {
@@ -26,11 +30,8 @@ type Fetch = (
 /** Network calls must not be able to stall a build: Next gives static generation 60 seconds. */
 export const REQUEST_TIMEOUT_MS = 10_000;
 
-// GitHub names never are "." or "..", and those would walk out of /repos/ in the API URL.
-const REPO_PATTERN = /^(?!\.{1,2}\/)[A-Za-z0-9_.-]+\/(?!\.{1,2}$)[A-Za-z0-9_.-]+$/;
-
 export function isValidRepo(value: string | undefined): value is string {
-  return typeof value === 'string' && REPO_PATTERN.test(value);
+  return validRepo(value);
 }
 
 type GitHubAsset = { name: string; size: number; browser_download_url: string };
@@ -83,16 +84,19 @@ export async function loadRelease(
   if (env.GITHUB_TOKEN) apiHeaders.authorization = `Bearer ${env.GITHUB_TOKEN}`;
   const signal = () => AbortSignal.timeout(REQUEST_TIMEOUT_MS);
   try {
-    const response = await fetchImpl(`https://api.github.com/repos/${repo}/releases/latest`, {
+    const response = await fetchImpl(`https://api.github.com/repos/${repo}/releases?per_page=100`, {
       headers: apiHeaders,
       signal: signal(),
     });
     if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
-    const release = (await response.json()) as GitHubRelease;
-    if (release.draft || release.prerelease)
-      throw new Error('the latest release is a draft or a prerelease');
+    const releases = (await response.json()) as GitHubRelease[];
+    if (!Array.isArray(releases)) throw new Error('the GitHub releases list is not an array');
+    const release = (publishedNewestFirst(releases) as GitHubRelease[]).find((r) =>
+      r.assets?.some((a) => a.name.endsWith('.dmg')),
+    );
+    if (!release) throw new Error('no published release has a .dmg asset');
     const dmg = release.assets.find((a) => a.name.endsWith('.dmg'));
-    if (!dmg) throw new Error('the latest release has no .dmg asset');
+    if (!dmg) throw new Error('no published release has a .dmg asset');
     const checksumAsset = release.assets.find((a) => a.name.endsWith('.dmg.sha256'));
     let sha256: string | null = null;
     if (checksumAsset) {

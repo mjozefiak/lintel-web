@@ -45,4 +45,16 @@ describe('deploy workflow invariants', () => {
     expect(deploy).toContain('types: [release-published]');
     expect(deploy).toMatch(/^ {2}workflow_dispatch:/m);
   });
+
+  it('deploys only from main, refuses an empty RELEASE_REPO and never drops a live feed', () => {
+    expect(deploy).toContain("if: github.ref == 'refs/heads/main'");
+    expect(deploy).toContain('RELEASE_REPO: ${{ vars.RELEASE_REPO }}');
+    expect(deploy).toContain('[ -z "$RELEASE_REPO" ]');
+    expect(deploy).toContain('::error title=RELEASE_REPO is empty');
+    const probe = deploy.indexOf('https://lintelapp.com/appcast.xml');
+    expect(probe).toBeGreaterThan(deploy.indexOf('name: Build'));
+    expect(probe).toBeLessThan(deploy.indexOf('wrangler@'));
+    expect(deploy).toContain('[ ! -f out/appcast.xml ]');
+    expect(deploy).toContain('::warning title=Feed probe failed');
+  });
 });

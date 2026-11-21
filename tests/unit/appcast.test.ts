@@ -12,21 +12,40 @@ import { buildHeaders, headersFor, parseHeaders } from '../../scripts/lib/header
 const run = promisify(execFile);
 const script = new URL('../../scripts/postbuild.mjs', import.meta.url).pathname;
 
-// Non-ASCII, CRLF, a BOM-free signature-like line and no trailing newline.
-const FEED = Buffer.from(
-  '<?xml version="1.0" encoding="utf-8"?>\r\n<rss><item><title>Wersja 1.0 – zażółć gęślą jaźń \u{1F680}</title>' +
-    '<enclosure sparkle:edSignature="abc+/=="/></item></rss>',
-  'utf8',
-);
+// UTF-8 BOM, non-ASCII, a raw 0xFF byte (invalid UTF-8, so a decode/re-encode changes it), CRLF,
+// a trailing signature comment and no trailing newline.
+const FEED = Buffer.concat([
+  Buffer.from([0xef, 0xbb, 0xbf]),
+  Buffer.from(
+    '<?xml version="1.0" encoding="utf-8"?>\r\n<rss><item><title>Wersja 1.0 \u2013 za\u017c\u00f3\u0142\u0107 \u{1F680}</title>' +
+      '<enclosure sparkle:edSignature="abc+/=="/></item></rss>\r\n<!-- sparkle-signatures: edSignature: Zm9v+/== -->',
+    'utf8',
+  ),
+  Buffer.from([0xff]),
+]);
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 
+type Asset = {
+  name: string;
+  state?: string;
+  size?: number;
+  digest?: string;
+  browser_download_url: string;
+};
 type Rel = {
   tag_name: string;
   draft: boolean;
   prerelease: boolean;
   published_at: string | null;
-  assets: { name: string; browser_download_url: string }[];
+  assets: Asset[];
 };
+const feedAsset = (over: Partial<Asset> = {}): Asset => ({
+  name: 'appcast.xml',
+  state: 'uploaded',
+  size: FEED.length,
+  browser_download_url: 'https://x.test/appcast.xml',
+  ...over,
+});
 const rel = (tag: string, over: Partial<Rel> = {}): Rel => ({
   tag_name: tag,
   draft: false,
@@ -62,36 +81,80 @@ describe('selectNewestRelease', () => {
 });
 
 describe('loadAppcast', () => {
-  const api = (releases: unknown, assetBody: Buffer = FEED) =>
+  const quiet = () => {};
+  /** A fake GitHub: `pages` are answered in order through Link headers. */
+  const api = (pages: unknown[][], assetBody: Buffer = FEED) =>
     vi.fn(async (url: string) => {
-      if (url.includes('/releases')) return new Response(JSON.stringify(releases));
+      if (url.includes('/releases')) {
+        const n = Number(new URL(url).searchParams.get('page') ?? '1');
+        const next =
+          n < pages.length
+            ? {
+                link: `<https://api.github.com/repos/o/r/releases?per_page=100&page=${n + 1}>; rel="next"`,
+              }
+            : undefined;
+        return new Response(JSON.stringify(pages[n - 1]), { headers: next });
+      }
       return new Response(new Uint8Array(assetBody));
     });
+  const load = (pages: unknown[][], over: Record<string, unknown> = {}) =>
+    loadAppcast({ repo: 'o/r', fetchImpl: api(pages) as never, warn: quiet, ...over });
 
   it('returns the exact bytes of the newest release asset', async () => {
-    const releases = [
-      rel('v2', {
-        published_at: '2026-12-01T00:00:00Z',
-        assets: [{ name: 'appcast.xml', browser_download_url: 'https://x.test/appcast.xml' }],
-      }),
-    ];
-    const found = await loadAppcast({ repo: 'o/r', fetchImpl: api(releases) as never });
+    const found = await load([
+      [rel('v2', { published_at: '2026-12-01T00:00:00Z', assets: [feedAsset()] })],
+    ]);
     expect(found?.tag).toBe('v2');
+    expect(Buffer.compare(found!.bytes, FEED)).toBe(0);
     expect(sha(found!.bytes)).toBe(sha(FEED));
-    expect(found!.bytes.at(-1)).toBe('>'.charCodeAt(0));
+    expect(found!.bytes.subarray(0, 3)).toEqual(Buffer.from([0xef, 0xbb, 0xbf]));
+    expect(found!.bytes.at(-1)).toBe(0xff);
   });
 
-  it('returns null with no releases, or when the newest has no appcast.xml', async () => {
-    expect(await loadAppcast({ repo: 'o/r', fetchImpl: api([]) as never })).toBeNull();
-    const older = rel('v1', {
-      published_at: '2026-01-01T00:00:00Z',
-      assets: [{ name: 'appcast.xml', browser_download_url: 'https://x.test/a' }],
-    });
+  it('serves the feed of an older release when the newest has none, and warns', async () => {
+    const warn = vi.fn();
+    const older = rel('v1', { published_at: '2026-01-01T00:00:00Z', assets: [feedAsset()] });
     const newest = rel('v2', { published_at: '2026-02-01T00:00:00Z' });
-    expect(await loadAppcast({ repo: 'o/r', fetchImpl: api([older, newest]) as never })).toBeNull();
+    const found = await load([[older, newest]], { warn });
+    expect(found?.tag).toBe('v1');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('v2'));
   });
 
-  it('throws when GitHub fails, so the build fails', async () => {
+  it('ignores an appcast.xml that is not uploaded yet', async () => {
+    const pending = rel('v2', {
+      published_at: '2026-02-01T00:00:00Z',
+      assets: [feedAsset({ state: 'starter' })],
+    });
+    const older = rel('v1', { published_at: '2026-01-01T00:00:00Z', assets: [feedAsset()] });
+    expect((await load([[pending, older]]))?.tag).toBe('v1');
+  });
+
+  it('skips drafts and includes pre-releases', async () => {
+    const draft = rel('v3', { draft: true, published_at: null, assets: [feedAsset()] });
+    const beta = rel('v2-beta', { prerelease: true, assets: [feedAsset()] });
+    expect((await load([[draft, beta]]))?.tag).toBe('v2-beta');
+  });
+
+  it('follows the Link header to older pages until a feed is found', async () => {
+    const empty = rel('v3', { published_at: '2026-03-01T00:00:00Z' });
+    const withFeed = rel('v1', { published_at: '2026-01-01T00:00:00Z', assets: [feedAsset()] });
+    expect((await load([[empty], [withFeed]]))?.tag).toBe('v1');
+  });
+
+  it('stops after five pages', async () => {
+    const pages = Array.from({ length: 8 }, (_, i) => [rel(`v${i}`)]);
+    const fetchImpl = api(pages);
+    expect(await load(pages, { fetchImpl })).toBeNull();
+    const listCalls = fetchImpl.mock.calls.filter(([u]) => u.includes('/releases'));
+    expect(listCalls).toHaveLength(5);
+  });
+
+  it('returns null with no releases or when none has the asset', async () => {
+    expect(await load([[]])).toBeNull();
+    expect(await load([[rel('v1')]])).toBeNull();
+  });
+
+  it('throws naming the status when GitHub fails, so the build fails', async () => {
     const down = vi.fn(async () => new Response('no', { status: 503 }));
     await expect(loadAppcast({ repo: 'o/r', fetchImpl: down as never })).rejects.toThrow(/503/);
     const boom = vi.fn(async () => {
@@ -100,10 +163,19 @@ describe('loadAppcast', () => {
     await expect(loadAppcast({ repo: 'o/r', fetchImpl: boom as never })).rejects.toThrow(/offline/);
   });
 
-  it('sends the token to the API only, not to the asset download', async () => {
-    const releases = [
-      rel('v2', { assets: [{ name: 'appcast.xml', browser_download_url: 'https://x.test/a' }] }),
-    ];
+  it('fails when the download does not match the size or digest GitHub reports', async () => {
+    const wrongSize = rel('v1', { assets: [feedAsset({ size: FEED.length + 1 })] });
+    await expect(load([[wrongSize]])).rejects.toThrow(/bytes, GitHub reports/);
+    const wrongDigest = rel('v1', { assets: [feedAsset({ digest: `sha256:${'0'.repeat(64)}` })] });
+    await expect(load([[wrongDigest]])).rejects.toThrow(/SHA-256/);
+    const rightDigest = rel('v1', { assets: [feedAsset({ digest: `sha256:${sha(FEED)}` })] });
+    expect((await load([[rightDigest]]))?.tag).toBe('v1');
+    const oversize = rel('v1', { assets: [feedAsset({ size: 2 * 1024 * 1024 })] });
+    await expect(load([[oversize]])).rejects.toThrow(/limit/);
+  });
+
+  it('sends the token to the API only, not to the asset download or an overridden base', async () => {
+    const releases = [rel('v2', { assets: [feedAsset()] })];
     const seen: Record<string, string | undefined> = {};
     const fetchImpl = vi.fn(async (url: string, init?: { headers?: Record<string, string> }) => {
       seen[url.includes('/releases') ? 'api' : 'asset'] = init?.headers?.authorization;
@@ -114,6 +186,13 @@ describe('loadAppcast', () => {
     await loadAppcast({ repo: 'o/r', token: 'T', fetchImpl: fetchImpl as never });
     expect(seen.api).toBe('Bearer T');
     expect(seen.asset).toBeUndefined();
+    await loadAppcast({
+      repo: 'o/r',
+      token: 'T',
+      apiBase: 'http://127.0.0.1:1',
+      fetchImpl: fetchImpl as never,
+    });
+    expect(seen.api).toBeUndefined();
   });
 });
 
@@ -170,7 +249,7 @@ describe('scripts/postbuild.mjs feed', () => {
     const base = await github((b) => [
       rel('v1.0.0-beta.1', {
         prerelease: true,
-        assets: [{ name: 'appcast.xml', browser_download_url: `${b}/asset/appcast.xml` }],
+        assets: [feedAsset({ browser_download_url: `${b}/asset/appcast.xml` })],
       }),
     ]);
     const dir = outDir();

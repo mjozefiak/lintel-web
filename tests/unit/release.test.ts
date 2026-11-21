@@ -35,7 +35,7 @@ function fakeFetch(map: Record<string, unknown | Error>) {
   });
 }
 
-const api = 'https://api.github.com/repos/o/r/releases/latest';
+const api = 'https://api.github.com/repos/o/r/releases?per_page=100';
 const env = { GITHUB_REPO: 'o/r' };
 
 describe('loadRelease', () => {
@@ -44,7 +44,7 @@ describe('loadRelease', () => {
     const info = await loadRelease(
       env,
       fakeFetch({
-        [api]: release(),
+        [api]: [release()],
         'https://example.test/Lintel.dmg.sha256': `${sha}  Lintel.dmg\n`,
       }),
       warn,
@@ -77,7 +77,7 @@ describe('loadRelease', () => {
     });
     const info = await loadRelease(
       env,
-      fakeFetch({ [api]: odd, 'https://example.test/x.sha': `${sha} x.dmg` }),
+      fakeFetch({ [api]: [odd], 'https://example.test/x.sha': `${sha} x.dmg` }),
       vi.fn(),
     );
     expect(info.dmgUrl).toBe('https://example.test/x.dmg');
@@ -95,7 +95,7 @@ describe('loadRelease', () => {
         },
       ],
     });
-    const info = await loadRelease(env, fakeFetch({ [api]: noSum }), warn);
+    const info = await loadRelease(env, fakeFetch({ [api]: [noSum] }), warn);
     expect(info.sha256).toBeNull();
     expect(info.source).toBe('github');
     expect(warn).toHaveBeenCalledOnce();
@@ -105,7 +105,7 @@ describe('loadRelease', () => {
     const info = await loadRelease(
       env,
       fakeFetch({
-        [api]: release(),
+        [api]: [release()],
         'https://example.test/Lintel.dmg.sha256': '<html>error</html>',
       }),
       vi.fn(),
@@ -126,10 +126,55 @@ describe('loadRelease', () => {
     expect(info.source).toBe('snapshot');
   });
 
-  it('never publishes a draft or a prerelease', async () => {
-    for (const bad of [{ draft: true }, { prerelease: true }]) {
-      const info = await loadRelease(env, fakeFetch({ [api]: release(bad) }), vi.fn());
-      expect(info.source, JSON.stringify(bad)).toBe('snapshot');
+  it('offers the newest published release, a pre-release included, without any label', async () => {
+    const beta = release({
+      tag_name: 'v0.1.0-beta.1',
+      prerelease: true,
+      published_at: '2026-12-02T10:00:00Z',
+    });
+    const info = await loadRelease(
+      env,
+      fakeFetch({
+        [api]: [release(), beta],
+        'https://example.test/Lintel.dmg.sha256': `${sha} f`,
+      }),
+      vi.fn(),
+    );
+    expect(info.source).toBe('github');
+    expect(info.version).toBe('0.1.0-beta.1');
+  });
+
+  it('skips a draft even when it is the newest', async () => {
+    const draft = release({ tag_name: 'v9.0.0', draft: true, published_at: null });
+    const info = await loadRelease(
+      env,
+      fakeFetch({ [api]: [draft, release()], 'https://example.test/Lintel.dmg.sha256': sha }),
+      vi.fn(),
+    );
+    expect(info.version).toBe('1.2.3');
+  });
+
+  it('has a download button when every release is a pre-release', async () => {
+    const only = release({ tag_name: 'v0.1.0-beta.2', prerelease: true });
+    const info = await loadRelease(env, fakeFetch({ [api]: [only] }), vi.fn());
+    expect(info.source).toBe('github');
+    expect(info.dmgUrl).toBe('https://example.test/Lintel.dmg');
+  });
+
+  it('prefers the newest release that has a .dmg when the newest has none', async () => {
+    const noDmg = release({
+      tag_name: 'v2.0.0',
+      published_at: '2026-12-09T00:00:00Z',
+      assets: [{ name: 'notes.txt', size: 1, browser_download_url: 'https://example.test/n' }],
+    });
+    const info = await loadRelease(env, fakeFetch({ [api]: [noDmg, release()] }), vi.fn());
+    expect(info.version).toBe('1.2.3');
+  });
+
+  it('falls back to the snapshot when no release has a .dmg or none exists', async () => {
+    for (const list of [[], [release({ draft: true })]]) {
+      const info = await loadRelease(env, fakeFetch({ [api]: list }), vi.fn());
+      expect(info.source).toBe('snapshot');
     }
   });
 
@@ -143,7 +188,7 @@ describe('loadRelease', () => {
   });
 
   it('sends the token only as an Authorization header', async () => {
-    const spy = fakeFetch({ [api]: release() });
+    const spy = fakeFetch({ [api]: [release()] });
     await loadRelease({ ...env, GITHUB_TOKEN: 'secret-token' }, spy, vi.fn());
     const call = spy.mock.calls[0] as unknown as [string, { headers: Record<string, string> }];
     expect(call[0]).not.toContain('secret-token');
@@ -176,7 +221,7 @@ describe('hardening', () => {
 
   it('never sends the token to the asset download', async () => {
     const spy = fakeFetch({
-      [api]: release(),
+      [api]: [release()],
       'https://example.test/Lintel.dmg.sha256': `${sha} f`,
     });
     await loadRelease({ ...env, GITHUB_TOKEN: 'secret-token' }, spy, vi.fn());
@@ -188,7 +233,7 @@ describe('hardening', () => {
 
   it('gives every request a timeout so a hung GitHub cannot stall the build', async () => {
     const spy = fakeFetch({
-      [api]: release(),
+      [api]: [release()],
       'https://example.test/Lintel.dmg.sha256': `${sha} f`,
     });
     await loadRelease(env, spy, vi.fn());

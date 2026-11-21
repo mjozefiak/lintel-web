@@ -35,10 +35,14 @@ Git integration needs the Cloudflare GitHub app authorized in the dashboard, whi
 
 `deploy.yml` runs on push to `main`, on `repository_dispatch` of type `release-published` (sent by the app repository's release workflow) and by hand. It runs lint, typecheck and unit tests, builds with `SITE_URL=https://lintelapp.com`, checks the byte budgets and uploads with a pinned `wrangler`. It needs two repository secrets; without them it prints a notice and ends green, so merging this change is safe before they exist. The full e2e and Lighthouse gates stay in `ci.yml` on pull requests.
 
+## Update feed and deploy guards
+
+`/appcast.xml` is the `appcast.xml` asset of the newest published release that has one, written byte for byte by `scripts/postbuild.mjs` (see `BACKWARD_COMPATIBILITY.md`). `deploy.yml` guards it: it runs only from `main` (a manual run from another branch does not deploy), fails when `RELEASE_REPO` is empty, and before the upload probes `https://lintelapp.com/appcast.xml`: a 200 with no `out/appcast.xml` in the build fails the deploy so a live feed is never dropped; a network error of the probe only warns. A manual build or `wrangler` deploy outside the workflow must set `GITHUB_REPO=mjozefiak/lintel` itself, or the build has no feed.
+
 ## Owner actions
 
 1. Create a Cloudflare API token: My Profile, API Tokens, Create Custom Token, permission **Account > Cloudflare Pages > Edit**, account resources limited to this account. Add it as repository secret `CLOUDFLARE_API_TOKEN` and the account id above as `CLOUDFLARE_ACCOUNT_ID`.
-2. Repository variables (Settings, Variables): `RELEASE_REPO` (`owner/name` of the app repository, when its releases carry the DMG), `NOTARIZED=1` once the app is notarized. `SITE_LIVE=1` only at the launch cutover.
+2. Repository variables (Settings, Variables): `RELEASE_REPO=mjozefiak/lintel` (`owner/name` of the app repository; **required**: the deploy fails with an error while it is empty, because without it the build has no download data and no update feed; the agent that wrote this did not set it), `NOTARIZED=1` once the app is notarized. `SITE_LIVE=1` only at the launch cutover.
 3. In the app repository: secret `LINTEL_WEB_DISPATCH_TOKEN`, a fine-grained personal access token limited to `lintel-web` with Contents: read and write (needed for `repository_dispatch`).
 
 ## Rollback
