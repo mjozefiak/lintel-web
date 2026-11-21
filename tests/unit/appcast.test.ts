@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { APPCAST_CACHE, loadAppcast, selectNewestRelease } from '../../scripts/lib/appcast.mjs';
+import { probeFeed } from '../../scripts/lib/feed-probe.mjs';
 import { buildHeaders, headersFor, parseHeaders } from '../../scripts/lib/headers.mjs';
 
 const run = promisify(execFile);
@@ -280,5 +281,61 @@ describe('scripts/postbuild.mjs feed', () => {
   it('fails the build when the GitHub API fails', async () => {
     const base = await github(() => ({ message: 'rate limited' }), 403);
     await expect(build(outDir(), { GITHUB_REPO: 'o/r', APPCAST_API_BASE: base })).rejects.toThrow();
+  });
+});
+
+describe('deploy feed probe', () => {
+  const reply = (status: number, body = '', type = 'text/html') =>
+    (async () => new Response(body, { status, headers: { 'content-type': type } })) as never;
+  const feed = '﻿<?xml version="1.0"?><rss/>';
+
+  it('stops only for a live XML feed that this build would drop', async () => {
+    const r = await probeFeed({
+      feedInBuild: false,
+      fetchImpl: reply(200, feed, 'application/xml'),
+    });
+    expect(r).toMatchObject({ ok: false, level: 'error' });
+    const byBody = await probeFeed({ feedInBuild: false, fetchImpl: reply(200, '<?xml?>') });
+    expect(byBody.ok).toBe(false);
+    const byType = await probeFeed({
+      feedInBuild: false,
+      fetchImpl: reply(200, 'x', 'application/rss+xml'),
+    });
+    expect(byType.ok).toBe(false);
+  });
+
+  it('lets the deploy go on when the build has the feed, or on an explicit override with a warning', async () => {
+    expect((await probeFeed({ feedInBuild: true, fetchImpl: reply(200, feed) })).ok).toBe(true);
+    const r = await probeFeed({
+      feedInBuild: false,
+      allowRemoval: true,
+      fetchImpl: reply(200, feed),
+    });
+    expect(r).toMatchObject({ ok: true, level: 'warning' });
+  });
+
+  it('does not count a 200 HTML page, a 404, or an odd status as a live feed', async () => {
+    expect((await probeFeed({ feedInBuild: false, fetchImpl: reply(200, '<html>') })).ok).toBe(
+      true,
+    );
+    expect(await probeFeed({ feedInBuild: false, fetchImpl: reply(404) })).toMatchObject({
+      ok: true,
+      level: 'notice',
+    });
+    for (const status of [500, 503, 403])
+      expect(await probeFeed({ feedInBuild: false, fetchImpl: reply(status) })).toMatchObject({
+        ok: true,
+        level: 'warning',
+      });
+  });
+
+  it('warns and continues when the probe itself fails', async () => {
+    const boom = (async () => {
+      throw new Error('offline');
+    }) as never;
+    expect(await probeFeed({ feedInBuild: false, fetchImpl: boom })).toMatchObject({
+      ok: true,
+      level: 'warning',
+    });
   });
 });

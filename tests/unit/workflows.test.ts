@@ -41,7 +41,9 @@ describe('deploy workflow invariants', () => {
   });
 
   it('serialises deploys and listens to the release dispatch', () => {
-    expect(deploy).toMatch(/concurrency:\n {2}group: deploy\n {2}cancel-in-progress: false/);
+    expect(deploy).toMatch(
+      /group: \$\{\{ github\.ref == 'refs\/heads\/main' && 'deploy' \|\|[^\n]*\n {2}cancel-in-progress: false/,
+    );
     expect(deploy).toContain('types: [release-published]');
     expect(deploy).toMatch(/^ {2}workflow_dispatch:/m);
   });
@@ -51,10 +53,17 @@ describe('deploy workflow invariants', () => {
     expect(deploy).toContain('RELEASE_REPO: ${{ vars.RELEASE_REPO }}');
     expect(deploy).toContain('[ -z "$RELEASE_REPO" ]');
     expect(deploy).toContain('::error title=RELEASE_REPO is empty');
-    const probe = deploy.indexOf('https://lintelapp.com/appcast.xml');
+    const probe = deploy.indexOf('node scripts/check-feed.mjs');
     expect(probe).toBeGreaterThan(deploy.indexOf('name: Build'));
     expect(probe).toBeLessThan(deploy.indexOf('wrangler@'));
-    expect(deploy).toContain('[ ! -f out/appcast.xml ]');
-    expect(deploy).toContain('::warning title=Feed probe failed');
+    expect(deploy).toMatch(/allow_feed_removal:\n[\s\S]*?type: boolean\n\s+default: false/);
+    expect(deploy).toContain('ALLOW_FEED_REMOVAL: ${{ inputs.allow_feed_removal }}');
+  });
+
+  it('builds with RELEASE_STRICT and keeps off-main manual runs out of the deploy group', () => {
+    expect(deploy).toMatch(/NOTARIZED: .*\n(.*\n)?\s+RELEASE_STRICT: '1'/);
+    expect(deploy).toContain(
+      "group: ${{ github.ref == 'refs/heads/main' && 'deploy' || format('deploy-skip-{0}', github.run_id) }}",
+    );
   });
 });

@@ -196,6 +196,34 @@ describe('loadRelease', () => {
   });
 });
 
+describe('strict mode (RELEASE_STRICT=1)', () => {
+  const strict = { ...env, RELEASE_STRICT: '1' };
+
+  it('throws on an API, network or format error instead of using the snapshot', async () => {
+    await expect(loadRelease(strict, fakeFetch({}), vi.fn())).rejects.toThrow(/404|answered/);
+    await expect(
+      loadRelease(strict, fakeFetch({ [api]: new Error('network down') }), vi.fn()),
+    ).rejects.toThrow(/network down/);
+    await expect(
+      loadRelease(strict, fakeFetch({ [api]: { not: 'an array' } }), vi.fn()),
+    ).rejects.toThrow(/not an array/);
+  });
+
+  it('keeps the snapshot when no published release has a .dmg yet', async () => {
+    for (const list of [[], [release({ draft: true })]]) {
+      const info = await loadRelease(strict, fakeFetch({ [api]: list }), vi.fn());
+      expect(info.source).toBe('snapshot');
+    }
+  });
+
+  it('still reads a real release, and non-strict mode is unchanged', async () => {
+    const info = await loadRelease(strict, fakeFetch({ [api]: [release()] }), vi.fn());
+    expect(info.source).toBe('github');
+    const lax = await loadRelease(env, fakeFetch({}), vi.fn());
+    expect(lax.source).toBe('snapshot');
+  });
+});
+
 describe('hardening', () => {
   it('rejects a repository value that is not owner/name, without any request', async () => {
     for (const bad of [

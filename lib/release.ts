@@ -1,5 +1,9 @@
 import snapshot from '../release.snapshot.json';
-import { isValidRepo as validRepo, publishedNewestFirst } from '../scripts/lib/releases.mjs';
+import {
+  isValidRepo as validRepo,
+  publishedNewestFirst,
+  releasePages,
+} from '../scripts/lib/releases.mjs';
 
 /**
  * Release data for the install section, read at BUILD time (decision D9): the browser never calls
@@ -7,7 +11,10 @@ import { isValidRepo as validRepo, publishedNewestFirst } from '../scripts/lib/r
  * pre-releases are included (owner decision of 2026-11-21, the first public builds are betas; the
  * update feed follows the same rule, see `scripts/lib/releases.mjs`), and nothing on the page labels
  * a pre-release. When the API fails, no release has a `.dmg`, or the repository is not configured,
- * the committed snapshot is used and a warning is logged. A missing checksum asset
+ * the committed snapshot is used and a warning is logged. Strict mode (`RELEASE_STRICT=1`, set by the
+ * deploy workflow) throws on an API, network or format error instead, so production never ships the
+ * placeholder button next to a newer update feed; "no published release has a .dmg yet" still uses
+ * the snapshot. A missing checksum asset
  * leaves `sha256` null, and the install section then hides the SHA line instead of printing a guess.
  */
 export type ReleaseInfo = {
@@ -61,6 +68,9 @@ export function parseChecksum(text: string): string | null {
   return /^[0-9a-fA-F]{64}$/.test(first) ? first.toLowerCase() : null;
 }
 
+/** The legitimate "nothing to download yet" case: the snapshot is used even in strict mode. */
+class NoDmgError extends Error {}
+
 export async function loadRelease(
   env: Env,
   fetchImpl: Fetch = fetch,
@@ -84,19 +94,22 @@ export async function loadRelease(
   if (env.GITHUB_TOKEN) apiHeaders.authorization = `Bearer ${env.GITHUB_TOKEN}`;
   const signal = () => AbortSignal.timeout(REQUEST_TIMEOUT_MS);
   try {
-    const response = await fetchImpl(`https://api.github.com/repos/${repo}/releases?per_page=100`, {
-      headers: apiHeaders,
-      signal: signal(),
-    });
-    if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
-    const releases = (await response.json()) as GitHubRelease[];
-    if (!Array.isArray(releases)) throw new Error('the GitHub releases list is not an array');
-    const release = (publishedNewestFirst(releases) as GitHubRelease[]).find((r) =>
-      r.assets?.some((a) => a.name.endsWith('.dmg')),
-    );
-    if (!release) throw new Error('no published release has a .dmg asset');
+    // The same pages as the update feed (up to 5), so both rules see the same list.
+    let release: GitHubRelease | undefined;
+    for await (const page of releasePages({
+      repo,
+      token: env.GITHUB_TOKEN,
+      fetchImpl: fetchImpl as typeof fetch,
+      maxPages: 5,
+    })) {
+      release = (publishedNewestFirst(page) as GitHubRelease[]).find((r) =>
+        r.assets?.some((a) => a.name.endsWith('.dmg')),
+      );
+      if (release) break;
+    }
+    if (!release) throw new NoDmgError('no published release has a .dmg asset');
     const dmg = release.assets.find((a) => a.name.endsWith('.dmg'));
-    if (!dmg) throw new Error('no published release has a .dmg asset');
+    if (!dmg) throw new NoDmgError('no published release has a .dmg asset');
     const checksumAsset = release.assets.find((a) => a.name.endsWith('.dmg.sha256'));
     let sha256: string | null = null;
     if (checksumAsset) {
@@ -118,6 +131,7 @@ export async function loadRelease(
       source: 'github',
     };
   } catch (error) {
+    if (env.RELEASE_STRICT === '1' && !(error instanceof NoDmgError)) throw error;
     warn(`[release] ${(error as Error).message}: using release.snapshot.json.`);
     return { ...fromSnapshot(env), repo };
   }

@@ -11,12 +11,19 @@ on:
   repository_dispatch:
     types: [release-published]
   workflow_dispatch:
+    inputs:
+      allow_feed_removal:
+        description: Let this deploy proceed even though https://lintelapp.com/appcast.xml is live and this build has no feed (only when the feed must disappear)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: deploy
+  # A manual run from a branch other than main gets its own group, so it cannot take the pending
+  # slot of `deploy` and cancel a waiting release rebuild (the job below skips it anyway).
+  group: ${{ github.ref == 'refs/heads/main' && 'deploy' || format('deploy-skip-{0}', github.run_id) }}
   cancel-in-progress: false
 
 jobs:
@@ -73,26 +80,22 @@ jobs:
           # Repository variables cannot start with GITHUB_, hence RELEASE_REPO.
           GITHUB_REPO: ${{ vars.RELEASE_REPO }}
           NOTARIZED: ${{ vars.NOTARIZED }}
+          # Production never ships the placeholder download next to a newer feed (BACKWARD_COMPATIBILITY.md).
+          RELEASE_STRICT: '1'
           # Unset until the launch cutover (docs/launch/cloudflare-setup.md): unset means noindex.
           SITE_LIVE: ${{ vars.SITE_LIVE }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - if: env.CF_TOKEN_PRESENT == 'true'
         name: Byte budgets
         run: pnpm size
-      # Never drop a live feed: if production answers 200 for /appcast.xml and this build has none,
-      # stop. A network error of the probe itself only warns (the build already read GitHub, and a
-      # flaky probe must not block a deploy).
+      # Never drop a live feed (scripts/lib/feed-probe.mjs): production answering 200 with XML and
+      # no out/appcast.xml in this build stops the deploy unless allow_feed_removal is set. A probe
+      # network error or an odd status only warns.
       - if: env.CF_TOKEN_PRESENT == 'true'
         name: Keep a live update feed
-        run: |
-          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 https://lintelapp.com/appcast.xml) || code=000
-          if [ "$code" = "200" ] && [ ! -f out/appcast.xml ]; then
-            echo "::error title=Live update feed would be dropped::https://lintelapp.com/appcast.xml answers 200 but this build has no out/appcast.xml. Not deploying."
-            exit 1
-          fi
-          if [ "$code" = "000" ]; then
-            echo "::warning title=Feed probe failed::Could not reach https://lintelapp.com/appcast.xml; continuing."
-          fi
+        run: node scripts/check-feed.mjs
+        env:
+          ALLOW_FEED_REMOVAL: ${{ inputs.allow_feed_removal }}
       - if: env.CF_TOKEN_PRESENT == 'true'
         name: Upload to Cloudflare Pages
         run: npx --yes wrangler@4.158.0 pages deploy out --project-name lintel-web --branch main --commit-dirty=true
