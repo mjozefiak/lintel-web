@@ -1,0 +1,22 @@
+/* Band 5 · Hairlines that ring (wildcard) */
+.sb5{--sb-h:168px;cursor:default;touch-action:pan-y}
+.sb5-str{position:absolute;inset:0;width:100%;height:100%}
+.sb5-str path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sb5-str .hl{stroke:var(--hair);stroke-width:1}
+.sb5-str .vib{stroke:var(--acc);stroke-width:1.5}
+.sb5-note{position:absolute;display:inline-flex;align-items:center;gap:8px;height:30px;margin-top:-15px;padding:0 12px 0 5px;border-radius:999px;background:var(--card);border:1px solid var(--hair);font:600 .8125rem/1 var(--sans);color:var(--ink);white-space:nowrap;transform:translateY(var(--dy,0px));transition:border-color .2s,background-color .2s}
+.sb5-note .k{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--fill);color:var(--sec);font:600 .6875rem/1 var(--sans);transition:background-color .2s,color .2s}
+.sb5-note.n0{top:34px;left:calc(var(--gutter,24px) + 6%)}
+.sb5-note.n1{top:67px;left:calc(var(--gutter,24px) + 28%)}
+.sb5-note.n2{top:100px;left:calc(var(--gutter,24px) + 51%)}
+.sb5-note.n3{top:133px;left:calc(var(--gutter,24px) + 75%);background:var(--tint);border-color:transparent;color:var(--acc-text)}
+.sb5-note.n3 .k{background:var(--acc);color:var(--on-acc)}
+.sb5.is-live .sb5-note.hit{border-color:var(--acc)}
+.sb5.is-live .sb5-note.hit .k{background:var(--acc);color:var(--on-acc)}
+@media (max-width:639px){
+  .sb5-note{height:28px;margin-top:-14px;font-size:.75rem;gap:6px;padding-right:10px}
+  .sb5-note.n0{left:var(--gutter,20px)}
+  .sb5-note.n1{left:calc(var(--gutter,20px) + 14%)}
+  .sb5-note.n2{left:calc(var(--gutter,20px) + 28%)}
+  .sb5-note.n3{left:calc(var(--gutter,20px) + 44%)}
+}

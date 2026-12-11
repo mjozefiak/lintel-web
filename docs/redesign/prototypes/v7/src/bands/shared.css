@@ -1,0 +1,25 @@
+/* Sound bands: shared box. Uses only the v7 tokens (src/style.css :root): --page --card --ink --sec
+   --acc --acc-text --on-acc --hair --fill --tint --sans --r-*. No new colours: every colour below is
+   a token, or a token at an opacity. The box height is fixed in CSS so mounting never shifts layout.
+   Static rules = the final frame (server render, JS off, reduced motion). .is-live = JS enhanced. */
+.sb{position:relative;display:block;height:var(--sb-h,168px);overflow:hidden;background:var(--page);color:var(--ink);
+  border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);contain:layout paint style;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.sb-in{position:relative;height:100%;max-width:calc(var(--content,1120px) + 2*var(--gutter,24px));margin:0 auto;padding:0 var(--gutter,24px)}
+.sb svg{display:block;overflow:visible}
+.sb .sb-cap{font:600 .8125rem/1.2 var(--sans);color:var(--sec);letter-spacing:0;white-space:nowrap}
+.sb .sb-cap b{font-weight:600;color:var(--ink)}
+.sb .sb-cap.on{color:var(--acc-text)}
+/* chip tile: the hero's Email / Invite / Ticket tile, as a small label */
+.sb .sb-tile{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:var(--r-sm,6px);background:var(--tint);color:var(--acc-text);font:600 .75rem/1 var(--sans);white-space:nowrap}
+.sb .sb-card{display:flex;align-items:center;gap:10px;min-width:0;height:40px;padding:0 12px 0 8px;border-radius:var(--r-lg,10px);background:var(--card);border:1px solid var(--hair);font:500 .875rem/1.2 var(--sans);color:var(--ink);white-space:nowrap}
+.sb .sb-card .sb-t{overflow:hidden;text-overflow:ellipsis}
+/* initials avatar on a warm disc (app pattern: meetings.speakers) */
+.sb .sb-av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--fill);color:var(--ink);font:600 .6875rem/1 var(--sans);flex:none}
+/* Hum inside a band: map the mascot's token names to the page tokens (as v7 does on #mascot-slot) */
+.sb .sb-hum{--text-primary:var(--ink);--text-secondary:var(--sec);--accent-fill:var(--acc);--accent-on:var(--on-acc);--status-error:var(--err);--surface-card:var(--card);--surface-page:var(--page)}
+.sb .sb-hum>svg.mx{width:100%;height:100%}
+/* motion switches: the v7 global Pause freezes CSS loops; off removes them */
+.sb[data-motion=paused] *,.sb[data-motion=paused] *::before,.sb[data-motion=paused] *::after{animation-play-state:paused!important}
+.sb[data-motion=off] *,.sb[data-motion=off] *::before,.sb[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.sb *,.sb *::before,.sb *::after{animation:none!important;transition:none!important}}

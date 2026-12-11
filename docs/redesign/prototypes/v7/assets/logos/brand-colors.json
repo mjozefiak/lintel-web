@@ -1,0 +1,17 @@
+{
+  "_note": "Official brand hex per Simple Icons data. Logo-only (optional hover color); NOT part of Lintel tokens.",
+  "ollama": "#000000",
+  "claude": "#D97757",
+  "chatgpt": "#412991",
+  "opencode": "#000000",
+  "google-calendar": "#4285F4",
+  "microsoft-outlook": "#0078D4",
+  "jira": "#0052CC",
+  "slack": "#4A154B",
+  "linear": "#5E6AD2",
+  "notion": "#000000",
+  "gmail": "#EA4335",
+  "microsoft-teams": "#6264A7",
+  "zoom": "#0B5CFF",
+  "google-meet": "#00897B"
+}

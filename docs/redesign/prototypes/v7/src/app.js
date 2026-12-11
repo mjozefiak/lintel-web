@@ -58,90 +58,44 @@ Seq.prototype.stop=function(){clearTimeout(this.t);this.t=null;this.paused=false
 function watch(el,cb,opt){if(!el||!('IntersectionObserver' in W))return;new IntersectionObserver(function(es){es.forEach(function(en){cb(en.isIntersecting,en)})},opt||{threshold:.25}).observe(el)}
 var pageVisible=!d.hidden;d.addEventListener('visibilitychange',function(){pageVisible=!d.hidden;listeners.forEach(function(f){f(motion())})});
 
-/* ======================= mascot adapter ======================= */
-/* Contract (NOTES.md): the host owns #mascot-slot. It writes data-state and --lx/--ly (-1..1) on it.
-   A replacement module renders inside the slot and may also implement setState/lookAt/poke/destroy. */
+/* ======================= mascot: Hum in #mascot-slot ======================= */
+/* The host owns #mascot-slot (NOTES.md §6 and "G3 integration"). Hum's SVG is prerendered in the slot
+   (mascot-v2 layer 0: CSS only). boot() mounts the mascot-v2 runtime on it after load + idle (layer 1:
+   pointer follow, voice level, poke). The page drives it with setState / lookEl / setLevel / pause. */
 var Mascot=(function(){
-  var slot=$('#mascot-slot'), impl=null, lastState=slot.getAttribute('data-state');
+  var slot=$('#mascot-slot'), svg=$('svg.mx',slot), impl=null, lastState=slot.getAttribute('data-state'), held=false, looking=false;
   var STATES=['idle','listening','thinking','acting','done','sleeping','error'];
   function setState(s){
     if(STATES.indexOf(s)<0||s===lastState)return; lastState=s; slot.setAttribute('data-state',s);
-    if(impl&&impl.setState)try{impl.setState(s)}catch(e){}
+    if(impl)impl.setState(s);else if(svg)svg.setAttribute('data-state',s);
   }
-  function look(x,y){
-    x=Math.max(-1,Math.min(1,x));y=Math.max(-1,Math.min(1,y));
-    slot.style.setProperty('--lx',x.toFixed(3));slot.style.setProperty('--ly',y.toFixed(3));
-    if(impl&&impl.lookAt)try{impl.lookAt(x,y)}catch(e){}
+  function lookEl(el){looking=!!el;if(impl)impl.lookAt(el||null)}
+  function poke(){if(impl&&motion()!=='off')impl.poke()}
+  function setLevel(v){if(impl)impl.setLevel(v)}
+  function pause(on){held=on;if(impl){on?impl.pause():impl.resume()}}
+  function mount(){
+    if(impl||!svg)return;
+    if(motion()==='off')LintelMods.core.setMotion('reduce');
+    impl=LintelMods.hum.mount(svg,{state:lastState,follow:true,poke:false,sleepAfter:0});
+    slot.classList.add('ext');slot.setAttribute('data-variant','a');
+    if(held)impl.pause();
   }
-  function poke(){slot.classList.remove('poke');void slot.offsetWidth;slot.classList.add('poke');setTimeout(function(){slot.classList.remove('poke')},360);if(impl&&impl.poke)try{impl.poke()}catch(e){}}
-  /* Loaded only when #mascot=a|b|c|d is in the URL, so the default load makes one request and logs nothing.
-     1) docs/redesign/mascot-v2/<concept>/<name>.js (the mascot-v2 runtime: mount(el, opts), lookAt(el|{x,y}|null), pause/resume)
-     2) fallback: docs/redesign/mascot-v2/index.js exporting mount(slot, {variant,state,motion}) (generic contract, NOTES.md §6) */
-  var V2={a:'a-hum/hum',b:'b-mochi/mochi',c:'c-notch/notch',d:'d-porter/porter'}, links=[];
-  function css(href){return new Promise(function(res){var l=d.createElement('link');l.rel='stylesheet';l.href=href;l.onload=l.onerror=res;d.head.appendChild(l);links.push(l)})}
-  function unmount(){if(impl&&impl.destroy)try{impl.destroy()}catch(e){}impl=null;links.forEach(function(l){l.remove()});links=[];slot.classList.remove('ext','v2');slot.removeAttribute('data-variant')}
-  function mountModule(variant){
-    var base=new URL('../../mascot-v2/',location.href).href;
-    unmount();
-    var v2=Promise.all([css(base+'core.css'),css(base+V2[variant]+'.css')]).then(function(){return import(base+V2[variant]+'.js')}).then(function(mod){
-      if(!mod||typeof mod.mount!=='function')throw 0;
-      if(motion()==='off')return import(base+'core.js').then(function(c){if(c.setMotion)c.setMotion('reduce');return mod});
-      return mod;
-    }).then(function(mod){var api=mod.mount(slot,{state:lastState,follow:true,poke:false,sleepAfter:0});api.v2=true;slot.classList.add('v2');return api});
-    return v2.catch(function(){
-      links.forEach(function(l){l.remove()});links=[];
-      return import(base+'index.js').then(function(mod){if(!mod||typeof mod.mount!=='function')throw 0;return Promise.resolve(mod.mount(slot,{variant:variant,state:lastState,motion:motion()}))});
-    }).then(function(api){
-      impl=api||{};slot.classList.add('ext');slot.setAttribute('data-variant',variant);
-      if(impl.setState)try{impl.setState(lastState)}catch(e){}
-      if(motion()==='paused'&&impl.pause)impl.pause();
-    }).catch(function(){unmount()});
-  }
-  function lookEl(el){if(impl&&impl.v2&&impl.lookAt){try{impl.lookAt(el||null)}catch(e){}return true}return false}
-  function pause(on){if(!impl)return;try{on?impl.pause&&impl.pause():impl.resume&&impl.resume()}catch(e){}}
-  function fromHash(){
-    var m=/(?:^#|&)mascot=([a-d])\b/.exec(location.hash);
-    if(m){if(m[1]!==slot.getAttribute('data-variant'))mountModule(m[1])}
-    else if(impl||links.length)unmount();
-  }
-  W.addEventListener('hashchange',fromHash);fromHash();
-  return {slot:slot,setState:setState,look:look,poke:poke,lookEl:lookEl,pause:pause,state:function(){return lastState}};
+  return {slot:slot,setState:setState,lookEl:lookEl,poke:poke,setLevel:setLevel,pause:pause,mount:mount,looking:function(){return looking},state:function(){return lastState},api:function(){return impl}};
 })();
 W.LintelMascot=Mascot;
 
 var M=Mascot.slot, lastPointer=0, lastInput=performance.now();
-function gazeAt(el){
-  if(!el||performance.now()-lastPointer<2500)return;
-  if(Mascot.lookEl(el))return;
-  var a=M.getBoundingClientRect(),b=el.getBoundingClientRect();
-  var dx=(b.left+b.width/2)-(a.left+a.width/2), dy=(b.top+b.height/2)-(a.top+a.height/2);
-  Mascot.look(dx/260,dy/220);
-}
-function gazeHome(){if(performance.now()-lastPointer>2500){if(!Mascot.lookEl(null))Mascot.look(0,0)}}
-onMotion(function(m){Mascot.pause(m!=='on'||!pageVisible)});
+/* demo gaze: look at an element unless the visitor moved the pointer in the last 2.5 s (then Hum follows the pointer) */
+function gazeAt(el){if(!el||performance.now()-lastPointer<2500)return;Mascot.lookEl(el)}
+function gazeHome(){if(performance.now()-lastPointer>2500)Mascot.lookEl(null)}
+/* Hum pauses with the page motion, a hidden tab, or while it sits out next to a band's own Hum */
+var sitout=false;
+function syncMascotPause(){Mascot.pause(motion()!=='on'||!pageVisible||sitout)}
+onMotion(syncMascotPause);
 
-/* layer 1: pointer tracking, rAF-throttled, only with a fine pointer and motion allowed */
-if(hoverOK){
-  var px=0,py=0,raf=0;
-  W.addEventListener('pointermove',function(e){
-    px=e.clientX;py=e.clientY;lastPointer=lastInput=performance.now();wake();
-    if(motion()==='off'||raf)return;
-    raf=requestAnimationFrame(function(){raf=0;var a=M.getBoundingClientRect();Mascot.look((px-(a.left+a.width/2))/320,(py-(a.top+a.height/2))/260)});
-  },{passive:true});
-}
+if(hoverOK)W.addEventListener('pointermove',function(){lastPointer=lastInput=performance.now();wake();if(Mascot.looking())Mascot.lookEl(null)},{passive:true});
 M.addEventListener('click',function(){Mascot.poke()});
-M.addEventListener('pointerenter',function(){if(motion()!=='off')Mascot.poke()});
-
-/* blink scheduler */
-(function blinkLoop(){
-  var wait=2400+Math.random()*3600;
-  setTimeout(function(){
-    var s=Mascot.state();
-    if(live()&&pageVisible&&s!=='done'&&s!=='sleeping'){M.classList.add('blink');setTimeout(function(){M.classList.remove('blink')},140);
-      if(Math.random()<.2)setTimeout(function(){M.classList.add('blink');setTimeout(function(){M.classList.remove('blink')},120)},260)}
-    blinkLoop();
-  },wait);
-})();
+M.addEventListener('pointerenter',function(){Mascot.poke()});
 
 /* sleep after 20 s without input while docked; any input wakes it */
 var asleep=false, beforeSleep='idle';
@@ -161,6 +115,7 @@ function setDock(on){
     M.classList.toggle('docked',on);M.classList.remove('enter');
     requestAnimationFrame(function(){M.classList.remove('swap');if(on&&motion()!=='off')M.classList.add('enter')});
   });
+  if(Bands)Bands.repick();
   if(on){sectionState()}else if(!asleep){Hero.mood()}
 }
 watch(heroCol,function(vis){setDock(!vis)},{threshold:0});
@@ -168,7 +123,7 @@ watch(heroCol,function(vis){setDock(!vis)},{threshold:0});
 /* section moods while docked */
 var sections=$$('[data-mstate]'), activeSection=null, owners={};
 function sectionState(){
-  if(!docked||asleep)return;
+  if(!docked||asleep||bandDriver)return;
   var s=activeSection; if(!s)return;
   if(owners[s.id]&&owners[s.id]())return; /* a running demo drives the mascot */
   Mascot.setState(s.getAttribute('data-mstate'));
@@ -374,12 +329,12 @@ $$('[role=tablist]').forEach(function(list){
 
 /* ======================= integrations: connect toggles, marquee, gaze ======================= */
 (function(){
-  $$('#igrid .conn').forEach(function(b){b.addEventListener('click',function(){
+  $$('.igrid .conn').forEach(function(b){b.addEventListener('click',function(){
     var on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));
     var nm=b.closest('.it').querySelector('.nm').textContent;b.setAttribute('aria-label',(on?'Disconnect ':'Connect ')+nm);
     Mascot.setState(on?'done':'idle');if(on)Mascot.poke();gazeAt(b);
   })});
-  $$('#igrid .it').forEach(function(t){t.addEventListener('pointerenter',function(){gazeAt(t)})});
+  $$('.igrid .it').forEach(function(t){t.addEventListener('pointerenter',function(){gazeAt(t)})});
   var mq=$('#marq'), b=$('[data-marq=pause]'), inView=false, userPaused=false;
   function sync(){var run=live()&&inView&&pageVisible&&!userPaused;mq.classList.toggle('loop',motion()!=='off');mq.classList.toggle('stopped',!run);
     var p=userPaused||motion()==='paused';b.setAttribute('aria-pressed',String(p));$('span',b).textContent=p?'Play':'Pause';
@@ -412,36 +367,69 @@ $$('[role=tablist]').forEach(function(list){
   $$('.kbd',panel).forEach(function(k){k.addEventListener('pointerenter',function(){press(k)})});
 })();
 
-/* ======================= pixel bands ======================= */
-function Pix(band,seed){
-  var grid=$('.pix-grid',band), cells=[], cols=0, rows=5, hot=[], rnd=seed;
-  function r(){rnd=(rnd*16807)%2147483647;return (rnd-1)/2147483646}
-  function build(){
-    var w=band.clientWidth;cols=Math.max(8,Math.floor((w+4)/20));rnd=seed;
-    var f=d.createDocumentFragment();cells=[];
-    for(var i=0;i<cols*rows;i++){var c=d.createElement('i'),x=r();
-      if(x<.03)c.className='l4';else if(x<.08)c.className='l3';else if(x<.17)c.className='l2';else if(x<.33)c.className='l1';
-      if(r()<.12)c.className+=' tw d'+Math.floor(r()*8);
-      f.appendChild(c);cells.push(c)}
-    grid.textContent='';grid.appendChild(f);
+/* ======================= sound bands (src/bands) and their hooks for Hum ======================= */
+/* #pix1 / #pix2 hold prerendered bands; CSS shows one per slot (html[data-sb], set before paint from ?band).
+   Only the visible one is mounted. Bands 2 and 4 carry their own Hum, handed over with the slot Hum (syncSit)
+   so two Hums never share a viewport. Bands 1, 3 and 5 have no Hum: while one is
+   in view and Hum is docked, it drives Hum through band:state and band:level. */
+var bandDriver=null;
+var Bands=(function(){
+  var mounted=[], last={}, humTop=new Set(), humAny=new Set(), humEls=[], inView=new Set(), slotSeen=true;
+  function own(el){var n=el.getAttribute('data-band');return n==='2'||n==='4'}
+  function shown(){return $$('.bslot>.sb').filter(function(el){return getComputedStyle(el).display!=='none'})}
+  function pickDriver(){
+    var next=null;inView.forEach(function(el){if(!next)next=el});
+    if(!docked||asleep)next=null;
+    if(next===bandDriver)return;
+    bandDriver=next;
+    if(next){Mascot.lookEl(null);Mascot.setState(last[next.getAttribute('data-band')]||'listening')}
+    else{Mascot.setLevel(null);sectionState()}
   }
-  function at(cx,cy){return (cx<0||cy<0||cx>=cols||cy>=rows)?null:cells[cy*cols+cx]}
-  function trail(){
-    if(!live())return;var y=Math.floor(r()*rows),x=0;
-    (function step(){if(x>=cols||!live())return;var c=at(x,y);if(c){c.classList.add('trail');setTimeout(function(){c.classList.remove('trail')},650)}
-      x++;var m=r();y=Math.max(0,Math.min(rows-1,y+(m<.3?-1:m>.7?1:0)));setTimeout(step,28)})();
+  /* handover: a band Hum in the upper 60 % of the viewport owns it (the slot Hum sits out); a band Hum lower
+     down fades out only while the slot Hum is itself on screen (below the nav, or docked). Exactly one Hum is visible at any scroll position. */
+  function syncSit(){
+    var on=humTop.size>0;
+    humEls.forEach(function(el){el.classList.toggle('hum-out',!on&&slotSeen&&humAny.has(el))});
+    if(on===sitout)return;sitout=on;M.classList.toggle('sitout',on);syncMascotPause();
   }
-  build();
-  var rt;W.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(build,200)});
-  if(hoverOK)band.addEventListener('pointermove',function(e){
-    if(motion()==='off')return;
-    var g=grid.getBoundingClientRect();var gx=Math.floor((e.clientX-g.left)/20),gy=Math.floor((e.clientY-g.top)/20);
-    hot.forEach(function(c){c.classList.remove('hot')});hot=[];
-    for(var dy=-1;dy<=1;dy++)for(var dx=-2;dx<=2;dx++){if(Math.abs(dx)+Math.abs(dy)>2)continue;var c=at(gx+dx,gy+dy);if(c){c.classList.add('hot');hot.push(c)}}
+  function mount(){
+    if(mounted.length)return;
+    /* is the slot Hum itself on screen (below the sticky nav)? If not, a lower band Hum stays visible */
+    if('IntersectionObserver' in W)new IntersectionObserver(function(es){slotSeen=es[es.length-1].isIntersecting;syncSit()},{rootMargin:'-64px 0px 0px 0px'}).observe(M);
+    shown().forEach(function(el){
+      var n=el.getAttribute('data-band'), mod=LintelMods['band'+n];if(!mod)return;
+      mounted.push(mod.mount(el,{lang:'en'}));
+      if('IntersectionObserver' in W){
+        if(own(el)){
+          var h=$('.sb-hum',el)||el;humEls.push(el);
+          new IntersectionObserver(function(es){es.forEach(function(en){en.isIntersecting?humAny.add(el):humAny.delete(el)});syncSit()}).observe(h);
+          new IntersectionObserver(function(es){es.forEach(function(en){en.isIntersecting?humTop.add(el):humTop.delete(el)});syncSit()},{rootMargin:'0px 0px -40% 0px'}).observe(h);
+        }
+        else new IntersectionObserver(function(es){es.forEach(function(en){en.isIntersecting?inView.add(el):inView.delete(el)});pickDriver()},{threshold:.5}).observe(el);
+      }
+    });
+  }
+  d.addEventListener('band:state',function(e){
+    var el=e.target;if(!el.getAttribute||own(el))return;last[el.getAttribute('data-band')]=e.detail.state;
+    if(el===bandDriver&&!asleep)Mascot.setState(e.detail.state);
   });
-  band.addEventListener('pointerleave',function(){hot.forEach(function(c){c.classList.remove('hot')});hot=[]});
-  watch(band,function(v){if(v)trail()},{threshold:.6});
-}
+  d.addEventListener('band:level',function(e){
+    if(e.target!==bandDriver)return;var v=e.detail.level;Mascot.setLevel(v>0?v:null); /* a final 0 hands the voice back to Hum */
+  });
+  return {mount:mount,repick:pickDriver,mounted:function(){return mounted},driver:function(){return bandDriver}};
+})();
+W.LintelBands=Bands;
+
+/* dev-only band switcher: keep the other query params, mark the current choice */
+(function(){
+  var cur=root.getAttribute('data-sb')||'0';
+  $$('.devsw a[data-b]').forEach(function(a){
+    var b=a.getAttribute('data-b'), u=new URL(location.href);
+    if(b==='0')u.searchParams.delete('band');else u.searchParams.set('band',b);
+    a.href=u.pathname+(u.search||'?');
+    if(b===cur)a.setAttribute('aria-current','true');
+  });
+})();
 
 /* ======================= eyebrow cursors and the reveal fallback ======================= */
 (function(){
@@ -460,7 +448,7 @@ function Pix(band,seed){
 
 /* ======================= start after load + idle (never before LCP) ======================= */
 function boot(){
-  Pix($('#pix1'),7);Pix($('#pix2'),11);
+  Mascot.mount();Bands.mount();
   if(motion()==='off'){Mascot.setState('done');return}
   setTimeout(function(){Hero.start()},900);
 }

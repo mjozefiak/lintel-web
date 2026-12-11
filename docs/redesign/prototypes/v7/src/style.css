@@ -145,7 +145,7 @@ svg{flex:none}
 .dots i{width:12px;height:12px;border-radius:50%;background:var(--fill);box-shadow:inset 0 0 0 1px var(--hair)}
 .wbar{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-bottom:1px solid var(--hair);background:var(--side)}
 .wbar .wt{flex:1;min-width:0;font-weight:600;font-size:.8125rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kbd,kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 5px;border-radius:var(--r-sm);background:var(--fill);color:var(--sec);font:600 .75rem/1 var(--sans);box-shadow:inset 0 -1px 0 var(--hair);transition:transform var(--instant) ease-out}
+.kbd,kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 5px;border-radius:var(--r-sm);background:var(--fill);color:var(--ink);font:600 .75rem/1 var(--sans);box-shadow:inset 0 -1px 0 var(--hair);transition:transform var(--instant) ease-out}
 .kbd.down,kbd.down,.kbd:active{transform:translateY(1px) scale(.94)}
 .ts{display:inline-block;padding:1px 6px;border-radius:var(--r-sm);background:var(--fill);color:var(--acc-text);font:400 .75rem/1.5 var(--mono)}
 .tile{width:36px;height:36px;border-radius:9px;background:var(--fill);display:grid;place-items:center;color:var(--ink);flex:none}
@@ -224,123 +224,63 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
   .status{min-width:0}
 }
 
-/* ---------- mascot slot and the fallback orb ---------- */
-/* Looping motion lives on HTML wrappers (composited); the SVG only transitions on state or gaze changes. */
+/* ---------- mascot slot: Hum (mascot-v2/a-hum), prerendered, mounted after idle ---------- */
 #mascot-slot{position:absolute;z-index:6;top:-66px;right:226px;width:92px;height:92px;--lx:0;--ly:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #mascot-slot.docked{position:fixed;top:auto;left:auto;margin:0;right:20px;bottom:20px;width:64px;height:64px;z-index:25}
 #mascot-slot.docked.enter{animation:dock-in 420ms var(--spring) both}
 @keyframes dock-in{from{opacity:0;transform:translateY(24px) scale(.6)}}
 #mascot-slot.swap{visibility:hidden}
 @media (max-width:639px){#mascot-slot{right:auto;left:50%;margin-left:-40px;top:-62px;width:80px;height:80px}#mascot-slot.docked{width:52px;height:52px;right:14px;bottom:14px}}
-.orb{position:relative;display:block;width:100%;height:100%}
-.orb>*{position:absolute;inset:0}
-.orb svg{display:block;width:100%;height:100%;overflow:visible}
-.o-anim{transform-origin:50% 96%;animation:o-breathe 5s ease-in-out infinite}
-@keyframes o-breathe{50%{transform:translateY(-1.5px) scale(1.015,.985)}}
-.o-tilt{display:block;width:100%;height:100%;transform-origin:50% 55%;transform:rotate(calc(var(--lx) * 5deg));transition:transform 400ms var(--spring)}
-.o-svg *{transform-box:fill-box;transform-origin:center}
-.o-svg .o-shine{transform-box:view-box;transform-origin:0 0}
-.o-body{fill:var(--m-body);stroke:var(--m-rim);stroke-width:1.5}
-.o-shine{fill:var(--m-shine)}
-.o-face{transform:translate(calc(var(--lx) * 4px),calc(var(--ly) * 3px));transition:transform 350ms var(--spring)}
-.o-sclera{fill:var(--m-eye);transition:transform 220ms var(--spring)}
-.o-pupil{fill:var(--m-pupil)}
-.o-hl{fill:var(--m-eye)}
-.o-pupils{transform:translate(calc(var(--lx) * 3.5px),calc(var(--ly) * 3.5px));transition:transform 220ms var(--spring)}
-.o-svg .o-lid{fill:var(--m-body);transform-origin:50% 0;transform:scaleY(.18);transition:transform 160ms ease-out}
-.o-eyes{transition:opacity 120ms ease-out}
-.o-happy,.o-shut,.o-brow{opacity:0;fill:none;stroke:var(--m-eye);stroke-width:3.2;stroke-linecap:round;transition:opacity 120ms ease-out,transform 220ms var(--spring)}
-.o-mouth>*{opacity:0;transition:opacity 150ms ease-out}
-.o-m-dot,.o-m-o{fill:var(--acc)}
-.o-m-smile,.o-m-flat{fill:none;stroke:var(--acc);stroke-width:3;stroke-linecap:round}
-.o-ringw{transform-origin:50% 50%}
-.o-ring circle{fill:none;stroke-width:3.5;stroke-linecap:round;opacity:0;transition:opacity var(--base) ease-out}
-.o-ring .r-cut{stroke:var(--acc);stroke-dasharray:83.3 16.7}
-.o-ring .r-arc{stroke:var(--acc);stroke-dasharray:30 70}
-.o-ring .r-full{stroke:var(--acc)}
-.o-ring .r-err{stroke:var(--err);stroke-dasharray:66.7 33.3}
-.o-rip{left:13.4%!important;top:13.4%!important;width:73.2%;height:73.2%;border-radius:50%;border:2px solid var(--acc);opacity:0}
-.o-zz{inset:auto!important;left:72%!important;top:16%!important;width:6%;height:6%}
-.o-zz i{position:absolute;inset:0;border-radius:22%;background:var(--acc);opacity:0}
-/* blink - JS adds .blink for 140 ms at random intervals */
-.blink .o-svg .o-lid{transform:scaleY(1);transition-duration:70ms}
-/* --- states --- */
-[data-state="idle"] .o-m-dot{opacity:1}
-[data-state="idle"] .o-ring .r-cut{opacity:.9}
-[data-state="listening"] .o-svg .o-lid{transform:scaleY(0)}
-[data-state="listening"] .o-sclera{transform:scale(1.08)}
-[data-state="listening"] .o-m-o{opacity:1}
-[data-state="listening"] .o-ring .r-cut{opacity:1}
-[data-state="listening"] .o-ringw{animation:spin 8s linear infinite}
-[data-state="listening"] .o-rip{animation:ripple 1.6s ease-out infinite}
-[data-state="listening"] .o-rip.b{animation-delay:.8s}
-@keyframes ripple{from{opacity:.55;transform:scale(.92)}to{opacity:0;transform:scale(1.3)}}
-@keyframes spin{to{transform:rotate(360deg)}}
-[data-state="thinking"] .o-pupils{transform:translate(3px,-4px)}
-[data-state="thinking"] .o-face{transform:translate(1px,-1px)}
-[data-state="thinking"] .o-svg .o-lid{transform:scaleY(.3)}
-[data-state="thinking"] .o-brow{opacity:1}
-[data-state="thinking"] .o-m-flat{opacity:1}
-[data-state="thinking"] .o-ring .r-arc{opacity:1}
-[data-state="thinking"] .o-ringw{animation:spin 1.1s linear infinite}
-[data-state="thinking"] .o-tilt{transform:rotate(-6deg)}
-[data-state="acting"] .o-svg .o-lid{transform:scaleY(.08)}
-[data-state="acting"] .o-m-smile{opacity:1}
-[data-state="acting"] .o-sclera{transform:scale(1.04,.92)}
-[data-state="acting"] .o-ring .r-cut{opacity:1}
-[data-state="acting"] .o-ringw{animation:spin 2.2s linear infinite}
-[data-state="acting"] .o-anim{animation:o-nod .9s var(--spring) infinite}
-@keyframes o-nod{30%{transform:translateY(2.5px) scale(1.02,.97)}60%{transform:translateY(-1px)}}
-[data-state="done"] .o-eyes{opacity:0}
-[data-state="done"] .o-happy{opacity:1}
-[data-state="done"] .o-m-smile{opacity:1}
-[data-state="done"] .o-ring .r-full{opacity:1}
-[data-state="done"] .o-anim{animation:o-hop 600ms var(--spring) 1,o-breathe 5s ease-in-out .6s infinite}
-@keyframes o-hop{35%{transform:translateY(-8px) scale(.97,1.04)}70%{transform:translateY(0) scale(1.04,.96)}}
-[data-state="sleeping"] .o-eyes{opacity:0}
-[data-state="sleeping"] .o-shut{opacity:1}
-[data-state="sleeping"] .o-m-dot{opacity:.6}
-[data-state="sleeping"] .o-ring .r-cut{opacity:.35}
-[data-state="sleeping"] .o-anim{animation:o-sleep 4.5s ease-in-out infinite}
-[data-state="sleeping"] .o-tilt{transform:rotate(8deg) translateY(2px)}
-[data-state="sleeping"] .o-zz i{opacity:1;animation:zz 3s ease-out infinite}
-[data-state="sleeping"] .o-zz i:nth-child(2){animation-delay:1s}
-[data-state="sleeping"] .o-zz i:nth-child(3){animation-delay:2s}
-@keyframes o-sleep{50%{transform:translateY(2px) scale(1.03,.97)}}
-@keyframes zz{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(120%,-260%) scale(1.1)}}
-[data-state="error"] .o-sclera{transform:scale(.82)}
-[data-state="error"] .o-pupils{transform:translate(-3px,3px)}
-[data-state="error"] .o-svg .o-lid{transform:scaleY(.35)}
-[data-state="error"] .o-brow{opacity:1}
-[data-state="error"] .o-brow.l{transform:translateY(2px) rotate(-16deg)}
-[data-state="error"] .o-brow.r{transform:translateY(4px) rotate(18deg) scaleY(.6)}
-[data-state="error"] .o-m-flat{opacity:1;stroke:var(--err)}
-[data-state="error"] .o-ring .r-err{opacity:1}
-[data-state="error"] .o-tilt{transform:rotate(-10deg)}
-[data-state="error"] .o-anim{animation:o-shake 500ms ease-in-out 1}
-@keyframes o-shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
-/* poke: delight squint + squash */
-.poke .o-eyes{opacity:0}
-.poke .o-happy{opacity:1}
-.poke .o-anim{animation:o-poke 320ms var(--spring) 1}
-@keyframes o-poke{40%{transform:scale(1.08,.9)}}
-#mascot-slot.ext .orb{display:none}
 /* mascot-v2 modules: their token names, mapped to this page's tokens (follows the theme toggle) */
 #mascot-slot{--text-primary:var(--ink);--text-secondary:var(--sec);--accent-fill:var(--acc);--accent-on:var(--on-acc);--status-error:var(--err);--surface-card:var(--card);--surface-page:var(--page)}
 #mascot-slot>svg.mx{display:block;width:100%;height:100%}
 
-/* ---------- pixel band (GitHub-like grid) ---------- */
-.pix{position:relative;height:132px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);overflow:hidden}
-.pix-grid{position:absolute;inset:14px 0;display:grid;grid-template-columns:repeat(auto-fill,16px);grid-auto-rows:16px;gap:4px;justify-content:center;align-content:center}
-.pix-grid i{display:block;width:16px;height:16px;border-radius:3px;background:var(--px-off);position:relative}
-.pix-grid i::after{content:"";position:absolute;inset:0;border-radius:3px;background:var(--px-on);opacity:0;transition:opacity 600ms ease-out}
-.pix-grid i.l1::after{opacity:.18}.pix-grid i.l2::after{opacity:.38}.pix-grid i.l3::after{opacity:.62}.pix-grid i.l4::after{opacity:.9}
-.pix-grid i.hot::after{opacity:.75;transition-duration:80ms}
-.pix-grid i.trail::after{opacity:.95;transition-duration:60ms}
-.pix-grid i.tw::after{animation:tw 3.2s ease-in-out infinite}
-.pix-grid i.d1::after{animation-delay:-.4s}.pix-grid i.d2::after{animation-delay:-.8s}.pix-grid i.d3::after{animation-delay:-1.2s}.pix-grid i.d4::after{animation-delay:-1.6s}.pix-grid i.d5::after{animation-delay:-2s}.pix-grid i.d6::after{animation-delay:-2.4s}.pix-grid i.d7::after{animation-delay:-2.8s}
-@keyframes tw{50%{opacity:.08}}
-.pix-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;padding:8px 14px;border-radius:var(--r-md);background:var(--page);border:1px solid var(--hair)}
+/* ---------- sound bands (G3): #pix1 and #pix2 hold prerendered bands, CSS shows one ----------
+   Default: band 2 in #pix1, band 5 in #pix2. ?band=N (pre-paint script -> html[data-sb=N]) shows band N
+   in #pix1; #pix2 keeps band 5, or band 2 when N=5. Every variant is in the HTML, so the box height is
+   right at first paint and choosing a band never shifts layout. Only the visible variant is mounted. */
+.bslot{position:relative}
+.bslot>.sb{display:none}
+#pix1>.sb2,#pix2>.sb5{display:block}
+html[data-sb] #pix1>.sb2{display:none}
+html[data-sb="1"] #pix1>.sb1,html[data-sb="2"] #pix1>.sb2,html[data-sb="3"] #pix1>.sb3,html[data-sb="4"] #pix1>.sb4,html[data-sb="5"] #pix1>.sb5{display:block}
+html[data-sb="5"] #pix2>.sb5{display:none}
+html[data-sb="5"] #pix2>.sb2{display:block}
+/* two Hums never share a viewport: handover between the slot Hum and a band's own Hum (bands 2, 4), see app.js syncSit */
+#mascot-slot{transition:opacity 260ms ease-out,transform 260ms var(--spring)}
+#mascot-slot.sitout{opacity:0;transform:scale(.7);pointer-events:none}
+.bslot .sb-hum{transition:opacity 260ms ease-out}
+.bslot .sb.hum-out .sb-hum{opacity:0;pointer-events:none}
+
+/* ---------- third-party logos (sprite #lg-*, assets/logos/) ----------
+   Monochrome currentColor at rest (follows light/dark); the brand colour (assets/logos/brand-colors.json,
+   logo-only, not a Lintel token) on hover and focus. Fixed box sizes. Names stay in text next to them. */
+.logo{color:var(--ink);transition:color var(--base) ease-out,background-color var(--base) ease-out}
+.logo .lg{display:block;width:22px;height:22px;fill:currentColor;stroke:none}
+.it .logo .lg{width:20px;height:20px}
+.logo.b-zoom .lg{width:30px;height:8px}
+.marq-track .mq .lg.lg-zoom{width:66px;height:18px}
+.mono.nologo{background:none;border:1px dashed var(--hair);color:var(--sec);font-size:.75rem}
+/* .mono.logo: beats .mt[aria-checked=true] .mono, so the selected (and focused) tile shows the brand too */
+@media (hover:hover){.mt:hover .mono.logo,.it:hover .mono.logo{color:var(--brand,var(--ink))}}
+.mt:focus-visible .mono.logo,.it:focus-within .mono.logo{color:var(--brand,var(--ink))}
+.marq-track .mq{display:inline-flex;align-items:center;gap:10px;height:28px}
+.marq-track .mq .lg{width:22px;height:22px;flex:none;fill:currentColor;stroke:none}
+.igroup{margin-top:32px}
+.igroup h3{font:600 .9375rem/1.3 var(--sans);color:var(--sec)}
+.igroup .igrid{margin-top:12px}
+/*LOGOCSS*/
+
+/* ---------- dev-only band switcher (fixed, so it never shifts layout; hidden in print and with ?dev=0) ---------- */
+.devsw{position:fixed;left:12px;bottom:12px;z-index:40;display:flex;align-items:center;gap:4px;padding:4px;border-radius:var(--r-lg);background:var(--card);border:1px dashed var(--sec);box-shadow:var(--shadow);font:600 .75rem/1 var(--sans);color:var(--sec)}
+.devsw-t{padding:0 6px 0 4px;white-space:nowrap}
+.devsw a{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:var(--r-sm);background:var(--fill);color:var(--ink);text-decoration:none}
+.devsw a:hover{background:var(--tint);color:var(--acc-text)}
+.devsw a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+html:not([data-sb]) .devsw a[data-b="0"],html[data-sb="1"] .devsw a[data-b="1"],html[data-sb="2"] .devsw a[data-b="2"],html[data-sb="3"] .devsw a[data-b="3"],html[data-sb="4"] .devsw a[data-b="4"],html[data-sb="5"] .devsw a[data-b="5"]{background:var(--acc);color:var(--on-acc)}
+html[data-dev="0"] .devsw{display:none}
+@media print{.devsw{display:none}}
+@media (max-width:639px){.devsw{left:8px;bottom:8px}}
 
 /* ---------- sections ---------- */
 .band{padding:var(--section) 0}
@@ -455,7 +395,7 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
 .dmeta{color:var(--sec);font:400 .8125rem/1.3 var(--sans);margin-top:4px}
 .spk{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .spk span{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px 0 4px;border-radius:12px;background:var(--fill);font-size:.75rem}
-.spk span i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--tint);color:var(--acc-text);font:700 .625rem/1 var(--sans);font-style:normal}
+.spk span i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--tint);color:var(--ink);font:700 .625rem/1 var(--sans);font-style:normal}
 .tabs{display:inline-flex;gap:2px;padding:2px;margin:14px 0 12px;border-radius:var(--r-md);background:var(--fill);align-self:flex-start}
 .tabs [role=tab]{border:0;background:none;padding:4px 12px;border-radius:var(--r-sm);font:400 .8125rem/1.4 var(--sans);color:var(--ink);cursor:pointer;white-space:nowrap}
 .tabs [role=tab]:hover{background:var(--fill)}
@@ -492,7 +432,7 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
 .tag.av{color:var(--ink)}
 .settings{position:sticky;top:96px}
 .settings .win{font-size:.875rem}
-.settings .sb2{padding:16px}
+.settings .sset{padding:16px}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-lg)}
 .srow+.srow{margin-top:8px}
 .srow .k{font-weight:600}
@@ -509,8 +449,7 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
 /* ---------- integrations ---------- */
 .marq{position:relative;margin-top:40px;overflow:hidden;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);height:64px}
 .marq-track{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;gap:48px;padding-right:48px;white-space:nowrap;width:max-content}
-.marq-track span{font:700 1.25rem/1 var(--sans);letter-spacing:-.01em;color:var(--sec)}
-.marq-track span:nth-child(3n){font-weight:600;font-family:var(--mono);font-size:1.0625rem}
+.marq-track .mq{font:700 1.25rem/1 var(--sans);letter-spacing:-.01em;color:var(--sec)}
 .marq.loop .marq-track{animation:marq 40s linear infinite}
 @keyframes marq{to{transform:translateX(-50%)}}
 .igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:32px}
@@ -619,7 +558,7 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
 
 /* ---------- motion control ---------- */
 /* Paused: loops stop where they are. Scroll-driven reveals are NOT paused (they would stick). */
-:root[data-motion="paused"] .orb *,:root[data-motion="paused"] .orb,:root[data-motion="paused"] .loop *,:root[data-motion="paused"] .loop,:root[data-motion="paused"] .pix-grid i::after,:root[data-motion="paused"] .st-rec .dot,:root[data-motion="paused"] .spinr,:root[data-motion="paused"] .eyebrow::after,:root[data-motion="paused"] .caret,:root[data-motion="paused"] .marq-track{animation-play-state:paused!important}
+:root[data-motion="paused"] .mx *,:root[data-motion="paused"] .loop *,:root[data-motion="paused"] .loop,:root[data-motion="paused"] .st-rec .dot,:root[data-motion="paused"] .spinr,:root[data-motion="paused"] .eyebrow::after,:root[data-motion="paused"] .caret,:root[data-motion="paused"] .marq-track{animation-play-state:paused!important}
 /* Reduced motion and ?motion=off: final states, nothing moves, state changes are instant. */
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}

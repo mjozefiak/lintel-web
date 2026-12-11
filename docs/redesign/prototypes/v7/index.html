@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#161310" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#F6F3ED" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='56' fill='%23161310'/%3E%3Cpath fill='%23F1EEE9' transform='translate(28 28) scale(.78)' d='M99.01 19.82A112 112 0 1 1 19.82 99.01L64.25 110.92A66 66 0 1 0 110.92 64.25Z'/%3E%3Ccircle cx='128' cy='128' r='27' fill='%236BBDAB'/%3E%3C/svg%3E">
-<script>try{var t=localStorage.getItem('lintel-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<script>(function(h,q){try{var t=localStorage.getItem('lintel-theme');if(t==='light'||t==='dark')h.setAttribute('data-theme',t)}catch(e){}var b=/[?&]band=([1-5])(?:&|$)/.exec(q);if(b)h.setAttribute('data-sb',b[1]);if(/[?&]dev=0(?:&|$)/.test(q))h.setAttribute('data-dev','0')})(document.documentElement,location.search)</script>
 <style>
 /* ==========================================================================
    Lintel v7 prototype. Tokens from docs/redesign/tokens.dtcg.json.
@@ -158,7 +158,7 @@ svg{flex:none}
 .dots i{width:12px;height:12px;border-radius:50%;background:var(--fill);box-shadow:inset 0 0 0 1px var(--hair)}
 .wbar{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-bottom:1px solid var(--hair);background:var(--side)}
 .wbar .wt{flex:1;min-width:0;font-weight:600;font-size:.8125rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kbd,kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 5px;border-radius:var(--r-sm);background:var(--fill);color:var(--sec);font:600 .75rem/1 var(--sans);box-shadow:inset 0 -1px 0 var(--hair);transition:transform var(--instant) ease-out}
+.kbd,kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 5px;border-radius:var(--r-sm);background:var(--fill);color:var(--ink);font:600 .75rem/1 var(--sans);box-shadow:inset 0 -1px 0 var(--hair);transition:transform var(--instant) ease-out}
 .kbd.down,kbd.down,.kbd:active{transform:translateY(1px) scale(.94)}
 .ts{display:inline-block;padding:1px 6px;border-radius:var(--r-sm);background:var(--fill);color:var(--acc-text);font:400 .75rem/1.5 var(--mono)}
 .tile{width:36px;height:36px;border-radius:9px;background:var(--fill);display:grid;place-items:center;color:var(--ink);flex:none}
@@ -237,123 +237,80 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
   .status{min-width:0}
 }
 
-/* ---------- mascot slot and the fallback orb ---------- */
-/* Looping motion lives on HTML wrappers (composited); the SVG only transitions on state or gaze changes. */
+/* ---------- mascot slot: Hum (mascot-v2/a-hum), prerendered, mounted after idle ---------- */
 #mascot-slot{position:absolute;z-index:6;top:-66px;right:226px;width:92px;height:92px;--lx:0;--ly:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #mascot-slot.docked{position:fixed;top:auto;left:auto;margin:0;right:20px;bottom:20px;width:64px;height:64px;z-index:25}
 #mascot-slot.docked.enter{animation:dock-in 420ms var(--spring) both}
 @keyframes dock-in{from{opacity:0;transform:translateY(24px) scale(.6)}}
 #mascot-slot.swap{visibility:hidden}
 @media (max-width:639px){#mascot-slot{right:auto;left:50%;margin-left:-40px;top:-62px;width:80px;height:80px}#mascot-slot.docked{width:52px;height:52px;right:14px;bottom:14px}}
-.orb{position:relative;display:block;width:100%;height:100%}
-.orb>*{position:absolute;inset:0}
-.orb svg{display:block;width:100%;height:100%;overflow:visible}
-.o-anim{transform-origin:50% 96%;animation:o-breathe 5s ease-in-out infinite}
-@keyframes o-breathe{50%{transform:translateY(-1.5px) scale(1.015,.985)}}
-.o-tilt{display:block;width:100%;height:100%;transform-origin:50% 55%;transform:rotate(calc(var(--lx) * 5deg));transition:transform 400ms var(--spring)}
-.o-svg *{transform-box:fill-box;transform-origin:center}
-.o-svg .o-shine{transform-box:view-box;transform-origin:0 0}
-.o-body{fill:var(--m-body);stroke:var(--m-rim);stroke-width:1.5}
-.o-shine{fill:var(--m-shine)}
-.o-face{transform:translate(calc(var(--lx) * 4px),calc(var(--ly) * 3px));transition:transform 350ms var(--spring)}
-.o-sclera{fill:var(--m-eye);transition:transform 220ms var(--spring)}
-.o-pupil{fill:var(--m-pupil)}
-.o-hl{fill:var(--m-eye)}
-.o-pupils{transform:translate(calc(var(--lx) * 3.5px),calc(var(--ly) * 3.5px));transition:transform 220ms var(--spring)}
-.o-svg .o-lid{fill:var(--m-body);transform-origin:50% 0;transform:scaleY(.18);transition:transform 160ms ease-out}
-.o-eyes{transition:opacity 120ms ease-out}
-.o-happy,.o-shut,.o-brow{opacity:0;fill:none;stroke:var(--m-eye);stroke-width:3.2;stroke-linecap:round;transition:opacity 120ms ease-out,transform 220ms var(--spring)}
-.o-mouth>*{opacity:0;transition:opacity 150ms ease-out}
-.o-m-dot,.o-m-o{fill:var(--acc)}
-.o-m-smile,.o-m-flat{fill:none;stroke:var(--acc);stroke-width:3;stroke-linecap:round}
-.o-ringw{transform-origin:50% 50%}
-.o-ring circle{fill:none;stroke-width:3.5;stroke-linecap:round;opacity:0;transition:opacity var(--base) ease-out}
-.o-ring .r-cut{stroke:var(--acc);stroke-dasharray:83.3 16.7}
-.o-ring .r-arc{stroke:var(--acc);stroke-dasharray:30 70}
-.o-ring .r-full{stroke:var(--acc)}
-.o-ring .r-err{stroke:var(--err);stroke-dasharray:66.7 33.3}
-.o-rip{left:13.4%!important;top:13.4%!important;width:73.2%;height:73.2%;border-radius:50%;border:2px solid var(--acc);opacity:0}
-.o-zz{inset:auto!important;left:72%!important;top:16%!important;width:6%;height:6%}
-.o-zz i{position:absolute;inset:0;border-radius:22%;background:var(--acc);opacity:0}
-/* blink - JS adds .blink for 140 ms at random intervals */
-.blink .o-svg .o-lid{transform:scaleY(1);transition-duration:70ms}
-/* --- states --- */
-[data-state="idle"] .o-m-dot{opacity:1}
-[data-state="idle"] .o-ring .r-cut{opacity:.9}
-[data-state="listening"] .o-svg .o-lid{transform:scaleY(0)}
-[data-state="listening"] .o-sclera{transform:scale(1.08)}
-[data-state="listening"] .o-m-o{opacity:1}
-[data-state="listening"] .o-ring .r-cut{opacity:1}
-[data-state="listening"] .o-ringw{animation:spin 8s linear infinite}
-[data-state="listening"] .o-rip{animation:ripple 1.6s ease-out infinite}
-[data-state="listening"] .o-rip.b{animation-delay:.8s}
-@keyframes ripple{from{opacity:.55;transform:scale(.92)}to{opacity:0;transform:scale(1.3)}}
-@keyframes spin{to{transform:rotate(360deg)}}
-[data-state="thinking"] .o-pupils{transform:translate(3px,-4px)}
-[data-state="thinking"] .o-face{transform:translate(1px,-1px)}
-[data-state="thinking"] .o-svg .o-lid{transform:scaleY(.3)}
-[data-state="thinking"] .o-brow{opacity:1}
-[data-state="thinking"] .o-m-flat{opacity:1}
-[data-state="thinking"] .o-ring .r-arc{opacity:1}
-[data-state="thinking"] .o-ringw{animation:spin 1.1s linear infinite}
-[data-state="thinking"] .o-tilt{transform:rotate(-6deg)}
-[data-state="acting"] .o-svg .o-lid{transform:scaleY(.08)}
-[data-state="acting"] .o-m-smile{opacity:1}
-[data-state="acting"] .o-sclera{transform:scale(1.04,.92)}
-[data-state="acting"] .o-ring .r-cut{opacity:1}
-[data-state="acting"] .o-ringw{animation:spin 2.2s linear infinite}
-[data-state="acting"] .o-anim{animation:o-nod .9s var(--spring) infinite}
-@keyframes o-nod{30%{transform:translateY(2.5px) scale(1.02,.97)}60%{transform:translateY(-1px)}}
-[data-state="done"] .o-eyes{opacity:0}
-[data-state="done"] .o-happy{opacity:1}
-[data-state="done"] .o-m-smile{opacity:1}
-[data-state="done"] .o-ring .r-full{opacity:1}
-[data-state="done"] .o-anim{animation:o-hop 600ms var(--spring) 1,o-breathe 5s ease-in-out .6s infinite}
-@keyframes o-hop{35%{transform:translateY(-8px) scale(.97,1.04)}70%{transform:translateY(0) scale(1.04,.96)}}
-[data-state="sleeping"] .o-eyes{opacity:0}
-[data-state="sleeping"] .o-shut{opacity:1}
-[data-state="sleeping"] .o-m-dot{opacity:.6}
-[data-state="sleeping"] .o-ring .r-cut{opacity:.35}
-[data-state="sleeping"] .o-anim{animation:o-sleep 4.5s ease-in-out infinite}
-[data-state="sleeping"] .o-tilt{transform:rotate(8deg) translateY(2px)}
-[data-state="sleeping"] .o-zz i{opacity:1;animation:zz 3s ease-out infinite}
-[data-state="sleeping"] .o-zz i:nth-child(2){animation-delay:1s}
-[data-state="sleeping"] .o-zz i:nth-child(3){animation-delay:2s}
-@keyframes o-sleep{50%{transform:translateY(2px) scale(1.03,.97)}}
-@keyframes zz{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(120%,-260%) scale(1.1)}}
-[data-state="error"] .o-sclera{transform:scale(.82)}
-[data-state="error"] .o-pupils{transform:translate(-3px,3px)}
-[data-state="error"] .o-svg .o-lid{transform:scaleY(.35)}
-[data-state="error"] .o-brow{opacity:1}
-[data-state="error"] .o-brow.l{transform:translateY(2px) rotate(-16deg)}
-[data-state="error"] .o-brow.r{transform:translateY(4px) rotate(18deg) scaleY(.6)}
-[data-state="error"] .o-m-flat{opacity:1;stroke:var(--err)}
-[data-state="error"] .o-ring .r-err{opacity:1}
-[data-state="error"] .o-tilt{transform:rotate(-10deg)}
-[data-state="error"] .o-anim{animation:o-shake 500ms ease-in-out 1}
-@keyframes o-shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
-/* poke: delight squint + squash */
-.poke .o-eyes{opacity:0}
-.poke .o-happy{opacity:1}
-.poke .o-anim{animation:o-poke 320ms var(--spring) 1}
-@keyframes o-poke{40%{transform:scale(1.08,.9)}}
-#mascot-slot.ext .orb{display:none}
 /* mascot-v2 modules: their token names, mapped to this page's tokens (follows the theme toggle) */
 #mascot-slot{--text-primary:var(--ink);--text-secondary:var(--sec);--accent-fill:var(--acc);--accent-on:var(--on-acc);--status-error:var(--err);--surface-card:var(--card);--surface-page:var(--page)}
 #mascot-slot>svg.mx{display:block;width:100%;height:100%}
 
-/* ---------- pixel band (GitHub-like grid) ---------- */
-.pix{position:relative;height:132px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);overflow:hidden}
-.pix-grid{position:absolute;inset:14px 0;display:grid;grid-template-columns:repeat(auto-fill,16px);grid-auto-rows:16px;gap:4px;justify-content:center;align-content:center}
-.pix-grid i{display:block;width:16px;height:16px;border-radius:3px;background:var(--px-off);position:relative}
-.pix-grid i::after{content:"";position:absolute;inset:0;border-radius:3px;background:var(--px-on);opacity:0;transition:opacity 600ms ease-out}
-.pix-grid i.l1::after{opacity:.18}.pix-grid i.l2::after{opacity:.38}.pix-grid i.l3::after{opacity:.62}.pix-grid i.l4::after{opacity:.9}
-.pix-grid i.hot::after{opacity:.75;transition-duration:80ms}
-.pix-grid i.trail::after{opacity:.95;transition-duration:60ms}
-.pix-grid i.tw::after{animation:tw 3.2s ease-in-out infinite}
-.pix-grid i.d1::after{animation-delay:-.4s}.pix-grid i.d2::after{animation-delay:-.8s}.pix-grid i.d3::after{animation-delay:-1.2s}.pix-grid i.d4::after{animation-delay:-1.6s}.pix-grid i.d5::after{animation-delay:-2s}.pix-grid i.d6::after{animation-delay:-2.4s}.pix-grid i.d7::after{animation-delay:-2.8s}
-@keyframes tw{50%{opacity:.08}}
-.pix-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;padding:8px 14px;border-radius:var(--r-md);background:var(--page);border:1px solid var(--hair)}
+/* ---------- sound bands (G3): #pix1 and #pix2 hold prerendered bands, CSS shows one ----------
+   Default: band 2 in #pix1, band 5 in #pix2. ?band=N (pre-paint script -> html[data-sb=N]) shows band N
+   in #pix1; #pix2 keeps band 5, or band 2 when N=5. Every variant is in the HTML, so the box height is
+   right at first paint and choosing a band never shifts layout. Only the visible variant is mounted. */
+.bslot{position:relative}
+.bslot>.sb{display:none}
+#pix1>.sb2,#pix2>.sb5{display:block}
+html[data-sb] #pix1>.sb2{display:none}
+html[data-sb="1"] #pix1>.sb1,html[data-sb="2"] #pix1>.sb2,html[data-sb="3"] #pix1>.sb3,html[data-sb="4"] #pix1>.sb4,html[data-sb="5"] #pix1>.sb5{display:block}
+html[data-sb="5"] #pix2>.sb5{display:none}
+html[data-sb="5"] #pix2>.sb2{display:block}
+/* two Hums never share a viewport: handover between the slot Hum and a band's own Hum (bands 2, 4), see app.js syncSit */
+#mascot-slot{transition:opacity 260ms ease-out,transform 260ms var(--spring)}
+#mascot-slot.sitout{opacity:0;transform:scale(.7);pointer-events:none}
+.bslot .sb-hum{transition:opacity 260ms ease-out}
+.bslot .sb.hum-out .sb-hum{opacity:0;pointer-events:none}
+
+/* ---------- third-party logos (sprite #lg-*, assets/logos/) ----------
+   Monochrome currentColor at rest (follows light/dark); the brand colour (assets/logos/brand-colors.json,
+   logo-only, not a Lintel token) on hover and focus. Fixed box sizes. Names stay in text next to them. */
+.logo{color:var(--ink);transition:color var(--base) ease-out,background-color var(--base) ease-out}
+.logo .lg{display:block;width:22px;height:22px;fill:currentColor;stroke:none}
+.it .logo .lg{width:20px;height:20px}
+.logo.b-zoom .lg{width:30px;height:8px}
+.marq-track .mq .lg.lg-zoom{width:66px;height:18px}
+.mono.nologo{background:none;border:1px dashed var(--hair);color:var(--sec);font-size:.75rem}
+/* .mono.logo: beats .mt[aria-checked=true] .mono, so the selected (and focused) tile shows the brand too */
+@media (hover:hover){.mt:hover .mono.logo,.it:hover .mono.logo{color:var(--brand,var(--ink))}}
+.mt:focus-visible .mono.logo,.it:focus-within .mono.logo{color:var(--brand,var(--ink))}
+.marq-track .mq{display:inline-flex;align-items:center;gap:10px;height:28px}
+.marq-track .mq .lg{width:22px;height:22px;flex:none;fill:currentColor;stroke:none}
+.igroup{margin-top:32px}
+.igroup h3{font:600 .9375rem/1.3 var(--sans);color:var(--sec)}
+.igroup .igrid{margin-top:12px}
+/* generated by tools/build.mjs from assets/logos/brand-colors.json (logo-only colours, not Lintel tokens) */
+.b-chatgpt{--brand-d:var(--ink);--brand-l:#412991}
+.b-claude{--brand-d:#D97757;--brand-l:#D97757}
+.b-gmail{--brand-d:#EA4335;--brand-l:#EA4335}
+.b-google-calendar{--brand-d:#4285F4;--brand-l:#4285F4}
+.b-google-meet{--brand-d:#00897B;--brand-l:#00897B}
+.b-jira{--brand-d:var(--ink);--brand-l:#0052CC}
+.b-linear{--brand-d:#5E6AD2;--brand-l:#5E6AD2}
+.b-microsoft-outlook{--brand-d:#0078D4;--brand-l:#0078D4}
+.b-microsoft-teams{--brand-d:var(--ink);--brand-l:#6264A7}
+.b-notion{--brand-d:var(--ink);--brand-l:#000000}
+.b-ollama{--brand-d:var(--ink);--brand-l:#000000}
+.b-opencode{--brand-d:var(--ink);--brand-l:#000000}
+.b-slack{--brand-d:var(--ink);--brand-l:#4A154B}
+.b-zoom{--brand-d:var(--ink);--brand-l:#0B5CFF}
+.logo{--brand:var(--brand-d)}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .logo{--brand:var(--brand-l)}}
+:root[data-theme="light"] .logo{--brand:var(--brand-l)}
+
+/* ---------- dev-only band switcher (fixed, so it never shifts layout; hidden in print and with ?dev=0) ---------- */
+.devsw{position:fixed;left:12px;bottom:12px;z-index:40;display:flex;align-items:center;gap:4px;padding:4px;border-radius:var(--r-lg);background:var(--card);border:1px dashed var(--sec);box-shadow:var(--shadow);font:600 .75rem/1 var(--sans);color:var(--sec)}
+.devsw-t{padding:0 6px 0 4px;white-space:nowrap}
+.devsw a{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 7px;border-radius:var(--r-sm);background:var(--fill);color:var(--ink);text-decoration:none}
+.devsw a:hover{background:var(--tint);color:var(--acc-text)}
+.devsw a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+html:not([data-sb]) .devsw a[data-b="0"],html[data-sb="1"] .devsw a[data-b="1"],html[data-sb="2"] .devsw a[data-b="2"],html[data-sb="3"] .devsw a[data-b="3"],html[data-sb="4"] .devsw a[data-b="4"],html[data-sb="5"] .devsw a[data-b="5"]{background:var(--acc);color:var(--on-acc)}
+html[data-dev="0"] .devsw{display:none}
+@media print{.devsw{display:none}}
+@media (max-width:639px){.devsw{left:8px;bottom:8px}}
 
 /* ---------- sections ---------- */
 .band{padding:var(--section) 0}
@@ -468,7 +425,7 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
 .dmeta{color:var(--sec);font:400 .8125rem/1.3 var(--sans);margin-top:4px}
 .spk{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .spk span{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px 0 4px;border-radius:12px;background:var(--fill);font-size:.75rem}
-.spk span i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--tint);color:var(--acc-text);font:700 .625rem/1 var(--sans);font-style:normal}
+.spk span i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--tint);color:var(--ink);font:700 .625rem/1 var(--sans);font-style:normal}
 .tabs{display:inline-flex;gap:2px;padding:2px;margin:14px 0 12px;border-radius:var(--r-md);background:var(--fill);align-self:flex-start}
 .tabs [role=tab]{border:0;background:none;padding:4px 12px;border-radius:var(--r-sm);font:400 .8125rem/1.4 var(--sans);color:var(--ink);cursor:pointer;white-space:nowrap}
 .tabs [role=tab]:hover{background:var(--fill)}
@@ -505,7 +462,7 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
 .tag.av{color:var(--ink)}
 .settings{position:sticky;top:96px}
 .settings .win{font-size:.875rem}
-.settings .sb2{padding:16px}
+.settings .sset{padding:16px}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-lg)}
 .srow+.srow{margin-top:8px}
 .srow .k{font-weight:600}
@@ -522,8 +479,7 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
 /* ---------- integrations ---------- */
 .marq{position:relative;margin-top:40px;overflow:hidden;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);height:64px}
 .marq-track{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;gap:48px;padding-right:48px;white-space:nowrap;width:max-content}
-.marq-track span{font:700 1.25rem/1 var(--sans);letter-spacing:-.01em;color:var(--sec)}
-.marq-track span:nth-child(3n){font-weight:600;font-family:var(--mono);font-size:1.0625rem}
+.marq-track .mq{font:700 1.25rem/1 var(--sans);letter-spacing:-.01em;color:var(--sec)}
 .marq.loop .marq-track{animation:marq 40s linear infinite}
 @keyframes marq{to{transform:translateX(-50%)}}
 .igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:32px}
@@ -632,12 +588,284 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
 
 /* ---------- motion control ---------- */
 /* Paused: loops stop where they are. Scroll-driven reveals are NOT paused (they would stick). */
-:root[data-motion="paused"] .orb *,:root[data-motion="paused"] .orb,:root[data-motion="paused"] .loop *,:root[data-motion="paused"] .loop,:root[data-motion="paused"] .pix-grid i::after,:root[data-motion="paused"] .st-rec .dot,:root[data-motion="paused"] .spinr,:root[data-motion="paused"] .eyebrow::after,:root[data-motion="paused"] .caret,:root[data-motion="paused"] .marq-track{animation-play-state:paused!important}
+:root[data-motion="paused"] .mx *,:root[data-motion="paused"] .loop *,:root[data-motion="paused"] .loop,:root[data-motion="paused"] .st-rec .dot,:root[data-motion="paused"] .spinr,:root[data-motion="paused"] .eyebrow::after,:root[data-motion="paused"] .caret,:root[data-motion="paused"] .marq-track{animation-play-state:paused!important}
 /* Reduced motion and ?motion=off: final states, nothing moves, state changes are instant. */
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 :root[data-motion="off"] *,:root[data-motion="off"] *::before,:root[data-motion="off"] *::after{animation:none!important;transition:none!important}
+
+/* ===== mascot-v2 runtime + Hum (docs/redesign/mascot-v2) ===== */
+/* Lintel mascot base (shared by every concept). Colours only from tokens.dtcg.json. */
+.mx{overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;-webkit-tap-highlight-color:transparent}
+/* theme-adaptive (site tokens, with dark fallbacks) */
+.f-ink{fill:var(--text-primary,#f1eee9)}.s-ink{stroke:var(--text-primary,#f1eee9)}
+.f-acc{fill:var(--accent-fill,#6bbdab)}.s-acc{stroke:var(--accent-fill,#6bbdab)}
+.f-on{fill:var(--accent-on,#161310)}.s-on{stroke:var(--accent-on,#161310)}
+.f-qt{fill:var(--text-secondary,#a39b8f)}.s-qt{stroke:var(--text-secondary,#a39b8f)}
+.f-err{fill:var(--status-error,#ff6961)}.s-err{stroke:var(--status-error,#ff6961)}
+.f-card{fill:var(--surface-card,#26221e)}.s-pg{stroke:var(--surface-page,#161310)}
+/* fixed palette (same in both themes: the character keeps its look) */
+.f-cream{fill:#f1eee9}.s-cream{stroke:#f1eee9}.f-coal{fill:#161310}
+.f-teal{fill:#6bbdab}.s-teal{stroke:#6bbdab}.f-deep{fill:#267c6c}
+.f-line{fill:#191610}.f-crim{fill:#d70015}.s-line{stroke:#191610}.s-red{stroke:#ff6961}.f-red{fill:#ff6961}
+/* motion switches */
+.mx[data-paused] *,.mx[data-off] *{animation-play-state:paused!important}
+.mx[data-motion=reduce] *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.mx:not([data-motion=full]) *{animation:none!important;transition:none!important}}
+
+/* Concept A · Hum. Transform and opacity only. Base styles are the static (reduced-motion) frame. */
+.mx-hum .rig,.mx-hum .lean,.mx-hum .amp,.mx-hum .body{transform-origin:64px 108px}
+.mx-hum .h-sw,.mx-hum .h-arc,.mx-hum .h-rip,.mx-hum .h-rip>*{transform-origin:64px 64px}
+.mx-hum .eye,.mx-hum .eye>*,.mx-hum .h-ok,.mx-hum .sp>*,.mx-hum .zz>*,.mx-hum .h-card{transform-box:fill-box;transform-origin:center}
+.mx-hum .face path{stroke-width:5}.mx-hum .face .h-wob{stroke-width:3.5}
+.mx-hum .e-happy,.mx-hum .e-shut,.mx-hum .e-dot,.mx-hum .h-smile,.mx-hum .h-wob,.mx-hum .h-rip,.mx-hum .h-ring,.mx-hum .h-err,.mx-hum .h-card,.mx-hum .h-ok,.mx-hum .sp,.mx-hum .zz{opacity:0}
+.mx-hum .gaze,.mx-hum .eye,.mx-hum .eye>*,.mx-hum .rig,.mx-hum .face>*>path,.mx-hum>g:not(.rig){transition:opacity .2s,transform .4s cubic-bezier(.3,1.5,.5,1)}
+.mx-hum .amp{transition:transform .12s}
+/* pointer follow (vars written by core.js) */
+.mx-hum .lean{transform:rotate(calc(var(--lx,0)*5deg))}
+.mx-hum .face{transform:translate(calc(var(--lx,0)*7px),calc(var(--ly,0)*6px))}
+/* ambient: breathe, blink, inner light, glance around when nobody is pointing */
+.mx-hum .body{animation:h-br 4s ease-in-out infinite}
+.mx-hum .e-open{animation:h-bl 5.5s var(--bd,0s) infinite}
+.mx-hum .h-sw{animation:h-spin 9s linear infinite}
+.mx-hum[data-state=idle]:not(.is-track) .gaze{animation:h-la 9s ease-in-out infinite}
+@keyframes h-br{50%{transform:scale(1.03,.97)}}
+@keyframes h-bl{0%,93%,100%{transform:none}95%{transform:scaleY(.1)}}
+@keyframes h-spin{to{transform:rotate(360deg)}}
+@keyframes h-la{0%,30%,100%{transform:none}38%,50%{transform:translate(-8px,2px)}58%,72%{transform:translate(7px,-4px)}}
+/* listening: the orb swells with the voice, ripples come in */
+.mx-hum[data-state=listening] .h-rip{opacity:1;transform:scale(calc(1 + var(--amp,0)*.08))}
+.mx-hum .h-r1{transform:scale(1.1);opacity:.55}.mx-hum .h-r2{transform:scale(1.22);opacity:.25}
+.mx-hum[data-state=listening] .h-rip>*{animation:h-rp 1.8s ease-out infinite}
+.mx-hum[data-state=listening] .h-r2{animation-delay:-.9s}
+@keyframes h-rp{from{transform:scale(1);opacity:.75}to{transform:scale(1.34);opacity:0}}
+.mx-hum[data-state=listening] .amp{transform:scale(calc(1 + var(--amp,0)*.08))}
+.mx-hum[data-state=listening] .eye{transform:scale(1.12,1.16)}
+.mx-hum[data-state=listening] .gaze{transform:translateY(-2px)}
+/* thinking: looks up, squints, the app's ring sweeps around */
+.mx-hum[data-state=thinking] .h-ring{opacity:1}
+.mx-hum[data-state=thinking] .h-arc{animation:h-spin 1.1s linear infinite}
+.mx-hum[data-state=thinking] .gaze{transform:translate(6px,-8px)}
+.mx-hum[data-state=thinking] .er{transform:scaleY(.55)}
+.mx-hum[data-state=thinking] .rig{animation:h-tk 2.4s ease-in-out infinite}
+@keyframes h-tk{50%{transform:rotate(-5deg)}}
+/* acting: nods and sends follow-up cards out */
+.mx-hum[data-state=acting] .h-card{opacity:1;animation:h-cd 1.6s ease-in-out infinite}
+@keyframes h-cd{0%{transform:translate(-20px,6px) scale(.4);opacity:0}25%{opacity:1}60%{transform:none;opacity:1}100%{transform:translate(12px,-14px) scale(.9);opacity:0}}
+.mx-hum[data-state=acting] .gaze{transform:translate(9px,3px)}
+.mx-hum[data-state=acting] .rig{animation:h-nd 1.6s ease-in-out infinite}
+@keyframes h-nd{20%{transform:translateY(4px)}40%{transform:none}}
+/* done: happy eyes, hop, check, sparkles */
+.mx-hum[data-state=done] .e-open,.mx-hum[data-state=sleeping] .e-open,.mx-hum[data-state=error] .e-open{opacity:0}
+.mx-hum[data-state=done] .e-happy,.mx-hum[data-state=done] .h-smile,.mx-hum[data-state=done] .h-ok,.mx-hum[data-state=done] .sp{opacity:1}
+.mx-hum[data-state=done] .rig{animation:h-hop .8s cubic-bezier(.3,.7,.4,1),h-sway 3s .8s ease-in-out infinite}
+@keyframes h-hop{15%{transform:translateY(2px) scale(1.07,.9)}45%{transform:translateY(-14px) scale(.95,1.06)}75%{transform:scale(1.04,.96)}}
+@keyframes h-sway{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.mx-hum[data-state=done] .h-ok{animation:h-pop .45s .3s both cubic-bezier(.3,1.6,.5,1)}
+@keyframes h-pop{from{transform:scale(0)}}
+.mx-hum[data-state=done] .sp>*{animation:h-tw 1.6s ease-in-out infinite}
+.mx-hum .sp>:nth-child(2){animation-delay:-.5s}.mx-hum .sp>:nth-child(3){animation-delay:-1s}
+@keyframes h-tw{50%{transform:scale(.4) rotate(45deg);opacity:.4}}
+/* sleeping: shut eyes, sinks, slow deep breath, z's */
+.mx-hum[data-state=sleeping] .e-shut,.mx-hum[data-state=sleeping] .zz{opacity:1}
+.mx-hum[data-state=sleeping] .face{transform:none}
+.mx-hum[data-state=sleeping] .gaze{transform:translateY(5px)}
+.mx-hum[data-state=sleeping] .rig{transform:translateY(4px)}
+.mx-hum[data-state=sleeping] .body{animation:h-br2 6s ease-in-out infinite}
+@keyframes h-br2{50%{transform:scale(1.05,.94)}}
+.mx-hum[data-state=sleeping] .zz>*{animation:h-z 3s linear infinite}
+.mx-hum .zz>:last-child{animation-delay:-1.5s}
+@keyframes h-z{from{transform:translate(-6px,10px) scale(.5);opacity:0}30%{opacity:1}to{transform:translate(6px,-8px) scale(1.1);opacity:0}}
+/* error: dazed, deflated, tilted, the app's error ring */
+.mx-hum[data-state=error] .e-dot,.mx-hum[data-state=error] .h-wob,.mx-hum[data-state=error] .h-err{opacity:1}
+.mx-hum[data-state=error] .gaze{transform:translate(-6px,6px)}
+.mx-hum[data-state=error] .er{transform:scale(.65)}
+.mx-hum[data-state=error] .rig{transform:rotate(-10deg) translateY(4px);animation:h-shk .5s}
+@keyframes h-shk{25%{transform:rotate(-10deg) translate(-4px,4px)}50%{transform:rotate(-10deg) translate(4px,4px)}75%{transform:rotate(-10deg) translate(-2px,4px)}}
+.mx-hum[data-state=error] .amp{transform:scale(1.05,.92)}
+/* reactions */
+.mx-hum.is-near[data-state=idle] .eye{transform:scale(1.15)}
+.mx-hum.is-poke .amp,.mx-hum.is-wake .amp{animation:h-sq .6s}
+@keyframes h-sq{25%{transform:scale(1.14,.84)}55%{transform:scale(.94,1.08)}80%{transform:scale(1.03,.98)}}
+.mx-hum.is-poke .e-open,.mx-hum.is-poke .e-dot,.mx-hum.is-poke .e-shut{opacity:0}.mx-hum.is-poke .e-happy{opacity:1}
+/* reduced motion: the app's static half ring */
+.mx-hum[data-motion=reduce] .h-arc{stroke-dasharray:50 50}
+@media (prefers-reduced-motion:reduce){.mx-hum:not([data-motion=full]) .h-arc{stroke-dasharray:50 50}}
+
+/* ===== sound bands (src/bands) ===== */
+/* Sound bands: shared box. Uses only the v7 tokens (src/style.css :root): --page --card --ink --sec
+   --acc --acc-text --on-acc --hair --fill --tint --sans --r-*. No new colours: every colour below is
+   a token, or a token at an opacity. The box height is fixed in CSS so mounting never shifts layout.
+   Static rules = the final frame (server render, JS off, reduced motion). .is-live = JS enhanced. */
+.sb{position:relative;display:block;height:var(--sb-h,168px);overflow:hidden;background:var(--page);color:var(--ink);
+  border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);contain:layout paint style;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.sb-in{position:relative;height:100%;max-width:calc(var(--content,1120px) + 2*var(--gutter,24px));margin:0 auto;padding:0 var(--gutter,24px)}
+.sb svg{display:block;overflow:visible}
+.sb .sb-cap{font:600 .8125rem/1.2 var(--sans);color:var(--sec);letter-spacing:0;white-space:nowrap}
+.sb .sb-cap b{font-weight:600;color:var(--ink)}
+.sb .sb-cap.on{color:var(--acc-text)}
+/* chip tile: the hero's Email / Invite / Ticket tile, as a small label */
+.sb .sb-tile{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:var(--r-sm,6px);background:var(--tint);color:var(--acc-text);font:600 .75rem/1 var(--sans);white-space:nowrap}
+.sb .sb-card{display:flex;align-items:center;gap:10px;min-width:0;height:40px;padding:0 12px 0 8px;border-radius:var(--r-lg,10px);background:var(--card);border:1px solid var(--hair);font:500 .875rem/1.2 var(--sans);color:var(--ink);white-space:nowrap}
+.sb .sb-card .sb-t{overflow:hidden;text-overflow:ellipsis}
+/* initials avatar on a warm disc (app pattern: meetings.speakers) */
+.sb .sb-av{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--fill);color:var(--ink);font:600 .6875rem/1 var(--sans);flex:none}
+/* Hum inside a band: map the mascot's token names to the page tokens (as v7 does on #mascot-slot) */
+.sb .sb-hum{--text-primary:var(--ink);--text-secondary:var(--sec);--accent-fill:var(--acc);--accent-on:var(--on-acc);--status-error:var(--err);--surface-card:var(--card);--surface-page:var(--page)}
+.sb .sb-hum>svg.mx{width:100%;height:100%}
+/* motion switches: the v7 global Pause freezes CSS loops; off removes them */
+.sb[data-motion=paused] *,.sb[data-motion=paused] *::before,.sb[data-motion=paused] *::after{animation-play-state:paused!important}
+.sb[data-motion=off] *,.sb[data-motion=off] *::before,.sb[data-motion=off] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.sb *,.sb *::before,.sb *::after{animation:none!important;transition:none!important}}
+
+/* Band 1 · Voice to words to follow-ups */
+.sb1{--sb-h:184px}
+.sb1-grid{display:grid;grid-template-columns:256px minmax(0,1fr) minmax(0,300px);gap:40px;align-items:start;align-content:center}
+.sb1-col{min-width:0}
+.sb1 .sb-cap{display:flex;align-items:center;gap:8px;margin:0 0 12px;transition:color .2s}
+.sb1-dot{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none}
+.sb1-wave{width:256px;height:64px;margin-top:9px}
+.sb1-wave rect{fill:var(--acc)}
+.sb1-wave rect:nth-child(-n+6){fill-opacity:.45}.sb1-wave rect:nth-child(n+7):nth-child(-n+12){fill-opacity:.7}
+.sb1-lines{display:grid;gap:6px}
+.sb1-ln{margin:0;font:400 .9375rem/24px var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb1-ln b{display:inline-block;min-width:44px;margin-right:6px;font-weight:600;color:var(--sec)}
+.sb1 .w{position:relative;transition:opacity .2s,color .2s}
+.sb1 .w::after{content:"";position:absolute;left:1px;right:1px;top:50%;height:10px;margin-top:-5px;border-radius:5px;background:var(--acc);opacity:0;transform:scaleY(.5);transition:opacity .18s}
+.sb1 .k{text-decoration:underline 2px;text-decoration-color:var(--acc);text-underline-offset:5px;transition:text-decoration-color .3s}
+.sb1-chips{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.sb1-chip.sb-card{height:32px;font-size:.8125rem;transition:opacity .3s,transform .4s var(--spring,cubic-bezier(.2,.8,.2,1))}
+.sb1-fly{position:absolute;left:0;top:0;opacity:0;pointer-events:none;transform:translate(var(--x0,0),var(--y0,0))}
+/* live states (JS adds the classes; without JS everything above is the final frame) */
+.sb1.is-live .w.hid{opacity:0}
+.sb1.is-live .w.snd{color:transparent}
+.sb1.is-live .w.snd::after{opacity:.9;animation:sb1-p .34s ease-in-out infinite alternate}
+.sb1.is-live .w:nth-child(3n+1).snd::after{animation-duration:.27s}.sb1.is-live .w:nth-child(3n+2).snd::after{animation-duration:.41s;animation-delay:-.1s}
+@keyframes sb1-p{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
+.sb1.is-live .k:not(.hl){text-decoration-color:transparent}
+.sb1.is-live .sb1-chip.hid{opacity:0;transform:translateX(-10px) scale(.97)}
+.sb1.is-live .sb1-fly.go{animation:sb1-fly .52s cubic-bezier(.5,0,.3,1) both}
+@keyframes sb1-fly{0%{opacity:0;transform:translate(var(--x0),var(--y0)) scale(.8)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(var(--x1),var(--y1))}}
+.sb1.is-live.fade .sb1-ln,.sb1.is-live.fade .sb1-chips{opacity:0;transition:opacity .4s}
+.sb1-ln,.sb1-chips{transition:opacity .3s}
+@media (max-width:1199px){.sb1-grid{grid-template-columns:200px minmax(0,1fr) minmax(0,280px);gap:32px}.sb1-wave{width:200px;height:50px}}
+@media (max-width:959px){
+  .sb1-grid{grid-template-columns:120px minmax(0,1fr) auto;gap:24px}
+  .sb1 .sb-cap{display:none}
+  .sb1-wave{width:120px;height:30px;margin-top:0}
+  .sb1-chips{justify-items:start}
+  .sb1-chip.sb-card{padding:0 4px}
+  .sb1-chip .sb-t{display:none}
+}
+@media (max-width:639px){
+  .sb1{--sb-h:236px}
+  .sb1-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;gap:12px;align-content:center}
+  .sb1 .sb-cap{display:none}
+  .sb1-wave{width:100%;height:36px}
+  .sb1-ln{font-size:.875rem;line-height:22px}
+  .sb1-ln b{min-width:40px}
+  .sb1-chips{grid-template-columns:repeat(3,auto);justify-content:start;gap:6px}
+  .sb1-chip.sb-card{height:30px;padding:0 4px}
+  .sb1-chip .sb-t{display:none}
+}
+
+/* Band 2 · Hum sings the spectrum */
+.sb2{--sb-h:168px}
+.sb2 .sb2-in{position:static;display:grid;place-items:center}
+.sb2-bars{position:absolute;inset:0;width:100%;height:100%}
+.sb2-bars rect{fill:var(--acc)}
+.sb2-bars .c2{fill-opacity:.72}.sb2-bars .c3{fill-opacity:.46}.sb2-bars .c4{fill-opacity:.24}
+.sb2-hum{position:absolute;left:50%;top:18px;width:100px;height:100px;margin-left:-50px;z-index:1}
+.sb2-cap{position:absolute;left:50%;bottom:12px;z-index:1;transform:translateX(-50%);padding:4px 10px;border-radius:999px;background:var(--page)}
+@media (max-width:639px){.sb2-hum{top:20px;width:92px;height:92px;margin-left:-46px}}
+
+/* Band 3 · Two voices, one summary */
+.sb3{--sb-h:184px}
+.sb3-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0;align-items:center}
+.sb3-wave{position:relative;height:184px}
+.sb3-svg{position:absolute;inset:0;width:100%;height:100%}
+.sb3-svg path{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sb3-svg .sa{stroke:var(--ink);stroke-opacity:.7}
+.sb3-svg .sbb{stroke:var(--sec);stroke-opacity:.85}
+.sb3-svg .sm{stroke:var(--acc);stroke-width:2.5}
+.sb3-who{position:absolute;left:0;display:flex;align-items:center;gap:8px;margin:0;transform:translateY(-50%);font:600 .8125rem/1 var(--sans);color:var(--sec);transition:color .2s}
+.sb3-who.a{top:26.2%}.sb3-who.b{top:73.8%}
+.sb3-who .sb-av{transition:background-color .2s,color .2s}
+.sb3-card{position:relative;padding:14px 16px;border-radius:var(--r-xl,12px);background:var(--card);border:1px solid var(--hair)}
+.sb3-h{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font:600 .875rem/1.2 var(--sans);white-space:nowrap}
+.sb3-h span{color:var(--sec);font-weight:500;font-size:.8125rem;overflow:hidden;text-overflow:ellipsis}
+.sb3-card ul{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.sb3-card li{position:relative;padding-left:16px;font:400 .875rem/20px var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .35s,transform .35s var(--spring,cubic-bezier(.2,.8,.2,1))}
+.sb3-card li::before{content:"";position:absolute;left:2px;top:7px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+/* live */
+.sb3.is-live .sb3-who.on{color:var(--ink)}
+.sb3.is-live .sb3-who.on .sb-av{background:var(--tint);color:var(--acc-text)}
+.sb3.is-live .sb3-card li.hid{opacity:0;transform:translateX(-8px)}
+.sb3.is-live .sb3-card li.new{color:var(--acc-text)}
+.sb3.is-live .sb3-card::after{content:"";position:absolute;right:14px;top:16px;width:12px;height:12px;border-radius:50%;border:2px solid var(--fill);border-top-color:var(--sec);opacity:0;transition:opacity .2s}
+.sb3.is-live .sb3-card.busy::after{opacity:1;animation:sb3-spin .9s linear infinite}
+@keyframes sb3-spin{to{transform:rotate(360deg)}}
+.sb3.is-live.fade .sb3-card li{opacity:0}
+@media (max-width:959px){.sb3-grid{grid-template-columns:minmax(0,1fr) 300px}.sb3-who{font-size:0;gap:0}}
+@media (max-width:639px){
+  .sb3{--sb-h:272px}
+  .sb3-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:112px auto;gap:8px;align-content:center}
+  .sb3-wave{height:112px}
+  .sb3-card{padding:12px 14px}
+}
+
+/* Band 4 · Hum's ring sends out the actions */
+.sb4{--sb-h:184px}
+.sb4 .sb4-in{position:static}
+.sb4-core{position:absolute;left:50%;top:50%;width:184px;height:184px;margin:-92px 0 0 -92px}
+.sb4-ring{position:absolute;inset:0;width:100%;height:100%}
+.sb4-ring path{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke-width .2s}
+.sb4-ring .echo{stroke-opacity:.3;stroke-width:1.5}
+.sb4-core.emit .trace{stroke-width:3.5}
+.sb4-hum{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;z-index:1}
+.sb4-cards{margin:0;padding:0;list-style:none}
+.sb4-card.sb-card{position:absolute;width:292px;transition:opacity .35s,transform .6s cubic-bezier(.2,.9,.25,1.15)}
+.sb4-card.s0,.sb4-card.s2{right:calc(50% + 108px)}
+.sb4-card.s1,.sb4-card.s3{left:calc(50% + 108px)}
+.sb4-card.s0,.sb4-card.s1{top:calc(50% - 46px)}
+.sb4-card.s2,.sb4-card.s3{top:calc(50% + 6px)}
+.sb4.is-live .sb4-card.hid{opacity:0;transform:translateX(150px) scale(.4)}
+.sb4.is-live .sb4-card.s1.hid,.sb4.is-live .sb4-card.s3.hid{transform:translateX(-150px) scale(.4)}
+.sb4.is-live.fade .sb4-card{opacity:0}
+@media (max-width:959px){.sb4-card.sb-card{width:auto;padding:0 5px}.sb4-card .sb-t{display:none}}
+@media (max-width:639px){
+  .sb4{--sb-h:272px}
+  .sb4-core{top:8px;margin-top:0}
+  .sb4-cards{position:absolute;left:var(--gutter,20px);right:var(--gutter,20px);bottom:18px;display:grid;grid-template-columns:auto auto;justify-content:center;gap:8px}
+  .sb4-card.sb-card{position:relative;inset:auto;width:auto;height:34px;padding:0 5px;justify-content:center}
+  .sb4-card .sb-t{display:none}
+  .sb4.is-live .sb4-card.hid,.sb4.is-live .sb4-card.s1.hid,.sb4.is-live .sb4-card.s3.hid{transform:translateY(-60px) scale(.4)}
+}
+
+/* Band 5 · Hairlines that ring (wildcard) */
+.sb5{--sb-h:168px;cursor:default;touch-action:pan-y}
+.sb5-str{position:absolute;inset:0;width:100%;height:100%}
+.sb5-str path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sb5-str .hl{stroke:var(--hair);stroke-width:1}
+.sb5-str .vib{stroke:var(--acc);stroke-width:1.5}
+.sb5-note{position:absolute;display:inline-flex;align-items:center;gap:8px;height:30px;margin-top:-15px;padding:0 12px 0 5px;border-radius:999px;background:var(--card);border:1px solid var(--hair);font:600 .8125rem/1 var(--sans);color:var(--ink);white-space:nowrap;transform:translateY(var(--dy,0px));transition:border-color .2s,background-color .2s}
+.sb5-note .k{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--fill);color:var(--sec);font:600 .6875rem/1 var(--sans);transition:background-color .2s,color .2s}
+.sb5-note.n0{top:34px;left:calc(var(--gutter,24px) + 6%)}
+.sb5-note.n1{top:67px;left:calc(var(--gutter,24px) + 28%)}
+.sb5-note.n2{top:100px;left:calc(var(--gutter,24px) + 51%)}
+.sb5-note.n3{top:133px;left:calc(var(--gutter,24px) + 75%);background:var(--tint);border-color:transparent;color:var(--acc-text)}
+.sb5-note.n3 .k{background:var(--acc);color:var(--on-acc)}
+.sb5.is-live .sb5-note.hit{border-color:var(--acc)}
+.sb5.is-live .sb5-note.hit .k{background:var(--acc);color:var(--on-acc)}
+@media (max-width:639px){
+  .sb5-note{height:28px;margin-top:-14px;font-size:.75rem;gap:6px;padding-right:10px}
+  .sb5-note.n0{left:var(--gutter,20px)}
+  .sb5-note.n1{left:calc(var(--gutter,20px) + 14%)}
+  .sb5-note.n2{left:calc(var(--gutter,20px) + 28%)}
+  .sb5-note.n3{left:calc(var(--gutter,20px) + 44%)}
+}
 
 </style>
 </head>
@@ -674,6 +902,20 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
   <symbol id="i-replay" viewBox="0 0 20 20"><path d="M4.5 10a5.5 5.5 0 1 0 1.7-4M4.5 3.5V6.5h3"/></symbol>
   <symbol id="i-skip" viewBox="0 0 20 20"><path d="M5 5l6 5-6 5zM14.5 5v10"/></symbol>
   <symbol id="i-chip" viewBox="0 0 20 20"><rect x="5" y="5" width="10" height="10" rx="2"/><path d="M8 2.5V5M12 2.5V5M8 15v2.5M12 15v2.5M2.5 8H5M2.5 12H5M15 8h2.5M15 12h2.5"/></symbol>
+  <symbol id="lg-chatgpt" viewBox="0 0 24 24"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></symbol>
+  <symbol id="lg-claude" viewBox="0 0 24 24"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></symbol>
+  <symbol id="lg-gmail" viewBox="0 0 24 24"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></symbol>
+  <symbol id="lg-google-calendar" viewBox="0 0 24 24"><path d="M18.316 5.684H24v12.632h-5.684V5.684zM5.684 24h12.632v-5.684H5.684V24zM18.316 5.684V0H1.895A1.894 1.894 0 0 0 0 1.895v16.421h5.684V5.684h12.632zm-7.207 6.25v-.065c.272-.144.5-.349.687-.617s.279-.595.279-.982c0-.379-.099-.72-.3-1.025a2.05 2.05 0 0 0-.832-.714 2.703 2.703 0 0 0-1.197-.257c-.6 0-1.094.156-1.481.467-.386.311-.65.671-.793 1.078l1.085.452c.086-.249.224-.461.413-.633.189-.172.445-.257.767-.257.33 0 .602.088.816.264a.86.86 0 0 1 .322.703c0 .33-.12.589-.36.778-.24.19-.535.284-.886.284h-.567v1.085h.633c.407 0 .748.109 1.02.327.272.218.407.499.407.843 0 .336-.129.614-.387.832s-.565.327-.924.327c-.351 0-.651-.103-.897-.311-.248-.208-.422-.502-.521-.881l-1.096.452c.178.616.505 1.082.977 1.401.472.319.984.478 1.538.477a2.84 2.84 0 0 0 1.293-.291c.382-.193.684-.458.902-.794.218-.336.327-.72.327-1.149 0-.429-.115-.797-.344-1.105a2.067 2.067 0 0 0-.881-.689zm2.093-1.931l.602.913L15 10.045v5.744h1.187V8.446h-.827l-2.158 1.557zM22.105 0h-3.289v5.184H24V1.895A1.894 1.894 0 0 0 22.105 0zm-3.289 23.5l4.684-4.684h-4.684V23.5zM0 22.105C0 23.152.848 24 1.895 24h3.289v-5.184H0v3.289z"/></symbol>
+  <symbol id="lg-google-meet" viewBox="0 0 24 24"><path d="M5.53 2.13 0 7.75h5.53zm.398 0v5.62h7.608v3.65l5.47-4.45c-.014-1.22.031-2.25-.025-3.46-.148-1.09-1.287-1.47-2.236-1.36zM23.1 4.32c-.802.295-1.358.995-2.047 1.49-2.506 2.05-4.982 4.12-7.468 6.19 3.025 2.59 6.04 5.18 9.065 7.76 1.218.671 1.428-.814 1.328-1.64v-13a.828.828 0 0 0-.877-.825zM.038 8.15v7.7h5.53v-7.7zm13.577 8.1H6.008v5.62c3.864-.006 7.737.011 11.58-.009 1.02-.07 1.618-1.12 1.468-2.07v-2.51l-5.47-4.68v3.65zm-13.577 0c.02 1.44-.041 2.88.033 4.31.162.948 1.158 1.43 2.047 1.31h3.464v-5.62z"/></symbol>
+  <symbol id="lg-jira" viewBox="0 0 24 24"><path d="M11.571 11.513H0a5.218 5.218 0 0 0 5.232 5.215h2.13v2.057A5.215 5.215 0 0 0 12.575 24V12.518a1.005 1.005 0 0 0-1.005-1.005zm5.723-5.756H5.736a5.215 5.215 0 0 0 5.215 5.214h2.129v2.058a5.218 5.218 0 0 0 5.215 5.214V6.758a1.001 1.001 0 0 0-1.001-1.001zM23.013 0H11.455a5.215 5.215 0 0 0 5.215 5.215h2.129v2.057A5.215 5.215 0 0 0 24 12.483V1.005A1.001 1.001 0 0 0 23.013 0Z"/></symbol>
+  <symbol id="lg-linear" viewBox="0 0 24 24"><path d="M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z"/></symbol>
+  <symbol id="lg-microsoft-outlook" viewBox="0 0 24 24"><path d="M7.88 12.04q0 .45-.11.87-.1.41-.33.74-.22.33-.58.52-.37.2-.87.2t-.85-.2q-.35-.21-.57-.55-.22-.33-.33-.75-.1-.42-.1-.86t.1-.87q.1-.43.34-.76.22-.34.59-.54.36-.2.87-.2t.86.2q.35.21.57.55.22.34.31.77.1.43.1.88zM24 12v9.38q0 .46-.33.8-.33.32-.8.32H7.13q-.46 0-.8-.33-.32-.33-.32-.8V18H1q-.41 0-.7-.3-.3-.29-.3-.7V7q0-.41.3-.7Q.58 6 1 6h6.5V2.55q0-.44.3-.75.3-.3.75-.3h12.9q.44 0 .75.3.3.3.3.75V10.85l1.24.72h.01q.1.07.18.18.07.12.07.25zm-6-8.25v3h3v-3zm0 4.5v3h3v-3zm0 4.5v1.83l3.05-1.83zm-5.25-9v3h3.75v-3zm0 4.5v3h3.75v-3zm0 4.5v2.03l2.41 1.5 1.34-.8v-2.73zM9 3.75V6h2l.13.01.12.04v-2.3zM5.98 15.98q.9 0 1.6-.3.7-.32 1.19-.86.48-.55.73-1.28.25-.74.25-1.61 0-.83-.25-1.55-.24-.71-.71-1.24t-1.15-.83q-.68-.3-1.55-.3-.92 0-1.64.3-.71.3-1.2.85-.5.54-.75 1.3-.25.74-.25 1.63 0 .85.26 1.56.26.72.74 1.23.48.52 1.17.81.69.3 1.56.3zM7.5 21h12.39L12 16.08V17q0 .41-.3.7-.29.3-.7.3H7.5zm15-.13v-7.24l-5.9 3.54Z"/></symbol>
+  <symbol id="lg-microsoft-teams" viewBox="0 0 24 24"><path d="M20.625 8.127q-.55 0-1.025-.205-.475-.205-.832-.563-.358-.357-.563-.832Q18 6.053 18 5.502q0-.54.205-1.02t.563-.837q.357-.358.832-.563.474-.205 1.025-.205.54 0 1.02.205t.837.563q.358.357.563.837.205.48.205 1.02 0 .55-.205 1.025-.205.475-.563.832-.357.358-.837.563-.48.205-1.02.205zm0-3.75q-.469 0-.797.328-.328.328-.328.797 0 .469.328.797.328.328.797.328.469 0 .797-.328.328-.328.328-.797 0-.469-.328-.797-.328-.328-.797-.328zM24 10.002v5.578q0 .774-.293 1.46-.293.685-.803 1.194-.51.51-1.195.803-.686.293-1.459.293-.445 0-.908-.105-.463-.106-.85-.329-.293.95-.855 1.729-.563.78-1.319 1.336-.756.557-1.67.861-.914.305-1.898.305-1.148 0-2.162-.398-1.014-.399-1.805-1.102-.79-.703-1.312-1.664t-.674-2.086h-5.8q-.411 0-.704-.293T0 16.881V6.873q0-.41.293-.703t.703-.293h8.59q-.34-.715-.34-1.5 0-.727.275-1.365.276-.639.75-1.114.475-.474 1.114-.75.638-.275 1.365-.275t1.365.275q.639.276 1.114.75.474.475.75 1.114.275.638.275 1.365t-.275 1.365q-.276.639-.75 1.113-.475.475-1.114.75-.638.276-1.365.276-.188 0-.375-.024-.188-.023-.375-.058v1.078h10.875q.469 0 .797.328.328.328.328.797zM12.75 2.373q-.41 0-.78.158-.368.158-.638.434-.27.275-.428.639-.158.363-.158.773 0 .41.158.78.159.368.428.638.27.27.639.428.369.158.779.158.41 0 .773-.158.364-.159.64-.428.274-.27.433-.639.158-.369.158-.779 0-.41-.158-.773-.159-.364-.434-.64-.275-.275-.639-.433-.363-.158-.773-.158zM6.937 9.814h2.25V7.94H2.814v1.875h2.25v6h1.875zm10.313 7.313v-6.75H12v6.504q0 .41-.293.703t-.703.293H8.309q.152.809.556 1.5.405.691.985 1.19.58.497 1.318.779.738.281 1.582.281.926 0 1.746-.352.82-.351 1.436-.966.615-.616.966-1.43.352-.815.352-1.752zm5.25-1.547v-5.203h-3.75v6.855q.305.305.691.452.387.146.809.146.469 0 .879-.176.41-.175.715-.48.304-.305.48-.715t.176-.879Z"/></symbol>
+  <symbol id="lg-notion" viewBox="0 0 24 24"><path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z"/></symbol>
+  <symbol id="lg-ollama" viewBox="0 0 24 24"><path d="M16.361 10.26a.894.894 0 0 0-.558.47l-.072.148.001.207c0 .193.004.217.059.353.076.193.152.312.291.448.24.238.51.3.872.205a.86.86 0 0 0 .517-.436.752.752 0 0 0 .08-.498c-.064-.453-.33-.782-.724-.897a1.06 1.06 0 0 0-.466 0zm-9.203.005c-.305.096-.533.32-.65.639a1.187 1.187 0 0 0-.06.52c.057.309.31.59.598.667.362.095.632.033.872-.205.14-.136.215-.255.291-.448.055-.136.059-.16.059-.353l.001-.207-.072-.148a.894.894 0 0 0-.565-.472 1.02 1.02 0 0 0-.474.007Zm4.184 2c-.131.071-.223.25-.195.383.031.143.157.288.353.407.105.063.112.072.117.136.004.038-.01.146-.029.243-.02.094-.036.194-.036.222.002.074.07.195.143.253.064.052.076.054.255.059.164.005.198.001.264-.03.169-.082.212-.234.15-.525-.052-.243-.042-.28.087-.355.137-.08.281-.219.324-.314a.365.365 0 0 0-.175-.48.394.394 0 0 0-.181-.033c-.126 0-.207.03-.355.124l-.085.053-.053-.032c-.219-.13-.259-.145-.391-.143a.396.396 0 0 0-.193.032zm.39-2.195c-.373.036-.475.05-.654.086-.291.06-.68.195-.951.328-.94.46-1.589 1.226-1.787 2.114-.04.176-.045.234-.045.53 0 .294.005.357.043.524.264 1.16 1.332 2.017 2.714 2.173.3.033 1.596.033 1.896 0 1.11-.125 2.064-.727 2.493-1.571.114-.226.169-.372.22-.602.039-.167.044-.23.044-.523 0-.297-.005-.355-.045-.531-.288-1.29-1.539-2.304-3.072-2.497a6.873 6.873 0 0 0-.855-.031zm.645.937a3.283 3.283 0 0 1 1.44.514c.223.148.537.458.671.662.166.251.26.508.303.82.02.143.01.251-.043.482-.08.345-.332.705-.672.957a3.115 3.115 0 0 1-.689.348c-.382.122-.632.144-1.525.138-.582-.006-.686-.01-.853-.042-.57-.107-1.022-.334-1.35-.68-.264-.28-.385-.535-.45-.946-.03-.192.025-.509.137-.776.136-.326.488-.73.836-.963.403-.269.934-.46 1.422-.512.187-.02.586-.02.773-.002zm-5.503-11a1.653 1.653 0 0 0-.683.298C5.617.74 5.173 1.666 4.985 2.819c-.07.436-.119 1.04-.119 1.503 0 .544.064 1.24.155 1.721.02.107.031.202.023.208a8.12 8.12 0 0 1-.187.152 5.324 5.324 0 0 0-.949 1.02 5.49 5.49 0 0 0-.94 2.339 6.625 6.625 0 0 0-.023 1.357c.091.78.325 1.438.727 2.04l.13.195-.037.064c-.269.452-.498 1.105-.605 1.732-.084.496-.095.629-.095 1.294 0 .67.009.803.088 1.266.095.555.288 1.143.503 1.534.071.128.243.393.264.407.007.003-.014.067-.046.141a7.405 7.405 0 0 0-.548 1.873c-.062.417-.071.552-.071.991 0 .56.031.832.148 1.279L3.42 24h1.478l-.05-.091c-.297-.552-.325-1.575-.068-2.597.117-.472.25-.819.498-1.296l.148-.29v-.177c0-.165-.003-.184-.057-.293a.915.915 0 0 0-.194-.25 1.74 1.74 0 0 1-.385-.543c-.424-.92-.506-2.286-.208-3.451.124-.486.329-.918.544-1.154a.787.787 0 0 0 .223-.531c0-.195-.07-.355-.224-.522a3.136 3.136 0 0 1-.817-1.729c-.14-.96.114-2.005.69-2.834.563-.814 1.353-1.336 2.237-1.475.199-.033.57-.028.776.01.226.04.367.028.512-.041.179-.085.268-.19.374-.431.093-.215.165-.333.36-.576.234-.29.46-.489.822-.729.413-.27.884-.467 1.352-.561.17-.035.25-.04.569-.04.319 0 .398.005.569.04a4.07 4.07 0 0 1 1.914.997c.117.109.398.457.488.602.034.057.095.177.132.267.105.241.195.346.374.43.14.068.286.082.503.045.343-.058.607-.053.943.016 1.144.23 2.14 1.173 2.581 2.437.385 1.108.276 2.267-.296 3.153-.097.15-.193.27-.333.419-.301.322-.301.722-.001 1.053.493.539.801 1.866.708 3.036-.062.772-.26 1.463-.533 1.854a2.096 2.096 0 0 1-.224.258.916.916 0 0 0-.194.25c-.054.109-.057.128-.057.293v.178l.148.29c.248.476.38.823.498 1.295.253 1.008.231 2.01-.059 2.581a.845.845 0 0 0-.044.098c0 .006.329.009.732.009h.73l.02-.074.036-.134c.019-.076.057-.3.088-.516.029-.217.029-1.016 0-1.258-.11-.875-.295-1.57-.597-2.226-.032-.074-.053-.138-.046-.141.008-.005.057-.074.108-.152.376-.569.607-1.284.724-2.228.031-.26.031-1.378 0-1.628-.083-.645-.182-1.082-.348-1.525a6.083 6.083 0 0 0-.329-.7l-.038-.064.131-.194c.402-.604.636-1.262.727-2.04a6.625 6.625 0 0 0-.024-1.358 5.512 5.512 0 0 0-.939-2.339 5.325 5.325 0 0 0-.95-1.02 8.097 8.097 0 0 1-.186-.152.692.692 0 0 1 .023-.208c.208-1.087.201-2.443-.017-3.503-.19-.924-.535-1.658-.98-2.082-.354-.338-.716-.482-1.15-.455-.996.059-1.8 1.205-2.116 3.01a6.805 6.805 0 0 0-.097.726c0 .036-.007.066-.015.066a.96.96 0 0 1-.149-.078A4.857 4.857 0 0 0 12 3.03c-.832 0-1.687.243-2.456.698a.958.958 0 0 1-.148.078c-.008 0-.015-.03-.015-.066a6.71 6.71 0 0 0-.097-.725C8.997 1.392 8.337.319 7.46.048a2.096 2.096 0 0 0-.585-.041Zm.293 1.402c.248.197.523.759.682 1.388.03.113.06.244.069.292.007.047.026.152.041.233.067.365.098.76.102 1.24l.002.475-.12.175-.118.178h-.278c-.324 0-.646.041-.954.124l-.238.06c-.033.007-.038-.003-.057-.144a8.438 8.438 0 0 1 .016-2.323c.124-.788.413-1.501.696-1.711.067-.05.079-.049.157.013zm9.825-.012c.17.126.358.46.498.888.28.854.36 2.028.212 3.145-.019.14-.024.151-.057.144l-.238-.06a3.693 3.693 0 0 0-.954-.124h-.278l-.119-.178-.119-.175.002-.474c.004-.669.066-1.19.214-1.772.157-.623.434-1.185.68-1.382.078-.062.09-.063.159-.012z"/></symbol>
+  <symbol id="lg-opencode" viewBox="0 0 24 24"><path d="M22 24H2V0h20zM17 4.8H7v14.4h10z"/></symbol>
+  <symbol id="lg-slack" viewBox="0 0 24 24"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></symbol>
+  <symbol id="lg-zoom" viewBox="0 8.85 24 6.3"><path d="M5.033 14.649H.743a.74.74 0 0 1-.686-.458.74.74 0 0 1 .16-.808L3.19 10.41H1.06A1.06 1.06 0 0 1 0 9.35h3.957c.301 0 .57.18.686.458a.74.74 0 0 1-.161.808L1.51 13.59h2.464c.585 0 1.06.475 1.06 1.06zM24 11.338c0-1.14-.927-2.066-2.066-2.066-.61 0-1.158.265-1.537.686a2.061 2.061 0 0 0-1.536-.686c-1.14 0-2.066.926-2.066 2.066v3.311a1.06 1.06 0 0 0 1.06-1.06v-2.251a1.004 1.004 0 0 1 2.013 0v2.251c0 .586.474 1.06 1.06 1.06v-3.311a1.004 1.004 0 0 1 2.012 0v2.251c0 .586.475 1.06 1.06 1.06zM16.265 12a2.728 2.728 0 1 1-5.457 0 2.728 2.728 0 0 1 5.457 0zm-1.06 0a1.669 1.669 0 1 0-3.338 0 1.669 1.669 0 0 0 3.338 0zm-4.82 0a2.728 2.728 0 1 1-5.458 0 2.728 2.728 0 0 1 5.457 0zm-1.06 0a1.669 1.669 0 1 0-3.338 0 1.669 1.669 0 0 0 3.338 0z"/></symbol>
   <symbol id="i-key" viewBox="0 0 20 20"><circle cx="7" cy="10" r="3.5"/><path d="M10.5 10H17.5M15 10v2.5"/></symbol>
 </svg>
 
@@ -748,39 +990,28 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
     </div>
 
     <div class="stage-col">
-      <!-- Mascot slot: one element, host-owned state. See NOTES.md "Mascot slot contract". -->
+      <!-- Mascot slot: Hum (mascot-v2/a-hum), prerendered by tools/build.mjs. Host-owned state, see NOTES.md §6 and "G3 integration". -->
       <div id="mascot-slot" data-state="done" aria-hidden="true">
-        <div class="orb">
-          <span class="o-rip a"></span><span class="o-rip b"></span>
-          <span class="o-ringw"><svg class="o-ring" viewBox="0 0 120 120" width="92" height="92" focusable="false"><g transform="rotate(-165 60 60)"><circle class="r-cut" cx="60" cy="60" r="54" pathLength="100"/><circle class="r-arc" cx="60" cy="60" r="54" pathLength="100"/><circle class="r-full" cx="60" cy="60" r="54" pathLength="100"/><circle class="r-err" cx="60" cy="60" r="54" pathLength="100"/></g></svg></span>
-          <span class="o-anim"><span class="o-tilt">
-            <svg class="o-svg" viewBox="0 0 120 120" width="92" height="92" focusable="false">
-              <circle class="o-body" cx="60" cy="60" r="44"/>
-              <ellipse class="o-shine" cx="42" cy="34" rx="13" ry="7" transform="rotate(-32 42 34)"/>
-              <g class="o-face">
-                <g class="o-eyes">
-                  <ellipse class="o-sclera" cx="46" cy="54" rx="10" ry="12"/>
-                  <g class="o-pupils"><circle class="o-pupil" cx="47" cy="56" r="5.6"/><circle class="o-hl" cx="49.2" cy="53.4" r="1.8"/></g>
-                  <ellipse class="o-lid" cx="46" cy="54" rx="10.8" ry="12.8"/>
-                  <ellipse class="o-sclera" cx="74" cy="54" rx="10" ry="12"/>
-                  <g class="o-pupils"><circle class="o-pupil" cx="75" cy="56" r="5.6"/><circle class="o-hl" cx="77.2" cy="53.4" r="1.8"/></g>
-                  <ellipse class="o-lid" cx="74" cy="54" rx="10.8" ry="12.8"/>
-                </g>
-                <path class="o-happy" d="M37 57Q46 46 55 57M65 57Q74 46 83 57"/>
-                <path class="o-shut" d="M37 55Q46 62 55 55M65 55Q74 62 83 55"/>
-                <path class="o-brow l" d="M38 37Q46 33 54 37"/>
-                <path class="o-brow r" d="M66 34Q74 28 82 33"/>
-                <g class="o-mouth">
-                  <circle class="o-m-dot" cx="60" cy="80" r="3"/>
-                  <ellipse class="o-m-o" cx="60" cy="80" rx="3.6" ry="4.2"/>
-                  <path class="o-m-smile" d="M52 77Q60 85 68 77"/>
-                  <path class="o-m-flat" d="M54 81H66"/>
-                </g>
-              </g>
-            </svg>
-          </span></span>
-          <span class="o-zz"><i></i><i></i><i></i></span>
-        </div>
+        <svg class="mx mx-hum" data-state="done" viewBox="0 0 128 128" width="92" height="92" aria-hidden="true" focusable="false">
+<ellipse class="h-sh f-ink" cx="64" cy="121" rx="30" ry="4" fill-opacity=".14"/>
+<g class="h-rip"><circle class="h-r1 s-acc" cx="64" cy="64" r="46" stroke-width="2.5"/><circle class="h-r2 s-acc" cx="64" cy="64" r="46" stroke-width="2"/></g>
+<g class="h-ring" transform="rotate(-105 64 64)"><circle class="s-qt" cx="64" cy="64" r="56" stroke-width="3" stroke-opacity=".4" pathLength="100" stroke-dasharray="83.3 16.7"/><circle class="h-arc s-ink" cx="64" cy="64" r="56" stroke-width="4.5" pathLength="100" stroke-dasharray="30 70"/></g>
+<g class="h-err" transform="rotate(-75 64 64)"><circle class="s-err" cx="64" cy="64" r="56" stroke-width="4.5" pathLength="100" stroke-dasharray="66.7 33.3"/></g>
+<g class="rig"><g class="lean"><g class="amp"><g class="body">
+<circle class="f-acc" cx="64" cy="64" r="44"/>
+<g class="h-sw"><circle class="f-cream" cx="82" cy="50" r="20" fill-opacity=".13"/><circle class="f-cream" cx="48" cy="84" r="13" fill-opacity=".08"/></g>
+<path class="f-cream" fill-opacity=".55" d="M32 54a34 34 0 0 1 21-23 4 4 0 0 1 3 7 27 27 0 0 0-16 18 4 4 0 0 1-8-2z"/>
+</g></g>
+<g class="face"><g class="gaze">
+<g class="eye el"><rect class="e-open f-on" x="44" y="51" width="12" height="22" rx="6"/><path class="e-happy s-on" d="M43 65q7-9 14 0"/><path class="e-shut s-on" d="M43 63q7 6 14 0"/><circle class="e-dot f-on" cx="50" cy="64" r="4.5"/></g>
+<g class="eye er"><rect class="e-open f-on" x="72" y="51" width="12" height="22" rx="6"/><path class="e-happy s-on" d="M71 65q7-9 14 0"/><path class="e-shut s-on" d="M71 63q7 6 14 0"/><circle class="e-dot f-on" cx="78" cy="64" r="4.5"/></g>
+<path class="h-smile s-on" d="M58 81q6 5 12 0"/><path class="h-wob s-on" d="M53 84q2.75-3 5.5 0t5.5 0 5.5 0 5.5 0"/>
+</g></g></g></g>
+<g class="h-card"><rect class="f-card s-ink" x="94" y="64" width="28" height="21" rx="4" stroke-width="2.5"/><path class="s-qt" stroke-width="2.5" d="M100 71h16M100 78h10"/></g>
+<g class="h-ok"><circle class="f-ink" cx="101" cy="98" r="12"/><path class="s-pg" stroke-width="3.5" d="M95.5 98l4 4 7.5-7.5"/></g>
+<g class="sp"><path class="f-acc" d="M18 18l2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2z"/><path class="f-acc" d="M110 12.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/><path class="f-acc" d="M10 74.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/></g>
+<g class="zz"><path class="s-qt" stroke-width="3" d="M100 30h7l-7 8h7"/><path class="s-qt" stroke-width="3.5" d="M110 8h9l-9 11h9"/></g>
+</svg>
       </div>
 
       <figure class="stage-fig" aria-labelledby="cap-stage">
@@ -844,7 +1075,57 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
   </div>
 </section>
 
-<div class="pix" id="pix1" aria-hidden="true"><div class="pix-grid"></div><span class="pix-label eyebrow">Listen · Write · Prepare · Approve</span></div>
+<div class="bslot" id="pix1"><div class="sb sb1" data-band="1" data-lang="en" role="img" aria-label="A voice turns into transcript words, and the promises in them become three prepared follow-ups: a ticket, an invite and an email."><div class="sb-in sb1-grid">
+<div class="sb1-col a"><p class="sb-cap"><span class="sb1-dot"></span>Listens on your Mac</p><svg class="sb1-wave" viewBox="0 0 256 64" width="256" height="64" aria-hidden="true" focusable="false"><g class="bars"><rect x="2" y="28.1" width="4" height="7.9" rx="2"/><rect x="10" y="26.3" width="4" height="11.5" rx="2"/><rect x="18" y="27.9" width="4" height="8.3" rx="2"/><rect x="26" y="26.5" width="4" height="11" rx="2"/><rect x="34" y="26.9" width="4" height="10.3" rx="2"/><rect x="42" y="26.1" width="4" height="11.8" rx="2"/><rect x="50" y="26.3" width="4" height="11.4" rx="2"/><rect x="58" y="27.6" width="4" height="8.8" rx="2"/><rect x="66" y="27.6" width="4" height="8.8" rx="2"/><rect x="74" y="27.4" width="4" height="9.2" rx="2"/><rect x="82" y="26.2" width="4" height="11.6" rx="2"/><rect x="90" y="27.4" width="4" height="9.3" rx="2"/><rect x="98" y="25.1" width="4" height="13.9" rx="2"/><rect x="106" y="26.8" width="4" height="10.5" rx="2"/><rect x="114" y="26.1" width="4" height="11.9" rx="2"/><rect x="122" y="27" width="4" height="10.1" rx="2"/><rect x="130" y="27.9" width="4" height="8.2" rx="2"/><rect x="138" y="27.8" width="4" height="8.4" rx="2"/><rect x="146" y="26" width="4" height="12" rx="2"/><rect x="154" y="24.7" width="4" height="14.6" rx="2"/><rect x="162" y="26.2" width="4" height="11.6" rx="2"/><rect x="170" y="24.4" width="4" height="15.2" rx="2"/><rect x="178" y="23.9" width="4" height="16.3" rx="2"/><rect x="186" y="22.6" width="4" height="18.9" rx="2"/><rect x="194" y="22" width="4" height="20" rx="2"/><rect x="202" y="21.7" width="4" height="20.6" rx="2"/><rect x="210" y="23.9" width="4" height="16.2" rx="2"/><rect x="218" y="25" width="4" height="14.1" rx="2"/><rect x="226" y="20.3" width="4" height="23.4" rx="2"/><rect x="234" y="16.7" width="4" height="30.7" rx="2"/><rect x="242" y="12.6" width="4" height="38.7" rx="2"/><rect x="250" y="19.4" width="4" height="25.3" rx="2"/></g></svg></div>
+<div class="sb1-col b"><p class="sb-cap">Writes it down</p><div class="sb1-lines"><p class="sb1-ln" data-i="0"><b>Ola</b><span class="q"><span class="w">I’ll</span> <span class="k"><span class="w">fix</span> <span class="w">the</span> <span class="w">two</span> <span class="w">crash</span> <span class="w">reports</span></span> <span class="w">by</span> <span class="w">Thursday.</span></span></p><p class="sb1-ln" data-i="1"><b>Piotr</b><span class="q"><span class="w">I’ll</span> <span class="k"><span class="w">book</span> <span class="w">the</span> <span class="w">design</span> <span class="w">review</span></span> <span class="w">for</span> <span class="w">the</span> <span class="w">export.</span></span></p><p class="sb1-ln" data-i="2"><b>You</b><span class="q"><span class="w">I’ll</span> <span class="k"><span class="w">send</span> <span class="w">the</span> <span class="w">freeze</span> <span class="w">notice</span></span> <span class="w">to</span> <span class="w">support</span> <span class="w">today.</span></span></p></div></div>
+<div class="sb1-col c"><p class="sb-cap">Prepares the follow-ups</p><ul class="sb1-chips"><li class="sb-card sb1-chip" data-i="0"><span class="sb-tile">Ticket</span><span class="sb-t">Fix the two crash reports</span></li><li class="sb-card sb1-chip" data-i="1"><span class="sb-tile">Invite</span><span class="sb-t">Design review for the export</span></li><li class="sb-card sb1-chip" data-i="2"><span class="sb-tile">Email</span><span class="sb-t">Freeze notice to support</span></li></ul></div>
+</div><span class="sb1-fly sb-tile" aria-hidden="true"></span></div><div class="sb sb2" data-band="2" data-lang="en" role="img" aria-label="Hum, the Lintel mascot, listens while sound level bars fan out on both sides."><svg class="sb2-bars" viewBox="-720 0 1440 168" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect class="b" x="-78" y="42.2" width="4" height="83.7" rx="2"/><rect class="b" x="74" y="42.2" width="4" height="83.7" rx="2"/><rect class="b" x="-88" y="30.8" width="4" height="106.4" rx="2"/><rect class="b" x="84" y="30.8" width="4" height="106.4" rx="2"/><rect class="b" x="-98" y="49.8" width="4" height="68.5" rx="2"/><rect class="b" x="94" y="49.8" width="4" height="68.5" rx="2"/><rect class="b" x="-108" y="50.7" width="4" height="66.6" rx="2"/><rect class="b" x="104" y="50.7" width="4" height="66.6" rx="2"/><rect class="b" x="-118" y="44.2" width="4" height="79.7" rx="2"/><rect class="b" x="114" y="44.2" width="4" height="79.7" rx="2"/><rect class="b" x="-128" y="41.3" width="4" height="85.4" rx="2"/><rect class="b" x="124" y="41.3" width="4" height="85.4" rx="2"/><rect class="b" x="-138" y="46.4" width="4" height="75.2" rx="2"/><rect class="b" x="134" y="46.4" width="4" height="75.2" rx="2"/><rect class="b" x="-148" y="37.4" width="4" height="93.3" rx="2"/><rect class="b" x="144" y="37.4" width="4" height="93.3" rx="2"/><rect class="b" x="-158" y="37" width="4" height="94" rx="2"/><rect class="b" x="154" y="37" width="4" height="94" rx="2"/><rect class="b" x="-168" y="40.6" width="4" height="86.9" rx="2"/><rect class="b" x="164" y="40.6" width="4" height="86.9" rx="2"/><rect class="b" x="-178" y="50.7" width="4" height="66.6" rx="2"/><rect class="b" x="174" y="50.7" width="4" height="66.6" rx="2"/><rect class="b" x="-188" y="64.1" width="4" height="39.9" rx="2"/><rect class="b" x="184" y="64.1" width="4" height="39.9" rx="2"/><rect class="b" x="-198" y="50.2" width="4" height="67.6" rx="2"/><rect class="b" x="194" y="50.2" width="4" height="67.6" rx="2"/><rect class="b" x="-208" y="55.4" width="4" height="57.3" rx="2"/><rect class="b" x="204" y="55.4" width="4" height="57.3" rx="2"/><rect class="b" x="-218" y="67.2" width="4" height="33.6" rx="2"/><rect class="b" x="214" y="67.2" width="4" height="33.6" rx="2"/><rect class="b" x="-228" y="63.6" width="4" height="40.9" rx="2"/><rect class="b" x="224" y="63.6" width="4" height="40.9" rx="2"/><rect class="b" x="-238" y="62" width="4" height="44.1" rx="2"/><rect class="b" x="234" y="62" width="4" height="44.1" rx="2"/><rect class="b" x="-248" y="65.7" width="4" height="36.7" rx="2"/><rect class="b" x="244" y="65.7" width="4" height="36.7" rx="2"/><rect class="b c2" x="-258" y="71.7" width="4" height="24.6" rx="2"/><rect class="b c2" x="254" y="71.7" width="4" height="24.6" rx="2"/><rect class="b c2" x="-268" y="72.7" width="4" height="22.7" rx="2"/><rect class="b c2" x="264" y="72.7" width="4" height="22.7" rx="2"/><rect class="b c2" x="-278" y="73.5" width="4" height="21.1" rx="2"/><rect class="b c2" x="274" y="73.5" width="4" height="21.1" rx="2"/><rect class="b c2" x="-288" y="66.6" width="4" height="34.9" rx="2"/><rect class="b c2" x="284" y="66.6" width="4" height="34.9" rx="2"/><rect class="b c2" x="-298" y="67.9" width="4" height="32.3" rx="2"/><rect class="b c2" x="294" y="67.9" width="4" height="32.3" rx="2"/><rect class="b c2" x="-308" y="69.6" width="4" height="28.8" rx="2"/><rect class="b c2" x="304" y="69.6" width="4" height="28.8" rx="2"/><rect class="b c2" x="-318" y="72.6" width="4" height="22.9" rx="2"/><rect class="b c2" x="314" y="72.6" width="4" height="22.9" rx="2"/><rect class="b c2" x="-328" y="70.4" width="4" height="27.3" rx="2"/><rect class="b c2" x="324" y="70.4" width="4" height="27.3" rx="2"/><rect class="b c2" x="-338" y="74" width="4" height="20.1" rx="2"/><rect class="b c2" x="334" y="74" width="4" height="20.1" rx="2"/><rect class="b c2" x="-348" y="68.6" width="4" height="30.8" rx="2"/><rect class="b c2" x="344" y="68.6" width="4" height="30.8" rx="2"/><rect class="b c2" x="-358" y="70" width="4" height="28" rx="2"/><rect class="b c2" x="354" y="70" width="4" height="28" rx="2"/><rect class="b c2" x="-368" y="70.8" width="4" height="26.4" rx="2"/><rect class="b c2" x="364" y="70.8" width="4" height="26.4" rx="2"/><rect class="b c2" x="-378" y="74.5" width="4" height="19" rx="2"/><rect class="b c2" x="374" y="74.5" width="4" height="19" rx="2"/><rect class="b c2" x="-388" y="67.9" width="4" height="32.2" rx="2"/><rect class="b c2" x="384" y="67.9" width="4" height="32.2" rx="2"/><rect class="b c2" x="-398" y="68" width="4" height="32.1" rx="2"/><rect class="b c2" x="394" y="68" width="4" height="32.1" rx="2"/><rect class="b c2" x="-408" y="75" width="4" height="18" rx="2"/><rect class="b c2" x="404" y="75" width="4" height="18" rx="2"/><rect class="b c3" x="-418" y="69.5" width="4" height="29.1" rx="2"/><rect class="b c3" x="414" y="69.5" width="4" height="29.1" rx="2"/><rect class="b c3" x="-428" y="69.6" width="4" height="28.9" rx="2"/><rect class="b c3" x="424" y="69.6" width="4" height="28.9" rx="2"/><rect class="b c3" x="-438" y="72.5" width="4" height="23.1" rx="2"/><rect class="b c3" x="434" y="72.5" width="4" height="23.1" rx="2"/><rect class="b c3" x="-448" y="71.9" width="4" height="24.3" rx="2"/><rect class="b c3" x="444" y="71.9" width="4" height="24.3" rx="2"/><rect class="b c3" x="-458" y="76.6" width="4" height="14.8" rx="2"/><rect class="b c3" x="454" y="76.6" width="4" height="14.8" rx="2"/><rect class="b c3" x="-468" y="76.6" width="4" height="14.8" rx="2"/><rect class="b c3" x="464" y="76.6" width="4" height="14.8" rx="2"/><rect class="b c3" x="-478" y="74.8" width="4" height="18.4" rx="2"/><rect class="b c3" x="474" y="74.8" width="4" height="18.4" rx="2"/><rect class="b c3" x="-488" y="77.8" width="4" height="12.4" rx="2"/><rect class="b c3" x="484" y="77.8" width="4" height="12.4" rx="2"/><rect class="b c3" x="-498" y="78.5" width="4" height="11.1" rx="2"/><rect class="b c3" x="494" y="78.5" width="4" height="11.1" rx="2"/><rect class="b c3" x="-508" y="76.9" width="4" height="14.2" rx="2"/><rect class="b c3" x="504" y="76.9" width="4" height="14.2" rx="2"/><rect class="b c3" x="-518" y="79.3" width="4" height="9.5" rx="2"/><rect class="b c3" x="514" y="79.3" width="4" height="9.5" rx="2"/><rect class="b c3" x="-528" y="78.4" width="4" height="11.2" rx="2"/><rect class="b c3" x="524" y="78.4" width="4" height="11.2" rx="2"/><rect class="b c3" x="-538" y="79" width="4" height="10.1" rx="2"/><rect class="b c3" x="534" y="79" width="4" height="10.1" rx="2"/><rect class="b c3" x="-548" y="80.1" width="4" height="7.9" rx="2"/><rect class="b c3" x="544" y="80.1" width="4" height="7.9" rx="2"/><rect class="b c3" x="-558" y="78.8" width="4" height="10.4" rx="2"/><rect class="b c3" x="554" y="78.8" width="4" height="10.4" rx="2"/><rect class="b c3" x="-568" y="80.4" width="4" height="7.3" rx="2"/><rect class="b c3" x="564" y="80.4" width="4" height="7.3" rx="2"/><rect class="b c4" x="-578" y="79.2" width="4" height="9.6" rx="2"/><rect class="b c4" x="574" y="79.2" width="4" height="9.6" rx="2"/><rect class="b c4" x="-588" y="80.1" width="4" height="7.9" rx="2"/><rect class="b c4" x="584" y="80.1" width="4" height="7.9" rx="2"/><rect class="b c4" x="-598" y="79.9" width="4" height="8.2" rx="2"/><rect class="b c4" x="594" y="79.9" width="4" height="8.2" rx="2"/><rect class="b c4" x="-608" y="79.8" width="4" height="8.4" rx="2"/><rect class="b c4" x="604" y="79.8" width="4" height="8.4" rx="2"/><rect class="b c4" x="-618" y="80" width="4" height="8" rx="2"/><rect class="b c4" x="614" y="80" width="4" height="8" rx="2"/><rect class="b c4" x="-628" y="80.7" width="4" height="6.6" rx="2"/><rect class="b c4" x="624" y="80.7" width="4" height="6.6" rx="2"/><rect class="b c4" x="-638" y="80" width="4" height="8" rx="2"/><rect class="b c4" x="634" y="80" width="4" height="8" rx="2"/><rect class="b c4" x="-648" y="80.8" width="4" height="6.4" rx="2"/><rect class="b c4" x="644" y="80.8" width="4" height="6.4" rx="2"/><rect class="b c4" x="-658" y="80.5" width="4" height="7" rx="2"/><rect class="b c4" x="654" y="80.5" width="4" height="7" rx="2"/><rect class="b c4" x="-668" y="80.7" width="4" height="6.6" rx="2"/><rect class="b c4" x="664" y="80.7" width="4" height="6.6" rx="2"/><rect class="b c4" x="-678" y="81" width="4" height="6.1" rx="2"/><rect class="b c4" x="674" y="81" width="4" height="6.1" rx="2"/><rect class="b c4" x="-688" y="81.1" width="4" height="5.9" rx="2"/><rect class="b c4" x="684" y="81.1" width="4" height="5.9" rx="2"/><rect class="b c4" x="-698" y="80.9" width="4" height="6.2" rx="2"/><rect class="b c4" x="694" y="80.9" width="4" height="6.2" rx="2"/><rect class="b c4" x="-708" y="81.1" width="4" height="5.9" rx="2"/><rect class="b c4" x="704" y="81.1" width="4" height="5.9" rx="2"/></svg>
+<div class="sb-in sb2-in"><div class="sb-hum sb2-hum"><svg class="mx mx-hum" data-state="listening" viewBox="0 0 128 128" width="128" height="128" aria-hidden="true" focusable="false">
+<ellipse class="h-sh f-ink" cx="64" cy="121" rx="30" ry="4" fill-opacity=".14"/>
+<g class="h-rip"><circle class="h-r1 s-acc" cx="64" cy="64" r="46" stroke-width="2.5"/><circle class="h-r2 s-acc" cx="64" cy="64" r="46" stroke-width="2"/></g>
+<g class="h-ring" transform="rotate(-105 64 64)"><circle class="s-qt" cx="64" cy="64" r="56" stroke-width="3" stroke-opacity=".4" pathLength="100" stroke-dasharray="83.3 16.7"/><circle class="h-arc s-ink" cx="64" cy="64" r="56" stroke-width="4.5" pathLength="100" stroke-dasharray="30 70"/></g>
+<g class="h-err" transform="rotate(-75 64 64)"><circle class="s-err" cx="64" cy="64" r="56" stroke-width="4.5" pathLength="100" stroke-dasharray="66.7 33.3"/></g>
+<g class="rig"><g class="lean"><g class="amp"><g class="body">
+<circle class="f-acc" cx="64" cy="64" r="44"/>
+<g class="h-sw"><circle class="f-cream" cx="82" cy="50" r="20" fill-opacity=".13"/><circle class="f-cream" cx="48" cy="84" r="13" fill-opacity=".08"/></g>
+<path class="f-cream" fill-opacity=".55" d="M32 54a34 34 0 0 1 21-23 4 4 0 0 1 3 7 27 27 0 0 0-16 18 4 4 0 0 1-8-2z"/>
+</g></g>
+<g class="face"><g class="gaze">
+<g class="eye el"><rect class="e-open f-on" x="44" y="51" width="12" height="22" rx="6"/><path class="e-happy s-on" d="M43 65q7-9 14 0"/><path class="e-shut s-on" d="M43 63q7 6 14 0"/><circle class="e-dot f-on" cx="50" cy="64" r="4.5"/></g>
+<g class="eye er"><rect class="e-open f-on" x="72" y="51" width="12" height="22" rx="6"/><path class="e-happy s-on" d="M71 65q7-9 14 0"/><path class="e-shut s-on" d="M71 63q7 6 14 0"/><circle class="e-dot f-on" cx="78" cy="64" r="4.5"/></g>
+<path class="h-smile s-on" d="M58 81q6 5 12 0"/><path class="h-wob s-on" d="M53 84q2.75-3 5.5 0t5.5 0 5.5 0 5.5 0"/>
+</g></g></g></g>
+<g class="h-card"><rect class="f-card s-ink" x="94" y="64" width="28" height="21" rx="4" stroke-width="2.5"/><path class="s-qt" stroke-width="2.5" d="M100 71h16M100 78h10"/></g>
+<g class="h-ok"><circle class="f-ink" cx="101" cy="98" r="12"/><path class="s-pg" stroke-width="3.5" d="M95.5 98l4 4 7.5-7.5"/></g>
+<g class="sp"><path class="f-acc" d="M18 18l2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2z"/><path class="f-acc" d="M110 12.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/><path class="f-acc" d="M10 74.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/></g>
+<g class="zz"><path class="s-qt" stroke-width="3" d="M100 30h7l-7 8h7"/><path class="s-qt" stroke-width="3.5" d="M110 8h9l-9 11h9"/></g>
+</svg></div><p class="sb-cap sb2-cap">Listens on your Mac</p></div></div><div class="sb sb3" data-band="3" data-lang="en" role="img" aria-label="Two speakers’ voice lines take turns, then merge into one line that writes the meeting summary."><div class="sb-in sb3-grid">
+<div class="sb3-wave"><svg class="sb3-svg" viewBox="0 0 800 168" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="sa" d="M96 44L104 44.5L112 46.6L120 48.8L128 48.2L136 44.1L144 38.8L152 34.9L160 33.6L168 35.5L176 40.3L184 46.3L192 51.8L200 54.9L208 54.7L216 51.1L224 45.4L232 39.4L240 34.8L248 33.1L256 34.8L264 39.2L272 44.9L280 50.2L288 53.5L296 53.8L304 51.1L312 46.4L320 41.2L328 37L336 35.1L344 36L352 39.2L360 43.7L368 48.1L376 50.9L384 51.5L392 49.7L400 46.3L408 43L416 41L424 40.5L432 41.3L440 43L448 45L456 46.9L464 48.9L472 51L480 53.1L488 55.2L496 57.4L504 59.8L512 62.4L520 65.3L528 68.3L536 71.2L544 73.9L552 76.4L560 78.5L568 80.4L576 81.9L584 83L592 83.7L600 84" vector-effect="non-scaling-stroke"/><path class="sbb" d="M96 124L104 124.5L112 124L120 120.8L128 116.7L136 115.2L144 117.3L152 121.3L160 125.9L168 129.5L176 131.2L184 130.5L192 128L200 124.7L208 121.6L216 119.7L224 119.4L232 120.5L240 122.4L248 124.4L256 126.8L264 128.7L272 129.3L280 128.2L288 125.4L296 121.8L304 118.5L312 116.6L320 116.9L328 119.5L336 123.9L344 128.7L352 132.3L360 133.6L368 131.9L376 127.6L384 121.8L392 116.6L400 114.3L408 115.3L416 118.7L424 123L432 126.5L440 127.8L448 126.6L456 123.8L464 120.5L472 117.8L480 115.2L488 112.5L496 109.9L504 107.4L512 104.9L520 102.4L528 99.8L536 97.1L544 94.4L552 91.9L560 89.6L568 87.7L576 86.1L584 85L592 84.3L600 84" vector-effect="non-scaling-stroke"/><path class="sm" d="M584 84L592 84L600 83.9L608 83.9L616 84L624 84.2L632 84.5L640 84.8L648 84.7L656 84.2L664 82.5L672 80.3L680 79L688 79.9L696 83.8L704 90L712 96.4L720 99.7L728 97.5L736 89.6L744 80.2L752 73.7L760 73.1L768 77L776 81.4L784 83.8L792 84.1L800 84" vector-effect="non-scaling-stroke"/></svg>
+<p class="sb3-who a"><span class="sb-av">O</span>Ola</p><p class="sb3-who b"><span class="sb-av">P</span>Piotr</p></div>
+<div class="sb3-card"><p class="sb3-h"><b>Summary</b><span>Harbor sprint planning</span></p><ul><li data-i="0">Ola fixes the two crash reports by Thursday</li><li data-i="1">Piotr books the design review</li><li data-i="2">The release freezes on Friday</li></ul></div>
+</div></div><div class="sb sb4" data-band="4" data-lang="en" role="img" aria-label="Hum listens inside a ring that pulses with speech; at the end of each phrase a prepared follow-up card leaves the ring."><div class="sb-in sb4-in">
+<div class="sb4-core"><svg class="sb4-ring" viewBox="-92 -92 184 184" aria-hidden="true" focusable="false"><path class="echo" d="M-17.1 -63.8L-13.7 -64.6L-10.3 -65.2L-6.9 -65.6L-3.5 -65.9L0 -66.1L3.5 -66.2L7 -66.2L10.4 -65.9L13.9 -65.3L17.2 -64.3L20.5 -63L23.6 -61.4L26.6 -59.8L29.6 -58.1L32.5 -56.3L35.4 -54.6L38.3 -52.7L41.1 -50.7L43.7 -48.5L46.3 -46.3L48.8 -43.9L51.3 -41.5L53.7 -39L56 -36.4L58.1 -33.5L59.7 -30.4L61 -27.2L62 -23.8L62.8 -20.4L63.7 -17.1L64.6 -13.7L65.6 -10.4L66.4 -7L66.9 -3.5L66.9 0L66.4 3.5L65.6 6.9L64.5 10.2L63.4 13.5L62.4 16.7L61.5 20L60.4 23.2L59.2 26.4L57.9 29.5L56.4 32.6L54.8 35.6L53.3 38.7L51.7 41.8L49.9 44.9L47.8 47.8L45.4 50.4L42.6 52.6L39.5 54.3L36.2 55.8L33 57.1L29.8 58.5L26.7 60L23.6 61.5L20.4 62.9L17.2 64.1L13.8 64.8L10.3 65.1L6.9 65.2L3.4 65.1L0 65L-3.4 64.9L-6.8 64.7L-10.2 64.4L-13.6 63.9L-16.9 63.1L-20.2 62.3L-23.5 61.3L-26.9 60.4L-30.3 59.4L-33.6 58.2L-36.8 56.7L-39.8 54.7L-42.4 52.4L-44.7 49.7L-46.8 46.8L-48.9 44L-50.9 41.2L-52.9 38.4L-55 35.7L-56.9 32.8L-58.6 29.9L-60.1 26.8L-61.3 23.5L-62.4 20.3L-63.4 17L-64.2 13.7L-65 10.3L-65.5 6.9L-65.8 3.5L-65.9 0L-65.8 -3.4L-65.6 -6.9L-65.2 -10.3L-64.6 -13.7L-63.8 -17.1"/><path class="trace" d="M-17.1 -63.8L-13.8 -64.7L-10.4 -65.3L-6.9 -65.8L-3.5 -66.1L0 -66.2L3.5 -66L6.9 -65.7L10.3 -65.1L13.7 -64.3L17 -63.4L20.3 -62.5L23.6 -61.4L26.8 -60.2L29.9 -58.7L32.8 -56.8L35.5 -54.7L38.1 -52.5L40.7 -50.2L43.3 -48.1L46.1 -46.1L49 -44.1L51.9 -42L54.5 -39.6L56.8 -36.9L58.7 -33.9L60.2 -30.7L61.4 -27.3L62.4 -24L63.4 -20.6L64.1 -17.2L64.7 -13.7L64.9 -10.3L64.9 -6.8L64.7 -3.4L64.6 0L64.5 3.4L64.7 6.8L64.7 10.3L64.5 13.7L63.9 17.1L62.7 20.4L61.1 23.5L59.4 26.4L57.7 29.4L56.3 32.5L55 35.7L53.7 39L52.3 42.3L50.4 45.4L48.2 48.2L45.5 50.5L42.6 52.5L39.5 54.4L36.4 56.1L33.3 57.6L30 58.9L26.7 60L23.3 60.7L19.9 61.3L16.6 61.8L13.3 62.5L10 63.4L6.8 64.5L3.4 65.6L0 66.3L-3.5 66.6L-7 66.2L-10.4 65.4L-13.7 64.4L-17 63.4L-20.3 62.5L-23.7 61.7L-27.1 60.9L-30.4 59.8L-33.6 58.3L-36.6 56.4L-39.4 54.3L-42 51.9L-44.5 49.4L-46.9 46.9L-49.2 44.3L-51.2 41.5L-53 38.5L-54.6 35.5L-56 32.4L-57.5 29.3L-59 26.3L-60.6 23.3L-62.3 20.2L-63.8 17.1L-65 13.8L-65.8 10.4L-66.2 7L-66.3 3.5L-66.2 0L-66 -3.5L-65.7 -6.9L-65.3 -10.3L-64.7 -13.7L-63.8 -17.1"/></svg>
+<div class="sb-hum sb4-hum"><svg class="mx mx-hum" data-state="done" viewBox="0 0 128 128" width="128" height="128" aria-hidden="true" focusable="false">
+<ellipse class="h-sh f-ink" cx="64" cy="121" rx="30" ry="4" fill-opacity=".14"/>
+<g class="h-rip"><circle class="h-r1 s-acc" cx="64" cy="64" r="46" stroke-width="2.5"/><circle class="h-r2 s-acc" cx="64" cy="64" r="46" stroke-width="2"/></g>
+<g class="h-ring" transform="rotate(-105 64 64)"><circle class="s-qt" cx="64" cy="64" r="56" stroke-width="3" stroke-opacity=".4" pathLength="100" stroke-dasharray="83.3 16.7"/><circle class="h-arc s-ink" cx="64" cy="64" r="56" stroke-width="4.5" pathLength="100" stroke-dasharray="30 70"/></g>
+<g class="h-err" transform="rotate(-75 64 64)"><circle class="s-err" cx="64" cy="64" r="56" stroke-width="4.5" pathLength="100" stroke-dasharray="66.7 33.3"/></g>
+<g class="rig"><g class="lean"><g class="amp"><g class="body">
+<circle class="f-acc" cx="64" cy="64" r="44"/>
+<g class="h-sw"><circle class="f-cream" cx="82" cy="50" r="20" fill-opacity=".13"/><circle class="f-cream" cx="48" cy="84" r="13" fill-opacity=".08"/></g>
+<path class="f-cream" fill-opacity=".55" d="M32 54a34 34 0 0 1 21-23 4 4 0 0 1 3 7 27 27 0 0 0-16 18 4 4 0 0 1-8-2z"/>
+</g></g>
+<g class="face"><g class="gaze">
+<g class="eye el"><rect class="e-open f-on" x="44" y="51" width="12" height="22" rx="6"/><path class="e-happy s-on" d="M43 65q7-9 14 0"/><path class="e-shut s-on" d="M43 63q7 6 14 0"/><circle class="e-dot f-on" cx="50" cy="64" r="4.5"/></g>
+<g class="eye er"><rect class="e-open f-on" x="72" y="51" width="12" height="22" rx="6"/><path class="e-happy s-on" d="M71 65q7-9 14 0"/><path class="e-shut s-on" d="M71 63q7 6 14 0"/><circle class="e-dot f-on" cx="78" cy="64" r="4.5"/></g>
+<path class="h-smile s-on" d="M58 81q6 5 12 0"/><path class="h-wob s-on" d="M53 84q2.75-3 5.5 0t5.5 0 5.5 0 5.5 0"/>
+</g></g></g></g>
+<g class="h-card"><rect class="f-card s-ink" x="94" y="64" width="28" height="21" rx="4" stroke-width="2.5"/><path class="s-qt" stroke-width="2.5" d="M100 71h16M100 78h10"/></g>
+<g class="h-ok"><circle class="f-ink" cx="101" cy="98" r="12"/><path class="s-pg" stroke-width="3.5" d="M95.5 98l4 4 7.5-7.5"/></g>
+<g class="sp"><path class="f-acc" d="M18 18l2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2z"/><path class="f-acc" d="M110 12.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/><path class="f-acc" d="M10 74.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/></g>
+<g class="zz"><path class="s-qt" stroke-width="3" d="M100 30h7l-7 8h7"/><path class="s-qt" stroke-width="3.5" d="M110 8h9l-9 11h9"/></g>
+</svg></div></div>
+<ul class="sb4-cards"><li class="sb-card sb4-card s0" data-i="0"><span class="sb-tile">Notes</span><span class="sb-t">Harbor sprint planning</span></li><li class="sb-card sb4-card s1" data-i="1"><span class="sb-tile">Invite</span><span class="sb-t">Design review, Wed 14:00</span></li><li class="sb-card sb4-card s2" data-i="2"><span class="sb-tile">Email</span><span class="sb-t">Freeze notice to support</span></li><li class="sb-card sb4-card s3" data-i="3"><span class="sb-tile">Ticket</span><span class="sb-t">Fix the two crash reports</span></li></ul></div></div><div class="sb sb5" data-band="5" data-lang="en" role="img" aria-label="Four hairlines ring like strings when a voice or your pointer plucks them. On them, in order: Listens, Writes the notes, Prepares the actions, You approve."><svg class="sb5-str" viewBox="0 0 1000 168" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="hl" d="M0 34H1000" vector-effect="non-scaling-stroke"/><path class="vib" d="M0 34H1000" stroke-opacity="0" vector-effect="non-scaling-stroke"/><path class="hl" d="M0 67H1000" vector-effect="non-scaling-stroke"/><path class="vib" d="M0 67H1000" stroke-opacity="0" vector-effect="non-scaling-stroke"/><path class="hl" d="M0 100H1000" vector-effect="non-scaling-stroke"/><path class="vib" d="M0 100H1000" stroke-opacity="0" vector-effect="non-scaling-stroke"/><path class="hl" d="M0 133H1000" vector-effect="non-scaling-stroke"/><path class="vib" d="M0 133H1000" stroke-opacity="0" vector-effect="non-scaling-stroke"/></svg><div class="sb-in sb5-in"><span class="sb5-note n0" data-i="0"><span class="k">1</span>Listens</span><span class="sb5-note n1" data-i="1"><span class="k">2</span>Writes the notes</span><span class="sb5-note n2" data-i="2"><span class="k">3</span>Prepares the actions</span><span class="sb5-note n3" data-i="3"><span class="k">4</span>You approve</span></div></div></div>
 
 <!-- ================= HOW IT WORKS ================= -->
 <section class="band" id="how" aria-labelledby="h-how" data-mstate="listening">
@@ -1006,16 +1287,16 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
     </div>
     <div class="models">
       <div class="mgrid" role="radiogroup" aria-label="Notes are written by" id="mgrid">
-        <button class="mt rv-s" type="button" role="radio" aria-checked="true" data-model="Built-in model" data-where="local"><span class="mono" aria-hidden="true">Lc</span><span class="nm">llama.cpp</span><span class="ds">Built in. Downloads and runs on this Mac.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">On this Mac</span></span></button>
-        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="Ollama" data-where="local"><span class="mono" aria-hidden="true">Ol</span><span class="nm">Ollama</span><span class="ds">The local models you already run.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">On this Mac</span></span></button>
-        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="Claude" data-where="cloud"><span class="mono" aria-hidden="true">Cl</span><span class="nm">Claude</span><span class="ds">Through your own Claude account.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">Your account</span></span></button>
-        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="ChatGPT" data-where="cloud"><span class="mono" aria-hidden="true">GP</span><span class="nm">ChatGPT</span><span class="ds">Through your own ChatGPT account.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">Your account</span></span></button>
-        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="OpenCode" data-where="cloud"><span class="mono" aria-hidden="true">OC</span><span class="nm">OpenCode</span><span class="ds">Through your own OpenCode setup.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">Your account</span></span></button>
+        <button class="mt rv-s" type="button" role="radio" aria-checked="true" data-model="Built-in model" data-where="local"><span class="mono nologo" aria-hidden="true">Lc</span><span class="nm">llama.cpp</span><span class="ds">Built in. Downloads and runs on this Mac.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">On this Mac</span></span></button>
+        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="Ollama" data-where="local"><span class="mono logo b-ollama" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-ollama"/></svg></span><span class="nm">Ollama</span><span class="ds">The local models you already run.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">On this Mac</span></span></button>
+        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="Claude" data-where="cloud"><span class="mono logo b-claude" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-claude"/></svg></span><span class="nm">Claude</span><span class="ds">Through your own Claude account.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">Your account</span></span></button>
+        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="ChatGPT" data-where="cloud"><span class="mono logo b-chatgpt" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-chatgpt"/></svg></span><span class="nm">ChatGPT</span><span class="ds">Through your own ChatGPT account.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">Your account</span></span></button>
+        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="OpenCode" data-where="cloud"><span class="mono logo b-opencode" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-opencode"/></svg></span><span class="nm">OpenCode</span><span class="ds">Through your own OpenCode setup.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">Your account</span></span></button>
       </div>
       <div class="settings rv-s">
         <div class="win" aria-live="polite">
           <div class="wbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="wt">Settings · Meetings</span></div>
-          <div class="sb2">
+          <div class="sset">
             <div class="srow"><div><div class="k">Notes are written by</div><div class="h">Also finds the follow-ups</div></div><span class="popup"><span id="m-name">Built-in model</span><svg class="ic" aria-hidden="true"><use href="#i-updown"/></svg></span></div>
             <div class="srow"><div><div class="k">Tidy up dictation with</div><div class="h">Standard and Full levels</div></div><span class="popup"><span id="m-name2">Built-in model</span><svg class="ic" aria-hidden="true"><use href="#i-updown"/></svg></span></div>
             <p class="where"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span class="swap-t"><span class="on" data-w="local">The transcript stays on this Mac. The model runs here.</span><span data-w="cloud">The transcript goes to <b id="m-name3">Claude</b> through your own account, only because you chose it.</span></span></p>
@@ -1032,26 +1313,33 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
     <div class="band-h rv">
       <p class="eyebrow">05 / Integrations</p>
       <h2 id="h-int">Follow-ups land where you work</h2>
-      <p class="lead">Calendars, mail, tickets and chat. Connect the ones you use. Each card shows exactly what will be sent, and nothing goes out until you click.</p>
+      <p class="lead">It records the calls you already have, then sends the follow-ups to your calendars, mail, tickets and chat. Connect the ones you use. Each card shows exactly what will be sent, and nothing goes out until you click.</p>
     </div>
   </div>
   <div class="marq" id="marq" aria-hidden="true">
-    <div class="marq-track"><span>Apple Calendar</span><span>Google Calendar</span><span>Outlook</span><span>Jira</span><span>Slack</span><span>Linear</span><span>Notion</span><span>Gmail</span><span>Apple Mail</span><span>Apple Calendar</span><span>Google Calendar</span><span>Outlook</span><span>Jira</span><span>Slack</span><span>Linear</span><span>Notion</span><span>Gmail</span><span>Apple Mail</span></div>
+    <div class="marq-track"><span class="mq"><svg class="lg lg-zoom" focusable="false"><use href="#lg-zoom"/></svg>Zoom</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-google-meet"/></svg>Google Meet</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-microsoft-teams"/></svg>Microsoft Teams</span><span class="mq">Apple Calendar</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-google-calendar"/></svg>Google Calendar</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-microsoft-outlook"/></svg>Outlook</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-jira"/></svg>Jira</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-slack"/></svg>Slack</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-linear"/></svg>Linear</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-notion"/></svg>Notion</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-gmail"/></svg>Gmail</span><span class="mq">Apple Mail</span><span class="mq"><svg class="lg lg-zoom" focusable="false"><use href="#lg-zoom"/></svg>Zoom</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-google-meet"/></svg>Google Meet</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-microsoft-teams"/></svg>Microsoft Teams</span><span class="mq">Apple Calendar</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-google-calendar"/></svg>Google Calendar</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-microsoft-outlook"/></svg>Outlook</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-jira"/></svg>Jira</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-slack"/></svg>Slack</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-linear"/></svg>Linear</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-notion"/></svg>Notion</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-gmail"/></svg>Gmail</span><span class="mq">Apple Mail</span></div>
   </div>
   <div class="wrap">
     <div class="marq-ctl"><button class="ctl" type="button" data-marq="pause" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span></button></div>
-    <ul class="igrid" id="igrid">
-      <li class="it rv-s"><span class="mono" aria-hidden="true">AC</span><span class="nm">Apple Calendar</span><span class="ds">Calendar on this Mac</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Apple Calendar"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono" aria-hidden="true">GC</span><span class="nm">Google Calendar</span><span class="ds">Invites from your account</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Google Calendar"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono" aria-hidden="true">OC</span><span class="nm">Outlook Calendar</span><span class="ds">Microsoft 365 and Outlook.com</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Outlook Calendar"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono" aria-hidden="true">AM</span><span class="nm">Apple Mail</span><span class="ds">Opens as a draft</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Apple Mail"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono" aria-hidden="true">Gm</span><span class="nm">Gmail</span><span class="ds">Sends from your address</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Gmail"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono" aria-hidden="true">Ou</span><span class="nm">Outlook Mail</span><span class="ds">Sends from your address</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Outlook Mail"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono" aria-hidden="true">Ji</span><span class="nm">Jira</span><span class="ds">Tickets, created as you</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Jira"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono" aria-hidden="true">Li</span><span class="nm">Linear</span><span class="ds">Issues in your team</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Linear"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono" aria-hidden="true">Sl</span><span class="nm">Slack</span><span class="ds">A message to a channel</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Slack"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono" aria-hidden="true">No</span><span class="nm">Notion</span><span class="ds">Notes as a page</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Notion"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-    </ul>
+    <div class="igroup"><h3 id="h-int-calls">Your calls</h3>
+    <ul class="igrid" aria-labelledby="h-int-calls">
+      <li class="it rv-s"><span class="mono logo b-zoom" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-zoom"/></svg></span><span class="nm">Zoom</span><span class="ds">Calls in the Zoom app. No bot joins</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Zoom"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo b-google-meet" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-google-meet"/></svg></span><span class="nm">Google Meet</span><span class="ds">Calls in your browser. No bot joins</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Google Meet"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo b-microsoft-teams" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-microsoft-teams"/></svg></span><span class="nm">Microsoft Teams</span><span class="ds">Calls in the Teams app. No bot joins</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Microsoft Teams"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+    </ul></div>
+    <div class="igroup"><h3 id="h-int-fu">Your follow-ups</h3>
+    <ul class="igrid" id="igrid" aria-labelledby="h-int-fu">
+      <li class="it rv-s"><span class="mono nologo" aria-hidden="true">AC</span><span class="nm">Apple Calendar</span><span class="ds">Calendar on this Mac</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Apple Calendar"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo b-google-calendar" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-google-calendar"/></svg></span><span class="nm">Google Calendar</span><span class="ds">Invites from your account</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Google Calendar"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo b-microsoft-outlook" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-microsoft-outlook"/></svg></span><span class="nm">Outlook Calendar</span><span class="ds">Microsoft 365 and Outlook.com</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Outlook Calendar"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono nologo" aria-hidden="true">AM</span><span class="nm">Apple Mail</span><span class="ds">Opens as a draft</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Apple Mail"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo b-gmail" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-gmail"/></svg></span><span class="nm">Gmail</span><span class="ds">Sends from your address</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Gmail"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo b-microsoft-outlook" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-microsoft-outlook"/></svg></span><span class="nm">Outlook Mail</span><span class="ds">Sends from your address</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Outlook Mail"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo b-jira" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-jira"/></svg></span><span class="nm">Jira</span><span class="ds">Tickets, created as you</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Jira"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo b-linear" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-linear"/></svg></span><span class="nm">Linear</span><span class="ds">Issues in your team</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Linear"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo b-slack" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-slack"/></svg></span><span class="nm">Slack</span><span class="ds">A message to a channel</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Slack"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo b-notion" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-notion"/></svg></span><span class="nm">Notion</span><span class="ds">Notes as a page</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Notion"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+    </ul></div>
   </div>
 </section>
 
@@ -1141,7 +1429,27 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
   </div>
 </section>
 
-<div class="pix" id="pix2" aria-hidden="true"><div class="pix-grid"></div></div>
+<div class="bslot" id="pix2"><div class="sb sb5" data-band="5" data-lang="en" role="img" aria-label="Four hairlines ring like strings when a voice or your pointer plucks them. On them, in order: Listens, Writes the notes, Prepares the actions, You approve."><svg class="sb5-str" viewBox="0 0 1000 168" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="hl" d="M0 34H1000" vector-effect="non-scaling-stroke"/><path class="vib" d="M0 34H1000" stroke-opacity="0" vector-effect="non-scaling-stroke"/><path class="hl" d="M0 67H1000" vector-effect="non-scaling-stroke"/><path class="vib" d="M0 67H1000" stroke-opacity="0" vector-effect="non-scaling-stroke"/><path class="hl" d="M0 100H1000" vector-effect="non-scaling-stroke"/><path class="vib" d="M0 100H1000" stroke-opacity="0" vector-effect="non-scaling-stroke"/><path class="hl" d="M0 133H1000" vector-effect="non-scaling-stroke"/><path class="vib" d="M0 133H1000" stroke-opacity="0" vector-effect="non-scaling-stroke"/></svg><div class="sb-in sb5-in"><span class="sb5-note n0" data-i="0"><span class="k">1</span>Listens</span><span class="sb5-note n1" data-i="1"><span class="k">2</span>Writes the notes</span><span class="sb5-note n2" data-i="2"><span class="k">3</span>Prepares the actions</span><span class="sb5-note n3" data-i="3"><span class="k">4</span>You approve</span></div></div><div class="sb sb2" data-band="2" data-lang="en" role="img" aria-label="Hum, the Lintel mascot, listens while sound level bars fan out on both sides."><svg class="sb2-bars" viewBox="-720 0 1440 168" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect class="b" x="-78" y="42.2" width="4" height="83.7" rx="2"/><rect class="b" x="74" y="42.2" width="4" height="83.7" rx="2"/><rect class="b" x="-88" y="30.8" width="4" height="106.4" rx="2"/><rect class="b" x="84" y="30.8" width="4" height="106.4" rx="2"/><rect class="b" x="-98" y="49.8" width="4" height="68.5" rx="2"/><rect class="b" x="94" y="49.8" width="4" height="68.5" rx="2"/><rect class="b" x="-108" y="50.7" width="4" height="66.6" rx="2"/><rect class="b" x="104" y="50.7" width="4" height="66.6" rx="2"/><rect class="b" x="-118" y="44.2" width="4" height="79.7" rx="2"/><rect class="b" x="114" y="44.2" width="4" height="79.7" rx="2"/><rect class="b" x="-128" y="41.3" width="4" height="85.4" rx="2"/><rect class="b" x="124" y="41.3" width="4" height="85.4" rx="2"/><rect class="b" x="-138" y="46.4" width="4" height="75.2" rx="2"/><rect class="b" x="134" y="46.4" width="4" height="75.2" rx="2"/><rect class="b" x="-148" y="37.4" width="4" height="93.3" rx="2"/><rect class="b" x="144" y="37.4" width="4" height="93.3" rx="2"/><rect class="b" x="-158" y="37" width="4" height="94" rx="2"/><rect class="b" x="154" y="37" width="4" height="94" rx="2"/><rect class="b" x="-168" y="40.6" width="4" height="86.9" rx="2"/><rect class="b" x="164" y="40.6" width="4" height="86.9" rx="2"/><rect class="b" x="-178" y="50.7" width="4" height="66.6" rx="2"/><rect class="b" x="174" y="50.7" width="4" height="66.6" rx="2"/><rect class="b" x="-188" y="64.1" width="4" height="39.9" rx="2"/><rect class="b" x="184" y="64.1" width="4" height="39.9" rx="2"/><rect class="b" x="-198" y="50.2" width="4" height="67.6" rx="2"/><rect class="b" x="194" y="50.2" width="4" height="67.6" rx="2"/><rect class="b" x="-208" y="55.4" width="4" height="57.3" rx="2"/><rect class="b" x="204" y="55.4" width="4" height="57.3" rx="2"/><rect class="b" x="-218" y="67.2" width="4" height="33.6" rx="2"/><rect class="b" x="214" y="67.2" width="4" height="33.6" rx="2"/><rect class="b" x="-228" y="63.6" width="4" height="40.9" rx="2"/><rect class="b" x="224" y="63.6" width="4" height="40.9" rx="2"/><rect class="b" x="-238" y="62" width="4" height="44.1" rx="2"/><rect class="b" x="234" y="62" width="4" height="44.1" rx="2"/><rect class="b" x="-248" y="65.7" width="4" height="36.7" rx="2"/><rect class="b" x="244" y="65.7" width="4" height="36.7" rx="2"/><rect class="b c2" x="-258" y="71.7" width="4" height="24.6" rx="2"/><rect class="b c2" x="254" y="71.7" width="4" height="24.6" rx="2"/><rect class="b c2" x="-268" y="72.7" width="4" height="22.7" rx="2"/><rect class="b c2" x="264" y="72.7" width="4" height="22.7" rx="2"/><rect class="b c2" x="-278" y="73.5" width="4" height="21.1" rx="2"/><rect class="b c2" x="274" y="73.5" width="4" height="21.1" rx="2"/><rect class="b c2" x="-288" y="66.6" width="4" height="34.9" rx="2"/><rect class="b c2" x="284" y="66.6" width="4" height="34.9" rx="2"/><rect class="b c2" x="-298" y="67.9" width="4" height="32.3" rx="2"/><rect class="b c2" x="294" y="67.9" width="4" height="32.3" rx="2"/><rect class="b c2" x="-308" y="69.6" width="4" height="28.8" rx="2"/><rect class="b c2" x="304" y="69.6" width="4" height="28.8" rx="2"/><rect class="b c2" x="-318" y="72.6" width="4" height="22.9" rx="2"/><rect class="b c2" x="314" y="72.6" width="4" height="22.9" rx="2"/><rect class="b c2" x="-328" y="70.4" width="4" height="27.3" rx="2"/><rect class="b c2" x="324" y="70.4" width="4" height="27.3" rx="2"/><rect class="b c2" x="-338" y="74" width="4" height="20.1" rx="2"/><rect class="b c2" x="334" y="74" width="4" height="20.1" rx="2"/><rect class="b c2" x="-348" y="68.6" width="4" height="30.8" rx="2"/><rect class="b c2" x="344" y="68.6" width="4" height="30.8" rx="2"/><rect class="b c2" x="-358" y="70" width="4" height="28" rx="2"/><rect class="b c2" x="354" y="70" width="4" height="28" rx="2"/><rect class="b c2" x="-368" y="70.8" width="4" height="26.4" rx="2"/><rect class="b c2" x="364" y="70.8" width="4" height="26.4" rx="2"/><rect class="b c2" x="-378" y="74.5" width="4" height="19" rx="2"/><rect class="b c2" x="374" y="74.5" width="4" height="19" rx="2"/><rect class="b c2" x="-388" y="67.9" width="4" height="32.2" rx="2"/><rect class="b c2" x="384" y="67.9" width="4" height="32.2" rx="2"/><rect class="b c2" x="-398" y="68" width="4" height="32.1" rx="2"/><rect class="b c2" x="394" y="68" width="4" height="32.1" rx="2"/><rect class="b c2" x="-408" y="75" width="4" height="18" rx="2"/><rect class="b c2" x="404" y="75" width="4" height="18" rx="2"/><rect class="b c3" x="-418" y="69.5" width="4" height="29.1" rx="2"/><rect class="b c3" x="414" y="69.5" width="4" height="29.1" rx="2"/><rect class="b c3" x="-428" y="69.6" width="4" height="28.9" rx="2"/><rect class="b c3" x="424" y="69.6" width="4" height="28.9" rx="2"/><rect class="b c3" x="-438" y="72.5" width="4" height="23.1" rx="2"/><rect class="b c3" x="434" y="72.5" width="4" height="23.1" rx="2"/><rect class="b c3" x="-448" y="71.9" width="4" height="24.3" rx="2"/><rect class="b c3" x="444" y="71.9" width="4" height="24.3" rx="2"/><rect class="b c3" x="-458" y="76.6" width="4" height="14.8" rx="2"/><rect class="b c3" x="454" y="76.6" width="4" height="14.8" rx="2"/><rect class="b c3" x="-468" y="76.6" width="4" height="14.8" rx="2"/><rect class="b c3" x="464" y="76.6" width="4" height="14.8" rx="2"/><rect class="b c3" x="-478" y="74.8" width="4" height="18.4" rx="2"/><rect class="b c3" x="474" y="74.8" width="4" height="18.4" rx="2"/><rect class="b c3" x="-488" y="77.8" width="4" height="12.4" rx="2"/><rect class="b c3" x="484" y="77.8" width="4" height="12.4" rx="2"/><rect class="b c3" x="-498" y="78.5" width="4" height="11.1" rx="2"/><rect class="b c3" x="494" y="78.5" width="4" height="11.1" rx="2"/><rect class="b c3" x="-508" y="76.9" width="4" height="14.2" rx="2"/><rect class="b c3" x="504" y="76.9" width="4" height="14.2" rx="2"/><rect class="b c3" x="-518" y="79.3" width="4" height="9.5" rx="2"/><rect class="b c3" x="514" y="79.3" width="4" height="9.5" rx="2"/><rect class="b c3" x="-528" y="78.4" width="4" height="11.2" rx="2"/><rect class="b c3" x="524" y="78.4" width="4" height="11.2" rx="2"/><rect class="b c3" x="-538" y="79" width="4" height="10.1" rx="2"/><rect class="b c3" x="534" y="79" width="4" height="10.1" rx="2"/><rect class="b c3" x="-548" y="80.1" width="4" height="7.9" rx="2"/><rect class="b c3" x="544" y="80.1" width="4" height="7.9" rx="2"/><rect class="b c3" x="-558" y="78.8" width="4" height="10.4" rx="2"/><rect class="b c3" x="554" y="78.8" width="4" height="10.4" rx="2"/><rect class="b c3" x="-568" y="80.4" width="4" height="7.3" rx="2"/><rect class="b c3" x="564" y="80.4" width="4" height="7.3" rx="2"/><rect class="b c4" x="-578" y="79.2" width="4" height="9.6" rx="2"/><rect class="b c4" x="574" y="79.2" width="4" height="9.6" rx="2"/><rect class="b c4" x="-588" y="80.1" width="4" height="7.9" rx="2"/><rect class="b c4" x="584" y="80.1" width="4" height="7.9" rx="2"/><rect class="b c4" x="-598" y="79.9" width="4" height="8.2" rx="2"/><rect class="b c4" x="594" y="79.9" width="4" height="8.2" rx="2"/><rect class="b c4" x="-608" y="79.8" width="4" height="8.4" rx="2"/><rect class="b c4" x="604" y="79.8" width="4" height="8.4" rx="2"/><rect class="b c4" x="-618" y="80" width="4" height="8" rx="2"/><rect class="b c4" x="614" y="80" width="4" height="8" rx="2"/><rect class="b c4" x="-628" y="80.7" width="4" height="6.6" rx="2"/><rect class="b c4" x="624" y="80.7" width="4" height="6.6" rx="2"/><rect class="b c4" x="-638" y="80" width="4" height="8" rx="2"/><rect class="b c4" x="634" y="80" width="4" height="8" rx="2"/><rect class="b c4" x="-648" y="80.8" width="4" height="6.4" rx="2"/><rect class="b c4" x="644" y="80.8" width="4" height="6.4" rx="2"/><rect class="b c4" x="-658" y="80.5" width="4" height="7" rx="2"/><rect class="b c4" x="654" y="80.5" width="4" height="7" rx="2"/><rect class="b c4" x="-668" y="80.7" width="4" height="6.6" rx="2"/><rect class="b c4" x="664" y="80.7" width="4" height="6.6" rx="2"/><rect class="b c4" x="-678" y="81" width="4" height="6.1" rx="2"/><rect class="b c4" x="674" y="81" width="4" height="6.1" rx="2"/><rect class="b c4" x="-688" y="81.1" width="4" height="5.9" rx="2"/><rect class="b c4" x="684" y="81.1" width="4" height="5.9" rx="2"/><rect class="b c4" x="-698" y="80.9" width="4" height="6.2" rx="2"/><rect class="b c4" x="694" y="80.9" width="4" height="6.2" rx="2"/><rect class="b c4" x="-708" y="81.1" width="4" height="5.9" rx="2"/><rect class="b c4" x="704" y="81.1" width="4" height="5.9" rx="2"/></svg>
+<div class="sb-in sb2-in"><div class="sb-hum sb2-hum"><svg class="mx mx-hum" data-state="listening" viewBox="0 0 128 128" width="128" height="128" aria-hidden="true" focusable="false">
+<ellipse class="h-sh f-ink" cx="64" cy="121" rx="30" ry="4" fill-opacity=".14"/>
+<g class="h-rip"><circle class="h-r1 s-acc" cx="64" cy="64" r="46" stroke-width="2.5"/><circle class="h-r2 s-acc" cx="64" cy="64" r="46" stroke-width="2"/></g>
+<g class="h-ring" transform="rotate(-105 64 64)"><circle class="s-qt" cx="64" cy="64" r="56" stroke-width="3" stroke-opacity=".4" pathLength="100" stroke-dasharray="83.3 16.7"/><circle class="h-arc s-ink" cx="64" cy="64" r="56" stroke-width="4.5" pathLength="100" stroke-dasharray="30 70"/></g>
+<g class="h-err" transform="rotate(-75 64 64)"><circle class="s-err" cx="64" cy="64" r="56" stroke-width="4.5" pathLength="100" stroke-dasharray="66.7 33.3"/></g>
+<g class="rig"><g class="lean"><g class="amp"><g class="body">
+<circle class="f-acc" cx="64" cy="64" r="44"/>
+<g class="h-sw"><circle class="f-cream" cx="82" cy="50" r="20" fill-opacity=".13"/><circle class="f-cream" cx="48" cy="84" r="13" fill-opacity=".08"/></g>
+<path class="f-cream" fill-opacity=".55" d="M32 54a34 34 0 0 1 21-23 4 4 0 0 1 3 7 27 27 0 0 0-16 18 4 4 0 0 1-8-2z"/>
+</g></g>
+<g class="face"><g class="gaze">
+<g class="eye el"><rect class="e-open f-on" x="44" y="51" width="12" height="22" rx="6"/><path class="e-happy s-on" d="M43 65q7-9 14 0"/><path class="e-shut s-on" d="M43 63q7 6 14 0"/><circle class="e-dot f-on" cx="50" cy="64" r="4.5"/></g>
+<g class="eye er"><rect class="e-open f-on" x="72" y="51" width="12" height="22" rx="6"/><path class="e-happy s-on" d="M71 65q7-9 14 0"/><path class="e-shut s-on" d="M71 63q7 6 14 0"/><circle class="e-dot f-on" cx="78" cy="64" r="4.5"/></g>
+<path class="h-smile s-on" d="M58 81q6 5 12 0"/><path class="h-wob s-on" d="M53 84q2.75-3 5.5 0t5.5 0 5.5 0 5.5 0"/>
+</g></g></g></g>
+<g class="h-card"><rect class="f-card s-ink" x="94" y="64" width="28" height="21" rx="4" stroke-width="2.5"/><path class="s-qt" stroke-width="2.5" d="M100 71h16M100 78h10"/></g>
+<g class="h-ok"><circle class="f-ink" cx="101" cy="98" r="12"/><path class="s-pg" stroke-width="3.5" d="M95.5 98l4 4 7.5-7.5"/></g>
+<g class="sp"><path class="f-acc" d="M18 18l2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2z"/><path class="f-acc" d="M110 12.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/><path class="f-acc" d="M10 74.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/></g>
+<g class="zz"><path class="s-qt" stroke-width="3" d="M100 30h7l-7 8h7"/><path class="s-qt" stroke-width="3.5" d="M110 8h9l-9 11h9"/></g>
+</svg></div><p class="sb-cap sb2-cap">Listens on your Mac</p></div></div></div>
 
 <!-- ================= DOWNLOAD ================= -->
 <section class="band close" id="download" aria-labelledby="h-dl" data-mstate="done">
@@ -1188,7 +1496,991 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
   </div>
 </footer>
 
+<!-- DEV ONLY (prototype review, not for production): picks the sound band. Links reload with ?band=N; ?dev=0 hides it. -->
+<nav class="devsw" aria-label="Dev only: sound band switcher">
+  <span class="devsw-t">Dev only · Band</span>
+  <a href="?" data-b="0" aria-label="2+5, the default: band 2 after the hero, band 5 before Download">2+5</a>
+  <a href="?band=1" data-b="1" aria-label="Band 1, Voice to words to follow-ups">1</a>
+  <a href="?band=2" data-b="2" aria-label="Band 2, Hum sings the spectrum">2</a>
+  <a href="?band=3" data-b="3" aria-label="Band 3, Two voices, one summary">3</a>
+  <a href="?band=4" data-b="4" aria-label="Band 4, Hum’s ring prepares the actions">4</a>
+  <a href="?band=5" data-b="5" aria-label="Band 5, Hairlines that ring">5</a>
+</nav>
+
 <script>
+/* inlined ES modules: mascot-v2 (core, a-hum) and the sound bands (src/bands) */
+const LintelMods = (() => { const __M = {};
+__M.core = (() => { "use strict";
+// Lintel mascot runtime (layer 1). Shared by every concept.
+// No dependencies, no network, never injects <style> or style="" (CSP style-src 'self').
+// It only writes CSS custom properties through CSSOM (--lx, --ly, --amp, --bd),
+// toggles classes and data attributes. All motion is CSS on transform/opacity.
+const STATES = ['idle', 'listening', 'thinking', 'acting', 'done', 'sleeping', 'error'];
+
+const all = new Set();
+let px = null, py = null, raf = 0, bound = false, forced = null, io, mqR, mqH;
+
+const reduced = () => (forced ? forced === 'reduce' : mqR.matches);
+const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+
+function init() {
+  if (mqR) return;
+  mqR = matchMedia('(prefers-reduced-motion: reduce)');
+  mqH = matchMedia('(hover: hover) and (pointer: fine)');
+  mqR.addEventListener('change', sync);
+  mqH.addEventListener('change', sync);
+  io = new IntersectionObserver((es) => {
+    for (const e of es) {
+      const m = e.target.__mx;
+      if (m) { m.vis = e.isIntersecting; m.svg.toggleAttribute('data-off', !m.vis); }
+    }
+    kick();
+  }, { rootMargin: '64px' });
+}
+
+function move(e) {
+  px = e.clientX; py = e.clientY;
+  const now = performance.now();
+  for (const m of all) {
+    if (!m.vis || now - m.tk < 400) continue; // throttle timers to ~2/s
+    m.tk = now; wakeUp(m);
+    m.svg.classList.add('is-track'); // someone is pointing: no idle glancing around
+    clearTimeout(m.tt); m.tt = setTimeout(() => m.svg.classList.remove('is-track'), 2500);
+  }
+  kick();
+}
+function leave() { px = null; kick(); }
+
+function bind(on) {
+  if (on === bound) return;
+  bound = on;
+  const f = on ? 'addEventListener' : 'removeEventListener';
+  window[f]('pointermove', move, { passive: true });
+  window[f]('scroll', kick, { passive: true });
+  document.documentElement[f]('pointerleave', leave);
+}
+
+function sync() {
+  const rm = reduced();
+  let follow = false;
+  for (const m of all) {
+    m.svg.dataset.motion = rm ? 'reduce' : 'full';
+    if (m.follow && !m.paused) follow = true;
+    if (rm) { m.x = m.y = 0; m.svg.style.removeProperty('--lx'); m.svg.style.removeProperty('--ly'); m.svg.style.removeProperty('--amp'); }
+  }
+  bind(follow && mqH.matches && !rm);
+  kick();
+}
+
+// Speech-like envelope: syllables over phrases with pauses. 0..1.
+function synth(t, s) {
+  t = t / 1000 + s;
+  const phrase = Math.max(0, Math.sin(t * 0.9) + 0.75); // short breaths between phrases
+  const syl = Math.abs(Math.sin(t * 7.3 + Math.sin(t * 2.1) * 2));
+  return Math.min(1, 0.06 + phrase * syl * 0.6);
+}
+
+function tick(now) {
+  raf = 0;
+  if (reduced()) return;
+  let more = false;
+  for (const m of all) if (m.vis && !m.paused) m.r = m.svg.getBoundingClientRect(); // read
+  for (const m of all) if (m.vis && !m.paused) more = step(m, now) || more;          // write
+  if (more) kick();
+}
+
+function step(m, now) {
+  const r = m.r, cx = r.left + r.width / 2, cy = r.top + r.height / 2, s = m.svg.style;
+  let t = m.look, tx = 0, ty = 0, near = false;
+  if (t && t.getBoundingClientRect) { const b = t.getBoundingClientRect(); t = { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }
+  if (!t && m.follow && bound && px !== null) t = { x: px, y: py };
+  if (t) {
+    const dx = t.x - cx, dy = t.y - cy, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / (r.width * 2.5 + 40));
+    tx = (dx / d) * k; ty = (dy / d) * k;
+    near = !m.look && d < r.width * 0.75;
+  }
+  m.x += (tx - m.x) * 0.14; m.y += (ty - m.y) * 0.14;
+  s.setProperty('--lx', m.x.toFixed(3));
+  s.setProperty('--ly', m.y.toFixed(3));
+  if (near !== m.near) { m.near = near; m.svg.classList.toggle('is-near', near); }
+  let more = Math.abs(tx - m.x) > 0.003 || Math.abs(ty - m.y) > 0.003;
+  if (m.state === 'listening' && m.level === null) { s.setProperty('--amp', synth(now, m.seed).toFixed(3)); more = true; }
+  return more;
+}
+
+function flash(m, cls, ms) {
+  m.svg.classList.remove(cls); // re-add two frames later so the CSS animation restarts
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    m.svg.classList.add(cls);
+    clearTimeout(m[cls]);
+    m[cls] = setTimeout(() => m.svg.classList.remove(cls), ms);
+  }));
+}
+
+function armSleep(m) {
+  clearTimeout(m.zt);
+  if (m.sleepAfter && !m.paused) m.zt = setTimeout(() => { if (m.state === 'idle') { m.dozed = true; setState(m, 'sleeping'); } }, m.sleepAfter);
+}
+function wakeUp(m) {
+  if (m.dozed && m.state === 'sleeping') { m.dozed = false; setState(m, 'idle'); flash(m, 'is-wake', 600); }
+  else if (m.sleepAfter && m.state === 'idle') armSleep(m);
+}
+
+function setState(m, name) {
+  if (!STATES.includes(name)) return;
+  if (name !== 'sleeping') m.dozed = false;
+  m.state = name;
+  m.svg.dataset.state = name;
+  if (name !== 'listening' && m.level === null) m.svg.style.removeProperty('--amp');
+  armSleep(m);
+  kick();
+}
+
+/**
+ * Mount (or hydrate) a mascot.
+ * el: the server-rendered <svg class="mx ..."> or a container to inject `markup` into.
+ * opts: { state, size, follow = true, poke = true, sleepAfter = 0 }
+ */
+function createMascot(el, markup, opts = {}) {
+  init();
+  let svg = el.matches('svg.mx') ? el : el.querySelector('svg.mx'), injected = false;
+  if (!svg) { el.insertAdjacentHTML('beforeend', markup); svg = el.lastElementChild; injected = true; }
+  if (opts.size) { svg.setAttribute('width', opts.size); svg.setAttribute('height', opts.size); }
+  const m = {
+    svg, x: 0, y: 0, tk: 0, vis: false, near: false, look: null, level: null, paused: false, dozed: false,
+    follow: opts.follow !== false, sleepAfter: opts.sleepAfter || 0, seed: Math.random() * 50,
+    state: svg.dataset.state || 'idle',
+  };
+  svg.__mx = m;
+  svg.style.setProperty('--bd', (-Math.random() * 6).toFixed(2) + 's'); // de-sync blinks
+  const poke = () => { if (m.state === 'sleeping') { m.dozed = false; setState(m, 'idle'); } flash(m, 'is-poke', 650); };
+  if (opts.poke !== false) svg.addEventListener('click', poke);
+  all.add(m);
+  io.observe(svg);
+  setState(m, opts.state || m.state);
+  sync();
+  return {
+    svg,
+    get state() { return m.state; },
+    setState: (n) => setState(m, n),
+    /** Real input level 0..1 while listening; null returns to the built-in synthetic voice. */
+    setLevel(v) { m.level = v == null ? null : Math.max(0, Math.min(1, v)); if (m.level !== null && !reduced()) svg.style.setProperty('--amp', m.level.toFixed(3)); kick(); },
+    /** Look at an element or {x, y} in viewport px; null returns to the pointer. */
+    lookAt(t) { m.look = t || null; kick(); },
+    setFollow(on) { m.follow = !!on; sync(); },
+    poke,
+    pause() { m.paused = true; svg.setAttribute('data-paused', ''); clearTimeout(m.zt); sync(); },
+    resume() { m.paused = false; svg.removeAttribute('data-paused'); armSleep(m); sync(); },
+    destroy() {
+      all.delete(m); io.unobserve(svg); clearTimeout(m.zt); svg.removeEventListener('click', poke);
+      delete svg.__mx; if (injected) svg.remove(); sync();
+    },
+  };
+}
+
+/** Force motion for every mascot on the page: 'reduce' | 'full' | null (follow the OS setting). */
+function setMotion(mode) { init(); forced = mode || null; sync(); }
+
+return { STATES, createMascot, setMotion };
+})();
+__M.hum = (() => { "use strict";
+// Concept A · Hum: a living teal orb that listens. Eyes carry the character; the orb's light carries the voice.
+const { createMascot } = __M.core;
+const markup = `<svg class="mx mx-hum" data-state="idle" viewBox="0 0 128 128" width="128" height="128" aria-hidden="true" focusable="false">
+<ellipse class="h-sh f-ink" cx="64" cy="121" rx="30" ry="4" fill-opacity=".14"/>
+<g class="h-rip"><circle class="h-r1 s-acc" cx="64" cy="64" r="46" stroke-width="2.5"/><circle class="h-r2 s-acc" cx="64" cy="64" r="46" stroke-width="2"/></g>
+<g class="h-ring" transform="rotate(-105 64 64)"><circle class="s-qt" cx="64" cy="64" r="56" stroke-width="3" stroke-opacity=".4" pathLength="100" stroke-dasharray="83.3 16.7"/><circle class="h-arc s-ink" cx="64" cy="64" r="56" stroke-width="4.5" pathLength="100" stroke-dasharray="30 70"/></g>
+<g class="h-err" transform="rotate(-75 64 64)"><circle class="s-err" cx="64" cy="64" r="56" stroke-width="4.5" pathLength="100" stroke-dasharray="66.7 33.3"/></g>
+<g class="rig"><g class="lean"><g class="amp"><g class="body">
+<circle class="f-acc" cx="64" cy="64" r="44"/>
+<g class="h-sw"><circle class="f-cream" cx="82" cy="50" r="20" fill-opacity=".13"/><circle class="f-cream" cx="48" cy="84" r="13" fill-opacity=".08"/></g>
+<path class="f-cream" fill-opacity=".55" d="M32 54a34 34 0 0 1 21-23 4 4 0 0 1 3 7 27 27 0 0 0-16 18 4 4 0 0 1-8-2z"/>
+</g></g>
+<g class="face"><g class="gaze">
+<g class="eye el"><rect class="e-open f-on" x="44" y="51" width="12" height="22" rx="6"/><path class="e-happy s-on" d="M43 65q7-9 14 0"/><path class="e-shut s-on" d="M43 63q7 6 14 0"/><circle class="e-dot f-on" cx="50" cy="64" r="4.5"/></g>
+<g class="eye er"><rect class="e-open f-on" x="72" y="51" width="12" height="22" rx="6"/><path class="e-happy s-on" d="M71 65q7-9 14 0"/><path class="e-shut s-on" d="M71 63q7 6 14 0"/><circle class="e-dot f-on" cx="78" cy="64" r="4.5"/></g>
+<path class="h-smile s-on" d="M58 81q6 5 12 0"/><path class="h-wob s-on" d="M53 84q2.75-3 5.5 0t5.5 0 5.5 0 5.5 0"/>
+</g></g></g></g>
+<g class="h-card"><rect class="f-card s-ink" x="94" y="64" width="28" height="21" rx="4" stroke-width="2.5"/><path class="s-qt" stroke-width="2.5" d="M100 71h16M100 78h10"/></g>
+<g class="h-ok"><circle class="f-ink" cx="101" cy="98" r="12"/><path class="s-pg" stroke-width="3.5" d="M95.5 98l4 4 7.5-7.5"/></g>
+<g class="sp"><path class="f-acc" d="M18 18l2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2z"/><path class="f-acc" d="M110 12.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/><path class="f-acc" d="M10 74.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/></g>
+<g class="zz"><path class="s-qt" stroke-width="3" d="M100 30h7l-7 8h7"/><path class="s-qt" stroke-width="3.5" d="M110 8h9l-9 11h9"/></g>
+</svg>`;
+
+/** mount(el, { state, size, follow, poke, sleepAfter }) -> { setState, setLevel, lookAt, poke, pause, resume, destroy } */
+const mount = (el, opts) => createMascot(el, markup, opts);
+
+return { markup, mount };
+})();
+__M.shared = (() => { "use strict";
+// Sound bands: shared runtime. No dependencies, no network, no innerHTML of user text,
+// never writes style="" (CSP style-src 'self'): only classes, SVG attributes and CSSOM
+// custom properties (el.style.setProperty), which CSP allows.
+//
+// Every band module exports:
+//   markup(lang)        -> static final-frame HTML string (Node-safe, used for prerendering)
+//   mount(el, opts)     -> controller { unmount, el }; hydrates the markup already in el
+//   unmount(el)         -> stops everything and restores the static final frame
+// Events dispatched on el (bubbling):
+//   'band:level' detail { level: 0..1 }                      ~20 Hz while live, a final 0 when it stops
+//   'band:state' detail { state: 'idle'|'listening'|'thinking'|'acting'|'done' }  Hum's state names
+
+const root = () => document.documentElement;
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pickLang = (el, opts = {}) => {
+  const l = (opts.lang || (el && el.dataset.lang) || (el && el.closest && el.closest('[lang]') && el.closest('[lang]').lang) || 'en').toLowerCase();
+  return l.startsWith('pl') ? 'pl' : 'en';
+};
+const f1 = (n) => Math.round(n * 10) / 10;
+const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+
+/** Deterministic PRNG (Park–Miller), so the static frame and the first live frame agree. */
+function rng(seed = 7) {
+  let s = (Math.abs(Math.floor(seed)) % 2147483646) + 1;
+  return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+}
+
+/** Speech-like envelope 0..1: syllables inside phrases, short breaths between them. t in ms. */
+function voice(t, seed = 0) {
+  const x = t / 1000 + seed;
+  const phrase = Math.max(0, Math.sin(x * 0.85) + 0.7);
+  const syl = Math.abs(Math.sin(x * 7.1 + Math.sin(x * 2.3) * 2));
+  return clamp(0.04 + phrase * syl * 0.62);
+}
+
+/** Syllables without long pauses, for scripted speaking turns (the caller decides when someone talks). */
+function talk(t, seed = 0) {
+  const x = t / 1000 + seed;
+  return clamp(0.16 + 0.8 * Math.abs(Math.sin(x * 7.1 + Math.sin(x * 2.3) * 2)) * (0.65 + 0.35 * Math.sin(x * 1.7)));
+}
+
+/**
+ * Motion mode of the page: 'off' (reduced motion or ?motion=off or html[data-motion=off]),
+ * 'paused' (html[data-motion=paused], the v7 global Pause) or 'on'.
+ */
+function motionMode() {
+  if (typeof location !== 'undefined' && /[?&]motion=off\b/.test(location.search)) return 'off';
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return 'off';
+  const m = root().getAttribute('data-motion');
+  return m === 'off' ? 'off' : m === 'paused' ? 'paused' : 'on';
+}
+
+/** Throttled level emitter. emit(v) sends at most every `every` ms; zero() always flushes a 0. */
+function levelEmitter(el, every = 50) {
+  let last = -1, at = 0;
+  const send = (v) => { last = v; at = performance.now(); el.dispatchEvent(new CustomEvent('band:level', { detail: { level: v }, bubbles: true })); };
+  return {
+    emit(v) { v = Math.round(clamp(v) * 100) / 100; if (performance.now() - at < every || Math.abs(v - last) < 0.02) return; send(v); },
+    zero() { if (last !== 0) send(0); },
+  };
+}
+function stateEmitter(el) {
+  let cur = null;
+  return (s) => { if (s === cur) return; cur = s; el.dispatchEvent(new CustomEvent('band:state', { detail: { state: s }, bubbles: true })); };
+}
+
+// One shared watcher of page-level motion state for all runners.
+const runners = new Set();
+let watching = false;
+function watchPage() {
+  if (watching) return; watching = true;
+  const all = () => runners.forEach((r) => r.sync());
+  new MutationObserver(all).observe(root(), { attributes: true, attributeFilter: ['data-motion'] });
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', all);
+  document.addEventListener('visibilitychange', all);
+}
+let booted = false;
+const bootWaiters = [];
+function whenBooted(cb) {
+  if (booted) return cb();
+  bootWaiters.push(cb);
+  if (bootWaiters.length > 1) return;
+  const ric = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  const go = () => ric(() => { booted = true; bootWaiters.splice(0).forEach((f) => f()); }, { timeout: 1500 });
+  if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
+}
+
+/**
+ * Runner: a pausable clock that only ticks while the band is enhanced, in view, the tab is
+ * visible and motion is 'on'. Starts after load + idle (never competes with LCP).
+ *   frame(t, dt)  called at most `fps` times a second; t = live time in ms (stops while paused)
+ *   onMode(mode)  'on' | 'paused' | 'off' whenever it changes (off = show the final frame)
+ *   onRun(bool)   whenever ticking starts/stops (pause child mascots, flush level 0 …)
+ *   idle()        return true when nothing moves, so the loop sleeps until wake() (band 5)
+ */
+function createRunner(el, { frame, onMode, onRun, fps = 30, idle, margin = '80px' } = {}) {
+  const r = { t: 0, running: false, inView: false, ready: false, mode: null, raf: 0, last: 0, acc: 0, frames: 0, dead: false };
+  const step = 1000 / fps;
+  const loop = (now) => {
+    r.raf = 0;
+    if (!r.running) return;
+    const dt = Math.min(100, now - (r.last || now)); r.last = now; r.acc += dt;
+    r.frames++; el.__sbFrames = (el.__sbFrames || 0) + 1;
+    if (r.acc >= step - 1) { const d = r.acc; r.acc = 0; r.t += d; frame && frame(r.t, d); }
+    if (idle && idle()) { r.sleeping = true; return; }
+    r.raf = requestAnimationFrame(loop);
+  };
+  r.wake = () => { if (r.running && !r.raf) { r.sleeping = false; r.last = 0; r.raf = requestAnimationFrame(loop); } };
+  r.sync = () => {
+    if (r.dead) return;
+    const mode = motionMode();
+    if (mode !== r.mode) { r.mode = mode; el.classList.toggle('is-live', r.ready && mode !== 'off'); el.dataset.motion = mode; onMode && onMode(mode); }
+    const run = r.ready && r.inView && !document.hidden && mode === 'on';
+    if (run === r.running) return;
+    r.running = run;
+    if (run) { r.last = 0; r.raf = requestAnimationFrame(loop); } else if (r.raf) { cancelAnimationFrame(r.raf); r.raf = 0; }
+    onRun && onRun(run);
+  };
+  const io = new IntersectionObserver((es) => { r.inView = es[es.length - 1].isIntersecting; r.sync(); }, { rootMargin: margin });
+  io.observe(el);
+  runners.add(r); watchPage();
+  whenBooted(() => { if (r.dead) return; r.ready = true; r.mode = null; r.sync(); });
+  r.reset = () => { r.t = 0; };
+  r.destroy = () => {
+    r.dead = true; io.disconnect(); runners.delete(r);
+    if (r.raf) cancelAnimationFrame(r.raf); r.raf = 0;
+    if (r.running) { r.running = false; onRun && onRun(false); }
+    el.classList.remove('is-live'); delete el.dataset.motion;
+  };
+  return r;
+}
+
+/** Per-element registry so unmount(el) works without keeping the controller. */
+const KEY = '__sb';
+function register(el, ctl) { if (el[KEY]) el[KEY].unmount(); el[KEY] = ctl; return ctl; }
+function unregister(el) { const c = el[KEY]; if (c) { delete el[KEY]; c.unmount(); } }
+function release(el, ctl) { if (el[KEY] === ctl) delete el[KEY]; }
+
+/** Ensure the static markup is present: hydrate when prerendered in this language, inject otherwise. */
+function ensureMarkup(el, band, lang, content, label) {
+  const ok = el.querySelector(':scope > .sb-in') && el.dataset.lang === lang;
+  if (!ok) el.innerHTML = content(lang); // trusted constant strings only, never user input
+  el.dataset.lang = lang; el.dataset.band = String(band);
+  el.classList.add('sb', 'sb' + band);
+  el.setAttribute('role', 'img'); el.setAttribute('aria-label', label(lang));
+  return !ok;
+}
+
+/** Root attributes for the static markup (role=img keeps the decorative band out of the reading order). */
+const wrap = (band, lang, label, inner) => `<div class="sb sb${band}" data-band="${band}" data-lang="${lang}" role="img" aria-label="${esc(label)}">${inner}</div>`;
+
+/** Return a hydrated Hum SVG to its server-rendered state after its controller is destroyed. */
+function cleanHum(svg, state) {
+  if (!svg) return;
+  ['--bd', '--lx', '--ly', '--amp'].forEach((p) => svg.style.removeProperty(p));
+  if (!svg.getAttribute('style')) svg.removeAttribute('style');
+  ['data-motion', 'data-paused', 'data-off'].forEach((a) => svg.removeAttribute(a));
+  svg.classList.remove('is-track', 'is-near', 'is-poke', 'is-wake');
+  svg.dataset.state = state;
+}
+
+/** Toggle classes only when they change (keeps per-frame DOM writes near zero). reset() forgets. */
+function classSetter() {
+  let m = new WeakMap();
+  const f = (n, c, v) => { let o = m.get(n); if (!o) m.set(n, (o = {})); if (o[c] === v) return; o[c] = v; n.classList.toggle(c, v); };
+  f.reset = () => { m = new WeakMap(); };
+  return f;
+}
+
+return { esc, pickLang, f1, clamp, rng, voice, talk, motionMode, levelEmitter, stateEmitter, createRunner, register, unregister, release, ensureMarkup, wrap, cleanHum, classSetter };
+})();
+__M.band1 = (() => { "use strict";
+// Band 1 · Voice to words to follow-ups. A live level waveform (the app pill's bars, at band
+// scale); each spoken word first appears as a pulse of sound, then resolves into its text; the
+// promise in the sentence is underlined and a chip flies to its prepared follow-up.
+const { esc, f1, clamp, rng, voice, createRunner, levelEmitter, stateEmitter, register, unregister, release, ensureMarkup, wrap, pickLang, classSetter } = __M.shared;
+const BAND = 1;
+const COPY = {
+  en: {
+    label: 'A voice turns into transcript words, and the promises in them become three prepared follow-ups: a ticket, an invite and an email.',
+    caps: ['Listens on your Mac', 'Writes it down', 'Prepares the follow-ups'],
+    lines: [
+      { who: 'Ola', pre: 'I’ll', key: 'fix the two crash reports', post: 'by Thursday.' },
+      { who: 'Piotr', pre: 'I’ll', key: 'book the design review', post: 'for the export.' },
+      { who: 'You', pre: 'I’ll', key: 'send the freeze notice', post: 'to support today.' },
+    ],
+    chips: [['Ticket', 'Fix the two crash reports'], ['Invite', 'Design review for the export'], ['Email', 'Freeze notice to support']],
+  },
+  pl: {
+    label: 'Głos zamienia się w słowa transkrypcji, a obietnice z tych słów w trzy przygotowane akcje: zgłoszenie, zaproszenie i e-mail.',
+    caps: ['Słucha na Twoim Macu', 'Zapisuje', 'Przygotowuje akcje'],
+    lines: [
+      { who: 'Ola', pre: 'Do czwartku', key: 'naprawię oba zgłoszone błędy.', post: '' },
+      { who: 'Piotr', pre: '', key: 'Umówię przegląd projektu', post: 'eksportu.' },
+      { who: 'Ty', pre: 'Dziś', key: 'wyślę supportowi info', post: 'o zamrożeniu.' },
+    ],
+    chips: [['Zgłoszenie', 'Napraw oba zgłoszone błędy'], ['Zaproszenie', 'Przegląd projektu eksportu'], ['E-mail', 'Informacja o zamrożeniu']],
+  },
+};
+
+const NB = 32; // bars
+// Static frame: a frozen stretch of speech (deterministic, same on server and client).
+function staticLevels() {
+  const r = rng(11), out = [];
+  for (let i = 0; i < NB; i++) out.push(clamp(voice(1900 + i * 90, 3) * 0.9 + r() * 0.12));
+  return out;
+}
+const bar = (i, v) => { const h = f1(6 + v * 52); return `<rect x="${2 + i * 8}" y="${f1(32 - h / 2)}" width="4" height="${h}" rx="2"/>`; };
+const words = (s, cls = '') => s.split(/\s+/).filter(Boolean).map((w) => `<span class="w${cls}">${esc(w)}</span>`).join(' ');
+
+function content(lang) {
+  const c = COPY[lang] || COPY.en;
+  const lv = staticLevels();
+  const lines = c.lines.map((l, i) => `<p class="sb1-ln" data-i="${i}"><b>${esc(l.who)}</b><span class="q">${l.pre ? words(l.pre) + ' ' : ''}<span class="k">${words(l.key)}</span>${l.post ? ' ' + words(l.post) : ''}</span></p>`).join('');
+  const chips = c.chips.map(([tile, t], i) => `<li class="sb-card sb1-chip" data-i="${i}"><span class="sb-tile">${esc(tile)}</span><span class="sb-t">${esc(t)}</span></li>`).join('');
+  return `<div class="sb-in sb1-grid">
+<div class="sb1-col a"><p class="sb-cap"><span class="sb1-dot"></span>${esc(c.caps[0])}</p><svg class="sb1-wave" viewBox="0 0 256 64" width="256" height="64" aria-hidden="true" focusable="false"><g class="bars">${lv.map((v, i) => bar(i, v)).join('')}</g></svg></div>
+<div class="sb1-col b"><p class="sb-cap">${esc(c.caps[1])}</p><div class="sb1-lines">${lines}</div></div>
+<div class="sb1-col c"><p class="sb-cap">${esc(c.caps[2])}</p><ul class="sb1-chips">${chips}</ul></div>
+</div><span class="sb1-fly sb-tile" aria-hidden="true"></span>`;
+}
+const label = (lang) => (COPY[lang] || COPY.en).label;
+const markup = (lang = 'en') => wrap(BAND, lang, label(lang), content(lang));
+
+// ---- timeline (pure function of t, so pause/resume and replays are exact) ----
+const P = 13500, W_SPEAK = 150, W_RES = 45;
+function plan(el) {
+  const lines = [...el.querySelectorAll('.sb1-ln')].map((ln, i) => {
+    const ws = [...ln.querySelectorAll('.w')];
+    const s = 400 + i * 3100, e = s + ws.length * W_SPEAK + 250, k = e + ws.length * W_RES + 200;
+    return { ln, ws, s, e, k, key: ln.querySelector('.k') };
+  });
+  return { lines, end: lines[lines.length - 1].k + 900 };
+}
+
+function mount(el, opts = {}) {
+  const lang = pickLang(el, opts);
+  ensureMarkup(el, BAND, lang, content, label);
+  const rects = [...el.querySelectorAll('.sb1-wave rect')];
+  const chips = [...el.querySelectorAll('.sb1-chip')];
+  const caps = [...el.querySelectorAll('.sb-cap')];
+  const fly = el.querySelector('.sb1-fly');
+  const pl = plan(el);
+  const lvl = levelEmitter(el), st = stateEmitter(el);
+  const hist = staticLevels(); let pushAt = 0, cur = 0;
+  const set = classSetter();
+  const flown = [false, false, false];
+
+  function launch(i) {
+    const from = pl.lines[i].key.getBoundingClientRect(), to = chips[i].querySelector('.sb-tile').getBoundingClientRect(), b = el.getBoundingClientRect();
+    fly.textContent = chips[i].querySelector('.sb-tile').textContent;
+    const s = fly.style;
+    s.setProperty('--x0', f1(from.left - b.left) + 'px'); s.setProperty('--y0', f1(from.top - b.top + from.height / 2 - 11) + 'px');
+    s.setProperty('--x1', f1(to.left - b.left) + 'px'); s.setProperty('--y1', f1(to.top - b.top) + 'px');
+    fly.classList.remove('go'); void fly.offsetWidth; fly.classList.add('go');
+  }
+
+  function apply(t) {
+    const x = t % P;
+    let speaking = 0, state = 'listening';
+    pl.lines.forEach((L, i) => {
+      if (x >= L.s && x < L.s + L.ws.length * W_SPEAK) { // one pulse per spoken word, synced to the word capsules
+        const j = Math.floor((x - L.s) / W_SPEAK), ph = ((x - L.s) % W_SPEAK) / W_SPEAK;
+        speaking = Math.max(0.12, (0.5 + 0.5 * Math.abs(Math.sin(j * 12.9898 + i * 78.233))) * Math.sin(Math.PI * ph) ** 0.6);
+      }
+      L.ws.forEach((w, j) => {
+        const heard = x >= L.s + j * W_SPEAK, written = x >= L.e + j * W_RES;
+        set(w, 'hid', !heard); set(w, 'snd', heard && !written);
+      });
+      const hl = x >= L.k;
+      set(L.key, 'hl', hl);
+      set(chips[i], 'hid', x < L.k + 520);
+      if (hl && x < L.k + 120 && !flown[i]) { flown[i] = true; launch(i); }
+      if (x < L.k) flown[i] = false;
+      if (x >= L.e && x < L.k) state = 'thinking';
+      if (x >= L.k && x < L.k + 700) state = 'acting';
+    });
+    if (x >= pl.end) state = 'done';
+    set(el, 'fade', x > P - 450);
+    set(caps[0], 'on', speaking > 0); set(caps[1], 'on', state === 'thinking'); set(caps[2], 'on', state === 'acting');
+    st(state);
+    return speaking;
+  }
+
+  const runner = createRunner(el, {
+    fps: 30,
+    frame(t) {
+      const speaking = apply(t);
+      const target = speaking || 0.03 + 0.03 * Math.abs(Math.sin(t / 300));
+      cur += (target - cur) * (target > cur ? 0.7 : 0.3);
+      if (t - pushAt > 60) { pushAt = t; hist.shift(); hist.push(cur); }
+      for (let i = 0; i < NB; i++) { const h = f1(6 + hist[i] * 52); rects[i].setAttribute('height', h); rects[i].setAttribute('y', f1(32 - h / 2)); }
+      lvl.emit(cur);
+    },
+    onMode(m) { if (m === 'off') restore(); },
+    onRun(on) { if (!on) lvl.zero(); },
+  });
+
+  function restore() { // the static final frame
+    set.reset(); flown.fill(false);
+    el.querySelectorAll('.hid,.snd,.go,.on,.fade').forEach((n) => n.classList.remove('hid', 'snd', 'go', 'on', 'fade'));
+    el.classList.remove('fade');
+    pl.lines.forEach((L) => L.key.classList.add('hl'));
+    staticLevels().forEach((v, i) => { const h = f1(6 + v * 52); rects[i].setAttribute('height', h); rects[i].setAttribute('y', f1(32 - h / 2)); });
+    st('done');
+  }
+
+  const ctl = {
+    el,
+    unmount() { runner.destroy(); restore(); lvl.zero(); release(el, ctl); },
+    replay() { runner.reset(); },
+  };
+  return register(el, ctl);
+}
+const unmount = unregister;
+
+return { content, label, markup, mount, unmount };
+})();
+__M.band2 = (() => { "use strict";
+// Band 2 · Hum sings the spectrum. Mirrored level bars (the app pill's bars at band scale) fan
+// out from Hum. They follow a synthetic voice (three moving formants), rise under the cursor and
+// swell when the page is scrolled. Hum listens and its orb swells with the level (fed through the
+// band's own 'band:level' event, the same hook an integrator would use).
+const { markup: humSvg, mount: humMount } = __M.hum;
+const { esc, f1, clamp, voice, createRunner, levelEmitter, stateEmitter, register, unregister, release, ensureMarkup, wrap, pickLang, cleanHum } = __M.shared;
+const BAND = 2;
+const COPY = {
+  en: { label: 'Hum, the Lintel mascot, listens while sound level bars fan out on both sides.', cap: 'Listens on your Mac' },
+  pl: { label: 'Hum, maskotka Lintela, słucha, a po obu stronach rozchodzą się słupki poziomu dźwięku.', cap: 'Słucha na Twoim Macu' },
+};
+const N = 64, GAP = 74, PITCH = 10, BW = 4, MID = 84, HMAX = 64;
+const xOf = (k, side) => (side < 0 ? -(GAP + k * PITCH) - BW : GAP + k * PITCH);
+const tone = (k) => (k < 18 ? '' : k < 34 ? ' c2' : k < 50 ? ' c3' : ' c4');
+const hash = (k) => { const s = Math.sin(k * 127.1) * 43758.5453; return s - Math.floor(s); };
+
+// spectrum 0..1 for bar k at time t (s): three moving formants over a falling tilt
+function spec(k, t) {
+  const g = (c, w) => Math.exp(-((k - c) * (k - c)) / (2 * w * w));
+  const f1c = 5 + 3 * Math.sin(t * 1.3), f2c = 19 + 7 * Math.sin(t * 0.9 + 1), f3c = 38 + 6 * Math.sin(t * 0.7 + 2);
+  const tilt = 1 / (1 + k / 26);
+  const jit = 0.75 + 0.25 * Math.sin(t * 9 + hash(k) * 6.28);
+  return clamp((g(f1c, 4) + 0.75 * g(f2c, 6) + 0.5 * g(f3c, 8) + 0.12) * tilt * jit);
+}
+const STATIC_T = 4.2; // a pleasant open vowel
+const hOf = (v) => f1(4 + v * HMAX * 2);
+const bar = (k, side, v) => { const h = hOf(v); return `<rect class="b${tone(k)}" x="${xOf(k, side)}" y="${f1(MID - h / 2)}" width="${BW}" height="${h}" rx="2"/>`; };
+
+function content(lang) {
+  const c = COPY[lang] || COPY.en;
+  let bars = '';
+  for (let k = 0; k < N; k++) { const v = spec(k, STATIC_T) * 0.8; bars += bar(k, -1, v) + bar(k, 1, v); }
+  return `<svg class="sb2-bars" viewBox="-720 0 1440 168" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${bars}</svg>
+<div class="sb-in sb2-in"><div class="sb-hum sb2-hum">${humSvg.replace('data-state="idle"', 'data-state="listening"')}</div><p class="sb-cap sb2-cap">${esc(c.cap)}</p></div>`;
+}
+const label = (lang) => (COPY[lang] || COPY.en).label;
+const markup = (lang = 'en') => wrap(BAND, lang, label(lang), content(lang));
+
+function mount(el, opts = {}) {
+  const lang = pickLang(el, opts);
+  ensureMarkup(el, BAND, lang, content, label);
+  const svg = el.querySelector('.sb2-bars');
+  const rects = [...svg.querySelectorAll('rect')]; // pairs: [k left, k right]
+  const lvl = levelEmitter(el), st = stateEmitter(el);
+  const cur = new Float32Array(N); for (let k = 0; k < N; k++) cur[k] = spec(k, STATIC_T) * 0.8;
+  const hum = humMount(el.querySelector('.sb2-hum'), { state: 'listening', follow: true, poke: true });
+  hum.pause(); // Hum moves only while the band runs (respects off, Pause, offscreen and hidden from the first frame)
+  const onLevel = (e) => hum.setLevel(e.detail.level);
+  el.addEventListener('band:level', onLevel);
+
+  // pointer (in viewBox units) and scroll energy
+  let px = null, energy = 0, lastY = scrollY, pokeAt = 0, scale = 1, box = null;
+  const measure = () => { box = el.getBoundingClientRect(); scale = Math.max(box.width / 1440, box.height / 168); };
+  const onMove = (e) => { if (!box) measure(); const b = el.getBoundingClientRect(); px = (e.clientX - b.left - b.width / 2) / scale; };
+  const onLeave = () => { px = null; };
+  const onScroll = () => { const d = Math.abs(scrollY - lastY); lastY = scrollY; energy = Math.min(1.6, energy + d * 0.006); };
+  el.addEventListener('pointermove', onMove, { passive: true });
+  el.addEventListener('pointerleave', onLeave);
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', measure);
+
+  const runner = createRunner(el, {
+    fps: 30,
+    frame(tms, dt) {
+      const t = tms / 1000;
+      const env = voice(tms, 5);
+      energy *= Math.pow(0.9, dt / 33);
+      const loud = clamp(env * 1.05 + energy * 0.5, 0, 1.25);
+      let sum = 0;
+      for (let k = 0; k < N; k++) {
+        let target = spec(k, t) * loud;
+        if (px !== null) { const d = Math.abs(Math.abs(px) - (GAP + k * PITCH)); target += 0.55 * Math.exp(-(d * d) / (2 * 46 * 46)); }
+        target = clamp(target);
+        cur[k] += (target - cur[k]) * (target > cur[k] ? 0.55 : 0.18);
+        const h = hOf(cur[k]), y = f1(MID - h / 2), a = rects[2 * k], b = rects[2 * k + 1];
+        a.setAttribute('height', h); a.setAttribute('y', y); b.setAttribute('height', h); b.setAttribute('y', y);
+        if (k < 24) sum += cur[k];
+      }
+      lvl.emit(clamp(sum / 24 * 1.6));
+      if (energy > 1.1 && tms - pokeAt > 2500) { pokeAt = tms; hum.poke(); }
+    },
+    onMode(m) { if (m === 'off') restore(); },
+    onRun(on) { if (on) { hum.resume(); measure(); st('listening'); } else { hum.pause(); lvl.zero(); hum.setLevel(0); } },
+  });
+
+  function restore() {
+    for (let k = 0; k < N; k++) { const v = spec(k, STATIC_T) * 0.8, h = hOf(v), y = f1(MID - h / 2); cur[k] = v; rects[2 * k].setAttribute('height', h); rects[2 * k].setAttribute('y', y); rects[2 * k + 1].setAttribute('height', h); rects[2 * k + 1].setAttribute('y', y); }
+    hum.setState('listening'); hum.setLevel(0);
+  }
+
+  const ctl = {
+    el, hum,
+    unmount() {
+      runner.destroy(); restore(); lvl.zero();
+      el.removeEventListener('band:level', onLevel); el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerleave', onLeave);
+      removeEventListener('scroll', onScroll); removeEventListener('resize', measure);
+      hum.destroy(); cleanHum(el.querySelector('.sb2-hum svg.mx'), 'listening'); release(el, ctl);
+    },
+  };
+  return register(el, ctl);
+}
+const unmount = unregister;
+
+return { content, label, markup, mount, unmount };
+})();
+__M.band3 = (() => { "use strict";
+// Band 3 · Two voices, one summary. Two speakers' voice lines carry their turns from left to
+// right (the loudness travels along the line), converge, and continue as one teal line that
+// writes the summary: one point arrives with each turn.
+const { esc, f1, clamp, talk, createRunner, levelEmitter, stateEmitter, register, unregister, release, ensureMarkup, wrap, pickLang, classSetter } = __M.shared;
+const BAND = 3;
+const COPY = {
+  en: {
+    label: 'Two speakers’ voice lines take turns, then merge into one line that writes the meeting summary.',
+    who: ['Ola', 'Piotr'], title: 'Summary', sub: 'Harbor sprint planning',
+    pts: ['Ola fixes the two crash reports by Thursday', 'Piotr books the design review', 'The release freezes on Friday'],
+  },
+  pl: {
+    label: 'Linie głosu dwóch rozmówców przeplatają się, a potem łączą w jedną, która zapisuje podsumowanie spotkania.',
+    who: ['Ola', 'Piotr'], title: 'Podsumowanie', sub: 'Planowanie sprintu Harbor',
+    pts: ['Ola naprawi oba błędy do czwartku', 'Piotr umówi przegląd projektu', 'Wydanie zamrażamy w piątek'],
+  },
+};
+
+// geometry in viewBox units (0 0 800 168, stretched with non-scaling strokes)
+const X0 = 96, XM0 = 430, XM1 = 600, X1 = 800, YA = 44, YB = 124, YM = 84, STEP = 8, V = 420;
+const ss = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+// turns: [speaker, start, end] in ms within the loop; each one writes a point
+const P = 12500;
+const TURNS = [[0, 300, 2700], [1, 3000, 5000], [2, 5400, 7000]]; // 2 = both (the decision)
+const travel = (x) => ((x - X0) / V) * 1000;
+const ARRIVE = TURNS.map(([, , e]) => e + travel(X1) - 200);
+
+function env(s, t) { // loudness of speaker s (0 or 1) at time t (ms, loop-local)
+  let a = 0.035;
+  for (const [w, b, e] of TURNS) if ((w === s || w === 2) && t > b && t < e) a = Math.max(a, talk(t, s * 3 + 1) * Math.min(1, (t - b) / 200, (e - t) / 200) * (w === 2 ? 0.75 : 1));
+  return a;
+}
+function paths(t) {
+  let a = '', b = '', m = '';
+  for (let x = X0; x <= XM1 + 0.1; x += STEP) {
+    const tl = t - travel(x), k = ss(XM0, XM1, x), taper = ss(X0, X0 + 40, x);
+    const ph = x * 0.07 - t * 0.006;
+    const ya = YA + (YM - YA) * k + env(0, tl) * 30 * taper * Math.sin(ph) * (1 - k);
+    const yb = YB + (YM - YB) * k + env(1, tl) * 30 * taper * Math.sin(ph + 1.7) * (1 - k);
+    a += (x === X0 ? 'M' : 'L') + f1(x) + ' ' + f1(ya); b += (x === X0 ? 'M' : 'L') + f1(x) + ' ' + f1(yb);
+  }
+  for (let x = XM1 - STEP * 2; x <= X1 + 0.1; x += STEP) {
+    const tl = t - travel(x), ph = x * 0.07 - t * 0.006;
+    const y = YM + (env(0, tl) * Math.sin(ph) + env(1, tl) * Math.sin(ph + 1.7)) * 20 * ss(XM1 - STEP * 2, XM1 + 60, x) * (1 - ss(X1 - 60, X1, x));
+    m += (x === XM1 - STEP * 2 ? 'M' : 'L') + f1(x) + ' ' + f1(y);
+  }
+  return [a, b, m];
+}
+const STATIC_T = 6300; // the shared decision: both voices along the lines, a calm final frame
+
+function content(lang) {
+  const c = COPY[lang] || COPY.en;
+  const [a, b, m] = paths(STATIC_T);
+  return `<div class="sb-in sb3-grid">
+<div class="sb3-wave"><svg class="sb3-svg" viewBox="0 0 800 168" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="sa" d="${a}" vector-effect="non-scaling-stroke"/><path class="sbb" d="${b}" vector-effect="non-scaling-stroke"/><path class="sm" d="${m}" vector-effect="non-scaling-stroke"/></svg>
+<p class="sb3-who a"><span class="sb-av">${esc(c.who[0][0])}</span>${esc(c.who[0])}</p><p class="sb3-who b"><span class="sb-av">${esc(c.who[1][0])}</span>${esc(c.who[1])}</p></div>
+<div class="sb3-card"><p class="sb3-h"><b>${esc(c.title)}</b><span>${esc(c.sub)}</span></p><ul>${c.pts.map((p, i) => `<li data-i="${i}">${esc(p)}</li>`).join('')}</ul></div>
+</div>`;
+}
+const label = (lang) => (COPY[lang] || COPY.en).label;
+const markup = (lang = 'en') => wrap(BAND, lang, label(lang), content(lang));
+
+function mount(el, opts = {}) {
+  const lang = pickLang(el, opts);
+  ensureMarkup(el, BAND, lang, content, label);
+  const [pa, pb, pm] = el.querySelectorAll('.sb3-svg path');
+  const who = el.querySelectorAll('.sb3-who'), lis = [...el.querySelectorAll('.sb3-card li')], card = el.querySelector('.sb3-card');
+  const lvl = levelEmitter(el), st = stateEmitter(el);
+  const set = classSetter();
+
+  const runner = createRunner(el, {
+    fps: 30,
+    frame(tms) {
+      const t = tms % P;
+      const [a, b, m] = paths(t);
+      pa.setAttribute('d', a); pb.setAttribute('d', b); pm.setAttribute('d', m);
+      const ea = env(0, t), eb = env(1, t);
+      set(who[0], 'on', ea > 0.1); set(who[1], 'on', eb > 0.1);
+      lis.forEach((li, i) => { set(li, 'hid', t < ARRIVE[i]); set(li, 'new', t >= ARRIVE[i] && t < ARRIVE[i] + 900); });
+      const writing = ARRIVE.some((x, i) => t > TURNS[i][2] && t < x);
+      set(card, 'busy', writing);
+      set(el, 'fade', t > P - 500);
+      lvl.emit(clamp(Math.max(ea, eb) * 1.4));
+      st(t > ARRIVE[2] + 300 ? 'done' : ea > 0.1 || eb > 0.1 ? 'listening' : writing ? 'thinking' : 'listening');
+    },
+    onMode(m) { if (m === 'off') restore(); },
+    onRun(r) { if (!r) lvl.zero(); },
+  });
+
+  function restore() {
+    set.reset();
+    el.querySelectorAll('.on,.hid,.new,.busy').forEach((n) => n.classList.remove('on', 'hid', 'new', 'busy'));
+    el.classList.remove('fade');
+    const [a, b, m] = paths(STATIC_T); pa.setAttribute('d', a); pb.setAttribute('d', b); pm.setAttribute('d', m);
+  }
+  const ctl = { el, unmount() { runner.destroy(); restore(); lvl.zero(); release(el, ctl); } };
+  return register(el, ctl);
+}
+const unmount = unregister;
+
+return { content, label, markup, mount, unmount };
+})();
+__M.band4 = (() => { "use strict";
+// Band 4 · Hum's ring prepares the actions. An oscilloscope trace drawn in the shape of the app
+// ring (300° with the 60° cut at the upper left) pulses around Hum with the voice. At the end of
+// each phrase a prepared card leaves the ring and settles at the side; Hum nods it out (acting),
+// then beams when all are ready (done).
+const { markup: humSvg, mount: humMount } = __M.hum;
+const { esc, f1, clamp, talk, createRunner, levelEmitter, stateEmitter, register, unregister, release, ensureMarkup, wrap, pickLang, classSetter, cleanHum } = __M.shared;
+const BAND = 4;
+const COPY = {
+  en: {
+    label: 'Hum listens inside a ring that pulses with speech; at the end of each phrase a prepared follow-up card leaves the ring.',
+    cards: [['Notes', 'Harbor sprint planning'], ['Invite', 'Design review, Wed 14:00'], ['Email', 'Freeze notice to support'], ['Ticket', 'Fix the two crash reports']],
+  },
+  pl: {
+    label: 'Hum słucha wewnątrz pierścienia, który pulsuje w rytm mowy; po każdym zdaniu z pierścienia wychodzi przygotowana akcja.',
+    cards: [['Notatki', 'Sprint Harbor'], ['Zaproszenie', 'Przegląd projektu'], ['E-mail', 'Informacja o zamrożeniu'], ['Zgłoszenie', 'Napraw oba błędy']],
+  },
+};
+const R = 66, PTS = 100, CUT0 = 255, SPAN = 300; // degrees, clockwise on screen; the cut is 195°..255°
+function ring(t, amp) {
+  let d = '';
+  for (let i = 0; i <= PTS; i++) {
+    const u = i / PTS, ph = ((CUT0 + u * SPAN) * Math.PI) / 180;
+    const taper = Math.sin(Math.PI * u) ** 0.6;
+    const w = 6 * Math.sin(5 * ph + 3 * t) + 4 * Math.sin(9 * ph - 5 * t) + 2.5 * Math.sin(14 * ph + 8 * t);
+    const r = R + amp * w * taper;
+    d += (i ? 'L' : 'M') + f1(r * Math.cos(ph)) + ' ' + f1(r * Math.sin(ph));
+  }
+  return d;
+}
+const STATIC_AMP = 0.22, STATIC_T = 1.3;
+const P = 12000;
+const PHRASES = [[300, 2300], [2700, 4500], [4900, 6700], [7100, 8600]];
+const EMIT = PHRASES.map(([, e]) => e + 150);
+const DONE = EMIT[3] + 700;
+
+function content(lang) {
+  const c = COPY[lang] || COPY.en;
+  const cards = c.cards.map(([tile, t], i) => `<li class="sb-card sb4-card s${i}" data-i="${i}"><span class="sb-tile">${esc(tile)}</span><span class="sb-t">${esc(t)}</span></li>`).join('');
+  return `<div class="sb-in sb4-in">
+<div class="sb4-core"><svg class="sb4-ring" viewBox="-92 -92 184 184" aria-hidden="true" focusable="false"><path class="echo" d="${ring(STATIC_T - 0.25, STATIC_AMP * 0.8)}"/><path class="trace" d="${ring(STATIC_T, STATIC_AMP)}"/></svg>
+<div class="sb-hum sb4-hum">${humSvg.replace('data-state="idle"', 'data-state="done"')}</div></div>
+<ul class="sb4-cards">${cards}</ul></div>`;
+}
+const label = (lang) => (COPY[lang] || COPY.en).label;
+const markup = (lang = 'en') => wrap(BAND, lang, label(lang), content(lang));
+
+function mount(el, opts = {}) {
+  const lang = pickLang(el, opts);
+  ensureMarkup(el, BAND, lang, content, label);
+  const trace = el.querySelector('.sb4-ring .trace'), echo = el.querySelector('.sb4-ring .echo'), core = el.querySelector('.sb4-core');
+  const cards = [...el.querySelectorAll('.sb4-card')];
+  const lvl = levelEmitter(el), st = stateEmitter(el), set = classSetter();
+  const hum = humMount(el.querySelector('.sb4-hum'), { state: 'done', follow: true, poke: true });
+  hum.pause(); // Hum moves only while the band runs (respects off, Pause, offscreen and hidden from the first frame)
+  const onLevel = (e) => hum.setLevel(e.detail.level);
+  const onState = (e) => hum.setState(e.detail.state);
+  el.addEventListener('band:level', onLevel); el.addEventListener('band:state', onState);
+  let amp = STATIC_AMP, prev = STATIC_AMP;
+
+  const runner = createRunner(el, {
+    fps: 30,
+    frame(tms) {
+      const x = tms % P, t = tms / 1000;
+      let speaking = false;
+      for (const [b, e] of PHRASES) if (x > b && x < e) speaking = true;
+      const target = speaking ? 0.2 + talk(tms, 9) * 0.95 : 0.12;
+      amp += (target - amp) * (target > amp ? 0.5 : 0.2);
+      trace.setAttribute('d', ring(t, amp));
+      echo.setAttribute('d', ring(t - 0.25, prev * 0.85)); prev += (amp - prev) * 0.3;
+      cards.forEach((c, i) => set(c, 'hid', x < EMIT[i]));
+      const emitting = EMIT.some((e) => x >= e && x < e + 450);
+      set(core, 'emit', emitting);
+      set(el, 'fade', x > P - 500);
+      lvl.emit(speaking ? clamp(amp * 0.9) : 0);
+      st(x >= DONE ? 'done' : EMIT.some((e) => x >= e && x < e + 1100) ? 'acting' : 'listening');
+    },
+    onMode(m) { if (m === 'off') restore(); },
+    onRun(on) { if (on) hum.resume(); else { hum.pause(); lvl.zero(); } },
+  });
+
+  function restore() {
+    set.reset();
+    el.querySelectorAll('.hid,.emit').forEach((n) => n.classList.remove('hid', 'emit'));
+    el.classList.remove('fade');
+    trace.setAttribute('d', ring(STATIC_T, STATIC_AMP)); echo.setAttribute('d', ring(STATIC_T - 0.25, STATIC_AMP * 0.8));
+    hum.setState('done');
+  }
+  const ctl = {
+    el, hum,
+    unmount() {
+      runner.destroy(); restore(); lvl.zero();
+      el.removeEventListener('band:level', onLevel); el.removeEventListener('band:state', onState);
+      hum.destroy(); cleanHum(el.querySelector('.sb4-hum svg.mx'), 'done'); release(el, ctl);
+    },
+  };
+  return register(el, ctl);
+}
+const unmount = unregister;
+
+return { content, label, markup, mount, unmount };
+})();
+__M.band5 = (() => { "use strict";
+// Band 5 · Hairlines that ring (wildcard). The page's own 1 px hairlines become four strings.
+// A short "voice" phrase plucks them in order, and so does your pointer when it crosses one
+// (tap on touch). Each string carries one step as a note that rides its vibration. At rest
+// nothing runs: the loop sleeps until the next pluck, so the band costs nothing while quiet.
+const { esc, f1, clamp, createRunner, levelEmitter, stateEmitter, register, unregister, release, ensureMarkup, wrap, pickLang, classSetter } = __M.shared;
+const BAND = 5;
+const COPY = {
+  en: {
+    label: 'Four hairlines ring like strings when a voice or your pointer plucks them. On them, in order: Listens, Writes the notes, Prepares the actions, You approve.',
+    notes: ['Listens', 'Writes the notes', 'Prepares the actions', 'You approve'],
+  },
+  pl: {
+    label: 'Cztery cienkie linie drgają jak struny, gdy trąca je głos albo Twój kursor. Na nich, po kolei: Słucha, Pisze notatki, Przygotowuje akcje, Ty zatwierdzasz.',
+    notes: ['Słucha', 'Pisze notatki', 'Przygotowuje akcje', 'Ty zatwierdzasz'],
+  },
+};
+const YS = [34, 67, 100, 133], W = 1000, NP = 64, MODES = 5, AMAX = 24;
+const flat = (y) => `M0 ${y}H${W}`;
+
+function content(lang) {
+  const c = COPY[lang] || COPY.en;
+  const lines = YS.map((y) => `<path class="hl" d="${flat(y)}" vector-effect="non-scaling-stroke"/><path class="vib" d="${flat(y)}" stroke-opacity="0" vector-effect="non-scaling-stroke"/>`).join('');
+  const notes = c.notes.map((n, i) => `<span class="sb5-note n${i}" data-i="${i}"><span class="k">${i + 1}</span>${esc(n)}</span>`).join('');
+  return `<svg class="sb5-str" viewBox="0 0 ${W} 168" preserveAspectRatio="none" aria-hidden="true" focusable="false">${lines}</svg><div class="sb-in sb5-in">${notes}</div>`;
+}
+const label = (lang) => (COPY[lang] || COPY.en).label;
+const markup = (lang = 'en') => wrap(BAND, lang, label(lang), content(lang));
+
+function mount(el, opts = {}) {
+  const lang = pickLang(el, opts);
+  ensureMarkup(el, BAND, lang, content, label);
+  const vib = [...el.querySelectorAll('.sb5-str .vib')], notes = [...el.querySelectorAll('.sb5-note')];
+  const lvl = levelEmitter(el), st = stateEmitter(el), set = classSetter();
+  // one damped oscillator per mode per string
+  const S = YS.map((y) => ({ y, q: new Float32Array(MODES), v: new Float32Array(MODES), e: 0 }));
+  const OM = [...Array(MODES)].map((_, n) => 2 * Math.PI * 2.6 * (n + 1) ** 0.9), GA = OM.map((_, n) => 1.4 + 0.5 * n);
+  let box = null, noteX = [], lastPtr = null, userAt = -1e9, timers = [], quiet = true, plays = 0, wasIn = false;
+  const REST = 0.04 * 0.04; // per-string energy below ~1 px of amplitude: snap flat and sleep
+
+  const measure = () => {
+    box = el.getBoundingClientRect();
+    noteX = notes.map((n) => { const r = n.getBoundingClientRect(); return clamp((r.left + r.width / 2 - box.left) / box.width, 0.02, 0.98); });
+  };
+  function pluck(i, p, s) {
+    const str = S[i];
+    for (let n = 0; n < MODES; n++) str.v[n] += s * Math.sin((n + 1) * Math.PI * p) * OM[n] / (n + 1) ** 1.2;
+    set(notes[i], 'hit', true); clearTimeout(notes[i].__t); notes[i].__t = setTimeout(() => set(notes[i], 'hit', false), 380);
+    quiet = false; runner.wake();
+  }
+  const disp = (str, x) => { let d = 0; for (let n = 0; n < MODES; n++) d += str.q[n] * Math.sin((n + 1) * Math.PI * x); return d; };
+
+  // pointer: crossing a string plucks it where you crossed; a tap plucks the nearest one
+  const onMove = (e) => {
+    if (runner.mode !== 'on' || e.pointerType === 'touch') return;
+    if (!box) measure();
+    const b = el.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = e.clientY - b.top;
+    if (lastPtr) for (let i = 0; i < 4; i++) if ((lastPtr.y - YS[i]) * (y - YS[i]) < 0) { userAt = performance.now(); pluck(i, clamp(x, 0.02, 0.98), clamp(Math.abs(y - lastPtr.y) / 40, 0.25, 1)); }
+    lastPtr = { y };
+  };
+  const onLeave = () => { lastPtr = null; };
+  const onDown = (e) => {
+    if (runner.mode !== 'on') return;
+    const b = el.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = e.clientY - b.top;
+    let i = 0; YS.forEach((yy, k) => { if (Math.abs(yy - y) < Math.abs(YS[i] - y)) i = k; });
+    userAt = performance.now(); pluck(i, clamp(x, 0.02, 0.98), 0.8);
+  };
+  el.addEventListener('pointermove', onMove, { passive: true });
+  el.addEventListener('pointerleave', onLeave);
+  el.addEventListener('pointerdown', onDown);
+  addEventListener('resize', measure);
+
+  // the voice: a phrase that plays the four steps in order, then a soft chord. Three times per
+  // visit (every 9 s), then the band rests until the pointer plucks or the band re-enters the view.
+  function phrase() {
+    timers.forEach(clearTimeout); timers = [];
+    if (plays >= 3) return;
+    plays++;
+    const go = (ms, f) => timers.push(setTimeout(() => { if (runner.running && performance.now() - userAt > 2500) f(); }, ms));
+    if (!box) measure();
+    [0, 1, 2, 3].forEach((i, k) => go(200 + k * 420, () => pluck(i, noteX[i], 0.75)));
+    go(2100, () => S.forEach((s, i) => pluck(i, 0.5 + (i - 1.5) * 0.05, 0.3)));
+    timers.push(setTimeout(phrase, 9000));
+  }
+
+  const runner = createRunner(el, {
+    fps: 60,
+    frame(t, dtms) {
+      const dt = Math.min(dtms, 34) / 1000;
+      let total = 0;
+      S.forEach((str, i) => {
+        let e = 0;
+        for (let n = 0; n < MODES; n++) { // semi-implicit Euler, two substeps for stability
+          for (let k = 0; k < 2; k++) { const h = dt / 2; str.v[n] += (-OM[n] * OM[n] * str.q[n] - 2 * GA[n] * str.v[n]) * h; str.q[n] += str.v[n] * h; }
+          e += str.q[n] * str.q[n] + (str.v[n] / OM[n]) ** 2;
+        }
+        str.e = e; total += e;
+        if (e < REST && str.flat) return;
+        str.flat = e < REST;
+        if (str.flat) { str.q.fill(0); str.v.fill(0); vib[i].setAttribute('d', flat(str.y)); vib[i].setAttribute('stroke-opacity', '0'); notes[i].style.setProperty('--dy', '0px'); return; }
+        let d = '';
+        for (let k = 0; k <= NP; k++) { const x = k / NP; d += (k ? 'L' : 'M') + f1(x * W) + ' ' + f1(str.y + clamp(disp(str, x), -1, 1) * AMAX); }
+        vib[i].setAttribute('d', d);
+        vib[i].setAttribute('stroke-opacity', f1(clamp((Math.sqrt(e) - 0.04) * 7)));
+        notes[i].style.setProperty('--dy', f1(clamp(disp(str, noteX[i] || 0.5), -1, 1) * AMAX) + 'px');
+      });
+      quiet = S.every((x) => x.flat);
+      lvl.emit(clamp(Math.sqrt(total) * 1.4));
+      st(quiet ? 'idle' : 'listening');
+      if (quiet) lvl.zero();
+    },
+    idle: () => quiet,
+    onMode(m) { if (m === 'off') restore(); },
+    onRun(on) { if (on) { measure(); if (!wasIn) plays = 0; wasIn = true; phrase(); } else { timers.forEach(clearTimeout); timers = []; lvl.zero(); wasIn = runner.inView; } },
+  });
+
+  function restore() {
+    set.reset();
+    S.forEach((s, i) => { s.q.fill(0); s.v.fill(0); s.flat = true; vib[i].setAttribute('d', flat(s.y)); vib[i].setAttribute('stroke-opacity', '0'); notes[i].style.removeProperty('--dy'); notes[i].classList.remove('hit'); if (!notes[i].getAttribute('style')) notes[i].removeAttribute('style'); });
+    quiet = true;
+  }
+  const ctl = {
+    el,
+    unmount() {
+      runner.destroy(); timers.forEach(clearTimeout); restore(); lvl.zero();
+      el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerleave', onLeave); el.removeEventListener('pointerdown', onDown);
+      removeEventListener('resize', measure); release(el, ctl);
+    },
+    pluck: (i, p = 0.5, s = 0.8) => pluck(i, p, s),
+  };
+  return register(el, ctl);
+}
+const unmount = unregister;
+
+return { content, label, markup, mount, unmount };
+})();
+return __M; })();
+
 (function(){
 'use strict';
 var d=document, root=d.documentElement, W=window;
@@ -1249,90 +2541,44 @@ Seq.prototype.stop=function(){clearTimeout(this.t);this.t=null;this.paused=false
 function watch(el,cb,opt){if(!el||!('IntersectionObserver' in W))return;new IntersectionObserver(function(es){es.forEach(function(en){cb(en.isIntersecting,en)})},opt||{threshold:.25}).observe(el)}
 var pageVisible=!d.hidden;d.addEventListener('visibilitychange',function(){pageVisible=!d.hidden;listeners.forEach(function(f){f(motion())})});
 
-/* ======================= mascot adapter ======================= */
-/* Contract (NOTES.md): the host owns #mascot-slot. It writes data-state and --lx/--ly (-1..1) on it.
-   A replacement module renders inside the slot and may also implement setState/lookAt/poke/destroy. */
+/* ======================= mascot: Hum in #mascot-slot ======================= */
+/* The host owns #mascot-slot (NOTES.md §6 and "G3 integration"). Hum's SVG is prerendered in the slot
+   (mascot-v2 layer 0: CSS only). boot() mounts the mascot-v2 runtime on it after load + idle (layer 1:
+   pointer follow, voice level, poke). The page drives it with setState / lookEl / setLevel / pause. */
 var Mascot=(function(){
-  var slot=$('#mascot-slot'), impl=null, lastState=slot.getAttribute('data-state');
+  var slot=$('#mascot-slot'), svg=$('svg.mx',slot), impl=null, lastState=slot.getAttribute('data-state'), held=false, looking=false;
   var STATES=['idle','listening','thinking','acting','done','sleeping','error'];
   function setState(s){
     if(STATES.indexOf(s)<0||s===lastState)return; lastState=s; slot.setAttribute('data-state',s);
-    if(impl&&impl.setState)try{impl.setState(s)}catch(e){}
+    if(impl)impl.setState(s);else if(svg)svg.setAttribute('data-state',s);
   }
-  function look(x,y){
-    x=Math.max(-1,Math.min(1,x));y=Math.max(-1,Math.min(1,y));
-    slot.style.setProperty('--lx',x.toFixed(3));slot.style.setProperty('--ly',y.toFixed(3));
-    if(impl&&impl.lookAt)try{impl.lookAt(x,y)}catch(e){}
+  function lookEl(el){looking=!!el;if(impl)impl.lookAt(el||null)}
+  function poke(){if(impl&&motion()!=='off')impl.poke()}
+  function setLevel(v){if(impl)impl.setLevel(v)}
+  function pause(on){held=on;if(impl){on?impl.pause():impl.resume()}}
+  function mount(){
+    if(impl||!svg)return;
+    if(motion()==='off')LintelMods.core.setMotion('reduce');
+    impl=LintelMods.hum.mount(svg,{state:lastState,follow:true,poke:false,sleepAfter:0});
+    slot.classList.add('ext');slot.setAttribute('data-variant','a');
+    if(held)impl.pause();
   }
-  function poke(){slot.classList.remove('poke');void slot.offsetWidth;slot.classList.add('poke');setTimeout(function(){slot.classList.remove('poke')},360);if(impl&&impl.poke)try{impl.poke()}catch(e){}}
-  /* Loaded only when #mascot=a|b|c|d is in the URL, so the default load makes one request and logs nothing.
-     1) docs/redesign/mascot-v2/<concept>/<name>.js (the mascot-v2 runtime: mount(el, opts), lookAt(el|{x,y}|null), pause/resume)
-     2) fallback: docs/redesign/mascot-v2/index.js exporting mount(slot, {variant,state,motion}) (generic contract, NOTES.md §6) */
-  var V2={a:'a-hum/hum',b:'b-mochi/mochi',c:'c-notch/notch',d:'d-porter/porter'}, links=[];
-  function css(href){return new Promise(function(res){var l=d.createElement('link');l.rel='stylesheet';l.href=href;l.onload=l.onerror=res;d.head.appendChild(l);links.push(l)})}
-  function unmount(){if(impl&&impl.destroy)try{impl.destroy()}catch(e){}impl=null;links.forEach(function(l){l.remove()});links=[];slot.classList.remove('ext','v2');slot.removeAttribute('data-variant')}
-  function mountModule(variant){
-    var base=new URL('../../mascot-v2/',location.href).href;
-    unmount();
-    var v2=Promise.all([css(base+'core.css'),css(base+V2[variant]+'.css')]).then(function(){return import(base+V2[variant]+'.js')}).then(function(mod){
-      if(!mod||typeof mod.mount!=='function')throw 0;
-      if(motion()==='off')return import(base+'core.js').then(function(c){if(c.setMotion)c.setMotion('reduce');return mod});
-      return mod;
-    }).then(function(mod){var api=mod.mount(slot,{state:lastState,follow:true,poke:false,sleepAfter:0});api.v2=true;slot.classList.add('v2');return api});
-    return v2.catch(function(){
-      links.forEach(function(l){l.remove()});links=[];
-      return import(base+'index.js').then(function(mod){if(!mod||typeof mod.mount!=='function')throw 0;return Promise.resolve(mod.mount(slot,{variant:variant,state:lastState,motion:motion()}))});
-    }).then(function(api){
-      impl=api||{};slot.classList.add('ext');slot.setAttribute('data-variant',variant);
-      if(impl.setState)try{impl.setState(lastState)}catch(e){}
-      if(motion()==='paused'&&impl.pause)impl.pause();
-    }).catch(function(){unmount()});
-  }
-  function lookEl(el){if(impl&&impl.v2&&impl.lookAt){try{impl.lookAt(el||null)}catch(e){}return true}return false}
-  function pause(on){if(!impl)return;try{on?impl.pause&&impl.pause():impl.resume&&impl.resume()}catch(e){}}
-  function fromHash(){
-    var m=/(?:^#|&)mascot=([a-d])\b/.exec(location.hash);
-    if(m){if(m[1]!==slot.getAttribute('data-variant'))mountModule(m[1])}
-    else if(impl||links.length)unmount();
-  }
-  W.addEventListener('hashchange',fromHash);fromHash();
-  return {slot:slot,setState:setState,look:look,poke:poke,lookEl:lookEl,pause:pause,state:function(){return lastState}};
+  return {slot:slot,setState:setState,lookEl:lookEl,poke:poke,setLevel:setLevel,pause:pause,mount:mount,looking:function(){return looking},state:function(){return lastState},api:function(){return impl}};
 })();
 W.LintelMascot=Mascot;
 
 var M=Mascot.slot, lastPointer=0, lastInput=performance.now();
-function gazeAt(el){
-  if(!el||performance.now()-lastPointer<2500)return;
-  if(Mascot.lookEl(el))return;
-  var a=M.getBoundingClientRect(),b=el.getBoundingClientRect();
-  var dx=(b.left+b.width/2)-(a.left+a.width/2), dy=(b.top+b.height/2)-(a.top+a.height/2);
-  Mascot.look(dx/260,dy/220);
-}
-function gazeHome(){if(performance.now()-lastPointer>2500){if(!Mascot.lookEl(null))Mascot.look(0,0)}}
-onMotion(function(m){Mascot.pause(m!=='on'||!pageVisible)});
+/* demo gaze: look at an element unless the visitor moved the pointer in the last 2.5 s (then Hum follows the pointer) */
+function gazeAt(el){if(!el||performance.now()-lastPointer<2500)return;Mascot.lookEl(el)}
+function gazeHome(){if(performance.now()-lastPointer>2500)Mascot.lookEl(null)}
+/* Hum pauses with the page motion, a hidden tab, or while it sits out next to a band's own Hum */
+var sitout=false;
+function syncMascotPause(){Mascot.pause(motion()!=='on'||!pageVisible||sitout)}
+onMotion(syncMascotPause);
 
-/* layer 1: pointer tracking, rAF-throttled, only with a fine pointer and motion allowed */
-if(hoverOK){
-  var px=0,py=0,raf=0;
-  W.addEventListener('pointermove',function(e){
-    px=e.clientX;py=e.clientY;lastPointer=lastInput=performance.now();wake();
-    if(motion()==='off'||raf)return;
-    raf=requestAnimationFrame(function(){raf=0;var a=M.getBoundingClientRect();Mascot.look((px-(a.left+a.width/2))/320,(py-(a.top+a.height/2))/260)});
-  },{passive:true});
-}
+if(hoverOK)W.addEventListener('pointermove',function(){lastPointer=lastInput=performance.now();wake();if(Mascot.looking())Mascot.lookEl(null)},{passive:true});
 M.addEventListener('click',function(){Mascot.poke()});
-M.addEventListener('pointerenter',function(){if(motion()!=='off')Mascot.poke()});
-
-/* blink scheduler */
-(function blinkLoop(){
-  var wait=2400+Math.random()*3600;
-  setTimeout(function(){
-    var s=Mascot.state();
-    if(live()&&pageVisible&&s!=='done'&&s!=='sleeping'){M.classList.add('blink');setTimeout(function(){M.classList.remove('blink')},140);
-      if(Math.random()<.2)setTimeout(function(){M.classList.add('blink');setTimeout(function(){M.classList.remove('blink')},120)},260)}
-    blinkLoop();
-  },wait);
-})();
+M.addEventListener('pointerenter',function(){Mascot.poke()});
 
 /* sleep after 20 s without input while docked; any input wakes it */
 var asleep=false, beforeSleep='idle';
@@ -1352,6 +2598,7 @@ function setDock(on){
     M.classList.toggle('docked',on);M.classList.remove('enter');
     requestAnimationFrame(function(){M.classList.remove('swap');if(on&&motion()!=='off')M.classList.add('enter')});
   });
+  if(Bands)Bands.repick();
   if(on){sectionState()}else if(!asleep){Hero.mood()}
 }
 watch(heroCol,function(vis){setDock(!vis)},{threshold:0});
@@ -1359,7 +2606,7 @@ watch(heroCol,function(vis){setDock(!vis)},{threshold:0});
 /* section moods while docked */
 var sections=$$('[data-mstate]'), activeSection=null, owners={};
 function sectionState(){
-  if(!docked||asleep)return;
+  if(!docked||asleep||bandDriver)return;
   var s=activeSection; if(!s)return;
   if(owners[s.id]&&owners[s.id]())return; /* a running demo drives the mascot */
   Mascot.setState(s.getAttribute('data-mstate'));
@@ -1565,12 +2812,12 @@ $$('[role=tablist]').forEach(function(list){
 
 /* ======================= integrations: connect toggles, marquee, gaze ======================= */
 (function(){
-  $$('#igrid .conn').forEach(function(b){b.addEventListener('click',function(){
+  $$('.igrid .conn').forEach(function(b){b.addEventListener('click',function(){
     var on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));
     var nm=b.closest('.it').querySelector('.nm').textContent;b.setAttribute('aria-label',(on?'Disconnect ':'Connect ')+nm);
     Mascot.setState(on?'done':'idle');if(on)Mascot.poke();gazeAt(b);
   })});
-  $$('#igrid .it').forEach(function(t){t.addEventListener('pointerenter',function(){gazeAt(t)})});
+  $$('.igrid .it').forEach(function(t){t.addEventListener('pointerenter',function(){gazeAt(t)})});
   var mq=$('#marq'), b=$('[data-marq=pause]'), inView=false, userPaused=false;
   function sync(){var run=live()&&inView&&pageVisible&&!userPaused;mq.classList.toggle('loop',motion()!=='off');mq.classList.toggle('stopped',!run);
     var p=userPaused||motion()==='paused';b.setAttribute('aria-pressed',String(p));$('span',b).textContent=p?'Play':'Pause';
@@ -1603,36 +2850,69 @@ $$('[role=tablist]').forEach(function(list){
   $$('.kbd',panel).forEach(function(k){k.addEventListener('pointerenter',function(){press(k)})});
 })();
 
-/* ======================= pixel bands ======================= */
-function Pix(band,seed){
-  var grid=$('.pix-grid',band), cells=[], cols=0, rows=5, hot=[], rnd=seed;
-  function r(){rnd=(rnd*16807)%2147483647;return (rnd-1)/2147483646}
-  function build(){
-    var w=band.clientWidth;cols=Math.max(8,Math.floor((w+4)/20));rnd=seed;
-    var f=d.createDocumentFragment();cells=[];
-    for(var i=0;i<cols*rows;i++){var c=d.createElement('i'),x=r();
-      if(x<.03)c.className='l4';else if(x<.08)c.className='l3';else if(x<.17)c.className='l2';else if(x<.33)c.className='l1';
-      if(r()<.12)c.className+=' tw d'+Math.floor(r()*8);
-      f.appendChild(c);cells.push(c)}
-    grid.textContent='';grid.appendChild(f);
+/* ======================= sound bands (src/bands) and their hooks for Hum ======================= */
+/* #pix1 / #pix2 hold prerendered bands; CSS shows one per slot (html[data-sb], set before paint from ?band).
+   Only the visible one is mounted. Bands 2 and 4 carry their own Hum, handed over with the slot Hum (syncSit)
+   so two Hums never share a viewport. Bands 1, 3 and 5 have no Hum: while one is
+   in view and Hum is docked, it drives Hum through band:state and band:level. */
+var bandDriver=null;
+var Bands=(function(){
+  var mounted=[], last={}, humTop=new Set(), humAny=new Set(), humEls=[], inView=new Set(), slotSeen=true;
+  function own(el){var n=el.getAttribute('data-band');return n==='2'||n==='4'}
+  function shown(){return $$('.bslot>.sb').filter(function(el){return getComputedStyle(el).display!=='none'})}
+  function pickDriver(){
+    var next=null;inView.forEach(function(el){if(!next)next=el});
+    if(!docked||asleep)next=null;
+    if(next===bandDriver)return;
+    bandDriver=next;
+    if(next){Mascot.lookEl(null);Mascot.setState(last[next.getAttribute('data-band')]||'listening')}
+    else{Mascot.setLevel(null);sectionState()}
   }
-  function at(cx,cy){return (cx<0||cy<0||cx>=cols||cy>=rows)?null:cells[cy*cols+cx]}
-  function trail(){
-    if(!live())return;var y=Math.floor(r()*rows),x=0;
-    (function step(){if(x>=cols||!live())return;var c=at(x,y);if(c){c.classList.add('trail');setTimeout(function(){c.classList.remove('trail')},650)}
-      x++;var m=r();y=Math.max(0,Math.min(rows-1,y+(m<.3?-1:m>.7?1:0)));setTimeout(step,28)})();
+  /* handover: a band Hum in the upper 60 % of the viewport owns it (the slot Hum sits out); a band Hum lower
+     down fades out only while the slot Hum is itself on screen (below the nav, or docked). Exactly one Hum is visible at any scroll position. */
+  function syncSit(){
+    var on=humTop.size>0;
+    humEls.forEach(function(el){el.classList.toggle('hum-out',!on&&slotSeen&&humAny.has(el))});
+    if(on===sitout)return;sitout=on;M.classList.toggle('sitout',on);syncMascotPause();
   }
-  build();
-  var rt;W.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(build,200)});
-  if(hoverOK)band.addEventListener('pointermove',function(e){
-    if(motion()==='off')return;
-    var g=grid.getBoundingClientRect();var gx=Math.floor((e.clientX-g.left)/20),gy=Math.floor((e.clientY-g.top)/20);
-    hot.forEach(function(c){c.classList.remove('hot')});hot=[];
-    for(var dy=-1;dy<=1;dy++)for(var dx=-2;dx<=2;dx++){if(Math.abs(dx)+Math.abs(dy)>2)continue;var c=at(gx+dx,gy+dy);if(c){c.classList.add('hot');hot.push(c)}}
+  function mount(){
+    if(mounted.length)return;
+    /* is the slot Hum itself on screen (below the sticky nav)? If not, a lower band Hum stays visible */
+    if('IntersectionObserver' in W)new IntersectionObserver(function(es){slotSeen=es[es.length-1].isIntersecting;syncSit()},{rootMargin:'-64px 0px 0px 0px'}).observe(M);
+    shown().forEach(function(el){
+      var n=el.getAttribute('data-band'), mod=LintelMods['band'+n];if(!mod)return;
+      mounted.push(mod.mount(el,{lang:'en'}));
+      if('IntersectionObserver' in W){
+        if(own(el)){
+          var h=$('.sb-hum',el)||el;humEls.push(el);
+          new IntersectionObserver(function(es){es.forEach(function(en){en.isIntersecting?humAny.add(el):humAny.delete(el)});syncSit()}).observe(h);
+          new IntersectionObserver(function(es){es.forEach(function(en){en.isIntersecting?humTop.add(el):humTop.delete(el)});syncSit()},{rootMargin:'0px 0px -40% 0px'}).observe(h);
+        }
+        else new IntersectionObserver(function(es){es.forEach(function(en){en.isIntersecting?inView.add(el):inView.delete(el)});pickDriver()},{threshold:.5}).observe(el);
+      }
+    });
+  }
+  d.addEventListener('band:state',function(e){
+    var el=e.target;if(!el.getAttribute||own(el))return;last[el.getAttribute('data-band')]=e.detail.state;
+    if(el===bandDriver&&!asleep)Mascot.setState(e.detail.state);
   });
-  band.addEventListener('pointerleave',function(){hot.forEach(function(c){c.classList.remove('hot')});hot=[]});
-  watch(band,function(v){if(v)trail()},{threshold:.6});
-}
+  d.addEventListener('band:level',function(e){
+    if(e.target!==bandDriver)return;var v=e.detail.level;Mascot.setLevel(v>0?v:null); /* a final 0 hands the voice back to Hum */
+  });
+  return {mount:mount,repick:pickDriver,mounted:function(){return mounted},driver:function(){return bandDriver}};
+})();
+W.LintelBands=Bands;
+
+/* dev-only band switcher: keep the other query params, mark the current choice */
+(function(){
+  var cur=root.getAttribute('data-sb')||'0';
+  $$('.devsw a[data-b]').forEach(function(a){
+    var b=a.getAttribute('data-b'), u=new URL(location.href);
+    if(b==='0')u.searchParams.delete('band');else u.searchParams.set('band',b);
+    a.href=u.pathname+(u.search||'?');
+    if(b===cur)a.setAttribute('aria-current','true');
+  });
+})();
 
 /* ======================= eyebrow cursors and the reveal fallback ======================= */
 (function(){
@@ -1651,7 +2931,7 @@ function Pix(band,seed){
 
 /* ======================= start after load + idle (never before LCP) ======================= */
 function boot(){
-  Pix($('#pix1'),7);Pix($('#pix2'),11);
+  Mascot.mount();Bands.mount();
   if(motion()==='off'){Mascot.setState('done');return}
   setTimeout(function(){Hero.start()},900);
 }

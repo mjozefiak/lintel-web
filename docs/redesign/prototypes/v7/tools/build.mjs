@@ -1,7 +1,90 @@
-// Concatenates src/ into one self-contained index.html.
+// Builds one self-contained index.html from src/ (no network, no external files at runtime).
+//  - CSS: src/style.css + mascot-v2 core/Hum CSS + band CSS (src/bands/), plus logo brand classes
+//    generated from assets/logos/brand-colors.json.
+//  - JS: the ES modules (mascot-v2 core.js, a-hum/hum.js, src/bands/shared.js, band1..5.js) are
+//    inlined as one classic script by a tiny module wrapper below (each module becomes a function
+//    scope; `import {a as b}` becomes a destructure of the dependency's exports). Then src/app.js.
+//  - HTML: src/body.html with prerendered bands (<!--BANDS:...-->, markup('en') run in Node),
+//    Hum's SVG in the mascot slot (<!--HUM-->) and the logo sprite (<!--LOGOS-->).
 import fs from 'fs'; import path from 'path'; import url from 'url';
 const dir = path.dirname(path.dirname(url.fileURLToPath(import.meta.url)));
-const r = f => fs.readFileSync(path.join(dir, 'src', f), 'utf8');
-const out = r('shell.html').replace('/*STYLE*/', () => r('style.css')).replace('<!--BODY-->', () => r('body.html')).replace('/*APP*/', () => r('app.js'));
-fs.writeFileSync(path.join(dir, 'index.html'), out);
-console.log('index.html', out.length, 'bytes');
+const R = (...p) => path.join(dir, ...p);
+const read = (f) => fs.readFileSync(f, 'utf8');
+
+/* ---------------- modules -> one classic script ---------------- */
+const MODS = [
+  ['core', R('../../mascot-v2/core.js')],
+  ['hum', R('../../mascot-v2/a-hum/hum.js')],
+  ['shared', R('src/bands/shared.js')],
+  ...[1, 2, 3, 4, 5].map((n) => ['band' + n, R(`src/bands/band${n}.js`)]),
+];
+const keyOf = (spec) => { const b = path.basename(spec, '.js'); return MODS.find(([k]) => k === b) ? b : null; };
+function wrapModule(key, src) {
+  const names = [];
+  src = src.replace(/^import\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"];?\s*$/gm, (_, list, spec) => {
+    const dep = keyOf(spec); if (!dep) throw new Error(`${key}: unknown import ${spec}`);
+    return `const {${list.replace(/\s+as\s+/g, ': ')}} = __M.${dep};`;
+  });
+  if (/^\s*import\s/m.test(src)) throw new Error(`${key}: unsupported import form`);
+  src = src.replace(/^export\s+(async\s+function|function|const|let|class)\s+([A-Za-z_$][\w$]*)/gm, (_, kind, name) => { names.push(name); return `${kind} ${name}`; });
+  if (/^\s*export\s/m.test(src)) throw new Error(`${key}: unsupported export form`);
+  return `__M.${key} = (() => { "use strict";\n${src}\nreturn { ${names.join(', ')} };\n})();\n`;
+}
+const modules = `/* inlined ES modules: mascot-v2 (core, a-hum) and the sound bands (src/bands) */\nconst LintelMods = (() => { const __M = {};\n${MODS.map(([k, f]) => wrapModule(k, read(f))).join('')}return __M; })();\n`;
+
+/* ---------------- prerender: bands and Hum (the modules are Node-safe) ---------------- */
+const bands = {};
+for (let n = 1; n <= 5; n++) bands[n] = await import(url.pathToFileURL(R(`src/bands/band${n}.js`)).href);
+const hum = await import(url.pathToFileURL(R('../../mascot-v2/a-hum/hum.js')).href);
+const humSlot = hum.markup.replace('data-state="idle"', 'data-state="done"').replace('width="128" height="128"', 'width="92" height="92"');
+
+/* ---------------- logos: sprite + brand classes ---------------- */
+const LOGOS = R('assets/logos');
+const brand = JSON.parse(read(path.join(LOGOS, 'brand-colors.json')));
+const slugs = fs.readdirSync(LOGOS).filter((f) => f.endsWith('.svg')).map((f) => f.slice(0, -4)).sort();
+// Zoom's mark is a wordmark: crop its symbol to the letters so it reads at tile size (same path, unaltered).
+const VIEWBOX = { zoom: '0 8.85 24 6.3' };
+const sprite = slugs.map((s) => {
+  const svg = read(path.join(LOGOS, s + '.svg'));
+  const vb = VIEWBOX[s] || /viewBox="([^"]+)"/.exec(svg)[1];
+  const paths = [...svg.matchAll(/<path[^>]*\sd="([^"]+)"/g)].map((m) => `<path d="${m[1]}"/>`).join('');
+  if (!paths) throw new Error('no path in ' + s);
+  return `  <symbol id="lg-${s}" viewBox="${vb}">${paths}</symbol>`;
+}).join('\n');
+// WCAG 1.4.11 (non-text, 3:1): a brand colour that is too dark/light on the theme's card falls back to --ink.
+const lum = (hex) => { const c = hex.replace('#', '').match(/../g).map((x) => parseInt(x, 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const CARD = { dark: '#26221E', light: '#FFFFFF' };
+const brandReport = [];
+const brandCss = slugs.filter((s) => brand[s]).map((s) => {
+  const hex = brand[s].toUpperCase();
+  const d = contrast(hex, CARD.dark), l = contrast(hex, CARD.light);
+  brandReport.push({ slug: s, hex, dark: +d.toFixed(2), light: +l.toFixed(2) });
+  return `.b-${s}{--brand-d:${d >= 3 ? hex : 'var(--ink)'};--brand-l:${l >= 3 ? hex : 'var(--ink)'}}`;
+}).join('\n');
+const logoCss = `/* generated by tools/build.mjs from assets/logos/brand-colors.json (logo-only colours, not Lintel tokens) */
+${brandCss}
+.logo{--brand:var(--brand-d)}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .logo{--brand:var(--brand-l)}}
+:root[data-theme="light"] .logo{--brand:var(--brand-l)}`;
+
+/* ---------------- assemble ---------------- */
+const css = [
+  read(R('src/style.css')).replace('/*LOGOCSS*/', () => logoCss),
+  '/* ===== mascot-v2 runtime + Hum (docs/redesign/mascot-v2) ===== */', read(R('../../mascot-v2/core.css')), read(R('../../mascot-v2/a-hum/hum.css')),
+  '/* ===== sound bands (src/bands) ===== */', ...['shared', 'band1', 'band2', 'band3', 'band4', 'band5'].map((f) => read(R(`src/bands/${f}.css`))),
+].join('\n');
+let body = read(R('src/body.html'))
+  .replace('<!--LOGOS-->', () => sprite.trimStart())
+  .replace('<!--HUM-->', () => humSlot)
+  .replace(/<!--BANDS:([\d,]+)-->/g, (_, list) => list.split(',').map((n) => bands[n].markup('en')).join(''));
+for (const m of ['<!--', '/*LOGOCSS*/']) if (body.includes(m + 'BANDS') || body.includes('<!--HUM-->') || body.includes('<!--LOGOS-->')) throw new Error('placeholder left');
+const out = read(R('src/shell.html'))
+  .replace('/*STYLE*/', () => css)
+  .replace('<!--BODY-->', () => body)
+  .replace('/*MODULES*/', () => modules)
+  .replace('/*APP*/', () => read(R('src/app.js')));
+const sm = /<[^>]*\sstyle=/.exec(body); if (sm) console.error(body.slice(sm.index - 200, sm.index + 80)); if (sm) throw new Error('style="" attribute in output');
+fs.writeFileSync(R('index.html'), out);
+fs.writeFileSync(R('tools/brand-contrast.json'), JSON.stringify(brandReport, null, 2));
+console.log('index.html', out.length, 'bytes;', slugs.length, 'logos;', 'brand fallbacks:', brandReport.filter((b) => b.dark < 3 || b.light < 3).map((b) => `${b.slug}(${b.dark < 3 ? 'dark' : ''}${b.light < 3 ? ' light' : ''})`).join(', '));

@@ -1,0 +1,86 @@
+[
+  {
+    "slug": "chatgpt",
+    "hex": "#412991",
+    "dark": 1.47,
+    "light": 10.76
+  },
+  {
+    "slug": "claude",
+    "hex": "#D97757",
+    "dark": 5.06,
+    "light": 3.12
+  },
+  {
+    "slug": "gmail",
+    "hex": "#EA4335",
+    "dark": 4.02,
+    "light": 3.92
+  },
+  {
+    "slug": "google-calendar",
+    "hex": "#4285F4",
+    "dark": 4.43,
+    "light": 3.56
+  },
+  {
+    "slug": "google-meet",
+    "hex": "#00897B",
+    "dark": 3.66,
+    "light": 4.32
+  },
+  {
+    "slug": "jira",
+    "hex": "#0052CC",
+    "dark": 2.31,
+    "light": 6.82
+  },
+  {
+    "slug": "linear",
+    "hex": "#5E6AD2",
+    "dark": 3.36,
+    "light": 4.7
+  },
+  {
+    "slug": "microsoft-outlook",
+    "hex": "#0078D4",
+    "dark": 3.49,
+    "light": 4.53
+  },
+  {
+    "slug": "microsoft-teams",
+    "hex": "#6264A7",
+    "dark": 2.93,
+    "light": 5.38
+  },
+  {
+    "slug": "notion",
+    "hex": "#000000",
+    "dark": 1.33,
+    "light": 21
+  },
+  {
+    "slug": "ollama",
+    "hex": "#000000",
+    "dark": 1.33,
+    "light": 21
+  },
+  {
+    "slug": "opencode",
+    "hex": "#000000",
+    "dark": 1.33,
+    "light": 21
+  },
+  {
+    "slug": "slack",
+    "hex": "#4A154B",
+    "dark": 1.13,
+    "light": 14
+  },
+  {
+    "slug": "zoom",
+    "hex": "#0B5CFF",
+    "dark": 3,
+    "light": 5.26
+  }
+]
