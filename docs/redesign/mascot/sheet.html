@@ -1,0 +1,1616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Lintel mascot concepts · v6 · Phase 3</title>
+<style>
+*{box-sizing:border-box}
+html{color-scheme:light dark}
+body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;--text-primary:#F1EEE9;--accent-fill:#6BBDAB;--text-secondary:#A39B8F;--status-error:#FF6961;--surface-page:#161310;--surface-card:#26221E;--line-hairline:rgba(255,255,255,.11);background:var(--surface-page);color:var(--text-primary)}
+body:has(#th-light:checked){--text-primary:#191610;--accent-fill:#267C6C;--text-secondary:#6B645A;--status-error:#D70015;--surface-page:#F6F3ED;--surface-card:#FFFFFF;--line-hairline:rgba(25,22,16,.11);}
+@media (prefers-color-scheme:light){body:has(#th-system:checked){--text-primary:#191610;--accent-fill:#267C6C;--text-secondary:#6B645A;--status-error:#D70015;--surface-page:#F6F3ED;--surface-card:#FFFFFF;--line-hairline:rgba(25,22,16,.11);}}
+.t-light{--text-primary:#191610;--accent-fill:#267C6C;--text-secondary:#6B645A;--status-error:#D70015;--surface-page:#F6F3ED;--surface-card:#FFFFFF;--line-hairline:rgba(25,22,16,.11);}
+.t-dark{--text-primary:#F1EEE9;--accent-fill:#6BBDAB;--text-secondary:#A39B8F;--status-error:#FF6961;--surface-page:#161310;--surface-card:#26221E;--line-hairline:rgba(255,255,255,.11);}
+.t-light,.t-dark{background:var(--surface-page);color:var(--text-primary)}
+body:has(#th-light:checked) .panel.t-dark,body:has(#th-dark:checked) .panel.t-light{display:none}
+@media (prefers-color-scheme:dark){body:has(#th-system:checked) .panel.t-light{display:none}}
+@media (prefers-color-scheme:light){body:has(#th-system:checked) .panel.t-dark{display:none}}
+
+/* the four mascot colour classes (SHAPE-v6 §7.3), as they would sit in app/globals.css */
+.m-ink{fill:var(--text-primary)}
+.m-accent{fill:var(--accent-fill)}
+.m-quiet{fill:var(--text-secondary)}
+.m-error{fill:var(--status-error)}
+
+/* motion: transform and opacity only; every run ends on the static frame */
+.mascot,.mascot *{transform-box:view-box;transform-origin:128px 128px}
+.mascot--a *{transform-origin:140px 140px}
+.mascot--d .m-spin,.mascot--d .m-sweep,.mascot--d .m-half{transform-origin:128px 34px}
+.m-line{transform-box:fill-box;transform-origin:0 50%}
+.m-bar{transform-box:fill-box;transform-origin:50% 50%}
+.m-bar2{animation-delay:.1s!important}.m-bar3{animation-delay:.2s!important}.m-bar4{animation-delay:.3s!important}
+.m-line1{animation-delay:.2s!important}.m-line2{animation-delay:.6s!important}.m-line3{animation-delay:1s!important}
+.m-out1{animation-delay:.2s!important}.m-out2{animation-delay:.45s!important}.m-out3{animation-delay:.7s!important}
+.mascot--a .m-out1{--fx:78px;--fy:78px}.mascot--a .m-out2{--fx:113px;--fy:113px}
+.mascot--b .m-out1{--fx:79px;--fy:79px}
+.mascot--c .m-out1{--fx:-60px;--fy:0px}.mascot--c .m-out2{--fx:-100px;--fy:20px}
+.mascot--d .m-out1{--fx:-40px;--fy:0px}
+.mascot--b.pose-listening .m-look,.mascot--b.pose-acting .m-look{--lx:21px;--ly:21px}
+.mascot--b.pose-thinking .m-look{--lx:-22px;--ly:14px}
+@keyframes m-spin{from{transform:rotate(-225deg)}to{transform:rotate(0)}}@keyframes m-spin-b{from{transform:rotate(-225deg)}to{transform:rotate(0)}}
+@keyframes m-breathe{0%,100%{opacity:1}50%{opacity:.4}}@keyframes m-breathe-b{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes m-wave1{0%{opacity:0}60%,100%{opacity:1}}@keyframes m-wave1-b{0%{opacity:0}60%,100%{opacity:1}}
+@keyframes m-wave2{0%,25%{opacity:0}75%,100%{opacity:1}}@keyframes m-wave2-b{0%,25%{opacity:0}75%,100%{opacity:1}}
+@keyframes m-sweep{from{transform:rotate(0)}to{transform:rotate(360deg)}}@keyframes m-sweep-b{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes m-half{0%,100%{opacity:0}}@keyframes m-half-b{0%,100%{opacity:0}}
+@keyframes m-out{from{opacity:0;transform:translate(var(--fx),var(--fy))}to{opacity:1;transform:none}}@keyframes m-out-b{from{opacity:0;transform:translate(var(--fx),var(--fy))}to{opacity:1;transform:none}}
+@keyframes m-look{from{transform:translate(var(--lx),var(--ly))}to{transform:none}}@keyframes m-look-b{from{transform:translate(var(--lx),var(--ly))}to{transform:none}}
+@keyframes m-settle{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}@keyframes m-settle-b{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes m-line{from{transform:scaleX(0)}to{transform:none}}@keyframes m-line-b{from{transform:scaleX(0)}to{transform:none}}
+@keyframes m-bar{0%,100%{transform:none}50%{transform:scaleY(.35)}}@keyframes m-bar-b{0%,100%{transform:none}50%{transform:scaleY(.35)}}
+.on .m-spin{animation:m-spin 5s linear both}
+.on .m-breathe{animation:m-breathe 1.6s ease-in-out 3}
+.on .m-wave1{animation:m-wave1 1.5s ease-out 3 both}
+.on .m-wave2{animation:m-wave2 1.5s ease-out 3 both}
+.on .m-sweep{animation:m-sweep 1.1s linear 4}
+.on .m-half{animation:m-half 4.4s linear backwards}
+.on .m-out{animation:m-out .6s cubic-bezier(.2,.7,.2,1) both}
+.on .m-look{animation:m-look .5s ease-out .15s both}
+.on .m-settle{animation:m-settle .2s ease-out both}
+.on .m-line{animation:m-line .45s ease-out both}
+.on .m-bar{animation:m-bar .75s ease-in-out 6}
+body:has(#replay:checked) .m-spin{animation-name:m-spin-b}
+body:has(#replay:checked) .m-breathe{animation-name:m-breathe-b}
+body:has(#replay:checked) .m-wave1{animation-name:m-wave1-b}
+body:has(#replay:checked) .m-wave2{animation-name:m-wave2-b}
+body:has(#replay:checked) .m-sweep{animation-name:m-sweep-b}
+body:has(#replay:checked) .m-half{animation-name:m-half-b}
+body:has(#replay:checked) .m-out{animation-name:m-out-b}
+body:has(#replay:checked) .m-look{animation-name:m-look-b}
+body:has(#replay:checked) .m-settle{animation-name:m-settle-b}
+body:has(#replay:checked) .m-line{animation-name:m-line-b}
+body:has(#replay:checked) .m-bar{animation-name:m-bar-b}
+
+@media (prefers-reduced-motion:reduce){.mascot,.mascot *{animation:none!important}}
+body:has(#rm:checked) .mascot,body:has(#rm:checked) .mascot *{animation:none!important}
+
+/* sheet chrome */
+header{padding:28px 40px 8px;max-width:1440px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:22px;margin:0;font-weight:700}
+h3{font-size:13px;margin:0 0 12px;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.06em}
+p{margin:0}
+.sub{color:var(--text-secondary);max-width:80ch}
+.controls{display:flex;flex-wrap:wrap;gap:20px;align-items:center;padding:14px 40px 22px;position:sticky;top:0;z-index:1;background:var(--surface-page);border-bottom:1px solid var(--line-hairline)}
+fieldset{border:0;margin:0;padding:0;display:flex;gap:4px;align-items:center}
+legend{float:left;margin-right:8px;font-weight:600;font-size:13px;color:var(--text-secondary)}
+.seg{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;border:1px solid var(--line-hairline);cursor:pointer;font-size:14px}
+.seg:has(input:checked){background:var(--accent-fill);color:var(--surface-page);border-color:transparent}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg:has(input:focus-visible){outline:2px solid var(--accent-fill);outline-offset:2px}
+.note{font-size:13px;color:var(--text-secondary)}
+main{padding:8px 40px 60px}
+.concept{margin:28px 0 8px}
+.concept>.lead{margin:4px 0 14px;color:var(--text-secondary)}
+.panel{border-radius:16px;padding:22px 24px 24px;margin:0 0 14px;border:1px solid var(--line-hairline)}
+.poses{display:grid;grid-template-columns:repeat(6,200px);gap:16px 18px}
+figure{margin:0}
+.big{width:200px;height:200px;display:grid;place-items:center;background:var(--surface-card);border-radius:12px}
+.small{display:flex;gap:14px;align-items:center;height:64px;padding:0 4px}
+figcaption{font-size:13px;font-weight:600;font-family:ui-monospace,"SF Mono",Menlo,monospace}
+.usage{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.usage>div{background:var(--surface-card);border-radius:12px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;min-height:250px;justify-content:center}
+.usage .tag{font-size:12px;color:var(--text-secondary);align-self:flex-start;font-family:ui-monospace,"SF Mono",Menlo,monospace}
+.usage .e404 h4{font-size:24px;margin:0;font-weight:700}
+.usage .e404 svg{order:-1}
+.usage .e404 .tag{order:-2}
+.usage a{color:var(--accent-fill)}
+.overview{display:grid;grid-template-columns:120px repeat(6,1fr);gap:6px 10px;align-items:center}
+.overview .h{font-size:12px;font-weight:600;color:var(--text-secondary);font-family:ui-monospace,"SF Mono",Menlo,monospace}
+.overview .cell{display:flex;gap:10px;align-items:center}
+.overview .name{font-weight:600;font-size:14px}
+</style>
+</head>
+<body class="on" id="top">
+<header>
+<h1>Mascot concepts, v6 Phase 3</h1>
+<p class="sub">Four concepts × six poses (idle doubles as the empty-state guide, guide-error is the 404). Hand-authored flat SVG, colour only through the four classes <code>.m-ink</code>, <code>.m-accent</code>, <code>.m-quiet</code>, <code>.m-error</code>. Motion is CSS only (transform and opacity), runs once for 5 s or less, ends on the static frame, and is off under <code>prefers-reduced-motion</code>. Details: CONCEPTS.md.</p>
+</header>
+<form class="controls" aria-label="Sheet controls">
+<fieldset><legend>Theme</legend><label class="seg"><input type="radio" name="theme" id="th-both" checked>Light + dark</label><label class="seg"><input type="radio" name="theme" id="th-light">Light</label><label class="seg"><input type="radio" name="theme" id="th-dark">Dark</label><label class="seg"><input type="radio" name="theme" id="th-system">System</label></fieldset>
+<fieldset><legend>Motion</legend><label class="seg"><input type="checkbox" name="motion" id="replay">Replay</label><label class="seg"><input type="checkbox" name="motion" id="rm">Reduced motion</label></fieldset>
+<span class="note">No script, no external requests. Replay restarts every pose; reduced motion shows the final frames.</span>
+</form>
+<main>
+<div class="concept"><h2>All concepts</h2><p class="lead">Read the 32 px column first: the state has to read by shape, not by colour.</p><section class="panel t-light"><h3>Overview · light · 56 px and 32 px</h3><div class="overview">
+<div></div><div class="h">idle</div><div class="h">listening</div><div class="h">thinking</div><div class="h">acting</div><div class="h">done</div><div class="h">guide-error</div>
+<div class="name">A · Signal</div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent m-spin" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-accent m-breathe" cx="140" cy="140" r="26"/>
+<path class="m-accent m-wave m-wave1" d="M39.34 86.48A114 114 0 0 1 86.48 39.34L93.05 51.71A100 100 0 0 0 51.71 93.05Z"/>
+<path class="m-accent m-wave m-wave2" d="M17.02 69A142 142 0 0 1 69 17.02L76 29.15A128 128 0 0 0 29.15 76Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent m-spin" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-accent m-breathe" cx="140" cy="140" r="26"/>
+<path class="m-accent m-wave m-wave1" d="M39.34 86.48A114 114 0 0 1 86.48 39.34L93.05 51.71A100 100 0 0 0 51.71 93.05Z"/>
+<path class="m-accent m-wave m-wave2" d="M17.02 69A142 142 0 0 1 69 17.02L76 29.15A128 128 0 0 0 29.15 76Z"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<path class="m-ink m-half" d="M117.22 55A88 88 0 0 1 202.23 202.23L181.01 181.01A58 58 0 0 0 124.99 83.98Z"/>
+<path class="m-ink m-sweep" d="M117.22 55A88 88 0 0 1 225 117.22L196.02 124.99A58 58 0 0 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<path class="m-ink m-half" d="M117.22 55A88 88 0 0 1 202.23 202.23L181.01 181.01A58 58 0 0 0 124.99 83.98Z"/>
+<path class="m-ink m-sweep" d="M117.22 55A88 88 0 0 1 225 117.22L196.02 124.99A58 58 0 0 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+<path class="m-accent m-out m-out1" d="M50.22 48.22h24a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-out m-out2" d="M14.86 12.86h24a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+<path class="m-accent m-out m-out1" d="M50.22 48.22h24a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-out m-out2" d="M14.86 12.86h24a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<path class="m-ink" d="M104.69 142L134.51 171.82L177.27 121.03L165.03 110.73L133.49 148.18L116 130.69Z"/>
+</g>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<path class="m-ink" d="M104.69 142L134.51 171.82L177.27 121.03L165.03 110.73L133.49 148.18L116 130.69Z"/>
+</g>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M162.78 55A88 88 0 1 1 55 162.78L83.98 155.01A58 58 0 1 0 155.01 83.98Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M162.78 55A88 88 0 1 1 55 162.78L83.98 155.01A58 58 0 1 0 155.01 83.98Z"/>
+</svg></div>
+<div class="name">B · Iris</div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-quiet" cx="128" cy="138" r="30"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-quiet" cx="128" cy="138" r="30"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent m-spin" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<g class="m-look">
+<circle class="m-accent m-breathe" cx="107" cy="107" r="34"/>
+</g>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent m-spin" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<g class="m-look">
+<circle class="m-accent m-breathe" cx="107" cy="107" r="34"/>
+</g>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink m-half" d="M101.08 27.54A104 104 0 0 1 201.54 201.54L178.91 178.91A72 72 0 0 0 109.37 58.45Z"/>
+<path class="m-ink m-sweep" d="M101.08 27.54A104 104 0 0 1 228.46 101.08L197.55 109.37A72 72 0 0 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="150" cy="114" r="28"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink m-half" d="M101.08 27.54A104 104 0 0 1 201.54 201.54L178.91 178.91A72 72 0 0 0 109.37 58.45Z"/>
+<path class="m-ink m-sweep" d="M101.08 27.54A104 104 0 0 1 228.46 101.08L197.55 109.37A72 72 0 0 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="150" cy="114" r="28"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="107" cy="107" r="28"/>
+<path class="m-accent m-out m-out1" d="M31.8 30.8h34a7 7 0 0 1 7 7v22a7 7 0 0 1 -7 7h-34a7 7 0 0 1 -7 -7v-22a7 7 0 0 1 7 -7Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="107" cy="107" r="28"/>
+<path class="m-accent m-out m-out1" d="M31.8 30.8h34a7 7 0 0 1 7 7v22a7 7 0 0 1 -7 7h-34a7 7 0 0 1 -7 -7v-22a7 7 0 0 1 7 -7Z"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink" d="M90.41 136.32A40 40 0 0 1 165.59 136.32L148.67 142.48A22 22 0 0 0 107.33 142.48Z"/>
+</g>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink" d="M90.41 136.32A40 40 0 0 1 165.59 136.32L148.67 142.48A22 22 0 0 0 107.33 142.48Z"/>
+</g>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M154.92 27.54A104 104 0 1 1 27.54 154.92L58.45 146.63A72 72 0 1 0 146.63 58.45Z"/>
+<circle class="m-quiet" cx="134" cy="150" r="20"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M154.92 27.54A104 104 0 1 1 27.54 154.92L58.45 146.63A72 72 0 1 0 146.63 58.45Z"/>
+<circle class="m-quiet" cx="134" cy="150" r="20"/>
+</svg></div>
+<div class="name">C · Lintel</div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-accent m-breathe" cx="116" cy="196" r="24"/>
+<path class="m-accent m-wave m-wave1" d="M52.27 185.57A104 104 0 0 1 52.27 114.43L65.43 119.22A90 90 0 0 0 65.43 180.78Z"/>
+<path class="m-accent m-wave m-wave2" d="M24.46 190.79A132 132 0 0 1 24.46 109.21L37.78 113.54A118 118 0 0 0 37.78 186.46Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-accent m-breathe" cx="116" cy="196" r="24"/>
+<path class="m-accent m-wave m-wave1" d="M52.27 185.57A104 104 0 0 1 52.27 114.43L65.43 119.22A90 90 0 0 0 65.43 180.78Z"/>
+<path class="m-accent m-wave m-wave2" d="M24.46 190.79A132 132 0 0 1 24.46 109.21L37.78 113.54A118 118 0 0 0 37.78 186.46Z"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink m-line m-line1" d="M105 96h46a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-46a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<path class="m-ink m-line m-line2" d="M105 124h30a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-30a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<path class="m-ink m-line m-line3" d="M105 152h38a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-38a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink m-line m-line1" d="M105 96h46a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-46a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<path class="m-ink m-line m-line2" d="M105 124h30a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-30a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<path class="m-ink m-line m-line3" d="M105 152h38a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-38a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="104" cy="196" r="24"/>
+<path class="m-accent m-out m-out1" d="M115 124h40a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-40a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7Z"/>
+<path class="m-accent m-out m-out2" d="M205 104h40a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-40a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="104" cy="196" r="24"/>
+<path class="m-accent m-out m-out1" d="M115 124h40a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-40a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7Z"/>
+<path class="m-accent m-out m-out2" d="M205 104h40a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-40a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7Z"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M91.27 150L122.75 181.47L166.65 126.59L152.59 115.35L121.25 154.53L104 137.27Z"/>
+</g>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M91.27 150L122.75 181.47L166.65 126.59L152.59 115.35L121.25 154.53L104 137.27Z"/>
+</g>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M36.23 36.91L223.3 80.1L217.01 107.38L29.93 64.19Z"/>
+<path class="m-quiet" d="M62 74h24v146h-24Z"/>
+<path class="m-quiet" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="140" cy="196" r="24"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M36.23 36.91L223.3 80.1L217.01 107.38L29.93 64.19Z"/>
+<path class="m-quiet" d="M62 74h24v146h-24Z"/>
+<path class="m-quiet" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="140" cy="196" r="24"/>
+</svg></div>
+<div class="name">D · Tile</div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-quiet" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="156" r="13"/>
+<circle class="m-ink" cx="156" cy="156" r="13"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-quiet" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="156" r="13"/>
+<circle class="m-ink" cx="156" cy="156" r="13"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-listening" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent m-spin" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="150" r="14"/>
+<circle class="m-ink" cx="156" cy="150" r="14"/>
+<path class="m-accent m-bar m-bar1" d="M101 177h0a6 6 0 0 1 6 6v6a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-6a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar2" d="M119 168h0a6 6 0 0 1 6 6v24a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-24a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar3" d="M137 172h0a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar4" d="M155 178h0a6 6 0 0 1 6 6v4a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-4a6 6 0 0 1 6 -6Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-listening" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent m-spin" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="150" r="14"/>
+<circle class="m-ink" cx="156" cy="150" r="14"/>
+<path class="m-accent m-bar m-bar1" d="M101 177h0a6 6 0 0 1 6 6v6a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-6a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar2" d="M119 168h0a6 6 0 0 1 6 6v24a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-24a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar3" d="M137 172h0a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar4" d="M155 178h0a6 6 0 0 1 6 6v4a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-4a6 6 0 0 1 6 -6Z"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path opacity=".35" class="m-quiet m-track" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>,<path class="m-ink m-half" d="M120.75 6.95A28 28 0 0 1 147.8 53.8L137.19 43.19A13 13 0 0 0 124.64 21.44Z"/>,<path class="m-ink m-sweep" d="M120.75 6.95A28 28 0 0 1 155.05 26.75L140.56 30.64A13 13 0 0 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="110" cy="140" r="12"/>
+<circle class="m-ink" cx="166" cy="140" r="12"/>
+<path class="m-quiet" d="M118.5 186h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path opacity=".35" class="m-quiet m-track" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>,<path class="m-ink m-half" d="M120.75 6.95A28 28 0 0 1 147.8 53.8L137.19 43.19A13 13 0 0 0 124.64 21.44Z"/>,<path class="m-ink m-sweep" d="M120.75 6.95A28 28 0 0 1 155.05 26.75L140.56 30.64A13 13 0 0 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="110" cy="140" r="12"/>
+<circle class="m-ink" cx="166" cy="140" r="12"/>
+<path class="m-quiet" d="M118.5 186h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="112" cy="160" r="12"/>
+<circle class="m-ink" cx="168" cy="160" r="12"/>
+<path class="m-accent m-out m-out1" d="M176 168h52a8 8 0 0 1 8 8v32a8 8 0 0 1 -8 8h-52a8 8 0 0 1 -8 -8v-32a8 8 0 0 1 8 -8Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="112" cy="160" r="12"/>
+<circle class="m-ink" cx="168" cy="160" r="12"/>
+<path class="m-accent m-out m-out1" d="M176 168h52a8 8 0 0 1 8 8v32a8 8 0 0 1 -8 8h-52a8 8 0 0 1 -8 -8v-32a8 8 0 0 1 8 -8Z"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<path class="m-ink" d="M84.03 154.19A17 17 0 0 1 115.97 154.19L106.58 157.61A7 7 0 0 0 93.42 157.61Z"/>
+<path class="m-ink" d="M140.03 154.19A17 17 0 0 1 171.97 154.19L162.58 157.61A7 7 0 0 0 149.42 157.61Z"/>
+<path class="m-ink" d="M152.57 189.21A30 30 0 0 1 103.43 189.21L111.62 183.47A20 20 0 0 0 144.38 183.47Z"/>
+</g>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<path class="m-ink" d="M84.03 154.19A17 17 0 0 1 115.97 154.19L106.58 157.61A7 7 0 0 0 93.42 157.61Z"/>
+<path class="m-ink" d="M140.03 154.19A17 17 0 0 1 171.97 154.19L162.58 157.61A7 7 0 0 0 149.42 157.61Z"/>
+<path class="m-ink" d="M152.57 189.21A30 30 0 0 1 103.43 189.21L111.62 183.47A20 20 0 0 0 144.38 183.47Z"/>
+</g>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-error" d="M135.25 6.95A28 28 0 1 1 100.95 41.25L115.44 37.36A13 13 0 1 0 131.36 21.44Z"/>
+<path class="m-ink" d="M90.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-ink" d="M146.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-quiet" d="M122.5 186h11a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-11a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-error" d="M135.25 6.95A28 28 0 1 1 100.95 41.25L115.44 37.36A13 13 0 1 0 131.36 21.44Z"/>
+<path class="m-ink" d="M90.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-ink" d="M146.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-quiet" d="M122.5 186h11a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-11a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg></div>
+</div></section><section class="panel t-dark"><h3>Overview · dark · 56 px and 32 px</h3><div class="overview">
+<div></div><div class="h">idle</div><div class="h">listening</div><div class="h">thinking</div><div class="h">acting</div><div class="h">done</div><div class="h">guide-error</div>
+<div class="name">A · Signal</div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent m-spin" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-accent m-breathe" cx="140" cy="140" r="26"/>
+<path class="m-accent m-wave m-wave1" d="M39.34 86.48A114 114 0 0 1 86.48 39.34L93.05 51.71A100 100 0 0 0 51.71 93.05Z"/>
+<path class="m-accent m-wave m-wave2" d="M17.02 69A142 142 0 0 1 69 17.02L76 29.15A128 128 0 0 0 29.15 76Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent m-spin" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-accent m-breathe" cx="140" cy="140" r="26"/>
+<path class="m-accent m-wave m-wave1" d="M39.34 86.48A114 114 0 0 1 86.48 39.34L93.05 51.71A100 100 0 0 0 51.71 93.05Z"/>
+<path class="m-accent m-wave m-wave2" d="M17.02 69A142 142 0 0 1 69 17.02L76 29.15A128 128 0 0 0 29.15 76Z"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<path class="m-ink m-half" d="M117.22 55A88 88 0 0 1 202.23 202.23L181.01 181.01A58 58 0 0 0 124.99 83.98Z"/>
+<path class="m-ink m-sweep" d="M117.22 55A88 88 0 0 1 225 117.22L196.02 124.99A58 58 0 0 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<path class="m-ink m-half" d="M117.22 55A88 88 0 0 1 202.23 202.23L181.01 181.01A58 58 0 0 0 124.99 83.98Z"/>
+<path class="m-ink m-sweep" d="M117.22 55A88 88 0 0 1 225 117.22L196.02 124.99A58 58 0 0 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+<path class="m-accent m-out m-out1" d="M50.22 48.22h24a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-out m-out2" d="M14.86 12.86h24a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+<path class="m-accent m-out m-out1" d="M50.22 48.22h24a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-out m-out2" d="M14.86 12.86h24a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<path class="m-ink" d="M104.69 142L134.51 171.82L177.27 121.03L165.03 110.73L133.49 148.18L116 130.69Z"/>
+</g>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<path class="m-ink" d="M104.69 142L134.51 171.82L177.27 121.03L165.03 110.73L133.49 148.18L116 130.69Z"/>
+</g>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M162.78 55A88 88 0 1 1 55 162.78L83.98 155.01A58 58 0 1 0 155.01 83.98Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M162.78 55A88 88 0 1 1 55 162.78L83.98 155.01A58 58 0 1 0 155.01 83.98Z"/>
+</svg></div>
+<div class="name">B · Iris</div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-quiet" cx="128" cy="138" r="30"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-quiet" cx="128" cy="138" r="30"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent m-spin" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<g class="m-look">
+<circle class="m-accent m-breathe" cx="107" cy="107" r="34"/>
+</g>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent m-spin" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<g class="m-look">
+<circle class="m-accent m-breathe" cx="107" cy="107" r="34"/>
+</g>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink m-half" d="M101.08 27.54A104 104 0 0 1 201.54 201.54L178.91 178.91A72 72 0 0 0 109.37 58.45Z"/>
+<path class="m-ink m-sweep" d="M101.08 27.54A104 104 0 0 1 228.46 101.08L197.55 109.37A72 72 0 0 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="150" cy="114" r="28"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink m-half" d="M101.08 27.54A104 104 0 0 1 201.54 201.54L178.91 178.91A72 72 0 0 0 109.37 58.45Z"/>
+<path class="m-ink m-sweep" d="M101.08 27.54A104 104 0 0 1 228.46 101.08L197.55 109.37A72 72 0 0 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="150" cy="114" r="28"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="107" cy="107" r="28"/>
+<path class="m-accent m-out m-out1" d="M31.8 30.8h34a7 7 0 0 1 7 7v22a7 7 0 0 1 -7 7h-34a7 7 0 0 1 -7 -7v-22a7 7 0 0 1 7 -7Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="107" cy="107" r="28"/>
+<path class="m-accent m-out m-out1" d="M31.8 30.8h34a7 7 0 0 1 7 7v22a7 7 0 0 1 -7 7h-34a7 7 0 0 1 -7 -7v-22a7 7 0 0 1 7 -7Z"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink" d="M90.41 136.32A40 40 0 0 1 165.59 136.32L148.67 142.48A22 22 0 0 0 107.33 142.48Z"/>
+</g>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink" d="M90.41 136.32A40 40 0 0 1 165.59 136.32L148.67 142.48A22 22 0 0 0 107.33 142.48Z"/>
+</g>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M154.92 27.54A104 104 0 1 1 27.54 154.92L58.45 146.63A72 72 0 1 0 146.63 58.45Z"/>
+<circle class="m-quiet" cx="134" cy="150" r="20"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M154.92 27.54A104 104 0 1 1 27.54 154.92L58.45 146.63A72 72 0 1 0 146.63 58.45Z"/>
+<circle class="m-quiet" cx="134" cy="150" r="20"/>
+</svg></div>
+<div class="name">C · Lintel</div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-accent m-breathe" cx="116" cy="196" r="24"/>
+<path class="m-accent m-wave m-wave1" d="M52.27 185.57A104 104 0 0 1 52.27 114.43L65.43 119.22A90 90 0 0 0 65.43 180.78Z"/>
+<path class="m-accent m-wave m-wave2" d="M24.46 190.79A132 132 0 0 1 24.46 109.21L37.78 113.54A118 118 0 0 0 37.78 186.46Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-accent m-breathe" cx="116" cy="196" r="24"/>
+<path class="m-accent m-wave m-wave1" d="M52.27 185.57A104 104 0 0 1 52.27 114.43L65.43 119.22A90 90 0 0 0 65.43 180.78Z"/>
+<path class="m-accent m-wave m-wave2" d="M24.46 190.79A132 132 0 0 1 24.46 109.21L37.78 113.54A118 118 0 0 0 37.78 186.46Z"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink m-line m-line1" d="M105 96h46a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-46a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<path class="m-ink m-line m-line2" d="M105 124h30a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-30a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<path class="m-ink m-line m-line3" d="M105 152h38a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-38a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink m-line m-line1" d="M105 96h46a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-46a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<path class="m-ink m-line m-line2" d="M105 124h30a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-30a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<path class="m-ink m-line m-line3" d="M105 152h38a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-38a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="104" cy="196" r="24"/>
+<path class="m-accent m-out m-out1" d="M115 124h40a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-40a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7Z"/>
+<path class="m-accent m-out m-out2" d="M205 104h40a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-40a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="104" cy="196" r="24"/>
+<path class="m-accent m-out m-out1" d="M115 124h40a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-40a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7Z"/>
+<path class="m-accent m-out m-out2" d="M205 104h40a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-40a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7Z"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M91.27 150L122.75 181.47L166.65 126.59L152.59 115.35L121.25 154.53L104 137.27Z"/>
+</g>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M91.27 150L122.75 181.47L166.65 126.59L152.59 115.35L121.25 154.53L104 137.27Z"/>
+</g>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M36.23 36.91L223.3 80.1L217.01 107.38L29.93 64.19Z"/>
+<path class="m-quiet" d="M62 74h24v146h-24Z"/>
+<path class="m-quiet" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="140" cy="196" r="24"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M36.23 36.91L223.3 80.1L217.01 107.38L29.93 64.19Z"/>
+<path class="m-quiet" d="M62 74h24v146h-24Z"/>
+<path class="m-quiet" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="140" cy="196" r="24"/>
+</svg></div>
+<div class="name">D · Tile</div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-quiet" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="156" r="13"/>
+<circle class="m-ink" cx="156" cy="156" r="13"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-quiet" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="156" r="13"/>
+<circle class="m-ink" cx="156" cy="156" r="13"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-listening" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent m-spin" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="150" r="14"/>
+<circle class="m-ink" cx="156" cy="150" r="14"/>
+<path class="m-accent m-bar m-bar1" d="M101 177h0a6 6 0 0 1 6 6v6a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-6a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar2" d="M119 168h0a6 6 0 0 1 6 6v24a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-24a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar3" d="M137 172h0a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar4" d="M155 178h0a6 6 0 0 1 6 6v4a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-4a6 6 0 0 1 6 -6Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-listening" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent m-spin" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="150" r="14"/>
+<circle class="m-ink" cx="156" cy="150" r="14"/>
+<path class="m-accent m-bar m-bar1" d="M101 177h0a6 6 0 0 1 6 6v6a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-6a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar2" d="M119 168h0a6 6 0 0 1 6 6v24a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-24a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar3" d="M137 172h0a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar4" d="M155 178h0a6 6 0 0 1 6 6v4a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-4a6 6 0 0 1 6 -6Z"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path opacity=".35" class="m-quiet m-track" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>,<path class="m-ink m-half" d="M120.75 6.95A28 28 0 0 1 147.8 53.8L137.19 43.19A13 13 0 0 0 124.64 21.44Z"/>,<path class="m-ink m-sweep" d="M120.75 6.95A28 28 0 0 1 155.05 26.75L140.56 30.64A13 13 0 0 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="110" cy="140" r="12"/>
+<circle class="m-ink" cx="166" cy="140" r="12"/>
+<path class="m-quiet" d="M118.5 186h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path opacity=".35" class="m-quiet m-track" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>,<path class="m-ink m-half" d="M120.75 6.95A28 28 0 0 1 147.8 53.8L137.19 43.19A13 13 0 0 0 124.64 21.44Z"/>,<path class="m-ink m-sweep" d="M120.75 6.95A28 28 0 0 1 155.05 26.75L140.56 30.64A13 13 0 0 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="110" cy="140" r="12"/>
+<circle class="m-ink" cx="166" cy="140" r="12"/>
+<path class="m-quiet" d="M118.5 186h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="112" cy="160" r="12"/>
+<circle class="m-ink" cx="168" cy="160" r="12"/>
+<path class="m-accent m-out m-out1" d="M176 168h52a8 8 0 0 1 8 8v32a8 8 0 0 1 -8 8h-52a8 8 0 0 1 -8 -8v-32a8 8 0 0 1 8 -8Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="112" cy="160" r="12"/>
+<circle class="m-ink" cx="168" cy="160" r="12"/>
+<path class="m-accent m-out m-out1" d="M176 168h52a8 8 0 0 1 8 8v32a8 8 0 0 1 -8 8h-52a8 8 0 0 1 -8 -8v-32a8 8 0 0 1 8 -8Z"/>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<path class="m-ink" d="M84.03 154.19A17 17 0 0 1 115.97 154.19L106.58 157.61A7 7 0 0 0 93.42 157.61Z"/>
+<path class="m-ink" d="M140.03 154.19A17 17 0 0 1 171.97 154.19L162.58 157.61A7 7 0 0 0 149.42 157.61Z"/>
+<path class="m-ink" d="M152.57 189.21A30 30 0 0 1 103.43 189.21L111.62 183.47A20 20 0 0 0 144.38 183.47Z"/>
+</g>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<path class="m-ink" d="M84.03 154.19A17 17 0 0 1 115.97 154.19L106.58 157.61A7 7 0 0 0 93.42 157.61Z"/>
+<path class="m-ink" d="M140.03 154.19A17 17 0 0 1 171.97 154.19L162.58 157.61A7 7 0 0 0 149.42 157.61Z"/>
+<path class="m-ink" d="M152.57 189.21A30 30 0 0 1 103.43 189.21L111.62 183.47A20 20 0 0 0 144.38 183.47Z"/>
+</g>
+</svg></div><div class="cell"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-error" d="M135.25 6.95A28 28 0 1 1 100.95 41.25L115.44 37.36A13 13 0 1 0 131.36 21.44Z"/>
+<path class="m-ink" d="M90.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-ink" d="M146.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-quiet" d="M122.5 186h11a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-11a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-error" d="M135.25 6.95A28 28 0 1 1 100.95 41.25L115.44 37.36A13 13 0 1 0 131.36 21.44Z"/>
+<path class="m-ink" d="M90.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-ink" d="M146.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-quiet" d="M122.5 186h11a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-11a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg></div>
+</div></section></div>
+<div class="concept" id="a-signal"><h2>A · Signal</h2><p class="lead">The app ring itself, with signals: waves go into the cut, follow-ups leave through it.</p><section class="panel t-light"><h3>light</h3>
+<div class="poses"><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--a pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg></div><figcaption>idle</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--a pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent m-spin" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-accent m-breathe" cx="140" cy="140" r="26"/>
+<path class="m-accent m-wave m-wave1" d="M39.34 86.48A114 114 0 0 1 86.48 39.34L93.05 51.71A100 100 0 0 0 51.71 93.05Z"/>
+<path class="m-accent m-wave m-wave2" d="M17.02 69A142 142 0 0 1 69 17.02L76 29.15A128 128 0 0 0 29.15 76Z"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent m-spin" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-accent m-breathe" cx="140" cy="140" r="26"/>
+<path class="m-accent m-wave m-wave1" d="M39.34 86.48A114 114 0 0 1 86.48 39.34L93.05 51.71A100 100 0 0 0 51.71 93.05Z"/>
+<path class="m-accent m-wave m-wave2" d="M17.02 69A142 142 0 0 1 69 17.02L76 29.15A128 128 0 0 0 29.15 76Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent m-spin" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-accent m-breathe" cx="140" cy="140" r="26"/>
+<path class="m-accent m-wave m-wave1" d="M39.34 86.48A114 114 0 0 1 86.48 39.34L93.05 51.71A100 100 0 0 0 51.71 93.05Z"/>
+<path class="m-accent m-wave m-wave2" d="M17.02 69A142 142 0 0 1 69 17.02L76 29.15A128 128 0 0 0 29.15 76Z"/>
+</svg></div><figcaption>listening</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--a pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<path class="m-ink m-half" d="M117.22 55A88 88 0 0 1 202.23 202.23L181.01 181.01A58 58 0 0 0 124.99 83.98Z"/>
+<path class="m-ink m-sweep" d="M117.22 55A88 88 0 0 1 225 117.22L196.02 124.99A58 58 0 0 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<path class="m-ink m-half" d="M117.22 55A88 88 0 0 1 202.23 202.23L181.01 181.01A58 58 0 0 0 124.99 83.98Z"/>
+<path class="m-ink m-sweep" d="M117.22 55A88 88 0 0 1 225 117.22L196.02 124.99A58 58 0 0 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<path class="m-ink m-half" d="M117.22 55A88 88 0 0 1 202.23 202.23L181.01 181.01A58 58 0 0 0 124.99 83.98Z"/>
+<path class="m-ink m-sweep" d="M117.22 55A88 88 0 0 1 225 117.22L196.02 124.99A58 58 0 0 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg></div><figcaption>thinking</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--a pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+<path class="m-accent m-out m-out1" d="M50.22 48.22h24a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-out m-out2" d="M14.86 12.86h24a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+<path class="m-accent m-out m-out1" d="M50.22 48.22h24a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-out m-out2" d="M14.86 12.86h24a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+<path class="m-accent m-out m-out1" d="M50.22 48.22h24a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-out m-out2" d="M14.86 12.86h24a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+</svg></div><figcaption>acting</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--a pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<path class="m-ink" d="M104.69 142L134.51 171.82L177.27 121.03L165.03 110.73L133.49 148.18L116 130.69Z"/>
+</g>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<path class="m-ink" d="M104.69 142L134.51 171.82L177.27 121.03L165.03 110.73L133.49 148.18L116 130.69Z"/>
+</g>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<path class="m-ink" d="M104.69 142L134.51 171.82L177.27 121.03L165.03 110.73L133.49 148.18L116 130.69Z"/>
+</g>
+</svg></div><figcaption>done</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--a pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M162.78 55A88 88 0 1 1 55 162.78L83.98 155.01A58 58 0 1 0 155.01 83.98Z"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M162.78 55A88 88 0 1 1 55 162.78L83.98 155.01A58 58 0 1 0 155.01 83.98Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M162.78 55A88 88 0 1 1 55 162.78L83.98 155.01A58 58 0 1 0 155.01 83.98Z"/>
+</svg></div><figcaption>guide-error</figcaption></figure></div>
+<div class="usage">
+<div class="empty"><span class="tag">empty state · idle (guide) · 96 px</span><svg viewBox="0 0 256 256" width="96" height="96" class="mascot mascot--a pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg><p>Release notes appear here after the next release.</p></div>
+<div class="e404"><span class="tag">404 · guide-error · 120 px, after the H1 in the DOM</span><h4>This page isn’t here.</h4><svg viewBox="0 0 256 256" width="120" height="120" class="mascot mascot--a pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M162.78 55A88 88 0 1 1 55 162.78L83.98 155.01A58 58 0 1 0 155.01 83.98Z"/>
+</svg><p><a href="#top">Home</a> · <a href="#top">Download</a></p></div>
+</div></section><section class="panel t-dark"><h3>dark</h3>
+<div class="poses"><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--a pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg></div><figcaption>idle</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--a pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent m-spin" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-accent m-breathe" cx="140" cy="140" r="26"/>
+<path class="m-accent m-wave m-wave1" d="M39.34 86.48A114 114 0 0 1 86.48 39.34L93.05 51.71A100 100 0 0 0 51.71 93.05Z"/>
+<path class="m-accent m-wave m-wave2" d="M17.02 69A142 142 0 0 1 69 17.02L76 29.15A128 128 0 0 0 29.15 76Z"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent m-spin" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-accent m-breathe" cx="140" cy="140" r="26"/>
+<path class="m-accent m-wave m-wave1" d="M39.34 86.48A114 114 0 0 1 86.48 39.34L93.05 51.71A100 100 0 0 0 51.71 93.05Z"/>
+<path class="m-accent m-wave m-wave2" d="M17.02 69A142 142 0 0 1 69 17.02L76 29.15A128 128 0 0 0 29.15 76Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent m-spin" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-accent m-breathe" cx="140" cy="140" r="26"/>
+<path class="m-accent m-wave m-wave1" d="M39.34 86.48A114 114 0 0 1 86.48 39.34L93.05 51.71A100 100 0 0 0 51.71 93.05Z"/>
+<path class="m-accent m-wave m-wave2" d="M17.02 69A142 142 0 0 1 69 17.02L76 29.15A128 128 0 0 0 29.15 76Z"/>
+</svg></div><figcaption>listening</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--a pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<path class="m-ink m-half" d="M117.22 55A88 88 0 0 1 202.23 202.23L181.01 181.01A58 58 0 0 0 124.99 83.98Z"/>
+<path class="m-ink m-sweep" d="M117.22 55A88 88 0 0 1 225 117.22L196.02 124.99A58 58 0 0 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<path class="m-ink m-half" d="M117.22 55A88 88 0 0 1 202.23 202.23L181.01 181.01A58 58 0 0 0 124.99 83.98Z"/>
+<path class="m-ink m-sweep" d="M117.22 55A88 88 0 0 1 225 117.22L196.02 124.99A58 58 0 0 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<path class="m-ink m-half" d="M117.22 55A88 88 0 0 1 202.23 202.23L181.01 181.01A58 58 0 0 0 124.99 83.98Z"/>
+<path class="m-ink m-sweep" d="M117.22 55A88 88 0 0 1 225 117.22L196.02 124.99A58 58 0 0 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg></div><figcaption>thinking</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--a pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+<path class="m-accent m-out m-out1" d="M50.22 48.22h24a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-out m-out2" d="M14.86 12.86h24a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+<path class="m-accent m-out m-out1" d="M50.22 48.22h24a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-out m-out2" d="M14.86 12.86h24a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+<path class="m-accent m-out m-out1" d="M50.22 48.22h24a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-out m-out2" d="M14.86 12.86h24a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h-24a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+</svg></div><figcaption>acting</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--a pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<path class="m-ink" d="M104.69 142L134.51 171.82L177.27 121.03L165.03 110.73L133.49 148.18L116 130.69Z"/>
+</g>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<path class="m-ink" d="M104.69 142L134.51 171.82L177.27 121.03L165.03 110.73L133.49 148.18L116 130.69Z"/>
+</g>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<path class="m-ink" d="M104.69 142L134.51 171.82L177.27 121.03L165.03 110.73L133.49 148.18L116 130.69Z"/>
+</g>
+</svg></div><figcaption>done</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--a pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M162.78 55A88 88 0 1 1 55 162.78L83.98 155.01A58 58 0 1 0 155.01 83.98Z"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--a pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M162.78 55A88 88 0 1 1 55 162.78L83.98 155.01A58 58 0 1 0 155.01 83.98Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--a pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M162.78 55A88 88 0 1 1 55 162.78L83.98 155.01A58 58 0 1 0 155.01 83.98Z"/>
+</svg></div><figcaption>guide-error</figcaption></figure></div>
+<div class="usage">
+<div class="empty"><span class="tag">empty state · idle (guide) · 96 px</span><svg viewBox="0 0 256 256" width="96" height="96" class="mascot mascot--a pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M117.22 55A88 88 0 1 1 55 117.22L83.98 124.99A58 58 0 1 0 124.99 83.98Z"/>
+<circle class="m-quiet" cx="140" cy="140" r="26"/>
+</svg><p>Release notes appear here after the next release.</p></div>
+<div class="e404"><span class="tag">404 · guide-error · 120 px, after the H1 in the DOM</span><h4>This page isn’t here.</h4><svg viewBox="0 0 256 256" width="120" height="120" class="mascot mascot--a pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M162.78 55A88 88 0 1 1 55 162.78L83.98 155.01A58 58 0 1 0 155.01 83.98Z"/>
+</svg><p><a href="#top">Home</a> · <a href="#top">Download</a></p></div>
+</div></section></div>
+<div class="concept" id="b-iris"><h2>B · Iris</h2><p class="lead">The ring is an eye and the core is its pupil: it looks where the work is.</p><section class="panel t-light"><h3>light</h3>
+<div class="poses"><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--b pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-quiet" cx="128" cy="138" r="30"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-quiet" cx="128" cy="138" r="30"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-quiet" cx="128" cy="138" r="30"/>
+</svg></div><figcaption>idle</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--b pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent m-spin" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<g class="m-look">
+<circle class="m-accent m-breathe" cx="107" cy="107" r="34"/>
+</g>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent m-spin" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<g class="m-look">
+<circle class="m-accent m-breathe" cx="107" cy="107" r="34"/>
+</g>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent m-spin" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<g class="m-look">
+<circle class="m-accent m-breathe" cx="107" cy="107" r="34"/>
+</g>
+</svg></div><figcaption>listening</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--b pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink m-half" d="M101.08 27.54A104 104 0 0 1 201.54 201.54L178.91 178.91A72 72 0 0 0 109.37 58.45Z"/>
+<path class="m-ink m-sweep" d="M101.08 27.54A104 104 0 0 1 228.46 101.08L197.55 109.37A72 72 0 0 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="150" cy="114" r="28"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink m-half" d="M101.08 27.54A104 104 0 0 1 201.54 201.54L178.91 178.91A72 72 0 0 0 109.37 58.45Z"/>
+<path class="m-ink m-sweep" d="M101.08 27.54A104 104 0 0 1 228.46 101.08L197.55 109.37A72 72 0 0 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="150" cy="114" r="28"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink m-half" d="M101.08 27.54A104 104 0 0 1 201.54 201.54L178.91 178.91A72 72 0 0 0 109.37 58.45Z"/>
+<path class="m-ink m-sweep" d="M101.08 27.54A104 104 0 0 1 228.46 101.08L197.55 109.37A72 72 0 0 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="150" cy="114" r="28"/>
+</svg></div><figcaption>thinking</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--b pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="107" cy="107" r="28"/>
+<path class="m-accent m-out m-out1" d="M31.8 30.8h34a7 7 0 0 1 7 7v22a7 7 0 0 1 -7 7h-34a7 7 0 0 1 -7 -7v-22a7 7 0 0 1 7 -7Z"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="107" cy="107" r="28"/>
+<path class="m-accent m-out m-out1" d="M31.8 30.8h34a7 7 0 0 1 7 7v22a7 7 0 0 1 -7 7h-34a7 7 0 0 1 -7 -7v-22a7 7 0 0 1 7 -7Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="107" cy="107" r="28"/>
+<path class="m-accent m-out m-out1" d="M31.8 30.8h34a7 7 0 0 1 7 7v22a7 7 0 0 1 -7 7h-34a7 7 0 0 1 -7 -7v-22a7 7 0 0 1 7 -7Z"/>
+</svg></div><figcaption>acting</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--b pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink" d="M90.41 136.32A40 40 0 0 1 165.59 136.32L148.67 142.48A22 22 0 0 0 107.33 142.48Z"/>
+</g>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink" d="M90.41 136.32A40 40 0 0 1 165.59 136.32L148.67 142.48A22 22 0 0 0 107.33 142.48Z"/>
+</g>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink" d="M90.41 136.32A40 40 0 0 1 165.59 136.32L148.67 142.48A22 22 0 0 0 107.33 142.48Z"/>
+</g>
+</svg></div><figcaption>done</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--b pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M154.92 27.54A104 104 0 1 1 27.54 154.92L58.45 146.63A72 72 0 1 0 146.63 58.45Z"/>
+<circle class="m-quiet" cx="134" cy="150" r="20"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M154.92 27.54A104 104 0 1 1 27.54 154.92L58.45 146.63A72 72 0 1 0 146.63 58.45Z"/>
+<circle class="m-quiet" cx="134" cy="150" r="20"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M154.92 27.54A104 104 0 1 1 27.54 154.92L58.45 146.63A72 72 0 1 0 146.63 58.45Z"/>
+<circle class="m-quiet" cx="134" cy="150" r="20"/>
+</svg></div><figcaption>guide-error</figcaption></figure></div>
+<div class="usage">
+<div class="empty"><span class="tag">empty state · idle (guide) · 96 px</span><svg viewBox="0 0 256 256" width="96" height="96" class="mascot mascot--b pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-quiet" cx="128" cy="138" r="30"/>
+</svg><p>Release notes appear here after the next release.</p></div>
+<div class="e404"><span class="tag">404 · guide-error · 120 px, after the H1 in the DOM</span><h4>This page isn’t here.</h4><svg viewBox="0 0 256 256" width="120" height="120" class="mascot mascot--b pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M154.92 27.54A104 104 0 1 1 27.54 154.92L58.45 146.63A72 72 0 1 0 146.63 58.45Z"/>
+<circle class="m-quiet" cx="134" cy="150" r="20"/>
+</svg><p><a href="#top">Home</a> · <a href="#top">Download</a></p></div>
+</div></section><section class="panel t-dark"><h3>dark</h3>
+<div class="poses"><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--b pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-quiet" cx="128" cy="138" r="30"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-quiet" cx="128" cy="138" r="30"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-quiet" cx="128" cy="138" r="30"/>
+</svg></div><figcaption>idle</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--b pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent m-spin" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<g class="m-look">
+<circle class="m-accent m-breathe" cx="107" cy="107" r="34"/>
+</g>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent m-spin" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<g class="m-look">
+<circle class="m-accent m-breathe" cx="107" cy="107" r="34"/>
+</g>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent m-spin" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<g class="m-look">
+<circle class="m-accent m-breathe" cx="107" cy="107" r="34"/>
+</g>
+</svg></div><figcaption>listening</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--b pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink m-half" d="M101.08 27.54A104 104 0 0 1 201.54 201.54L178.91 178.91A72 72 0 0 0 109.37 58.45Z"/>
+<path class="m-ink m-sweep" d="M101.08 27.54A104 104 0 0 1 228.46 101.08L197.55 109.37A72 72 0 0 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="150" cy="114" r="28"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink m-half" d="M101.08 27.54A104 104 0 0 1 201.54 201.54L178.91 178.91A72 72 0 0 0 109.37 58.45Z"/>
+<path class="m-ink m-sweep" d="M101.08 27.54A104 104 0 0 1 228.46 101.08L197.55 109.37A72 72 0 0 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="150" cy="114" r="28"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink m-half" d="M101.08 27.54A104 104 0 0 1 201.54 201.54L178.91 178.91A72 72 0 0 0 109.37 58.45Z"/>
+<path class="m-ink m-sweep" d="M101.08 27.54A104 104 0 0 1 228.46 101.08L197.55 109.37A72 72 0 0 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="150" cy="114" r="28"/>
+</svg></div><figcaption>thinking</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--b pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="107" cy="107" r="28"/>
+<path class="m-accent m-out m-out1" d="M31.8 30.8h34a7 7 0 0 1 7 7v22a7 7 0 0 1 -7 7h-34a7 7 0 0 1 -7 -7v-22a7 7 0 0 1 7 -7Z"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="107" cy="107" r="28"/>
+<path class="m-accent m-out m-out1" d="M31.8 30.8h34a7 7 0 0 1 7 7v22a7 7 0 0 1 -7 7h-34a7 7 0 0 1 -7 -7v-22a7 7 0 0 1 7 -7Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="107" cy="107" r="28"/>
+<path class="m-accent m-out m-out1" d="M31.8 30.8h34a7 7 0 0 1 7 7v22a7 7 0 0 1 -7 7h-34a7 7 0 0 1 -7 -7v-22a7 7 0 0 1 7 -7Z"/>
+</svg></div><figcaption>acting</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--b pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink" d="M90.41 136.32A40 40 0 0 1 165.59 136.32L148.67 142.48A22 22 0 0 0 107.33 142.48Z"/>
+</g>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink" d="M90.41 136.32A40 40 0 0 1 165.59 136.32L148.67 142.48A22 22 0 0 0 107.33 142.48Z"/>
+</g>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink" d="M90.41 136.32A40 40 0 0 1 165.59 136.32L148.67 142.48A22 22 0 0 0 107.33 142.48Z"/>
+</g>
+</svg></div><figcaption>done</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--b pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M154.92 27.54A104 104 0 1 1 27.54 154.92L58.45 146.63A72 72 0 1 0 146.63 58.45Z"/>
+<circle class="m-quiet" cx="134" cy="150" r="20"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M154.92 27.54A104 104 0 1 1 27.54 154.92L58.45 146.63A72 72 0 1 0 146.63 58.45Z"/>
+<circle class="m-quiet" cx="134" cy="150" r="20"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--b pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M154.92 27.54A104 104 0 1 1 27.54 154.92L58.45 146.63A72 72 0 1 0 146.63 58.45Z"/>
+<circle class="m-quiet" cx="134" cy="150" r="20"/>
+</svg></div><figcaption>guide-error</figcaption></figure></div>
+<div class="usage">
+<div class="empty"><span class="tag">empty state · idle (guide) · 96 px</span><svg viewBox="0 0 256 256" width="96" height="96" class="mascot mascot--b pose-idle" aria-hidden="true" focusable="false">
+<path class="m-quiet" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<circle class="m-quiet" cx="128" cy="138" r="30"/>
+</svg><p>Release notes appear here after the next release.</p></div>
+<div class="e404"><span class="tag">404 · guide-error · 120 px, after the H1 in the DOM</span><h4>This page isn’t here.</h4><svg viewBox="0 0 256 256" width="120" height="120" class="mascot mascot--b pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M154.92 27.54A104 104 0 1 1 27.54 154.92L58.45 146.63A72 72 0 1 0 146.63 58.45Z"/>
+<circle class="m-quiet" cx="134" cy="150" r="20"/>
+</svg><p><a href="#top">Home</a> · <a href="#top">Download</a></p></div>
+</div></section></div>
+<div class="concept" id="c-lintel"><h2>C · Lintel</h2><p class="lead">The name: a door frame with a beam. The core waits on the sill; follow-ups pass through.</p><section class="panel t-light"><h3>light</h3>
+<div class="poses"><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--c pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg></div><figcaption>idle</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--c pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-accent m-breathe" cx="116" cy="196" r="24"/>
+<path class="m-accent m-wave m-wave1" d="M52.27 185.57A104 104 0 0 1 52.27 114.43L65.43 119.22A90 90 0 0 0 65.43 180.78Z"/>
+<path class="m-accent m-wave m-wave2" d="M24.46 190.79A132 132 0 0 1 24.46 109.21L37.78 113.54A118 118 0 0 0 37.78 186.46Z"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-accent m-breathe" cx="116" cy="196" r="24"/>
+<path class="m-accent m-wave m-wave1" d="M52.27 185.57A104 104 0 0 1 52.27 114.43L65.43 119.22A90 90 0 0 0 65.43 180.78Z"/>
+<path class="m-accent m-wave m-wave2" d="M24.46 190.79A132 132 0 0 1 24.46 109.21L37.78 113.54A118 118 0 0 0 37.78 186.46Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-accent m-breathe" cx="116" cy="196" r="24"/>
+<path class="m-accent m-wave m-wave1" d="M52.27 185.57A104 104 0 0 1 52.27 114.43L65.43 119.22A90 90 0 0 0 65.43 180.78Z"/>
+<path class="m-accent m-wave m-wave2" d="M24.46 190.79A132 132 0 0 1 24.46 109.21L37.78 113.54A118 118 0 0 0 37.78 186.46Z"/>
+</svg></div><figcaption>listening</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--c pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink m-line m-line1" d="M105 96h46a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-46a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<path class="m-ink m-line m-line2" d="M105 124h30a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-30a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<path class="m-ink m-line m-line3" d="M105 152h38a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-38a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink m-line m-line1" d="M105 96h46a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-46a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<path class="m-ink m-line m-line2" d="M105 124h30a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-30a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<path class="m-ink m-line m-line3" d="M105 152h38a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-38a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink m-line m-line1" d="M105 96h46a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-46a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<path class="m-ink m-line m-line2" d="M105 124h30a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-30a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<path class="m-ink m-line m-line3" d="M105 152h38a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-38a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg></div><figcaption>thinking</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--c pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="104" cy="196" r="24"/>
+<path class="m-accent m-out m-out1" d="M115 124h40a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-40a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7Z"/>
+<path class="m-accent m-out m-out2" d="M205 104h40a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-40a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7Z"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="104" cy="196" r="24"/>
+<path class="m-accent m-out m-out1" d="M115 124h40a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-40a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7Z"/>
+<path class="m-accent m-out m-out2" d="M205 104h40a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-40a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="104" cy="196" r="24"/>
+<path class="m-accent m-out m-out1" d="M115 124h40a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-40a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7Z"/>
+<path class="m-accent m-out m-out2" d="M205 104h40a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-40a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7Z"/>
+</svg></div><figcaption>acting</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--c pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M91.27 150L122.75 181.47L166.65 126.59L152.59 115.35L121.25 154.53L104 137.27Z"/>
+</g>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M91.27 150L122.75 181.47L166.65 126.59L152.59 115.35L121.25 154.53L104 137.27Z"/>
+</g>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M91.27 150L122.75 181.47L166.65 126.59L152.59 115.35L121.25 154.53L104 137.27Z"/>
+</g>
+</svg></div><figcaption>done</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--c pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M36.23 36.91L223.3 80.1L217.01 107.38L29.93 64.19Z"/>
+<path class="m-quiet" d="M62 74h24v146h-24Z"/>
+<path class="m-quiet" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="140" cy="196" r="24"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M36.23 36.91L223.3 80.1L217.01 107.38L29.93 64.19Z"/>
+<path class="m-quiet" d="M62 74h24v146h-24Z"/>
+<path class="m-quiet" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="140" cy="196" r="24"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M36.23 36.91L223.3 80.1L217.01 107.38L29.93 64.19Z"/>
+<path class="m-quiet" d="M62 74h24v146h-24Z"/>
+<path class="m-quiet" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="140" cy="196" r="24"/>
+</svg></div><figcaption>guide-error</figcaption></figure></div>
+<div class="usage">
+<div class="empty"><span class="tag">empty state · idle (guide) · 96 px</span><svg viewBox="0 0 256 256" width="96" height="96" class="mascot mascot--c pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg><p>Release notes appear here after the next release.</p></div>
+<div class="e404"><span class="tag">404 · guide-error · 120 px, after the H1 in the DOM</span><h4>This page isn’t here.</h4><svg viewBox="0 0 256 256" width="120" height="120" class="mascot mascot--c pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M36.23 36.91L223.3 80.1L217.01 107.38L29.93 64.19Z"/>
+<path class="m-quiet" d="M62 74h24v146h-24Z"/>
+<path class="m-quiet" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="140" cy="196" r="24"/>
+</svg><p><a href="#top">Home</a> · <a href="#top">Download</a></p></div>
+</div></section><section class="panel t-dark"><h3>dark</h3>
+<div class="poses"><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--c pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg></div><figcaption>idle</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--c pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-accent m-breathe" cx="116" cy="196" r="24"/>
+<path class="m-accent m-wave m-wave1" d="M52.27 185.57A104 104 0 0 1 52.27 114.43L65.43 119.22A90 90 0 0 0 65.43 180.78Z"/>
+<path class="m-accent m-wave m-wave2" d="M24.46 190.79A132 132 0 0 1 24.46 109.21L37.78 113.54A118 118 0 0 0 37.78 186.46Z"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-accent m-breathe" cx="116" cy="196" r="24"/>
+<path class="m-accent m-wave m-wave1" d="M52.27 185.57A104 104 0 0 1 52.27 114.43L65.43 119.22A90 90 0 0 0 65.43 180.78Z"/>
+<path class="m-accent m-wave m-wave2" d="M24.46 190.79A132 132 0 0 1 24.46 109.21L37.78 113.54A118 118 0 0 0 37.78 186.46Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-listening" aria-hidden="true" focusable="false">
+<path class="m-accent" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-accent m-breathe" cx="116" cy="196" r="24"/>
+<path class="m-accent m-wave m-wave1" d="M52.27 185.57A104 104 0 0 1 52.27 114.43L65.43 119.22A90 90 0 0 0 65.43 180.78Z"/>
+<path class="m-accent m-wave m-wave2" d="M24.46 190.79A132 132 0 0 1 24.46 109.21L37.78 113.54A118 118 0 0 0 37.78 186.46Z"/>
+</svg></div><figcaption>listening</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--c pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink m-line m-line1" d="M105 96h46a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-46a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<path class="m-ink m-line m-line2" d="M105 124h30a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-30a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<path class="m-ink m-line m-line3" d="M105 152h38a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-38a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink m-line m-line1" d="M105 96h46a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-46a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<path class="m-ink m-line m-line2" d="M105 124h30a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-30a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<path class="m-ink m-line m-line3" d="M105 152h38a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-38a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink m-line m-line1" d="M105 96h46a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-46a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<path class="m-ink m-line m-line2" d="M105 124h30a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-30a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<path class="m-ink m-line m-line3" d="M105 152h38a7 7 0 0 1 7 7v0a7 7 0 0 1 -7 7h-38a7 7 0 0 1 -7 -7v0a7 7 0 0 1 7 -7Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg></div><figcaption>thinking</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--c pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="104" cy="196" r="24"/>
+<path class="m-accent m-out m-out1" d="M115 124h40a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-40a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7Z"/>
+<path class="m-accent m-out m-out2" d="M205 104h40a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-40a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7Z"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="104" cy="196" r="24"/>
+<path class="m-accent m-out m-out1" d="M115 124h40a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-40a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7Z"/>
+<path class="m-accent m-out m-out2" d="M205 104h40a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-40a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="104" cy="196" r="24"/>
+<path class="m-accent m-out m-out1" d="M115 124h40a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-40a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7Z"/>
+<path class="m-accent m-out m-out2" d="M205 104h40a7 7 0 0 1 7 7v26a7 7 0 0 1 -7 7h-40a7 7 0 0 1 -7 -7v-26a7 7 0 0 1 7 -7Z"/>
+</svg></div><figcaption>acting</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--c pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M91.27 150L122.75 181.47L166.65 126.59L152.59 115.35L121.25 154.53L104 137.27Z"/>
+</g>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M91.27 150L122.75 181.47L166.65 126.59L152.59 115.35L121.25 154.53L104 137.27Z"/>
+</g>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-accent" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M91.27 150L122.75 181.47L166.65 126.59L152.59 115.35L121.25 154.53L104 137.27Z"/>
+</g>
+</svg></div><figcaption>done</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--c pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M36.23 36.91L223.3 80.1L217.01 107.38L29.93 64.19Z"/>
+<path class="m-quiet" d="M62 74h24v146h-24Z"/>
+<path class="m-quiet" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="140" cy="196" r="24"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M36.23 36.91L223.3 80.1L217.01 107.38L29.93 64.19Z"/>
+<path class="m-quiet" d="M62 74h24v146h-24Z"/>
+<path class="m-quiet" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="140" cy="196" r="24"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--c pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M36.23 36.91L223.3 80.1L217.01 107.38L29.93 64.19Z"/>
+<path class="m-quiet" d="M62 74h24v146h-24Z"/>
+<path class="m-quiet" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="140" cy="196" r="24"/>
+</svg></div><figcaption>guide-error</figcaption></figure></div>
+<div class="usage">
+<div class="empty"><span class="tag">empty state · idle (guide) · 96 px</span><svg viewBox="0 0 256 256" width="96" height="96" class="mascot mascot--c pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" d="M36 46h184a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M62 74h24v146h-24Z"/>,<path class="m-ink" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="128" cy="196" r="24"/>
+</svg><p>Release notes appear here after the next release.</p></div>
+<div class="e404"><span class="tag">404 · guide-error · 120 px, after the H1 in the DOM</span><h4>This page isn’t here.</h4><svg viewBox="0 0 256 256" width="120" height="120" class="mascot mascot--c pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M36.23 36.91L223.3 80.1L217.01 107.38L29.93 64.19Z"/>
+<path class="m-quiet" d="M62 74h24v146h-24Z"/>
+<path class="m-quiet" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="140" cy="196" r="24"/>
+</svg><p><a href="#top">Home</a> · <a href="#top">Download</a></p></div>
+</div></section></div>
+<div class="concept" id="d-tile"><h2>D · Tile</h2><p class="lead">A small creature cut from the app-icon tile, wearing the ring as an antenna.</p><section class="panel t-light"><h3>light</h3>
+<div class="poses"><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--d pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-quiet" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="156" r="13"/>
+<circle class="m-ink" cx="156" cy="156" r="13"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-quiet" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="156" r="13"/>
+<circle class="m-ink" cx="156" cy="156" r="13"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-quiet" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="156" r="13"/>
+<circle class="m-ink" cx="156" cy="156" r="13"/>
+</svg></div><figcaption>idle</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--d pose-listening" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent m-spin" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="150" r="14"/>
+<circle class="m-ink" cx="156" cy="150" r="14"/>
+<path class="m-accent m-bar m-bar1" d="M101 177h0a6 6 0 0 1 6 6v6a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-6a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar2" d="M119 168h0a6 6 0 0 1 6 6v24a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-24a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar3" d="M137 172h0a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar4" d="M155 178h0a6 6 0 0 1 6 6v4a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-4a6 6 0 0 1 6 -6Z"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-listening" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent m-spin" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="150" r="14"/>
+<circle class="m-ink" cx="156" cy="150" r="14"/>
+<path class="m-accent m-bar m-bar1" d="M101 177h0a6 6 0 0 1 6 6v6a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-6a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar2" d="M119 168h0a6 6 0 0 1 6 6v24a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-24a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar3" d="M137 172h0a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar4" d="M155 178h0a6 6 0 0 1 6 6v4a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-4a6 6 0 0 1 6 -6Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-listening" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent m-spin" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="150" r="14"/>
+<circle class="m-ink" cx="156" cy="150" r="14"/>
+<path class="m-accent m-bar m-bar1" d="M101 177h0a6 6 0 0 1 6 6v6a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-6a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar2" d="M119 168h0a6 6 0 0 1 6 6v24a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-24a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar3" d="M137 172h0a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar4" d="M155 178h0a6 6 0 0 1 6 6v4a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-4a6 6 0 0 1 6 -6Z"/>
+</svg></div><figcaption>listening</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--d pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path opacity=".35" class="m-quiet m-track" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>,<path class="m-ink m-half" d="M120.75 6.95A28 28 0 0 1 147.8 53.8L137.19 43.19A13 13 0 0 0 124.64 21.44Z"/>,<path class="m-ink m-sweep" d="M120.75 6.95A28 28 0 0 1 155.05 26.75L140.56 30.64A13 13 0 0 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="110" cy="140" r="12"/>
+<circle class="m-ink" cx="166" cy="140" r="12"/>
+<path class="m-quiet" d="M118.5 186h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path opacity=".35" class="m-quiet m-track" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>,<path class="m-ink m-half" d="M120.75 6.95A28 28 0 0 1 147.8 53.8L137.19 43.19A13 13 0 0 0 124.64 21.44Z"/>,<path class="m-ink m-sweep" d="M120.75 6.95A28 28 0 0 1 155.05 26.75L140.56 30.64A13 13 0 0 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="110" cy="140" r="12"/>
+<circle class="m-ink" cx="166" cy="140" r="12"/>
+<path class="m-quiet" d="M118.5 186h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path opacity=".35" class="m-quiet m-track" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>,<path class="m-ink m-half" d="M120.75 6.95A28 28 0 0 1 147.8 53.8L137.19 43.19A13 13 0 0 0 124.64 21.44Z"/>,<path class="m-ink m-sweep" d="M120.75 6.95A28 28 0 0 1 155.05 26.75L140.56 30.64A13 13 0 0 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="110" cy="140" r="12"/>
+<circle class="m-ink" cx="166" cy="140" r="12"/>
+<path class="m-quiet" d="M118.5 186h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg></div><figcaption>thinking</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--d pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="112" cy="160" r="12"/>
+<circle class="m-ink" cx="168" cy="160" r="12"/>
+<path class="m-accent m-out m-out1" d="M176 168h52a8 8 0 0 1 8 8v32a8 8 0 0 1 -8 8h-52a8 8 0 0 1 -8 -8v-32a8 8 0 0 1 8 -8Z"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="112" cy="160" r="12"/>
+<circle class="m-ink" cx="168" cy="160" r="12"/>
+<path class="m-accent m-out m-out1" d="M176 168h52a8 8 0 0 1 8 8v32a8 8 0 0 1 -8 8h-52a8 8 0 0 1 -8 -8v-32a8 8 0 0 1 8 -8Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="112" cy="160" r="12"/>
+<circle class="m-ink" cx="168" cy="160" r="12"/>
+<path class="m-accent m-out m-out1" d="M176 168h52a8 8 0 0 1 8 8v32a8 8 0 0 1 -8 8h-52a8 8 0 0 1 -8 -8v-32a8 8 0 0 1 8 -8Z"/>
+</svg></div><figcaption>acting</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--d pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<path class="m-ink" d="M84.03 154.19A17 17 0 0 1 115.97 154.19L106.58 157.61A7 7 0 0 0 93.42 157.61Z"/>
+<path class="m-ink" d="M140.03 154.19A17 17 0 0 1 171.97 154.19L162.58 157.61A7 7 0 0 0 149.42 157.61Z"/>
+<path class="m-ink" d="M152.57 189.21A30 30 0 0 1 103.43 189.21L111.62 183.47A20 20 0 0 0 144.38 183.47Z"/>
+</g>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<path class="m-ink" d="M84.03 154.19A17 17 0 0 1 115.97 154.19L106.58 157.61A7 7 0 0 0 93.42 157.61Z"/>
+<path class="m-ink" d="M140.03 154.19A17 17 0 0 1 171.97 154.19L162.58 157.61A7 7 0 0 0 149.42 157.61Z"/>
+<path class="m-ink" d="M152.57 189.21A30 30 0 0 1 103.43 189.21L111.62 183.47A20 20 0 0 0 144.38 183.47Z"/>
+</g>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<path class="m-ink" d="M84.03 154.19A17 17 0 0 1 115.97 154.19L106.58 157.61A7 7 0 0 0 93.42 157.61Z"/>
+<path class="m-ink" d="M140.03 154.19A17 17 0 0 1 171.97 154.19L162.58 157.61A7 7 0 0 0 149.42 157.61Z"/>
+<path class="m-ink" d="M152.57 189.21A30 30 0 0 1 103.43 189.21L111.62 183.47A20 20 0 0 0 144.38 183.47Z"/>
+</g>
+</svg></div><figcaption>done</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--d pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-error" d="M135.25 6.95A28 28 0 1 1 100.95 41.25L115.44 37.36A13 13 0 1 0 131.36 21.44Z"/>
+<path class="m-ink" d="M90.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-ink" d="M146.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-quiet" d="M122.5 186h11a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-11a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-error" d="M135.25 6.95A28 28 0 1 1 100.95 41.25L115.44 37.36A13 13 0 1 0 131.36 21.44Z"/>
+<path class="m-ink" d="M90.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-ink" d="M146.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-quiet" d="M122.5 186h11a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-11a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-error" d="M135.25 6.95A28 28 0 1 1 100.95 41.25L115.44 37.36A13 13 0 1 0 131.36 21.44Z"/>
+<path class="m-ink" d="M90.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-ink" d="M146.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-quiet" d="M122.5 186h11a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-11a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg></div><figcaption>guide-error</figcaption></figure></div>
+<div class="usage">
+<div class="empty"><span class="tag">empty state · idle (guide) · 96 px</span><svg viewBox="0 0 256 256" width="96" height="96" class="mascot mascot--d pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-quiet" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="156" r="13"/>
+<circle class="m-ink" cx="156" cy="156" r="13"/>
+</svg><p>Release notes appear here after the next release.</p></div>
+<div class="e404"><span class="tag">404 · guide-error · 120 px, after the H1 in the DOM</span><h4>This page isn’t here.</h4><svg viewBox="0 0 256 256" width="120" height="120" class="mascot mascot--d pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-error" d="M135.25 6.95A28 28 0 1 1 100.95 41.25L115.44 37.36A13 13 0 1 0 131.36 21.44Z"/>
+<path class="m-ink" d="M90.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-ink" d="M146.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-quiet" d="M122.5 186h11a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-11a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg><p><a href="#top">Home</a> · <a href="#top">Download</a></p></div>
+</div></section><section class="panel t-dark"><h3>dark</h3>
+<div class="poses"><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--d pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-quiet" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="156" r="13"/>
+<circle class="m-ink" cx="156" cy="156" r="13"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-quiet" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="156" r="13"/>
+<circle class="m-ink" cx="156" cy="156" r="13"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-quiet" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="156" r="13"/>
+<circle class="m-ink" cx="156" cy="156" r="13"/>
+</svg></div><figcaption>idle</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--d pose-listening" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent m-spin" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="150" r="14"/>
+<circle class="m-ink" cx="156" cy="150" r="14"/>
+<path class="m-accent m-bar m-bar1" d="M101 177h0a6 6 0 0 1 6 6v6a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-6a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar2" d="M119 168h0a6 6 0 0 1 6 6v24a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-24a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar3" d="M137 172h0a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar4" d="M155 178h0a6 6 0 0 1 6 6v4a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-4a6 6 0 0 1 6 -6Z"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-listening" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent m-spin" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="150" r="14"/>
+<circle class="m-ink" cx="156" cy="150" r="14"/>
+<path class="m-accent m-bar m-bar1" d="M101 177h0a6 6 0 0 1 6 6v6a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-6a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar2" d="M119 168h0a6 6 0 0 1 6 6v24a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-24a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar3" d="M137 172h0a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar4" d="M155 178h0a6 6 0 0 1 6 6v4a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-4a6 6 0 0 1 6 -6Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-listening" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent m-spin" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="150" r="14"/>
+<circle class="m-ink" cx="156" cy="150" r="14"/>
+<path class="m-accent m-bar m-bar1" d="M101 177h0a6 6 0 0 1 6 6v6a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-6a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar2" d="M119 168h0a6 6 0 0 1 6 6v24a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-24a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar3" d="M137 172h0a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar4" d="M155 178h0a6 6 0 0 1 6 6v4a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-4a6 6 0 0 1 6 -6Z"/>
+</svg></div><figcaption>listening</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--d pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path opacity=".35" class="m-quiet m-track" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>,<path class="m-ink m-half" d="M120.75 6.95A28 28 0 0 1 147.8 53.8L137.19 43.19A13 13 0 0 0 124.64 21.44Z"/>,<path class="m-ink m-sweep" d="M120.75 6.95A28 28 0 0 1 155.05 26.75L140.56 30.64A13 13 0 0 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="110" cy="140" r="12"/>
+<circle class="m-ink" cx="166" cy="140" r="12"/>
+<path class="m-quiet" d="M118.5 186h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path opacity=".35" class="m-quiet m-track" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>,<path class="m-ink m-half" d="M120.75 6.95A28 28 0 0 1 147.8 53.8L137.19 43.19A13 13 0 0 0 124.64 21.44Z"/>,<path class="m-ink m-sweep" d="M120.75 6.95A28 28 0 0 1 155.05 26.75L140.56 30.64A13 13 0 0 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="110" cy="140" r="12"/>
+<circle class="m-ink" cx="166" cy="140" r="12"/>
+<path class="m-quiet" d="M118.5 186h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path opacity=".35" class="m-quiet m-track" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>,<path class="m-ink m-half" d="M120.75 6.95A28 28 0 0 1 147.8 53.8L137.19 43.19A13 13 0 0 0 124.64 21.44Z"/>,<path class="m-ink m-sweep" d="M120.75 6.95A28 28 0 0 1 155.05 26.75L140.56 30.64A13 13 0 0 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="110" cy="140" r="12"/>
+<circle class="m-ink" cx="166" cy="140" r="12"/>
+<path class="m-quiet" d="M118.5 186h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg></div><figcaption>thinking</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--d pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="112" cy="160" r="12"/>
+<circle class="m-ink" cx="168" cy="160" r="12"/>
+<path class="m-accent m-out m-out1" d="M176 168h52a8 8 0 0 1 8 8v32a8 8 0 0 1 -8 8h-52a8 8 0 0 1 -8 -8v-32a8 8 0 0 1 8 -8Z"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="112" cy="160" r="12"/>
+<circle class="m-ink" cx="168" cy="160" r="12"/>
+<path class="m-accent m-out m-out1" d="M176 168h52a8 8 0 0 1 8 8v32a8 8 0 0 1 -8 8h-52a8 8 0 0 1 -8 -8v-32a8 8 0 0 1 8 -8Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-acting" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-ink" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="112" cy="160" r="12"/>
+<circle class="m-ink" cx="168" cy="160" r="12"/>
+<path class="m-accent m-out m-out1" d="M176 168h52a8 8 0 0 1 8 8v32a8 8 0 0 1 -8 8h-52a8 8 0 0 1 -8 -8v-32a8 8 0 0 1 8 -8Z"/>
+</svg></div><figcaption>acting</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--d pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<path class="m-ink" d="M84.03 154.19A17 17 0 0 1 115.97 154.19L106.58 157.61A7 7 0 0 0 93.42 157.61Z"/>
+<path class="m-ink" d="M140.03 154.19A17 17 0 0 1 171.97 154.19L162.58 157.61A7 7 0 0 0 149.42 157.61Z"/>
+<path class="m-ink" d="M152.57 189.21A30 30 0 0 1 103.43 189.21L111.62 183.47A20 20 0 0 0 144.38 183.47Z"/>
+</g>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<path class="m-ink" d="M84.03 154.19A17 17 0 0 1 115.97 154.19L106.58 157.61A7 7 0 0 0 93.42 157.61Z"/>
+<path class="m-ink" d="M140.03 154.19A17 17 0 0 1 171.97 154.19L162.58 157.61A7 7 0 0 0 149.42 157.61Z"/>
+<path class="m-ink" d="M152.57 189.21A30 30 0 0 1 103.43 189.21L111.62 183.47A20 20 0 0 0 144.38 183.47Z"/>
+</g>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-done" aria-hidden="true" focusable="false">
+<g class="m-settle">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<path class="m-ink" d="M84.03 154.19A17 17 0 0 1 115.97 154.19L106.58 157.61A7 7 0 0 0 93.42 157.61Z"/>
+<path class="m-ink" d="M140.03 154.19A17 17 0 0 1 171.97 154.19L162.58 157.61A7 7 0 0 0 149.42 157.61Z"/>
+<path class="m-ink" d="M152.57 189.21A30 30 0 0 1 103.43 189.21L111.62 183.47A20 20 0 0 0 144.38 183.47Z"/>
+</g>
+</svg></div><figcaption>done</figcaption></figure><figure><div class="big"><svg viewBox="0 0 256 256" width="200" height="200" class="mascot mascot--d pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-error" d="M135.25 6.95A28 28 0 1 1 100.95 41.25L115.44 37.36A13 13 0 1 0 131.36 21.44Z"/>
+<path class="m-ink" d="M90.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-ink" d="M146.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-quiet" d="M122.5 186h11a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-11a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg></div><div class="small"><svg viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-error" d="M135.25 6.95A28 28 0 1 1 100.95 41.25L115.44 37.36A13 13 0 1 0 131.36 21.44Z"/>
+<path class="m-ink" d="M90.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-ink" d="M146.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-quiet" d="M122.5 186h11a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-11a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg><svg viewBox="0 0 256 256" width="32" height="32" class="mascot mascot--d pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-error" d="M135.25 6.95A28 28 0 1 1 100.95 41.25L115.44 37.36A13 13 0 1 0 131.36 21.44Z"/>
+<path class="m-ink" d="M90.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-ink" d="M146.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-quiet" d="M122.5 186h11a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-11a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg></div><figcaption>guide-error</figcaption></figure></div>
+<div class="usage">
+<div class="empty"><span class="tag">empty state · idle (guide) · 96 px</span><svg viewBox="0 0 256 256" width="96" height="96" class="mascot mascot--d pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-quiet" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="156" r="13"/>
+<circle class="m-ink" cx="156" cy="156" r="13"/>
+</svg><p>Release notes appear here after the next release.</p></div>
+<div class="e404"><span class="tag">404 · guide-error · 120 px, after the H1 in the DOM</span><h4>This page isn’t here.</h4><svg viewBox="0 0 256 256" width="120" height="120" class="mascot mascot--d pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-error" d="M135.25 6.95A28 28 0 1 1 100.95 41.25L115.44 37.36A13 13 0 1 0 131.36 21.44Z"/>
+<path class="m-ink" d="M90.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-ink" d="M146.5 150h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+<path class="m-quiet" d="M122.5 186h11a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-11a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg><p><a href="#top">Home</a> · <a href="#top">Download</a></p></div>
+</div></section></div>
+</main>
+</body>
+</html>

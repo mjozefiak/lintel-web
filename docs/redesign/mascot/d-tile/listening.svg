@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-listening" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-accent m-spin" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="150" r="14"/>
+<circle class="m-ink" cx="156" cy="150" r="14"/>
+<path class="m-accent m-bar m-bar1" d="M101 177h0a6 6 0 0 1 6 6v6a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-6a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar2" d="M119 168h0a6 6 0 0 1 6 6v24a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-24a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar3" d="M137 172h0a6 6 0 0 1 6 6v16a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-16a6 6 0 0 1 6 -6Z"/>
+<path class="m-accent m-bar m-bar4" d="M155 178h0a6 6 0 0 1 6 6v4a6 6 0 0 1 -6 6h0a6 6 0 0 1 -6 -6v-4a6 6 0 0 1 6 -6Z"/>
+</svg>

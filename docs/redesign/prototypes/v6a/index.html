@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lintel: meeting notes and follow-ups on your Mac</title>
+<meta name="description" content="The meeting ends. The follow-ups are ready. Lintel writes the notes on your Mac, then prepares each follow-up for you to check and approve. It also types what you say into any app.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#161310" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F6F3ED" media="(prefers-color-scheme: light)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='56' fill='%23161310'/%3E%3Cpath fill='%23F1EEE9' transform='translate(28 28) scale(.78)' d='M99.01 19.82A112 112 0 1 1 19.82 99.01L64.25 110.92A66 66 0 1 0 110.92 64.25Z'/%3E%3Ccircle cx='128' cy='128' r='27' fill='%236BBDAB'/%3E%3C/svg%3E">
+<!-- Prototype v6a (Phase 3). Theme: system by default; a stored override is applied before first paint.
+     In production this inline script is covered by a CSP hash computed post-build (scripts/postbuild.mjs). -->
+<script>try{var t=localStorage.getItem('lintel-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+/* ---------- Tokens (tokens.dtcg.json). Dark is the base, light via system or override. ---------- */
+:root{
+  color-scheme:dark;
+  --surface-page:#161310;--surface-window:#1C1915;--surface-sidebar:#141210;--surface-card:#26221E;
+  --text-primary:#F1EEE9;--text-secondary:#A39B8F;
+  --accent-fill:#6BBDAB;--accent-text:#6BBDAB;--accent-on:#161310;
+  --hairline:rgb(255 255 255 / .11);--fill:rgb(255 255 255 / .08);
+  --tint:rgb(107 189 171 / .20);--tint-launcher:rgb(107 189 171 / .18);
+  --glass:rgb(38 34 30 / .66);
+  --ok:#32D74B;--attention:#FF9F0A;--error:#FF6961;
+  --focus:#6BBDAB;
+  --shadow-mock:0 12px 32px rgb(20 18 16 / .35);
+
+  --font-sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI",Roboto,sans-serif;
+  --font-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+
+  --r-sm:6px;--r-md:8px;--r-lg:10px;--r-xl:12px;--r-2xl:16px;--r-cap:9999px;
+  --s-0-5:2px;--s-1:4px;--s-2:8px;--s-3:12px;--s-4:16px;--s-5:20px;--s-6:24px;--s-8:32px;--s-12:48px;--s-16:64px;--s-24:96px;--s-32:128px;
+
+  --content-max:1120px;--text-max:680px;--gutter:24px;
+  --section-pad:96px;
+
+  /* clamp() between 390 and 1200 px viewports (DIRECTION §5) */
+  --t-display:clamp(38px,27.41px + 2.716vw,56px);
+  --t-title1:clamp(32px,26.22px + 1.481vw,44px);
+  --t-title2:clamp(26px,23.11px + .741vw,32px);
+  --t-title3:clamp(19px,18.04px + .247vw,21px);
+  --t-lead:clamp(18px,16.56px + .37vw,21px);
+  --t-body:17px;--t-callout:15px;--t-label:13px;
+  --t-button:clamp(16px,15.52px + .123vw,17px);
+
+  --d-instant:80ms;--d-fast:150ms;--d-base:200ms;
+  --e-out:cubic-bezier(0,0,.58,1);--e-inout:cubic-bezier(.42,0,.58,1);--e-spring:cubic-bezier(.2,.8,.2,1);
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --surface-page:#F6F3ED;--surface-window:#F6F4F0;--surface-sidebar:#E7E4DE;--surface-card:#FFFFFF;
+  --text-primary:#191610;--text-secondary:#6B645A;
+  --accent-fill:#267C6C;--accent-text:#036152;--accent-on:#FFFFFF;
+  --hairline:rgb(25 22 16 / .11);--fill:rgb(25 22 16 / .06);
+  --tint:rgb(38 124 108 / .14);--tint-launcher:rgb(38 124 108 / .14);
+  --glass:rgb(255 255 255 / .70);
+  --ok:#1E8E3E;--attention:#B25E00;--error:#D70015;
+  --focus:#267C6C;
+  --shadow-mock:0 12px 32px rgb(25 22 16 / .16);
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    color-scheme:light;
+    --surface-page:#F6F3ED;--surface-window:#F6F4F0;--surface-sidebar:#E7E4DE;--surface-card:#FFFFFF;
+    --text-primary:#191610;--text-secondary:#6B645A;
+    --accent-fill:#267C6C;--accent-text:#036152;--accent-on:#FFFFFF;
+    --hairline:rgb(25 22 16 / .11);--fill:rgb(25 22 16 / .06);
+    --tint:rgb(38 124 108 / .14);--tint-launcher:rgb(38 124 108 / .14);
+    --glass:rgb(255 255 255 / .70);
+    --ok:#1E8E3E;--attention:#B25E00;--error:#D70015;
+    --focus:#267C6C;
+    --shadow-mock:0 12px 32px rgb(25 22 16 / .16);
+  }
+}
+@media (max-width:639px){:root{--gutter:20px;--section-pad:64px}}
+
+/* ---------- Base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--surface-page);color:var(--text-primary);font:400 var(--t-body)/1.55 var(--font-sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:var(--accent-text);text-underline-offset:4px}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+svg{display:block}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.wrap{max-width:calc(var(--content-max) + 2 * var(--gutter));margin:0 auto;padding:0 var(--gutter)}
+.skip{position:absolute;left:var(--s-4);top:-48px;z-index:20;background:var(--accent-fill);color:var(--accent-on);padding:var(--s-2) var(--s-4);border-radius:var(--r-md);font-weight:600;text-decoration:none}
+.skip:focus{top:var(--s-3)}
+.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* Type */
+.nw{white-space:nowrap}
+.h1{font-size:var(--t-display);font-weight:700;line-height:1.05;letter-spacing:-.022em;text-wrap:balance}
+.h2{font-size:var(--t-title2);font-weight:600;line-height:1.15;letter-spacing:-.012em;text-wrap:balance}
+.h3{font-size:var(--t-title3);font-weight:600;line-height:1.3;letter-spacing:-.005em}
+.lead{font-size:var(--t-lead);line-height:1.45;color:var(--text-secondary);max-width:52ch}
+.callout{font-size:var(--t-callout);line-height:1.45}
+.label{font-size:var(--t-label);font-weight:600;line-height:1.3;color:var(--text-secondary)}
+.sec{color:var(--text-secondary)}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-2);min-height:44px;padding:0 var(--s-5);border-radius:var(--r-md);font:600 var(--t-button)/1.2 var(--font-sans);text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform var(--d-instant) var(--e-out)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--accent-fill);color:var(--accent-on)}
+.btn-secondary{background:var(--surface-card);color:var(--text-primary);border-color:var(--hairline)}
+.btn-sm{min-height:36px;padding:0 var(--s-4);font-size:15px}
+.beta{display:inline-flex;align-items:center;height:22px;padding:0 var(--s-2);border-radius:var(--r-sm);background:var(--fill);color:var(--text-secondary);font-size:var(--t-label);font-weight:600}
+.btn-primary .beta{background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent-on) 50%,transparent);color:inherit}
+.tlink{font-weight:600;text-decoration:underline;text-decoration-thickness:1px}
+.tlink:hover{text-decoration-thickness:2px}
+
+/* ---------- Header ---------- */
+.hdr{border-bottom:1px solid var(--hairline);position:relative;z-index:10}
+.hdr .wrap{display:flex;align-items:center;height:64px;gap:var(--s-6)}
+.brand{display:inline-flex;align-items:center;gap:var(--s-2);color:var(--text-primary);text-decoration:none;font-weight:700;font-size:19px;letter-spacing:-.01em;margin-right:var(--s-4)}
+.logo .ink{fill:var(--text-primary)}.logo .acc{fill:var(--accent-fill)}
+.nav{display:flex;align-items:center;gap:var(--s-1);flex:1}
+.nav a,.nav summary{display:inline-flex;align-items:center;gap:var(--s-1);height:36px;padding:0 var(--s-3);border-radius:var(--r-md);color:var(--text-primary);text-decoration:none;font-size:var(--t-callout);font-weight:500;cursor:pointer}
+.nav a:hover,.nav summary:hover{background:var(--fill)}
+.nav a[aria-current="page"]{background:var(--tint);color:var(--accent-text);font-weight:600}
+details>summary{list-style:none}
+details>summary::-webkit-details-marker{display:none}
+.dd{position:relative}
+.dd .chev{transition:transform var(--d-base) var(--e-spring)}
+.dd[open] .chev{transform:rotate(180deg)}
+.dd-panel{position:absolute;top:44px;left:0;width:300px;padding:var(--s-2);background:var(--surface-card);border:1px solid var(--hairline);border-radius:var(--r-xl);box-shadow:var(--shadow-mock)}
+.dd-panel a{display:flex;flex-direction:column;align-items:flex-start;height:auto;padding:var(--s-2) var(--s-3);gap:0}
+.dd-panel small{font-size:13px;color:var(--text-secondary);font-weight:400}
+.hdr-end{display:flex;align-items:center;gap:var(--s-3)}
+.lang{display:inline-flex;font-size:var(--t-label);font-weight:600}
+.lang a,.lang span{padding:var(--s-1) var(--s-2);border-radius:var(--r-sm);text-decoration:none;color:var(--text-secondary)}
+.lang span{color:var(--text-primary);background:var(--fill)}
+.theme{display:inline-flex;padding:2px;border-radius:var(--r-md);background:var(--fill)}
+.theme button{display:inline-grid;place-items:center;width:32px;height:28px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--text-secondary);cursor:pointer}
+.theme button[aria-pressed="true"]{background:var(--surface-card);color:var(--text-primary);box-shadow:0 0 0 1px var(--hairline)}
+.menu{display:none}
+@media (max-width:899px){
+  .nav,.hdr-end>.lang,.hdr-end>.theme{display:none}
+  .hdr .wrap{gap:var(--s-3)}
+  .brand{margin-right:auto}
+  .menu{display:block;position:static}
+  .menu summary{display:inline-flex;align-items:center;gap:var(--s-1);height:44px;padding:0 var(--s-3);border-radius:var(--r-md);font-size:var(--t-callout);font-weight:600;cursor:pointer;border:1px solid var(--hairline);background:var(--surface-card)}
+  .menu-panel{position:absolute;left:var(--gutter);right:var(--gutter);top:60px;padding:var(--s-2);background:var(--surface-card);border:1px solid var(--hairline);border-radius:var(--r-xl);box-shadow:var(--shadow-mock)}
+  .menu-panel a{display:flex;align-items:center;min-height:44px;padding:0 var(--s-3);border-radius:var(--r-md);color:var(--text-primary);text-decoration:none;font-weight:500}
+  .menu-panel .lang a,.menu-panel .lang span{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:var(--r-sm)}
+  .menu-panel .grp{padding:var(--s-2) var(--s-3) var(--s-1)}
+  .menu-panel hr{border:0;border-top:1px solid var(--hairline);margin:var(--s-2) 0}
+  .menu-row{display:flex;align-items:center;justify-content:space-between;padding:var(--s-1) var(--s-3)}
+  .menu-row .theme{display:inline-flex}
+  .menu-row .theme button{width:44px;height:36px}
+}
+@media (max-width:389px){.hdr .btn-sm .dl-long{display:none}}
+
+/* ---------- Hero ---------- */
+.hero{padding:var(--s-16) 0 var(--s-16)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 560px;grid-template-areas:"copy proof" "foot proof";column-gap:var(--s-12);align-items:start}
+.hero-copy{grid-area:copy;padding-top:var(--s-8)}
+.hero-copy .lead{margin-top:var(--s-6)}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-3);margin-top:var(--s-8)}
+.req{margin-top:var(--s-3)}
+.hero-foot{grid-area:foot;align-self:end;display:grid;gap:var(--s-3);padding-top:var(--s-8);border-top:1px solid var(--hairline);margin-top:var(--s-8)}
+.hero-foot p{display:flex;gap:var(--s-2);align-items:flex-start;font-size:var(--t-callout);line-height:1.45}
+.hero-foot .i{margin-top:2px;color:var(--text-secondary)}
+.hero-proof{grid-area:proof;position:relative}
+
+/* ---------- Ring and pill ---------- */
+.ring{fill:var(--accent-fill)}
+.ringi{width:16px;height:16px;flex:none;margin-top:2px;fill:var(--accent-fill)}
+.pill{display:inline-flex;align-items:center;height:32px;border-radius:var(--r-cap);background:var(--surface-card);border:1px solid var(--hairline);box-shadow:var(--shadow-mock);font-size:13px;font-weight:600;color:var(--text-primary);white-space:nowrap}
+.pill-chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:var(--r-cap);background:var(--fill);font-weight:600}
+.pill-x{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:var(--r-cap);background:var(--fill);color:var(--text-secondary)}
+.pill-x .i{width:12px;height:12px;stroke-width:2}
+
+/* Hero pill: three stacked states inside one fixed box */
+.hpill{position:absolute;top:0;left:50%;width:272px;margin-left:-136px;padding:0 4px 0 10px;z-index:2}
+.hpill .st{grid-area:1/1;display:flex;align-items:center;gap:var(--s-2);width:100%}
+.hpill .stack{display:grid;flex:1 1 0;min-width:0;height:24px;align-items:center;contain:layout}
+.hpill .st{height:24px}
+.hpill .st-ready{justify-content:flex-start}
+.hpill .st-ready .grow{flex:1}
+.hpill .chk{color:var(--accent-fill)}
+.hpill .chk .i{width:16px;height:16px;stroke-width:2.2}
+.hpill .st-work,.hpill .st-find{opacity:0}
+.arc{color:var(--text-primary)}
+.arc .trk{fill:none;stroke:var(--fill);stroke-width:46}
+.arc .sw{fill:none;stroke:currentColor;stroke-width:46;stroke-dasharray:168 560}
+.arc g{transform-origin:128px 128px}
+.arc .dot{fill:var(--text-secondary)}
+
+/* ---------- Window mock ---------- */
+.win{position:relative;background:var(--surface-window);border:1px solid var(--hairline);border-radius:var(--r-xl);box-shadow:var(--shadow-mock);overflow:hidden;font-size:14px;line-height:1.3}
+.tbar{display:flex;align-items:center;height:28px;padding:0 var(--s-3);gap:6px;border-bottom:1px solid var(--hairline);background:var(--surface-window)}
+.tbar i{width:12px;height:12px;border-radius:50%;background:var(--fill);box-shadow:inset 0 0 0 1px var(--hairline)}
+.tbar b{flex:1;text-align:center;margin-right:42px;font-size:12px;font-weight:600;color:var(--text-secondary)}
+
+/* Hero window: fixed box */
+.hero-fig{position:relative;width:560px;height:592px}
+.hero-fig .win{position:absolute;top:48px;left:0;right:0;bottom:0}
+.acts{padding:var(--s-4)}
+.acts-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:var(--s-3)}
+.acts-head b{font-size:14px;font-weight:700}
+.acts-head span{font-size:12px;color:var(--text-secondary)}
+.ac{background:var(--surface-card);border:1px solid var(--hairline);border-radius:var(--r-lg)}
+.ac-open{border:1.5px solid var(--accent-fill)}
+.ac-head{display:flex;align-items:center;gap:var(--s-3);padding:var(--s-3) var(--s-3) var(--s-2)}
+.tile{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:var(--r-md);background:var(--fill);color:var(--text-primary);flex:none}
+.tile .i{width:18px;height:18px}
+.ac-t{flex:1;min-width:0}
+.ac-t b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ac-t span{display:block;font-size:12px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);white-space:nowrap}
+.status i{width:7px;height:7px;border-radius:50%;background:var(--accent-fill)}
+.status.need i{background:var(--attention)}
+.ac-body{padding:0 var(--s-3) var(--s-3) 60px}
+.ev{display:flex;align-items:baseline;gap:var(--s-2);padding:var(--s-2) 10px;border-radius:var(--r-md);background:var(--fill);font-size:13px}
+.ev b{font-weight:700;flex:none}
+.ev q{flex:1;min-width:0;quotes:"\201C" "\201D"}
+.ev small{font-size:12px;color:var(--text-secondary);white-space:nowrap}
+.fields{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;margin-top:10px;font-size:13px}
+.fields dt{font-size:12px;color:var(--text-secondary);text-align:right}
+.fields dd{padding:5px 8px;border:1px solid var(--hairline);border-radius:var(--r-sm);background:var(--surface-window);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fields dd.msg{white-space:normal;height:62px;line-height:1.35;align-self:start;overflow:hidden}
+.fields dt.msgk{align-self:start;padding-top:5px}
+.tok{display:inline-flex;align-items:center;gap:6px;padding:0 6px;border-radius:var(--r-sm);background:var(--fill)}
+.tok small{font-size:12px;color:var(--text-secondary)}
+.sendas{margin-top:var(--s-2);font-size:12px;color:var(--text-secondary)}
+.ac-btns{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-top:10px}
+.mb{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 var(--s-3);border-radius:var(--r-md);border:1px solid var(--hairline);background:var(--surface-card);font-size:13px;font-weight:500}
+.mb-p{background:var(--accent-fill);border-color:transparent;color:var(--accent-on);font-weight:600}
+.mb .i{width:14px;height:14px}
+.rows{display:grid;gap:var(--s-2);margin-top:var(--s-2)}
+.rows .ac-head{padding:10px var(--s-3)}
+
+.finding{position:absolute;left:0;right:0;top:45%;display:grid;gap:4px;text-align:center;font-size:14px;opacity:0;pointer-events:none}
+.finding span{font-size:12px;color:var(--text-secondary)}
+/* Demo controls sit outside the inert figure */
+.democtl{position:absolute;right:0;bottom:-44px;display:flex;gap:var(--s-2)}
+.democtl button{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 var(--s-3);border-radius:var(--r-md);border:1px solid var(--hairline);background:transparent;color:var(--text-secondary);font:600 13px/1 var(--font-sans);cursor:pointer}
+.democtl button:hover{color:var(--text-primary);background:var(--fill)}
+.democtl .i{width:14px;height:14px}
+.democtl [data-skip]{visibility:hidden}
+.hero-proof.playing .democtl [data-skip]{visibility:visible}
+
+/* Replay sequence (≤ 4 s). The default CSS is the final frame; .playing only adds animations. */
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@keyframes fade-out{from{opacity:1}to{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes show-hide{0%{opacity:0}8%{opacity:1}92%{opacity:1}100%{opacity:0}}
+.playing .hpill .st-work{animation:show-hide 1200ms linear both}
+.playing .hpill .st-find{animation:show-hide 1100ms linear 1200ms both}
+.playing .hpill .st-ready{animation:fade-in var(--d-base) var(--e-spring) 2300ms both}
+.playing .arc g{animation:spin 1100ms linear 0s 2}
+.playing .finding{animation:show-hide 1400ms linear 1100ms both}
+.playing .acts-head{animation:fade-in var(--d-base) var(--e-out) 2500ms both}
+.playing .ac-open{animation:rise 320ms var(--e-spring) 2580ms both}
+.playing .rows>:nth-child(1){animation:rise 240ms var(--e-spring) 2660ms both}
+.playing .rows>:nth-child(2){animation:rise 240ms var(--e-spring) 2740ms both}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* ---------- Sections ---------- */
+.section{padding:var(--section-pad) 0;border-top:1px solid var(--hairline)}
+.sec-head{max-width:var(--text-max)}
+.sec-head .lead,.h2+.lead{margin-top:var(--s-4)}
+.lead+.grp{margin-top:var(--s-8)}
+.h2+.grp{margin-top:var(--s-6)}
+.eyelabel{display:block;margin-bottom:var(--s-3)}
+
+/* How it works: step rail */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s-4);margin-top:var(--s-12);counter-reset:step}
+.step{position:relative;padding:var(--s-5);border-radius:var(--r-xl);border:1px solid var(--hairline);background:var(--surface-card)}
+.step.cur{background:var(--tint);border-color:transparent}
+.step.cur::before{content:"";position:absolute;left:0;top:var(--s-3);bottom:var(--s-3);width:3px;border-radius:0 3px 3px 0;background:var(--accent-fill)}
+.step-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--s-4)}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--hairline);font-size:13px;font-weight:600;color:var(--text-secondary)}
+.step.done .num{border-color:transparent;background:var(--fill);color:var(--text-primary)}
+.step.cur p,.step.cur .pose,.step.cur .mascot-ph{color:var(--text-primary)}
+.step.cur .mascot-ph{border-color:var(--text-primary)}
+.step.cur .num{border-color:var(--accent-fill);color:var(--accent-text)}
+.mascot-ph{display:grid;place-items:center;width:56px;height:56px;border:1.5px dashed var(--text-secondary);border-radius:var(--r-md);font-size:12px;font-weight:600;line-height:1.1;text-align:center;color:var(--text-secondary)}
+.step h3{margin-bottom:var(--s-2)}
+.step p{font-size:var(--t-callout);line-height:1.45;color:var(--text-secondary)}
+.step .pose{display:block;margin-top:var(--s-3);font-size:12px;color:var(--text-secondary)}
+.ph-note{margin-top:var(--s-4);font-size:13px;color:var(--text-secondary)}
+
+/* Split sections */
+.split{display:grid;grid-template-columns:minmax(0,1fr) 560px;gap:var(--s-12);align-items:start;margin-top:0}
+.split.rev{grid-template-columns:560px minmax(0,1fr)}
+.split.rev .split-copy{order:2}
+.split-copy .lead{margin-top:var(--s-4)}
+.pts{display:grid;gap:var(--s-3);margin-top:var(--s-8)}
+.pts li{display:flex;gap:var(--s-3);align-items:flex-start;font-size:var(--t-callout);line-height:1.45}
+.pts .i{margin-top:2px;color:var(--accent-text)}
+
+/* Notes window */
+.notes-fig{width:560px;height:540px}
+.notes-fig .win{height:100%}
+.np{padding:var(--s-4) var(--s-5)}
+.np-top{display:flex;align-items:center;gap:var(--s-3)}
+.np-top b{flex:1;font-size:18px;font-weight:700;line-height:1.25}
+.seg{display:inline-flex;gap:2px;margin-top:var(--s-3)}
+.seg span{padding:5px 10px;border-radius:var(--r-sm);font-size:13px;color:var(--text-secondary)}
+.seg span.on{background:var(--tint);color:var(--text-primary);font-weight:600}
+.seg .cnt{display:inline-grid;place-items:center;min-width:18px;height:16px;margin-left:4px;padding:0 4px;border-radius:var(--r-cap);background:var(--fill);font-size:12px;color:var(--accent-text);font-weight:600}
+.nb{padding:var(--s-4) 0 0 var(--s-12)}
+.nb h4{margin:var(--s-3) 0 4px;font-size:14px;font-weight:700}
+.nb h4:first-child{margin-top:0}
+.nb p{font-size:14px;line-height:1.4}
+.nb ul li{position:relative;padding-left:16px;font-size:14px;line-height:1.45}
+.nb ul li::before{content:"";position:absolute;left:4px;top:9px;width:3px;height:3px;border-radius:50%;background:var(--text-secondary)}
+.nb ul.cb li{padding-left:22px}
+.nb ul.cb li::before{left:0;top:3px;width:12px;height:12px;border-radius:3px;background:transparent;border:1px solid var(--text-secondary)}
+.nb .sec{color:var(--text-secondary)}
+
+/* Transcript card */
+.tr{margin-top:var(--s-8);padding:var(--s-4);border-radius:var(--r-lg);background:var(--surface-card);border:1px solid var(--hairline)}
+.tr-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:var(--s-3)}
+.tr-row{display:grid;grid-template-columns:52px 52px minmax(0,1fr);gap:var(--s-2);align-items:baseline;font-size:14px;line-height:1.4;padding:4px 0}
+.tr-row b{font-weight:700}
+.ts{display:inline-block;padding:1px 6px;border-radius:var(--r-sm);background:var(--fill);font:400 13px/1.3 var(--font-mono);color:var(--accent-text)}
+
+/* Dictation */
+.dict-fig{position:relative;width:560px;height:340px}
+.dict-fig .win{position:absolute;inset:0 0 0 0}
+.compose{padding:var(--s-4) var(--s-5)}
+.compose .row{display:flex;gap:var(--s-3);padding:6px 0;border-bottom:1px solid var(--hairline);font-size:14px}
+.compose .row span{width:56px;color:var(--text-secondary);font-size:13px}
+.compose .body{padding-top:var(--s-4);font-size:15px;line-height:1.5}
+.caret{display:inline-block;width:2px;height:18px;margin-left:1px;vertical-align:-3px;background:var(--accent-fill)}
+.lvpill{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);gap:10px;padding:0 14px 0 8px;height:36px}
+.bars{display:flex;align-items:center;gap:3px;height:18px}
+.bars i{width:3px;border-radius:2px;background:var(--accent-fill);height:6px}
+.bars i:nth-child(2){height:10px}.bars i:nth-child(3){height:14px}.bars i:nth-child(4){height:18px}
+.bars i:nth-child(5){height:12px}.bars i:nth-child(6){height:16px}.bars i:nth-child(7){height:9px}
+.bars i:nth-child(8){height:13px}.bars i:nth-child(9){height:7px}
+.tidy{margin-top:var(--s-8);padding:var(--s-4) var(--s-5);border-radius:var(--r-lg);background:var(--surface-card);border:1px solid var(--hairline)}
+.tidy-h{display:flex;justify-content:space-between;gap:var(--s-3);align-items:baseline}
+.tidy-h b{font-size:15px;font-weight:600}
+.tidy-h span{font-size:13px;color:var(--text-secondary)}
+.tidy p{font-size:14px;line-height:1.45}
+.tidy .help{color:var(--text-secondary);margin-top:2px}
+.tidy .before{color:var(--text-secondary);margin-top:var(--s-3)}
+.tidy .after{font-weight:600}
+
+/* Local first */
+.lf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s-12);align-items:start}
+.grp{background:var(--surface-card);border:1px solid var(--hairline);border-radius:var(--r-lg)}
+.grp li{display:flex;gap:var(--s-4);align-items:flex-start;padding:var(--s-4) var(--s-5);border-top:1px solid var(--hairline);font-size:var(--t-body);line-height:1.45}
+.grp li:first-child{border-top:0}
+.grp .i{width:20px;height:20px;margin-top:2px;color:var(--text-secondary)}
+.grp small{display:block;font-size:var(--t-callout);color:var(--text-secondary);margin-top:2px}
+.lf .note{display:flex;gap:var(--s-2);margin-top:var(--s-6);font-size:var(--t-callout);color:var(--text-secondary)}
+.lf .note .i{margin-top:2px}
+.lf-link{margin-top:var(--s-6)}
+
+/* Launcher */
+.launch{display:grid;grid-template-columns:minmax(0,1fr) 600px;gap:var(--s-12);align-items:center}
+.lp{width:600px;height:312px;border-radius:var(--r-2xl);background:var(--surface-card);border:1px solid var(--hairline);box-shadow:var(--shadow-mock);overflow:hidden;font-size:14px}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .lp{background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(1.4);backdrop-filter:blur(30px) saturate(1.4)}
+}
+.lp-q{display:flex;align-items:center;gap:var(--s-3);height:56px;padding:0 var(--s-5);border-bottom:1px solid var(--hairline);font-size:20px}
+.lp-q .i{width:20px;height:20px;color:var(--text-secondary)}
+.lp-body{padding:4px var(--s-2)}
+.lp-sh{height:26px;display:flex;align-items:flex-end;padding:0 var(--s-2) 4px;font-size:12px;font-weight:600;color:var(--text-secondary)}
+.lp-row{position:relative;display:flex;align-items:center;gap:10px;height:40px;padding:0 var(--s-2);border-radius:var(--r-md)}
+.lp-row.sel{background:var(--tint-launcher)}
+.lp-row.sel::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--accent-fill)}
+.lp-row .tile{width:28px;height:28px;border-radius:var(--r-sm);font-size:12px;font-weight:700}
+.lp-row .tile .i{width:15px;height:15px}
+.lp-row em{font-style:normal;font-weight:700;color:var(--accent-text)}
+.lp-row span{font-size:12px;color:var(--text-secondary)}
+.lp-row .grow{flex:1}
+.lp-foot{display:flex;align-items:center;gap:var(--s-4);height:32px;padding:0 var(--s-4);border-top:1px solid var(--hairline);font-size:12px;color:var(--text-secondary)}
+kbd{display:inline-flex;align-items:center;height:18px;padding:0 5px;margin-right:4px;border-radius:var(--r-sm);background:var(--fill);font:600 12px/1 var(--font-sans);color:var(--text-secondary)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s-4);margin-top:var(--s-8)}
+.fact b{display:block;font-size:var(--t-title2);font-weight:600;line-height:1.15;letter-spacing:-.012em}
+.fact span{display:block;margin-top:var(--s-1);font-size:var(--t-callout);line-height:1.4;color:var(--text-secondary)}
+.fact small{display:block;margin-top:var(--s-2);font-size:12px;font-weight:600;color:var(--text-secondary)}
+
+/* Compare + FAQ */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:var(--s-12);align-items:start}
+.links li{border-top:1px solid var(--hairline);display:block;padding:0}
+.links li:first-child{border-top:0}
+.links a{display:flex;align-items:center;gap:var(--s-3);min-height:56px;padding:var(--s-2) var(--s-5);color:var(--text-primary);text-decoration:none}
+.links a:hover{background:var(--fill)}
+.links a span{flex:1}
+.links small{display:block;font-size:13px;color:var(--text-secondary)}
+.links .i{color:var(--text-secondary)}
+.faq details{border-top:1px solid var(--hairline)}
+.faq details:first-child{border-top:0}
+.faq summary{display:flex;align-items:center;gap:var(--s-3);min-height:56px;padding:var(--s-3) var(--s-5);font-weight:600;cursor:pointer}
+.faq summary span{flex:1}
+.faq summary .i{color:var(--text-secondary);transition:transform var(--d-base) var(--e-spring)}
+.faq details[open] summary .i{transform:rotate(180deg)}
+.faq details p{padding:0 var(--s-5) var(--s-5);color:var(--text-secondary);font-size:var(--t-callout);line-height:1.5;max-width:64ch}
+
+/* Closing CTA */
+.close{text-align:center}
+.close .lead{margin:var(--s-4) auto 0}
+.close .cta{justify-content:center}
+.rel{display:inline-grid;gap:var(--s-2);margin-top:var(--s-8);padding:var(--s-4) var(--s-5);border-radius:var(--r-lg);background:var(--surface-card);border:1px solid var(--hairline);text-align:left;max-width:100%}
+.rel p{font-size:var(--t-callout)}
+.sha{font:400 13px/1.4 var(--font-mono);color:var(--text-secondary);overflow-wrap:anywhere}
+.sample{font-size:12px;color:var(--text-secondary)}
+
+/* Footer */
+.ftr{border-top:1px solid var(--hairline);padding:var(--s-16) 0 var(--s-8);font-size:var(--t-callout)}
+.ftr-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:var(--s-8)}
+.ftr h2{font-size:var(--t-label);font-weight:600;color:var(--text-secondary);margin-bottom:var(--s-3)}
+.ftr li{margin-top:var(--s-2)}
+.ftr li a{color:var(--text-primary);text-decoration:none}
+.ftr li a:hover{text-decoration:underline}
+.ftr .tag{margin-top:var(--s-3);color:var(--text-secondary);max-width:30ch}
+.ftr-bot{display:flex;flex-wrap:wrap;gap:var(--s-2) var(--s-6);align-items:center;margin-top:var(--s-12);padding-top:var(--s-6);border-top:1px solid var(--hairline);font-size:13px;color:var(--text-secondary)}
+.ftr-bot .grow{flex:1}
+.ftr-bot a{color:var(--text-secondary)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1199px){
+  .hero-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "proof" "foot";row-gap:var(--s-12)}
+  .hero-copy{padding-top:0}
+  .hero-proof{justify-self:center}
+  .hero-foot{margin-top:var(--s-8)}
+  .split,.split.rev,.launch{grid-template-columns:minmax(0,1fr)}
+  .split.rev .split-copy{order:0}
+  .split-fig{justify-self:center}
+  .launch .lp-wrap{justify-self:center}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:899px){
+  .lf,.two{grid-template-columns:minmax(0,1fr)}
+  .ftr-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:639px){
+  .hero{padding:var(--s-8) 0 var(--s-16)}
+  .cta .btn-primary{width:100%}
+  .hero-grid{row-gap:var(--s-8)}
+  .hero-foot{margin-top:0;padding-top:var(--s-6)}
+  /* Mobile crop: the pill and one action card, no shrunken window (DIRECTION §8.6) */
+  .hero-proof{justify-self:stretch}
+  .hero-fig{width:100%;height:412px}
+  .hero-fig .win{top:16px;background:transparent;border:0;box-shadow:none;border-radius:0;overflow:visible}
+  .hero-fig .tbar,.hero-fig .rows,.hero-fig .mb-draft,.hero-fig .acts-head span,.hero-fig .ev small{display:none}
+  .hero-fig .acts{padding:32px 0 0}
+  .hero-fig .ac-open{box-shadow:var(--shadow-mock)}
+  .hero-fig .ac-body{padding:0 var(--s-3) var(--s-3)}
+  .hero-fig .fields{grid-template-columns:minmax(0,1fr);gap:4px}
+  .hero-fig .fields dt{text-align:left}
+  .hero-fig .fields dd.msg{height:58px}
+  .hero-fig .fields .subj,.hero-fig .fields .subjk{display:none}
+  .hpill{width:248px;margin-left:-124px}
+  .democtl{position:static;justify-content:flex-end;margin-top:var(--s-2)}
+  .steps{grid-template-columns:minmax(0,1fr);gap:var(--s-3)}
+  .step{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:var(--s-4);padding:var(--s-4)}
+  .step-top{grid-row:span 3;flex-direction:column;gap:var(--s-3);margin:0}
+  .split-fig,.launch .lp-wrap{justify-self:stretch}
+  .notes-fig{width:100%;height:460px}
+  .nb{padding-left:0}
+  .nb .x-mob{display:none}
+  .np{padding:var(--s-4)}
+  .dict-fig{width:100%;height:300px}
+  .tr-row{grid-template-columns:44px 52px minmax(0,1fr);font-size:13px}
+  .lp-wrap{width:100%}
+  .lp{width:100%;height:auto;background:var(--surface-card);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .lp-q{font-size:18px;height:52px}
+  .lp-row span.path,.lp-foot .x-mob{display:none}
+  .facts{grid-template-columns:minmax(0,1fr);gap:var(--s-5)}
+  .ftr-grid{grid-template-columns:minmax(0,1fr)}
+  .rel{width:100%}
+  .ftr-bot .grow{flex-basis:100%;order:-1}
+}
+@media (min-width:640px) and (max-width:1199px){
+  .lp-wrap{max-width:100%;overflow:hidden}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" class="vh" aria-hidden="true" focusable="false">
+  <symbol id="ring" viewBox="0 0 256 256"><path d="M99.01 19.82A112 112 0 1 1 19.82 99.01L64.25 110.92A66 66 0 1 0 110.92 64.25Z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 16 16"><path d="M8 1.8 13 3.6v4c0 3.1-2.1 5.4-5 6.6-2.9-1.2-5-3.5-5-6.6v-4z"/></symbol>
+  <symbol id="i-checkc" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="m5.4 8.2 1.8 1.8 3.4-3.6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 16 16"><path d="m3 8.5 3.2 3.2L13 4.8"/></symbol>
+  <symbol id="i-user" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.7"/><path d="M2.8 14c.6-2.6 2.6-4 5.2-4s4.6 1.4 5.2 4"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 16 16"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="m2.5 4.5 5.5 4 5.5-4"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="1.5"/><path d="M2 6.5h12M5.5 1.8v2.4M10.5 1.8v2.4"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 16 16"><path d="M2 5V3.5h12V5a1.8 1.8 0 0 0 0 3.6v3.9H2V8.6A1.8 1.8 0 0 0 2 5z"/><path d="M6 6h4M6 9h3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 16 16"><path d="m4 4 8 8M12 4l-8 8"/></symbol>
+  <symbol id="i-down" viewBox="0 0 16 16"><path d="m4 6 4 4 4-4"/></symbol>
+  <symbol id="i-right" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.5M8 13v1.5M1.5 8H3M13 8h1.5M3.4 3.4l1 1M11.6 11.6l1 1M12.6 3.4l-1 1M4.4 11.6l-1 1"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 16 16"><path d="M13.2 9.6A5.6 5.6 0 0 1 6.4 2.8a5.6 5.6 0 1 0 6.8 6.8z"/></symbol>
+  <symbol id="i-sys" viewBox="0 0 16 16"><rect x="1.8" y="2.5" width="12.4" height="8.5" rx="1.5"/><path d="M5.5 14h5M8 11v3"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 16 16"><path d="M2.8 8a5.2 5.2 0 1 0 1.6-3.8"/><path d="M2.6 2.2v2.6h2.6"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 16 16"><path d="m3.5 3.5 5 4.5-5 4.5zM12 3.5v9"/></symbol>
+  <symbol id="i-open" viewBox="0 0 16 16"><path d="M9 2.5h4.5V7M13.5 2.5 7.5 8.5M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 16 16"><path d="M4 1.8h5.2L12.5 5v9.2h-8.5z"/><path d="M9 1.8V5h3.5"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 16 16"><rect x="3.5" y="2.8" width="9" height="11.4" rx="1.5"/><path d="M6 2.8V2h4v.8M6 7h4M6 10h3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M8 7.2V11M8 5v.2"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hdr">
+  <div class="wrap">
+    <a class="brand" href="/en/" aria-label="Lintel home">
+      <svg class="logo" viewBox="0 0 256 256" width="26" height="26" aria-hidden="true" focusable="false"><use class="ink" href="#ring"/><circle class="acc" cx="128" cy="128" r="34"/></svg>
+      Lintel
+    </a>
+    <nav class="nav" aria-label="Main">
+      <details class="dd">
+        <summary>Features <svg class="i chev" aria-hidden="true"><use href="#i-down"/></svg></summary>
+        <div class="dd-panel">
+          <a href="/en/meeting-actions/">Meeting actions<small>Follow-ups ready to approve</small></a>
+          <a href="/en/meeting-notes/">Meeting notes<small>Written on your Mac</small></a>
+          <a href="/en/dictation/">Dictation<small>Talk, and it types in any app</small></a>
+          <a href="/en/launcher/">Launcher<small>Apps, files and clipboard history</small></a>
+        </div>
+      </details>
+      <a href="/en/vs/">Compare</a>
+      <a href="/en/privacy/">Privacy</a>
+    </nav>
+    <div class="hdr-end">
+      <div class="lang" aria-label="Language"><span aria-current="true" lang="en">EN</span><a href="/pl/" hreflang="pl" lang="pl">PL</a></div>
+      <div class="theme" role="group" aria-label="Theme">
+        <button type="button" data-theme-set="system" aria-pressed="true" title="Use system theme"><svg class="i" aria-hidden="true"><use href="#i-sys"/></svg><span class="vh">System</span></button>
+        <button type="button" data-theme-set="light" aria-pressed="false" title="Light"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg><span class="vh">Light</span></button>
+        <button type="button" data-theme-set="dark" aria-pressed="false" title="Dark"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span class="vh">Dark</span></button>
+      </div>
+      <a class="btn btn-primary btn-sm" href="/en/download/">Download<span class="vh"> for Mac (beta)</span></a>
+      <details class="menu">
+        <summary>Menu</summary>
+        <div class="menu-panel">
+          <a href="/en/meeting-actions/">Meeting actions</a>
+          <a href="/en/meeting-notes/">Meeting notes</a>
+          <a href="/en/dictation/">Dictation</a>
+          <a href="/en/launcher/">Launcher</a>
+          <hr>
+          <a href="/en/vs/">Compare</a>
+          <a href="/en/privacy/">Privacy</a>
+          <hr>
+          <div class="menu-row"><span class="label">Language</span><span class="lang"><span lang="en">EN</span><a href="/pl/" hreflang="pl" lang="pl">PL</a></span></div>
+          <div class="menu-row"><span class="label">Theme</span>
+            <span class="theme" role="group" aria-label="Theme">
+              <button type="button" data-theme-set="system" aria-pressed="true"><svg class="i" aria-hidden="true"><use href="#i-sys"/></svg><span class="vh">System</span></button>
+              <button type="button" data-theme-set="light" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg><span class="vh">Light</span></button>
+              <button type="button" data-theme-set="dark" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-moon"/></svg><span class="vh">Dark</span></button>
+            </span>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<!-- 1. Hero -->
+<section class="hero" aria-labelledby="h1">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1 class="h1" id="h1">The meeting ends.<br>The <span class="nw">follow-ups</span> <span class="nw">are ready.</span></h1>
+      <p class="lead">Lintel writes the notes on your Mac, then prepares each follow-up: the recap email, the invite, the ticket. You check it and click.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="/en/download/">Download for Mac <span class="beta">Beta</span></a>
+      </div>
+      <p class="req label">macOS 26 · Apple silicon · Free and open source</p>
+    </div>
+
+    <div class="hero-proof" id="heroProof">
+      <figure class="hero-fig">
+        <figcaption class="vh">Lintel’s Actions tab after a meeting: three follow-ups prepared from the Harbor sprint planning notes, with the recap email open.</figcaption>
+        <div class="pill hpill" aria-hidden="true" inert>
+          <div class="stack">
+            <span class="st st-work">
+              <svg class="arc" viewBox="0 0 256 256" width="18" height="18"><circle class="trk" cx="128" cy="128" r="89"/><g><circle class="sw" cx="128" cy="128" r="89"/></g><circle class="dot" cx="128" cy="128" r="30"/></svg>
+              Writing notes
+            </span>
+            <span class="st st-find">
+              <svg class="arc" viewBox="0 0 256 256" width="18" height="18"><circle class="trk" cx="128" cy="128" r="89"/><g><circle class="sw" cx="128" cy="128" r="89"/></g><circle class="dot" cx="128" cy="128" r="30"/></svg>
+              Finding actions
+            </span>
+            <span class="st st-ready">
+              <span class="chk"><svg class="i"><use href="#i-check"/></svg></span>
+              <span class="grow">Ready · 3 actions</span>
+              <span class="pill-chip">Open</span>
+              <span class="pill-x"><svg class="i"><use href="#i-x"/></svg></span>
+            </span>
+          </div>
+        </div>
+        <div class="win" inert>
+          <div class="tbar" aria-hidden="true"><i></i><i></i><i></i><b>Harbor sprint planning · Actions</b></div>
+          <p class="finding" aria-hidden="true"><b>Finding actions in this meeting…</b><span>You can keep working. Lintel lets you know when they’re ready.</span></p>
+          <div class="acts">
+            <p class="acts-head"><b>3 actions · 1 needs you</b> <span>Check each one, then approve it.</span></p>
+            <div class="ac ac-open">
+              <div class="ac-head">
+                <span class="tile" aria-hidden="true"><svg class="i"><use href="#i-mail"/></svg></span>
+                <span class="ac-t"><b>Send the freeze notice to support</b><span>To: Support</span></span>
+                <span class="status"><i></i>Ready</span>
+              </div>
+              <div class="ac-body">
+                <p class="ev"><b>You:</b> <q>I’ll send the freeze notice to support today.</q> <small>Show in Transcript</small></p>
+                <dl class="fields">
+                  <dt>To</dt><dd><span class="tok">Support <small>support@harbor.example</small></span></dd>
+                  <dt class="subjk">Subject</dt><dd class="subj">Harbor release freezes on Friday</dd>
+                  <dt class="msgk">Message</dt><dd class="msg">Hi all, we freeze the Harbor release on Friday. Please hold new feature requests until next sprint. The invoice export moves to the next sprint.</dd>
+                </dl>
+                <p class="sendas">Sends from you@harbor.example (Google).</p>
+                <div class="ac-btns">
+                  <span class="mb mb-p">Send</span>
+                  <span class="mb mb-draft"><svg class="i" aria-hidden="true"><use href="#i-open"/></svg>Open as Draft</span>
+                  <span class="mb">Dismiss</span>
+                </div>
+              </div>
+            </div>
+            <div class="rows">
+              <div class="ac"><div class="ac-head">
+                <span class="tile" aria-hidden="true"><svg class="i"><use href="#i-cal"/></svg></span>
+                <span class="ac-t"><b>Book the design review</b><span>Event · Piotr, Kasia · Who will do it?</span></span>
+                <span class="status need"><i></i>Needs you</span>
+              </div></div>
+              <div class="ac"><div class="ac-head">
+                <span class="tile" aria-hidden="true"><svg class="i"><use href="#i-ticket"/></svg></span>
+                <span class="ac-t"><b>Fix the two crash reports</b><span>Jira · Ola · due Thursday</span></span>
+                <span class="status"><i></i>Ready</span>
+              </div></div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <div class="democtl">
+        <button type="button" data-skip><svg class="i" aria-hidden="true"><use href="#i-skip"/></svg>Skip</button>
+        <button type="button" data-replay><svg class="i" aria-hidden="true"><use href="#i-replay"/></svg>Replay</button>
+      </div>
+    </div>
+
+    <div class="hero-foot">
+      <p><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span class="sec">Follow-ups: nothing is sent, booked or created until you click.</span></p>
+      <p><svg class="ringi" viewBox="0 0 256 256" aria-hidden="true"><use href="#ring"/></svg><span>It also types what you say into any app. <a class="tlink" href="/en/dictation/">See Dictation</a></span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. How it works -->
+<section class="section" aria-labelledby="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="label eyelabel">How it works</span>
+      <h2 class="h2" id="how">From the last word of the call to a sent email</h2>
+    </div>
+    <ol class="steps">
+      <li class="step done">
+        <div class="step-top"><span class="num" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><span class="mascot-ph" aria-hidden="true">Mascot</span></div>
+        <h3 class="h3"><span class="vh">Step 1: </span>Record</h3>
+        <p>Record from any call app on your Mac. No bot joins the call.</p>
+        <span class="pose" aria-hidden="true">Placeholder · listening</span>
+      </li>
+      <li class="step done">
+        <div class="step-top"><span class="num" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><span class="mascot-ph" aria-hidden="true">Mascot</span></div>
+        <h3 class="h3"><span class="vh">Step 2: </span>Notes</h3>
+        <p>When the call ends, Lintel writes the notes: summary, decisions and action items.</p>
+        <span class="pose" aria-hidden="true">Placeholder · thinking</span>
+      </li>
+      <li class="step done">
+        <div class="step-top"><span class="num" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span><span class="mascot-ph" aria-hidden="true">Mascot</span></div>
+        <h3 class="h3"><span class="vh">Step 3: </span>Actions</h3>
+        <p>Each follow-up becomes a card, with who said it and the exact quote.</p>
+        <span class="pose" aria-hidden="true">Placeholder · acting</span>
+      </li>
+      <li class="step cur" aria-current="step">
+        <div class="step-top"><span class="num" aria-hidden="true">4</span><span class="mascot-ph" aria-hidden="true">Mascot</span></div>
+        <h3 class="h3"><span class="vh">Step 4: </span>You approve</h3>
+        <p>You check each card and click Send, Add to Calendar or Create in Jira.</p>
+        <span class="pose" aria-hidden="true">Placeholder · done</span>
+      </li>
+    </ol>
+    <p class="ph-note">The dashed boxes are placeholders. The mascot concepts arrive in Phase 3.</p>
+  </div>
+</section>
+
+<!-- 3. Meeting notes -->
+<section class="section" aria-labelledby="notes">
+  <div class="wrap split">
+    <div class="split-copy">
+      <span class="label eyelabel">Meeting notes</span>
+      <h2 class="h2" id="notes">Meeting notes written on your Mac</h2>
+      <p class="lead">Lintel records the call, tells the speakers apart and writes the notes. Every task keeps its owner and due date.</p>
+      <ul class="pts">
+        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Summary, decisions, action items and open questions</span></li>
+        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>A transcript with names and timestamps</span></li>
+        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg><span>Polish and English</span></li>
+      </ul>
+      <div class="tr" aria-label="Transcript excerpt">
+        <div class="tr-h"><span class="label">Orchard weekly sync · Transcript</span></div>
+        <div class="tr-row"><b>Kasia</b><span><span class="ts">12:41</span></span><span>I’d move the pricing page, it isn’t ready.</span></div>
+        <div class="tr-row"><b>You</b><span><span class="ts">12:42</span></span><span>Agreed. Onboarding first, then pricing.</span></div>
+        <div class="tr-row"><b>Marek</b><span><span class="ts">12:43</span></span><span>I’ll send QA the demo build today.</span></div>
+      </div>
+    </div>
+    <div class="split-fig">
+      <figure class="notes-fig">
+        <figcaption class="vh">The Notes tab of a meeting in Lintel: summary, decisions and action items with owner and due date.</figcaption>
+        <div class="win" inert>
+          <div class="tbar" aria-hidden="true"><i></i><i></i><i></i><b>Lintel</b></div>
+          <div class="np">
+            <div class="np-top"><b>Harbor sprint planning</b><span class="mb">Open</span><span class="mb">Copy</span></div>
+            <div class="seg"><span class="on">Notes</span><span>Actions<span class="cnt">3</span></span><span>My notes</span><span>Transcript</span></div>
+            <div class="nb">
+              <h4>Summary</h4>
+              <p>The team agreed to freeze the Harbor release on Friday and to move the invoice export to the next sprint.</p>
+              <h4>Decisions</h4>
+              <ul><li>Freeze the Harbor release on Friday.</li><li>Move the invoice export to the next sprint.</li></ul>
+              <h4>Action items</h4>
+              <ul class="cb"><li>Fix the two crash reports <span class="sec">— owner: Ola, due: Thursday</span></li><li>Book the design review for the export <span class="sec">— owner: Piotr</span></li><li>Send the freeze notice to support</li></ul>
+              <h4 class="x-mob">Topics discussed</h4>
+              <ul class="x-mob"><li>The Harbor beta has two open crash reports.</li><li>The invoice export needs a design review first.</li></ul>
+              <h4 class="x-mob">Participants</h4>
+              <p class="x-mob">Ola, Piotr, Kasia</p>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Dictation -->
+<section class="section" aria-labelledby="dict">
+  <div class="wrap split rev">
+    <div class="split-copy">
+      <span class="label eyelabel">Dictation</span>
+      <h2 class="h2" id="dict">Talk, and it types in any app</h2>
+      <p class="lead">Hold a key and talk. The text lands where your cursor is, with the false starts removed and your corrections kept.</p>
+      <div class="tidy" aria-label="Tidy-up example">
+        <div class="tidy-h"><b>Tidy up my text</b><span>Standard</span></div>
+        <p class="help">Also keeps only your corrections and turns spoken lists into lists.</p>
+        <p class="before">“The meeting is on Tuesday, sorry, Wednesday.”</p>
+        <p class="after">→ “The meeting is on Wednesday.”</p>
+      </div>
+    </div>
+    <div class="split-fig">
+      <figure class="dict-fig">
+        <figcaption class="vh">Dictation into an email: the tidied sentence lands at the cursor while the dictation pill shows the level bars.</figcaption>
+        <div class="win" inert>
+          <div class="tbar" aria-hidden="true"><i></i><i></i><i></i><b>New message</b></div>
+          <div class="compose">
+            <div class="row"><span>To</span>Kasia</div>
+            <div class="row"><span>Subject</span>Design review</div>
+            <p class="body">Hi Kasia,<br><br>The meeting is on Wednesday.<span class="caret"></span></p>
+          </div>
+          <div class="pill lvpill" aria-hidden="true">
+            <svg class="ring" viewBox="0 0 256 256" width="20" height="20"><use href="#ring"/></svg>
+            <span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Local first -->
+<section class="section" aria-labelledby="local">
+  <div class="wrap lf">
+    <div>
+      <span class="label eyelabel">Privacy</span>
+      <h2 class="h2" id="local">Local first, your call</h2>
+      <p class="lead">Lintel works on your Mac. When something has to leave it, you decide what, and when.</p>
+      <p class="note"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg>When you record a meeting, tell the other people. Lintel reminds you.</p>
+      <p class="lf-link"><a class="tlink" href="/en/privacy/">How Lintel handles your data</a></p>
+    </div>
+    <ul class="grp">
+      <li><svg class="i" aria-hidden="true"><use href="#i-lock"/></svg><span>Meeting audio is deleted once the transcript is ready, or kept encrypted for 30 days if you choose. Notes and dictations are saved on this Mac, encrypted.</span></li>
+      <li><svg class="i" aria-hidden="true"><use href="#i-shield"/></svg><span>You choose who writes the notes: the model on this Mac, or Claude. <small>Lintel asks before anything goes to Claude.</small></span></li>
+      <li><svg class="i" aria-hidden="true"><use href="#i-user"/></svg><span>Follow-ups: nothing is sent, booked or created until you click.</span></li>
+      <li><svg class="i" aria-hidden="true"><use href="#i-checkc"/></svg><span>No account and no sign-up.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 6. Launcher -->
+<section class="section" aria-labelledby="launcher">
+  <div class="wrap launch">
+    <div>
+      <span class="label eyelabel">Launcher</span>
+      <h2 class="h2" id="launcher">Launcher, clipboard history and files, one shortcut away</h2>
+      <p class="lead">Open apps, find files with Lintel’s own index and paste from an encrypted clipboard history.</p>
+      <dl class="facts">
+        <div class="fact"><dt class="vh">Panel open</dt><dd><b>16 ms</b><span>to open the panel after the shortcut</span><small>Measured 2 Nov 2026</small></dd></div>
+        <div class="fact"><dt class="vh">File search</dt><dd><b>7 ms</b><span>per file query across 1 million files (p95)</span><small>Measured 2 Nov 2026</small></dd></div>
+        <div class="fact"><dt class="vh">Memory</dt><dd><b>36 MB</b><span>of memory at rest with ~500,000 files indexed</span><small>Measured 2 Nov 2026</small></dd></div>
+      </dl>
+    </div>
+    <div class="lp-wrap">
+      <figure>
+        <figcaption class="vh">Lintel’s launcher panel searching for “harb”: two files and one clipboard item.</figcaption>
+        <div class="lp" inert>
+          <div class="lp-q"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><span>harb<span class="caret"></span></span></div>
+          <div class="lp-body">
+            <div class="lp-sh">Files</div>
+            <div class="lp-row sel"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-doc"/></svg></span><span class="grow"><em>Harb</em>or release checklist.md <span class="path">~/Documents/Harbor</span></span><kbd>↩</kbd></div>
+            <div class="lp-row"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-doc"/></svg></span><span class="grow"><em>Harb</em>or crash reports.pdf <span class="path">~/Downloads</span></span></div>
+            <div class="lp-sh">Clipboard</div>
+            <div class="lp-row"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg></span><span class="grow"><em>Harb</em>or release freezes on Friday <span class="path">Copied today</span></span></div>
+            <div class="lp-row"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-clip"/></svg></span><span class="grow">support@<em>harb</em>or.example <span class="path">Copied today</span></span></div>
+          </div>
+          <div class="lp-foot"><span><kbd>↩</kbd>Open</span><span><kbd>⌘↩</kbd>Reveal in Finder</span><span class="x-mob"><kbd>⌘K</kbd>Actions</span></div>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Compare + 8. FAQ -->
+<section class="section" aria-labelledby="compare">
+  <div class="wrap two">
+    <div>
+      <h2 class="h2" id="compare">Compare Lintel</h2>
+      <p class="lead">Side by side, with sources and the date we checked.</p>
+      <ul class="grp links" aria-label="Comparisons">
+        <li><a href="/en/vs/granola/"><span>Lintel vs Granola<small>Meeting notes</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a></li>
+        <li><a href="/en/vs/wispr-flow/"><span>Lintel vs Wispr Flow<small>Dictation</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a></li>
+        <li><a href="/en/vs/raycast/"><span>Lintel vs Raycast<small>Launcher</small></span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a></li>
+        <li><a href="/en/vs/"><span>All comparisons</span><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="h2" id="faq">Questions</h2>
+      <div class="grp faq">
+        <details><summary><span>Is Lintel free?</span><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></summary><p>Yes. Lintel is free and open source under the MIT licence. There is no account and no subscription.</p></details>
+        <details><summary><span>Does a bot join my calls?</span><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></summary><p>No. Lintel records on your Mac, with your permission to hear other people in a call. Nothing joins the meeting. Tell the other people you are recording; Lintel reminds you.</p></details>
+        <details><summary><span>Where is the audio processed?</span><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></summary><p>Transcription runs on your Mac. Meeting audio is deleted once the transcript is ready; you can choose to keep it, encrypted, for 30 days. Notes and dictations are saved on this Mac, encrypted. The notes are written by the model on your Mac, or by Claude through your own Claude account if you choose it.</p></details>
+        <details><summary><span>What leaves my Mac?</span><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></summary><p>Only what you choose. A follow-up you approve goes to the app you connected, such as your mail, calendar or Jira. The notes go to Claude only if you pick it. Model downloads and the update check also use the network. Lintel has no account and no server of its own.</p></details>
+        <details><summary><span>Which models can write the notes?</span><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></summary><p>The model on your Mac, or Claude. OpenCode and ChatGPT are next.</p></details>
+        <details><summary><span>Does it work offline?</span><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></summary><p>Once the models are downloaded, recording, transcription, notes written on your Mac and dictation work without a connection. Sending a follow-up needs the app it goes to.</p></details>
+        <details><summary><span>Which Macs does it run on?</span><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></summary><p>Macs with Apple silicon and macOS 26. There is no Windows or iPhone version.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Closing CTA -->
+<section class="section close" aria-labelledby="dl">
+  <div class="wrap">
+    <h2 class="h2" id="dl">Try it after your next meeting</h2>
+    <p class="lead">Free, open source, no account. Lintel asks for each permission when it needs it.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="/en/download/">Download for Mac <span class="beta">Beta</span></a>
+    </div>
+    <p class="req label">macOS 26 · Apple silicon · Free and open source</p>
+    <div class="rel">
+      <p><b>Lintel 0.3.0</b> <span class="beta">Beta</span> <span class="sec">· 14 January 2027</span></p>
+      <p class="sha">SHA-256 9f2c4e1a7b3d5f60c8e2a4b6d8f0e1c3a5b7d9f1e3c5a7b9d1f3e5c7a9b1d3f5</p>
+      <p class="sample">Sample release data in this prototype.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr-grid">
+      <div>
+        <a class="brand" href="/en/" aria-label="Lintel home"><svg class="logo" viewBox="0 0 256 256" width="24" height="24" aria-hidden="true" focusable="false"><use class="ink" href="#ring"/><circle class="acc" cx="128" cy="128" r="34"/></svg>Lintel</a>
+        <p class="tag">Meeting notes, follow-ups, dictation and a launcher. One native Mac app.</p>
+      </div>
+      <nav aria-labelledby="f1"><h2 id="f1">Product</h2><ul><li><a href="/en/meeting-actions/">Meeting actions</a></li><li><a href="/en/meeting-notes/">Meeting notes</a></li><li><a href="/en/dictation/">Dictation</a></li><li><a href="/en/launcher/">Launcher</a></li><li><a href="/en/download/">Download</a></li><li><a href="/en/changelog/">Changelog</a></li></ul></nav>
+      <nav aria-labelledby="f2"><h2 id="f2">Compare</h2><ul><li><a href="/en/vs/">All comparisons</a></li><li><a href="/en/best/meeting-notes-apps-mac/">Best meeting notes apps</a></li><li><a href="/en/best/dictation-apps-mac/">Best dictation apps</a></li><li><a href="/en/best/meeting-follow-up-apps-mac/">Best follow-up apps</a></li></ul></nav>
+      <nav aria-labelledby="f3"><h2 id="f3">Trust and company</h2><ul><li><a href="/en/privacy/">Privacy</a></li><li><a href="/en/legal/">Legal</a></li><li><a href="/en/about/">About</a></li><li><a href="https://github.com/">Source code (GitHub)</a></li><li><a href="/.well-known/security.txt">Security contact</a></li></ul></nav>
+    </div>
+    <div class="ftr-bot">
+      <span>© 2026 Lintel</span>
+      <span class="grow">No cookies. No trackers. No third-party requests.</span>
+      <span class="lang"><span lang="en">EN</span><a href="/pl/" hreflang="pl" lang="pl">PL</a></span>
+      <a href="/llms.txt">llms.txt</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var KEY='lintel-theme',root=document.documentElement;
+  function current(){try{return localStorage.getItem(KEY)||'system'}catch(e){return 'system'}}
+  function sync(v){document.querySelectorAll('[data-theme-set]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-theme-set')===v))})}
+  function apply(v){
+    if(v==='light'||v==='dark'){root.setAttribute('data-theme',v);try{localStorage.setItem(KEY,v)}catch(e){}}
+    else{root.removeAttribute('data-theme');try{localStorage.removeItem(KEY)}catch(e){}}
+    sync(v);
+  }
+  sync(current());
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-theme-set]');if(b){apply(b.getAttribute('data-theme-set'));return}
+    document.querySelectorAll('details.dd[open],details.menu[open]').forEach(function(d){if(!d.contains(e.target))d.removeAttribute('open')});
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('details.dd[open],details.menu[open]').forEach(function(d){d.removeAttribute('open')})});
+
+  /* Hero story: plays only on Replay. Skip, or the end of the sequence, returns to the final frame. */
+  var proof=document.getElementById('heroProof'),timer=0,SEQ=3100;
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+  function stop(){clearTimeout(timer);proof.classList.remove('playing')}
+  proof.querySelector('[data-replay]').addEventListener('click',function(){
+    stop();if(reduce.matches)return;
+    void proof.offsetWidth;proof.classList.add('playing');
+    timer=setTimeout(stop,SEQ);
+  });
+  proof.querySelector('[data-skip]').addEventListener('click',function(){stop();proof.querySelector('[data-replay]').focus()});
+})();
+</script>
+</body>
+</html>
