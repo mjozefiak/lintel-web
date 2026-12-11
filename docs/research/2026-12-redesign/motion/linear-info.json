@@ -1,0 +1,66 @@
+{
+ "url": "https://linear.app",
+ "info": {
+  "H": 8819,
+  "canvas": 0,
+  "video": 0,
+  "svg": 335,
+  "lottie": 0,
+  "anims": 4,
+  "running": 1,
+  "libs": {
+   "gsap": false,
+   "lottie": false,
+   "THREE": false,
+   "Rive": false,
+   "framer": false,
+   "lenis": false,
+   "scrollTimeline": true
+  },
+  "scripts": 4,
+  "videoSrc": []
+ },
+ "bytesByType": {
+  "document": 0,
+  "image": 1296214,
+  "stylesheet": 0,
+  "font": 531108,
+  "script": 0,
+  "other": 196570,
+  "fetch": 0
+ },
+ "total": 2023892,
+ "nReq": 489,
+ "big": [
+  [
+   "image",
+   190700,
+   "https://linear.app/cdn-cgi/imagedelivery/fO02fVwohEs9s9UHFwon6A/cd9c3c96-fbba-4687-8e50-da703a608000/f=auto,fi"
+  ],
+  [
+   "font",
+   352240,
+   "https://static.linear.app/fonts/InterVariable.woff2?v=4.1"
+  ],
+  [
+   "other",
+   190700,
+   "https://linear.app/cdn-cgi/imagedelivery/fO02fVwohEs9s9UHFwon6A/cd9c3c96-fbba-4687-8e50-da703a608000/f=auto,fi"
+  ],
+  [
+   "font",
+   160932,
+   "https://static.linear.app/fonts/Berkeley-Mono-Variable.woff2?v=3.2"
+  ],
+  [
+   "image",
+   330636,
+   "https://linear.app/cdn-cgi/imagedelivery/fO02fVwohEs9s9UHFwon6A/805bfd78-92ee-4ab6-556a-09e84e208c00/f=auto,fi"
+  ],
+  [
+   "image",
+   228232,
+   "https://linear.app/cdn-cgi/imagedelivery/fO02fVwohEs9s9UHFwon6A/62c639a3-808d-4cb5-ad9a-425ffcf28f00/f=auto,fi"
+  ]
+ ]
+}
