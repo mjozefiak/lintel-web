@@ -1,0 +1,1664 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lintel: meeting notes and follow-ups on your Mac (prototype v7)</title>
+<meta name="description" content="Lintel listens on your Mac, writes the meeting notes, then prepares each follow-up for you to check and approve. It also types what you say into any app. Free and open source, macOS 26.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#161310" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F6F3ED" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='56' fill='%23161310'/%3E%3Cpath fill='%23F1EEE9' transform='translate(28 28) scale(.78)' d='M99.01 19.82A112 112 0 1 1 19.82 99.01L64.25 110.92A66 66 0 1 0 110.92 64.25Z'/%3E%3Ccircle cx='128' cy='128' r='27' fill='%236BBDAB'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('lintel-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<style>
+/* ==========================================================================
+   Lintel v7 prototype. Tokens from docs/redesign/tokens.dtcg.json.
+   Dark is the base; light via the system or the toggle. No new colours:
+   every value below is a token or a token at an alpha.
+   Motion: transform and opacity only.
+   ========================================================================== */
+:root{
+  --page:#161310;--win:#1C1915;--side:#141210;--card:#26221E;
+  --ink:#F1EEE9;--sec:#A39B8F;--acc:#6BBDAB;--acc-text:#6BBDAB;--on-acc:#161310;
+  --hair:rgba(255,255,255,.11);--fill:rgba(255,255,255,.08);--tint:rgba(107,189,171,.2);
+  --glass:rgba(38,34,30,.66);--ok:#32D74B;--warn:#FF9F0A;--err:#FF6961;
+  --shadow:0 12px 32px rgba(20,18,16,.35);
+  --m-body:#26221E;--m-rim:rgba(241,238,233,.22);--m-eye:#F1EEE9;--m-pupil:#161310;--m-shine:rgba(241,238,233,.1);
+  --px-on:#6BBDAB;--px-off:rgba(255,255,255,.05);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --page:#F6F3ED;--win:#F6F4F0;--side:#E7E4DE;--card:#FFFFFF;
+    --ink:#191610;--sec:#6B645A;--acc:#267C6C;--acc-text:#036152;--on-acc:#FFFFFF;
+    --hair:rgba(25,22,16,.11);--fill:rgba(25,22,16,.06);--tint:rgba(38,124,108,.14);
+    --glass:rgba(255,255,255,.7);--ok:#1E8E3E;--warn:#B25E00;--err:#D70015;
+    --shadow:0 12px 32px rgba(25,22,16,.16);
+    --m-body:#191610;--m-rim:rgba(25,22,16,0);--m-eye:#F1EEE9;--m-pupil:#161310;--m-shine:rgba(241,238,233,.12);
+    --px-on:#267C6C;--px-off:rgba(25,22,16,.05);
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --page:#F6F3ED;--win:#F6F4F0;--side:#E7E4DE;--card:#FFFFFF;
+  --ink:#191610;--sec:#6B645A;--acc:#267C6C;--acc-text:#036152;--on-acc:#FFFFFF;
+  --hair:rgba(25,22,16,.11);--fill:rgba(25,22,16,.06);--tint:rgba(38,124,108,.14);
+  --glass:rgba(255,255,255,.7);--ok:#1E8E3E;--warn:#B25E00;--err:#D70015;
+  --shadow:0 12px 32px rgba(25,22,16,.16);
+  --m-body:#191610;--m-rim:rgba(25,22,16,0);--m-eye:#F1EEE9;--m-pupil:#161310;--m-shine:rgba(241,238,233,.12);
+  --px-on:#267C6C;--px-off:rgba(25,22,16,.05);
+  color-scheme:light;
+}
+:root{
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --r-sm:6px;--r-md:8px;--r-lg:10px;--r-xl:12px;--r-2xl:16px;
+  --content:1120px;--text:680px;--gutter:24px;--section:112px;
+  --t-display:clamp(2.375rem,1.713rem + 2.716vw,3.75rem);
+  --t-title1:clamp(2rem,1.6rem + 1.6vw,2.75rem);
+  --t-title2:clamp(1.625rem,1.444rem + .741vw,2rem);
+  --t-lead:clamp(1.125rem,1.035rem + .37vw,1.3125rem);
+  --instant:80ms;--fast:150ms;--base:200ms;--spring:cubic-bezier(.2,.8,.2,1);--eo:cubic-bezier(0,0,.58,1);
+}
+@media (max-width:639px){:root{--gutter:20px;--section:72px}}
+
+/* ---------- base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:80px}
+body{margin:0;background:var(--page);color:var(--ink);font:400 1.0625rem/1.55 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+h1,h2,h3,p,ul,ol,figure,dl,dd{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:var(--acc-text);text-underline-offset:4px}
+a:hover{text-decoration-thickness:2px}
+button{font:inherit;color:inherit}
+svg{flex:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+.wrap{max-width:calc(var(--content) + 2*var(--gutter));margin:0 auto;padding:0 var(--gutter)}
+.skip{position:absolute;left:12px;top:-60px;z-index:40;background:var(--card);color:var(--ink);padding:8px 14px;border-radius:var(--r-md);border:1px solid var(--hair)}
+.skip:focus{top:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ic-s{width:14px;height:14px}
+.acc-fill{fill:var(--acc)}
+.cur-fill{fill:currentColor}
+
+/* ---------- eyebrow: mono label with a block cursor (GitHub pattern) ---------- */
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:500 .8125rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--acc-text)}
+.eyebrow::after{content:"";width:.62em;height:1.05em;background:currentColor;opacity:1}
+.eyebrow.in::after{animation:blink 1.1s steps(1) 4}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:var(--r-md);font:600 1.0625rem/1.2 var(--sans);text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform var(--fast) var(--spring)}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn-pri{background:var(--acc);color:var(--on-acc)}
+.btn-pri:hover{text-decoration:none}
+.btn-sec{background:var(--card);color:var(--ink);border-color:var(--hair)}
+.btn-sm{min-height:36px;padding:0 14px;font-size:.9375rem}
+.chip-beta{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:var(--r-sm);background:var(--fill);color:var(--ink);font:600 .8125rem/1 var(--sans)}
+.btn .chip-beta{background:rgba(22,19,16,.16);color:inherit;margin-right:-8px}
+.ctl{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:var(--r-md);border:1px solid var(--hair);background:var(--card);color:var(--ink);font:500 .8125rem/1 var(--sans);cursor:pointer;transition:transform var(--fast) var(--spring)}
+.ctl:hover{transform:translateY(-1px)}
+.ctl:active{transform:scale(.97)}
+.ctl .ic{width:14px;height:14px}
+.ctl[hidden]{display:none}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:30;background:var(--page);border-bottom:1px solid var(--hair)}
+.nav .wrap{display:flex;align-items:center;gap:20px;height:64px}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:700 1.1875rem/1 var(--sans);letter-spacing:-.01em}
+.brand svg{width:26px;height:26px}
+.nav-links{display:flex;align-items:center;gap:2px;margin-left:12px}
+.nav-links a{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:var(--r-md);color:var(--ink);text-decoration:none;font:500 .9375rem/1 var(--sans)}
+.nav-links a:hover{background:var(--fill)}
+.tools{margin-left:auto;display:flex;align-items:center;gap:6px}
+.lang{display:inline-flex;align-items:center;height:36px;padding:0 10px;border-radius:var(--r-md);color:var(--sec);font:600 .8125rem/1 var(--sans);text-decoration:none}
+.lang b{color:var(--ink);font-weight:600}
+.lang:hover{background:var(--fill)}
+.ibtn{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:var(--r-md);border:0;background:none;color:var(--sec);cursor:pointer}
+.ibtn:hover{background:var(--fill);color:var(--ink)}
+.ibtn .ic{width:18px;height:18px}
+.th-l,.th-d,.mo-play{display:none}
+:root[data-theme="light"] .th-s,:root[data-theme="dark"] .th-s{display:none}
+:root[data-theme="light"] .th-l{display:block}
+:root[data-theme="dark"] .th-d{display:block}
+:root[data-motion="paused"] .mo-pause{display:none}
+:root[data-motion="paused"] .mo-play{display:block}
+.mmenu{display:none}
+.menu{position:absolute;top:44px;right:0;width:min(300px,calc(100vw - 40px));padding:6px;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.menu a{display:block;padding:9px 10px;border-radius:var(--r-md);color:var(--ink);text-decoration:none;font-size:.9375rem}
+.menu a:hover{background:var(--fill)}
+.row-tools{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--hair);margin-top:6px;padding:8px 4px 2px}
+@media (max-width:959px){
+  .nav-links,.tools>.lang,.tools>.ibtn{display:none}
+  .mmenu{display:block;position:relative}
+  .mmenu summary{list-style:none;cursor:pointer}
+  .mmenu summary::-webkit-details-marker{display:none}
+  .row-tools .lang,.row-tools .ibtn{display:inline-flex}
+}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:64px 0 40px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 600px;gap:56px;align-items:center}
+.hero h1 .nw{white-space:nowrap}
+@media (max-width:1159px){.hero h1 .br{display:none}}
+.hero h1{font-size:clamp(2.375rem,1.9rem + 2vw,3.25rem);font-weight:700;line-height:1.04;letter-spacing:-.024em;margin-top:18px}
+.hero .lead{margin-top:20px;color:var(--sec);font-size:var(--t-lead);line-height:1.45;max-width:30rem}
+.cta{display:flex;align-items:center;gap:12px;margin-top:32px;flex-wrap:wrap}
+.req{margin-top:14px;color:var(--sec);font:600 .8125rem/1.3 var(--sans)}
+.also{margin-top:8px;color:var(--sec);font-size:.9375rem;line-height:1.45}
+.also a{white-space:nowrap}
+@media (max-width:1159px){.hero-grid{grid-template-columns:minmax(0,1fr);gap:72px}.hero .lead{max-width:36rem}.stage-col{max-width:600px;width:100%;margin:0 auto}}
+@media (max-width:639px){.hero{padding-top:28px}.hero-grid{gap:72px}.cta{margin-top:24px}.cta .btn{flex:1 1 auto}.hero .cta .btn-sec{display:none}.hero .lead{margin-top:14px}}
+
+/* ---------- app window frame (from v6c) ---------- */
+.win{position:relative;background:var(--win);color:var(--ink);border:1px solid var(--hair);border-radius:var(--r-xl);box-shadow:var(--shadow);overflow:hidden;font:400 .875rem/1.3 var(--sans);text-align:left}
+.dots{display:flex;gap:8px;align-items:center}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--fill);box-shadow:inset 0 0 0 1px var(--hair)}
+.wbar{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-bottom:1px solid var(--hair);background:var(--side)}
+.wbar .wt{flex:1;min-width:0;font-weight:600;font-size:.8125rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kbd,kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 5px;border-radius:var(--r-sm);background:var(--fill);color:var(--sec);font:600 .75rem/1 var(--sans);box-shadow:inset 0 -1px 0 var(--hair);transition:transform var(--instant) ease-out}
+.kbd.down,kbd.down,.kbd:active{transform:translateY(1px) scale(.94)}
+.ts{display:inline-block;padding:1px 6px;border-radius:var(--r-sm);background:var(--fill);color:var(--acc-text);font:400 .75rem/1.5 var(--mono)}
+.tile{width:36px;height:36px;border-radius:9px;background:var(--fill);display:grid;place-items:center;color:var(--ink);flex:none}
+.mbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:28px;padding:0 10px;border-radius:var(--r-md);background:var(--card);border:1px solid var(--hair);font:500 .8125rem/1 var(--sans);white-space:nowrap;color:var(--ink)}
+.mbtn.pri{background:var(--acc);color:var(--on-acc);border-color:transparent;font-weight:600}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;flex:none}
+.dot.ok{background:var(--ok)}
+.dot.warn{background:var(--warn)}
+.dot.live{background:var(--acc)}
+figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;text-align:center}
+
+/* ---------- hero stage: the meeting turning into follow-ups ---------- */
+.stage-col{position:relative}
+.stage{position:relative;height:484px}
+.stage .win{height:100%;display:flex;flex-direction:column}
+.status{position:relative;display:grid;align-items:center;height:28px;min-width:178px;padding:0 10px 0 8px;border-radius:14px;background:var(--win);border:1px solid var(--hair);font:500 .8125rem/1 var(--sans)}
+.status>span{grid-area:1/1;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;opacity:0;transform:translateY(4px);transition:opacity var(--base) ease-out,transform var(--base) var(--spring)}
+.status .rg{width:15px;height:15px;color:var(--acc)}
+.stage[data-phase="rec"] .st-rec,.stage[data-phase="think"] .st-think,.stage[data-phase="act"] .st-act,.stage[data-phase="ready"] .st-ready,.stage[data-phase="done"] .st-done{opacity:1;transform:none}
+.st-rec .dot{animation:breathe 1.6s ease-in-out infinite alternate}
+@keyframes breathe{to{opacity:.4}}
+.sbody{flex:1;display:flex;flex-direction:column;padding:14px 16px 12px;min-height:0}
+.slabel{display:flex;align-items:center;gap:8px;font:600 .6875rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--sec);margin-bottom:8px}
+.slabel .n{margin-left:auto;font-family:var(--sans);letter-spacing:0;text-transform:none;font-weight:500}
+.cnt{display:grid;justify-items:end}
+.cnt>span{grid-area:1/1;visibility:hidden}
+.cnt[data-v="listen"]>[data-v="listen"],.cnt[data-v="write"]>[data-v="write"],.cnt[data-v="find"]>[data-v="find"],.cnt[data-v="1"]>[data-v="1"],.cnt[data-v="2"]>[data-v="2"],.cnt[data-v="3"]>[data-v="3"],.cnt[data-v="all"]>[data-v="all"]{visibility:visible}
+.lines{display:grid;gap:6px;margin-bottom:14px}
+.ln{display:grid;grid-template-columns:44px 46px 1fr;gap:8px;align-items:baseline;font-size:.8125rem;line-height:1.4;transition:opacity 300ms ease-out,transform 300ms var(--spring)}
+.ln b{font-weight:600}
+.ln .q{position:relative;min-width:0}
+.ln .q::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;border-radius:1px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform 500ms var(--spring)}
+.ln.src .q::after{transform:scaleX(1)}
+.acts{display:grid;gap:8px}
+.card{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;background:var(--card);border-radius:var(--r-lg);box-shadow:0 0 0 1px var(--hair);transition:opacity 350ms ease-out,transform 450ms var(--spring)}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 1.5px var(--acc);opacity:0;transition:opacity var(--base) ease-out;pointer-events:none}
+.card.ok::after{opacity:1}
+.card:hover{transform:translateY(-2px)}
+.card .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .s{color:var(--sec);font-size:.75rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .who{color:var(--sec);font-size:.75rem;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .who b{color:var(--ink);font-weight:600}
+.card .go{display:grid;justify-items:end}
+.card .go>*{grid-area:1/1}
+.approve{cursor:pointer;transition:transform var(--instant) ease-out,opacity var(--base) ease-out}
+.approve:hover{transform:translateY(-1px)}
+.approve.pressed,.approve:active{transform:scale(.92)}
+.okst{display:inline-flex;align-items:center;gap:5px;height:28px;color:var(--acc-text);font:600 .8125rem/1 var(--sans);opacity:0;transform:scale(.8);transition:opacity var(--base) ease-out,transform 300ms var(--spring);pointer-events:none}
+.card.ok .approve{opacity:0;transform:scale(.8);pointer-events:none}
+.card.ok .okst{opacity:1;transform:none}
+.trust{display:flex;gap:6px;align-items:center;color:var(--sec);font-size:.75rem;margin-top:auto;padding-top:10px}
+.stage-ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
+.stage-ctl .hint{color:var(--sec);font-size:.8125rem}
+.stage-ctl .grp{display:flex;gap:8px}
+/* hidden states during the story (JS adds .h); boxes never change size */
+.ln.h{opacity:0;transform:translateY(6px)}
+.card.h{opacity:0;transform:translateY(14px) scale(.98)}
+/* travelling chip, from the sentence to its card */
+.fly{position:absolute;left:0;top:0;z-index:4;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;background:var(--acc);color:var(--on-acc);font:600 .75rem/1 var(--sans);white-space:nowrap;pointer-events:none;opacity:0;transform:translate(var(--fx0,0px),var(--fy0,0px))}
+.fly.go{opacity:1;transform:translate(var(--fx1,0px),var(--fy1,0px));transition:transform 650ms var(--spring),opacity 120ms ease-out}
+.fly.end{opacity:0;transition:opacity 200ms ease-out}
+/* demo pointer (the visitor's own pointer is never hidden) */
+.ptr{position:absolute;left:0;top:0;z-index:5;width:22px;height:22px;pointer-events:none;opacity:0;transform:translate(var(--cx,300px),var(--cy,480px));transition:transform 700ms var(--spring),opacity var(--base) ease-out}
+.ptr.on{opacity:1}
+.ptr svg{width:22px;height:22px;transition:transform var(--instant) ease-out}
+.ptr.click svg{transform:scale(.82)}
+.ptr .a{fill:var(--ink);stroke:var(--page);stroke-width:1.5}
+@media (max-width:639px){
+  .stage{height:560px}
+  .ln{grid-template-columns:42px 1fr}
+  .ln .tsw{display:none}
+  .ln.m-hide{display:none}
+  .card{grid-template-columns:32px minmax(0,1fr) auto;gap:10px;padding:10px}
+  .card .tile{width:32px;height:32px}
+  .card .t{white-space:normal}
+  .status{min-width:0}
+}
+
+/* ---------- mascot slot and the fallback orb ---------- */
+/* Looping motion lives on HTML wrappers (composited); the SVG only transitions on state or gaze changes. */
+#mascot-slot{position:absolute;z-index:6;top:-66px;right:226px;width:92px;height:92px;--lx:0;--ly:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mascot-slot.docked{position:fixed;top:auto;left:auto;margin:0;right:20px;bottom:20px;width:64px;height:64px;z-index:25}
+#mascot-slot.docked.enter{animation:dock-in 420ms var(--spring) both}
+@keyframes dock-in{from{opacity:0;transform:translateY(24px) scale(.6)}}
+#mascot-slot.swap{visibility:hidden}
+@media (max-width:639px){#mascot-slot{right:auto;left:50%;margin-left:-40px;top:-62px;width:80px;height:80px}#mascot-slot.docked{width:52px;height:52px;right:14px;bottom:14px}}
+.orb{position:relative;display:block;width:100%;height:100%}
+.orb>*{position:absolute;inset:0}
+.orb svg{display:block;width:100%;height:100%;overflow:visible}
+.o-anim{transform-origin:50% 96%;animation:o-breathe 5s ease-in-out infinite}
+@keyframes o-breathe{50%{transform:translateY(-1.5px) scale(1.015,.985)}}
+.o-tilt{display:block;width:100%;height:100%;transform-origin:50% 55%;transform:rotate(calc(var(--lx) * 5deg));transition:transform 400ms var(--spring)}
+.o-svg *{transform-box:fill-box;transform-origin:center}
+.o-svg .o-shine{transform-box:view-box;transform-origin:0 0}
+.o-body{fill:var(--m-body);stroke:var(--m-rim);stroke-width:1.5}
+.o-shine{fill:var(--m-shine)}
+.o-face{transform:translate(calc(var(--lx) * 4px),calc(var(--ly) * 3px));transition:transform 350ms var(--spring)}
+.o-sclera{fill:var(--m-eye);transition:transform 220ms var(--spring)}
+.o-pupil{fill:var(--m-pupil)}
+.o-hl{fill:var(--m-eye)}
+.o-pupils{transform:translate(calc(var(--lx) * 3.5px),calc(var(--ly) * 3.5px));transition:transform 220ms var(--spring)}
+.o-svg .o-lid{fill:var(--m-body);transform-origin:50% 0;transform:scaleY(.18);transition:transform 160ms ease-out}
+.o-eyes{transition:opacity 120ms ease-out}
+.o-happy,.o-shut,.o-brow{opacity:0;fill:none;stroke:var(--m-eye);stroke-width:3.2;stroke-linecap:round;transition:opacity 120ms ease-out,transform 220ms var(--spring)}
+.o-mouth>*{opacity:0;transition:opacity 150ms ease-out}
+.o-m-dot,.o-m-o{fill:var(--acc)}
+.o-m-smile,.o-m-flat{fill:none;stroke:var(--acc);stroke-width:3;stroke-linecap:round}
+.o-ringw{transform-origin:50% 50%}
+.o-ring circle{fill:none;stroke-width:3.5;stroke-linecap:round;opacity:0;transition:opacity var(--base) ease-out}
+.o-ring .r-cut{stroke:var(--acc);stroke-dasharray:83.3 16.7}
+.o-ring .r-arc{stroke:var(--acc);stroke-dasharray:30 70}
+.o-ring .r-full{stroke:var(--acc)}
+.o-ring .r-err{stroke:var(--err);stroke-dasharray:66.7 33.3}
+.o-rip{left:13.4%!important;top:13.4%!important;width:73.2%;height:73.2%;border-radius:50%;border:2px solid var(--acc);opacity:0}
+.o-zz{inset:auto!important;left:72%!important;top:16%!important;width:6%;height:6%}
+.o-zz i{position:absolute;inset:0;border-radius:22%;background:var(--acc);opacity:0}
+/* blink - JS adds .blink for 140 ms at random intervals */
+.blink .o-svg .o-lid{transform:scaleY(1);transition-duration:70ms}
+/* --- states --- */
+[data-state="idle"] .o-m-dot{opacity:1}
+[data-state="idle"] .o-ring .r-cut{opacity:.9}
+[data-state="listening"] .o-svg .o-lid{transform:scaleY(0)}
+[data-state="listening"] .o-sclera{transform:scale(1.08)}
+[data-state="listening"] .o-m-o{opacity:1}
+[data-state="listening"] .o-ring .r-cut{opacity:1}
+[data-state="listening"] .o-ringw{animation:spin 8s linear infinite}
+[data-state="listening"] .o-rip{animation:ripple 1.6s ease-out infinite}
+[data-state="listening"] .o-rip.b{animation-delay:.8s}
+@keyframes ripple{from{opacity:.55;transform:scale(.92)}to{opacity:0;transform:scale(1.3)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+[data-state="thinking"] .o-pupils{transform:translate(3px,-4px)}
+[data-state="thinking"] .o-face{transform:translate(1px,-1px)}
+[data-state="thinking"] .o-svg .o-lid{transform:scaleY(.3)}
+[data-state="thinking"] .o-brow{opacity:1}
+[data-state="thinking"] .o-m-flat{opacity:1}
+[data-state="thinking"] .o-ring .r-arc{opacity:1}
+[data-state="thinking"] .o-ringw{animation:spin 1.1s linear infinite}
+[data-state="thinking"] .o-tilt{transform:rotate(-6deg)}
+[data-state="acting"] .o-svg .o-lid{transform:scaleY(.08)}
+[data-state="acting"] .o-m-smile{opacity:1}
+[data-state="acting"] .o-sclera{transform:scale(1.04,.92)}
+[data-state="acting"] .o-ring .r-cut{opacity:1}
+[data-state="acting"] .o-ringw{animation:spin 2.2s linear infinite}
+[data-state="acting"] .o-anim{animation:o-nod .9s var(--spring) infinite}
+@keyframes o-nod{30%{transform:translateY(2.5px) scale(1.02,.97)}60%{transform:translateY(-1px)}}
+[data-state="done"] .o-eyes{opacity:0}
+[data-state="done"] .o-happy{opacity:1}
+[data-state="done"] .o-m-smile{opacity:1}
+[data-state="done"] .o-ring .r-full{opacity:1}
+[data-state="done"] .o-anim{animation:o-hop 600ms var(--spring) 1,o-breathe 5s ease-in-out .6s infinite}
+@keyframes o-hop{35%{transform:translateY(-8px) scale(.97,1.04)}70%{transform:translateY(0) scale(1.04,.96)}}
+[data-state="sleeping"] .o-eyes{opacity:0}
+[data-state="sleeping"] .o-shut{opacity:1}
+[data-state="sleeping"] .o-m-dot{opacity:.6}
+[data-state="sleeping"] .o-ring .r-cut{opacity:.35}
+[data-state="sleeping"] .o-anim{animation:o-sleep 4.5s ease-in-out infinite}
+[data-state="sleeping"] .o-tilt{transform:rotate(8deg) translateY(2px)}
+[data-state="sleeping"] .o-zz i{opacity:1;animation:zz 3s ease-out infinite}
+[data-state="sleeping"] .o-zz i:nth-child(2){animation-delay:1s}
+[data-state="sleeping"] .o-zz i:nth-child(3){animation-delay:2s}
+@keyframes o-sleep{50%{transform:translateY(2px) scale(1.03,.97)}}
+@keyframes zz{0%{opacity:0;transform:translate(0,0) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translate(120%,-260%) scale(1.1)}}
+[data-state="error"] .o-sclera{transform:scale(.82)}
+[data-state="error"] .o-pupils{transform:translate(-3px,3px)}
+[data-state="error"] .o-svg .o-lid{transform:scaleY(.35)}
+[data-state="error"] .o-brow{opacity:1}
+[data-state="error"] .o-brow.l{transform:translateY(2px) rotate(-16deg)}
+[data-state="error"] .o-brow.r{transform:translateY(4px) rotate(18deg) scaleY(.6)}
+[data-state="error"] .o-m-flat{opacity:1;stroke:var(--err)}
+[data-state="error"] .o-ring .r-err{opacity:1}
+[data-state="error"] .o-tilt{transform:rotate(-10deg)}
+[data-state="error"] .o-anim{animation:o-shake 500ms ease-in-out 1}
+@keyframes o-shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+/* poke: delight squint + squash */
+.poke .o-eyes{opacity:0}
+.poke .o-happy{opacity:1}
+.poke .o-anim{animation:o-poke 320ms var(--spring) 1}
+@keyframes o-poke{40%{transform:scale(1.08,.9)}}
+#mascot-slot.ext .orb{display:none}
+/* mascot-v2 modules: their token names, mapped to this page's tokens (follows the theme toggle) */
+#mascot-slot{--text-primary:var(--ink);--text-secondary:var(--sec);--accent-fill:var(--acc);--accent-on:var(--on-acc);--status-error:var(--err);--surface-card:var(--card);--surface-page:var(--page)}
+#mascot-slot>svg.mx{display:block;width:100%;height:100%}
+
+/* ---------- pixel band (GitHub-like grid) ---------- */
+.pix{position:relative;height:132px;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);overflow:hidden}
+.pix-grid{position:absolute;inset:14px 0;display:grid;grid-template-columns:repeat(auto-fill,16px);grid-auto-rows:16px;gap:4px;justify-content:center;align-content:center}
+.pix-grid i{display:block;width:16px;height:16px;border-radius:3px;background:var(--px-off);position:relative}
+.pix-grid i::after{content:"";position:absolute;inset:0;border-radius:3px;background:var(--px-on);opacity:0;transition:opacity 600ms ease-out}
+.pix-grid i.l1::after{opacity:.18}.pix-grid i.l2::after{opacity:.38}.pix-grid i.l3::after{opacity:.62}.pix-grid i.l4::after{opacity:.9}
+.pix-grid i.hot::after{opacity:.75;transition-duration:80ms}
+.pix-grid i.trail::after{opacity:.95;transition-duration:60ms}
+.pix-grid i.tw::after{animation:tw 3.2s ease-in-out infinite}
+.pix-grid i.d1::after{animation-delay:-.4s}.pix-grid i.d2::after{animation-delay:-.8s}.pix-grid i.d3::after{animation-delay:-1.2s}.pix-grid i.d4::after{animation-delay:-1.6s}.pix-grid i.d5::after{animation-delay:-2s}.pix-grid i.d6::after{animation-delay:-2.4s}.pix-grid i.d7::after{animation-delay:-2.8s}
+@keyframes tw{50%{opacity:.08}}
+.pix-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;padding:8px 14px;border-radius:var(--r-md);background:var(--page);border:1px solid var(--hair)}
+
+/* ---------- sections ---------- */
+.band{padding:var(--section) 0}
+.band+.band{border-top:1px solid var(--hair)}
+.band-h{max-width:var(--text)}
+.band h2{font-size:var(--t-title1);font-weight:700;line-height:1.1;letter-spacing:-.018em;margin-top:14px}
+.band .lead{margin-top:14px;color:var(--sec);font-size:var(--t-lead);line-height:1.45;max-width:54ch}
+.more{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-weight:600;font-size:.9375rem}
+.more .ic{transition:transform var(--base) var(--spring)}
+.more:hover .ic{transform:translateX(3px)}
+.band figure{margin-top:48px}
+@media (max-width:639px){.band figure{margin-top:32px}}
+
+/* scroll-driven reveal. Default = final state. Only with support and no reduced motion. */
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion: no-preference){
+    .rv{animation:rv linear both;animation-timeline:view();animation-range:entry 0% cover 28%}
+    .rv-l{animation:rv-l linear both;animation-timeline:view();animation-range:entry 0% cover 30%}
+    .rv-s{animation:rv-s linear both;animation-timeline:view();animation-range:entry 5% cover 35%}
+  }
+}
+@keyframes rv{from{opacity:0;transform:translateY(32px)}}
+@keyframes rv-l{from{opacity:0;transform:translateX(-28px)}}
+@keyframes rv-s{from{opacity:0;transform:translateY(24px) scale(.96)}}
+/* IntersectionObserver fallback for browsers without scroll timelines (JS adds html.io) */
+.io .rv:not(.in),.io .rv-l:not(.in),.io .rv-s:not(.in){opacity:0;transform:translateY(28px)}
+.io .rv,.io .rv-l,.io .rv-s{transition:opacity 600ms ease-out,transform 700ms var(--spring)}
+
+/* ---------- how it works (sticky pill + steps) ---------- */
+.how{display:grid;grid-template-columns:440px minmax(0,1fr);gap:64px;margin-top:56px}
+.how-vis{position:sticky;top:120px;align-self:start;height:360px;border-radius:var(--r-2xl);background:var(--card);border:1px solid var(--hair);display:grid;place-items:center;overflow:hidden}
+.how-vis .pills{display:grid;place-items:center}
+.how-vis .pill{grid-area:1/1;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px 0 12px;border-radius:22px;background:var(--win);border:1px solid var(--hair);box-shadow:var(--shadow);font:500 1rem/1 var(--sans);white-space:nowrap;opacity:0;transform:translateY(10px) scale(.96);transition:opacity 300ms ease-out,transform 450ms var(--spring)}
+.how-vis .pill .rg{width:22px;height:22px;color:var(--acc)}
+.how-vis .pill .open{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:15px;background:var(--fill);font-weight:600;margin-right:-12px}
+.how[data-step="1"] .p1,.how[data-step="2"] .p2,.how[data-step="3"] .p3,.how[data-step="4"] .p4{opacity:1;transform:none}
+.how-vis .cap{position:absolute;left:0;right:0;bottom:20px;text-align:center;color:var(--sec);font-size:.8125rem}
+.bars{display:inline-flex;align-items:center;gap:3px;height:16px}
+.bars i{display:block;width:3px;height:16px;border-radius:2px;background:var(--acc);transform:scaleY(.35);transform-origin:center}
+.bars i:nth-child(2){transform:scaleY(.6)}.bars i:nth-child(3){transform:scaleY(.9)}.bars i:nth-child(4){transform:scaleY(.55)}.bars i:nth-child(5){transform:scaleY(.8)}.bars i:nth-child(6){transform:scaleY(.4)}.bars i:nth-child(7){transform:scaleY(.7)}
+.loop .bars i,.bars.loop i{animation:lvl .46s ease-out infinite alternate}
+.loop .bars i:nth-child(2n),.bars.loop i:nth-child(2n){animation-duration:.38s}
+.loop .bars i:nth-child(3n),.bars.loop i:nth-child(3n){animation-duration:.54s}
+@keyframes lvl{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.spinr{animation:spin 1.1s linear infinite}
+.spinr.slow{animation-duration:8s}
+.steps{position:relative;display:grid;gap:20px;padding-left:36px}
+.rail{position:absolute;left:11px;top:8px;bottom:8px;width:2px;background:var(--fill);border-radius:1px;overflow:hidden}
+.rail i{position:absolute;inset:0;background:var(--acc);transform-origin:top}
+@supports (animation-timeline: view()){@media (prefers-reduced-motion: no-preference){.rail i{animation:fill linear both;animation-timeline:view();animation-range:cover 15% cover 70%}}}
+@keyframes fill{from{transform:scaleY(0)}}
+.step{position:relative;padding:22px 24px;min-height:200px;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-xl)}
+.step::before{content:attr(data-n);position:absolute;left:-36px;top:22px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--page);border:1.5px solid var(--sec);color:var(--sec);font:600 .75rem/1 var(--sans);transition:background var(--base),color var(--base),border-color var(--base)}
+.step.cur{box-shadow:0 0 0 1.5px var(--acc)}
+.step.cur::before{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.step h3{font-size:1.3125rem;font-weight:600;letter-spacing:-.008em}
+.step p{margin-top:8px;color:var(--sec)}
+.step .mini{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:var(--fill);font:500 .8125rem/1 var(--sans);color:var(--ink)}
+.chip .ic{width:14px;height:14px;color:var(--acc-text)}
+@media (max-width:959px){.how{grid-template-columns:minmax(0,1fr);gap:28px}.how-vis{position:sticky;top:72px;z-index:2;height:120px}.how-vis .cap{display:none}.step{min-height:0}}
+
+/* ---------- dictation ---------- */
+.dict{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:56px;align-items:center}
+.compose{height:360px;display:flex;flex-direction:column}
+.cf{display:grid;grid-template-columns:64px 1fr;border-bottom:1px solid var(--hair);padding:9px 16px;font-size:.875rem}
+.cf span:first-child{color:var(--sec)}
+.cbody{position:relative;flex:1;padding:16px;font-size:.9375rem;line-height:1.6}
+.typed .c{transition:opacity 60ms linear}
+.typed .c.h{opacity:0}
+.caret{display:inline-block;width:2px;height:1.15em;vertical-align:-.2em;margin-left:1px;background:var(--acc)}
+.typing .caret{animation:blink 1.1s steps(1) infinite}
+.heard{position:absolute;left:16px;right:16px;bottom:64px;padding:10px 12px;border-radius:var(--r-lg);background:var(--fill);font-size:.8125rem;line-height:1.45;color:var(--sec);transition:opacity 300ms ease-out,transform 300ms var(--spring)}
+.heard .lbl{display:block;font:600 .6875rem/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.heard .fs{position:relative}
+.heard .fs::after{content:"";position:absolute;left:0;right:0;top:52%;height:1.5px;background:var(--err);transform:scaleX(1);transform-origin:left;transition:transform 400ms var(--spring)}
+.heard.raw .fs::after{transform:scaleX(0)}
+.hud{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:32px;padding:0 14px 0 10px;border-radius:16px;background:var(--win);border:1px solid var(--hair);box-shadow:var(--shadow);font-size:.8125rem;white-space:nowrap}
+.hud .rg{width:18px;height:18px;color:var(--acc)}
+.hud .lab{display:grid}
+.hud .lab span{grid-area:1/1;opacity:0;transition:opacity var(--base) ease-out}
+.dict-demo[data-ph="listen"] .hud .l1,.dict-demo[data-ph="tidy"] .hud .l2,.dict-demo[data-ph="type"] .hud .l3,.dict-demo[data-ph="done"] .hud .l3{opacity:1}
+.dict-demo:not([data-ph="listen"]) .hud .bars i{animation:none}
+.talk-row{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
+.talk{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 16px 0 8px;border-radius:var(--r-md);border:1px solid var(--hair);background:var(--card);color:var(--ink);font:600 .9375rem/1 var(--sans);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.talk kbd{height:28px;min-width:36px;font-size:.8125rem;color:var(--ink);background:var(--fill)}
+.talk[aria-pressed="true"] kbd{transform:translateY(1px) scale(.92);background:var(--tint);color:var(--acc-text)}
+.dsteps{margin-top:24px;display:grid;gap:10px}
+.dsteps li{display:flex;gap:12px;align-items:center;font-size:.9375rem}
+.dsteps .n{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--sec);color:var(--sec);font:600 .75rem/1 var(--sans);flex:none;transition:background var(--base),color var(--base),border-color var(--base)}
+.dsteps li.cur .n{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+@media (max-width:1079px){.dict{grid-template-columns:minmax(0,1fr);gap:32px}}
+@media (max-width:639px){.compose{height:380px}.cf{padding:8px 12px;grid-template-columns:56px 1fr}.cbody{padding:12px}.heard{left:12px;right:12px}}
+
+/* ---------- notes window (from v6c) ---------- */
+.win-notes{height:500px}
+.win-notes .wbody{display:grid;grid-template-columns:280px 1fr;height:100%}
+.list{border-right:1px solid var(--hair);padding:12px 10px;min-width:0;overflow:hidden;background:var(--side)}
+.list .dots{height:20px;margin:0 0 10px 4px}
+.ltitle{padding:0 6px 10px;font:700 1.125rem/1.25 var(--sans)}
+.dh{font:600 .75rem/1.3 var(--sans);color:var(--sec);padding:10px 6px 4px}
+.lr{display:grid;grid-template-columns:20px 1fr auto;gap:2px 10px;padding:8px;border-radius:var(--r-md);align-items:start}
+.lr.on{background:var(--tint)}
+.lr .rg{width:18px;height:18px;margin-top:1px;color:var(--sec)}
+.lr .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lr .w{color:var(--sec);font-size:.75rem;padding-top:2px}
+.lr .m{grid-column:2/4;color:var(--sec);font-size:.75rem}
+.lr.on .w,.lr.on .m{color:var(--ink)}
+.rg .core{fill:currentColor}
+.det{padding:16px 22px 0;min-width:0;overflow:hidden;display:flex;flex-direction:column}
+.dtitle{font:700 1.125rem/1.25 var(--sans)}
+.dmeta{color:var(--sec);font:400 .8125rem/1.3 var(--sans);margin-top:4px}
+.spk{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.spk span{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px 0 4px;border-radius:12px;background:var(--fill);font-size:.75rem}
+.spk span i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--tint);color:var(--acc-text);font:700 .625rem/1 var(--sans);font-style:normal}
+.tabs{display:inline-flex;gap:2px;padding:2px;margin:14px 0 12px;border-radius:var(--r-md);background:var(--fill);align-self:flex-start}
+.tabs [role=tab]{border:0;background:none;padding:4px 12px;border-radius:var(--r-sm);font:400 .8125rem/1.4 var(--sans);color:var(--ink);cursor:pointer;white-space:nowrap}
+.tabs [role=tab]:hover{background:var(--fill)}
+.tabs [role=tab][aria-selected=true]{background:var(--tint);font-weight:600}
+.panes{display:grid;flex:1;min-height:0}
+.pane{grid-area:1/1;min-width:0;opacity:0;visibility:hidden;transition:opacity var(--base) ease-out,visibility 0s linear var(--base)}
+.pane.on{opacity:1;visibility:visible;transition:opacity var(--base) ease-out}
+.notes{padding:0 6px 0 4px;font-size:.875rem;line-height:1.45}
+.notes .nh{margin:12px 0 3px;font:600 .875rem/1.3 var(--sans)}
+.notes .nh:first-child{margin-top:2px}
+.notes ul li{position:relative;padding-left:16px;margin:2px 0}
+.notes ul li::before{content:"";position:absolute;left:4px;top:.66em;width:3px;height:3px;border-radius:50%;background:var(--sec)}
+.notes .todo li{padding-left:24px}
+.notes .todo li::before{left:0;top:.2em;width:13px;height:13px;border-radius:3px;background:none;border:1px solid var(--sec)}
+.tr{display:grid;grid-template-columns:60px 54px 1fr;gap:10px 12px;padding:4px 6px 0 4px;font-size:.875rem;align-items:baseline}
+.tr b{font-weight:600}
+.notes-points{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px;font-size:.9375rem}
+.notes-points li{display:flex;align-items:center;gap:8px}
+.notes-points .ic{color:var(--acc-text)}
+@media (max-width:767px){.win-notes{height:540px}.win-notes .wbody{grid-template-columns:1fr}.win-notes .list{display:none}.det{padding:14px}.tr{grid-template-columns:48px 1fr}.tr .tsw{display:none}}
+
+/* ---------- models ---------- */
+.models{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:40px;margin-top:48px;align-items:start}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.mt{position:relative;display:grid;grid-template-columns:40px 1fr;gap:4px 12px;align-items:center;padding:16px;text-align:left;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-xl);color:var(--ink);cursor:pointer;transition:transform 250ms var(--spring)}
+.mt:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.mt[aria-checked="true"]{box-shadow:0 0 0 2px var(--acc)}
+.mono{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--fill);font:700 .875rem/1 var(--sans);letter-spacing:-.01em;color:var(--ink);grid-row:1/3}
+.mt[aria-checked="true"] .mono{background:var(--tint);color:var(--acc-text)}
+.mt .nm{font-weight:600;font-size:1rem}
+.mt .ds{color:var(--sec);font-size:.8125rem;line-height:1.35}
+.mt .tags{grid-column:1/3;display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:11px;background:var(--fill);font:500 .75rem/1 var(--sans);color:var(--sec)}
+.tag.av{color:var(--ink)}
+.settings{position:sticky;top:96px}
+.settings .win{font-size:.875rem}
+.settings .sb2{padding:16px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-lg)}
+.srow+.srow{margin-top:8px}
+.srow .k{font-weight:600}
+.srow .h{color:var(--sec);font-size:.75rem;margin-top:2px}
+.popup{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 8px 0 10px;border-radius:var(--r-sm);background:var(--fill);font-weight:500;white-space:nowrap}
+.popup .ic{width:12px;height:12px;color:var(--sec)}
+.where{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border-radius:var(--r-md);background:var(--fill);color:var(--sec);font-size:.8125rem;line-height:1.45}
+.where .ic{margin-top:1px;color:var(--acc-text)}
+.swap-t{display:grid}
+.swap-t>span{grid-area:1/1;opacity:0;transition:opacity var(--base) ease-out}
+.swap-t>span.on{opacity:1}
+@media (max-width:1023px){.models{grid-template-columns:minmax(0,1fr)}.settings{position:static}}
+
+/* ---------- integrations ---------- */
+.marq{position:relative;margin-top:40px;overflow:hidden;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);height:64px}
+.marq-track{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;gap:48px;padding-right:48px;white-space:nowrap;width:max-content}
+.marq-track span{font:700 1.25rem/1 var(--sans);letter-spacing:-.01em;color:var(--sec)}
+.marq-track span:nth-child(3n){font-weight:600;font-family:var(--mono);font-size:1.0625rem}
+.marq.loop .marq-track{animation:marq 40s linear infinite}
+@keyframes marq{to{transform:translateX(-50%)}}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:32px}
+.it{display:grid;grid-template-columns:36px 1fr auto;grid-template-rows:auto auto 1fr auto;gap:0 12px;align-items:center;padding:14px;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-xl);transition:transform 250ms var(--spring)}
+.it:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.it .mono{width:36px;height:36px;border-radius:9px;font-size:.8125rem;grid-row:1;grid-column:1}
+.it .tags{display:contents}
+.it .tag{grid-row:1;grid-column:3}
+.it .nm{grid-row:2;grid-column:1/-1;font-weight:600;margin-top:12px}
+.it .ds{grid-row:3;grid-column:1/-1;align-self:start;color:var(--sec);font-size:.8125rem;line-height:1.4}
+.it .conn{grid-row:4;grid-column:1/-1;justify-self:start;margin-top:12px}
+.conn{height:26px;padding:0 10px;border-radius:var(--r-sm);border:1px solid var(--hair);background:var(--card);color:var(--ink);font:500 .75rem/1 var(--sans);cursor:pointer;display:inline-grid;transition:transform var(--instant) ease-out}
+.conn:active{transform:scale(.94)}
+.conn span{grid-area:1/1;display:inline-flex;align-items:center;gap:4px;transition:opacity var(--base)}
+.conn .y{opacity:0;color:var(--acc-text);font-weight:600}
+.conn[aria-pressed="true"]{border-color:transparent;background:var(--tint)}
+.conn[aria-pressed="true"] .n{opacity:0}
+.conn[aria-pressed="true"] .y{opacity:1}
+.marq-ctl{display:flex;justify-content:flex-end;margin-top:10px}
+@media (max-width:639px){.igrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.it{padding:12px}.it .mono{width:32px;height:32px;font-size:.75rem}.it .tag{padding:0 6px;font-size:.6875rem}.it .nm{margin-top:10px}.mgrid{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- privacy ---------- */
+.privacy{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.plist{display:grid;gap:12px}
+.plist li{display:grid;grid-template-columns:24px 1fr;gap:14px;padding:16px 18px;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-lg);line-height:1.5;transition:transform 250ms var(--spring)}
+.plist li:hover{transform:translateX(4px)}
+.plist .ic{width:20px;height:20px;color:var(--acc-text);margin-top:2px}
+.consent{display:flex;gap:10px;margin-top:20px;color:var(--sec);font-size:.9375rem}
+.consent .ic{margin-top:3px}
+@media (max-width:899px){.privacy{grid-template-columns:1fr;gap:32px}}
+
+/* ---------- launcher ---------- */
+.lgrid{display:grid;grid-template-columns:minmax(0,1fr) 640px;gap:48px;align-items:center}
+.facts{display:grid;margin-top:28px;background:var(--card);border:1px solid var(--hair);border-radius:var(--r-lg)}
+.facts li{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:baseline;padding:14px 16px}
+.facts li+li{border-top:1px solid var(--hair)}
+.facts b{font-size:var(--t-title2);font-weight:600;letter-spacing:-.012em;line-height:1}
+.facts b small{font-size:1rem;font-weight:600;margin-left:2px;color:var(--sec)}
+.facts span{color:var(--sec);font-size:.9375rem;line-height:1.4}
+.measured{margin-top:10px;color:var(--sec);font:600 .8125rem/1.3 var(--sans)}
+.panel{width:100%;background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(1.3);backdrop-filter:blur(30px) saturate(1.3);border:1px solid var(--hair);border-radius:var(--r-2xl);overflow:hidden;box-shadow:var(--shadow);font:400 .875rem/1.3 var(--sans)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.panel{background:var(--card)}}
+.pfield{height:56px;display:flex;align-items:center;gap:12px;padding:0 18px;font-size:1.25rem;border-bottom:1px solid var(--hair)}
+.pfield .ic{width:20px;height:20px;color:var(--sec)}
+.pfield .caret{height:24px;margin-left:-11px}
+.panel.typing .caret{animation:blink 1.1s steps(1) infinite}
+.psh{height:26px;padding:10px 16px 2px;font:600 .75rem/1.2 var(--sans);color:var(--sec)}
+.prow{height:40px;margin:0 8px;padding:0 8px;border-radius:var(--r-md);display:flex;align-items:center;gap:10px;position:relative}
+.prow::before{content:"";position:absolute;inset:0;border-radius:var(--r-md);background:var(--tint);opacity:0;transition:opacity var(--fast) ease-out}
+.prow::after{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--acc);opacity:0;transition:opacity var(--fast) ease-out}
+.prow.sel::before,.prow.sel::after{opacity:1}
+.prow>*{position:relative}
+.ptile{width:28px;height:28px;border-radius:var(--r-sm);display:grid;place-items:center;background:var(--fill);color:var(--ink)}
+.ptile .ic{width:15px;height:15px}
+.prow .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.prow .s{font-size:.75rem;color:var(--sec);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.prow .r{margin-left:auto;font-size:.75rem;color:var(--sec);white-space:nowrap}
+.pfoot{border-top:1px solid var(--hair);margin-top:6px;height:36px;display:flex;gap:18px;align-items:center;padding:0 14px;font-size:.75rem;color:var(--sec)}
+.pfoot span{display:inline-flex;align-items:center;gap:6px}
+@media (max-width:1199px){.lgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:639px){.panel{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}.pfoot span:nth-child(3),.prow .s.hide-s{display:none}}
+
+/* ---------- compare + faq ---------- */
+.two{display:grid;grid-template-columns:360px 1fr;gap:48px;align-items:start}
+@media (max-width:899px){.two{grid-template-columns:1fr;gap:28px}}
+.grp{background:var(--card);border:1px solid var(--hair);border-radius:var(--r-lg);overflow:hidden}
+.grp a{display:flex;align-items:center;gap:16px;min-height:60px;padding:12px 18px;color:var(--ink);text-decoration:none;transition:background var(--fast)}
+.grp a+a{border-top:1px solid var(--hair)}
+.grp a:hover{background:var(--fill)}
+.grp a .k{flex:1}
+.grp a .k b{font-weight:600}
+.grp a .h{color:var(--sec);font-size:.9375rem}
+.grp a .ic{color:var(--sec);transition:transform var(--base) var(--spring)}
+.grp a:hover .ic{transform:translateX(4px)}
+.faq details+details{border-top:1px solid var(--hair)}
+.faq summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:12px 18px;cursor:pointer;list-style:none;font-weight:600}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .ic{margin-left:auto;color:var(--sec);transition:transform var(--base) var(--spring)}
+.faq details[open] summary .ic{transform:rotate(180deg)}
+.faq details p{padding:0 18px 16px;color:var(--sec);max-width:64ch}
+@media (max-width:639px){.grp a .h{display:none}}
+
+/* ---------- closing cta ---------- */
+.close{text-align:center}
+.close h2{max-width:20ch;margin:14px auto 0}
+.close .lead{margin:14px auto 0}
+.close .cta{justify-content:center}
+.rel{margin-top:16px;color:var(--sec);font:600 .8125rem/1.5 var(--sans)}
+.sha{display:inline-block;margin-top:6px;padding:4px 8px;border-radius:var(--r-sm);background:var(--fill);font:400 .8125rem/1.4 var(--mono);color:var(--sec);max-width:100%;overflow-wrap:anywhere}
+
+/* ---------- footer ---------- */
+.foot{border-top:1px solid var(--hair);padding:56px 0 96px;font-size:.9375rem}
+.fcols{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:32px}
+.fcols h2{font:600 .8125rem/1.3 var(--sans);color:var(--sec);margin-bottom:12px}
+.fcols li{margin:8px 0}
+.fcols a{color:var(--ink);text-decoration:none}
+.fcols a:hover{text-decoration:underline}
+.fbrand p{color:var(--sec);margin-top:12px;max-width:28ch}
+.fbot{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:48px;padding-top:20px;border-top:1px solid var(--hair);color:var(--sec);font-size:.8125rem}
+.fbot a{color:var(--sec)}
+.fbot .sp{flex:1}
+.seg{display:inline-flex;gap:2px;padding:2px;border-radius:var(--r-md);background:var(--fill)}
+.seg button{border:0;background:none;padding:4px 10px;border-radius:var(--r-sm);font:400 .8125rem/1.4 var(--sans);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--tint);color:var(--acc-text);font-weight:600}
+@media (max-width:899px){.fcols{grid-template-columns:1fr 1fr}.fbrand{grid-column:1/3}}
+
+/* ---------- motion control ---------- */
+/* Paused: loops stop where they are. Scroll-driven reveals are NOT paused (they would stick). */
+:root[data-motion="paused"] .orb *,:root[data-motion="paused"] .orb,:root[data-motion="paused"] .loop *,:root[data-motion="paused"] .loop,:root[data-motion="paused"] .pix-grid i::after,:root[data-motion="paused"] .st-rec .dot,:root[data-motion="paused"] .spinr,:root[data-motion="paused"] .eyebrow::after,:root[data-motion="paused"] .caret,:root[data-motion="paused"] .marq-track{animation-play-state:paused!important}
+/* Reduced motion and ?motion=off: final states, nothing moves, state changes are instant. */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+:root[data-motion="off"] *,:root[data-motion="off"] *::before,:root[data-motion="off"] *::after{animation:none!important;transition:none!important}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" class="sr" aria-hidden="true" focusable="false">
+  <symbol id="mark" viewBox="0 0 256 256"><path d="M99.01 19.82A112 112 0 1 1 19.82 99.01L64.25 110.92A66 66 0 1 0 110.92 64.25Z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="2"/><path d="M3 5.5l7 5.5 7-5.5"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 20 20"><rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 2.5v4M13 2.5v4"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 20 20"><path d="M2.5 7V5.5a1 1 0 0 1 1-1h13a1 1 0 0 1 1 1V7a2.5 2.5 0 0 0 0 5v1.5a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1V12a2.5 2.5 0 0 0 0-5z"/><path d="M12.5 5v1.5M12.5 9.25v1.5M12.5 13.5V15"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 20 20"><rect x="4.5" y="9" width="11" height="8" rx="2"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 20 20"><path d="M10 2.5l6 2.3v4.6c0 3.9-2.6 6.6-6 8.1-3.4-1.5-6-4.2-6-8.1V4.8z"/></symbol>
+  <symbol id="i-checkc" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M6.8 10.2l2.2 2.2 4.2-4.6"/></symbol>
+  <symbol id="i-person" viewBox="0 0 20 20"><circle cx="10" cy="7" r="3"/><path d="M4 17c.8-3 3.2-4.5 6-4.5s5.2 1.5 6 4.5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M10 9v5M10 6.3v.2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></symbol>
+  <symbol id="i-people" viewBox="0 0 20 20"><circle cx="7.5" cy="7.5" r="2.6"/><circle cx="14" cy="8" r="2"/><path d="M2.8 16c.5-2.6 2.4-4 4.7-4s4.2 1.4 4.7 4M12.8 12.2c2.1 0 3.8 1.2 4.3 3.8"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 20 20"><rect x="7.5" y="2.5" width="5" height="9" rx="2.5"/><path d="M5 9.5a5 5 0 0 0 10 0M10 14.5v3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 20 20"><path d="M6 6l8 8M14 6l-8 8"/></symbol>
+  <symbol id="i-check" viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></symbol>
+  <symbol id="i-down" viewBox="0 0 20 20"><path d="M5.5 8l4.5 4.5L14.5 8"/></symbol>
+  <symbol id="i-right" viewBox="0 0 20 20"><path d="M8 5.5l4.5 4.5L8 14.5"/></symbol>
+  <symbol id="i-updown" viewBox="0 0 20 20"><path d="M7 8l3-3 3 3M7 12l3 3 3-3"/></symbol>
+  <symbol id="i-file" viewBox="0 0 20 20"><path d="M5.5 2.5h6l4 4v11h-10z"/><path d="M11.5 2.5v4h4"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 20 20"><rect x="4.5" y="4" width="11" height="13.5" rx="2"/><rect x="7.5" y="2.5" width="5" height="3" rx="1"/></symbol>
+  <symbol id="i-app" viewBox="0 0 20 20"><rect x="3.5" y="3.5" width="13" height="13" rx="3.5"/><path d="M7 10h6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 20 20"><path d="M3.5 6h13M3.5 10h13M3.5 14h13"/></symbol>
+  <symbol id="i-sys" viewBox="0 0 20 20"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" class="cur-fill"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="3.5"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.3 4.3l1.4 1.4M14.3 14.3l1.4 1.4M4.3 15.7l1.4-1.4M14.3 5.7l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 20 20"><path d="M15.5 12.5A6.5 6.5 0 0 1 7.5 4.5a6.5 6.5 0 1 0 8 8z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 20 20"><path d="M7.5 5v10M12.5 5v10"/></symbol>
+  <symbol id="i-play" viewBox="0 0 20 20"><path d="M7 4.8v10.4l8.2-5.2z"/></symbol>
+  <symbol id="i-replay" viewBox="0 0 20 20"><path d="M4.5 10a5.5 5.5 0 1 0 1.7-4M4.5 3.5V6.5h3"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 20 20"><path d="M5 5l6 5-6 5zM14.5 5v10"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 20 20"><rect x="5" y="5" width="10" height="10" rx="2"/><path d="M8 2.5V5M12 2.5V5M8 15v2.5M12 15v2.5M2.5 8H5M2.5 12H5M15 8h2.5M15 12h2.5"/></symbol>
+  <symbol id="i-key" viewBox="0 0 20 20"><circle cx="7" cy="10" r="3.5"/><path d="M10.5 10H17.5M15 10v2.5"/></symbol>
+</svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/en/" aria-label="Lintel, home">
+      <svg viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="#mark" class="cur-fill"/><circle class="acc-fill" cx="128" cy="128" r="34"/></svg>
+      <span>Lintel</span>
+    </a>
+    <nav aria-label="Main">
+      <ul class="nav-links">
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#dictation">Dictation</a></li>
+        <li><a href="#models">Models</a></li>
+        <li><a href="#integrations">Integrations</a></li>
+        <li><a href="#privacy">Privacy</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <a class="lang" href="/pl/" hreflang="pl" lang="pl" aria-label="Polski, przełącz na polską wersję"><b>EN</b>&nbsp;|&nbsp;PL</a>
+      <button class="ibtn" type="button" data-motion-toggle aria-pressed="false" aria-label="Pause motion">
+        <svg class="ic mo-pause" aria-hidden="true"><use href="#i-pause"/></svg>
+        <svg class="ic mo-play" aria-hidden="true"><use href="#i-play"/></svg>
+      </button>
+      <button class="ibtn" type="button" data-theme-cycle aria-label="Theme: system. Change theme">
+        <svg class="ic th-s" aria-hidden="true"><use href="#i-sys"/></svg>
+        <svg class="ic th-l" aria-hidden="true"><use href="#i-sun"/></svg>
+        <svg class="ic th-d" aria-hidden="true"><use href="#i-moon"/></svg>
+      </button>
+      <a class="btn btn-pri btn-sm" href="#download">Download</a>
+      <details class="mmenu">
+        <summary class="ibtn" aria-label="Menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></summary>
+        <div class="menu">
+          <a href="#how">How it works</a>
+          <a href="#dictation">Dictation</a>
+          <a href="#models">Models</a>
+          <a href="#integrations">Integrations</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#compare">Compare</a>
+          <div class="row-tools">
+            <a class="lang" href="/pl/" hreflang="pl" lang="pl"><b>EN</b>&nbsp;|&nbsp;PL</a>
+            <button class="ibtn" type="button" data-motion-toggle aria-pressed="false" aria-label="Pause motion">
+              <svg class="ic mo-pause" aria-hidden="true"><use href="#i-pause"/></svg>
+              <svg class="ic mo-play" aria-hidden="true"><use href="#i-play"/></svg>
+            </button>
+            <button class="ibtn" type="button" data-theme-cycle aria-label="Theme: system. Change theme">
+              <svg class="ic th-s" aria-hidden="true"><use href="#i-sys"/></svg>
+              <svg class="ic th-l" aria-hidden="true"><use href="#i-sun"/></svg>
+              <svg class="ic th-d" aria-hidden="true"><use href="#i-moon"/></svg>
+            </button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<!-- ================= HERO ================= -->
+<section class="hero" id="top" aria-labelledby="h1">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow in">Meeting to follow-ups</p>
+      <h1 id="h1">The meeting ends.<br class="br"> The <span class="nw">follow-ups</span> are ready.</h1>
+      <p class="lead">Lintel listens on your Mac, writes the notes, then prepares every follow-up: the recap email, the invite, the ticket. You check it and click.</p>
+      <div class="cta">
+        <a class="btn btn-pri" href="#download">Download for Mac <span class="chip-beta">Beta</span></a>
+        <a class="btn btn-sec" href="#how">See How It Works</a>
+      </div>
+      <p class="req">macOS 26 · Apple silicon · Free and open source</p>
+      <p class="also">It also types what you say into any app. <a href="#dictation">See Dictation</a></p>
+    </div>
+
+    <div class="stage-col">
+      <!-- Mascot slot: one element, host-owned state. See NOTES.md "Mascot slot contract". -->
+      <div id="mascot-slot" data-state="done" aria-hidden="true">
+        <div class="orb">
+          <span class="o-rip a"></span><span class="o-rip b"></span>
+          <span class="o-ringw"><svg class="o-ring" viewBox="0 0 120 120" width="92" height="92" focusable="false"><g transform="rotate(-165 60 60)"><circle class="r-cut" cx="60" cy="60" r="54" pathLength="100"/><circle class="r-arc" cx="60" cy="60" r="54" pathLength="100"/><circle class="r-full" cx="60" cy="60" r="54" pathLength="100"/><circle class="r-err" cx="60" cy="60" r="54" pathLength="100"/></g></svg></span>
+          <span class="o-anim"><span class="o-tilt">
+            <svg class="o-svg" viewBox="0 0 120 120" width="92" height="92" focusable="false">
+              <circle class="o-body" cx="60" cy="60" r="44"/>
+              <ellipse class="o-shine" cx="42" cy="34" rx="13" ry="7" transform="rotate(-32 42 34)"/>
+              <g class="o-face">
+                <g class="o-eyes">
+                  <ellipse class="o-sclera" cx="46" cy="54" rx="10" ry="12"/>
+                  <g class="o-pupils"><circle class="o-pupil" cx="47" cy="56" r="5.6"/><circle class="o-hl" cx="49.2" cy="53.4" r="1.8"/></g>
+                  <ellipse class="o-lid" cx="46" cy="54" rx="10.8" ry="12.8"/>
+                  <ellipse class="o-sclera" cx="74" cy="54" rx="10" ry="12"/>
+                  <g class="o-pupils"><circle class="o-pupil" cx="75" cy="56" r="5.6"/><circle class="o-hl" cx="77.2" cy="53.4" r="1.8"/></g>
+                  <ellipse class="o-lid" cx="74" cy="54" rx="10.8" ry="12.8"/>
+                </g>
+                <path class="o-happy" d="M37 57Q46 46 55 57M65 57Q74 46 83 57"/>
+                <path class="o-shut" d="M37 55Q46 62 55 55M65 55Q74 62 83 55"/>
+                <path class="o-brow l" d="M38 37Q46 33 54 37"/>
+                <path class="o-brow r" d="M66 34Q74 28 82 33"/>
+                <g class="o-mouth">
+                  <circle class="o-m-dot" cx="60" cy="80" r="3"/>
+                  <ellipse class="o-m-o" cx="60" cy="80" rx="3.6" ry="4.2"/>
+                  <path class="o-m-smile" d="M52 77Q60 85 68 77"/>
+                  <path class="o-m-flat" d="M54 81H66"/>
+                </g>
+              </g>
+            </svg>
+          </span></span>
+          <span class="o-zz"><i></i><i></i><i></i></span>
+        </div>
+      </div>
+
+      <figure class="stage-fig" aria-labelledby="cap-stage">
+        <div class="stage" id="stage" data-phase="ready">
+          <div class="win">
+            <div class="wbar">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="wt">Harbor sprint planning</span>
+              <span class="status" aria-hidden="true">
+                <span class="st-rec"><span class="dot live"></span>Recording · 30 min</span>
+                <span class="st-think"><svg class="rg spinr" viewBox="0 0 256 256" fill="none"><circle cx="128" cy="128" r="89" stroke="currentColor" stroke-opacity=".2" stroke-width="46"/><circle cx="128" cy="128" r="89" stroke="currentColor" stroke-width="46" pathLength="100" stroke-dasharray="30 100"/></svg>Writing notes…</span>
+                <span class="st-act"><svg class="rg spinr slow" viewBox="0 0 256 256"><use href="#mark" class="cur-fill"/><circle class="cur-fill" cx="128" cy="128" r="34"/></svg>Finding actions…</span>
+                <span class="st-ready"><svg class="ic" viewBox="0 0 20 20"><use href="#i-check"/></svg>Ready · 3 actions</span>
+                <span class="st-done"><svg class="ic" viewBox="0 0 20 20"><use href="#i-checkc"/></svg>Done · 3 approved</span>
+              </span>
+            </div>
+            <div class="sbody">
+              <p class="slabel"><span class="dot live" aria-hidden="true"></span>Transcript<span class="n">You, Ola, Piotr, Kasia</span></p>
+              <div class="lines" id="lines">
+                <p class="ln m-hide"><b>Ola</b><span class="tsw"><span class="ts">10:04</span></span><span class="q">The Harbor beta still has two open crash reports.</span></p>
+                <p class="ln m-hide"><b>You</b><span class="tsw"><span class="ts">10:06</span></span><span class="q">Then we freeze the release on Friday.</span></p>
+                <p class="ln" data-line="jira"><b>Ola</b><span class="tsw"><span class="ts">10:07</span></span><span class="q">I’ll fix the two crash reports by Thursday.</span></p>
+                <p class="ln" data-line="cal"><b>Piotr</b><span class="tsw"><span class="ts">10:13</span></span><span class="q">I’ll book the design review for the export.</span></p>
+                <p class="ln" data-line="mail"><b>You</b><span class="tsw"><span class="ts">10:15</span></span><span class="q">I’ll send the freeze notice to support today.</span></p>
+              </div>
+              <p class="slabel">Actions<span class="n cnt" id="act-n" data-v="2"><span data-v="listen">Listening</span><span data-v="write">Writing notes</span><span data-v="find">Finding actions</span><span data-v="1">1 to review</span><span data-v="2">2 to review</span><span data-v="3">3 to review</span><span data-v="all">All approved</span></span></p>
+              <div class="acts">
+                <div class="card ok" data-card="mail" data-chip="Email">
+                  <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></span>
+                  <div><div class="t">Send the freeze notice to support</div><div class="who"><b>You:</b> “I’ll send the freeze notice to support today.”</div></div>
+                  <div class="go"><button class="mbtn pri approve" type="button" tabindex="-1">Send</button><span class="okst"><svg class="ic ic-s" aria-hidden="true"><use href="#i-check"/></svg>Sent</span></div>
+                </div>
+                <div class="card" data-card="cal" data-chip="Invite">
+                  <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></span>
+                  <div><div class="t">Book the design review for the export</div><div class="s">Google Calendar · Piotr, Kasia · Wed 14:00</div></div>
+                  <div class="go"><button class="mbtn pri approve" type="button">Add</button><span class="okst"><svg class="ic ic-s" aria-hidden="true"><use href="#i-check"/></svg>Added</span></div>
+                </div>
+                <div class="card" data-card="jira" data-chip="Ticket">
+                  <span class="tile"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg></span>
+                  <div><div class="t">Fix the two crash reports</div><div class="s">Jira · HARBOR · Ola · due Thursday</div></div>
+                  <div class="go"><button class="mbtn pri approve" type="button">Create</button><span class="okst"><svg class="ic ic-s" aria-hidden="true"><use href="#i-check"/></svg>Created</span></div>
+                </div>
+              </div>
+              <p class="trust"><svg class="ic ic-s" aria-hidden="true"><use href="#i-lock"/></svg>Nothing is sent, booked or created until you click.</p>
+            </div>
+          </div>
+          <span class="fly" id="fly" aria-hidden="true"></span>
+          <span class="ptr" id="ptr" aria-hidden="true"><svg viewBox="0 0 22 22"><path class="a" d="M4 2.5l13.5 9-6.2 1.2-3.4 5.8z"/></svg></span>
+        </div>
+        <figcaption id="cap-stage" class="sr">A meeting in Lintel: the transcript fills in, the notes are written, and three follow-ups appear as cards (an email, a calendar invite and a Jira ticket), each waiting for a click.</figcaption>
+      </figure>
+      <div class="stage-ctl">
+        <span class="hint" id="stage-hint">Try it: approve a card.</span>
+        <span class="grp">
+          <button class="ctl" type="button" data-hero="pause" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span></button>
+          <button class="ctl" type="button" data-hero="replay"><svg class="ic" aria-hidden="true"><use href="#i-replay"/></svg>Replay</button>
+          <button class="ctl" type="button" data-hero="skip"><svg class="ic" aria-hidden="true"><use href="#i-skip"/></svg>Skip</button>
+        </span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="pix" id="pix1" aria-hidden="true"><div class="pix-grid"></div><span class="pix-label eyebrow">Listen · Write · Prepare · Approve</span></div>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section class="band" id="how" aria-labelledby="h-how" data-mstate="listening">
+  <div class="wrap">
+    <div class="band-h rv">
+      <p class="eyebrow">01 / How it works</p>
+      <h2 id="h-how">From the call to the click, in four steps</h2>
+      <p class="lead">Scroll through a meeting. The pill is the one Lintel shows at the top of your screen.</p>
+    </div>
+    <div class="how" id="how-grid" data-step="1">
+      <div class="how-vis" aria-hidden="true">
+        <div class="pills">
+          <span class="pill p1 loop"><svg class="rg spinr slow" viewBox="0 0 256 256"><use href="#mark" class="cur-fill"/><circle class="cur-fill" cx="128" cy="128" r="34"/></svg><span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>Recording</span>
+          <span class="pill p2"><svg class="rg spinr" viewBox="0 0 256 256" fill="none"><circle cx="128" cy="128" r="89" stroke="currentColor" stroke-opacity=".2" stroke-width="46"/><circle cx="128" cy="128" r="89" stroke="currentColor" stroke-width="46" pathLength="100" stroke-dasharray="30 100"/></svg>Writing notes…</span>
+          <span class="pill p3"><svg class="rg spinr slow" viewBox="0 0 256 256"><use href="#mark" class="cur-fill"/><circle class="cur-fill" cx="128" cy="128" r="34"/></svg>Finding actions…</span>
+          <span class="pill p4"><svg class="ic" viewBox="0 0 20 20"><use href="#i-check"/></svg>Ready · 3 actions<span class="open">Open</span></span>
+        </div>
+        <p class="cap">The Lintel pill, at the top of your screen</p>
+      </div>
+      <ol class="steps">
+        <li class="rail" aria-hidden="true"><i></i></li>
+        <li class="step rv-s cur" data-n="1" data-ms="listening">
+          <h3>It listens on your Mac</h3>
+          <p>Start a recording, or let Lintel suggest one when a call starts. It hears your microphone and the call’s audio. No bot joins the call.</p>
+          <div class="mini"><span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg>Microphone and call audio</span><span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Polish and English</span></div>
+        </li>
+        <li class="step rv-s" data-n="2" data-ms="thinking">
+          <h3>It writes the notes</h3>
+          <p>A summary, the decisions and the action items, with who said what. On this Mac by default, or with the model you choose.</p>
+          <div class="mini"><span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-people"/></svg>Speakers by name</span><span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Saved on this Mac, encrypted</span></div>
+        </li>
+        <li class="step rv-s" data-n="3" data-ms="acting">
+          <h3>It prepares the follow-ups</h3>
+          <p>Each promise in the call becomes a card: the email, the invite, the ticket, filled in and linked to the sentence it came from.</p>
+          <div class="mini"><span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>Email</span><span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg>Invite</span><span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-ticket"/></svg>Ticket</span></div>
+        </li>
+        <li class="step rv-s" data-n="4" data-ms="done">
+          <h3>You approve</h3>
+          <p>Check the card, change anything, click. Nothing is sent, booked or created until you do.</p>
+          <div class="mini"><span class="chip"><kbd>⌘↩</kbd>Approve</span><span class="chip"><kbd>⌘⌫</kbd>Dismiss</span></div>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DICTATION ================= -->
+<section class="band" id="dictation" aria-labelledby="h-dict" data-mstate="listening">
+  <div class="wrap dict">
+    <div class="rv-l">
+      <p class="eyebrow">02 / Dictation</p>
+      <h2 id="h-dict">Talk, and it types in any app</h2>
+      <p class="lead">Hold your shortcut and talk. When you let go, the text lands where your cursor is, with the false starts taken out.</p>
+      <ol class="dsteps" id="dsteps">
+        <li data-d="listen"><span class="n">1</span>Hold your shortcut and talk.</li>
+        <li data-d="tidy"><span class="n">2</span>Let go. Lintel tidies the text.</li>
+        <li data-d="type" class="cur"><span class="n">3</span>It lands at your cursor, in any app.</li>
+      </ol>
+      <a class="more" href="/en/dictation/">See Dictation <svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></a>
+    </div>
+    <figure class="rv-s" aria-labelledby="cap-dict">
+      <div class="dict-demo" id="dict" data-ph="done">
+        <div class="win compose">
+          <div class="wbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="wt">New Message</span></div>
+          <div class="cf"><span>To:</span><span>Kasia</span></div>
+          <div class="cf"><span>Subject:</span><span>Design review</span></div>
+          <div class="cbody">
+            <p><span class="typed" id="dtext">Hi Kasia, the design review is on Wednesday. I’ll bring the release checklist.</span><span class="caret" aria-hidden="true"></span></p>
+            <p class="heard" id="heard"><span class="lbl">You said</span><span class="typed" id="dheard">hi kasia the design review is on <span class="fs">tuesday, sorry,</span> wednesday and I’ll bring the <span class="fs">um</span> release checklist</span></p>
+            <div class="hud loop" aria-hidden="true">
+              <svg class="rg spinr slow" viewBox="0 0 256 256"><use href="#mark" class="cur-fill"/><circle class="cur-fill" cx="128" cy="128" r="34"/></svg>
+              <span class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="lab"><span class="l1">Listening</span><span class="l2">Tidying up…</span><span class="l3">Typed in Mail</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="talk-row">
+          <button class="talk" type="button" id="talk" aria-pressed="false"><kbd>fn</kbd>Hold to talk</button>
+          <button class="ctl" type="button" data-dict="pause" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span></button>
+        </div>
+      </div>
+      <figcaption id="cap-dict">Dictation into an email. What you said, and what lands in the app.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= MEETING NOTES ================= -->
+<section class="band" id="notes" aria-labelledby="h-notes" data-mstate="thinking">
+  <div class="wrap">
+    <div class="band-h rv">
+      <p class="eyebrow">03 / Meeting notes</p>
+      <h2 id="h-notes">Meeting notes written on your Mac</h2>
+      <p class="lead">Lintel listens to your microphone and the call’s audio. No bot joins the call. It tells speakers apart, then writes the summary, the decisions and the action items.</p>
+      <ul class="notes-points">
+        <li><svg class="ic" aria-hidden="true"><use href="#i-people"/></svg>Uses the names people say</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Polish and English</li>
+        <li><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>Transcript one tab away</li>
+      </ul>
+    </div>
+    <figure class="rv-s" aria-labelledby="cap-notes">
+      <div class="win win-notes">
+        <div class="wbody">
+          <div class="list" aria-hidden="true">
+            <div class="dots"><i></i><i></i><i></i></div>
+            <div class="ltitle">Meetings</div>
+            <div class="dh">Today</div>
+            <div class="lr"><svg class="rg" viewBox="0 0 256 256"><use href="#mark" class="cur-fill"/><circle class="core" cx="128" cy="128" r="34"/></svg><span class="t">Harbor sprint planning</span><span class="w">10:00 AM</span><span class="m">Meeting · 30 min</span></div>
+            <div class="lr on"><svg class="rg" viewBox="0 0 256 256"><use href="#mark" class="cur-fill"/><circle class="core" cx="128" cy="128" r="34"/></svg><span class="t">Orchard weekly sync</span><span class="w">9:00 AM</span><span class="m">Meeting · 42 min</span></div>
+            <div class="dh">Yesterday</div>
+            <div class="lr"><svg class="rg" viewBox="0 0 256 256"><use href="#mark" class="cur-fill"/><circle class="core" cx="128" cy="128" r="34"/></svg><span class="t">Customer call</span><span class="w">9:00 AM</span><span class="m">Meeting · 31 min</span></div>
+            <div class="dh">Friday</div>
+            <div class="lr"><svg class="rg" viewBox="0 0 256 256"><use href="#mark" class="cur-fill"/><circle class="core" cx="128" cy="128" r="34"/></svg><span class="t">Planning</span><span class="w">8:00 AM</span><span class="m">Meeting · 25 min</span></div>
+          </div>
+          <div class="det">
+            <div class="dtitle">Orchard weekly sync<div class="dmeta">Today, 9:00 · 42 min</div></div>
+            <div class="spk" aria-label="Speakers"><span><i>Y</i>You</span><span><i>K</i>Kasia</span><span><i>M</i>Marek</span></div>
+            <div class="tabs" role="tablist" aria-label="Orchard weekly sync">
+              <button role="tab" type="button" id="nt-notes" aria-selected="true" aria-controls="np-notes">Notes</button>
+              <button role="tab" type="button" id="nt-tr" aria-selected="false" aria-controls="np-tr" tabindex="-1">Transcript</button>
+            </div>
+            <div class="panes">
+              <div class="pane on" role="tabpanel" id="np-notes" aria-labelledby="nt-notes">
+                <div class="notes">
+                  <p class="nh">Summary</p>
+                  <p>The team moved the pricing page after onboarding. Marek sends QA the demo build today.</p>
+                  <p class="nh">Decisions</p>
+                  <ul><li>Onboarding first, then pricing.</li></ul>
+                  <p class="nh">Action items</p>
+                  <ul class="todo"><li>Send QA the demo build — owner: Marek, due: today</li><li>Update the release checklist — owner: Kasia, due: Thursday</li></ul>
+                  <p class="nh">Open questions</p>
+                  <ul><li>Who reviews the Polish translation?</li></ul>
+                </div>
+              </div>
+              <div class="pane" role="tabpanel" id="np-tr" aria-labelledby="nt-tr">
+                <div class="tr">
+                  <b>Kasia</b><span class="tsw"><span class="ts">12:41</span></span><span>I’d move the pricing page, it isn’t ready.</span>
+                  <b>You</b><span class="tsw"><span class="ts">12:42</span></span><span>Agreed. Onboarding first, then pricing.</span>
+                  <b>Marek</b><span class="tsw"><span class="ts">12:43</span></span><span>I’ll send QA the demo build today.</span>
+                  <b>Kasia</b><span class="tsw"><span class="ts">12:44</span></span><span>And I’ll update the release checklist by Thursday.</span>
+                  <b>Marek</b><span class="tsw"><span class="ts">12:46</span></span><span>Who reviews the Polish translation?</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption id="cap-notes">A meeting’s notes in Lintel. Switch to Transcript to see who said what, and when.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= MODELS ================= -->
+<section class="band" id="models" aria-labelledby="h-models" data-mstate="thinking">
+  <div class="wrap">
+    <div class="band-h rv">
+      <p class="eyebrow">04 / Works with your models</p>
+      <h2 id="h-models">Works with your models</h2>
+      <p class="lead">Write the notes and find the follow-ups with a model on your Mac, or with the provider you already use. Pick one in Settings and switch any time.</p>
+    </div>
+    <div class="models">
+      <div class="mgrid" role="radiogroup" aria-label="Notes are written by" id="mgrid">
+        <button class="mt rv-s" type="button" role="radio" aria-checked="true" data-model="Built-in model" data-where="local"><span class="mono" aria-hidden="true">Lc</span><span class="nm">llama.cpp</span><span class="ds">Built in. Downloads and runs on this Mac.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">On this Mac</span></span></button>
+        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="Ollama" data-where="local"><span class="mono" aria-hidden="true">Ol</span><span class="nm">Ollama</span><span class="ds">The local models you already run.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">On this Mac</span></span></button>
+        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="Claude" data-where="cloud"><span class="mono" aria-hidden="true">Cl</span><span class="nm">Claude</span><span class="ds">Through your own Claude account.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">Your account</span></span></button>
+        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="ChatGPT" data-where="cloud"><span class="mono" aria-hidden="true">GP</span><span class="nm">ChatGPT</span><span class="ds">Through your own ChatGPT account.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">Your account</span></span></button>
+        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="OpenCode" data-where="cloud"><span class="mono" aria-hidden="true">OC</span><span class="nm">OpenCode</span><span class="ds">Through your own OpenCode setup.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">Your account</span></span></button>
+      </div>
+      <div class="settings rv-s">
+        <div class="win" aria-live="polite">
+          <div class="wbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="wt">Settings · Meetings</span></div>
+          <div class="sb2">
+            <div class="srow"><div><div class="k">Notes are written by</div><div class="h">Also finds the follow-ups</div></div><span class="popup"><span id="m-name">Built-in model</span><svg class="ic" aria-hidden="true"><use href="#i-updown"/></svg></span></div>
+            <div class="srow"><div><div class="k">Tidy up dictation with</div><div class="h">Standard and Full levels</div></div><span class="popup"><span id="m-name2">Built-in model</span><svg class="ic" aria-hidden="true"><use href="#i-updown"/></svg></span></div>
+            <p class="where"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span class="swap-t"><span class="on" data-w="local">The transcript stays on this Mac. The model runs here.</span><span data-w="cloud">The transcript goes to <b id="m-name3">Claude</b> through your own account, only because you chose it.</span></span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= INTEGRATIONS ================= -->
+<section class="band" id="integrations" aria-labelledby="h-int" data-mstate="acting">
+  <div class="wrap">
+    <div class="band-h rv">
+      <p class="eyebrow">05 / Integrations</p>
+      <h2 id="h-int">Follow-ups land where you work</h2>
+      <p class="lead">Calendars, mail, tickets and chat. Connect the ones you use. Each card shows exactly what will be sent, and nothing goes out until you click.</p>
+    </div>
+  </div>
+  <div class="marq" id="marq" aria-hidden="true">
+    <div class="marq-track"><span>Apple Calendar</span><span>Google Calendar</span><span>Outlook</span><span>Jira</span><span>Slack</span><span>Linear</span><span>Notion</span><span>Gmail</span><span>Apple Mail</span><span>Apple Calendar</span><span>Google Calendar</span><span>Outlook</span><span>Jira</span><span>Slack</span><span>Linear</span><span>Notion</span><span>Gmail</span><span>Apple Mail</span></div>
+  </div>
+  <div class="wrap">
+    <div class="marq-ctl"><button class="ctl" type="button" data-marq="pause" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span></button></div>
+    <ul class="igrid" id="igrid">
+      <li class="it rv-s"><span class="mono" aria-hidden="true">AC</span><span class="nm">Apple Calendar</span><span class="ds">Calendar on this Mac</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Apple Calendar"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono" aria-hidden="true">GC</span><span class="nm">Google Calendar</span><span class="ds">Invites from your account</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Google Calendar"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono" aria-hidden="true">OC</span><span class="nm">Outlook Calendar</span><span class="ds">Microsoft 365 and Outlook.com</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Outlook Calendar"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono" aria-hidden="true">AM</span><span class="nm">Apple Mail</span><span class="ds">Opens as a draft</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Apple Mail"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono" aria-hidden="true">Gm</span><span class="nm">Gmail</span><span class="ds">Sends from your address</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Gmail"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono" aria-hidden="true">Ou</span><span class="nm">Outlook Mail</span><span class="ds">Sends from your address</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Outlook Mail"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono" aria-hidden="true">Ji</span><span class="nm">Jira</span><span class="ds">Tickets, created as you</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Jira"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono" aria-hidden="true">Li</span><span class="nm">Linear</span><span class="ds">Issues in your team</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Linear"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono" aria-hidden="true">Sl</span><span class="nm">Slack</span><span class="ds">A message to a channel</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Slack"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono" aria-hidden="true">No</span><span class="nm">Notion</span><span class="ds">Notes as a page</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Notion"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= PRIVACY ================= -->
+<section class="band" id="privacy" aria-labelledby="h-priv" data-mstate="idle">
+  <div class="wrap privacy">
+    <div class="rv-l">
+      <p class="eyebrow">06 / Privacy</p>
+      <h2 id="h-priv">Local first, your call</h2>
+      <p class="lead">Speech recognition and notes run on your Mac by default. Anything that leaves it happens because you chose it.</p>
+      <a class="more" href="/en/privacy/">How Lintel Handles Your Data <svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></a>
+    </div>
+    <div>
+      <ul class="plist">
+        <li class="rv-s"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span>Notes and dictations are saved on this Mac, encrypted. Recordings are deleted once the transcript is ready, unless you choose to keep them.</span></li>
+        <li class="rv-s"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>You choose who writes the notes: a model on this Mac, or Claude, ChatGPT or OpenCode through your own account.</span></li>
+        <li class="rv-s"><svg class="ic" aria-hidden="true"><use href="#i-checkc"/></svg><span>Every email, invite and ticket waits for your click.</span></li>
+        <li class="rv-s"><svg class="ic" aria-hidden="true"><use href="#i-person"/></svg><span>No account, no sign-up and no bot in the call.</span></li>
+      </ul>
+      <p class="consent"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>When you record a meeting, tell the other people. Lintel reminds you.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LAUNCHER ================= -->
+<section class="band" id="launcher" aria-labelledby="h-launch" data-mstate="idle">
+  <div class="wrap lgrid">
+    <div class="rv-l">
+      <p class="eyebrow">07 / Launcher</p>
+      <h2 id="h-launch">Launcher, clipboard history and files, one shortcut away</h2>
+      <p class="lead">Open apps, find files from Lintel’s own index and paste from an encrypted clipboard history, in one native panel.</p>
+      <ul class="facts">
+        <li><b>16<small>ms</small></b><span>to open the panel, cold launch</span></li>
+        <li><b>7<small>ms</small></b><span>file search, p95 across 1,000,000 names</span></li>
+        <li><b>36<small>MB</small></b><span>memory with an index of 510,000 files</span></li>
+      </ul>
+      <p class="measured">Measured 2 Nov 2026 on one developer Mac</p>
+    </div>
+    <figure class="rv-s" aria-labelledby="cap-launch">
+      <div class="panel" id="panel" aria-hidden="true">
+        <div class="pfield"><svg class="ic" viewBox="0 0 20 20"><use href="#i-search"/></svg><span class="q typed" id="lq">harbor</span><span class="caret"></span></div>
+        <div class="psh">Files</div>
+        <div class="prow sel"><span class="ptile"><svg class="ic"><use href="#i-file"/></svg></span><span class="t">harbor-release-notes.md</span><span class="s">~/Documents/Harbor</span><span class="r">↩</span></div>
+        <div class="prow"><span class="ptile"><svg class="ic"><use href="#i-file"/></svg></span><span class="t">Harbor crash reports.pdf</span><span class="s hide-s">~/Downloads</span><span class="r">⌘2</span></div>
+        <div class="psh">Clipboard</div>
+        <div class="prow"><span class="ptile"><svg class="ic"><use href="#i-clip"/></svg></span><span class="t">support@harbor.example</span><span class="s hide-s">Copied today, 10:24</span><span class="r">⌘3</span></div>
+        <div class="psh">Applications</div>
+        <div class="prow"><span class="ptile"><svg class="ic"><use href="#i-app"/></svg></span><span class="t">Lintel</span><span class="s">Application</span><span class="r">⌘4</span></div>
+        <div class="pfoot"><span><span class="kbd" data-k="enter">↩</span>Open</span><span><span class="kbd" data-k="down">↓</span>Next</span><span><span class="kbd">⌘K</span>Actions</span></div>
+      </div>
+      <figcaption id="cap-launch">The launcher panel, searching for “harbor”.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= COMPARE ================= -->
+<section class="band" id="compare" aria-labelledby="h-cmp" data-mstate="idle">
+  <div class="wrap two">
+    <div class="rv-l">
+      <p class="eyebrow">08 / Compare</p>
+      <h2 id="h-cmp">Compare Lintel</h2>
+      <p class="lead">Side by side with the apps people ask about, with the date each fact was checked.</p>
+    </div>
+    <nav class="grp rv-s" aria-labelledby="h-cmp">
+      <a href="/en/vs/granola/"><span class="k"><b>Lintel vs Granola</b></span><span class="h">Meeting notes and follow-ups</span><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></a>
+      <a href="/en/vs/wispr-flow/"><span class="k"><b>Lintel vs Wispr Flow</b></span><span class="h">Dictation</span><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></a>
+      <a href="/en/vs/raycast/"><span class="k"><b>Lintel vs Raycast</b></span><span class="h">Launcher</span><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></a>
+      <a href="/en/vs/"><span class="k">All comparisons</span><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></a>
+    </nav>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="band" id="faq" aria-labelledby="h-faq" data-mstate="thinking">
+  <div class="wrap two">
+    <div class="rv-l"><p class="eyebrow">09 / FAQ</p><h2 id="h-faq">Questions</h2></div>
+    <div class="grp faq rv-s">
+      <details><summary>Is Lintel free?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p>Yes. Lintel is free and open source, under the MIT licence. There is no account and no subscription.</p></details>
+      <details><summary>Which Macs does it run on?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p>macOS 26 on a Mac with Apple silicon. Intel Macs, Windows and iPhone are not supported.</p></details>
+      <details><summary>Does a bot join my calls?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p>No. Lintel listens on your Mac, to your microphone and the call’s audio. When you record a meeting, tell the other people; Lintel reminds you.</p></details>
+      <details><summary>Where is the audio processed?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p>On your Mac. Lintel turns the recording into a transcript there, then deletes the recording. The audio is encrypted while it waits, and you can choose to keep it for 30 days.</p></details>
+      <details><summary>Which models can write the notes?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p>A built-in model on this Mac, your own Ollama models, or Claude, ChatGPT or OpenCode through your own account. You choose in Settings, and you can switch any time.</p></details>
+      <details><summary>Which apps can it prepare follow-ups for?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p>Apple, Google and Outlook calendars, Apple Mail, Gmail and Outlook, Jira, Linear, Slack and Notion. Each one after you connect it, and every card waits for your click.</p></details>
+      <details><summary>What leaves my Mac?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p>Only what you choose: the transcript, if you pick a provider outside this Mac to write the notes, and the fields on a card, when you click to send it. Lintel also downloads its models and checks for updates.</p></details>
+      <details><summary>Can I stop the motion on this page?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p>Yes. Use the pause button at the top of the page or in the footer. With Reduce motion turned on in macOS, every demo shows its final state and nothing moves.</p></details>
+    </div>
+  </div>
+</section>
+
+<div class="pix" id="pix2" aria-hidden="true"><div class="pix-grid"></div></div>
+
+<!-- ================= DOWNLOAD ================= -->
+<section class="band close" id="download" aria-labelledby="h-dl" data-mstate="done">
+  <div class="wrap rv">
+    <p class="eyebrow">10 / Download</p>
+    <h2 id="h-dl">Try it after your next meeting</h2>
+    <p class="lead">One download. No account, no sign-up.</p>
+    <div class="cta"><a class="btn btn-pri" id="dl-btn" href="/en/download/">Download for Mac <span class="chip-beta">Beta</span></a></div>
+    <p class="rel">Version 0.3.0 beta · 14 January 2027 · macOS 26 · Apple silicon · Free and open source</p>
+    <p><span class="sha">SHA-256 4f1c9a0e7b2d58c36e91a4b07d2f5c8e19b3a6d40c7e2f81b5a9d3c06e4f7a21</span></p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="fcols">
+      <div class="fbrand">
+        <a class="brand" href="/en/" aria-label="Lintel, home"><svg viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="#mark" class="cur-fill"/><circle class="acc-fill" cx="128" cy="128" r="34"/></svg><span>Lintel</span></a>
+        <p>Meeting notes, follow-ups, dictation and a launcher, in one native Mac app.</p>
+      </div>
+      <nav aria-labelledby="f-prod"><h2 id="f-prod">Product</h2><ul>
+        <li><a href="/en/meeting-actions/">Meeting actions</a></li><li><a href="/en/meeting-notes/">Meeting notes</a></li><li><a href="/en/dictation/">Dictation</a></li><li><a href="/en/launcher/">Launcher</a></li><li><a href="/en/download/">Download</a></li><li><a href="/en/changelog/">Changelog</a></li></ul></nav>
+      <nav aria-labelledby="f-cmp"><h2 id="f-cmp">Compare</h2><ul>
+        <li><a href="/en/vs/">All comparisons</a></li><li><a href="/en/best/meeting-notes-apps-mac/">Best meeting notes apps</a></li><li><a href="/en/best/dictation-apps-mac/">Best dictation apps</a></li><li><a href="/en/best/meeting-follow-up-apps-mac/">Best follow-up apps</a></li></ul></nav>
+      <nav aria-labelledby="f-trust"><h2 id="f-trust">Trust and company</h2><ul>
+        <li><a href="/en/privacy/">Privacy</a></li><li><a href="/en/legal/">Legal</a></li><li><a href="/en/about/">About</a></li><li><a href="/en/about/#source">Source code</a></li><li><a href="/.well-known/security.txt">Security contact</a></li></ul></nav>
+    </div>
+    <div class="fbot">
+      <span>© 2026 Lintel</span>
+      <span>No cookies. No trackers. No third-party requests.</span>
+      <span class="sp"></span>
+      <div class="seg" role="group" aria-label="Motion">
+        <button type="button" data-motion-set="on" aria-pressed="true">Motion on</button>
+        <button type="button" data-motion-set="paused" aria-pressed="false">Paused</button>
+      </div>
+      <div class="seg" role="group" aria-label="Theme">
+        <button type="button" data-theme-set="system" aria-pressed="true">System</button>
+        <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-set="dark" aria-pressed="false">Dark</button>
+      </div>
+      <a href="/pl/" hreflang="pl" lang="pl">Polski</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+var d=document, root=d.documentElement, W=window;
+var $=function(s,c){return (c||d).querySelector(s)}, $$=function(s,c){return [].slice.call((c||d).querySelectorAll(s))};
+var rmq=W.matchMedia('(prefers-reduced-motion: reduce)');
+var hoverOK=W.matchMedia('(hover: hover) and (pointer: fine)').matches;
+var forcedOff=/[?&]motion=off\b/.test(location.search);
+
+/* ======================= theme: system | light | dark ======================= */
+var TKEY='lintel-theme';
+function theme(){return root.getAttribute('data-theme')||'system'}
+function applyTheme(m){
+  if(m==='light'||m==='dark')root.setAttribute('data-theme',m);else{root.removeAttribute('data-theme');m='system'}
+  try{m==='system'?localStorage.removeItem(TKEY):localStorage.setItem(TKEY,m)}catch(e){}
+  $$('[data-theme-set]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-theme-set')===m))});
+  $$('[data-theme-cycle]').forEach(function(b){b.setAttribute('aria-label','Theme: '+m+'. Change theme')});
+  var c=m==='light'?'#F6F3ED':m==='dark'?'#161310':null;
+  $$('meta[name=theme-color]').forEach(function(x){if(!x.dataset.orig)x.dataset.orig=x.content;x.content=c||x.dataset.orig});
+}
+applyTheme(theme());
+
+/* ======================= motion: on | paused | off ======================= */
+/* off = reduced motion or ?motion=off (final states, nothing scheduled). paused = visitor pressed Pause. */
+var MKEY='lintel-motion', listeners=[];
+function motion(){return root.getAttribute('data-motion')||'on'}
+function live(){return motion()==='on'}
+function setMotion(m,store){
+  if(motion()==='off')return;
+  root.setAttribute('data-motion',m);
+  if(store){try{m==='paused'?localStorage.setItem(MKEY,'paused'):localStorage.removeItem(MKEY)}catch(e){}}
+  $$('[data-motion-toggle]').forEach(function(b){b.setAttribute('aria-pressed',String(m==='paused'));b.setAttribute('aria-label',m==='paused'?'Play motion':'Pause motion')});
+  $$('[data-motion-set]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-motion-set')===m))});
+  listeners.forEach(function(f){f(m)});
+}
+function onMotion(f){listeners.push(f)}
+if(rmq.matches||forcedOff){root.setAttribute('data-motion','off')}
+else{var stored=null;try{stored=localStorage.getItem(MKEY)}catch(e){}setMotion(stored==='paused'?'paused':'on')}
+rmq.addEventListener&&rmq.addEventListener('change',function(e){if(e.matches){root.setAttribute('data-motion','off');listeners.forEach(function(f){f('off')})}});
+
+d.addEventListener('click',function(e){
+  var t=e.target.closest('[data-theme-set]');if(t){applyTheme(t.getAttribute('data-theme-set'));return}
+  t=e.target.closest('[data-theme-cycle]');if(t){var o=['system','light','dark'];applyTheme(o[(o.indexOf(theme())+1)%3]);return}
+  t=e.target.closest('[data-motion-toggle]');if(t){setMotion(motion()==='paused'?'on':'paused',true);return}
+  t=e.target.closest('[data-motion-set]');if(t){setMotion(t.getAttribute('data-motion-set'),true);return}
+  $$('details.mmenu[open]').forEach(function(x){if(!x.contains(e.target))x.removeAttribute('open')});
+});
+d.addEventListener('keydown',function(e){if(e.key==='Escape')$$('details.mmenu[open]').forEach(function(x){x.removeAttribute('open');x.querySelector('summary').focus()})});
+
+/* ======================= tiny pausable sequence ======================= */
+function Seq(){this.q=[];this.i=0;this.t=null;this.due=0;this.left=0;this.paused=false;this.running=false;this.onend=null}
+Seq.prototype.start=function(steps){this.stop();this.q=steps;this.i=0;this.running=true;this._arm(steps.length?steps[0][0]:0)};
+Seq.prototype._arm=function(ms){var s=this;s.due=performance.now()+ms;s.t=setTimeout(function(){s.t=null;var st=s.q[s.i++];st[1]();if(!s.running)return;if(s.i<s.q.length)s._arm(s.q[s.i][0]);else{s.running=false;if(s.onend)s.onend()}},ms)};
+Seq.prototype.pause=function(){if(!this.running||this.paused)return;clearTimeout(this.t);this.t=null;this.left=Math.max(0,this.due-performance.now());this.paused=true};
+Seq.prototype.resume=function(){if(!this.paused)return;this.paused=false;if(this.running)this._arm(this.left)};
+Seq.prototype.stop=function(){clearTimeout(this.t);this.t=null;this.paused=false;this.running=false};
+
+/* visibility helper: callback(true|false) when an element enters/leaves the viewport */
+function watch(el,cb,opt){if(!el||!('IntersectionObserver' in W))return;new IntersectionObserver(function(es){es.forEach(function(en){cb(en.isIntersecting,en)})},opt||{threshold:.25}).observe(el)}
+var pageVisible=!d.hidden;d.addEventListener('visibilitychange',function(){pageVisible=!d.hidden;listeners.forEach(function(f){f(motion())})});
+
+/* ======================= mascot adapter ======================= */
+/* Contract (NOTES.md): the host owns #mascot-slot. It writes data-state and --lx/--ly (-1..1) on it.
+   A replacement module renders inside the slot and may also implement setState/lookAt/poke/destroy. */
+var Mascot=(function(){
+  var slot=$('#mascot-slot'), impl=null, lastState=slot.getAttribute('data-state');
+  var STATES=['idle','listening','thinking','acting','done','sleeping','error'];
+  function setState(s){
+    if(STATES.indexOf(s)<0||s===lastState)return; lastState=s; slot.setAttribute('data-state',s);
+    if(impl&&impl.setState)try{impl.setState(s)}catch(e){}
+  }
+  function look(x,y){
+    x=Math.max(-1,Math.min(1,x));y=Math.max(-1,Math.min(1,y));
+    slot.style.setProperty('--lx',x.toFixed(3));slot.style.setProperty('--ly',y.toFixed(3));
+    if(impl&&impl.lookAt)try{impl.lookAt(x,y)}catch(e){}
+  }
+  function poke(){slot.classList.remove('poke');void slot.offsetWidth;slot.classList.add('poke');setTimeout(function(){slot.classList.remove('poke')},360);if(impl&&impl.poke)try{impl.poke()}catch(e){}}
+  /* Loaded only when #mascot=a|b|c|d is in the URL, so the default load makes one request and logs nothing.
+     1) docs/redesign/mascot-v2/<concept>/<name>.js (the mascot-v2 runtime: mount(el, opts), lookAt(el|{x,y}|null), pause/resume)
+     2) fallback: docs/redesign/mascot-v2/index.js exporting mount(slot, {variant,state,motion}) (generic contract, NOTES.md §6) */
+  var V2={a:'a-hum/hum',b:'b-mochi/mochi',c:'c-notch/notch',d:'d-porter/porter'}, links=[];
+  function css(href){return new Promise(function(res){var l=d.createElement('link');l.rel='stylesheet';l.href=href;l.onload=l.onerror=res;d.head.appendChild(l);links.push(l)})}
+  function unmount(){if(impl&&impl.destroy)try{impl.destroy()}catch(e){}impl=null;links.forEach(function(l){l.remove()});links=[];slot.classList.remove('ext','v2');slot.removeAttribute('data-variant')}
+  function mountModule(variant){
+    var base=new URL('../../mascot-v2/',location.href).href;
+    unmount();
+    var v2=Promise.all([css(base+'core.css'),css(base+V2[variant]+'.css')]).then(function(){return import(base+V2[variant]+'.js')}).then(function(mod){
+      if(!mod||typeof mod.mount!=='function')throw 0;
+      if(motion()==='off')return import(base+'core.js').then(function(c){if(c.setMotion)c.setMotion('reduce');return mod});
+      return mod;
+    }).then(function(mod){var api=mod.mount(slot,{state:lastState,follow:true,poke:false,sleepAfter:0});api.v2=true;slot.classList.add('v2');return api});
+    return v2.catch(function(){
+      links.forEach(function(l){l.remove()});links=[];
+      return import(base+'index.js').then(function(mod){if(!mod||typeof mod.mount!=='function')throw 0;return Promise.resolve(mod.mount(slot,{variant:variant,state:lastState,motion:motion()}))});
+    }).then(function(api){
+      impl=api||{};slot.classList.add('ext');slot.setAttribute('data-variant',variant);
+      if(impl.setState)try{impl.setState(lastState)}catch(e){}
+      if(motion()==='paused'&&impl.pause)impl.pause();
+    }).catch(function(){unmount()});
+  }
+  function lookEl(el){if(impl&&impl.v2&&impl.lookAt){try{impl.lookAt(el||null)}catch(e){}return true}return false}
+  function pause(on){if(!impl)return;try{on?impl.pause&&impl.pause():impl.resume&&impl.resume()}catch(e){}}
+  function fromHash(){
+    var m=/(?:^#|&)mascot=([a-d])\b/.exec(location.hash);
+    if(m){if(m[1]!==slot.getAttribute('data-variant'))mountModule(m[1])}
+    else if(impl||links.length)unmount();
+  }
+  W.addEventListener('hashchange',fromHash);fromHash();
+  return {slot:slot,setState:setState,look:look,poke:poke,lookEl:lookEl,pause:pause,state:function(){return lastState}};
+})();
+W.LintelMascot=Mascot;
+
+var M=Mascot.slot, lastPointer=0, lastInput=performance.now();
+function gazeAt(el){
+  if(!el||performance.now()-lastPointer<2500)return;
+  if(Mascot.lookEl(el))return;
+  var a=M.getBoundingClientRect(),b=el.getBoundingClientRect();
+  var dx=(b.left+b.width/2)-(a.left+a.width/2), dy=(b.top+b.height/2)-(a.top+a.height/2);
+  Mascot.look(dx/260,dy/220);
+}
+function gazeHome(){if(performance.now()-lastPointer>2500){if(!Mascot.lookEl(null))Mascot.look(0,0)}}
+onMotion(function(m){Mascot.pause(m!=='on'||!pageVisible)});
+
+/* layer 1: pointer tracking, rAF-throttled, only with a fine pointer and motion allowed */
+if(hoverOK){
+  var px=0,py=0,raf=0;
+  W.addEventListener('pointermove',function(e){
+    px=e.clientX;py=e.clientY;lastPointer=lastInput=performance.now();wake();
+    if(motion()==='off'||raf)return;
+    raf=requestAnimationFrame(function(){raf=0;var a=M.getBoundingClientRect();Mascot.look((px-(a.left+a.width/2))/320,(py-(a.top+a.height/2))/260)});
+  },{passive:true});
+}
+M.addEventListener('click',function(){Mascot.poke()});
+M.addEventListener('pointerenter',function(){if(motion()!=='off')Mascot.poke()});
+
+/* blink scheduler */
+(function blinkLoop(){
+  var wait=2400+Math.random()*3600;
+  setTimeout(function(){
+    var s=Mascot.state();
+    if(live()&&pageVisible&&s!=='done'&&s!=='sleeping'){M.classList.add('blink');setTimeout(function(){M.classList.remove('blink')},140);
+      if(Math.random()<.2)setTimeout(function(){M.classList.add('blink');setTimeout(function(){M.classList.remove('blink')},120)},260)}
+    blinkLoop();
+  },wait);
+})();
+
+/* sleep after 20 s without input while docked; any input wakes it */
+var asleep=false, beforeSleep='idle';
+function wake(){if(asleep){asleep=false;Mascot.setState(beforeSleep==='sleeping'?'idle':beforeSleep);Mascot.poke()}}
+['scroll','keydown','pointerdown','touchstart'].forEach(function(ev){W.addEventListener(ev,function(){lastInput=performance.now();wake()},{passive:true})});
+setInterval(function(){
+  if(!live()||asleep||!M.classList.contains('docked'))return;
+  if(performance.now()-lastInput>20000){beforeSleep=Mascot.state();asleep=true;Mascot.setState('sleeping')}
+},1000);
+
+/* docking: the slot leaves the hero for the corner once the hero is out of view */
+var heroCol=$('.stage-col'), docked=false;
+function setDock(on){
+  if(on===docked)return;docked=on;
+  M.classList.add('swap');
+  requestAnimationFrame(function(){
+    M.classList.toggle('docked',on);M.classList.remove('enter');
+    requestAnimationFrame(function(){M.classList.remove('swap');if(on&&motion()!=='off')M.classList.add('enter')});
+  });
+  if(on){sectionState()}else if(!asleep){Hero.mood()}
+}
+watch(heroCol,function(vis){setDock(!vis)},{threshold:0});
+
+/* section moods while docked */
+var sections=$$('[data-mstate]'), activeSection=null, owners={};
+function sectionState(){
+  if(!docked||asleep)return;
+  var s=activeSection; if(!s)return;
+  if(owners[s.id]&&owners[s.id]())return; /* a running demo drives the mascot */
+  Mascot.setState(s.getAttribute('data-mstate'));
+  if(s.id==='download')gazeAt($('#dl-btn'));else gazeHome();
+}
+if('IntersectionObserver' in W){
+  var vis={};
+  var sio=new IntersectionObserver(function(es){
+    es.forEach(function(en){vis[en.target.id]=en.isIntersecting?en.intersectionRatio:0});
+    var best=null,br=0;sections.forEach(function(s){if((vis[s.id]||0)>br){br=vis[s.id];best=s}});
+    if(best&&best!==activeSection){activeSection=best;sectionState()}
+  },{threshold:[0,.15,.3,.5,.7]});
+  sections.forEach(function(s){sio.observe(s)});
+}
+
+/* ======================= hero story ======================= */
+var Hero=(function(){
+  var stage=$('#stage'), lines=$$('.ln',stage), cards=$$('.card',stage), fly=$('#fly'), ptr=$('#ptr'), count=$('#act-n'), hint=$('#stage-hint');
+  var bPause=$('[data-hero=pause]'), bReplay=$('[data-hero=replay]'), bSkip=$('[data-hero=skip]');
+  var seq=new Seq(), inView=true, userPaused=false, userTook=false, started=false, booted=false;
+  var CHIP={mail:'Email',cal:'Invite',jira:'Ticket'};
+  function card(id){return $('[data-card="'+id+'"]',stage)}
+  function line(id){return $('[data-line="'+id+'"]',stage)}
+  function setInert(c,on){var b=$('.approve',c);if(on){c.setAttribute('inert','')}else{c.removeAttribute('inert')}b.tabIndex=c.classList.contains('ok')?-1:0}
+  function left(){return cards.filter(function(c){return !c.classList.contains('ok')}).length}
+  function cnt(v){count.setAttribute('data-v',String(v))}
+  function upd(){var n=left();cnt(n?n:'all')}
+  function phase(p){stage.setAttribute('data-phase',p)}
+  function rel(el){var a=stage.getBoundingClientRect(),b=el.getBoundingClientRect();return {x:b.left-a.left,y:b.top-a.top,w:b.width,h:b.height}}
+  function finalState(){
+    seq.stop();lines.forEach(function(l){l.classList.remove('h','src')});
+    cards.forEach(function(c){c.classList.remove('h');c.classList.toggle('ok',c.getAttribute('data-card')==='mail');setInert(c,false)});
+    ptr.classList.remove('on');fly.className='fly';phase('ready');upd();
+  }
+  function mood(){
+    if(docked)return;
+    var p=stage.getAttribute('data-phase');
+    Mascot.setState(p==='rec'?'listening':p==='think'?'thinking':p==='act'?'acting':p==='done'?'done':(left()===0?'done':'idle'));
+  }
+  function moveFly(fromEl,toEl,label){
+    var a=rel(fromEl),b=rel(toEl);
+    fly.textContent=label;fly.className='fly';
+    fly.style.setProperty('--fx0',(a.x+8)+'px');fly.style.setProperty('--fy0',(a.y-4)+'px');
+    fly.style.setProperty('--fx1',(b.x+b.w-120)+'px');fly.style.setProperty('--fy1',(b.y+b.h/2-13)+'px');
+    void fly.offsetWidth;fly.classList.add('go');
+    setTimeout(function(){fly.classList.add('end')},700);
+  }
+  function pointTo(el){var r=rel(el);ptr.style.setProperty('--cx',(r.x+r.w*.55)+'px');ptr.style.setProperty('--cy',(r.y+r.h*.6)+'px');ptr.classList.add('on')}
+  function approve(c,byUser){
+    if(c.classList.contains('ok'))return;
+    var b=$('.approve',c);b.classList.add('pressed');setTimeout(function(){b.classList.remove('pressed')},140);
+    c.classList.add('ok');setInert(c,false);upd();
+    if(!docked){Mascot.setState('done');Mascot.poke();if(left()>0&&!byUser)setTimeout(function(){if(stage.getAttribute('data-phase')!=='done')Mascot.setState('acting')},700)}
+    if(left()===0){phase('done');if(!docked)Mascot.setState('done')}
+  }
+  function build(){
+    var S=[], t=function(ms,f){S.push([ms,f])};
+    t(0,function(){
+      lines.forEach(function(l){l.classList.add('h');l.classList.remove('src')});
+      cards.forEach(function(c){c.classList.add('h');c.classList.remove('ok');setInert(c,true)});
+      ptr.classList.remove('on');fly.className='fly';phase('rec');cnt('listen');if(!docked)Mascot.setState('listening');gazeAt($('#lines'));
+    });
+    lines.forEach(function(l,i){t(i?950:500,function(){l.classList.remove('h');gazeAt(l)})});
+    t(900,function(){phase('think');if(!docked)Mascot.setState('thinking');cnt('write')});
+    t(1500,function(){phase('act');if(!docked)Mascot.setState('acting');cnt('find')});
+    ['mail','cal','jira'].forEach(function(id){
+      t(250,function(){var l=line(id);l.classList.add('src');gazeAt(l);moveFly(l,card(id),CHIP[id])});
+      t(650,function(){var c=card(id);c.classList.remove('h');setInert(c,false);gazeAt(c);cnt(cards.filter(function(x){return !x.classList.contains('h')}).length)});
+      t(350,function(){line(id).classList.remove('src')});
+    });
+    t(500,function(){phase('ready');if(!docked)Mascot.setState('idle');upd();gazeAt($('.approve',card('mail')))});
+    ['mail','cal','jira'].forEach(function(id,i){
+      t(i?650:700,function(){var b=$('.approve',card(id));pointTo(b);gazeAt(b)});
+      t(800,function(){ptr.classList.add('click');setTimeout(function(){ptr.classList.remove('click')},140);approve(card(id))});
+    });
+    t(600,function(){ptr.classList.remove('on');phase('done');if(!docked)Mascot.setState('done');gazeHome()});
+    t(4200,function(){});
+    return S;
+  }
+  function canRun(){return live()&&inView&&pageVisible&&!userPaused&&!userTook}
+  function play(){if(!canRun())return;started=true;seq.start(build())}
+  seq.onend=function(){if(canRun())play()};
+  function sync(){
+    if(motion()==='off'){seq.stop();finalState();return}
+    if(!booted)return;
+    if(!started){if(canRun())play();return}
+    if(canRun()){if(seq.paused)seq.resume();else if(!seq.running)play()}else seq.pause();
+    bPause.setAttribute('aria-pressed',String(userPaused||motion()==='paused'));
+    $('span',bPause).textContent=(userPaused||motion()==='paused')?'Play':'Pause';
+  }
+  bPause.addEventListener('click',function(){
+    if(motion()==='paused'){setMotion('on',true);userPaused=false}else userPaused=!userPaused;
+    if(!userPaused)userTook=false;sync();
+  });
+  bReplay.addEventListener('click',function(){userTook=false;userPaused=false;if(motion()==='paused')setMotion('on',true);if(motion()==='off'){finalState();return}started=true;seq.start(build());sync()});
+  bSkip.addEventListener('click',function(){userTook=true;finalState();mood();hint.textContent='Final state. Press Replay to watch again.'});
+  cards.forEach(function(c){$('.approve',c).addEventListener('click',function(){
+    if(seq.running){seq.stop();lines.forEach(function(l){l.classList.remove('h','src')});cards.forEach(function(x){x.classList.remove('h');setInert(x,false)});ptr.classList.remove('on');fly.className='fly';phase('ready')}
+    userTook=true;approve(c,true);hint.textContent=left()?'Approved. '+left()+' left.':'All three approved. Replay to watch it again.';
+  })});
+  watch(stage,function(v){inView=v;sync()},{threshold:.2});
+  onMotion(sync);
+  return {start:function(){booted=true;sync()},mood:mood};
+})();
+
+/* ======================= how it works: step follows scroll ======================= */
+(function(){
+  var grid=$('#how-grid'), steps=$$('.step',grid), cur=null;
+  if(!('IntersectionObserver' in W))return;
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(en){if(en.isIntersecting){
+      cur=en.target;steps.forEach(function(s){s.classList.toggle('cur',s===cur)});
+      grid.setAttribute('data-step',cur.getAttribute('data-n'));
+      if(docked&&!asleep&&activeSection&&activeSection.id==='how'){Mascot.setState(cur.getAttribute('data-ms'));gazeAt(cur)}
+    }});
+  },{rootMargin:'-45% 0px -45% 0px'});
+  steps.forEach(function(s){io.observe(s)});
+  owners.how=function(){if(!cur)return false;Mascot.setState(cur.getAttribute('data-ms'));return true};
+})();
+
+/* ======================= character-split helper (text stays in the DOM) ======================= */
+function splitChars(el){
+  var out=[];
+  (function walk(n){
+    [].slice.call(n.childNodes).forEach(function(c){
+      if(c.nodeType===3){var f=d.createDocumentFragment();c.nodeValue.split('').forEach(function(ch){var s=d.createElement('span');s.className='c';s.textContent=ch;f.appendChild(s);out.push(s)});n.replaceChild(f,c)}
+      else if(c.nodeType===1)walk(c);
+    });
+  })(el);
+  return out;
+}
+
+/* ======================= dictation demo ======================= */
+(function(){
+  var box=$('#dict'), heardBox=$('#heard'), talk=$('#talk'), steps=$$('#dsteps li'), bPause=$('[data-dict=pause]');
+  var typed=splitChars($('#dtext')), heard=splitChars($('#dheard'));
+  var seq=new Seq(), inView=false, userPaused=false, holding=false, mine=false;
+  function ph(p){box.setAttribute('data-ph',p);var k=p==='done'?'type':p;steps.forEach(function(s){s.classList.toggle('cur',s.getAttribute('data-d')===k)})}
+  function mood(s){if(docked&&!asleep&&activeSection&&activeSection.id==='dictation')Mascot.setState(s)}
+  function finalState(){seq.stop();typed.concat(heard).forEach(function(c){c.classList.remove('h')});heardBox.classList.remove('raw');talk.setAttribute('aria-pressed','false');box.classList.remove('typing');ph('done')}
+  function reveal(arr,per,step,S){for(var i=0;i<arr.length;i+=per){(function(a){S.push([step,function(){a.forEach(function(c){c.classList.remove('h')})}])})(arr.slice(i,i+per))}}
+  function listenSteps(){
+    var S=[[0,function(){typed.concat(heard).forEach(function(c){c.classList.add('h')});heardBox.classList.add('raw');box.classList.add('typing');talk.setAttribute('aria-pressed','true');ph('listen');mood('listening');gazeAt(heardBox)}]];
+    reveal(heard,2,42,S);return S;
+  }
+  function finishSteps(){
+    var S=[[350,function(){heard.forEach(function(c){c.classList.remove('h')});talk.setAttribute('aria-pressed','false');ph('tidy');mood('thinking')}],
+           [450,function(){heardBox.classList.remove('raw')}],
+           [800,function(){ph('type');mood('acting');gazeAt($('#dtext'))}]];
+    reveal(typed,3,28,S);
+    S.push([300,function(){box.classList.remove('typing');ph('done');mood('done')}]);
+    return S;
+  }
+  function loopSteps(){return listenSteps().concat(finishSteps()).concat([[3600,function(){}]])}
+  function canRun(){return live()&&inView&&pageVisible&&!userPaused&&!holding}
+  seq.onend=function(){if(mine){mine=false;return}if(canRun())seq.start(loopSteps())};
+  function sync(){
+    if(motion()==='off'){finalState();return}
+    if(canRun()){if(seq.paused)seq.resume();else if(!seq.running)seq.start(loopSteps())}else if(!holding)seq.pause();
+    var p=userPaused||motion()==='paused';bPause.setAttribute('aria-pressed',String(p));$('span',bPause).textContent=p?'Play':'Pause';
+  }
+  /* the visitor holds the button: listen while held, finish on release */
+  function down(e){if(e)e.preventDefault();if(holding)return;holding=true;mine=true;seq.start(listenSteps())}
+  function up(){if(!holding)return;holding=false;mine=true;if(motion()==='off'){finalState();return}seq.start(finishSteps())}
+  talk.addEventListener('pointerdown',down);
+  W.addEventListener('pointerup',up);W.addEventListener('pointercancel',up);
+  talk.addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&!e.repeat)down(e)});
+  talk.addEventListener('keyup',function(e){if(e.key===' '||e.key==='Enter')up()});
+  bPause.addEventListener('click',function(){if(motion()==='paused'){setMotion('on',true);userPaused=false}else userPaused=!userPaused;sync()});
+  watch(box,function(v){inView=v;sync()},{threshold:.4});
+  onMotion(sync);
+  owners.dictation=function(){return seq.running&&!seq.paused};
+})();
+
+/* ======================= notes tabs (from v6c) ======================= */
+$$('[role=tablist]').forEach(function(list){
+  var tabs=$$('[role=tab]',list);
+  function select(t,focus){tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;d.getElementById(x.getAttribute('aria-controls')).classList.toggle('on',on)});if(focus)t.focus()}
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){select(t);Mascot.setState('thinking')});
+    t.addEventListener('keydown',function(e){var k=e.key,n=null;if(k==='ArrowRight')n=tabs[(i+1)%tabs.length];if(k==='ArrowLeft')n=tabs[(i-1+tabs.length)%tabs.length];if(n){e.preventDefault();select(n,true)}});
+  });
+});
+
+/* ======================= models: radio group drives a settings mock ======================= */
+(function(){
+  var g=$('#mgrid'), opts=$$('[role=radio]',g), n1=$('#m-name'), n2=$('#m-name2'), n3=$('#m-name3'), ws=$$('[data-w]');
+  function pick(o,focus){
+    opts.forEach(function(x){var on=x===o;x.setAttribute('aria-checked',String(on));x.tabIndex=on?0:-1});
+    var name=o.getAttribute('data-model'), where=o.getAttribute('data-where');
+    n1.textContent=name;n2.textContent=name;n3.textContent=name;
+    ws.forEach(function(w){w.classList.toggle('on',w.getAttribute('data-w')===where)});
+    if(focus)o.focus();
+    if(motion()!=='off'){Mascot.setState('thinking');setTimeout(function(){Mascot.setState('done')},700)}else Mascot.setState('done');
+    gazeAt(o);
+  }
+  opts.forEach(function(o,i){
+    o.addEventListener('click',function(){pick(o)});
+    o.addEventListener('keydown',function(e){var k=e.key,n=null;if(k==='ArrowRight'||k==='ArrowDown')n=opts[(i+1)%opts.length];if(k==='ArrowLeft'||k==='ArrowUp')n=opts[(i-1+opts.length)%opts.length];if(n){e.preventDefault();pick(n,true)}});
+    o.addEventListener('pointerenter',function(){gazeAt(o)});
+  });
+})();
+
+/* ======================= integrations: connect toggles, marquee, gaze ======================= */
+(function(){
+  $$('#igrid .conn').forEach(function(b){b.addEventListener('click',function(){
+    var on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));
+    var nm=b.closest('.it').querySelector('.nm').textContent;b.setAttribute('aria-label',(on?'Disconnect ':'Connect ')+nm);
+    Mascot.setState(on?'done':'idle');if(on)Mascot.poke();gazeAt(b);
+  })});
+  $$('#igrid .it').forEach(function(t){t.addEventListener('pointerenter',function(){gazeAt(t)})});
+  var mq=$('#marq'), b=$('[data-marq=pause]'), inView=false, userPaused=false;
+  function sync(){var run=live()&&inView&&pageVisible&&!userPaused;mq.classList.toggle('loop',motion()!=='off');mq.classList.toggle('stopped',!run);
+    var p=userPaused||motion()==='paused';b.setAttribute('aria-pressed',String(p));$('span',b).textContent=p?'Play':'Pause';
+    $('.marq-track',mq).style.animationPlayState=run?'running':'paused';}
+  b.addEventListener('click',function(){if(motion()==='paused'){setMotion('on',true);userPaused=false}else userPaused=!userPaused;sync()});
+  watch(mq,function(v){inView=v;sync()},{threshold:0});onMotion(sync);sync();
+})();
+
+/* ======================= launcher: type the query, walk the rows ======================= */
+(function(){
+  var panel=$('#panel'), q=splitChars($('#lq')), rows=$$('.prow',panel), kd=$('[data-k=down]',panel), ke=$('[data-k=enter]',panel);
+  var seq=new Seq(), inView=false;
+  function sel(i){rows.forEach(function(r,j){r.classList.toggle('sel',j===i)})}
+  function press(k){k.classList.add('down');setTimeout(function(){k.classList.remove('down')},160)}
+  function steps(){
+    var S=[[0,function(){q.forEach(function(c){c.classList.add('h')});sel(-1);panel.classList.add('typing')}]];
+    q.forEach(function(c,i){S.push([i?110:500,function(){c.classList.remove('h')}])});
+    S.push([300,function(){sel(0)}]);
+    [1,2,3].forEach(function(i){S.push([800,function(){press(kd);sel(i)}])});
+    S.push([800,function(){press(kd);sel(0)}]);
+    S.push([700,function(){press(ke)}]);
+    S.push([2600,function(){}]);
+    return S;
+  }
+  function canRun(){return live()&&inView&&pageVisible}
+  seq.onend=function(){if(canRun())seq.start(steps())};
+  function sync(){if(motion()==='off'){seq.stop();q.forEach(function(c){c.classList.remove('h')});sel(0);return}
+    if(canRun()){if(seq.paused)seq.resume();else if(!seq.running)seq.start(steps())}else seq.pause()}
+  watch(panel,function(v){inView=v;sync()},{threshold:.4});onMotion(sync);
+  $$('.kbd',panel).forEach(function(k){k.addEventListener('pointerenter',function(){press(k)})});
+})();
+
+/* ======================= pixel bands ======================= */
+function Pix(band,seed){
+  var grid=$('.pix-grid',band), cells=[], cols=0, rows=5, hot=[], rnd=seed;
+  function r(){rnd=(rnd*16807)%2147483647;return (rnd-1)/2147483646}
+  function build(){
+    var w=band.clientWidth;cols=Math.max(8,Math.floor((w+4)/20));rnd=seed;
+    var f=d.createDocumentFragment();cells=[];
+    for(var i=0;i<cols*rows;i++){var c=d.createElement('i'),x=r();
+      if(x<.03)c.className='l4';else if(x<.08)c.className='l3';else if(x<.17)c.className='l2';else if(x<.33)c.className='l1';
+      if(r()<.12)c.className+=' tw d'+Math.floor(r()*8);
+      f.appendChild(c);cells.push(c)}
+    grid.textContent='';grid.appendChild(f);
+  }
+  function at(cx,cy){return (cx<0||cy<0||cx>=cols||cy>=rows)?null:cells[cy*cols+cx]}
+  function trail(){
+    if(!live())return;var y=Math.floor(r()*rows),x=0;
+    (function step(){if(x>=cols||!live())return;var c=at(x,y);if(c){c.classList.add('trail');setTimeout(function(){c.classList.remove('trail')},650)}
+      x++;var m=r();y=Math.max(0,Math.min(rows-1,y+(m<.3?-1:m>.7?1:0)));setTimeout(step,28)})();
+  }
+  build();
+  var rt;W.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(build,200)});
+  if(hoverOK)band.addEventListener('pointermove',function(e){
+    if(motion()==='off')return;
+    var g=grid.getBoundingClientRect();var gx=Math.floor((e.clientX-g.left)/20),gy=Math.floor((e.clientY-g.top)/20);
+    hot.forEach(function(c){c.classList.remove('hot')});hot=[];
+    for(var dy=-1;dy<=1;dy++)for(var dx=-2;dx<=2;dx++){if(Math.abs(dx)+Math.abs(dy)>2)continue;var c=at(gx+dx,gy+dy);if(c){c.classList.add('hot');hot.push(c)}}
+  });
+  band.addEventListener('pointerleave',function(){hot.forEach(function(c){c.classList.remove('hot')});hot=[]});
+  watch(band,function(v){if(v)trail()},{threshold:.6});
+}
+
+/* ======================= eyebrow cursors and the reveal fallback ======================= */
+(function(){
+  var eb=$$('.eyebrow:not(.pix-label)');
+  if('IntersectionObserver' in W){
+    var io=new IntersectionObserver(function(es){es.forEach(function(en){en.target.classList.toggle('in',en.isIntersecting)})},{threshold:1});
+    eb.forEach(function(e){io.observe(e)});
+  }
+  var scrollTL=W.CSS&&CSS.supports&&CSS.supports('animation-timeline: view()');
+  if(!scrollTL&&motion()!=='off'&&'IntersectionObserver' in W){
+    root.classList.add('io');
+    var rio=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');rio.unobserve(en.target)}})},{rootMargin:'0px 0px -8% 0px'});
+    $$('.rv,.rv-l,.rv-s').forEach(function(e){rio.observe(e)});
+  }
+})();
+
+/* ======================= start after load + idle (never before LCP) ======================= */
+function boot(){
+  Pix($('#pix1'),7);Pix($('#pix2'),11);
+  if(motion()==='off'){Mascot.setState('done');return}
+  setTimeout(function(){Hero.start()},900);
+}
+var ric=W.requestIdleCallback||function(f){return setTimeout(f,200)};
+if(d.readyState==='complete')ric(boot,{timeout:1500});else W.addEventListener('load',function(){ric(boot,{timeout:1500})});
+})();
+
+</script>
+</body>
+</html>

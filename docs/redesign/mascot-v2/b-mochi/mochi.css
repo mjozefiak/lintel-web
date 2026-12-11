@@ -1,0 +1,86 @@
+/* Concept B · Mochi. Transform and opacity only. Base styles are the static (reduced-motion) frame. */
+.mx-mochi .rig,.mx-mochi .lean,.mx-mochi .amp,.mx-mochi .body{transform-origin:64px 114px}
+.mx-mochi .eye,.mx-mochi .eye>*,.mx-mochi .brow,.mx-mochi .mouth>*,.mx-mochi .mo-bb,.mx-mochi .mo-ck,.mx-mochi .sp>*,.mx-mochi .zz>*,.mx-mochi .mo-cd,.mx-mochi .mo-th>*,.mx-mochi .mo-wv>*{transform-box:fill-box;transform-origin:center}
+.mx-mochi .face path{stroke-width:4.5}.mx-mochi .brow path{stroke-width:4}.mx-mochi .m-wob{stroke-width:3.5}
+.mx-mochi .e-happy,.mx-mochi .e-shut,.mx-mochi .mouth>*,.mx-mochi .mo-bb,.mx-mochi .mo-wv,.mx-mochi .mo-th,.mx-mochi .mo-dr,.mx-mochi .mo-cd,.mx-mochi .sp,.mx-mochi .zz{opacity:0}
+.mx-mochi .gaze,.mx-mochi .eye,.mx-mochi .eye>*,.mx-mochi .brow,.mx-mochi .mouth>*,.mx-mochi .rig,.mx-mochi .mo-ck,.mx-mochi>g:not(.rig){transition:opacity .18s,transform .45s cubic-bezier(.3,1.6,.5,1)}
+.mx-mochi .amp{transition:transform .12s}
+/* mouth per state */
+.mx-mochi[data-state=idle] .m-smile,.mx-mochi[data-state=listening] .m-o,.mx-mochi[data-state=sleeping] .m-o,.mx-mochi[data-state=thinking] .m-hmm,.mx-mochi[data-state=acting] .m-grit,.mx-mochi[data-state=done] .m-grin,.mx-mochi[data-state=error] .m-wob{opacity:1}
+/* pointer follow */
+.mx-mochi .lean{transform:rotate(calc(var(--lx,0)*6deg))}
+.mx-mochi .face{transform:translate(calc(var(--lx,0)*8px),calc(var(--ly,0)*6px))}
+/* ambient */
+.mx-mochi .body{animation:mo-br 3.4s ease-in-out infinite}
+.mx-mochi .e-open{animation:mo-bl 5s var(--bd,0s) infinite}
+.mx-mochi[data-state=idle]:not(.is-track) .gaze{animation:mo-la 10s ease-in-out infinite}
+@keyframes mo-br{50%{transform:scale(1.04,.96)}}
+@keyframes mo-bl{0%,92%,100%{transform:none}94%{transform:scaleY(.1)}}
+@keyframes mo-la{0%,30%,100%{transform:none}36%,48%{transform:translate(-8px,1px)}56%,70%{transform:translate(7px,-4px)}}
+/* listening: stretches up with the voice, round mouth, brows up, sound comes in */
+.mx-mochi[data-state=listening] .amp{transform:scale(calc(1 - var(--amp,0)*.05),calc(1 + var(--amp,0)*.1))}
+.mx-mochi[data-state=listening] .rig{transform:rotate(-4deg)}
+.mx-mochi[data-state=listening] .brow{transform:translateY(-5px)}
+.mx-mochi[data-state=listening] .eye{transform:scale(1.12)}
+.mx-mochi[data-state=listening] .mo-wv{opacity:1}
+.mx-mochi[data-state=listening] .mo-wv>*{animation:mo-wv 1.4s ease-out infinite}
+.mx-mochi .mo-wv>:last-child{animation-delay:-.7s}
+@keyframes mo-wv{from{transform:translateX(-6px);opacity:0}40%{opacity:1}to{transform:translateX(6px);opacity:0}}
+/* thinking: one brow up, mouth to the side, thought dots */
+.mx-mochi[data-state=thinking] .bl{transform:translateY(-5px) rotate(-14deg)}
+.mx-mochi[data-state=thinking] .br{transform:translateY(1px) rotate(10deg)}
+.mx-mochi[data-state=thinking] .gaze{transform:translate(7px,-6px)}
+.mx-mochi[data-state=thinking] .mo-th{opacity:1}
+.mx-mochi[data-state=thinking] .mo-th>*{animation:mo-dt 1.5s ease-in-out infinite}
+.mx-mochi .mo-th>:nth-child(2){animation-delay:.2s}.mx-mochi .mo-th>:nth-child(3){animation-delay:.4s}
+@keyframes mo-dt{0%,60%,100%{transform:none}30%{transform:translateY(-3px) scale(1.2)}}
+.mx-mochi[data-state=thinking] .rig{animation:mo-rk 2.6s ease-in-out infinite}
+@keyframes mo-rk{50%{transform:rotate(4deg)}}
+/* acting: determined brows, squash and launch a card */
+.mx-mochi[data-state=acting] .bl{transform:translateY(2px) rotate(16deg)}
+.mx-mochi[data-state=acting] .br{transform:translateY(2px) rotate(-16deg)}
+.mx-mochi[data-state=acting] .gaze{transform:translateY(-5px)}
+.mx-mochi[data-state=acting] .mo-cd{opacity:1;animation:mo-cd 1.8s ease-in-out infinite}
+.mx-mochi[data-state=acting] .amp{animation:mo-hup 1.8s ease-in-out infinite}
+@keyframes mo-cd{0%{transform:translateY(10px) scale(.5);opacity:0}20%{transform:none;opacity:1}40%{transform:translateY(5px)}58%{transform:translate(18px,-12px) rotate(14deg);opacity:1}100%{transform:translate(46px,-26px) rotate(28deg);opacity:0}}
+@keyframes mo-hup{0%,25%,75%,100%{transform:none}42%{transform:scale(1.1,.88)}56%{transform:scale(.93,1.1)}}
+/* done: big grin, happy eyes, jump, sparkles */
+.mx-mochi[data-state=done] .e-open,.mx-mochi[data-state=sleeping] .e-open{opacity:0}
+.mx-mochi[data-state=done] .e-happy,.mx-mochi[data-state=done] .sp{opacity:1}
+.mx-mochi[data-state=done] .brow{transform:translateY(-6px)}
+.mx-mochi[data-state=done] .mo-ck{transform:scale(1.25)}
+.mx-mochi[data-state=done] .rig{animation:mo-jp 1s cubic-bezier(.3,.7,.4,1),mo-sw 2.6s 1s ease-in-out infinite}
+@keyframes mo-jp{15%{transform:scale(1.14,.84)}45%{transform:translateY(-18px) scale(.92,1.1)}75%{transform:scale(1.08,.92)}}
+@keyframes mo-sw{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.mx-mochi[data-state=done] .sp>*{animation:mo-tw 1.6s ease-in-out infinite}
+.mx-mochi .sp>:nth-child(2){animation-delay:-.5s}.mx-mochi .sp>:nth-child(3){animation-delay:-1s}
+@keyframes mo-tw{50%{transform:scale(.4) rotate(45deg);opacity:.4}}
+/* sleeping: slumped, shut eyes, bubble, z's */
+.mx-mochi[data-state=sleeping] .e-shut,.mx-mochi[data-state=sleeping] .mo-bb,.mx-mochi[data-state=sleeping] .zz{opacity:1}
+.mx-mochi[data-state=sleeping] .m-o{transform:scale(.5)}
+.mx-mochi[data-state=sleeping] .face{transform:translateY(3px)}
+.mx-mochi[data-state=sleeping] .brow{transform:translateY(4px)}
+.mx-mochi[data-state=sleeping] .amp{transform:scale(1.06,.92)}
+.mx-mochi[data-state=sleeping] .body{animation-duration:5.5s}
+.mx-mochi[data-state=sleeping] .mo-bb{animation:mo-bb 3.6s ease-in-out infinite}
+@keyframes mo-bb{0%,100%{transform:scale(.5)}50%{transform:scale(1.3)}}
+.mx-mochi[data-state=sleeping] .zz>*{animation:mo-z 3s linear infinite}
+.mx-mochi .zz>:last-child{animation-delay:-1.5s}
+@keyframes mo-z{from{transform:translate(-6px,10px) scale(.5);opacity:0}30%{opacity:1}to{transform:translate(6px,-8px) scale(1.1);opacity:0}}
+/* error: worried brows, small eyes, wobbly mouth, sweat drop, shake */
+.mx-mochi[data-state=error] .bl{transform:translateY(-3px) rotate(-20deg)}
+.mx-mochi[data-state=error] .br{transform:translateY(-3px) rotate(20deg)}
+.mx-mochi[data-state=error] .eye{transform:scale(.72)}
+.mx-mochi[data-state=error] .gaze{transform:translate(-4px,3px)}
+.mx-mochi[data-state=error] .mo-dr{opacity:1}
+.mx-mochi[data-state=error] .mo-dr>*{animation:mo-dr 1.8s ease-in infinite}
+@keyframes mo-dr{0%,20%{transform:none;opacity:1}100%{transform:translateY(12px);opacity:0}}
+.mx-mochi[data-state=error] .rig{animation:mo-sh .5s}
+@keyframes mo-sh{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+/* reactions */
+.mx-mochi.is-near[data-state=idle] .brow{transform:translateY(-4px)}
+.mx-mochi.is-near[data-state=idle] .eye{transform:scale(1.1)}
+.mx-mochi.is-poke .amp,.mx-mochi.is-wake .amp{animation:mo-sq .65s}
+@keyframes mo-sq{25%{transform:scale(1.18,.8)}55%{transform:scale(.92,1.12)}80%{transform:scale(1.04,.97)}}
+.mx-mochi.is-poke .e-open,.mx-mochi.is-poke .e-shut,.mx-mochi.is-poke .mouth>:not(.m-grin){opacity:0}
+.mx-mochi.is-poke .e-happy,.mx-mochi.is-poke .mouth .m-grin{opacity:1}
