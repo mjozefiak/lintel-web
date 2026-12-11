@@ -4,7 +4,8 @@
 //  - JS: the ES modules (mascot-v2 core.js, a-hum/hum.js, src/bands/shared.js, band1..5.js) are
 //    inlined as one classic script by a tiny module wrapper below (each module becomes a function
 //    scope; `import {a as b}` becomes a destructure of the dependency's exports). Then src/app.js.
-//  - HTML: src/body.html with prerendered bands (<!--BANDS:...-->, markup('en') run in Node),
+//  - HTML: src/body.html with the prerendered band (<!--BAND2S-->, band2s markup('en') run in Node),
+//    the header and footer sitemap (<!--HEADER-->, <!--FOOTER-->, src/nav.mjs from src/sitemap.mjs),
 //    Hum's SVG in the mascot slot (<!--HUM-->) and the logo sprite (<!--LOGOS-->).
 import fs from 'fs'; import path from 'path'; import url from 'url';
 const dir = path.dirname(path.dirname(url.fileURLToPath(import.meta.url)));
@@ -16,7 +17,7 @@ const MODS = [
   ['core', R('../../mascot-v2/core.js')],
   ['hum', R('../../mascot-v2/a-hum/hum.js')],
   ['shared', R('src/bands/shared.js')],
-  ...[1, 2, 3, 4, 5].map((n) => ['band' + n, R(`src/bands/band${n}.js`)]),
+  ['band2s', R('src/bands/band2s.js')], // Phase 3f: the one band (band 2 + sound path); bands 1-5 stay in bands.html
 ];
 const keyOf = (spec) => { const b = path.basename(spec, '.js'); return MODS.find(([k]) => k === b) ? b : null; };
 function wrapModule(key, src) {
@@ -33,8 +34,8 @@ function wrapModule(key, src) {
 const modules = `/* inlined ES modules: mascot-v2 (core, a-hum) and the sound bands (src/bands) */\nconst LintelMods = (() => { const __M = {};\n${MODS.map(([k, f]) => wrapModule(k, read(f))).join('')}return __M; })();\n`;
 
 /* ---------------- prerender: bands and Hum (the modules are Node-safe) ---------------- */
-const bands = {};
-for (let n = 1; n <= 5; n++) bands[n] = await import(url.pathToFileURL(R(`src/bands/band${n}.js`)).href);
+const band2s = await import(url.pathToFileURL(R('src/bands/band2s.js')).href);
+const nav = await import(url.pathToFileURL(R('src/nav.mjs')).href);
 const hum = await import(url.pathToFileURL(R('../../mascot-v2/a-hum/hum.js')).href);
 const humSlot = hum.markup.replace('data-state="idle"', 'data-state="done"').replace('width="128" height="128"', 'width="92" height="92"');
 
@@ -72,13 +73,15 @@ ${brandCss}
 const css = [
   read(R('src/style.css')).replace('/*LOGOCSS*/', () => logoCss),
   '/* ===== mascot-v2 runtime + Hum (docs/redesign/mascot-v2) ===== */', read(R('../../mascot-v2/core.css')), read(R('../../mascot-v2/a-hum/hum.css')),
-  '/* ===== sound bands (src/bands) ===== */', ...['shared', 'band1', 'band2', 'band3', 'band4', 'band5'].map((f) => read(R(`src/bands/${f}.css`))),
+  '/* ===== sound bands (src/bands) ===== */', ...['shared', 'band2', 'band2s'].map((f) => read(R(`src/bands/${f}.css`))),
 ].join('\n');
 let body = read(R('src/body.html'))
   .replace('<!--LOGOS-->', () => sprite.trimStart())
   .replace('<!--HUM-->', () => humSlot)
-  .replace(/<!--BANDS:([\d,]+)-->/g, (_, list) => list.split(',').map((n) => bands[n].markup('en')).join(''));
-for (const m of ['<!--', '/*LOGOCSS*/']) if (body.includes(m + 'BANDS') || body.includes('<!--HUM-->') || body.includes('<!--LOGOS-->')) throw new Error('placeholder left');
+  .replace('<!--BAND2S-->', () => band2s.markup('en'))
+  .replace('<!--HEADER-->', () => nav.header())
+  .replace('<!--FOOTER-->', () => nav.footer());
+for (const m of ['<!--BAND', '<!--HUM-->', '<!--LOGOS-->', '<!--HEADER-->', '<!--FOOTER-->']) if (body.includes(m)) throw new Error('placeholder left: ' + m);
 const out = read(R('src/shell.html'))
   .replace('/*STYLE*/', () => css)
   .replace('<!--BODY-->', () => body)
@@ -86,5 +89,6 @@ const out = read(R('src/shell.html'))
   .replace('/*APP*/', () => read(R('src/app.js')));
 const sm = /<[^>]*\sstyle=/.exec(body); if (sm) console.error(body.slice(sm.index - 200, sm.index + 80)); if (sm) throw new Error('style="" attribute in output');
 fs.writeFileSync(R('index.html'), out);
+fs.writeFileSync(R('tools/sitemap-table.md'), nav.table() + '\n');
 fs.writeFileSync(R('tools/brand-contrast.json'), JSON.stringify(brandReport, null, 2));
 console.log('index.html', out.length, 'bytes;', slugs.length, 'logos;', 'brand fallbacks:', brandReport.filter((b) => b.dark < 3 || b.light < 3).map((b) => `${b.slug}(${b.dark < 3 ? 'dark' : ''}${b.light < 3 ? ' light' : ''})`).join(', '));

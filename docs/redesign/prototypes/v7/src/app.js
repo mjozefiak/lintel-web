@@ -42,9 +42,118 @@ d.addEventListener('click',function(e){
   t=e.target.closest('[data-theme-cycle]');if(t){var o=['system','light','dark'];applyTheme(o[(o.indexOf(theme())+1)%3]);return}
   t=e.target.closest('[data-motion-toggle]');if(t){setMotion(motion()==='paused'?'on':'paused',true);return}
   t=e.target.closest('[data-motion-set]');if(t){setMotion(t.getAttribute('data-motion-set'),true);return}
-  $$('details.mmenu[open]').forEach(function(x){if(!x.contains(e.target))x.removeAttribute('open')});
 });
-d.addEventListener('keydown',function(e){if(e.key==='Escape')$$('details.mmenu[open]').forEach(function(x){x.removeAttribute('open');x.querySelector('summary').focus()})});
+
+/* ======================= nav (Phase 3f): mega-menu, mobile menu, EN/PL toggle ======================= */
+/* Disclosure pattern (not role=menu): buttons with aria-expanded/aria-controls open plain link lists.
+   Click or Enter/Space toggles; hover opens only on a fine pointer (never hover-only); Escape closes and
+   returns focus; arrows move between top items and inside a panel; Tab is native. Links are placeholders
+   (href="#", targets in data-href-en/-pl, the current one in title). */
+var Nav=(function(){
+  var hdr=$('#site-nav'), foot=$('#site-foot');if(!hdr)return {};
+  var trigs=$$('.nav-trig',hdr), tops=$$('.nav-links>li>.nav-trig,.nav-links>li>.nav-a',hdr), scrim=$('[data-scrim]',hdr);
+  var open=null, by=null, ht=0, lang='en';
+  var mbtn=$('#mnav-btn'), mp=$('#mnav'), small=W.matchMedia('(max-width: 959px)');
+  function panelOf(b){return d.getElementById(b.getAttribute('aria-controls'))}
+  function links(p){return $$('a.mi',p)}
+  function show(b,how){
+    clearTimeout(ht);
+    if(open===b){if(how==='click')by='click';return}
+    if(open)hide(false);
+    var p=panelOf(b);p.hidden=false;scrim.hidden=false;b.setAttribute('aria-expanded','true');
+    void p.offsetWidth;p.classList.add('is-in');scrim.classList.add('is-in'); /* reflow, then fade (opacity/transform only) */
+    open=b;by=how;
+  }
+  function hide(focus){
+    clearTimeout(ht);if(!open)return;var b=open,p=panelOf(b);
+    p.classList.remove('is-in');scrim.classList.remove('is-in');p.hidden=true;scrim.hidden=true;b.setAttribute('aria-expanded','false');
+    open=null;by=null;if(focus)b.focus();
+  }
+  trigs.forEach(function(b){
+    b.addEventListener('click',function(){if(open===b&&by!=='hover')hide(false);else show(b,'click')});
+    if(hoverOK){
+      var li=b.parentNode;
+      li.addEventListener('mouseenter',function(){clearTimeout(ht);if(open&&open!==b)show(b,by==='click'?'click':'hover');else if(!open)ht=setTimeout(function(){show(b,'hover')},110)});
+    }
+  });
+  if(hoverOK){
+    hdr.addEventListener('mouseleave',function(){clearTimeout(ht);if(by==='hover')ht=setTimeout(function(){if(by==='hover')hide(false)},240)});
+    hdr.addEventListener('mouseenter',function(){if(by==='hover')clearTimeout(ht)});
+  }
+  /* the scrim is visual only (pointer-events:none): a click outside closes the panel via the document handler */
+  /* the panel's status line shows the target of the hovered or focused link */
+  $$('[data-mega]',hdr).forEach(function(p){
+    var out=$('.mega-path',p);
+    function upd(e){var a=e.target.closest&&e.target.closest('a[data-ph]');if(a)out.textContent=a.title}
+    p.addEventListener('pointerover',upd);p.addEventListener('focusin',upd);
+  });
+  hdr.addEventListener('focusout',function(){setTimeout(function(){if(open&&!hdr.contains(d.activeElement))hide(false)},0)});
+  hdr.addEventListener('keydown',function(e){
+    var k=e.key, t=e.target;
+    if(k==='Escape'){
+      if(open){e.preventDefault();hide(true);return}
+      if(!mp.hidden){e.preventDefault();mClose(true);return}
+      return;
+    }
+    var ti=tops.indexOf(t);
+    if(ti>-1){
+      var n=null;
+      if(k==='ArrowRight')n=tops[(ti+1)%tops.length];
+      else if(k==='ArrowLeft')n=tops[(ti-1+tops.length)%tops.length];
+      else if(k==='Home')n=tops[0];else if(k==='End')n=tops[tops.length-1];
+      if(n){e.preventDefault();n.focus();if(open){if(n.classList.contains('nav-trig'))show(n,'click');else hide(false)}return}
+      if(t.classList.contains('nav-trig')&&(k==='ArrowDown'||k==='ArrowUp')){
+        e.preventDefault();show(t,'click');var l=links(panelOf(t));(k==='ArrowDown'?l[0]:l[l.length-1]).focus();
+      }
+      return;
+    }
+    var p=t.closest&&t.closest('[data-mega]');if(!p||!t.matches('a.mi'))return;
+    /* Left/Right move between the columns (same row); the full-width hub row above them is reached with Up/Down */
+    var all=links(p), i=all.indexOf(t), cols=$$('.mcol',p).map(function(c){return links(c)}).filter(function(c){return c.length});
+    var ci=-1, ri=0;cols.forEach(function(c,j){var x=c.indexOf(t);if(x>-1){ci=j;ri=x}});
+    if(ci<0&&(k==='ArrowRight'||k==='ArrowLeft')){e.preventDefault();(k==='ArrowRight'?cols[0][0]:cols[cols.length-1][0]).focus();return}
+    var go=null;
+    if(k==='ArrowDown')go=all[i+1]||all[0];
+    else if(k==='ArrowUp'){if(i===0){e.preventDefault();open.focus();return}go=all[i-1]}
+    else if(k==='ArrowRight'){var c=cols[(ci+1)%cols.length];go=c[Math.min(ri,c.length-1)]}
+    else if(k==='ArrowLeft'){var c2=cols[(ci-1+cols.length)%cols.length];go=c2[Math.min(ri,c2.length-1)]}
+    else if(k==='Home')go=all[0];else if(k==='End')go=all[all.length-1];
+    if(go){e.preventDefault();go.focus()}
+  });
+
+  /* mobile: a full-screen panel under the bar; the page behind is inert and does not scroll, the panel does */
+  function setInert(on){[$('main'),foot,$('.skip')].forEach(function(x){if(x){if(on)x.setAttribute('inert','');else x.removeAttribute('inert')}})}
+  function mLabel(){mbtn.setAttribute('aria-label',mbtn.getAttribute(mp.hidden?'data-aria-'+lang:'data-aria-x'+lang))}
+  function mOpen(){hide(false);mp.hidden=false;mbtn.setAttribute('aria-expanded','true');root.classList.add('menu-open');setInert(true);mLabel()}
+  function mClose(focus){if(mp.hidden)return;mp.hidden=true;mbtn.setAttribute('aria-expanded','false');root.classList.remove('menu-open');setInert(false);mLabel();if(focus)mbtn.focus()}
+  mbtn.addEventListener('click',function(){if(mp.hidden)mOpen();else mClose(false)});
+  $$('.acc-b',mp).forEach(function(b){b.addEventListener('click',function(){var on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(on));panelOf(b).hidden=!on})});
+  var onSmall=function(){if(!small.matches)mClose(false);else hide(false)};
+  if(small.addEventListener)small.addEventListener('change',onSmall);else small.addListener(onSmall);
+
+  d.addEventListener('click',function(e){
+    if(open&&!hdr.contains(e.target))hide(false);
+    var a=e.target.closest&&e.target.closest('a[data-ph]');
+    if(a){e.preventDefault();hide(false);mClose(false)} /* prototype placeholders: nothing to open yet */
+    var lt=e.target.closest&&e.target.closest('[data-lang-toggle]');if(lt)setLang(lang==='pl'?'en':'pl',true);
+  });
+
+  /* EN/PL: swaps the chrome text, aria-labels and link targets; the page body stays English (prototype) */
+  function setLang(l,store){
+    lang=l;
+    $$('[data-en]').forEach(function(x){x.textContent=x.getAttribute('data-'+l)});
+    $$('[data-aria-en]').forEach(function(x){if(x!==mbtn)x.setAttribute('aria-label',x.getAttribute('data-aria-'+l))});
+    $$('a[data-ph]').forEach(function(a){a.title=a.getAttribute('data-href-'+l)});
+    $$('[data-mega]',hdr).forEach(function(p){var a=$('a[data-ph]',p);$('.mega-path',p).textContent=a?a.title:''});
+    [hdr,foot].forEach(function(x){if(x)x.setAttribute('lang',l)});
+    if(l==='pl')root.setAttribute('data-nl','pl');else root.removeAttribute('data-nl');
+    mLabel();
+    if(store&&W.history&&history.replaceState){var u=new URL(location.href);if(l==='pl')u.searchParams.set('lang','pl');else u.searchParams.delete('lang');history.replaceState(null,'',u.pathname+u.search+u.hash)}
+  }
+  if(root.getAttribute('data-nl')==='pl')setLang('pl');
+  return {show:show,hide:hide,mOpen:mOpen,mClose:mClose,setLang:setLang,lang:function(){return lang}};
+})();
+W.LintelNav=Nav;
 
 /* ======================= tiny pausable sequence ======================= */
 function Seq(){this.q=[];this.i=0;this.t=null;this.due=0;this.left=0;this.paused=false;this.running=false;this.onend=null}
@@ -368,8 +477,8 @@ $$('[role=tablist]').forEach(function(list){
 })();
 
 /* ======================= sound bands (src/bands) and their hooks for Hum ======================= */
-/* #pix1 / #pix2 hold prerendered bands; CSS shows one per slot (html[data-sb], set before paint from ?band).
-   Only the visible one is mounted. Bands 2 and 4 carry their own Hum, handed over with the slot Hum (syncSit)
+/* Phase 3f: #pix1 holds the one band (band2s: band 2 + its sound path), prerendered. The hooks below
+   still accept any band module. It is mounted from boot(). Bands 2 and 4 carry their own Hum, handed over with the slot Hum (syncSit)
    so two Hums never share a viewport. Bands 1, 3 and 5 have no Hum: while one is
    in view and Hum is docked, it drives Hum through band:state and band:level. */
 var bandDriver=null;
@@ -397,7 +506,7 @@ var Bands=(function(){
     /* is the slot Hum itself on screen (below the sticky nav)? If not, a lower band Hum stays visible */
     if('IntersectionObserver' in W)new IntersectionObserver(function(es){slotSeen=es[es.length-1].isIntersecting;syncSit()},{rootMargin:'-64px 0px 0px 0px'}).observe(M);
     shown().forEach(function(el){
-      var n=el.getAttribute('data-band'), mod=LintelMods['band'+n];if(!mod)return;
+      var n=el.getAttribute('data-band'), mod=el.classList.contains('sb2s')?LintelMods.band2s:LintelMods['band'+n];if(!mod)return;
       mounted.push(mod.mount(el,{lang:'en'}));
       if('IntersectionObserver' in W){
         if(own(el)){
@@ -419,17 +528,6 @@ var Bands=(function(){
   return {mount:mount,repick:pickDriver,mounted:function(){return mounted},driver:function(){return bandDriver}};
 })();
 W.LintelBands=Bands;
-
-/* dev-only band switcher: keep the other query params, mark the current choice */
-(function(){
-  var cur=root.getAttribute('data-sb')||'0';
-  $$('.devsw a[data-b]').forEach(function(a){
-    var b=a.getAttribute('data-b'), u=new URL(location.href);
-    if(b==='0')u.searchParams.delete('band');else u.searchParams.set('band',b);
-    a.href=u.pathname+(u.search||'?');
-    if(b===cur)a.setAttribute('aria-current','true');
-  });
-})();
 
 /* ======================= eyebrow cursors and the reveal fallback ======================= */
 (function(){

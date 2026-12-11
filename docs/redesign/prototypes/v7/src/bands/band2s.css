@@ -1,0 +1,7 @@
+/* Band 2s · the sound path over band 2's spectrum (band2.css still styles the bars, Hum and caption).
+   Tokens only: the ribbon is the page colour carving a channel through the bars, the line is ink,
+   the echo is the accent text colour. Strokes keep their width when the SVG is scaled (slice). */
+.sb2s .sb2-path .rib{fill:var(--page);fill-opacity:.72}
+.sb2s .sb2-path .ln,.sb2s .sb2-path .ec{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.sb2s .sb2-path .ln{stroke:var(--ink);stroke-width:2.25}
+.sb2s .sb2-path .ec{stroke:var(--acc-text);stroke-width:1.5;stroke-opacity:.85}
