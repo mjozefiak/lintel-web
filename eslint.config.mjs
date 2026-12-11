@@ -12,6 +12,8 @@ export default defineConfig([
     'node_modules/**',
     'next-env.d.ts',
     '.ai/**',
+    '.agents/**',
+    '.claude/**',
     'docs/prototype/**',
     '.lighthouseci/**',
     'playwright-report/**',

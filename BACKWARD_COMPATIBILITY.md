@@ -10,7 +10,7 @@ Protected contract surfaces of `lintel-web`. A change to any of them is delibera
 
 ## 2. Release asset contract (consumed from the app repository)
 
-- **Surface:** the site reads the latest non-draft, non-prerelease GitHub release and expects exactly one asset ending in `.dmg` and one ending in `.dmg.sha256` (`shasum -a 256` format). Names are matched by pattern, not hard-coded (today `Pounce.dmg`, `Pounce.dmg.sha256`).
+- **Surface:** the site reads the latest non-draft, non-prerelease GitHub release and expects exactly one asset ending in `.dmg` and one ending in `.dmg.sha256` (`shasum -a 256` format). Names are matched by pattern, not hard-coded (today `Lintel.dmg`, `Lintel.dmg.sha256`).
 - **Breaking (for the app repo):** publishing a release without either asset, changing the checksum format, renaming the repository without updating `GITHUB_REPO`.
 - **Path:** an app-repo change to the release workflow is announced in the app repo's `BACKWARD_COMPATIBILITY.md` and here; the site degrades (snapshot fallback, SHA line hidden) instead of failing, except in the production build when the snapshot is older than the last tag by more than one release.
 

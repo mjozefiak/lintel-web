@@ -8,3 +8,6 @@ docs/prototype
 .lighthouseci
 playwright-report
 test-results
+.agents
+.claude
+skills-lock.json
