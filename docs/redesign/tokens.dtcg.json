@@ -432,6 +432,47 @@
           "$value": "{color.palette.accent-light}"
         }
       }
+    },
+    "mascot": {
+      "$description": "Mascot SVG colour classes (SHAPE-v6 §7 constraint 3). app/globals.css maps .m-ink, .m-accent, .m-quiet and .m-error to these per theme.",
+      "dark": {
+        "$description": "Mascot colour classes, dark theme. Aliases only: no new colours.",
+        "ink": {
+          "$value": "{color.dark.text.primary}",
+          "$description": ".m-ink"
+        },
+        "accent": {
+          "$value": "{color.dark.accent.fill}",
+          "$description": ".m-accent"
+        },
+        "quiet": {
+          "$value": "{color.dark.text.secondary}",
+          "$description": ".m-quiet"
+        },
+        "error": {
+          "$value": "{color.dark.status.error}",
+          "$description": ".m-error (graphics only, the guide-error pose)"
+        }
+      },
+      "light": {
+        "$description": "Mascot colour classes, light theme. Aliases only: no new colours.",
+        "ink": {
+          "$value": "{color.light.text.primary}",
+          "$description": ".m-ink"
+        },
+        "accent": {
+          "$value": "{color.light.accent.fill}",
+          "$description": ".m-accent"
+        },
+        "quiet": {
+          "$value": "{color.light.text.secondary}",
+          "$description": ".m-quiet"
+        },
+        "error": {
+          "$value": "{color.light.status.error}",
+          "$description": ".m-error (graphics only, the guide-error pose)"
+        }
+      }
     }
   },
   "typography": {
@@ -984,7 +1025,7 @@
         "value": 20,
         "unit": "px"
       },
-      "$description": "Mobile gutter; app pane padding."
+      "$description": "Mobile gutter; app pane padding (D §3.4). In the app's paddings, not in its 2/4/8/12/16/24 spacing scale."
     },
     "6": {
       "$value": {
@@ -1135,6 +1176,30 @@
         "unit": "px"
       },
       "$description": "No text below 12px inside mocks."
+    },
+    "breakpoint": {
+      "$description": "Web-derived layout breakpoints (prose in DIRECTION §5, §8 and §10). Not app values.",
+      "mobile": {
+        "$value": {
+          "value": 390,
+          "unit": "px"
+        },
+        "$description": "Mobile reference width; lower bound of the fluid clamp() type range."
+      },
+      "compact": {
+        "$value": {
+          "value": 640,
+          "unit": "px"
+        },
+        "$description": "Below this: one-column layout, mobile nav, component crops instead of window mocks."
+      },
+      "desktop": {
+        "$value": {
+          "value": 1200,
+          "unit": "px"
+        },
+        "$description": "Upper bound of the fluid clamp() type range."
+      }
     }
   },
   "border": {
@@ -1220,13 +1285,13 @@
   },
   "shadow": {
     "$type": "shadow",
-    "$description": "Minimal: no shadows on the page. One shadow for app-window mocks only, from the app icon drop shadow (lintel/Resources/Brand/lintel-app-icon.svg feDropShadow: dy 12, stdDeviation 16 = CSS blur radius 32, black 35%). The light alpha 0.16 is web-derived. Never coloured.",
+    "$description": "Minimal: no shadows on the page. One shadow for app-window mocks only. Geometry from the app icon drop shadow (lintel/Resources/Brand/lintel-app-icon.svg feDropShadow: dy 12, stdDeviation 16 = CSS blur radius 32, alpha 0.35). The icon's flood colour (#000) is an asset value, not BrandPalette, so it is not used: both colours are palette entries with an alpha (dark: color.palette.sidebar-dark, light: color.palette.ink-light). DTCG references cannot carry an alpha, so the hex is repeated here and must match the palette entry. Never coloured.",
     "mock-dark": {
       "$value": {
         "color": {
           "colorSpace": "srgb",
-          "components": [0, 0, 0],
-          "hex": "#000000",
+          "components": [0.0784, 0.0706, 0.0627],
+          "hex": "#141210",
           "alpha": 0.35
         },
         "offsetX": {
@@ -1245,7 +1310,8 @@
           "value": 0,
           "unit": "px"
         }
-      }
+      },
+      "$description": "color.palette.sidebar-dark (#141210), the darkest palette entry, at the icon's 0.35. On the dark page it is faint by design; the hairline does the separation."
     },
     "mock-light": {
       "$value": {
@@ -1272,7 +1338,7 @@
           "unit": "px"
         }
       },
-      "$description": "Web-derived alpha."
+      "$description": "color.palette.ink-light (#191610) at a web-derived alpha of 0.16."
     }
   },
   "motion": {
