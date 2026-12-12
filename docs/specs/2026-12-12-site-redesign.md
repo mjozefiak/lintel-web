@@ -1,6 +1,6 @@
 # Site redesign (v7): implementation spec
 
-> **Status: Ready** (2026-12-12, declared by the author of this spec; the design and the nine decisions in "Decisions in play" are the owner's). Five questions need the owner before the launch steps 5.4 and 5.5. Earlier steps start on defaults that can be changed. See also "What the owner has to do, and when".
+> **Status: Ready** (2026-12-12, declared by the author of this spec; the design and the nine decisions in "Decisions in play" are the owner's). Five questions need the owner: Q2 before step 0.10, the other four before the launch steps 5.4 and 5.5. Every other step starts on defaults that can be changed. **Step 0.2, the update feed, merges first and is urgent.** See also "What the owner has to do, and when".
 >
 > **Supersedes:** [`docs/specs/2026-11-06-landing-page.md`](2026-11-06-landing-page.md), partially: its design, sitemap, page structure, copy and phasing. Its claims and release rules still apply where this spec does not change them.
 >
@@ -13,9 +13,9 @@ Short names used below: **v7** is the accepted prototype (`docs/redesign/prototy
 - The site grows from 2 pages per language to **33 pages per language** (66 URLs), in the v7 design, with Polish slugs on Polish pages.
 - It stays a Next.js static export on Cloudflare Pages: no third-party requests, no cookies, no inline styles.
 - Every model, integration and automation named on the site has its own claim. `SITE_LIVE` cannot be switched on while any of them is unshipped.
-- The work is **46 steps, one pull request each**, in six phases. Every merge deploys a working `noindex` site.
+- The work is **48 steps, one pull request each**, in six phases. Every merge deploys a working `noindex` site.
 - Two parts of today's setup do not survive 66 pages, which I confirmed by building them. The single CSP rule breaks at page 30, and one catch-all route sends every template's CSS and JS to every page. Both have a tested replacement below.
-- The launch date depends on the app. The app scope estimates 270 to 526 engineer-days for what the page promises.
+- The launch date depends on the app. The app scope estimates 266 to 518 engineer-days for what the page promises.
 
 ## Problem Statement
 
@@ -43,26 +43,26 @@ Three things make this more than a reskin:
 
 ## Current state and target
 
-| Area           | Today on `main`                                                                                                                             | Target                                                                        |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Pages          | Home and `legal` per language (`lib/seo.ts:8`)                                                                                              | 33 per language, from one registry                                            |
-| Slugs          | Same in both languages (`lib/seo.ts:13`)                                                                                                    | Per-locale path map                                                           |
-| Routes         | `app/[locale]/…`                                                                                                                            | `app/en/…` and `app/pl/…`, thin files over shared templates                   |
-| Theme          | Dark unless the visitor picks light (`app/[locale]/layout.tsx:50`, `lib/theme.ts:14`)                                                       | System by default, with a system, light and dark control                      |
-| CSP            | One `/*` rule with every page's hashes (`scripts/lib/headers.mjs:36`)                                                                       | One rule per page with that page's hashes                                     |
-| Release data   | `releases/latest`; a pre-release falls back to the snapshot (`lib/release.ts:86`, `:92`)                                                    | Newest published release, betas included, with a Beta label and a changelog   |
-| Claims         | 13 claims, 4 statuses (`content/claims.ts:9`); `launchBlockers()` is tested but stops nothing (`content/claims.ts:112`)                     | One claim per named product, a fifth status, and a gate that stops the deploy |
-| Product names  | Forbidden in copy and demos (`tests/unit/demos-content.test.ts:73`)                                                                         | Allowed when they come from the catalog                                       |
-| Lighthouse     | Performance 0.99, others 1.0, LCP 1200 ms, on 4 URLs (`lighthouserc.mobile.cjs`)                                                            | See "Performance budgets"                                                     |
-| Update feed    | Not served on `main`. `origin/feat/appcast-feed` serves `/appcast.xml`, the address compiled into every app build                           | Merged in step 0.2                                                            |
-| Mobile TBT fix | Not on `main`. `origin/feat/mobile-tbt-coop` removes `Cross-Origin-Opener-Policy`, which its measurements name as the cause of the CI fails | Merged in step 0.3                                                            |
+| Area           | Today on `main`                                                                                                                                           | Target                                                                        |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Pages          | Home and `legal` per language (`lib/seo.ts:8`)                                                                                                            | 33 per language, from one registry                                            |
+| Slugs          | Same in both languages (`lib/seo.ts:13`)                                                                                                                  | Per-locale path map                                                           |
+| Routes         | `app/[locale]/…`                                                                                                                                          | `app/en/…` and `app/pl/…`, thin files over shared templates                   |
+| Theme          | Dark unless the visitor picks light (`app/[locale]/layout.tsx:50`, `lib/theme.ts:14`)                                                                     | System by default, with a system, light and dark control                      |
+| CSP            | One `/*` rule with every page's hashes (`scripts/lib/headers.mjs:36`)                                                                                     | One rule per page with that page's hashes                                     |
+| Release data   | `releases/latest`; a pre-release falls back to the snapshot (`lib/release.ts:86`, `:92`)                                                                  | Newest published release, betas included, with a Beta label and a changelog   |
+| Claims         | 13 claims, 4 statuses (`content/claims.ts:9`); `launchBlockers()` is tested but stops nothing (`content/claims.ts:112`)                                   | One claim per named product, a fifth status, and a gate that stops the deploy |
+| Product names  | Forbidden in copy and demos (`tests/unit/demos-content.test.ts:73`)                                                                                       | Allowed when they come from the catalog                                       |
+| Lighthouse     | Performance 0.99, others 1.0, LCP 1200 ms, on 4 URLs (`lighthouserc.mobile.cjs`)                                                                          | See "Performance budgets"                                                     |
+| Update feed    | Not served on `main`: `/appcast.xml` answers 404 (checked 2026-12-12), while the published beta already asks for it. `origin/feat/appcast-feed` serves it | Merged first, in step 0.2                                                     |
+| Mobile TBT fix | Not on `main`. `origin/feat/mobile-tbt-coop` removes `Cross-Origin-Opener-Policy`, which its measurements name as the cause of the CI fails               | Merged in step 0.3                                                            |
 
 ### Prior spec drift
 
 Differences between the old spec and reality that this spec settles:
 
 - The old spec is "local models only in v1", with the fact `uploads = 0` (`content/facts.ts:40`). Card actions and providers make that false, so the fact is retired in step 0.7.
-- `gatekeeper` says the app is not notarized. It is signed and notarized since beta.1 (app scope P10). The claim is removed in step 2.7, together with the section that shows it. Until then the owner can hide the sentence by setting `NOTARIZED=1`.
+- `gatekeeper` says the app is not notarized. It is signed and notarized since beta.1 (app scope P10). The section that shows it goes in step 2.7 and the claim in step 2.7b. Until then the owner can hide the sentence by setting `NOTARIZED=1`.
 - `release.snapshot.json` still names the repository `mjozefiak/Pounce`. The releases are in `mjozefiak/lintel`. Step 0.10 fixes it.
 - BC §2 says "non-prerelease". Owner decision 4 changes that; step 0.2 carries the new text.
 - `paths.specs` in `.ai/agentic.config.json` is `.ai/specs`, while this repository keeps specs in `docs/specs/`. This spec stays in `docs/specs/`; the config is corrected in step 0.1.
@@ -100,7 +100,7 @@ I tested the riskiest assumptions on 2026-12-12 in a throwaway copy of the repos
 
 ## 📝 Delta
 
-Requirement ids (R1 to R24) are used in the steps and in the test plan. No capability files exist yet, so step 5.6 creates them in `docs/specs/capabilities/`.
+Requirement ids (R1 to R25) are used in the steps and in the test plan. No capability files exist yet, so step 5.6 creates them in `docs/specs/capabilities/`.
 
 ### Capability: site-routing
 
@@ -108,7 +108,7 @@ Requirement ids (R1 to R24) are used in the steps and in the test plan. No capab
 
 The site SHALL build exactly the pages that the registry marks as published.
 
-- WHEN the site is built THEN the set of HTML paths in `out/` equals the published registry paths in both languages, plus `/` and the 404 page (and, in CI only, the component test page).
+- WHEN the site is built THEN the set of HTML paths in `out/` equals the published registry paths in both languages, plus `/` and the 404 page. The component test pages are never in `out/`.
 
 #### ADDED Requirement R2: Polish pages have Polish paths
 
@@ -134,6 +134,13 @@ A published URL that moves SHALL redirect permanently to its new address.
 
 Frozen by: `tests/unit/headers.test.ts`, `tests/unit/postbuild.test.ts`
 
+#### ADDED Requirement R25: The app's sign-in document is never lost
+
+The site SHALL serve the OAuth Client ID Metadata Document that the app names as its client id, at one fixed address.
+
+- WHEN `/client-metadata.json` is requested THEN it answers 200 as `application/json`, and its `client_id` is its own address on `https://lintelapp.com`.
+- WHEN a build does not contain it, or its `client_id` differs from its address, THEN the build fails.
+
 ### Capability: security-headers
 
 #### MODIFIED Requirement R5: The CSP covers each page's own scripts
@@ -150,7 +157,7 @@ Frozen by: `tests/unit/headers.test.ts`, `tests/unit/postbuild.test.ts`, `tests/
 #### ADDED Requirement R6: Every named product has one claim
 
 - WHEN a name is in the catalog THEN exactly one claim refers to it, and no claim refers to a name that is not there.
-- WHEN copy or a demo contains a product name that is neither in the catalog nor in the competitor registry THEN the unit tests fail.
+- WHEN copy or a demo contains a name from the test's list of known products that is neither in the catalog nor in the competitor registry THEN the unit tests fail. The list starts with the names that `tests/unit/demos-content.test.ts` bans today, every catalog name and the ten competitors; a step that writes about another product adds it.
 
 #### ADDED Requirement R7: `shipped-at-launch` shows on previews and blocks launch
 
@@ -217,7 +224,7 @@ Frozen by: `tests/unit/theme.test.ts`, `tests/e2e/layout.spec.ts`
 
 #### ADDED Requirement R18: One Hum per page
 
-- WHEN Hum moves between the hero, the band and the corner THEN it is the same element, moved by transforms only, hidden from assistive technology, and never covering a focused control.
+- WHEN Hum moves between its seats (hero, band, page content, corner) THEN it is the same element, moved by transforms only, hidden from assistive technology, and never covering a focused control.
 
 ### Capability: discovery
 
@@ -252,13 +259,14 @@ Frozen by: `tests/unit/size.test.ts`, `lighthouserc.mobile.cjs`
 #### ADDED Requirement R24: Trademarks are acknowledged
 
 - WHEN the legal page is opened THEN it carries the trademark note and the llama.cpp attribution in both languages, and every page with logos links to it.
+- WHEN any page with the new footer is opened THEN the footer carries both short notes, `footer.credit.llama` and `footer.credit.marks`.
 
 ## Architecture
 
 ### Folder layout
 
 ```text
-app/(root)/                 `/` → `/en/` (unchanged)
+app/(root)/                 `/` → `/en/` (step 3.8 drops its stylesheet import)
 app/en/layout.tsx           <html lang="en">, head script, metadata base
 app/en/…/page.tsx           18 thin route files with English folder names
 app/pl/layout.tsx           <html lang="pl">
@@ -308,7 +316,8 @@ Each merge to `main` deploys to production, which stays `noindex`. So the site h
 - Navigation, footer, sitemap, `hreflang`, `llms.txt` and cross-links show published pages only. A menu group with no published page is hidden. No link ever leads to a page that does not exist yet.
 - Download buttons lead straight to the `.dmg` until step 3.2 publishes the download page.
 - The old home and legal pages keep `app/globals.css` and `app/demos.css`, imported by their own templates instead of the layout. New pages import `styles/base.css`. The scratch build showed that separate route folders do not share CSS.
-- Step 2.7 replaces the old home and step 3.8 the old legal page. Step 3.8 deletes the old styles.
+- Step 2.7 replaces the old home, step 2.7b deletes its code, and step 3.8 replaces the old legal page and deletes the old styles.
+- The old legal page keeps the old header until step 3.8. That header links to sections of home, so step 2.7 points those links at the new section ids.
 
 ### Component mapping from v7
 
@@ -343,7 +352,7 @@ Every file in `prototypes/v7/src` and the modules it loads, with its destination
 | `app.js`: `Seq`, `watch`, `splitChars`                                                      | `lib/sequence.ts`, `lib/visible.ts`, `components/demos/SplitText.tsx` | 1.2      | Text is split on the server, so it stays readable                                           |
 | `app.js`: `Mascot`                                                                          | `components/hum/Hum.tsx`, `components/hum/engine.ts`                  | 1.6      | Mounted after load and idle                                                                 |
 | `app.js`: `Band`                                                                            | `components/band/Band.tsx`                                            | 1.7      | Stops off screen and in hidden tabs                                                         |
-| `app.js`: `Journey`                                                                         | `components/hum/journey.ts`                                           | 1.8      | Same seats and hysteresis                                                                   |
+| `app.js`: `Journey`                                                                         | `components/hum/journey.ts`                                           | 1.8      | Same hysteresis; a fourth seat for page content                                             |
 | `app.js`: hero story                                                                        | `components/demos/hero/`                                              | 2.3      |                                                                                             |
 | `app.js`: how it works                                                                      | `components/ui/StepRail.tsx`                                          | 2.1      |                                                                                             |
 | `app.js`: dictation, notes tabs                                                             | `components/demos/dictation/`, `components/demos/notes/`              | 2.1, 2.2 |                                                                                             |
@@ -366,7 +375,7 @@ The CSP stays `style-src 'self'` with no inline styles. v7 was built for this, a
 
 1. **Markup has no `style` attribute.** SVG geometry uses presentation attributes (`d`, `r`, `transform`), which the CSP does not restrict.
 2. **Moving values are set from script** with `element.style.setProperty('--lx', …)`. That is CSSOM, which `style-src` allows. Hum uses `--lx`, `--ly`, `--amp` and `--bd`; the stylesheet turns them into transforms.
-3. **Hops use the Web Animations API**, transforms only. Hum is one element that moves between three seats: `#mascot-slot` in the hero, `#band-seat` in the band, `#corner-seat` in the back-to-top button. On pages without a hero or a band, Hum starts in the corner.
+3. **Hops use the Web Animations API**, transforms only. Hum is one element that moves between four seats: `#mascot-slot` in the hero, `#band-seat` in the band, `#page-seat` in the page content, `#corner-seat` in the back-to-top button. The first two exist only on home. A page has at most one `#page-seat`. Hum starts there in the pose of that page, and moves to the corner once the visitor has scrolled past the seat. On pages with none of the first three, Hum starts in the corner.
 4. **The band writes SVG attributes only**, in a fixed 168 px box, at 30 frames per second. It stops when it is off screen, the tab is hidden or motion is paused. Without JavaScript or with reduced motion it shows one still frame.
 
 In v7 the band costs about 147 ms of main-thread time per second while it sings. It starts after load and idle, so it does not count towards TBT, but step 1.7 measures it on a throttled phone profile and halves the frame rate if any single task passes 50 ms.
@@ -377,10 +386,12 @@ In v7 the band costs about 147 ms of main-thread time per second while it sings.
 | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
 | Every page                                                           | In the back-to-top button                                                           |
 | Home                                                                 | Hero, band, corner, as in v7                                                        |
-| Feature pages, models, integrations                                  | Beside "How it works", in the matching state                                        |
-| Download (done), changelog empty state (idle), docs and about (idle) | One pose                                                                            |
-| 404                                                                  | The error pose                                                                      |
+| Feature pages, models, integrations                                  | The page seat beside "How it works", in the matching state                          |
+| Download (done), changelog empty state (idle), docs and about (idle) | The page seat, one pose                                                             |
+| 404                                                                  | The page seat, in the error pose                                                    |
 | Comparison, privacy and legal pages                                  | Only the button. SHAPE §7 keeps characters out of sober pages; see open question Q6 |
+
+The page seat holds **the same Hum, not a second one**. So at any moment a page shows one Hum, and the corner is empty while Hum is in the content. Without JavaScript, Hum stays in its first seat. This is a default the owner can change (Q16).
 
 ### Inline scripts and the per-page CSP
 
@@ -397,7 +408,7 @@ A page has four inline scripts today: three short shared ones, and the page's ow
 
 - `!` removes the header set by the earlier rule. Cloudflare documents this, including removing and setting it again in one rule, but it has not been tried on this project. **Step 0.5 may only merge after a deployed preview shows exactly one CSP header on a page, on `/` and on an unknown URL.**
 - If that fails, the fallback is to move each page's payload script into a same-origin file after the build. Then every page shares the same few hashes and one rule is enough.
-- Rule count: 66 pages, `/`, `/*`, three static folders and `/appcast.xml` make **72 of 100**. Room for 28 more pages, so 14 per language. The build fails at 100 and warns at 90.
+- Rule count: 66 pages, `/`, `/*`, three static folders, `/appcast.xml` and `/client-metadata.json` make **73 of 100**. Room for 27 more pages, so 13 per language. The build fails at 100 and warns at 90.
 - `parseHeaders`, `headersFor` and `headerProblems` (`scripts/lib/headers.mjs`) learn the `!` rule, so the local server and the tests behave like Cloudflare.
 
 ### Tokens
@@ -418,6 +429,10 @@ A page has four inline scripts today: three short shared ones, and the page's ow
 
 One inline script in the head applies both before the first paint. **Loops run only under `data-motion="on"`.** In v7 the Hum loops are plain CSS and also run without JavaScript, when the Pause button cannot work (WCAG 2.2.2). Here a page without JavaScript is still. Visitors who chose a theme on the old site keep it, because the key and values stay the same. "Theme" and "Motion" controls are in the header on wide screens, in the menu on phones, and in the footer.
 
+**Nothing else may force a theme.** Today the layout sets `data-theme="dark"`, which counts as an explicit choice, and fixes `theme-color` and `color-scheme` to dark (`app/[locale]/layout.tsx:16`, `:50`). Step 1.1 removes the attribute, sets `color-scheme` to `dark light`, and writes two `theme-color` tags, `#161310` for a dark system and `#F6F3ED` for a light one, as v7 does. When the visitor picks a theme, `ThemeControl` sets both tags to that theme's colour, also as in v7.
+
+The `?theme=light` and `?theme=dark` address parameter (`lib/theme.ts:14`) stays. The browser tests and reviews use it; it wins over the stored choice for that page view and is never stored.
+
 The old pages must follow the new default too. Step 1.1 adds the light values in `app/globals.css` to a `prefers-color-scheme` block, so both generations of pages agree.
 
 ### Localised paths
@@ -426,7 +441,7 @@ The old pages must follow the new default too. Step 1.1 adds the light values in
 - The language link leads to the same page in the other language and carries `hreflang` and `lang`.
 - Anchors are localised where the sitemap says so: `#source` and `#kod`.
 - `/pl/legal/` is the only published URL that moves. `_redirects` gets `/pl/legal/ /pl/informacje-prawne/ 301`, with and without the final slash.
-- Before launch, slugs can still change. After `SITE_LIVE` each of the 66 URLs is protected by BC §1.
+- Before launch, slugs can still change, with one exception: **the home and privacy addresses in both languages are fixed from the first vendor submission** (Google checks the home page and the privacy policy before launch; app scope, section 9). After `SITE_LIVE` each of the 66 URLs is protected by BC §1.
 
 ### Client code boundary
 
@@ -494,29 +509,29 @@ export type Claim = {
 
 A claim may be registered before its copy exists, which today's test does not allow: it requires `key` to be in both languages. So `key` becomes a list that may be empty. The test checks every key that is listed, and the launch gate warns about a claim that no page uses.
 
-**Retired in step 2.7**, with the old home: `manifesto` and `correct` (old copy), `gatekeeper` (the app is notarized), `other-models` (replaced by one claim per model). The fact `uploads` goes in step 0.7.
+**Retired in step 2.7b**, after the old home is gone: `manifesto` and `correct` (old copy), `gatekeeper` (the app is notarized), `other-models` (replaced by one claim per model). The fact `uploads` goes in step 0.7.
 
 ### Product claims
 
 Starting statuses for step 0.7. "Shipped" means in the beta (decision 4). Each still needs a check on the release, recorded in `verifiedIn`, before launch. Evidence is in the app scope, section 8, unless noted.
 
-| Claim id                                                                 | Starting status     | Why                                                                                  |
-| ------------------------------------------------------------------------ | ------------------- | ------------------------------------------------------------------------------------ |
-| `hero-notes`, `record`, `record-audio-deleted`, `encrypted-at-rest`      | `shipped`           | In the beta (P10)                                                                    |
-| `no-bot`, `languages`, `consent-reminder`                                | `shipped`           | In the beta (P10)                                                                    |
-| `speakers`                                                               | `shipped`           | In the beta. Default labels are Polish in every language until P6 is fixed           |
-| `dictate`, `tidy-up`                                                     | `shipped`           | In the beta. Only the Standard and Light levels are offered (P8)                     |
-| `files`, `clipboard`                                                     | `shipped`           | In the beta as add-ons, off on a new install                                         |
-| `local-first`                                                            | `shipped`           | True with "by default"; check again when providers and actions ship                  |
-| `no-account`, `free-mit`, `requirements`                                 | `shipped`           | P10; the MIT licence file; the app's README                                          |
-| `network-housekeeping`                                                   | `shipped`           | Model downloads, and an update check the app asks about once (app `CHANGELOG.md:79`) |
-| `actions-prepare`, `actions-evidence`, `actions-approve`, `actions-undo` | `shipped-at-launch` | Nothing is built yet (P1 to P3)                                                      |
-| `writer-choice`                                                          | `shipped-at-launch` | Two writers today; complete with app scope F9                                        |
-| `suggest-recording`                                                      | `shipped-at-launch` | Works for call apps, not for calls in a browser (app scope, Google Meet)             |
-| `site-no-trackers`, `site-motion`                                        | `shipped`           | About the site; the tests for R5 and R15 prove them                                  |
-| `competitor-registry`                                                    | `unreleased`        | Becomes `shipped` in step 4.1                                                        |
-| `legal-placeholder`                                                      | `unreleased`        | Until the owner completes the legal page (Q10)                                       |
-| `no-telemetry`                                                           | `assumption`        | Until the owner confirms it (Q9)                                                     |
+| Claim id                                                                 | Starting status     | Why                                                                                                                              |
+| ------------------------------------------------------------------------ | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `hero-notes`, `record`, `record-audio-deleted`, `encrypted-at-rest`      | `shipped`           | In the beta (P10)                                                                                                                |
+| `no-bot`, `languages`, `consent-reminder`                                | `shipped`           | In the beta (P10)                                                                                                                |
+| `speakers`                                                               | `shipped`           | In the beta. Default labels are Polish in every language until P6 is fixed                                                       |
+| `dictate`, `tidy-up`                                                     | `shipped`           | In the beta. Only the Standard and Light levels are offered, and the page names no other (app scope P8 is not needed for launch) |
+| `files`, `clipboard`                                                     | `shipped`           | In the beta as add-ons, off on a new install                                                                                     |
+| `local-first`                                                            | `shipped`           | True with "by default"; check again when providers and actions ship                                                              |
+| `no-account`, `free-mit`, `requirements`                                 | `shipped`           | P10; the MIT licence file; the app's README                                                                                      |
+| `network-housekeeping`                                                   | `shipped`           | Model downloads, the download of an update, and an update check the app asks about once (app `CHANGELOG.md:79`)                  |
+| `actions-prepare`, `actions-evidence`, `actions-approve`, `actions-undo` | `shipped-at-launch` | Nothing is built yet (P1 to P3)                                                                                                  |
+| `writer-choice`                                                          | `shipped-at-launch` | Two writers today; complete with app scope F9                                                                                    |
+| `suggest-recording`                                                      | `shipped-at-launch` | Works for call apps, not for calls in a browser (app scope, Google Meet)                                                         |
+| `site-no-trackers`, `site-motion`                                        | `shipped`           | About the site; the tests for R5 and R15 prove them                                                                              |
+| `competitor-registry`                                                    | `unreleased`        | Becomes `shipped` in step 4.1                                                                                                    |
+| `legal-placeholder`                                                      | `unreleased`        | Until the owner completes the legal page (Q10)                                                                                   |
+| `no-telemetry`                                                           | `assumption`        | Until the owner confirms it (Q9)                                                                                                 |
 
 ### Catalog: 49 names, 49 claims
 
@@ -574,15 +589,19 @@ Starting statuses follow the app scope, not the prototype. No model starts as `s
 | Pipedrive                  | `actions-connector-pipedrive`       | `shipped-at-launch` | Not built                                                      |
 | GitHub                     | `actions-connector-github`          | `shipped-at-launch` | Not built                                                      |
 
-The ids are the ones the copy deck uses (`docs/redesign/copy/home.en.md`), with one exception: the deck tags Gmail and Google Calendar with the shared `actions-connector-google`, and they ship separately, so each has its own id here. Step 2.7 updates those tags.
+The ids are the ones the copy deck uses (`docs/redesign/copy/home.en.md`), with two exceptions, five ids in all. The deck tags Gmail and Google Calendar with the shared `actions-connector-google`, and they ship separately, so each has its own id here. It tags the three call apps only with `record` and `no-bot`, and here they are `capture-zoom`, `capture-google-meet` and `capture-microsoft-teams`. Step 0.7 updates those tags in both decks.
 
-The catalog keeps the prototype's fields (logo, description, group). The texts are the copy deck's. The app scope suggests two changes to them, which step 2.7 settles with the copy author and this spec does not decide: "Your account or API key" as a group title, and a line beside the built-in model about the 32 GB that local follow-ups need (the deck says it in the FAQ).
+The catalog keeps the prototype's fields (logo, description, group). The texts are the copy deck's, except where the app scope shows that they are wrong. **Step 0.7 settles the model texts, because it is the first to publish them in code**, and updates both decks:
+
+- **Gemini.** "Through your own Google account" is wrong: Google's terms do not allow that sign-in in another app (app scope, Google Gemini). The text becomes "With your own Gemini API key." and „Z Twoim własnym kluczem API Gemini.”
+- **Group title.** "Your account or API key", „Twoje konto lub klucz API”. This is the default of Q4; the owner can change it.
+- **32 GB.** The note that local follow-ups need 32 GB is one line beside the built-in model (app scope Q3). Step 2.5 shows it.
 
 **Decision 6 overrides the prototype's own notes.** `catalog.mjs` says Notion is "planned only as a Zapier suggestion" and n8n "only through the webhook". Both now need a native connector before their claim can be `shipped`.
 
 ### Facts and platform numbers
 
-`audio-sources`, `panel-open`, `file-search` and `memory` stay. `meeting-length` and `retention-days` stay on the old home until step 2.7 and are checked against the release before a new page uses them. `uploads` is retired.
+`audio-sources`, `panel-open`, `file-search` and `memory` stay. `meeting-length` and `retention-days` stay on the old home until step 2.7, leave the registry in step 2.7b if no page uses them, and are checked against the release before a new page uses them. `uploads` is retired.
 
 `zapier-apps` (10,000+), `make-apps` (3,500+) and `n8n-integrations` (2,000+) become facts with their source pages and `measuredOn: 2026-12-12`. They describe those platforms, never Lintel. Step 5.4 measures them again.
 
@@ -618,19 +637,19 @@ The site has no server API. These are the contracts it reads and the files it pr
 
 ### Build inputs
 
-| Variable         | Meaning                                              | Change                                    |
-| ---------------- | ---------------------------------------------------- | ----------------------------------------- |
-| `SITE_URL`       | Origin                                               | None                                      |
-| `SITE_LIVE`      | `1` makes the site indexable. Set only by the owner  | Meaning unchanged; step 0.8 adds a gate   |
-| `GITHUB_REPO`    | Source of releases                                   | Value must be `mjozefiak/lintel`          |
-| `GITHUB_TOKEN`   | Server-side only                                     | None                                      |
-| `RELEASE_STRICT` | `1` fails the build when release data cannot be read | New, from `origin/feat/appcast-feed`      |
-| `E2E_FIXTURES`   | `1` keeps the component test page in `out/`          | New, set only by CI                       |
-| `NOTARIZED`      | `1` hides the Gatekeeper note                        | Unused after step 2.7; removed from BC §3 |
+| Variable         | Meaning                                                       | Change                                                     |
+| ---------------- | ------------------------------------------------------------- | ---------------------------------------------------------- |
+| `SITE_URL`       | Origin                                                        | None                                                       |
+| `SITE_LIVE`      | `1` makes the site indexable. Set only by the owner           | Meaning unchanged; step 0.8 adds a gate                    |
+| `GITHUB_REPO`    | Source of releases                                            | Value must be `mjozefiak/lintel`                           |
+| `GITHUB_TOKEN`   | Server-side only                                              | None                                                       |
+| `RELEASE_STRICT` | `1` fails the build when release data cannot be read          | New, from `origin/feat/appcast-feed`                       |
+| `E2E_FIXTURES`   | `1` makes the local test server show the component test pages | New, set only by `playwright.config.ts`. No build reads it |
+| `NOTARIZED`      | `1` hides the Gatekeeper note                                 | Unused after step 2.7; removed from BC §3 in step 2.7b     |
 
 ### Release data
 
-Step 0.2 merges the branch as it is. Its `scripts/lib/releases.mjs` already picks the newest published release with pre-releases included, and the download and the update feed share that rule. Step 0.10 adds:
+Step 0.2 merges the branch with two small text corrections (see the step). Its `scripts/lib/releases.mjs` already picks the newest published release with pre-releases included, and the download and the update feed share that rule. Step 0.10 adds:
 
 ```ts
 export type ReleaseInfo = {
@@ -643,11 +662,11 @@ export type ChangelogEntry = { version: string; date: string; beta: boolean; blo
 
 - The changelog comes from the `CHANGELOG.md` asset of that release, which every release carries. A small parser turns headings, lists, bold text, code and `https` links into data that React renders. Anything else is shown as text. The "Unreleased" section is skipped.
 - A changelog that cannot be read gives the empty state and a warning. It never fails a build, not even with `RELEASE_STRICT`.
-- **The sources disagree on two points.** The branch says pre-releases get no label, following an owner decision of 2026-11-21. The app's updates spec (D17) and v7 show "Beta", and D17 also switches to the newest stable release once one exists. This spec labels betas, because v7 was accepted later, and keeps the branch's selection rule, so a download is never older than the update feed. See open question Q2.
+- **The sources disagree on two points.** The branch says pre-releases get no label, following an owner decision of 2026-11-21. The app's updates spec (D17) and v7 show "Beta", and D17 also switches to the newest stable release once one exists. This spec labels betas, because v7 was accepted later, and keeps the branch's selection rule, so a download is never older than the update feed. Offering the newest stable release instead is not only a display choice: the branch protects the rule that the button and the feed choose releases the same way, so the owner would have to change that rule or let the two differ. See open question Q2, needed before step 0.10.
 
 ### Generated files
 
-`_headers`, `_redirects`, `.well-known/security.txt`, `appcast.xml`, `llms.txt`, `styles/tokens.css`, the logo sprite and the OG images are all generated. None is edited by hand.
+`_headers`, `_redirects`, `.well-known/security.txt`, `appcast.xml`, `llms.txt`, `styles/tokens.css`, the logo sprite and the OG images are all generated. None is edited by hand. `public/client-metadata.json` is the exception: a small file kept by hand and checked by the build.
 
 ### Structured data per template
 
@@ -667,7 +686,16 @@ No ratings, reviews or competitor markup. An answer that depends on an unshipped
 
 ### `llms.txt`
 
-Written by `scripts/postbuild.mjs` on live builds only. It has one H1, a two-sentence summary, and link lists for English and Polish with one line per page. It uses the same claim filter as the JSON-LD.
+Written by `scripts/postbuild.mjs` on live builds only. It has one H1, a two-sentence summary, and link lists for English and Polish with one line per page. It uses the same claim filter as the JSON-LD. The footer links to it on live builds only, because previews do not have the file.
+
+### Client ID Metadata Document
+
+The app's MCP sign-in (app scope F5) can register with a server by naming the address of a small JSON file. The file has to be on a domain Lintel controls.
+
+- **Address:** `https://lintelapp.com/client-metadata.json`. The file name is the one in the app's actions spec, which still speaks of GitHub Pages; the site is on Cloudflare Pages. The address is a default until the step merges (Q18).
+- **Content:** `client_id` (the document's own address, letter for letter), `client_name`, `client_uri`, `redirect_uris`, `grant_types`, `response_types`, and `token_endpoint_auth_method: none`. It never holds a secret. The app side supplies the redirect addresses, and the fields are checked against the current MCP authorization spec when the step is built.
+- **Same on every build.** `client_id` is always the production address, also on previews.
+- **Never moved or removed** once an app release uses it.
 
 ## UI/UX
 
@@ -760,7 +788,7 @@ Sections follow v7 in order. Copy comes from `docs/redesign/copy/home.{en,pl}.md
 | 8   | Download            | Button and release line                                  |
 
 - **Meeting actions.** What a card shows: the quote, who said it, the fields, the account. Types of cards. How long Undo lasts: 10 seconds for mail and Slack, 6 seconds for tickets and for events with guests; an event only for you is created at once, and Undo deletes it. "Who will do it?" when the speaker is unclear. All of it is `shipped-at-launch`.
-- **Meeting notes.** Recording without a bot, speakers and names, the Notes, My notes and Transcript tabs, Polish and English, what happens to the audio, who writes the notes. The demo shows the app's real layout (topics, decisions, next steps) and not a summary, because notes written on this Mac have none.
+- **Meeting notes.** Recording without a bot, speakers and names, the Notes and Transcript tabs (the app has a third, "My notes", which v7 and the copy deck leave out), Polish and English, what happens to the audio, who writes the notes. The demo shows the app's real layout (topics, decisions, next steps) and not a summary, because notes written on this Mac have none.
 - **Dictation.** Hold or press, the text lands at the cursor, the tidy-up levels that the release offers, the Accessibility permission. The shortcut shown is ⌥ Space, the app's default.
 - **Launcher.** Apps, files and encrypted clipboard history, with the three measured facts and their date. It says that these are add-ons, turned on in Settings, because they are off on a new install.
 
@@ -803,6 +831,7 @@ Sober page, no Hum in the content.
    | Dictated text, never the sound                         | The provider you chose for tidying up | After you choose one in Settings           | `writer-choice`             |
    | A model download                                       | The download server                   | When you install a model                   | `network-housekeeping`      |
    | An update check                                        | `lintelapp.com`                       | Only after you allow it; the app asks once | `network-housekeeping`      |
+   | The download of an update                              | GitHub (`github.com`)                 | When you install an update                 | `network-housekeeping`      |
 
 4. What Lintel does not do: no account, no bot, nothing sent by itself. Telemetry stays in the FAQ until the owner confirms `no-telemetry`.
 5. Telling the other people in the call.
@@ -855,7 +884,7 @@ One page of short task sections with a table of contents: install and first star
 
 ### FAQ
 
-All questions from the other pages that a visitor may ask before downloading, in five groups: price and licence, Macs, meetings, privacy, models and apps. An answer shared with another page comes from one source in `content/`.
+All questions from the other pages that a visitor may ask before downloading, in five groups: price and licence, Macs, meetings, privacy, models and apps. A shared answer is written once, in `content/{en,pl}/answers.ts`. That file exists from step 2.1, every page step adds its own answers to it, and each answer says whether the FAQ page shows it.
 
 ### About
 
@@ -924,37 +953,39 @@ Lighthouse moves to its own CI job with separate mobile and desktop lanes, becau
 
 ## 📋 Phasing
 
-| Phase                  | Steps      | Result when it ends                                                                            |
-| ---------------------- | ---------- | ---------------------------------------------------------------------------------------------- |
-| 0. Foundations         | 0.1 – 0.11 | Two open branches merged, CSP and routes ready for 66 pages, claims enforced, old design still |
-| 1. Shell               | 1.1 – 1.8  | Theme, header, footer, Hum and band exist as tested components                                 |
-| 2. Product pages, home | 2.1 – 2.7  | Six product pages, then the v7 home                                                            |
-| 3. Trust and help      | 3.1 – 3.8  | Privacy, download, 404, changelog, about, docs, FAQ, legal; old styles deleted                 |
-| 4. Comparisons         | 4.1 – 4.6  | 19 comparison pages                                                                            |
-| 5. Launch              | 5.1 – 5.6  | Indexable site                                                                                 |
+| Phase                  | Steps               | Result when it ends                                                                            |
+| ---------------------- | ------------------- | ---------------------------------------------------------------------------------------------- |
+| 0. Foundations         | 0.1 – 0.11 and 0.2b | Two open branches merged, CSP and routes ready for 66 pages, claims enforced, old design still |
+| 1. Shell               | 1.1 – 1.8           | Theme, header, footer, Hum and band exist as tested components                                 |
+| 2. Product pages, home | 2.1 – 2.7b          | Six product pages, then the v7 home; the old home's code deleted                               |
+| 3. Trust and help      | 3.1 – 3.8           | Privacy, download, 404, changelog, about, docs, FAQ, legal; old styles deleted                 |
+| 4. Comparisons         | 4.1 – 4.6           | 19 comparison pages                                                                            |
+| 5. Launch              | 5.1 – 5.6           | Indexable site                                                                                 |
 
 **What can run in parallel:**
 
-- After 0.1: 0.7 and 0.9 run beside the main chain of phase 0. 0.10 needs only 0.2; 0.8 and 0.11 need 0.6.
+- **0.2 is first, then 0.1.** The numbers are kept, so this is the one place where the order is not numeric. 0.2 does not need any document of the redesign.
+- After 0.1: 0.7 and 0.9 run beside the main chain of phase 0. 0.2b can be built any time after 0.1. 0.10 needs 0.2 and 0.4; 0.8 and 0.11 need 0.6.
 - After 1.2: 1.3, 1.4, 1.5, 1.6 and 1.7 run side by side. 1.8 needs 1.4, 1.6 and 1.7.
-- After phase 1: 2.1 goes first, because it creates the feature template. Then 2.2 to 2.6 run side by side, and so do 3.1 to 3.7 and 4.1. 3.8 waits for 2.7 and 3.4.
+- After phase 1: 2.1 goes first, because it creates the feature template. Then 2.2 to 2.6 run side by side, and so do 3.1 to 3.7 and 4.1. 2.7b follows 2.7, and 3.8 waits for 2.7b and 3.4.
 - After 4.1: 4.2 to 4.6 run side by side.
 - 5.1 to 5.3 run once all pages are published. 5.4 and 5.5 wait for the app.
 
-**Longest chain, 17 steps:** 0.1, 0.2, 0.3 (or 0.4), 0.5, 0.6, 1.1, 1.2, 1.6 (or 1.4, 1.7), 1.8, 2.1, 2.3 (or another page that home needs), 2.7, 3.8, 5.3 (or 5.1, 5.2), 5.4, 5.5, 5.6.
+**Longest chain, 18 steps:** 0.2, 0.1, 0.4, 0.5, 0.6, 1.1, 1.2, 1.6 (or 1.4, 1.7), 1.8, 2.1, 2.3 (or another page that home needs), 2.7, 2.7b, 3.8, 5.3 (or 5.1, 5.2), 5.4, 5.5, 5.6.
 
-Steps that publish pages all edit `content/pages.ts`. Each changes only its own `published` line, so conflicts are trivial.
+"Side by side" means that no step needs the other's result. Steps that publish pages all edit `content/pages.ts` (their own `published` line), and most add to `content/claims.ts` and `answers.ts`. Those conflicts are small but real; the backlog counts them.
 
 ### What the owner has to do, and when
 
-| Before step | Action                                                                                                                                                                           | If it is missing                                                                                           |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| 0.2         | Set the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (`docs/launch/cloudflare-setup.md` still lists them as open) and the variable `RELEASE_REPO=mjozefiak/lintel` | Without the secrets nothing deploys. With the secrets but no `RELEASE_REPO`, every production deploy fails |
-| 0.4         | Check that the token may also create preview deploys                                                                                                                             | No previews, so 0.5 cannot pass its exit test                                                              |
-| 2.7         | Compare the new home with v7                                                                                                                                                     | The step does not merge                                                                                    |
-| 4.1 to 4.6  | Read the tone of the comparison pages                                                                                                                                            | These steps do not merge                                                                                   |
-| 5.4         | Answer Q2, Q9, Q10 and Q11                                                                                                                                                       | The launch audit stays open                                                                                |
-| 5.5         | Answer Q1; afterwards set `SITE_LIVE=1`                                                                                                                                          | The site stays `noindex`                                                                                   |
+| Before step     | Action                                                                                                                                                                                                                                       | If it is missing                                                                                                                                                                                                                                                   |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **0.2, urgent** | Set the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (`docs/launch/cloudflare-setup.md` still lists them as open) and the variable `RELEASE_REPO=mjozefiak/lintel`, then get 0.2 reviewed and merged as the first pull request | The published beta asks `/appcast.xml` for updates and gets a 404, so its users cannot receive the next beta through the app. Without the secrets the deploy ends green but uploads nothing. With the secrets but no `RELEASE_REPO`, every production deploy fails |
+| 0.4             | Check that the token may also create preview deploys                                                                                                                                                                                         | No previews, so 0.5 and 0.10 cannot pass their exit tests                                                                                                                                                                                                          |
+| 0.10            | Answer Q2                                                                                                                                                                                                                                    | The step ships its default, the "Beta" label                                                                                                                                                                                                                       |
+| 2.7             | Compare the new home with v7                                                                                                                                                                                                                 | The step does not merge                                                                                                                                                                                                                                            |
+| 4.1 to 4.6      | Read the tone of the comparison pages                                                                                                                                                                                                        | These steps do not merge                                                                                                                                                                                                                                           |
+| 5.4             | Answer Q9, Q10 and Q11                                                                                                                                                                                                                       | The launch audit stays open                                                                                                                                                                                                                                        |
+| 5.5             | Answer Q1; afterwards set `SITE_LIVE=1`                                                                                                                                                                                                      | The site stays `noindex`                                                                                                                                                                                                                                           |
 
 Today's live page still says that the app is not notarized, which is no longer true. Setting `NOTARIZED=1` hides that sentence now, without waiting for this plan.
 
@@ -964,35 +995,48 @@ Every step is one `feat/` branch and one pull request into `main`, and cites its
 
 ### Phase 0: foundations
 
-#### Step 0.1: Land the redesign documents
+#### Step 0.1: Land the redesign documents (second, after 0.2)
 
-- **Build:** merge `feat/redesign-prep`: research, prototypes, tokens, brand assets, copy, this spec and its audit. Add `docs/redesign/prototypes` and `docs/redesign/mascot*` to the ESLint and Prettier ignore lists if the gate needs it. Set `paths.specs` to `docs/specs`. Update the "Status" paragraph in `AGENTS.md`.
-- **Files:** `docs/`, `AGENTS.md`, `.ai/agentic.config.json`, `eslint.config.mjs`, `.prettierignore`.
+- **Build:** rebase `feat/redesign-prep` on `main` after 0.2 and merge it: research, prototypes, tokens, brand assets, copy, this spec and its audit. Only `AGENTS.md` and `BACKWARD_COMPATIBILITY.md` are changed on both branches: keep 0.2's text in BC §1 and §2 and drop the §7 rows that 0.2 has delivered. Set `paths.specs` to `docs/specs`. Update the "Status" paragraph in `AGENTS.md`.
+- **Lint is red on this branch today, so this is required:** add `docs/redesign/prototypes` and `docs/redesign/mascot*` to the ESLint and Prettier ignore lists, add `docs/research/2026-12-redesign` to the Prettier list, and format the five files that remain: `docs/redesign/GATE-G2.md`, `GATE-G3b.md`, `GATE-G3c.md`, `GATE-G4-ready.md` and `REVIEW-phase3.md`. `deploy.yml` runs lint before it builds, so a red lint on `main` would stop every deploy, the update feed included.
+- **Files:** `docs/`, `AGENTS.md`, BC, `.ai/agentic.config.json`, `eslint.config.mjs`, `.prettierignore`.
 - **Tests:** the gate, with no change to the site.
-- **Depends on:** nothing. **Done when:** `main` contains this spec and `out/` is unchanged.
+- **Depends on:** 0.2. **Done when:** `pnpm lint` is green, `main` contains this spec and `out/` is unchanged.
 
-#### Step 0.2: Land the update feed branch (risk-high)
+#### Step 0.2: Land the update feed branch (risk-high, urgent, first)
 
-- **Build:** rebase, review and merge `origin/feat/appcast-feed` without redesigning it: `/appcast.xml`, the shared release rule, `RELEASE_STRICT`, the deploy guards, the new BC §1 and §2.
+- **Why first:** `v0.1.0-beta.1` is published and asks `https://lintelapp.com/appcast.xml` for updates, which answered 404 on 2026-12-12. This step needs nothing from the redesign and must not wait for its large documents branch. Its pull request links to this spec on `feat/redesign-prep`.
+- **Build:** review and merge `origin/feat/appcast-feed` into `main` without redesigning it: `/appcast.xml`, the shared release rule, `RELEASE_STRICT`, the deploy guards, the new BC §1 and §2. Two corrections to its text go into the same pull request:
+  - BC §2 says the button has no "beta" label or notice. Take those words out, so that the protected text does not settle Q2.
+  - BC §3 names the secret `LINTEL_WEB_DEPLOY_HOOK`. The app's release workflow uses `LINTEL_WEB_DISPATCH_TOKEN` (ADR 0002). Correct the name.
 - **Files:** as on the branch (15 files, among them `scripts/lib/appcast.mjs`, `scripts/lib/releases.mjs`, `lib/release.ts`, `.github/workflows/deploy.yml`).
-- **Tests:** the branch's own, including `tests/unit/appcast.test.ts`.
-- **Depends on:** 0.1. The owner sets the repository variable `RELEASE_REPO=mjozefiak/lintel` first, because the deploy fails without it.
+- **Tests:** the branch's own, including `tests/unit/appcast.test.ts`. If `pnpm lhci` fails only on mobile blocking time, that is the failure step 0.3 removes: say so in the pull request and let the owner decide whether to merge first. Do not change the limit.
+- **Depends on:** no other step. The owner sets the two Cloudflare secrets and the variable `RELEASE_REPO=mjozefiak/lintel` first: without the secrets nothing is uploaded, and without the variable the deploy fails.
 - **Done when:** `https://lintelapp.com/appcast.xml` is identical to the newest release's asset, compared by SHA-256.
 - **Covers:** R10 (selection), R12.
+
+#### Step 0.2b: Client ID Metadata Document (risk-high)
+
+- **Build:** `public/client-metadata.json` as described in "API Contracts", a cache and content type rule for it in `_headers`, and a build check that the file is in `out/` and that its `client_id` is its own production address. It becomes a protected address in BC §1, next to the update feed.
+- **Files:** `public/client-metadata.json`, `scripts/postbuild.mjs`, `scripts/lib/headers.mjs`, `tests/unit/{postbuild,headers}.test.ts`, BC §1.
+- **Tests:** a build without the file, with invalid JSON or with another `client_id` fails; the content type; exactly one cache rule.
+- **Depends on:** 0.1, 0.2. The app side supplies the redirect addresses. Risk-high because it adds a protected address.
+- **Done when:** the live address answers 200 as `application/json` with the committed bytes. It must be live before the app's F5 is released.
+- **Covers:** R25.
 
 #### Step 0.3: Land the mobile blocking-time fix (risk-high)
 
 - **Build:** rebase and merge `origin/feat/mobile-tbt-coop`, which drops `Cross-Origin-Opener-Policy` by the owner's decision of 2026-11-23.
-- **Files:** `scripts/lib/headers.mjs`, `tests/unit/headers.test.ts`, BC §4, ADR 0001 and 0002, `docs/launch/cloudflare-setup.md`.
-- **Tests:** the branch's own. **Depends on:** 0.2, which edits the same files.
+- **Files:** `scripts/lib/headers.mjs`, `tests/unit/headers.test.ts`, BC §4, ADR 0001 and 0002, `docs/launch/cloudflare-setup.md`, `docs/specs/2026-11-06-landing-page.md`.
+- **Tests:** the branch's own. **Depends on:** 0.2, which edits the same files. It does not need 0.1; whichever of the two lands second rebases BC and `docs/specs/2026-11-06-landing-page.md`, which both branches change.
 - **Done when:** CI is green on the runner with mobile TBT under 150 ms.
 
 #### Step 0.4: Preview deploys for pull requests
 
-- **Build:** a workflow that builds each pull request from this repository (not from forks) and uploads it with `wrangler pages deploy --branch`. It never receives `SITE_LIVE`.
+- **Build:** a workflow that builds each pull request from this repository (not from forks) and uploads it with `wrangler pages deploy --branch`. The build gets `GITHUB_REPO` from the variable `RELEASE_REPO`, as production does; without it a preview shows the snapshot and never reads a release. It never receives `SITE_LIVE`.
 - **Files:** `.github/workflows/preview.yml`, `tests/unit/workflows.test.ts`, ADR 0002, `docs/launch/cloudflare-setup.md`.
-- **Tests:** the workflow test asserts that `SITE_LIVE` is absent, forks are skipped, and the branch is never `main`.
-- **Depends on:** 0.2, and the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` that the deploy already uses. **Done when:** a preview address answers with `X-Robots-Tag: noindex`.
+- **Tests:** the workflow test asserts that `SITE_LIVE` is absent, `GITHUB_REPO` is set, forks are skipped, and the branch is never `main`.
+- **Depends on:** 0.1, 0.2, and the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` that the deploy already uses. **Done when:** a preview address answers with `X-Robots-Tag: noindex`.
 - **Covers:** R19.
 
 #### Step 0.5: One CSP per page (risk-high)
@@ -1006,18 +1050,18 @@ Every step is one `feat/` branch and one pull request into `main`, and cites its
 
 #### Step 0.6: Page registry, Polish slugs, route folders (risk-high)
 
-- **Build:** first, tests that pin today's URLs, canonicals and alternates. Then `content/pages.ts` with all 33 pages (only home and legal published), `content/nav.ts`, `app/en` and `app/pl` in place of `app/[locale]`, `pathFor` by page id, the `/pl/legal/` redirect. Every list that names `/pl/legal/` today changes here too: the byte budgets, the Lighthouse URLs and the browser tests. The old pages look the same.
-- **Files:** `app/**`, `templates/home-v5.tsx`, `templates/legal-v5.tsx`, `content/pages.ts`, `content/nav.ts`, `lib/{seo,crawl,jsonld,i18n}.ts`, `scripts/lib/headers.mjs`, `components/{Nav,Footer}.tsx`, `scripts/size.mjs`, `lighthouserc.mobile.cjs`, `tests/unit/{seo,crawl,jsonld}.test.ts`, `tests/e2e/seo.spec.ts`, `docs/launch/cloudflare-setup.md`, `docs/decisions/0004-localised-paths.md`, BC §1.
-- **Tests:** registry against folders against `out/`; paths compared with the sitemap table; reciprocal alternates; the redirect; `/pl/vs/` is a 404.
+- **Build:** first, tests that pin today's URLs, canonicals and alternates. Then `content/pages.ts` with all 33 pages (only home and legal published), `content/nav.ts`, `app/en` and `app/pl` in place of `app/[locale]`, `pathFor` by page id, the `/pl/legal/` redirect. Every list that names `/pl/legal/` today changes here too: the byte budgets, the Lighthouse URLs and the browser tests. `scripts/serve.mjs` answers only `/` with a redirect today, so it learns to read `out/_redirects`; otherwise the redirect test gets a 404. The old pages look the same.
+- **Files:** `app/**`, `templates/home-v5.tsx`, `templates/legal-v5.tsx`, `content/pages.ts`, `content/nav.ts`, `lib/{seo,crawl,jsonld,i18n}.ts`, `scripts/lib/headers.mjs`, `components/{Nav,Footer}.tsx`, `scripts/{size,serve}.mjs`, `lighthouserc.mobile.cjs`, `tests/unit/{seo,crawl,jsonld,headers}.test.ts`, `tests/e2e/{seo,a11y}.spec.ts`, `docs/launch/cloudflare-setup.md`, `docs/decisions/0004-localised-paths.md`, BC §1.
+- **Tests:** registry against folders against `out/`; paths compared with the sitemap table; reciprocal alternates; the redirect; `/pl/vs/` is a 404. The accessibility test visits `/pl/informacje-prawne/` and first checks the page's `h1`, so that it can never pass on the 404 page.
 - **Depends on:** 0.5.
 - **Done when:** `/pl/informacje-prawne/` works, `/pl/legal/` redirects to it, and no page links another template's CSS.
 - **Covers:** R1, R2, R3, R4.
 
 #### Step 0.7: Catalog and claims
 
-- **Build:** `content/catalog.ts` with 49 names, one claim each with the starting statuses above, the status `shipped-at-launch`, the product claims, platform facts. Correct the date of the three launcher facts: `content/facts.ts` says 2026-11-02, while their source `docs/perf.md` in the app repository says 2026-10-31. `allowedInStructuredData` allows only `shipped`. Retire `uploads`: the old home shows "0 uploads" as a number (`content/en.ts:57`, `content/pl.ts:57`), "by default". That stops being true when someone chooses Claude, and actions will send card fields. That slot shows `memory` instead. Replace the ban on product names with the catalog rule.
-- **Files:** `content/{catalog,claims,facts}.ts`, `content/{en,pl}.ts`, `lib/jsonld.ts`, `tests/unit/{content,demos-content,jsonld,catalog}.test.ts`, `docs/launch/claims-audit.md`, BC §5.
-- **Tests:** names against claims in both directions; every `scope` points to a heading in the app scope; names outside the catalog fail.
+- **Build:** `content/catalog.ts` with 49 names, one claim each with the starting statuses above, the status `shipped-at-launch`, the product claims, platform facts. Correct the date of the three launcher facts: `content/facts.ts` says 2026-11-02, while their source `docs/perf.md` in the app repository says 2026-10-31. `allowedInStructuredData` allows only `shipped`. Retire `uploads`: the old home shows "0 uploads" as a number (`content/en.ts:57`, `content/pl.ts:57`), "by default". That stops being true when someone chooses Claude, and actions will send card fields. The slot is removed and the row shows three numbers: every other fact is already on that page. Settle the model texts and the deck's claim tags (see "Catalog"). Replace the ban on product names with the rule of R6 and move it to `catalog.test.ts`, because step 2.7b deletes `demos-content.test.ts`.
+- **Files:** `content/{catalog,claims,facts}.ts`, `content/{en,pl}.ts`, `app/globals.css` (the row of numbers), `lib/jsonld.ts`, `tests/unit/{content,demos-content,jsonld,catalog}.test.ts`, `docs/redesign/copy/home.{en,pl}.md`, `docs/launch/claims-audit.md`, BC §5.
+- **Tests:** names against claims in both directions; every `scope` points to a heading in the app scope; a name from the list of known products that is in neither registry fails; the old home has no horizontal scrolling or shift with three numbers.
 - **Depends on:** 0.1. **Done when:** the gate is green and `launchBlockers()` lists the 47 unshipped names and the unshipped product claims.
 - **Covers:** R6, R7 (first two cases).
 
@@ -1026,7 +1070,7 @@ Every step is one `feat/` branch and one pull request into `main`, and cites its
 - **Build:** `scripts/launch-gate.mjs` prints a checklist and fails on: a claim that blocks, an unpublished page, a missing `verifiedIn`, brackets on the legal page. `deploy.yml` and `ci.yml` run it when the repository variable `SITE_LIVE` is `1`. The local Lighthouse build sets `SITE_LIVE=1` itself (`scripts/lhci.mjs:10`) and does not run the gate. A weekly workflow reports facts past their review date.
 - **Files:** `scripts/launch-gate.mjs`, `.github/workflows/{deploy,ci,freshness}.yml`, `docs/launch/claims-audit.md`, BC §3.
 - **Tests:** gate unit tests for each reason to fail; the workflow test checks the order (gate, then build, then upload) and that dates cannot stop a deploy.
-- **Depends on:** 0.2, 0.6, 0.7. **Done when:** a test run with `SITE_LIVE=1` stops before the upload and lists the blockers.
+- **Depends on:** 0.2, 0.6, 0.7. **Done when:** `SITE_LIVE=1 node scripts/launch-gate.mjs`, run locally or in CI, exits with an error and lists the blockers, and the workflow test proves the order gate, build, upload. **The repository variable `SITE_LIVE` is not touched**: switching it on to test the gate could put an unfinished site online.
 - **Covers:** R7 (last case), R8.
 
 #### Step 0.9: Token pipeline
@@ -1040,9 +1084,9 @@ Every step is one `feat/` branch and one pull request into `main`, and cites its
 #### Step 0.10: Beta label and changelog data
 
 - **Build:** `prerelease` and `notesUrl` in `ReleaseInfo`, the changelog loader and parser, a correct `release.snapshot.json`. The old download section shows the Beta label.
-- **Files:** `lib/release.ts`, `lib/changelog.ts`, `scripts/lib/releases.mjs`, `release.snapshot.json`, `docs/decisions/0005-betas-and-changelog.md`, BC §2.
+- **Files:** `lib/release.ts`, `lib/changelog.ts`, `scripts/lib/releases.mjs`, `release.snapshot.json`, the old download section and its strings, `docs/decisions/0005-betas-and-changelog.md`, BC §2.
 - **Tests:** beta and stable releases, a missing checksum, unreadable and hostile changelog text, strict mode.
-- **Depends on:** 0.2. **Done when:** the preview shows the newest beta with its label.
+- **Depends on:** 0.2, 0.4. **Needs the owner:** Q2; without an answer the step ships the default, "Beta". **Done when:** the preview shows the newest beta, read from GitHub and not from the snapshot, with its label.
 - **Covers:** R10, R11 (data).
 
 #### Step 0.11: Quality gates for many pages
@@ -1055,13 +1099,15 @@ Every step is one `feat/` branch and one pull request into `main`, and cites its
 
 ### Phase 1: shell
 
-Components built here are used first by step 2.1. Until then, unit and browser tests cover them through a test page, `app/en/fixtures/`. `scripts/postbuild.mjs` deletes that page from `out/` unless `E2E_FIXTURES=1`, which only CI sets. The deploy and preview workflows never set it, and their test asserts that.
+Components built here are used first by step 2.1. Until then, unit and browser tests cover them through a test page in each language, `app/en/fixtures/` and `app/pl/fixtures/`.
+
+`scripts/postbuild.mjs` always moves those pages, with the header rules they need, from `out/` to `.next/fixtures/`. So no build can deploy them. `scripts/serve.mjs` also serves that folder when `E2E_FIXTURES=1`, and `playwright.config.ts` sets the flag for its own server. The component tests therefore run the same way in CI and on a developer's machine, with the normal order `pnpm build`, then `pnpm test:e2e`. A unit test checks that `out/` has no test page. The registry test ignores both folders.
 
 #### Step 1.1: Theme and motion
 
-- **Build:** first, tests that pin today's stored choice. Then the head script, `ThemeControl`, `MotionControl`, the motion store, the test page, and system theme on the old pages. Update the client code rule in `CODE_REVIEW.md` and point its "Replica fidelity" section at v7.
-- **Files:** `lib/{boot,theme,motion}.ts`, `components/shell/`, `components/{Nav,ThemeToggle}.tsx`, `app/globals.css`, `app/global-not-found.tsx`, `tests/e2e/layout.spec.ts`, `CODE_REVIEW.md`, `AGENTS.md`.
-- **Tests:** system, light and dark with and without JavaScript; no flash; old stored values still work; blocked storage.
+- **Build:** first, tests that pin today's stored choice. Then the head script, `ThemeControl`, `MotionControl`, the motion store, the two test pages, and system theme on the old pages. Remove what forces dark today: the layout's `data-theme`, and the fixed `theme-color` and `color-scheme` (see "Theme and motion"). Update the client code rule in `CODE_REVIEW.md` and point its "Replica fidelity" section at v7.
+- **Files:** `lib/{boot,theme,motion}.ts`, `components/shell/`, `components/{Nav,ThemeToggle}.tsx`, `app/{en,pl}/layout.tsx`, `app/{en,pl}/fixtures/`, `lib/seo.ts`, `app/globals.css`, `app/global-not-found.tsx`, `scripts/{postbuild,serve}.mjs`, `playwright.config.ts`, `tests/unit/{theme,postbuild}.test.ts`, `tests/e2e/{layout,seo}.spec.ts`, `CODE_REVIEW.md`, `AGENTS.md`.
+- **Tests:** system, light and dark with and without JavaScript; no flash; old stored values still work; blocked storage; the `color-scheme` and both `theme-color` tags, before and after a choice; `?theme=` is not stored.
 - **Depends on:** 0.6, 0.9. **Covers:** R13, R15.
 
 #### Step 1.2: Base styles and building blocks
@@ -1080,9 +1126,9 @@ Components built here are used first by step 2.1. Until then, unit and browser t
 
 #### Step 1.4: Footer
 
-- **Build:** the full footer, the theme and motion controls in it, the llama.cpp credit, the back-to-top button with a seat for Hum.
+- **Build:** the full footer, the theme and motion controls in it, the llama.cpp credit and the trademark line (`footer.credit.marks`), the back-to-top button with a seat for Hum. The `llms.txt` link of v7 is left out until step 5.1, because the file does not exist before that.
 - **Files:** `components/shell/Footer.tsx`, `styles/shell.css`.
-- **Tests:** every published page is linked; the button never covers the focused element.
+- **Tests:** every published page is linked; no link leads to a missing file; both credit lines in both languages; the button never covers the focused element.
 - **Depends on:** 1.2. **Covers:** R16, R24.
 
 #### Step 1.5: Logos
@@ -1108,24 +1154,25 @@ Components built here are used first by step 2.1. Until then, unit and browser t
 
 #### Step 1.8: Hum's journey
 
-- **Build:** the move between hero, band and corner.
+- **Build:** the move between the four seats: hero, band, page content and corner.
 - **Files:** `components/hum/journey.ts`, `components/hum/Seat.tsx`.
-- **Tests:** one Hum at any scroll position; pages with no hero or no band; fast scrolling; pause in mid-hop.
+- **Tests:** one Hum at any scroll position; pages with only a page seat, or only the corner; fast scrolling; pause in mid-hop.
 - **Depends on:** 1.4, 1.6, 1.7. **Covers:** R18.
 
 ### Phase 2: product pages, then home
 
-Each step publishes its page in both languages with copy, claims, metadata and JSON-LD, and adds a browser test for its demo. **Tests for all of them:** accessibility in both themes, layout at five widths, no shift, reduced motion, no JavaScript, key parity. **They cover** R16, R17, R20 and R23.
+Each step publishes its page in both languages with copy, claims, metadata and JSON-LD, adds its shared answers to `answers.ts`, and adds a browser test for its demo, `tests/e2e/demo-<name>.spec.ts`. It also settles the copy deck's wording notes (U1 to U14) for the texts it is the first to use. **Tests for all of them:** accessibility in both themes, layout at five widths, no shift, reduced motion, no JavaScript, key parity. **They cover** R16, R17, R20 and R23.
 
 #### Step 2.1: Feature template and Dictation
 
-- **Build:** `templates/feature.tsx`, the step rail, the dictation demo.
-- **Files:** `templates/feature.tsx`, `components/ui/StepRail.tsx`, `components/demos/dictation/`, `content/{en,pl}/dictation.ts`, route files.
+- **Build:** `templates/feature.tsx`, the step rail, the dictation demo. Also three things that every later page uses: `answers.ts` for shared answers, separate sharing title and text in `pageMetadata` (the page's own title and description when a page has none), and a cross-browser filter in `playwright.config.ts` that includes `demo-*.spec.ts`.
+- **Files:** `templates/feature.tsx`, `components/ui/StepRail.tsx`, `components/demos/dictation/`, `content/{en,pl}/{dictation,answers}.ts`, `lib/seo.ts`, `playwright.config.ts`, `tests/unit/seo.test.ts`, `tests/e2e/demo-dictation.spec.ts`, route files.
+- **Tests also:** WebKit and Firefox run the new demo test; the sharing fields and their fallback.
 - **Depends on:** 0.7, 0.10, 0.11, 1.3, 1.4, 1.8.
 
 #### Step 2.2: Meeting notes
 
-- **Build:** the notes window with its tabs, in the app's real note layout.
+- **Build:** the notes window with its two tabs, Notes and Transcript, in the app's real note layout.
 - **Files:** `components/demos/notes/`, `content/{en,pl}/meeting-notes.ts`, route files. **Depends on:** 2.1.
 
 #### Step 2.3: Meeting actions
@@ -1140,7 +1187,7 @@ Each step publishes its page in both languages with copy, claims, metadata and J
 
 #### Step 2.5: Models
 
-- **Build:** the model picker and the settings picture. Choosing a model changes only the notes row, because notes and dictation are separate settings in the app (copy deck U6).
+- **Build:** the model picker and the settings picture, with the texts settled in step 0.7 and the 32 GB line beside the built-in model. Choosing a model changes only the notes row, because notes and dictation are separate settings in the app (copy deck U6).
 - **Files:** `templates/models.tsx`, `components/demos/models/`, `content/{en,pl}/models.ts`, route files.
 - **Tests also:** the page shows all 17 names from the catalog and no others. **Depends on:** 1.5, 2.1. **Covers also:** R6.
 
@@ -1153,11 +1200,21 @@ Each step publishes its page in both languages with copy, claims, metadata and J
 
 #### Step 2.7: Home
 
-- **Build:** the v7 home from the parts above, with the copy deck. Each open wording note in the deck (U1 to U14) is settled in the pull request. Delete the old home, its sections and demos, and `app/demos.css`. Retire the claims only the old home uses (`manifesto`, `correct`, `gatekeeper`, `other-models`) and the variable `NOTARIZED`.
-- **Files:** `templates/home.tsx`, `content/{en,pl}/home.ts`, removal of `templates/home-v5.tsx`, `components/sections/`, the old demo files, `tests/e2e/{demos,field}.spec.ts`, `content/{claims,messages}.ts`, `tests/unit/content.test.ts`, `.github/workflows/deploy.yml`, `docs/launch/{claims-audit,cloudflare-setup}.md`, BC §3.
-- **Tests also:** the twelve sections in order; the headline is the largest first paint; Hum visits all three seats.
+- **Build:** the v7 home from the parts above, with the copy deck. Wording notes of the deck that no earlier step settled are settled in the pull request. The route switches to the new template. The old header, which the old legal page still uses, gets the new section ids (`#features` becomes `#how`, `#install` becomes `#download`).
+- **Files:** `templates/home.tsx`, `content/{en,pl}/home.ts`, route files, `components/Nav.tsx`, `playwright.config.ts`, `tests/e2e/{layout,seo,smoke}.spec.ts`, removal of `tests/e2e/{demos,field}.spec.ts`.
+- **Tests that change here**, because they check the old home and fail as soon as the route switches: `layout.spec.ts` (old demo boxes, Polish `h1`, nine FAQ items, section ids, the theme button) and `seo.spec.ts` (the theme button, and a `BreadcrumbList` that the new home does not have). `demos.spec.ts` and `field.spec.ts` go now; the `demo-*.spec.ts` files already cover the new demos in all browsers.
+- **Tests also:** the twelve sections in order; the headline is the largest first paint; Hum visits the hero, band and corner; every link of the old header leads to an existing section.
 - **Depends on:** 2.2 to 2.6, and `docs/redesign/copy/home.{en,pl}.md`.
 - **Done when:** both home pages pass every budget, and an owner QA confirms the match with v7.
+
+#### Step 2.7b: Remove the old home's code (risk-high)
+
+- **Build:** delete what no route uses any more. Retire the claims only the old home used (`manifesto`, `correct`, `gatekeeper`, `other-models`), the facts no page uses, and the variable `NOTARIZED`. No visible change.
+- **Delete:** `templates/home-v5.tsx`, `components/sections/`, the old demo files directly in `components/demos/`, `components/{HeroField,DemoBox}.tsx`, `content/demos.ts`, `app/demos.css`, `lib/{demos,field,notes}/`, `lib/{launcher,ranker}.ts`, and the unit tests that only cover them: `demos-content`, `field`, `notes-reducer`, `ranker` and `timeline`. A module that a new demo imports stays, together with its test, and the pull request names it.
+- **Files also:** `content/{claims,facts,messages,en,pl}.ts`, `tests/unit/content.test.ts`, `.github/workflows/deploy.yml`, `docs/launch/{claims-audit,cloudflare-setup}.md`, BC §3. In `cloudflare-setup.md`, also correct the two checks that describe the old site: release data in the Install section, and an LCP of 1.2 s.
+- **Tests:** the full gate; a search finds no import of a deleted file; R6 still runs from `catalog.test.ts`.
+- **Depends on:** 2.7. Risk-high because it changes BC §3 and the deploy workflow.
+- **Done when:** the HTML of every page has the same text as before the step.
 
 ### Phase 3: trust and help
 
@@ -1195,13 +1252,13 @@ Same shared tests as phase 2. All steps depend on 2.1 and can run side by side, 
 
 #### Step 3.7: FAQ
 
-- **Build:** shared answers in one source, the page. **Files:** `templates/faq.tsx`, `content/{en,pl}/answers.ts`, `content/{en,pl}/faq.ts`, route files.
+- **Build:** the page only, from the answers that earlier steps put in `answers.ts`, plus the questions no other page has. Pages published later add theirs. **Files:** `templates/faq.tsx`, `content/{en,pl}/{faq,answers}.ts`, route files.
 - **Tests also:** the visible questions and the `FAQPage` data match; unshipped answers are only on the page. **Covers also:** R7.
 
 #### Step 3.8: Legal
 
-- **Build:** the legal page in the new design with the trademark note and the credit. Delete the old legal template, the old header and footer, and `app/globals.css`. **Files:** `templates/legal.tsx`, `content/{en,pl}/legal.ts`, route files, `components/{Nav,Footer}.tsx`, `tests/unit/{legal,content,contrast}.test.ts`.
-- **Tests also:** both notes in both languages. **Depends also on:** 2.7, 3.4. **Covers also:** R24.
+- **Build:** the legal page in the new design with the trademark note and the credit. Delete the old legal template, the old header and footer, and `app/globals.css`. The layout of `/` imports that file too; drop the import, because the page only redirects. **Files:** `templates/legal.tsx`, removal of `templates/legal-v5.tsx`, `content/{en,pl}/legal.ts`, route files, `app/(root)/layout.tsx`, `app/globals.css`, `components/{Nav,Footer}.tsx`, `tests/unit/{legal,content,contrast}.test.ts`, `tests/e2e/seo.spec.ts` (it looks for the old header's `/#faq` link).
+- **Tests also:** both notes in both languages. **Depends also on:** 2.7b, 3.4. **Covers also:** R24.
 
 ### Phase 4: comparisons
 
@@ -1210,7 +1267,7 @@ Same shared tests. Each step collects its facts from source pages and records th
 #### Step 4.1: Comparison hub, template and Granola
 
 - **Build:** `content/competitors.ts`, the fact table, sources, the `vs` template, the hub and one page. The hub comes first because breadcrumbs and the menu link to it. **Files:** `content/competitors.ts`, `components/ui/FactTable.tsx`, `templates/{vs,vs-hub}.tsx`, `content/{en,pl}/vs/granola.ts`, route files.
-- **Tests also:** the hub lists every published comparison; every competitor cell has a source; a page without a strength fact fails; no competitor names in other copy. **Depends on:** 2.1. **Covers also:** R9.
+- **Tests also:** the hub lists every published comparison; every competitor cell has a source; a page without a strength fact fails; competitor names appear only on comparison pages, in menu labels, in the footer and in the Compare sections of home and feature pages. **Depends on:** 2.1. **Covers also:** R9.
 
 #### Step 4.2: Otter, Fireflies, Circleback
 
@@ -1237,12 +1294,12 @@ Same shared tests. Each step collects its facts from source pages and records th
 
 #### Step 5.1: Structured data and `llms.txt`
 
-- **Build:** a check of every template's JSON-LD, `llms.txt`, a short decision on crawlers. **Files:** `lib/jsonld.ts`, `scripts/postbuild.mjs`, `docs/decisions/0006-crawlers.md`.
-- **Tests:** types per template; no unshipped claim in either output; all 66 links; absent on previews. **Depends on:** phases 2 to 4. **Covers:** R19, R20, R21.
+- **Build:** a check of every template's JSON-LD, `llms.txt` and its footer link (live builds only), a short decision on crawlers. **Files:** `lib/jsonld.ts`, `scripts/postbuild.mjs`, `components/shell/Footer.tsx`, `docs/decisions/0006-crawlers.md`.
+- **Tests:** types per template; no unshipped claim in either output; all 66 links; the file and its link are both absent on previews. **Depends on:** phases 2 to 4. **Covers:** R19, R20, R21.
 
 #### Step 5.2: Sharing images and icons
 
-- **Build:** OG images per template and language with Hum, using `docs/brand/hum/`. The existing `/og/en.png` and `/og/pl.png` addresses stay. `pageMetadata` gets its own sharing title and text. The logo in the JSON-LD gets its own file first: it uses `icon-512.png` today (`lib/jsonld.ts:55`), so changing the icon would show Hum as the logo. **Files:** `scripts/assets.mjs`, `public/og/`, `lib/seo.ts`.
+- **Build:** OG images per template and language with Hum, using `docs/brand/hum/`. The existing `/og/en.png` and `/og/pl.png` addresses stay. This replaces today's images, which show the old design (Q17). The logo in the JSON-LD gets its own file first: it uses `icon-512.png` today (`lib/jsonld.ts:55`), so changing the icon would show Hum as the logo. **Files:** `scripts/assets.mjs`, `public/og/`, `lib/{seo,jsonld}.ts`.
 - **Tests:** `assets.test.ts`: size, existence for every page. **Depends on:** phases 2 to 4.
 
 #### Step 5.3: Other browsers and assistive technology
@@ -1253,7 +1310,7 @@ Same shared tests. Each step collects its facts from source pages and records th
 #### Step 5.4: Launch audit ⚠
 
 - **Build:** check every claim against the release candidate and record `verifiedIn`. Measure the facts and the three platform numbers again, refresh competitor facts, review all Polish copy, complete the legal page. Update `docs/launch/claims-audit.md` and `docs/launch/cloudflare-setup.md`. **Files:** `content/`, `docs/launch/`.
-- **Tests:** the launch gate's list contains only what the app still has to ship. **Depends on:** 5.1 to 5.3 and the app's release candidate. **Needs the owner:** Q2, Q9, Q10, Q11.
+- **Tests:** the launch gate's list contains only what the app still has to ship. **Depends on:** 0.2b, 0.8, 5.1 to 5.3 and the app's release candidate. **Needs the owner:** Q9, Q10, Q11.
 
 #### Step 5.5: Launch (risk-high) ⚠
 
@@ -1269,15 +1326,16 @@ Same shared tests. Each step collects its facts from source pages and records th
 
 ## Migration & Backward Compatibility
 
-| BC surface          | What changes                                                     | How it stays safe                                                                                             | Steps               |
-| ------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------- |
-| §1 Public addresses | 63 new addresses. `/pl/legal/` moves                             | A 301 in the same step as the sitemap and alternates. `/en/`, `/pl/`, `/en/legal/`, `/` and OG addresses stay | 0.6, all page steps |
-| §1 Update feed      | `/appcast.xml` appears                                           | Byte-for-byte copy, guarded by the deploy. Never renamed                                                      | 0.2                 |
-| §2 Release assets   | Pre-releases count. The site also reads `CHANGELOG.md`           | Additive. The app already publishes both files                                                                | 0.2, 0.10           |
-| §3 Build variables  | `RELEASE_STRICT` added, `NOTARIZED` removed                      | `SITE_LIVE` keeps its meaning and stays off by default. `NOTARIZED` is ignored before it is removed           | 0.2, 0.8, 2.7       |
-| §4 Headers and CSP  | One CSP per page. COOP dropped                                   | Per-page CSP is tighter: each page allows fewer scripts. COOP follows the owner's decision of 2026-11-23      | 0.3, 0.5            |
-| §5 Facts and claims | New status, 49 product claims, `uploads` and four claims retired | The launch rule is not weaker: everything that is not `shipped` still blocks                                  | 0.7, 2.7            |
-| §6 Not protected    | Components, classes, folders, fixtures                           | None needed                                                                                                   | Phases 1 to 3       |
+| BC surface              | What changes                                                                                 | How it stays safe                                                                                             | Steps               |
+| ----------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------- |
+| §1 Public addresses     | 63 new addresses. `/pl/legal/` moves                                                         | A 301 in the same step as the sitemap and alternates. `/en/`, `/pl/`, `/en/legal/`, `/` and OG addresses stay | 0.6, all page steps |
+| §1 Update feed          | `/appcast.xml` appears                                                                       | Byte-for-byte copy, guarded by the deploy. Never renamed                                                      | 0.2                 |
+| §1 App sign-in document | `/client-metadata.json` appears                                                              | Checked in every build. Never moved once an app release uses it                                               | 0.2b                |
+| §2 Release assets       | Pre-releases count. The site also reads `CHANGELOG.md`                                       | Additive. The app already publishes both files                                                                | 0.2, 0.10           |
+| §3 Build variables      | `RELEASE_STRICT` added, `NOTARIZED` removed, the name of the app's dispatch secret corrected | `SITE_LIVE` keeps its meaning and stays off by default. `NOTARIZED` is ignored before it is removed           | 0.2, 0.8, 2.7b      |
+| §4 Headers and CSP      | One CSP per page. COOP dropped                                                               | Per-page CSP is tighter: each page allows fewer scripts. COOP follows the owner's decision of 2026-11-23      | 0.3, 0.5            |
+| §5 Facts and claims     | New status, 49 product claims, `uploads` and four claims retired                             | The launch rule is not weaker: everything that is not `shipped` still blocks                                  | 0.7, 2.7b           |
+| §6 Not protected        | Components, classes, folders, fixtures                                                       | None needed                                                                                                   | Phases 1 to 3       |
 
 Each step that changes a surface updates `BACKWARD_COMPATIBILITY.md` in the same pull request.
 
@@ -1325,7 +1383,8 @@ Each step that changes a surface updates `BACKWARD_COMPATIBILITY.md` in the same
 | R21 `llms.txt`              | 5.1                     | `tests/unit/postbuild.test.ts`                                                                    |
 | R22 Lighthouse              | 0.11                    | `pnpm lhci`, `tests/unit/size.test.ts`                                                            |
 | R23 Both languages          | 1.3, page steps         | `tests/unit/messages.test.ts`, `tests/e2e/layout.spec.ts`                                         |
-| R24 Trademarks              | 1.4, 3.8                | `tests/unit/legal.test.ts`                                                                        |
+| R24 Trademarks              | 1.4, 3.8                | `tests/unit/legal.test.ts`, `tests/e2e/layout.spec.ts`                                            |
+| R25 Sign-in document        | 0.2b                    | `tests/unit/postbuild.test.ts`, `tests/unit/headers.test.ts`, `curl` on the live address          |
 
 ## Launch gate checklist
 
@@ -1343,6 +1402,7 @@ Each step that changes a surface updates `BACKWARD_COMPATIBILITY.md` in the same
 - [ ] The app release with proactive actions is published, and the owner confirms it counts as the official one (Q1)
 - [ ] The download button, size and SHA-256 match that release, and the app installs from it
 - [ ] `/appcast.xml` is identical to the release's file
+- [ ] `/client-metadata.json` answers with the committed file
 - [ ] Facts, platform numbers and competitor facts were checked in the last 30 days
 - [ ] Every Polish page was read by a native speaker
 - [ ] The trademark note and the llama.cpp credit are on the legal page
@@ -1394,34 +1454,37 @@ Owner decisions, final on 2026-12-12:
 
 ### Open questions
 
-Each has a default that can be changed later, so steps start on the default and do not wait. **⚠ NEEDS HUMAN CONFIRMATION** marks the six the owner must answer; "Needed by" is the last step that can still take a different answer cheaply.
+Each has a default that can be changed later, so steps start on the default and do not wait. **⚠ NEEDS HUMAN CONFIRMATION** marks the five the owner must answer; "Needed by" is the last step that can still take a different answer cheaply.
 
-| #   | Question                                                                                                                                                                              | Default used here                                                           | Needed by |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --------- |
-| Q1  | **⚠ NEEDS HUMAN CONFIRMATION.** Does the "official release" of decision 5 have to be a stable one? Decision 4 says a beta counts as shipped                                           | A beta counts for claims. `SITE_LIVE` is switched by the owner alone        | 5.5       |
-| Q2  | **⚠ NEEDS HUMAN CONFIRMATION.** Show "Beta" on the download? And once a stable release exists, offer the newest stable one or the newest of any kind? The sources disagree            | Show "Beta". Offer the newest of any kind, the same rule as the update feed | 5.4       |
-| Q3  | Closed by decision 6: a name that has not shipped holds the launch. It does not leave the site without a new owner decision                                                           | It holds the launch                                                         | 5.5       |
-| Q4  | Should the group "Your account" say "Your account or API key"? Most of those services use a key (app scope Q2). The copy deck has already corrected the notes layout and the shortcut | The deck's text until step 2.7, then "Your account or API key"              | 2.7       |
-| Q5  | Is an LCP limit of 1.8 s fine? Today's is 1.2 s, and v7 measures 1.3 s                                                                                                                | Yes, with a warning at 1.5 s                                                | 0.11      |
-| Q6  | May Hum appear on comparison, privacy and legal pages? Decision 8 says "widely", SHAPE §7 says not there                                                                              | Only in the back-to-top button                                              | 3.1       |
-| Q7  | Are the ten competitors, and a required "Where X is stronger" section, right?                                                                                                         | Yes, as in v7 and SHAPE                                                     | 4.1       |
-| Q8  | May crawlers that train models read the site after launch?                                                                                                                            | Yes, as `robots.txt` allows everyone today                                  | 5.1       |
-| Q9  | **⚠ NEEDS HUMAN CONFIRMATION.** Does the app really send no telemetry? None was found in its code                                                                                     | Said only in the FAQ, and it blocks launch until confirmed                  | 5.4       |
-| Q10 | **⚠ NEEDS HUMAN CONFIRMATION.** Publisher name, address, contact and hosting details for the legal page                                                                               | In brackets, which block launch                                             | 5.4       |
-| Q11 | **⚠ NEEDS HUMAN CONFIRMATION.** Who reviews the Polish copy? Only home has a separate author                                                                                          | Each page step writes both languages; one native review in 5.4              | 5.4       |
-| Q12 | Should the site icon become Hum? The brand sheet recommends option B, Hum on a dark tile, for the site only                                                                           | No. The Lintel mark stays until the owner chooses                           | 5.2       |
-| Q13 | Is it fine that pull requests get a public, `noindex` preview address?                                                                                                                | Yes, for branches of this repository only                                   | 0.4       |
-| Q14 | Are English release notes fine on the Polish changelog page?                                                                                                                          | Yes, marked as English                                                      | 3.3       |
-| Q15 | May the site launch before all 33 pages exist, for example without the 19 comparison pages? They are the largest part that could ship separately                                      | No. The launch gate wants all 33                                            | 5.5       |
+| #   | Question                                                                                                                                                                                                                                                                                      | Default used here                                                           | Needed by |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --------- |
+| Q1  | **⚠ NEEDS HUMAN CONFIRMATION.** Does the "official release" of decision 5 have to be a stable one? Decision 4 says a beta counts as shipped                                                                                                                                                   | A beta counts for claims. `SITE_LIVE` is switched by the owner alone        | 5.5       |
+| Q2  | **⚠ NEEDS HUMAN CONFIRMATION.** Show "Beta" on the download? And once a stable release exists, offer the newest stable one or the newest of any kind? The sources disagree. "Newest stable" also means changing the protected rule in BC §2, or letting the button and the update feed differ | Show "Beta". Offer the newest of any kind, the same rule as the update feed | 0.10      |
+| Q3  | Closed by decision 6: a name that has not shipped holds the launch. It does not leave the site without a new owner decision                                                                                                                                                                   | It holds the launch                                                         | 5.5       |
+| Q4  | Should the group "Your account" say "Your account or API key"? Most of those services use a key (app scope Q2)                                                                                                                                                                                | "Your account or API key", from step 0.7                                    | 0.7       |
+| Q5  | Is an LCP limit of 1.8 s fine? Today's is 1.2 s, and v7 measures 1.3 s                                                                                                                                                                                                                        | Yes, with a warning at 1.5 s                                                | 0.11      |
+| Q6  | May Hum appear on comparison, privacy and legal pages? Decision 8 says "widely", SHAPE §7 says not there                                                                                                                                                                                      | Only in the back-to-top button                                              | 3.1       |
+| Q7  | Are the ten competitors, and a required "Where X is stronger" section, right?                                                                                                                                                                                                                 | Yes, as in v7 and SHAPE                                                     | 4.1       |
+| Q8  | May crawlers that train models read the site after launch?                                                                                                                                                                                                                                    | Yes, as `robots.txt` allows everyone today                                  | 5.1       |
+| Q9  | **⚠ NEEDS HUMAN CONFIRMATION.** Does the app really send no telemetry? None was found in its code                                                                                                                                                                                             | Said only in the FAQ, and it blocks launch until confirmed                  | 5.4       |
+| Q10 | **⚠ NEEDS HUMAN CONFIRMATION.** Publisher name, address, contact and hosting details for the legal page                                                                                                                                                                                       | In brackets, which block launch                                             | 5.4       |
+| Q11 | **⚠ NEEDS HUMAN CONFIRMATION.** Who reviews the Polish copy? Only home has a separate author                                                                                                                                                                                                  | Each page step writes both languages; one native review in 5.4              | 5.4       |
+| Q12 | Should the site icon become Hum? The brand sheet recommends option B, Hum on a dark tile, for the site only                                                                                                                                                                                   | No. The Lintel mark stays until the owner chooses                           | 5.2       |
+| Q13 | Is it fine that pull requests get a public, `noindex` preview address?                                                                                                                                                                                                                        | Yes, for branches of this repository only                                   | 0.4       |
+| Q14 | Are English release notes fine on the Polish changelog page?                                                                                                                                                                                                                                  | Yes, marked as English                                                      | 3.3       |
+| Q15 | May the site launch before all 33 pages exist, for example without the 19 comparison pages? They are the largest part that could ship separately                                                                                                                                              | No. The launch gate wants all 33                                            | 5.5       |
+| Q16 | Some pages show Hum in their content, and every page has Hum in the back-to-top button. One Hum or two?                                                                                                                                                                                       | One: the place in the content is a fourth seat for the same Hum             | 1.6       |
+| Q17 | Should the sharing images show Hum?                                                                                                                                                                                                                                                           | Yes. Step 5.2 replaces today's images, which show the old design            | 5.2       |
+| Q18 | Is `https://lintelapp.com/client-metadata.json` the right address for the app's sign-in document? It cannot move once an app release uses it                                                                                                                                                  | Yes, the file name from the app's actions spec                              | 0.2b      |
 
 ### Assumptions
 
 Made without asking, as this spec was written unattended. Any of them can be changed before its step.
 
-- The two open branches are merged as they are and not rewritten.
+- The two open branches are merged and not rewritten. Only the two text corrections in step 0.2 are added.
 - Page copy lives in one file per page, because one file for 33 pages cannot be reviewed.
 - `/alternatives/` and `/best/` answer 404.
-- Notes in the demo show topics, decisions and next steps, as the copy deck does, and the dictation page names only the levels the release offers.
+- The notes demo has two tabs, as v7 does, and shows topics, decisions and next steps, as the copy deck does, and the dictation page names only the levels the release offers.
 - The old design stays online until its pages are replaced. No half-finished page is published.
 - Docs is one page. It can be split later without losing addresses if its anchors stay.
 - No new runtime dependency is needed. Any step that wants one must justify it in its pull request.
@@ -1431,3 +1494,4 @@ Made without asking, as this spec was written unattended. Any of them can be cha
 
 - 2026-12-12: first version.
 - 2026-12-12: corrected after the pre-implementation audit. The findings and fixes are in `docs/redesign/PRE-IMPLEMENT-spec.md`.
+- 2026-12-12: corrected after the independent review (F1 to F25): the update feed merges first, steps 0.2b and 2.7b are new, R25 is new, Q16 to Q18 are new. See the "Resolution" table in `docs/redesign/REVIEW-phase4.md`.

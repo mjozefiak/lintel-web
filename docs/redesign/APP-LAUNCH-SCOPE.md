@@ -66,7 +66,7 @@ Older documents in this repo overridden by the same decision:
 ### F5. MCP client and MCP authorization
 
 - **Status:** none (steps 5.1, 5.2).
-- **Build:** Streamable HTTP, `tools/list` and `tools/call` only; discovery; registration in the order pre-registered, Client ID Metadata Document, dynamic. The metadata document is a static file on `lintelapp.com`.
+- **Build:** Streamable HTTP, `tools/list` and `tools/call` only; discovery; registration in the order pre-registered, Client ID Metadata Document, dynamic. The metadata document is a static file on `lintelapp.com`: web step 0.2b, by default `https://lintelapp.com/client-metadata.json`. It must be live before F5 is released, F5 supplies its redirect addresses, and its address cannot move once a release uses it.
 - **Effort: L.** Depends on F3, F4. **Risk:** protocol versions and vendor servers still change.
 
 ### F6. Dynamic cards from tool schemas
@@ -468,9 +468,11 @@ These are items in their own right. They do not cover any name in section 6.
 
 ### P8. "Standard and Full levels"
 
+**Not needed for launch.** The page now says "Standard level" (`web:docs/redesign/copy/home.en.md`, `models.settings.tidy.help`), which is what ships. This item counts only if the owner wants the Full level on the page (Q5).
+
 - **Status:** Standard ships; Full is built but not offered (`CHANGELOG.md:18`; `Sources/DictationPlugin/DictationSettings.swift:52-53`).
-- **Build:** finish the Full round for the built-in model and providers and switch it on, or drop "Full" from the page.
-- **Effort: M.** Depends on F10. **Risk:** Full missed three targets on Claude (`ProviderLevels.swift:9-10`).
+- **Build:** nothing for launch. If the owner wants Full: finish its round for the built-in model and providers and switch it on (M, 4–8 days, depends on F10), then restore "Standard and Full levels" on the page.
+- **Effort: none.** Not counted in section 13. **Risk:** Full missed three targets on Claude (`ProviderLevels.swift:9-10`).
 
 ### P9. "fn · Hold to talk"
 
@@ -527,7 +529,7 @@ These are items in their own right. They do not cover any name in section 6.
 1. **The owner may not qualify as a Microsoft publisher.** Lintel is signed by an _individual_ developer account (`docs/decisions/0012-distribution-and-updates.md:22`), while Microsoft wants an organisation's partner account [search]. A Microsoft Q&A answer that looks AI-generated says an individual without a registered business probably cannot do it [search; low confidence]. Ask Microsoft this week; a registered company may be needed, and that takes longer than any review.
 2. **Marketplaces want real users before launch.** Slack asks for 5 or 10 active workspaces (its own pages disagree), HubSpot for 3 unaffiliated active installs [search]. The site is `noindex` until launch, so these have to come from a beta group.
 
-Google also checks the public home page and the privacy policy on `lintelapp.com`. `noindex` does not hide them, but they must be live and true before submission.
+Google also checks the public home page and the privacy policy on `lintelapp.com`. `noindex` does not hide them, but they must be live and true before submission. From then on their addresses are fixed (`web:docs/decisions/0004-localised-paths.md`).
 
 ## 10. Open questions for the owner
 
@@ -537,7 +539,7 @@ Google also checks the public home page and the privacy policy on `lintelapp.com
 | Q2  | Nine providers work by API key, and Gemini may not use account sign-in. Change "Through your own Google account" and the group title "Your account"?                               | Yes: "Your account or API key"                                                                                                 |
 | Q3  | Local follow-ups need a 32 GB Mac under D8. Say so on the page?                                                                                                                    | Yes, one line beside "Built-in model"                                                                                          |
 | Q4  | Is a small token-exchange server allowed for HubSpot, Asana, Pipedrive or Jira sign-in?                                                                                            | No; users paste a token                                                                                                        |
-| Q5  | Fix the copy or the app for the local summary (P5), Full (P8) and fn (P9)?                                                                                                         | Copy for P5 and P9, app for P8                                                                                                 |
+| Q5  | Fix the copy or the app for the local summary (P5), Full (P8) and fn (P9)?                                                                                                         | Copy for all three; the page already says topics, "Standard level" and ⌥ Space. Full can come after launch                     |
 | Q6  | Must Lintel suggest recording for Google Meet in a browser?                                                                                                                        | Yes, as the page implies                                                                                                       |
 | Q7  | Must Slack and Salesforce be listed before `SITE_LIVE`, or is a working unlisted app enough?                                                                                       | Working and unlisted is enough; submit early                                                                                   |
 | Q8  | Is there, or will there be, a registered company for Microsoft's partner account?                                                                                                  | Unknown; treat as the top external risk                                                                                        |
@@ -569,7 +571,7 @@ Accessed 2026-12-12. Pages marked [read] were read by a fetch tool that may shor
 | **1. Core**                  | P1, P2, F2, P3, P4; in parallel F8, F9; small fixes P5–P7, P9                                                                         | Cards work with a fake hub; one API provider writes notes |
 | **2. Connection layer**      | F3, F4, F5, F6, F7; Apple Mail, Apple Calendar, Apple Reminders, Things, Obsidian                                                     | One real OAuth and one real MCP call pass                 |
 | **3. Gated vendors first**   | Gmail, Google Calendar, Outlook, Slack, Salesforce, HubSpot                                                                           | Reviews submitted                                         |
-| **4. Breadth**               | All other connectors, automations and models; F10, P8                                                                                 | Every name passes its own test                            |
+| **4. Breadth**               | All other connectors, automations and models; F10                                                                                     | Every name passes its own test                            |
 | **5. Launch evidence**       | F11, P10, Zoom, Google Meet, Microsoft Teams; waiting for reviews                                                                     | 49 of 49 ticked; owner turns on `SITE_LIVE`               |
 
 **Parallel lanes (A and D start in Wave 1, B and C once F2 is merged, E at any time):**
@@ -578,7 +580,7 @@ Accessed 2026-12-12. Pages marked [read] were read by a fetch tool that may shor
 - **B. OAuth and REST:** F3 → F4 → Outlook → Teams chat; Gmail → Google Calendar → Google Drive and Docs; Slack, Jira, Asana, HubSpot, Salesforce, Pipedrive, Trello, GitHub, Discord, Webhooks.
 - **C. MCP:** F5 → F6 → Linear → MCP, Notion, ClickUp, Monday, Todoist, Zapier, Make, n8n.
 - **D. Models:** F8 → F9 → Ollama → LM Studio, endpoint, API-key providers, ChatGPT, OpenCode, MLX → F10.
-- **E. Mac-local and fixes:** Apple items, Things, Obsidian, Google Meet, P5–P9.
+- **E. Mac-local and fixes:** Apple items, Things, Obsidian, Google Meet, P5–P7, P9.
 
 Coverage and totals check, run from the `lintel-web` root:
 
@@ -590,23 +592,23 @@ const s = fs.readFileSync("docs/redesign/APP-LAUNCH-SCOPE.md", "utf8");
 const secs = [...s.matchAll(/^### (.+)\n([\s\S]*?)(?=^##)/gm)].filter((x) => !/^\d/.test(x[1]));
 const h = secs.map((x) => x[1]), cat = h.filter((x) => !/^[FP]\d+\. /.test(x));
 console.log({ names: names.length, missing: names.filter((n) => !cat.includes(n)), extra: cat.filter((n) => !names.includes(n)), dup: h.filter((n, i) => h.indexOf(n) !== i) });
-const t = {}; for (const [, n, b] of secs) { const e = [...b.matchAll(/\*\*Effort: ([SML])\.\*\*/g)]; if (e.length !== 1) console.log("effort?", n);
-  const g = /^F\d/.test(n) ? "F" : /^P\d/.test(n) ? "P" : "catalog"; (t[g] ??= { S: 0, M: 0, L: 0 })[e[0][1]]++; } console.log(t);'
+const t = {}; for (const [, n, b] of secs) { const e = [...b.matchAll(/\*\*Effort: ([SML]|none)\.\*\*/g)]; if (e.length !== 1) console.log("effort?", n);
+  const g = /^F\d/.test(n) ? "F" : /^P\d/.test(n) ? "P" : "catalog"; (t[g] ??= { S: 0, M: 0, L: 0, none: 0 })[e[0][1]]++; } console.log(t);'
 ```
 
 ## 13. Total effort
 
-| Group                       |      S |      M |      L |  Items | Days (low–high) |
-| --------------------------- | -----: | -----: | -----: | -----: | --------------: |
-| Shared foundations (F1–F11) |      1 |      5 |      5 |     11 |          66–118 |
-| Catalog names (49)          |     19 |     25 |      5 |     49 |         164–332 |
-| Product claims (P1–P10)     |      5 |      2 |      3 |     10 |           40–76 |
-| **Total**                   | **25** | **32** | **13** | **70** |     **270–526** |
+| Group                              |      S |      M |      L |  Items | Days (low–high) |
+| ---------------------------------- | -----: | -----: | -----: | -----: | --------------: |
+| Shared foundations (F1–F11)        |      1 |      5 |      5 |     11 |          66–118 |
+| Catalog names (49)                 |     19 |     25 |      5 |     49 |         164–332 |
+| Product claims (P1–P10 without P8) |      5 |      1 |      3 |      9 |           36–68 |
+| **Total**                          | **25** | **31** | **13** | **69** |     **266–518** |
 
-Conversion: S = 1–3, M = 4–8, L = 9–15 focused engineer-days. Midpoint: **398 days**. No contingency is added.
+Conversion: S = 1–3, M = 4–8, L = 9–15 focused engineer-days. Midpoint: **392 days**. No contingency is added. P8 is left out because launch does not need it; with it, the total is 270–526.
 
-- **One lane:** 270–526 working days, about 54–105 weeks.
-- **Four equal lanes (A–D, sharing E):** at least 68–132 working days, about 14–26 weeks. This is a floor: it assumes even splitting and ignores review and merge time.
+- **One lane:** 266–518 working days, about 53–104 weeks.
+- **Four equal lanes (A–D, sharing E):** at least 67–130 working days, about 13–26 weeks. This is a floor: it assumes even splitting and ignores review and merge time.
 - **Longest dependency chain:** F2 → F3 → F5 → F6 → Zapier → F11, 49–83 working days (F4 runs beside F3). More lanes cannot beat it.
 
 **External calendar lead time (separate, runs in parallel, not in the days above):**

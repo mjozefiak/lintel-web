@@ -12,13 +12,13 @@ v7 shows 49 models, call apps, integrations and automations as available. Most a
 - Each name has its own claim. The new status `shipped-at-launch` (SHAPE calls it `gated`) may render anywhere on a preview, is left out of JSON-LD and `llms.txt`, and blocks `SITE_LIVE`.
 - A claim becomes `shipped` when the feature is in a published release, betas included ([ADR 0005](0005-betas-and-changelog.md)), and someone has checked it there.
 - **The site stays `noindex` until the official app release that ships proactive actions.** `SITE_LIVE` is a manual switch that only the owner sets.
-- The planned `scripts/launch-gate.mjs` stops a live deploy while any claim blocks. A name that has not shipped holds the launch; removing it instead needs a new owner decision.
+- The planned `scripts/launch-gate.mjs` stops a live deploy while any claim blocks. It is tested by running the script with `SITE_LIVE=1` for that one command, never by switching on the repository variable. A name that has not shipped holds the launch; removing it instead needs a new owner decision.
 - Dates never stop a deploy: an overdue fact fails a check, not the upload, because `/appcast.xml` ships in the same deploy.
 - **There is no launch without actions.** The fallback mode of `SHAPE-v6.md` §8 (`:479-483`) is moot: no second hero and no second set of copy.
 
 ## Consequences
 
-- The launch date depends on the app (the app scope estimates 270 to 526 engineer-days).
+- The launch date depends on the app (the app scope estimates 266 to 518 engineer-days).
 - Previews are public to anyone with the link and describe unbuilt features. `noindex` by header, meta tag and `robots.txt` is the protection.
 - A stopped live deploy also holds back a new update feed until `main` is fixed; the last deploy stays online.
 

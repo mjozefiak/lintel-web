@@ -111,11 +111,13 @@ In `mascot-v2`, `singing` and `hop` are not states of their own. v7 builds them 
 - **Animate `transform` and `opacity` only.** Hum must never shift the layout.
 - **Reduced motion:** with `prefers-reduced-motion: reduce`, nothing moves. Each state shows its still pose, the thinking arc becomes a static half ring, and Hum changes seats without a hop.
 - **Pause:** loops longer than 5 s need a visible Pause control. v7 has one in the navigation. Also pause Hum when it is off screen or the tab is hidden.
-- **One Hum per page in motion.** In v7 a single Hum travels from the hero to the sound band to the corner button.
+- **One Hum per page.** In v7 a single Hum travels from the hero to the sound band to the corner button. On other pages that show Hum in their content, that place is a fourth seat for the same Hum: it starts there in the page's pose and moves to the corner once the visitor has scrolled past the seat. Two Hums are never on screen together. (Default; spec open question Q16.)
 - **Without JavaScript,** Hum stays in the hero and the CSS animation still runs.
 - Breathing takes 4 s, blinking 5.5 s, the halo sweep 1.1 s and a hop 1.2 to 1.4 s.
 
 ## Where Hum appears
+
+On the site, the changelog and 404 poses below are the page's content seat (see Motion).
 
 | Place            | Pose and size                          | Note                                                                  |
 | ---------------- | -------------------------------------- | --------------------------------------------------------------------- |
@@ -129,7 +131,7 @@ In `mascot-v2`, `singing` and `hop` are not states of their own. v7 builds them 
 - Hum is always decorative: `aria-hidden="true" focusable="false"`. The text next to it carries the meaning.
 - In v7's corner button, the `<button>` has the label and Hum inside it is hidden from screen readers.
 - A caption that says what Lintel does is a claim and must be registered.
-- The English OG candidate uses the v7 headline (`prototypes/v7/src/body.html:48`). The Polish one uses a draft (`SHAPE-v6.md:68`), because v7 has no Polish headline yet. Both should follow the final copy. They do not replace `public/og/`.
+- The English OG candidate uses the v7 headline (`prototypes/v7/src/body.html:48`). The Polish one uses a draft (`SHAPE-v6.md:68`), because v7 has no Polish headline yet. Both should follow the final copy. They do not replace `public/og/` by themselves; step 5.2 of the site spec makes the final images.
 - The "Meetings you record appear here." example comes from the app. This sheet does not propose changing the app.
 
 ## Icon options
@@ -166,15 +168,15 @@ Three things to handle in that PR:
 
 ## Do and don't
 
-| Do                                                    | Don't                                                 |
-| ----------------------------------------------------- | ----------------------------------------------------- |
-| Use the file that matches the theme                   | Put the dark-theme Hum on a light page (2.0:1)        |
-| Use the small drawings below 48 px                    | Shrink the full drawing to 16 px; the eyes blur       |
-| Keep the Lintel logo in the navigation and the footer | Put eyes on the mark, or use Hum as the logo          |
-| Let Hum react to what the page is doing               | Use `error` or `sleeping` as decoration               |
-| Show one Hum at a time                                | Build crowds, or give Hum a family                    |
-| Keep Hum flat, in the approved colours                | Add gradients, glow, new colours, arms, hats or 3D    |
-| Say "Hum" or "it"                                     | Call Hum an assistant, a bot or a meeting participant |
+| Do                                                            | Don't                                                 |
+| ------------------------------------------------------------- | ----------------------------------------------------- |
+| Use the file that matches the theme                           | Put the dark-theme Hum on a light page (2.0:1)        |
+| Use the small drawings below 48 px                            | Shrink the full drawing to 16 px; the eyes blur       |
+| Keep the Lintel logo in the navigation and the footer         | Put eyes on the mark, or use Hum as the logo          |
+| Let Hum react to what the page is doing                       | Use `error` or `sleeping` as decoration               |
+| Show one Hum at a time, also when it sits in the page content | Build crowds, or give Hum a family                    |
+| Keep Hum flat, in the approved colours                        | Add gradients, glow, new colours, arms, hats or 3D    |
+| Say "Hum" or "it"                                             | Call Hum an assistant, a bot or a meeting participant |
 
 The last rule protects the product's promise that no bot joins the meeting.
 
@@ -194,7 +196,7 @@ Still in force: no `style=""`, no gradients, filters, masks or text inside the S
 ## Open questions
 
 1. **Which icon?** The default until you answer is A, so nothing changes.
-2. **Should the OG image show Hum?** The default is to keep the current images. They still use the old v5.1 design, so they need replacing before launch either way.
+2. **Should the OG image show Hum?** Default: yes, step 5.2 of the site spec replaces the current images, which still use the old v5.1 design (spec open question Q17). Until then nothing changes.
 3. **Should Hum appear on the privacy and comparison pages?** SHAPE §7 says no, and owner decision 8 says Hum is used widely. My default: only the corner button there, with no poses in the content.
 4. **Should the macOS app use Hum?** This sheet assumes no.
 

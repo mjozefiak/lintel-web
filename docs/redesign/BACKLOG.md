@@ -1,20 +1,21 @@
 # Backlog: site redesign (v7) and the app work behind it
 
-Date: 2026-12-12. **Drafts only: no GitHub issues were created.** Source of truth: [the redesign spec](../specs/2026-12-12-site-redesign.md) ("spec"; `:n` is a line number in it) and [APP-LAUNCH-SCOPE.md](APP-LAUNCH-SCOPE.md) ("app scope").
+Date: 2026-12-12. **Drafts only: no GitHub issues were created.** Source of truth: [the redesign spec](../specs/2026-12-12-site-redesign.md) ("spec") and [APP-LAUNCH-SCOPE.md](APP-LAUNCH-SCOPE.md) ("app scope").
 
 ## Rules for every PR
 
-- One `feat/` branch per step, based on `main`, one PR, step number in the body. No step is renumbered, merged, split or added.
+- One `feat/` branch per step, based on `main`, one PR, step number in the body. Step numbers never change; 0.2b and 2.7b were added after the independent review.
+- **0.2 goes first and is urgent**, then 0.1. This is the only place where the order is not numeric.
 - Full gate: `pnpm lint`, `typecheck`, `test`, `build`, `test:e2e`, `lhci`, plus `pnpm size`. Docs-only PRs say so. UI PRs carry `needs-qa`. No step sets `SITE_LIVE`.
-- **Risk-high** (spec's set: 0.2, 0.3, 0.5, 0.6, 0.8, 5.5): opus plus independent review by someone else, no self-QA.
+- **Risk-high** (spec's set: 0.2, 0.2b, 0.3, 0.5, 0.6, 0.8, 2.7b, 5.5): opus plus independent review by someone else, no self-QA.
 - **Shared page tests** (steps publishing a page): axe in both themes, five widths, no shift, reduced motion, no JavaScript, EN/PL key parity.
-- **†** marks what this backlog adds to the spec (a dependency or a file the spec's list omits). Each is explained under [Problems found](#problems-found).
+- "Depends on" is exactly what the spec says. The dependencies this backlog used to add (†) are in the spec now.
 
 ## Binding decisions this backlog follows
 
 - **33 pages per language**, ids and slugs from `prototypes/v7/tools/sitemap-table.md` (source `src/sitemap.mjs`). Polish slugs override SHAPE `:7`, `:16`, `:524`, `:547` (English slugs) and SHAPE §2's 29 pages.
 - **Theme toggle stays**, system default: overrides SHAPE `:492`, `:503`, `:515`, `:547` and BRIEF A6.
-- **A beta counts as shipped**, which settles what BRIEF A2, SHAPE §6 and SHAPE Q10 left pending: `BACKWARD_COMPATIBILITY.md:13` ("non-prerelease") changes in steps 0.2 and 0.10. `no-bot`, `speakers` and the other shipped claims still need `verifiedIn`, checked on the release.
+- **A beta counts as shipped**, which settles what BRIEF A2, SHAPE §6 and SHAPE Q10 left pending: `BACKWARD_COMPATIBILITY.md:13` ("non-prerelease") changes in step 0.2 (the rule) and 0.10 (the label, spec Q2). `no-bot`, `speakers` and the other shipped claims still need `verifiedIn`, checked on the release.
 - **Every name ships natively** before `SITE_LIVE`: overrides SHAPE `:405`, `:408` and research H §5a–5c (Zapier, webhook and endpoint shortcuts). Claim status SHAPE calls `gated` is `shipped-at-launch`.
 - **No launch without actions:** the fallback mode of SHAPE §8 (`:479-483`) is moot. No second hero, no second copy.
 - **Logo risk accepted**, with trademark note and llama.cpp credit on the legal page. **Hum** is used widely; the Lintel logo does not change.
@@ -32,56 +33,58 @@ Date: 2026-12-12. **Drafts only: no GitHub issues were created.** Source of trut
 
 ### Order
 
-Rows are in execution order (numeric order satisfies every dependency). "Wave" is the earliest slot under the strict shared-file rule.
+Rows are in execution order: 0.2 is first, and 0.2b waits until after 1.2 because it has time to spare (it can move up to any point after 0.1; the app needs it before its F5 is released). Every dependency points to an earlier row. "Wave" is the earliest slot under the strict shared-file rule.
 
-| Step | PR title                                                     | Depends on                                     | Agent (model / effort) | Wave |
-| ---- | ------------------------------------------------------------ | ---------------------------------------------- | ---------------------- | ---: |
-| 0.1  | docs(web): land the v7 redesign documents                    | —                                              | sonnet / low           |    1 |
-| 0.2  | feat(web): land the update feed and shared release rule      | 0.1                                            | opus / medium          |    2 |
-| 0.3  | fix(web): drop COOP to fix mobile blocking time              | 0.2                                            | opus / medium          |    3 |
-| 0.4  | ci(web): preview deploys for pull requests                   | 0.2                                            | sonnet / medium        |    4 |
-| 0.5  | feat(web): one CSP rule per page                             | 0.3, 0.4                                       | opus / high            |    5 |
-| 0.6  | feat(web): page registry, Polish slugs and per-locale routes | 0.5                                            | opus / high            |    6 |
-| 0.7  | feat(web): product catalog and per-name claims               | 0.1                                            | opus / high            |    4 |
-| 0.8  | feat(web): launch gate in the deploy                         | 0.2, 0.6, 0.7                                  | opus / high            |    7 |
-| 0.9  | build(web): token pipeline from tokens.dtcg.json             | 0.1                                            | sonnet / medium        |    2 |
-| 0.10 | feat(web): beta label and changelog data                     | 0.2                                            | sonnet / high          |    8 |
-| 0.11 | ci(web): quality gates for many pages                        | 0.3, 0.6                                       | sonnet / medium        |    8 |
-| 1.1  | feat(web): system theme and motion controls                  | 0.6, 0.9                                       | opus / medium          |    9 |
-| 1.2  | feat(web): base styles and UI building blocks                | 1.1                                            | sonnet / high          |   10 |
-| 1.3  | feat(web): header and menus                                  | 1.2                                            | sonnet / high          |   11 |
-| 1.4  | feat(web): footer and back-to-top button                     | 1.2                                            | sonnet / medium        |   12 |
-| 1.5  | feat(web): logo sprite and Logo component                    | 0.7, 1.2                                       | sonnet / medium        |   13 |
-| 1.6  | feat(web): Hum mascot component                              | 1.2                                            | opus / high            |   14 |
-| 1.7  | feat(web): sound band                                        | 1.2                                            | opus / medium          |   15 |
-| 1.8  | feat(web): Hum journey between hero, band and corner         | 1.4, 1.6, 1.7                                  | opus / high            |   16 |
-| 2.1  | feat(web): feature template and Dictation page               | 0.7, 0.10, 0.11, 1.3, 1.4, 1.8                 | opus / high            |   17 |
-| 2.2  | feat(web): Meeting notes page                                | 2.1                                            | sonnet / medium        |   18 |
-| 2.3  | feat(web): Meeting actions page and hero story demo          | 2.1                                            | opus / medium          |   19 |
-| 2.4  | feat(web): Launcher page                                     | 2.1                                            | sonnet / medium        |   20 |
-| 2.5  | feat(web): Models page                                       | 1.5, 2.1                                       | sonnet / medium        |   21 |
-| 2.6  | feat(web): Integrations page                                 | 1.5, 2.1                                       | sonnet / medium        |   22 |
-| 2.7  | feat(web): v7 home page                                      | 2.2, 2.3, 2.4, 2.5, 2.6                        | opus / high            |   23 |
-| 3.1  | feat(web): Privacy page                                      | 2.1                                            | sonnet / high          |   24 |
-| 3.2  | feat(web): Download page                                     | 2.1, 0.10                                      | sonnet / medium        |   25 |
-| 3.3  | feat(web): Changelog page                                    | 2.1, 0.10                                      | sonnet / low           |   26 |
-| 3.4  | feat(web): bilingual 404 in the v7 design                    | 2.1                                            | sonnet / low           |   18 |
-| 3.5  | feat(web): About page                                        | 2.1                                            | sonnet / low           |   27 |
-| 3.6  | feat(web): Docs page                                         | 2.1                                            | sonnet / medium        |   28 |
-| 3.7  | feat(web): FAQ page with shared answers                      | 2.1 + 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 3.1, 3.2 † | sonnet / medium        |   29 |
-| 3.8  | feat(web): Legal page and removal of the old design          | 2.1, 2.7, 3.4                                  | sonnet / high          |   30 |
-| 4.1  | feat(web): comparison hub, template and Granola              | 2.1                                            | opus / high            |   31 |
-| 4.2  | feat(web): Otter, Fireflies and Circleback comparisons       | 4.1                                            | sonnet / high          |   32 |
-| 4.3  | feat(web): dictation app comparisons                         | 4.1                                            | sonnet / high          |   33 |
-| 4.4  | feat(web): Raycast comparison                                | 4.1                                            | sonnet / high          |   34 |
-| 4.5  | feat(web): alternatives template and five pages              | 4.1                                            | sonnet / high          |   35 |
-| 4.6  | feat(web): best-apps template and three pages                | 4.1                                            | sonnet / high          |   36 |
-| 5.1  | feat(web): structured data check and llms.txt                | 2.1–4.6 (all)                                  | sonnet / high          |   37 |
-| 5.2  | feat(web): sharing images and icons                          | 2.1–4.6 (all)                                  | sonnet / medium        |   38 |
-| 5.3  | test(web): cross-browser and assistive technology pass       | 2.1–4.6 (all)                                  | opus / high            |   39 |
-| 5.4  | chore(web): launch audit                                     | 5.1, 5.2, 5.3 + 0.8 †                          | opus / high            |   40 |
-| 5.5  | feat(web): mark remaining claims shipped for launch          | 5.4 + 0.8 †                                    | opus / medium          |   41 |
-| 5.6  | docs(web): archive the redesign delta as capability specs    | 5.5                                            | sonnet / low           |   42 |
+| Step | PR title                                                     | Depends on                     | Agent (model / effort) | Wave |
+| ---- | ------------------------------------------------------------ | ------------------------------ | ---------------------- | ---: |
+| 0.2  | feat(web): land the update feed and shared release rule      | —                              | opus / medium          |    1 |
+| 0.1  | docs(web): land the v7 redesign documents                    | 0.2                            | sonnet / low           |    2 |
+| 0.3  | fix(web): drop COOP to fix mobile blocking time              | 0.2                            | opus / medium          |    3 |
+| 0.4  | ci(web): preview deploys for pull requests                   | 0.1, 0.2                       | sonnet / medium        |    4 |
+| 0.5  | feat(web): one CSP rule per page                             | 0.3, 0.4                       | opus / high            |    5 |
+| 0.6  | feat(web): page registry, Polish slugs and per-locale routes | 0.5                            | opus / high            |    6 |
+| 0.7  | feat(web): product catalog and per-name claims               | 0.1                            | opus / high            |    4 |
+| 0.8  | feat(web): launch gate in the deploy                         | 0.2, 0.6, 0.7                  | opus / high            |    7 |
+| 0.9  | build(web): token pipeline from tokens.dtcg.json             | 0.1                            | sonnet / medium        |    3 |
+| 0.10 | feat(web): beta label and changelog data                     | 0.2, 0.4                       | sonnet / high          |    8 |
+| 0.11 | ci(web): quality gates for many pages                        | 0.3, 0.6                       | sonnet / medium        |    8 |
+| 1.1  | feat(web): system theme and motion controls                  | 0.6, 0.9                       | opus / medium          |    7 |
+| 1.2  | feat(web): base styles and UI building blocks                | 1.1                            | sonnet / high          |    8 |
+| 0.2b | feat(web): OAuth client metadata document for the app        | 0.1, 0.2                       | opus / medium          |    9 |
+| 1.3  | feat(web): header and menus                                  | 1.2                            | sonnet / high          |    9 |
+| 1.4  | feat(web): footer and back-to-top button                     | 1.2                            | sonnet / medium        |   10 |
+| 1.5  | feat(web): logo sprite and Logo component                    | 0.7, 1.2                       | sonnet / medium        |   11 |
+| 1.6  | feat(web): Hum mascot component                              | 1.2                            | opus / high            |   12 |
+| 1.7  | feat(web): sound band                                        | 1.2                            | opus / medium          |   13 |
+| 1.8  | feat(web): Hum journey between its four seats                | 1.4, 1.6, 1.7                  | opus / high            |   14 |
+| 2.1  | feat(web): feature template and Dictation page               | 0.7, 0.10, 0.11, 1.3, 1.4, 1.8 | opus / high            |   15 |
+| 2.2  | feat(web): Meeting notes page                                | 2.1                            | sonnet / medium        |   16 |
+| 2.3  | feat(web): Meeting actions page and hero story demo          | 2.1                            | opus / medium          |   17 |
+| 2.4  | feat(web): Launcher page                                     | 2.1                            | sonnet / medium        |   18 |
+| 2.5  | feat(web): Models page                                       | 1.5, 2.1                       | sonnet / medium        |   19 |
+| 2.6  | feat(web): Integrations page                                 | 1.5, 2.1                       | sonnet / medium        |   20 |
+| 2.7  | feat(web): v7 home page                                      | 2.2, 2.3, 2.4, 2.5, 2.6        | opus / high            |   21 |
+| 2.7b | refactor(web): remove the old home page's code               | 2.7                            | opus / medium          |   22 |
+| 3.1  | feat(web): Privacy page                                      | 2.1                            | sonnet / high          |   23 |
+| 3.2  | feat(web): Download page                                     | 0.10, 2.1                      | sonnet / medium        |   24 |
+| 3.3  | feat(web): Changelog page                                    | 0.10, 2.1                      | sonnet / low           |   25 |
+| 3.4  | feat(web): bilingual 404 in the v7 design                    | 2.1                            | sonnet / low           |   16 |
+| 3.5  | feat(web): About page                                        | 2.1                            | sonnet / low           |   26 |
+| 3.6  | feat(web): Docs page                                         | 2.1                            | sonnet / medium        |   27 |
+| 3.7  | feat(web): FAQ page with shared answers                      | 2.1                            | sonnet / medium        |   28 |
+| 3.8  | feat(web): Legal page and removal of the old design          | 2.1, 2.7b, 3.4                 | sonnet / high          |   29 |
+| 4.1  | feat(web): comparison hub, template and Granola              | 2.1                            | opus / high            |   30 |
+| 4.2  | feat(web): Otter, Fireflies and Circleback comparisons       | 4.1                            | sonnet / high          |   31 |
+| 4.3  | feat(web): dictation app comparisons                         | 4.1                            | sonnet / high          |   32 |
+| 4.4  | feat(web): Raycast comparison                                | 4.1                            | sonnet / high          |   33 |
+| 4.5  | feat(web): alternatives template and five pages              | 4.1                            | sonnet / high          |   34 |
+| 4.6  | feat(web): best-apps template and three pages                | 4.1                            | sonnet / high          |   35 |
+| 5.1  | feat(web): structured data check and llms.txt                | 2.1–4.6 (all)                  | sonnet / high          |   36 |
+| 5.2  | feat(web): sharing images and icons                          | 2.1–4.6 (all)                  | sonnet / medium        |   37 |
+| 5.3  | test(web): cross-browser and assistive technology pass       | 2.1–4.6 (all)                  | opus / high            |   38 |
+| 5.4  | chore(web): launch audit                                     | 0.2b, 0.8, 5.1, 5.2, 5.3       | opus / high            |   39 |
+| 5.5  | feat(web): mark remaining claims shipped for launch          | 5.4                            | opus / medium          |   40 |
+| 5.6  | docs(web): archive the redesign delta as capability specs    | 5.5                            | sonnet / low           |   41 |
 
 ### PR drafts
 
@@ -91,19 +94,30 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 
 **0.1 · `docs(web): land the v7 redesign documents`** (spec step 0.1)
 
-- Files: `docs/`, `AGENTS.md`, `.ai/agentic.config.json`, `eslint.config.mjs`, `.prettierignore`
-- Tests: Full gate; `out/` unchanged.
+- Files: `docs/`, `AGENTS.md`, BC, `.ai/agentic.config.json`, `eslint.config.mjs`, `.prettierignore`
+- Tests: Full gate; **`pnpm lint` green** (red on this branch today: ignore `docs/redesign/prototypes`, `docs/redesign/mascot*` and, for Prettier, `docs/research/2026-12-redesign`; format five markdown files in `docs/redesign/`); `out/` unchanged.
+- Rebase on `main` after 0.2. Only `AGENTS.md` and BC were changed on both branches.
 - Agent: sonnet / low.
-- Depends on: —
+- Depends on: 0.2
 - Parallel with: nothing
 
 **0.2 · `feat(web): land the update feed and shared release rule`** (spec step 0.2)
 
-- Files: `scripts/lib/{appcast,releases,feed-probe,headers}.mjs`, `scripts/{postbuild,check-feed}.mjs`, `lib/release.ts`, `deploy.yml`, BC §1–2, `AGENTS.md`, ADR 0002, cloudflare-setup (15 files on `origin/feat/appcast-feed`)
+- Files: `scripts/lib/{appcast,releases,feed-probe,headers}.mjs`, `scripts/{postbuild,check-feed}.mjs`, `lib/release.ts`, `deploy.yml`, BC §1–3, `AGENTS.md`, ADR 0002, cloudflare-setup (15 files on `origin/feat/appcast-feed`)
 - Tests: `appcast`, `release`, `workflows` unit tests; SHA-256 of the live `/appcast.xml` against the release asset.
+- Same PR, two text corrections: no "no beta label" wording in BC §2; secret name `LINTEL_WEB_DISPATCH_TOKEN` in BC §3.
+- **Urgent:** the published beta asks for this feed and gets a 404. Based on `main`, not on `feat/redesign-prep`. If only mobile blocking time fails in Lighthouse (the failure 0.3 removes), say so and let the owner decide.
 - Agent: opus / medium. Risk-high: public feed compiled into every app build. Independent review.
-- Depends on: 0.1
-- Parallel with: 0.9
+- Depends on: —
+- Parallel with: nothing
+
+**0.2b · `feat(web): OAuth client metadata document for the app`** (spec step 0.2b)
+
+- Files: `public/client-metadata.json`, `scripts/postbuild.mjs`, `scripts/lib/headers.mjs`, BC §1
+- Tests: `postbuild`, `headers` unit: missing file, invalid JSON or wrong `client_id` fails the build; content type; live address returns the committed bytes.
+- Agent: opus / medium. Risk-high: an address that can never move once an app release uses it. Independent review. Needs the redirect addresses from the app side.
+- Depends on: 0.1, 0.2
+- Parallel with: 0.4, 0.9, 0.11, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 5.2
 
 **0.3 · `fix(web): drop COOP to fix mobile blocking time`** (spec step 0.3)
 
@@ -116,10 +130,10 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 **0.4 · `ci(web): preview deploys for pull requests`** (spec step 0.4)
 
 - Files: `.github/workflows/preview.yml`, `tests/unit/workflows.test.ts`, ADR 0002, cloudflare-setup
-- Tests: No `SITE_LIVE`, forks skipped, never `main`; preview answers `noindex`.
+- Tests: `GITHUB_REPO` set from `RELEASE_REPO`; no `SITE_LIVE`, forks skipped, never `main`; preview answers `noindex`.
 - Agent: sonnet / medium. Recommend independent review: new workflow with deploy secrets.
-- Depends on: 0.2
-- Parallel with: 0.7, 0.9, 0.10
+- Depends on: 0.1, 0.2
+- Parallel with: 0.2b, 0.7, 0.9
 
 **0.5 · `feat(web): one CSP rule per page`** (spec step 0.5)
 
@@ -131,27 +145,28 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 
 **0.6 · `feat(web): page registry, Polish slugs and per-locale routes`** (spec step 0.6)
 
-- Files: `app/**`, `templates/{home,legal}-v5.tsx`, `content/{pages,nav}.ts`, `lib/{seo,crawl,jsonld,i18n}.ts`, `headers.mjs`, `components/{Nav,Footer}.tsx`, `size.mjs`, `lighthouserc.mobile.cjs`, ADR 0004, BC §1, cloudflare-setup
-- Tests: `pages`, `seo`, `crawl`, `jsonld` unit; `seo.spec.ts`: alternates, redirect, `/pl/vs/` 404.
+- Files: `app/**`, `templates/{home,legal}-v5.tsx`, `content/{pages,nav}.ts`, `lib/{seo,crawl,jsonld,i18n}.ts`, `headers.mjs`, `components/{Nav,Footer}.tsx`, `scripts/{size,serve}.mjs`, `headers.test.ts`, `a11y.spec.ts`, `lighthouserc.mobile.cjs`, ADR 0004, BC §1, cloudflare-setup
+- Tests: `pages`, `seo`, `crawl`, `jsonld` unit; `seo.spec.ts`: alternates, redirect (the local server reads `out/_redirects`), `/pl/vs/` 404; the accessibility test checks the `h1` first.
 - Agent: opus / high. Risk-high: public URLs. Independent review.
 - Depends on: 0.5
 - Parallel with: 0.9
 
 **0.7 · `feat(web): product catalog and per-name claims`** (spec step 0.7)
 
-- Files: `content/{catalog,claims,facts,en,pl}.ts`, `lib/jsonld.ts`, claims-audit, BC §5
-- Tests: `content`, `demos-content`, `jsonld`, `catalog` unit; 47 unshipped names listed.
+- Files: `content/{catalog,claims,facts,en,pl}.ts`, `app/globals.css`, `docs/redesign/copy/home.{en,pl}.md`, `lib/jsonld.ts`, claims-audit, BC §5
+- Tests: `content`, `demos-content`, `jsonld`, `catalog` unit; 47 unshipped names listed. The old home shows three numbers.
+- Settles the Gemini text (API key), the group title (default of spec Q4) and the deck's claim tags.
 - Agent: opus / high. 49 claims with exact starting statuses; drives the launch gate. Recommend independent review (BC §5).
 - Depends on: 0.1
-- Parallel with: 0.4, 0.9, 0.11, 1.1, 1.2, 1.3, 1.4, 1.6, 1.7, 1.8
+- Parallel with: 0.4, 0.9, 0.11, 1.2, 1.3, 1.4, 1.6, 1.7, 1.8
 
 **0.8 · `feat(web): launch gate in the deploy`** (spec step 0.8)
 
 - Files: `scripts/launch-gate.mjs`, `.github/workflows/{deploy,ci,freshness}.yml`, claims-audit, BC §3
-- Tests: `launch-gate`, `workflows` unit; a `SITE_LIVE=1` test run stops before upload.
+- Tests: `launch-gate`, `workflows` unit; `SITE_LIVE=1 node scripts/launch-gate.mjs` fails with the list. **Never switch on the repository variable to test this.**
 - Agent: opus / high. Risk-high: can stop every deploy, and the update feed with it. Independent review.
 - Depends on: 0.2, 0.6, 0.7
-- Parallel with: 0.9, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 5.1, 5.2
+- Parallel with: 0.9, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 5.1, 5.2
 
 **0.9 · `build(web): token pipeline from tokens.dtcg.json`** (spec step 0.9)
 
@@ -159,15 +174,15 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Tests: `tokens`, `contrast` unit; site CSS unchanged.
 - Agent: sonnet / medium.
 - Depends on: 0.1
-- Parallel with: 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.10, 0.11
+- Parallel with: 0.2b, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.10, 0.11
 
 **0.10 · `feat(web): beta label and changelog data`** (spec step 0.10)
 
-- Files: `lib/{release,changelog}.ts`, `scripts/lib/releases.mjs`, `release.snapshot.json`, ADR 0005, BC §2, old download section†
-- Tests: `release`, `changelog` unit: beta/stable, no checksum, hostile text, strict mode.
+- Files: `lib/{release,changelog}.ts`, `scripts/lib/releases.mjs`, `release.snapshot.json`, ADR 0005, BC §2, old download section and its strings
+- Tests: `release`, `changelog` unit: beta/stable, no checksum, hostile text, strict mode; the preview reads the newest beta from GitHub.
 - Agent: sonnet / high. Parses untrusted release text. Recommend independent review (BC §2).
-- Depends on: 0.2
-- Parallel with: 0.4, 0.9, 0.11, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8
+- Depends on: 0.2, 0.4
+- Parallel with: 0.9, 0.11, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8
 
 **0.11 · `ci(web): quality gates for many pages`** (spec step 0.11)
 
@@ -175,17 +190,17 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Tests: `size.test.ts`; every published template has a Lighthouse URL; CI jobs under 20 min.
 - Agent: sonnet / medium.
 - Depends on: 0.3, 0.6
-- Parallel with: 0.7, 0.9, 0.10, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8
+- Parallel with: 0.2b, 0.7, 0.9, 0.10, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8
 
 #### Phase 1: shell
 
 **1.1 · `feat(web): system theme and motion controls`** (spec step 1.1)
 
-- Files: `lib/{boot,theme,motion}.ts`, `components/shell/`, `components/{Nav,ThemeToggle}.tsx`, `app/globals.css`, `app/global-not-found.tsx`, `CODE_REVIEW.md`, `AGENTS.md`, test page `app/en/fixtures/`†
-- Tests: `theme` unit, `layout.spec.ts`: three themes with and without JS, blocked storage.
+- Files: `lib/{boot,theme,motion,seo}.ts`, `app/{en,pl}/layout.tsx`, `components/shell/`, `components/{Nav,ThemeToggle}.tsx`, `app/globals.css`, `app/global-not-found.tsx`, `CODE_REVIEW.md`, `AGENTS.md`, test pages `app/{en,pl}/fixtures/`, `scripts/{postbuild,serve}.mjs`, `playwright.config.ts`
+- Tests: `theme`, `postbuild` unit (no test page in `out/`), `layout.spec.ts`: three themes with and without JS, blocked storage, `color-scheme` and `theme-color` tags.
 - Agent: opus / medium. Inline head script, stored choices, no flash.
 - Depends on: 0.6, 0.9
-- Parallel with: 0.7, 0.10
+- Parallel with: 0.8, 0.10
 
 **1.2 · `feat(web): base styles and UI building blocks`** (spec step 1.2)
 
@@ -193,7 +208,7 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Tests: Axe both themes, forced colours, 320 px.
 - Agent: sonnet / high. Sets the patterns every later step copies.
 - Depends on: 1.1
-- Parallel with: 0.7, 0.8, 0.10, 0.11
+- Parallel with: 0.2b, 0.7, 0.8, 0.10, 0.11
 
 **1.3 · `feat(web): header and menus`** (spec step 1.3)
 
@@ -201,15 +216,15 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Tests: Keyboard, Escape, focus return, menu without JS, both languages at 320 px.
 - Agent: sonnet / high. Keyboard and focus behaviour.
 - Depends on: 1.2
-- Parallel with: 0.7, 0.8, 0.10, 0.11
+- Parallel with: 0.2b, 0.7, 0.8, 0.10, 0.11
 
 **1.4 · `feat(web): footer and back-to-top button`** (spec step 1.4)
 
 - Files: `components/shell/Footer.tsx`, `styles/shell.css`
-- Tests: Every published page linked; button never covers focus.
+- Tests: Every published page linked; llama.cpp credit and trademark line in both languages; no `llms.txt` link yet; button never covers focus.
 - Agent: sonnet / medium.
 - Depends on: 1.2
-- Parallel with: 0.7, 0.8, 0.10, 0.11
+- Parallel with: 0.2b, 0.7, 0.8, 0.10, 0.11
 
 **1.5 · `feat(web): logo sprite and Logo component`** (spec step 1.5)
 
@@ -217,7 +232,7 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Tests: All logos exist, unique ids, no `style`, contrast; page size recorded, inline or sprite decided.
 - Agent: sonnet / medium.
 - Depends on: 0.7, 1.2
-- Parallel with: 0.8, 0.10, 0.11, 2.1, 2.2, 2.3, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6
+- Parallel with: 0.2b, 0.8, 0.10, 0.11, 2.1, 2.2, 2.3, 2.4, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6
 
 **1.6 · `feat(web): Hum mascot component`** (spec step 1.6)
 
@@ -225,7 +240,7 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Tests: Geometry against `docs/brand/hum/assets/poses/`; no `style` in HTML; reduced motion.
 - Agent: opus / high. SVG states and engine under the CSP (ADR 0008).
 - Depends on: 1.2
-- Parallel with: 0.7, 0.8, 0.10, 0.11
+- Parallel with: 0.2b, 0.7, 0.8, 0.10, 0.11
 
 **1.7 · `feat(web): sound band`** (spec step 1.7)
 
@@ -233,33 +248,33 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Tests: Stops off screen, hidden, paused; CLS 0; task time at 4x CPU throttle.
 - Agent: opus / medium. Main-thread cost on slow phones.
 - Depends on: 1.2
-- Parallel with: 0.7, 0.8, 0.10, 0.11
+- Parallel with: 0.2b, 0.7, 0.8, 0.10, 0.11
 
-**1.8 · `feat(web): Hum journey between hero, band and corner`** (spec step 1.8)
+**1.8 · `feat(web): Hum journey between its four seats`** (spec step 1.8)
 
 - Files: `components/hum/{journey.ts,Seat.tsx}`
-- Tests: `hum.spec.ts`: one Hum at any scroll; no hero/band; fast scroll; pause mid-hop.
+- Tests: `hum.spec.ts`: one Hum at any scroll; four seats (spec Q16); pages with only a page seat or only the corner; fast scroll; pause mid-hop.
 - Agent: opus / high. Scroll, hop and pause interactions.
 - Depends on: 1.4, 1.6, 1.7
-- Parallel with: 0.7, 0.8, 0.10, 0.11
+- Parallel with: 0.2b, 0.7, 0.8, 0.10, 0.11
 
 #### Phase 2: product pages, then home
 
 **2.1 · `feat(web): feature template and Dictation page`** (spec step 2.1)
 
-- Files: `templates/feature.tsx`, `components/ui/StepRail.tsx`, `components/demos/dictation/`, `content/{en,pl}/dictation.ts`, routes, `content/pages.ts`
-- Tests: Shared page tests (below) and demo test.
+- Files: `templates/feature.tsx`, `components/ui/StepRail.tsx`, `components/demos/dictation/`, `content/{en,pl}/{dictation,answers}.ts`, `lib/seo.ts`, `playwright.config.ts`, routes, `content/pages.ts`
+- Tests: Shared page tests (below) and demo test, in WebKit and Firefox too; sharing title and text with fallback.
 - Agent: opus / high. First template; every page step follows it.
 - Depends on: 0.7, 0.10, 0.11, 1.3, 1.4, 1.8
-- Parallel with: 0.8, 1.5
+- Parallel with: 0.2b, 0.8, 1.5
 
 **2.2 · `feat(web): Meeting notes page`** (spec step 2.2)
 
 - Files: `components/demos/notes/`, `content/{en,pl}/meeting-notes.ts`, routes, `content/pages.ts`
-- Tests: Shared page tests; tabs demo.
+- Tests: Shared page tests; demo with two tabs, Notes and Transcript.
 - Agent: sonnet / medium.
 - Depends on: 2.1
-- Parallel with: 0.8, 1.5, 3.4
+- Parallel with: 0.2b, 0.8, 1.5, 3.4
 
 **2.3 · `feat(web): Meeting actions page and hero story demo`** (spec step 2.3)
 
@@ -267,7 +282,7 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Tests: Shared page tests; approve and undo.
 - Agent: opus / medium. Hero moves must stay within the ADR 0008 style rule.
 - Depends on: 2.1
-- Parallel with: 0.8, 1.5, 3.4
+- Parallel with: 0.2b, 0.8, 1.5, 3.4
 
 **2.4 · `feat(web): Launcher page`** (spec step 2.4)
 
@@ -275,7 +290,7 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Tests: Shared page tests; facts and add-on note.
 - Agent: sonnet / medium.
 - Depends on: 2.1
-- Parallel with: 0.8, 1.5, 3.4
+- Parallel with: 0.2b, 0.8, 1.5, 3.4
 
 **2.5 · `feat(web): Models page`** (spec step 2.5)
 
@@ -283,7 +298,7 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Tests: Shared page tests; exactly the 17 catalog names.
 - Agent: sonnet / medium.
 - Depends on: 1.5, 2.1
-- Parallel with: 0.8, 3.4
+- Parallel with: 0.2b, 0.8, 3.4
 
 **2.6 · `feat(web): Integrations page`** (spec step 2.6)
 
@@ -291,14 +306,22 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Tests: Shared page tests; all 32 names; strip stops by keyboard.
 - Agent: sonnet / medium.
 - Depends on: 1.5, 2.1
-- Parallel with: 0.8, 3.4
+- Parallel with: 0.2b, 0.8, 3.4
 
 **2.7 · `feat(web): v7 home page`** (spec step 2.7)
 
-- Files: `templates/home.tsx`, `content/{en,pl}/home.ts`, removal of `home-v5`, `components/sections/`, old demos, `app/demos.css`; `content/{claims,messages}.ts`, `deploy.yml`, claims-audit, cloudflare-setup, BC §3
-- Tests: Shared page tests; section order; H1 is LCP; Hum in three seats; budgets; owner QA.
-- Agent: opus / high. Largest page step: 12 sections, 14 copy notes, deletions, claim retirement. Recommend independent review (BC §3, `deploy.yml`).
+- Files: `templates/home.tsx`, `content/{en,pl}/home.ts`, routes, `components/Nav.tsx` (section links of the old header), `playwright.config.ts`, `layout`, `seo` and `smoke` browser tests, removal of `demos.spec.ts` and `field.spec.ts`
+- Tests: Shared page tests; section order; H1 is LCP; Hum in hero, band and corner; budgets; owner QA.
+- Agent: opus / high. Largest page step: 12 sections and the remaining copy notes. Deletions are in 2.7b.
 - Depends on: 2.2, 2.3, 2.4, 2.5, 2.6
+- Parallel with: 0.2b, 0.8, 3.4
+
+**2.7b · `refactor(web): remove the old home page's code`** (spec step 2.7b)
+
+- Files: removal of `home-v5`, `components/sections/`, old demos, `content/demos.ts`, `app/demos.css`, unused `lib/` modules and their tests; `content/{claims,facts,messages,en,pl}.ts`, `deploy.yml`, claims-audit, cloudflare-setup, BC §3
+- Tests: Full gate; no import of a deleted file; the text of every page is unchanged.
+- Agent: opus / medium. Risk-high: BC §3 and the deploy workflow. Independent review.
+- Depends on: 2.7
 - Parallel with: 3.4
 
 #### Phase 3: trust and help
@@ -309,23 +332,23 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Tests: Shared page tests; each table row has a claim; banned phrases absent.
 - Agent: sonnet / high. Privacy wording is binding.
 - Depends on: 2.1
-- Parallel with: 0.8, 1.5, 3.4
+- Parallel with: 0.2b, 0.8, 1.5, 3.4
 
 **3.2 · `feat(web): Download page`** (spec step 3.2)
 
 - Files: `templates/download.tsx`, `content/{en,pl}/download.ts`, `content/facts.ts`, routes, `content/pages.ts`
 - Tests: Shared page tests; beta, stable, no checksum, snapshot.
 - Agent: sonnet / medium.
-- Depends on: 2.1, 0.10
-- Parallel with: 0.8, 1.5, 3.4
+- Depends on: 0.10, 2.1
+- Parallel with: 0.2b, 0.8, 1.5, 3.4
 
 **3.3 · `feat(web): Changelog page`** (spec step 3.3)
 
 - Files: `templates/changelog.tsx`, `content/{en,pl}/changelog.ts`, routes, `content/pages.ts`
 - Tests: Shared page tests; `lang="en"` on PL; no raw HTML; empty state.
 - Agent: sonnet / low.
-- Depends on: 2.1, 0.10
-- Parallel with: 0.8, 1.5, 3.4
+- Depends on: 0.10, 2.1
+- Parallel with: 0.2b, 0.8, 1.5, 3.4
 
 **3.4 · `feat(web): bilingual 404 in the v7 design`** (spec step 3.4)
 
@@ -333,7 +356,7 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Tests: Status 404, own CSP, system theme, only published links.
 - Agent: sonnet / low.
 - Depends on: 2.1
-- Parallel with: 0.8, 1.5, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 3.1, 3.2, 3.3, 3.5, 3.6, 3.7, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6
+- Parallel with: 0.2b, 0.8, 1.5, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.7b, 3.1, 3.2, 3.3, 3.5, 3.6, 3.7, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6
 
 **3.5 · `feat(web): About page`** (spec step 3.5)
 
@@ -341,7 +364,7 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Tests: Shared page tests; `#source` and `#kod` reachable.
 - Agent: sonnet / low.
 - Depends on: 2.1
-- Parallel with: 0.8, 1.5, 3.4
+- Parallel with: 0.2b, 0.8, 1.5, 3.4
 
 **3.6 · `feat(web): Docs page`** (spec step 3.6)
 
@@ -349,33 +372,33 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Tests: Shared page tests; same unique anchors in both languages.
 - Agent: sonnet / medium.
 - Depends on: 2.1
-- Parallel with: 0.8, 1.5, 3.4
+- Parallel with: 0.2b, 0.8, 1.5, 3.4
 
 **3.7 · `feat(web): FAQ page with shared answers`** (spec step 3.7)
 
-- Files: `templates/faq.tsx`, `content/{en,pl}/{answers,faq}.ts`, routes, `content/pages.ts`, earlier pages that move answers†
+- Files: `templates/faq.tsx`, `content/{en,pl}/{answers,faq}.ts`, routes, `content/pages.ts`. Builds the page only; the shared answers exist since 2.1
 - Tests: Shared page tests; visible questions match `FAQPage`; unshipped answers not in JSON-LD.
 - Agent: sonnet / medium.
-- Depends on: 2.1 + 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 3.1, 3.2 †
-- Parallel with: 0.8, 3.4
+- Depends on: 2.1
+- Parallel with: 0.2b, 0.8, 1.5, 3.4
 
 **3.8 · `feat(web): Legal page and removal of the old design`** (spec step 3.8)
 
-- Files: `templates/legal.tsx`, `content/{en,pl}/legal.ts`, routes, `components/{Nav,Footer}.tsx`, `app/globals.css`, `legal`/`content`/`contrast` tests
+- Files: `templates/legal.tsx`, `content/{en,pl}/legal.ts`, routes, `components/{Nav,Footer}.tsx`, `app/globals.css`, `app/(root)/layout.tsx` (drops the import), `seo.spec.ts`, `legal`/`content`/`contrast` tests
 - Tests: Shared page tests; trademark note and llama.cpp credit in both languages.
 - Agent: sonnet / high. Deletes the old styles, header and footer.
-- Depends on: 2.1, 2.7, 3.4
-- Parallel with: 0.8
+- Depends on: 2.1, 2.7b, 3.4
+- Parallel with: 0.2b, 0.8
 
 #### Phase 4: comparisons
 
 **4.1 · `feat(web): comparison hub, template and Granola`** (spec step 4.1)
 
 - Files: `content/competitors.ts`, `components/ui/FactTable.tsx`, `templates/{vs,vs-hub}.tsx`, `content/{en,pl}/vs/granola.ts`, routes, `content/pages.ts`
-- Tests: Shared page tests; `competitors` unit: source per cell, strength required.
+- Tests: Shared page tests; `competitors` unit: source per cell, strength required; competitor names only on comparison pages, in menus, the footer and Compare sections.
 - Agent: opus / high. Sets the sourced-fact model; legal risk of comparative claims.
 - Depends on: 2.1
-- Parallel with: 0.8, 1.5, 3.4
+- Parallel with: 0.2b, 0.8, 1.5, 3.4
 
 **4.2 · `feat(web): Otter, Fireflies and Circleback comparisons`** (spec step 4.2)
 
@@ -383,7 +406,7 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Tests: Shared page tests; `competitors` unit (three pages); owner tone read.
 - Agent: sonnet / high. Competitor facts must come from source pages, never memory.
 - Depends on: 4.1
-- Parallel with: 0.8, 1.5, 3.4
+- Parallel with: 0.2b, 0.8, 1.5, 3.4
 
 **4.3 · `feat(web): dictation app comparisons`** (spec step 4.3)
 
@@ -391,7 +414,7 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Tests: Shared page tests; `competitors` unit (five pages); owner tone read.
 - Agent: sonnet / high. Competitor facts must come from source pages, never memory.
 - Depends on: 4.1
-- Parallel with: 0.8, 1.5, 3.4
+- Parallel with: 0.2b, 0.8, 1.5, 3.4
 
 **4.4 · `feat(web): Raycast comparison`** (spec step 4.4)
 
@@ -399,7 +422,7 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Tests: Shared page tests; `competitors` unit (one page); owner tone read.
 - Agent: sonnet / high. Competitor facts must come from source pages, never memory.
 - Depends on: 4.1
-- Parallel with: 0.8, 1.5, 3.4
+- Parallel with: 0.2b, 0.8, 1.5, 3.4
 
 **4.5 · `feat(web): alternatives template and five pages`** (spec step 4.5)
 
@@ -407,7 +430,7 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Tests: Shared page tests; `competitors` unit; owner tone read.
 - Agent: sonnet / high. As 4.2.
 - Depends on: 4.1
-- Parallel with: 0.8, 1.5, 3.4
+- Parallel with: 0.2b, 0.8, 1.5, 3.4
 
 **4.6 · `feat(web): best-apps template and three pages`** (spec step 4.6)
 
@@ -415,25 +438,25 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Tests: Shared page tests; disclosure before list; `ItemList` matches; owner tone read.
 - Agent: sonnet / high. As 4.2.
 - Depends on: 4.1
-- Parallel with: 0.8, 1.5, 3.4
+- Parallel with: 0.2b, 0.8, 1.5, 3.4
 
 #### Phase 5: launch
 
 **5.1 · `feat(web): structured data check and llms.txt`** (spec step 5.1)
 
-- Files: `lib/jsonld.ts`, `scripts/postbuild.mjs`, `docs/decisions/0006-crawlers.md`
-- Tests: Types per template; no unshipped claim; 66 links; absent on previews.
+- Files: `lib/jsonld.ts`, `scripts/postbuild.mjs`, `components/shell/Footer.tsx` (`llms.txt` link), `docs/decisions/0006-crawlers.md`
+- Tests: Types per template; no unshipped claim; 66 links; file and link absent on previews.
 - Agent: sonnet / high.
 - Depends on: 2.1–4.6 (all)
 - Parallel with: 0.8
 
 **5.2 · `feat(web): sharing images and icons`** (spec step 5.2)
 
-- Files: `scripts/assets.mjs`, `public/og/`, `lib/seo.ts`, `lib/jsonld.ts`†
+- Files: `scripts/assets.mjs`, `public/og/`, `lib/{seo,jsonld}.ts`
 - Tests: `assets.test.ts`: size and existence per page.
 - Agent: sonnet / medium.
 - Depends on: 2.1–4.6 (all)
-- Parallel with: 0.8
+- Parallel with: 0.2b, 0.8
 
 **5.3 · `test(web): cross-browser and assistive technology pass`** (spec step 5.3)
 
@@ -448,7 +471,7 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Files: `content/`, claims-audit, cloudflare-setup
 - Tests: Gate lists only what the app still has to ship.
 - Agent: opus / high. Every claim against the release candidate; needs a person for device checks and Polish review.
-- Depends on: 5.1, 5.2, 5.3 + 0.8 †; plus the app release (candidate for 5.4, published for 5.5)
+- Depends on: 0.2b, 0.8, 5.1, 5.2, 5.3; plus the app release (candidate for 5.4, published for 5.5)
 - Parallel with: nothing
 
 **5.5 · `feat(web): mark remaining claims shipped for launch`** (spec step 5.5)
@@ -456,7 +479,7 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 - Files: `content/`
 - Tests: Launch gate passes with no blockers.
 - Agent: opus / medium. Risk-high: opens the way to indexing. Independent review.
-- Depends on: 5.4 + 0.8 †; plus the app release (candidate for 5.4, published for 5.5)
+- Depends on: 5.4; plus the app release (candidate for 5.4, published for 5.5)
 - Parallel with: nothing
 
 **5.6 · `docs(web): archive the redesign delta as capability specs`** (spec step 5.6)
@@ -469,92 +492,88 @@ Rows are in execution order (numeric order satisfies every dependency). "Wave" i
 
 ### Lanes: strict rule (no shared file)
 
-42 waves. Widest wave: 2 agents. A wave's merges land before the next wave starts.
+41 waves. Widest wave: 3 agents. A wave's merges land before the next wave starts.
 
 | Wave | Steps (one agent each) |
 | ---: | ---------------------- |
-|    1 | 0.1                    |
-|    2 | 0.2, 0.9               |
-|    3 | 0.3                    |
+|    1 | 0.2                    |
+|    2 | 0.1                    |
+|    3 | 0.3, 0.9               |
 |    4 | 0.4, 0.7               |
 |    5 | 0.5                    |
 |    6 | 0.6                    |
-|    7 | 0.8                    |
-|    8 | 0.10, 0.11             |
-|    9 | 1.1                    |
-|   10 | 1.2                    |
-|   11 | 1.3                    |
-|   12 | 1.4                    |
-|   13 | 1.5                    |
-|   14 | 1.6                    |
-|   15 | 1.7                    |
-|   16 | 1.8                    |
-|   17 | 2.1                    |
-|   18 | 2.2, 3.4               |
-|   19 | 2.3                    |
-|   20 | 2.4                    |
-|   21 | 2.5                    |
-|   22 | 2.6                    |
-|   23 | 2.7                    |
-|   24 | 3.1                    |
-|   25 | 3.2                    |
-|   26 | 3.3                    |
-|   27 | 3.5                    |
-|   28 | 3.6                    |
-|   29 | 3.7                    |
-|   30 | 3.8                    |
-|   31 | 4.1                    |
-|   32 | 4.2                    |
-|   33 | 4.3                    |
-|   34 | 4.4                    |
-|   35 | 4.5                    |
-|   36 | 4.6                    |
-|   37 | 5.1                    |
-|   38 | 5.2                    |
-|   39 | 5.3                    |
-|   40 | 5.4                    |
-|   41 | 5.5                    |
-|   42 | 5.6                    |
+|    7 | 0.8, 1.1               |
+|    8 | 0.10, 0.11, 1.2        |
+|    9 | 0.2b, 1.3              |
+|   10 | 1.4                    |
+|   11 | 1.5                    |
+|   12 | 1.6                    |
+|   13 | 1.7                    |
+|   14 | 1.8                    |
+|   15 | 2.1                    |
+|   16 | 2.2, 3.4               |
+|   17 | 2.3                    |
+|   18 | 2.4                    |
+|   19 | 2.5                    |
+|   20 | 2.6                    |
+|   21 | 2.7                    |
+|   22 | 2.7b                   |
+|   23 | 3.1                    |
+|   24 | 3.2                    |
+|   25 | 3.3                    |
+|   26 | 3.5                    |
+|   27 | 3.6                    |
+|   28 | 3.7                    |
+|   29 | 3.8                    |
+|   30 | 4.1                    |
+|   31 | 4.2                    |
+|   32 | 4.3                    |
+|   33 | 4.4                    |
+|   34 | 4.5                    |
+|   35 | 4.6                    |
+|   36 | 5.1                    |
+|   37 | 5.2                    |
+|   38 | 5.3                    |
+|   39 | 5.4                    |
+|   40 | 5.5                    |
+|   41 | 5.6                    |
 
 ### Lanes: if the orchestrator relaxes the rule (not applied above)
 
-Four kinds of overlap are small and mechanical: the one-line `published` flip in `content/pages.ts` (spec `:946` calls it trivial), claim `keys` in `content/claims.ts` between page steps, edits to separate sections of `BACKWARD_COMPATIBILITY.md`, and additions to the test page. Accepting them, with one-at-a-time rebased merges, gives 26 waves (widest 12). `content/competitors.ts`, workflows, styles and `AGENTS.md` stay serial.
+Some overlaps are small and mechanical: the one-line `published` flip in `content/pages.ts`, separate entries in `content/claims.ts`, additions to `content/{en,pl}/answers.ts`, edits to separate sections of `BACKWARD_COMPATIBILITY.md`, and additions to the two test pages. Accepting them, with one-at-a-time rebased merges, gives 24 waves (widest 13). `content/competitors.ts`, workflows, styles and `AGENTS.md` stay serial.
 
-| Wave | Steps (one agent each)                                     |
-| ---: | ---------------------------------------------------------- |
-|    1 | 0.1                                                        |
-|    2 | 0.2, 0.7, 0.9                                              |
-|    3 | 0.3, 0.10                                                  |
-|    4 | 0.4                                                        |
-|    5 | 0.5                                                        |
-|    6 | 0.6                                                        |
-|    7 | 0.8                                                        |
-|    8 | 0.11                                                       |
-|    9 | 1.1                                                        |
-|   10 | 1.2                                                        |
-|   11 | 1.3, 1.5, 1.6, 1.7                                         |
-|   12 | 1.4                                                        |
-|   13 | 1.8                                                        |
-|   14 | 2.1                                                        |
-|   15 | 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 4.1 |
-|   16 | 2.7, 4.2                                                   |
-|   17 | 3.7, 3.8, 4.3                                              |
-|   18 | 4.4                                                        |
-|   19 | 4.5                                                        |
-|   20 | 4.6                                                        |
-|   21 | 5.1                                                        |
-|   22 | 5.2                                                        |
-|   23 | 5.3                                                        |
-|   24 | 5.4                                                        |
-|   25 | 5.5                                                        |
-|   26 | 5.6                                                        |
+| Wave | Steps (one agent each)                                          |
+| ---: | --------------------------------------------------------------- |
+|    1 | 0.2                                                             |
+|    2 | 0.1                                                             |
+|    3 | 0.3, 0.7, 0.9                                                   |
+|    4 | 0.2b, 0.4                                                       |
+|    5 | 0.5, 0.10                                                       |
+|    6 | 0.6                                                             |
+|    7 | 0.8, 1.1                                                        |
+|    8 | 0.11, 1.2                                                       |
+|    9 | 1.3, 1.5, 1.6, 1.7                                              |
+|   10 | 1.4                                                             |
+|   11 | 1.8                                                             |
+|   12 | 2.1                                                             |
+|   13 | 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 4.1 |
+|   14 | 2.7, 4.2                                                        |
+|   15 | 2.7b, 4.3                                                       |
+|   16 | 3.8, 4.4                                                        |
+|   17 | 4.5                                                             |
+|   18 | 4.6                                                             |
+|   19 | 5.1                                                             |
+|   20 | 5.2                                                             |
+|   21 | 5.3                                                             |
+|   22 | 5.4                                                             |
+|   23 | 5.5                                                             |
+|   24 | 5.6                                                             |
 
 ### Critical path
 
 Counted in steps (PRs); the spec gives no durations for web steps.
 
-- **Spec dependencies only:** 17 steps: 0.1 → 0.2 → 0.3 → 0.5 → 0.6 → 1.1 → 1.2 → 1.4 → 1.8 → 2.1 → 2.2 → 2.7 → 3.8 → 5.1 → 5.4 → 5.5 → 5.6. Matches spec `:944` in length.
-- **With † dependencies:** 17 steps: 0.1 → 0.2 → 0.3 → 0.5 → 0.6 → 1.1 → 1.2 → 1.4 → 1.8 → 2.1 → 2.2 → 2.7 → 3.7 → 5.1 → 5.4 → 5.5 → 5.6.
+- **Dependencies only:** 18 steps: 0.2 → 0.1 → 0.4 → 0.5 → 0.6 → 1.1 → 1.2 → 1.4 → 1.8 → 2.1 → 2.2 → 2.7 → 2.7b → 3.8 → 5.1 → 5.4 → 5.5 → 5.6. The spec's "Longest chain" has the same length.
 - **With shared files serialised:** see the wave counts above; they are the schedule limit under each rule, caused by file contention and not by logic.
 
 The calendar critical path is outside this repository: 5.4 needs the app's release candidate and 5.5 its release (Part 2). The web work up to 5.3 does not wait for the app.
@@ -563,81 +582,71 @@ The calendar critical path is outside this repository: 5.4 needs the app's relea
 
 ### Actions
 
-| Action                                                                                                                                                           | Blocks                              | If missing                                                                                  |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------- |
-| Set `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and variable `RELEASE_REPO=mjozefiak/lintel` (not checked whether already set)                               | 0.2                                 | Without secrets nothing deploys; with secrets and no variable every production deploy fails |
-| Check the token may create preview deploys                                                                                                                       | 0.4 (and 0.5's exit test)           | 0.5 cannot merge                                                                            |
-| Set `NOTARIZED=1` now: the live page wrongly says the app is not notarized                                                                                       | Nothing; do it now                  | Wrong sentence stays until 2.7                                                              |
-| App repository: add `LINTEL_WEB_DISPATCH_TOKEN` (`docs/launch/cloudflare-setup.md:10`; the older deploy-hook path at `:46` is for a Git-integrated project only) | No step; release-triggered rebuilds | A release does not rebuild the site                                                         |
-| Compare the new home with v7                                                                                                                                     | 2.7                                 | Does not merge                                                                              |
-| Read the tone of comparison pages                                                                                                                                | 4.1–4.6                             | Do not merge                                                                                |
-| Run or delegate the device and VoiceOver checks; native read of Polish pages                                                                                     | 5.3, 5.4                            | Launch audit stays open                                                                     |
-| Set `SITE_LIVE=1` after 5.5 merges, deploy, run the checklist (spec `:1330`)                                                                                     | Launch                              | Site stays `noindex`                                                                        |
-| App side: vendor registrations and questions (app scope §9, app wave 0)                                                                                          | 5.5, through the app                | Names cannot ship                                                                           |
+| Action                                                                                                                                                                                                                                                                                                     | Blocks                                   | If missing                                                                                                                                                                                                                              |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **URGENT.** Set `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and variable `RELEASE_REPO=mjozefiak/lintel` (not checked whether already set), then have 0.2 reviewed and merged as the first PR. If its Lighthouse run fails only on mobile blocking time (fixed by 0.3), decide whether to merge anyway | 0.2, and with it every other step        | The published beta keeps getting a 404 from `/appcast.xml`, so its users cannot update to the next beta in the app. Without secrets the deploy is green but uploads nothing; with secrets and no variable every production deploy fails |
+| Check the token may create preview deploys                                                                                                                                                                                                                                                                 | 0.4 (and the exit tests of 0.5 and 0.10) | 0.5 and 0.10 cannot merge                                                                                                                                                                                                               |
+| Set `NOTARIZED=1` now: the live page wrongly says the app is not notarized                                                                                                                                                                                                                                 | Nothing; do it now                       | Wrong sentence stays until 2.7                                                                                                                                                                                                          |
+| App repository: add `LINTEL_WEB_DISPATCH_TOKEN` (`docs/launch/cloudflare-setup.md:10`; the older deploy-hook path at `:46` is for a Git-integrated project only)                                                                                                                                           | No step; release-triggered rebuilds      | A release does not rebuild the site                                                                                                                                                                                                     |
+| Compare the new home with v7                                                                                                                                                                                                                                                                               | 2.7                                      | Does not merge                                                                                                                                                                                                                          |
+| Read the tone of comparison pages                                                                                                                                                                                                                                                                          | 4.1–4.6                                  | Do not merge                                                                                                                                                                                                                            |
+| Run or delegate the device and VoiceOver checks; native read of Polish pages                                                                                                                                                                                                                               | 5.3, 5.4                                 | Launch audit stays open                                                                                                                                                                                                                 |
+| Set `SITE_LIVE=1` after 5.5 merges, deploy, run the spec's "Launch gate checklist". Never set it to test the gate                                                                                                                                                                                          | Launch                                   | Site stays `noindex`                                                                                                                                                                                                                    |
+| App side: vendor registrations and questions (app scope §9, app wave 0). Submit to Google only when the home and privacy addresses are final                                                                                                                                                               | 5.5, through the app                     | Names cannot ship                                                                                                                                                                                                                       |
+| App side: give the redirect addresses for the client metadata document                                                                                                                                                                                                                                     | 0.2b                                     | The app's F5 has no document to point to                                                                                                                                                                                                |
 
 ### Questions
 
 Numbers collide across documents, so each is prefixed. Every one has a safe default; none is answered here.
 
-| Question                                                                                                                                                                                                    | Blocks                              | Safe default                                                                     |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------- |
-| **Beta vs "official"** (spec Q1 = app Q9 = copy Q1): decision 4 counts a beta as shipped, decision 5 keeps `noindex` until the _official_ release. Must that release be a non-prerelease? **Not resolved.** | 5.5                                 | `SITE_LIVE` is a manual owner switch; a beta counts for claim status             |
-| Spec Q2: show "Beta"? Which release once a stable one exists? (`origin/feat/appcast-feed` records the opposite on the label)                                                                                | 5.4 (label ships in 0.10)           | Show "Beta"; newest of any kind                                                  |
-| Spec Q9: is "no telemetry" true?                                                                                                                                                                            | 5.4                                 | FAQ only, blocks launch                                                          |
-| Spec Q10: publisher details for the legal page                                                                                                                                                              | 5.4 (3.8 ships brackets)            | Brackets, which block launch                                                     |
-| Spec Q11: who reviews the Polish copy?                                                                                                                                                                      | 5.4                                 | One native review in 5.4                                                         |
-| Spec Q3 (closed by decision 6): a name that cannot ship (= app Q10)                                                                                                                                         | 5.5                                 | It holds the launch                                                              |
-| Spec Q4 ≈ app Q2: group title "Your account or API key"                                                                                                                                                     | 2.7                                 | Deck text until 2.7, then the new title                                          |
-| Spec Q5: LCP limit 1.8 s                                                                                                                                                                                    | 0.11                                | Yes, warning at 1.5 s                                                            |
-| Spec Q6 = HUM 3: Hum on comparison, privacy, legal pages                                                                                                                                                    | 3.1                                 | Back-to-top button only                                                          |
-| Spec Q7: ten competitors and a required "Where X is stronger"                                                                                                                                               | 4.1                                 | Yes                                                                              |
-| Spec Q8: may training crawlers read the site                                                                                                                                                                | 5.1                                 | Yes                                                                              |
-| Spec Q12 = HUM 1: Hum as site icon                                                                                                                                                                          | 5.2                                 | No                                                                               |
-| HUM 2: show Hum on the OG image                                                                                                                                                                             | 5.2                                 | Sheet says keep current images; step 5.2 builds new ones with Hum (see problems) |
-| Spec Q13: public `noindex` preview addresses                                                                                                                                                                | 0.4                                 | Yes, this repository's branches only                                             |
-| Spec Q14: English release notes on the Polish page                                                                                                                                                          | 3.3                                 | Yes, marked English                                                              |
-| Spec Q15: launch before all 33 pages exist                                                                                                                                                                  | 5.5                                 | No                                                                               |
-| ADR 0009: Claude is also tinted on the light theme                                                                                                                                                          | 1.5 (confirm before launch)         | Keep v7                                                                          |
-| ADR 0008: widen the style allow-list to `.fly`/`.ptr`                                                                                                                                                       | 2.3                                 | No                                                                               |
-| Copy Q2: "Summary" or topics in the notes mock                                                                                                                                                              | 2.2, 2.7                            | Topics                                                                           |
-| Copy Q3: „Ja” or „Ty” in Polish                                                                                                                                                                             | 2.3, 2.7                            | „Ty”                                                                             |
-| Copy Q4: separate `og` title and description                                                                                                                                                                | 2.1                                 | See problem 5                                                                    |
-| Copy Q5: „Lintel vs Granola” wording                                                                                                                                                                        | 4.1                                 | Keep „vs”                                                                        |
-| Copy Q6: "Standard level" or "Standard and Full"                                                                                                                                                            | 2.1, 2.7                            | Standard until Full ships                                                        |
-| App Q1: decision 6 overrides D18, D22, D2, Z1, curated MCP                                                                                                                                                  | App F1                              | Yes, amend the app spec first                                                    |
-| App Q3: say local follow-ups need 32 GB                                                                                                                                                                     | 2.7                                 | Yes                                                                              |
-| App Q4: token-exchange server allowed?                                                                                                                                                                      | App HubSpot, Asana, Pipedrive, Jira | No, pasted tokens                                                                |
-| App Q5: fix copy or app for summary, Full, fn                                                                                                                                                               | 2.2, 2.1; app P8                    | Copy for summary and fn, app for Full                                            |
-| App Q6: suggest recording for Google Meet in a browser                                                                                                                                                      | App Google Meet                     | Yes                                                                              |
-| App Q7: Slack and Salesforce listed before launch?                                                                                                                                                          | 5.5                                 | Working and unlisted is enough                                                   |
-| App Q8: registered company for Microsoft's partner account                                                                                                                                                  | App Outlook, Teams chat             | Unknown; top external risk                                                       |
-| App Q11: do vendor MCP servers and Discord's webhook count as native                                                                                                                                        | App lane C, Discord                 | Yes                                                                              |
+| Question                                                                                                                                                                                                    | Blocks                              | Safe default                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------- |
+| **Beta vs "official"** (spec Q1 = app Q9 = copy Q1): decision 4 counts a beta as shipped, decision 5 keeps `noindex` until the _official_ release. Must that release be a non-prerelease? **Not resolved.** | 5.5                                 | `SITE_LIVE` is a manual owner switch; a beta counts for claim status              |
+| Spec Q2: show "Beta"? Which release once a stable one exists? "Newest stable" (the app's D17) also means changing the protected rule in BC §2, or letting the button and the feed differ. **Not resolved.** | 0.10                                | Show "Beta"; newest of any kind                                                   |
+| Spec Q9: is "no telemetry" true?                                                                                                                                                                            | 5.4                                 | FAQ only, blocks launch                                                           |
+| Spec Q10: publisher details for the legal page                                                                                                                                                              | 5.4 (3.8 ships brackets)            | Brackets, which block launch                                                      |
+| Spec Q11: who reviews the Polish copy?                                                                                                                                                                      | 5.4                                 | One native review in 5.4                                                          |
+| Spec Q3 (closed by decision 6): a name that cannot ship (= app Q10)                                                                                                                                         | 5.5                                 | It holds the launch                                                               |
+| Spec Q4 ≈ app Q2: group title "Your account or API key"                                                                                                                                                     | 0.7                                 | Yes, from 0.7                                                                     |
+| Spec Q5: LCP limit 1.8 s                                                                                                                                                                                    | 0.11                                | Yes, warning at 1.5 s                                                             |
+| Spec Q6 = HUM 3: Hum on comparison, privacy, legal pages                                                                                                                                                    | 3.1                                 | Back-to-top button only                                                           |
+| Spec Q7: ten competitors and a required "Where X is stronger"                                                                                                                                               | 4.1                                 | Yes                                                                               |
+| Spec Q8: may training crawlers read the site                                                                                                                                                                | 5.1                                 | Yes                                                                               |
+| Spec Q12 = HUM 1: Hum as site icon                                                                                                                                                                          | 5.2                                 | No                                                                                |
+| Spec Q17 = HUM 2: show Hum on the OG image                                                                                                                                                                  | 5.2                                 | Yes, 5.2 replaces today's images                                                  |
+| Spec Q13: public `noindex` preview addresses                                                                                                                                                                | 0.4                                 | Yes, this repository's branches only                                              |
+| Spec Q14: English release notes on the Polish page                                                                                                                                                          | 3.3                                 | Yes, marked English                                                               |
+| Spec Q15: launch before all 33 pages exist                                                                                                                                                                  | 5.5                                 | No                                                                                |
+| Spec Q16: on pages with Hum in the content, one Hum or two?                                                                                                                                                 | 1.6                                 | One: the content is a fourth seat for the same Hum                                |
+| Spec Q18: address of the app's client metadata document                                                                                                                                                     | 0.2b                                | `/client-metadata.json`                                                           |
+| ADR 0009: Claude is also tinted on the light theme                                                                                                                                                          | 1.5 (confirm before launch)         | Keep v7                                                                           |
+| ADR 0008: widen the style allow-list to `.fly`/`.ptr`                                                                                                                                                       | 2.3                                 | No                                                                                |
+| Copy Q2: "Summary" or topics in the notes mock                                                                                                                                                              | 2.2, 2.7                            | Topics                                                                            |
+| Copy Q3: „Ja” or „Ty” in Polish                                                                                                                                                                             | 2.3, 2.7                            | „Ty”                                                                              |
+| Copy Q4: separate `og` title and description                                                                                                                                                                | 2.1                                 | Yes, 2.1 adds the fields; a page without them uses its meta title and description |
+| Copy Q5: „Lintel vs Granola” wording                                                                                                                                                                        | 4.1                                 | Keep „vs”                                                                         |
+| Copy Q6: "Standard level" or "Standard and Full"                                                                                                                                                            | 2.1, 2.7                            | Standard until Full ships                                                         |
+| App Q1: decision 6 overrides D18, D22, D2, Z1, curated MCP                                                                                                                                                  | App F1                              | Yes, amend the app spec first                                                     |
+| App Q3: say local follow-ups need 32 GB                                                                                                                                                                     | 2.5                                 | Yes                                                                               |
+| App Q4: token-exchange server allowed?                                                                                                                                                                      | App HubSpot, Asana, Pipedrive, Jira | No, pasted tokens                                                                 |
+| App Q5: fix copy or app for summary, Full, fn                                                                                                                                                               | 2.2, 2.1                            | Copy for all three; Full is not needed for launch                                 |
+| App Q6: suggest recording for Google Meet in a browser                                                                                                                                                      | App Google Meet                     | Yes                                                                               |
+| App Q7: Slack and Salesforce listed before launch?                                                                                                                                                          | 5.5                                 | Working and unlisted is enough                                                    |
+| App Q8: registered company for Microsoft's partner account                                                                                                                                                  | App Outlook, Teams chat             | Unknown; top external risk                                                        |
+| App Q11: do vendor MCP servers and Discord's webhook count as native                                                                                                                                        | App lane C, Discord                 | Yes                                                                               |
 
 ## Problems found
 
-Listed, not fixed: no step was changed.
+The first version of this backlog listed 13 problems. The independent review confirmed most of them, and the spec now settles these: 2 (shared answers start in 2.1), 3 (5.4 depends on 0.8), 4 (file lists, except the one below), 5 (sharing fields in 2.1), 10 (five owner questions), 11 (sharing images, spec Q17), 12 (step 0.2b) and 13 (stale checks in `cloudflare-setup.md`, steps 0.3 and 2.7b).
 
-**Order, dependencies and files**
+**Still true, and to be handled while building.** The original numbers are kept, because the review cites them:
 
-1. **The spec's parallel claims break on shared files** (`:938-941`): 0.3/0.4 (ADR 0002, cloudflare-setup), 0.6/0.7 (`lib/jsonld.ts`, its test, BC), 0.7/0.10 with the main chain (BC; only 0.9 is truly independent), 0.8/0.11 (`ci.yml`), 0.11/1.1 (`AGENTS.md`, `CODE_REVIEW.md`), 0.8/2.7 (`deploy.yml`, claims-audit, BC §3), 1.3/1.4 (`styles/shell.css`), page steps (`content/pages.ts`, `content/claims.ts`), 4.2–4.6 (`content/competitors.ts`, real conflicts, not one-liners). 1.5, 1.6 and 1.7 lose the parallelism of `:939` only because of the shared test page `app/en/fixtures/`; that is inferred from `:1058` and is in no file list, and one fixture route per component would remove it.
-2. **Step 3.7 comes after the answers it should own** (`:1198`): home, 2.x, 3.1 and 3.2 write their own FAQs first, so 3.7 either duplicates them or edits those files. † adds 2.2–2.7, 3.1, 3.2 as dependencies; the comparison hub, `vs`, `alternatives` and `best` pages (4.1–4.6) also have FAQs and are not ordered against 3.7. Cleaner: `answers.ts` starts in 2.1 (owner of the spec to decide).
-3. **5.4 and 5.5 run the launch gate but no path leads to 0.8**; nothing in the spec depends on 0.8 at all. † adds it.
-4. **File lists are incomplete:** 1.1 needs the fixtures page, `scripts/postbuild.mjs`, `ci.yml` and the workflow test (`:1058` describes them, the list omits them); 1.2–1.8 test through the same page; 0.10 changes the old download section and its strings; 4.2–4.4 omit `content/pages.ts`; 5.2 must edit `lib/jsonld.ts:55`. The registry-against-folders test must also exempt the fixtures folder.
-5. **Sharing title and text are required on every page** (`:722`) but `pageMetadata` gets them only in 5.2 (`:1245`). Default: 2.1 adds the fields, or pages use meta title and description until 5.2.
-6. **Some surface changes are not marked risk-high:** 0.4 (new deploy workflow), 0.7 (BC §5), 0.10 (BC §2), 2.7 (BC §3, `deploy.yml`). Extra review is recommended above.
-
-**Size**
-
-7. **0.6, 0.7 and 2.7 are very large** for one PR; 4.3 (five pages, two languages) and 4.5 are large too; 5.3 and 5.4 are open-ended. Not split.
-8. **0.1 is a very large diff** (research, prototypes, assets, installed skills), so review it by directory.
-
-**Content and cross-document**
-
-9. **Docs (3.6) must name settings "exactly as in the app"** (`:854`), but connecting apps and most models are not built. Recheck in 5.4.
-10. **Spec count mismatch:** `:1397` says six ⚠ questions; the table and `:3` have five.
-11. **HUM.md and step 5.2 disagree on OG images:** the sheet's default keeps the current ones; 5.2 builds new ones with Hum. Also HUM.md "Motion" says Hum animates without JavaScript; spec overrides it (`:1387`).
-12. **App scope F5 needs a Client ID Metadata Document on `lintelapp.com`** (app scope §3). No web step creates it, and it would be a new public URL under BC §1.
-13. **`docs/launch/cloudflare-setup.md` goes stale:** `:57` expects release data in the Install section and `:58` LCP at most 1.2 s; no step is told to update them (2.7 edits the file, so do it there). `:54` expects a `cross-origin-opener-policy` header, which 0.3 must drop from that file (0.3 already lists it).
+- **Problem 1.** **Steps without a dependency can still share files:** 0.1/0.3 (BC, the old landing spec), 0.3/0.4 (ADR 0002, cloudflare-setup), 0.6/0.7 (`lib/jsonld.ts`, its test, BC), 0.7/1.1 (`app/globals.css`), 0.7/0.10 with the main chain (BC), 0.2b with 0.3, 0.5, 0.6 and 1.1 (header and build scripts), 0.8/0.11 (`ci.yml`), 0.11/1.1 (`AGENTS.md`, `CODE_REVIEW.md`), 1.3/1.4 (`styles/shell.css`), page steps (`content/pages.ts`, `content/claims.ts`, `answers.ts`), 4.2–4.6 (`content/competitors.ts`, real conflicts, not one-liners). 1.5, 1.6 and 1.7 share only the two test pages; one test route per component would remove that.
+- **Problem 4, the rest.** **4.2 to 4.4** also edit `content/pages.ts`, which their file lists in the spec leave out (the spec says so for all page steps in "Phasing").
+- **Problem 6.** **Some surface changes are not marked risk-high:** 0.4 (new deploy workflow), 0.7 (BC §5), 0.10 (BC §2). Extra review is recommended above.
+- **Problem 7.** **0.6 and 0.7 are very large** for one PR; 4.3 (five pages, two languages) and 4.5 are large too; 5.3 and 5.4 are open-ended. Only 2.7 was split.
+- **Problem 8.** **0.1 is a very large diff** (research, prototypes, assets, installed skills), so review it by directory.
+- **Problem 9.** **Docs (3.6) must name settings "exactly as in the app"**, but connecting apps and most models are not built. Recheck in 5.4.
 
 ## Part 2: app work (repository `lintel`)
 
@@ -651,7 +660,7 @@ Separate repository, separate PRs. This is only the order; items, effort and ris
 |   1 | Core                  | P1, P2, F2, P3, P4; in parallel F8, F9; small fixes P5–P7, P9                                                                                                                                                                                                      | Cards work with a fake hub; one API provider writes notes |
 |   2 | Connection layer      | F3, F4, F5, F6, F7; Apple Mail, Apple Calendar, Apple Reminders, Things, Obsidian                                                                                                                                                                                  | One real OAuth and one real MCP call pass                 |
 |   3 | Gated vendors first   | Gmail, Google Calendar, Outlook, Slack, Salesforce, HubSpot                                                                                                                                                                                                        | Reviews submitted                                         |
-|   4 | Breadth               | All other connectors, automations and models; F10, P8                                                                                                                                                                                                              | Every name passes its own test                            |
+|   4 | Breadth               | All other connectors, automations and models; F10                                                                                                                                                                                                                  | Every name passes its own test                            |
 |   5 | Launch evidence       | F11, P10, Zoom, Google Meet, Microsoft Teams; waiting for reviews                                                                                                                                                                                                  | 49 of 49 ticked; owner turns on `SITE_LIVE`               |
 
 Waves overlap; a lane starts as soon as its own dependencies merge.
@@ -666,39 +675,43 @@ A and D start in wave 1, B and C once F2 is merged, E at any time.
 | B. OAuth and REST      | F3 → F4 → Outlook → Teams chat; Gmail → Google Calendar → Google Drive and Docs; Slack, Jira, Asana, HubSpot, Salesforce, Pipedrive, Trello, GitHub, Discord, Webhooks |
 | C. MCP                 | F5 → F6 → Linear → MCP, Notion, ClickUp, Monday, Todoist, Zapier, Make, n8n                                                                                            |
 | D. Models              | F8 → F9 → Ollama → LM Studio, endpoint, API-key providers, ChatGPT, OpenCode, MLX → F10                                                                                |
-| E. Mac-local and fixes | Apple items, Things, Obsidian, Google Meet, P5–P9                                                                                                                      |
+| E. Mac-local and fixes | Apple items, Things, Obsidian, Google Meet, P5–P7, P9                                                                                                                  |
 
 Sections: [foundations](APP-LAUNCH-SCOPE.md#3-shared-foundations), [models](APP-LAUNCH-SCOPE.md#4-ai-models), [call capture](APP-LAUNCH-SCOPE.md#5-call-capture-not-integrations), [integrations](APP-LAUNCH-SCOPE.md#6-integrations), [automations](APP-LAUNCH-SCOPE.md#7-automations), [product claims](APP-LAUNCH-SCOPE.md#8-product-claims).
 
-### Totals ([app scope §13](APP-LAUNCH-SCOPE.md#13-total-effort), unchanged)
+### Totals ([app scope §13](APP-LAUNCH-SCOPE.md#13-total-effort), without P8, which launch does not need)
 
-| Group                       |      S |      M |      L |  Items | Days (low–high) |
-| --------------------------- | -----: | -----: | -----: | -----: | --------------: |
-| Shared foundations (F1–F11) |      1 |      5 |      5 |     11 |          66–118 |
-| Catalog names (49)          |     19 |     25 |      5 |     49 |         164–332 |
-| Product claims (P1–P10)     |      5 |      2 |      3 |     10 |           40–76 |
-| **Total**                   | **25** | **32** | **13** | **70** |     **270–526** |
+| Group                              |      S |      M |      L |  Items | Days (low–high) |
+| ---------------------------------- | -----: | -----: | -----: | -----: | --------------: |
+| Shared foundations (F1–F11)        |      1 |      5 |      5 |     11 |          66–118 |
+| Catalog names (49)                 |     19 |     25 |      5 |     49 |         164–332 |
+| Product claims (P1–P10 without P8) |      5 |      1 |      3 |      9 |           36–68 |
+| **Total**                          | **25** | **31** | **13** | **69** |     **266–518** |
 
-These are the app scope's planning estimates in focused engineer-days (S = 1–3, M = 4–8, L = 9–15), midpoint 398, no contingency. One lane: 270–526 working days, about 54–105 weeks. Four equal lanes: at least 68–132 working days, about 14–26 weeks (a floor). Longest chain: F2 → F3 → F5 → F6 → Zapier → F11, 49–83 working days. External lead times run beside this ([§13](APP-LAUNCH-SCOPE.md#13-total-effort)): Google about 4 weeks, Microsoft unknown, about 12 weeks if a Slack listing is required.
+These are the app scope's planning estimates in focused engineer-days (S = 1–3, M = 4–8, L = 9–15), midpoint 392, no contingency. One lane: 266–518 working days, about 53–104 weeks. Four equal lanes: at least 67–130 working days, about 13–26 weeks (a floor). Longest chain: F2 → F3 → F5 → F6 → Zapier → F11, 49–83 working days. External lead times run beside this ([§13](APP-LAUNCH-SCOPE.md#13-total-effort)): Google about 4 weeks, Microsoft unknown, about 12 weeks if a Slack listing is required.
 
 ### Links between the two repositories
 
-| Web                                                   | App                                                                              |
-| ----------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Home, privacy and legal (2.7, 3.1, 3.8) live and true | Before Google verification is submitted (app scope §9)                           |
-| 3.1 privacy wording                                   | App P7 matches it                                                                |
-| 2.2, 2.1 copy choices                                 | App P5, P8, P9 (app Q5)                                                          |
-| 0.7 claims, one per name                              | Each app item flips its claim only after a recorded release check (app F11, P10) |
-| Web 5.4                                               | Needs the app release candidate                                                  |
-| Web 5.5                                               | Needs app wave 5 exit: 49 of 49                                                  |
+| Web                                                   | App                                                                                                           |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Home, privacy and legal (2.7, 3.1, 3.8) live and true | Before Google verification is submitted (app scope §9). From then on the home and privacy addresses are fixed |
+| 0.2 update feed                                       | Already needed: the published beta points to it                                                               |
+| 0.2b client metadata document                         | Live before the app's F5 is released; F5 supplies the redirect addresses                                      |
+| 3.1 privacy wording                                   | App P7 matches it                                                                                             |
+| 2.2, 2.1 copy choices                                 | App P5, P9 (app Q5)                                                                                           |
+| 0.7 claims, one per name                              | Each app item flips its claim only after a recorded release check (app F11, P10)                              |
+| Web 5.4                                               | Needs the app release candidate                                                                               |
+| Web 5.5                                               | Needs app wave 5 exit: 49 of 49                                                                               |
 
 ## Check
 
 Run on this file after prettier:
 
 ```text
-spec steps: 46; backlog rows: 46; unique: 46
-dependencies checked: 140 (121 stated in the spec's "Depends on" lines); PR drafts: 46
-PASS: every spec step appears exactly once, every dependency points to an earlier row,
-the stated spec dependencies are included, "Parallel with" is symmetric and names no ancestor.
+spec steps: 48; backlog rows: 48; unique: 48
+dependencies checked: 140, equal to the spec's "Depends on" lines; PR drafts: 48
+waves: 41 (strict rule); longest chain: 18; requirements with a step and a test: 25
+PASS: every spec step appears exactly once, every dependency points to an earlier row and wave,
+"Parallel with" is symmetric and names no ancestor, steps in one wave are parallel,
+and no parallel pair shares a file named in the spec's file lists.
 ```

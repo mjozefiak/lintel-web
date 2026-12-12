@@ -109,3 +109,5 @@ Report: docs/redesign/PRE-IMPLEMENT-spec.md
 Spec: docs/specs/2026-12-12-site-redesign.md
 
 **Orchestrator correction (2026-12-12):** the spec had defaulted Q3 to "the name leaves the site", which contradicts owner decision 6. It now holds the launch (step 5.5, risk table, Q3).
+
+**After the independent review (2026-12-12):** [REVIEW-phase4.md](REVIEW-phase4.md) found 25 problems that this audit missed. All are settled in the spec and the documents it names; its "Resolution" table says where. This audit describes the spec before those fixes. What changed most: step 0.2 (the update feed) now merges first and 0.1 second; the spec has 48 steps (0.2b and 2.7b are new) and 25 requirements; Q2 is needed by step 0.10 and Q4 by 0.7; Q16 to Q18 are new; the app estimate is 266 to 518 engineer-days. The sentence "nothing is left to change in the spec" no longer holds for the audited version.
