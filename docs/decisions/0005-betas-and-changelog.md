@@ -1,0 +1,25 @@
+# ADR 0005: Beta releases are the release source; changelog from the release
+
+Status: accepted (owner decision of 2026-12-12: a beta pre-release counts as shipped). **Not implemented yet:** steps 0.2 and 0.10 of the [redesign spec](../specs/2026-12-12-site-redesign.md) deliver it. Today `lib/release.ts:86` reads `releases/latest` and `:92` rejects a pre-release, which then falls back to the snapshot.
+
+## Context
+
+The public builds are betas. `BACKWARD_COMPATIBILITY.md` §2 says the site reads the latest "non-prerelease" release, and SHAPE and BRIEF left open whether a beta counts for claims (`docs/redesign/BRIEF.md:96`, `docs/redesign/SHAPE-v6.md:521`). Owner decision 4 settles both.
+
+## Decision
+
+- The download is the newest **published** GitHub release that has a `.dmg`: drafts excluded, pre-releases included. The update feed uses the same selection rule, so a download is never older than what the feed offers. The unmerged branch `origin/feat/appcast-feed` already has that rule (`scripts/lib/releases.mjs`); step 0.2 merges it.
+- A claim can be `shipped` when its feature is in a published release, betas included, **and** someone has checked it there (`verifiedIn`). Claims such as `no-bot` and `speakers` still need that check.
+- A pre-release is labelled "Beta" (step 0.10). This is a default, not an owner decision (spec open question Q2).
+- The changelog page is built from the release's `CHANGELOG.md` asset, without rendering raw HTML. A changelog that cannot be read gives an empty state and never fails a build (step 0.10 for the data, step 3.3 for the page).
+
+## Consequences
+
+- `BACKWARD_COMPATIBILITY.md` §2 changes. The asset contract (one `*.dmg`, one `*.dmg.sha256`, matched by pattern; a missing checksum hides the SHA line) does not.
+- The site also reads `CHANGELOG.md`, which is additive.
+- This replaces the ADR number "0003" that `SHAPE-v6.md:489` gave this decision.
+
+## Open questions
+
+- **Q2 (needed by step 5.4).** Show "Beta"? The branch `origin/feat/appcast-feed` records an owner decision of 2026-11-21 that pre-releases get **no** label; the spec labels them because v7, which shows "Beta", was accepted later. Step 0.10 starts with the label. Also open: once a stable release exists, offer the newest stable one or the newest of any kind (default: any kind, as the feed).
+- **Q1** (does the "official release" of the launch have to be stable?) is in [ADR 0010](0010-shown-as-available-and-launch-gate.md).
