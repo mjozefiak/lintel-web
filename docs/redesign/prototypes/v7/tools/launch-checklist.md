@@ -1,0 +1,49 @@
+- [ ] **llama.cpp** (model, “On this Mac”) must ship before `SITE_LIVE`. App status: shipped.
+- [ ] **Ollama** (model, “On this Mac”) must ship before `SITE_LIVE`. App status: shipped for dictation only, not for meeting notes.
+- [ ] **LM Studio** (model, “On this Mac”) must ship before `SITE_LIVE`. App status: shipped for dictation only, not for meeting notes.
+- [ ] **MLX** (model, “On this Mac”) must ship before `SITE_LIVE`. App status: none.
+- [ ] **Claude** (model, “Your account”) must ship before `SITE_LIVE`. App status: shipped (through the user’s own Claude Code).
+- [ ] **ChatGPT** (model, “Your account”) must ship before `SITE_LIVE`. App status: next.
+- [ ] **OpenCode** (model, “Your account”) must ship before `SITE_LIVE`. App status: next.
+- [ ] **Google Gemini** (model, “Your account”) must ship before `SITE_LIVE`. App status: unverified.
+- [ ] **Mistral** (model, “Your account”) must ship before `SITE_LIVE`. App status: none.
+- [ ] **xAI Grok** (model, “Your account”) must ship before `SITE_LIVE`. App status: unverified.
+- [ ] **DeepSeek** (model, “Your account”) must ship before `SITE_LIVE`. App status: none.
+- [ ] **Groq** (model, “Your account”) must ship before `SITE_LIVE`. App status: none.
+- [ ] **OpenRouter** (model, “Your account”) must ship before `SITE_LIVE`. App status: none.
+- [ ] **Perplexity** (model, “Your account”) must ship before `SITE_LIVE`. App status: none.
+- [ ] **Azure OpenAI** (model, “Your account”) must ship before `SITE_LIVE`. App status: none.
+- [ ] **AWS Bedrock** (model, “Your account”) must ship before `SITE_LIVE`. App status: none.
+- [ ] **OpenAI-compatible endpoint** (model, “Any OpenAI-compatible endpoint”) must ship before `SITE_LIVE`. App status: shipped for dictation only, and only for a server on this Mac; remote endpoints: none.
+- [ ] **Zoom** (call capture) must ship before `SITE_LIVE`. App status: shipped as system-audio capture only; never call it an integration.
+- [ ] **Google Meet** (call capture) must ship before `SITE_LIVE`. App status: shipped as system-audio capture only; never call it an integration.
+- [ ] **Microsoft Teams** (call capture) must ship before `SITE_LIVE`. App status: shipped as system-audio capture only; never call it an integration.
+- [ ] **Gmail** (integration card) must ship before `SITE_LIVE`. App status: planned (`actions-connector-google`, phase 4).
+- [ ] **Google Calendar** (integration card) must ship before `SITE_LIVE`. App status: planned (`actions-connector-google`, phase 4).
+- [ ] **Outlook** (integration card) must ship before `SITE_LIVE`. App status: planned (`actions-connector-microsoft`, phase 3).
+- [ ] **Apple Calendar** (integration card) must ship before `SITE_LIVE`. App status: planned (`actions-connector-calendar-mac`, phase 2).
+- [ ] **Apple Mail** (integration card) must ship before `SITE_LIVE`. App status: planned (Open as Draft, phase 2; no claim id yet).
+- [ ] **Linear** (integration card) must ship before `SITE_LIVE`. App status: planned (`actions-connector-linear`, phase 5).
+- [ ] **Jira** (integration card) must ship before `SITE_LIVE`. App status: planned (`actions-connector-jira`, phase 7-8).
+- [ ] **Asana** (integration card) must ship before `SITE_LIVE`. App status: planned (`actions-connector-asana`, phase 5).
+- [ ] **HubSpot** (integration card) must ship before `SITE_LIVE`. App status: planned (`actions-connector-hubspot`, phase 10).
+- [ ] **Salesforce** (integration card) must ship before `SITE_LIVE`. App status: planned (`actions-connector-salesforce`, phase 10).
+- [ ] **Slack** (integration card) must ship before `SITE_LIVE`. App status: planned (`actions-connector-slack`, phase 9).
+- [ ] **Notion** (integration card) must ship before `SITE_LIVE`. App status: planned only as a Zapier suggestion (phase 6); no native connector.
+- [ ] **Zapier** (automation) must ship before `SITE_LIVE`. App status: planned (`actions-connector-zapier`, phase 6, through MCP).
+- [ ] **Make** (automation) must ship before `SITE_LIVE`. App status: planned (`actions-connector-make`, phase 6, through MCP).
+- [ ] **n8n** (automation) must ship before `SITE_LIVE`. App status: planned only through the webhook (spec D2, phase 11).
+- [ ] **Webhooks** (automation) must ship before `SITE_LIVE`. App status: planned (`actions-connector-webhook`, phase 11).
+- [ ] **MCP** (automation) must ship before `SITE_LIVE`. App status: planned (phase 5, the app as an MCP client).
+- [ ] **ClickUp** (integration, “Also” row) must ship before `SITE_LIVE`. App status: none.
+- [ ] **Google Drive and Docs** (integration, “Also” row) must ship before `SITE_LIVE`. App status: none.
+- [ ] **Trello** (integration, “Also” row) must ship before `SITE_LIVE`. App status: none.
+- [ ] **Monday** (integration, “Also” row) must ship before `SITE_LIVE`. App status: none.
+- [ ] **Todoist** (integration, “Also” row) must ship before `SITE_LIVE`. App status: none.
+- [ ] **Apple Reminders** (integration, “Also” row) must ship before `SITE_LIVE`. App status: none.
+- [ ] **Things** (integration, “Also” row) must ship before `SITE_LIVE`. App status: none.
+- [ ] **Obsidian** (integration, “Also” row) must ship before `SITE_LIVE`. App status: none.
+- [ ] **Discord** (integration, “Also” row) must ship before `SITE_LIVE`. App status: none.
+- [ ] **Teams chat** (integration, “Also” row) must ship before `SITE_LIVE`. App status: none.
+- [ ] **Pipedrive** (integration, “Also” row) must ship before `SITE_LIVE`. App status: none.
+- [ ] **GitHub** (integration, “Also” row) must ship before `SITE_LIVE`. App status: none.

@@ -6,6 +6,13 @@ var rmq=W.matchMedia('(prefers-reduced-motion: reduce)');
 var hoverOK=W.matchMedia('(hover: hover) and (pointer: fine)').matches;
 var forcedOff=/[?&]motion=off\b/.test(location.search);
 
+/* Header buttons whose accessible name depends on state and language (data-aria-<state>-<lang>, src/nav.mjs). */
+function relabel(){
+  var l=root.getAttribute('data-nl')==='pl'?'pl':'en';
+  $$('[data-theme-cycle]').forEach(function(b){b.setAttribute('aria-label',b.getAttribute('data-aria-'+theme()+'-'+l))});
+  $$('[data-motion-toggle]').forEach(function(b){b.setAttribute('aria-label',b.getAttribute('data-aria-'+(motion()==='paused'?'paused':'on')+'-'+l))});
+}
+
 /* ======================= theme: system | light | dark ======================= */
 var TKEY='lintel-theme';
 function theme(){return root.getAttribute('data-theme')||'system'}
@@ -13,7 +20,7 @@ function applyTheme(m){
   if(m==='light'||m==='dark')root.setAttribute('data-theme',m);else{root.removeAttribute('data-theme');m='system'}
   try{m==='system'?localStorage.removeItem(TKEY):localStorage.setItem(TKEY,m)}catch(e){}
   $$('[data-theme-set]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-theme-set')===m))});
-  $$('[data-theme-cycle]').forEach(function(b){b.setAttribute('aria-label','Theme: '+m+'. Change theme')});
+  relabel();
   var c=m==='light'?'#F6F3ED':m==='dark'?'#161310':null;
   $$('meta[name=theme-color]').forEach(function(x){if(!x.dataset.orig)x.dataset.orig=x.content;x.content=c||x.dataset.orig});
 }
@@ -28,7 +35,8 @@ function setMotion(m,store){
   if(motion()==='off')return;
   root.setAttribute('data-motion',m);
   if(store){try{m==='paused'?localStorage.setItem(MKEY,'paused'):localStorage.removeItem(MKEY)}catch(e){}}
-  $$('[data-motion-toggle]').forEach(function(b){b.setAttribute('aria-pressed',String(m==='paused'));b.setAttribute('aria-label',m==='paused'?'Play motion':'Pause motion')});
+  $$('[data-motion-toggle]').forEach(function(b){b.setAttribute('aria-pressed',String(m==='paused'))});
+  relabel();
   $$('[data-motion-set]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-motion-set')===m))});
   listeners.forEach(function(f){f(m)});
 }
@@ -145,9 +153,9 @@ var Nav=(function(){
     $$('[data-aria-en]').forEach(function(x){if(x!==mbtn)x.setAttribute('aria-label',x.getAttribute('data-aria-'+l))});
     $$('a[data-ph]').forEach(function(a){a.title=a.getAttribute('data-href-'+l)});
     $$('[data-mega]',hdr).forEach(function(p){var a=$('a[data-ph]',p);$('.mega-path',p).textContent=a?a.title:''});
-    [hdr,foot].forEach(function(x){if(x)x.setAttribute('lang',l)});
+    [hdr,foot].concat($$('main [data-en]')).forEach(function(x){if(x)x.setAttribute('lang',l)});
     if(l==='pl')root.setAttribute('data-nl','pl');else root.removeAttribute('data-nl');
-    mLabel();
+    mLabel();relabel();
     if(store&&W.history&&history.replaceState){var u=new URL(location.href);if(l==='pl')u.searchParams.set('lang','pl');else u.searchParams.delete('lang');history.replaceState(null,'',u.pathname+u.search+u.hash)}
   }
   if(root.getAttribute('data-nl')==='pl')setLang('pl');
@@ -506,12 +514,16 @@ $$('[role=tablist]').forEach(function(list){
     var nm=b.closest('.it').querySelector('.nm').textContent;b.setAttribute('aria-label',(on?'Disconnect ':'Connect ')+nm);
     if(on)Mascot.poke();gazeAt(b);
   })});
-  $$('.igrid .it').forEach(function(t){t.addEventListener('pointerenter',function(){gazeAt(t)})});
-  var mq=$('#marq'), b=$('[data-marq=pause]'), inView=false, userPaused=false;
-  function sync(){var run=live()&&inView&&pageVisible&&!userPaused;mq.classList.toggle('loop',motion()!=='off');mq.classList.toggle('stopped',!run);
-    var p=userPaused||motion()==='paused';b.setAttribute('aria-pressed',String(p));$('span',b).textContent=p?'Play':'Pause';
-    $('.marq-track',mq).style.animationPlayState=run?'running':'paused';}
-  b.addEventListener('click',function(){if(motion()==='paused'){setMotion('on',true);userPaused=false}else userPaused=!userPaused;sync()});
+  $$('.igrid .it,.icalls .it').forEach(function(t){t.addEventListener('pointerenter',function(){gazeAt(t)})});
+  /* Marquee: hover pauses it in CSS; off screen, keyboard focus and the button pause it here. The button is hidden
+     from view until focused (WCAG 2.2.2); its name stays the same and aria-pressed carries the state. Focus alone
+     holds the strip; pressing the button takes over, so "resume" works while it still has focus. */
+  var mq=$('#marq'), b=$('[data-marq=pause]'), inView=false, userPaused=false, held=false;
+  function sync(){var run=live()&&inView&&pageVisible&&!userPaused&&!held;mq.classList.toggle('loop',motion()!=='off');mq.classList.toggle('stopped',!run);
+    b.setAttribute('aria-pressed',String(userPaused||motion()==='paused'));}
+  b.addEventListener('focus',function(){held=true;sync()});
+  b.addEventListener('blur',function(){held=false;sync()});
+  b.addEventListener('click',function(){held=false;if(motion()==='paused'){userPaused=false;setMotion('on',true)}else userPaused=!userPaused;sync()});
   watch(mq,function(v){inView=v;sync()},{threshold:0});onMotion(sync);sync();
 })();
 

@@ -22,8 +22,8 @@
       "name": "hop: an arc (rises above its start, then falls to the seat)",
       "pass": true,
       "info": {
-        "start": -668,
-        "peak": -708
+        "start": -666,
+        "peak": -706
       }
     },
     {
@@ -40,12 +40,12 @@
       "info": [
         [
           720,
-          539,
+          537,
           100
         ],
         [
           720,
-          539
+          537
         ]
       ]
     },
@@ -70,7 +70,7 @@
       "name": "band: singing (state, bars, path)",
       "pass": true,
       "info": {
-        "barMax": 42.6
+        "barMax": 47.8
       }
     },
     {
@@ -212,8 +212,8 @@
       "name": "reload mid-page: corner again",
       "pass": true,
       "info": [
-        8371,
-        8371
+        8985,
+        8985
       ]
     }
   ],
@@ -240,8 +240,8 @@
       "name": "hop: an arc (rises above its start, then falls to the seat)",
       "pass": true,
       "info": {
-        "start": -752,
-        "peak": -809
+        "start": -772,
+        "peak": -821
       }
     },
     {
@@ -258,12 +258,12 @@
       "info": [
         [
           195,
-          501.5,
+          507.4,
           92
         ],
         [
           195,
-          501.546875
+          507.40625
         ]
       ]
     },
@@ -281,14 +281,14 @@
         "k20": 517,
         "k30": 683,
         "k45": 983,
-        "k60": 1217
+        "k60": 1216
       }
     },
     {
       "name": "band: singing (state, bars, path)",
       "pass": true,
       "info": {
-        "barMax": 42.6
+        "barMax": 47.8
       }
     },
     {
@@ -382,7 +382,7 @@
       "info": {
         "hum": [
           195,
-          871.5,
+          867.4,
           92
         ],
         "barMax": 4
@@ -392,7 +392,7 @@
       "name": "scrolled into view: the reveal starts from Hum (near bars up, far bars still dots)",
       "pass": true,
       "info": [
-        61.4,
+        61.3,
         4
       ]
     },
@@ -450,8 +450,8 @@
       "name": "reload mid-page: corner again",
       "pass": true,
       "info": [
-        11669,
-        11669
+        12576,
+        12576
       ]
     },
     {

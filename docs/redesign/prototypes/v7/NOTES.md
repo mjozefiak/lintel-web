@@ -575,7 +575,7 @@ There is one Hum (`#hum`) and three fixed-size seats: `#mascot-slot` (hero), `#b
 - **Mobile, stopping right at the trigger point:** the band seat is at the bottom edge then, so Hum lands partly below the fold. The band waits, calm, and the reveal starts when the seat scrolls into view.
 - `env(safe-area-inset-*)` is 0 until the page sets `viewport-fit=cover`, which would need side padding everywhere; not changed here.
 - `tools/phase3f.mjs` (`shots`, `video`, `checks`) looks for the old band Hum (`#pix1 .sb2-hum`) and is stale for the band; its `keys` part (menus) still works and passes 29 of 29. The 3f band screenshots and videos still show the white line.
-- Older than this phase: at 390 px the hero's "Skip" button is cut off at the right edge.
+- Older than this phase: at 390 px the hero's "Skip" button is cut off at the right edge. **Fixed in Phase 3h** (§8 there).
 - Only tested in Chrome, with emulated touch. Safari, Firefox, real devices and VoiceOver are open.
 
 ## Phase 3g integration (2026-12-12): real logos in the models and integrations sections
@@ -597,3 +597,75 @@ There is one Hum (`#hum`) and three fixed-size seats: `#mascot-slot` (hero), `#b
 Lighthouse 13.6 mobile, median of 3 (`tools/lh-3g-integ.json`): **Performance 100, Accessibility 100, Best Practices 100, SEO 100**, FCP = LCP 1.12 s, TBT 0, CLS 0. Transfer 72 KB (before this change: 68 KB), `index.html` 283 KB.
 
 **Cautions.** Zoom is the cropped wordmark and stays small (30 × 8 px) in its tile. The multi-color marks are svgl copies, not the owners' own kits (LOGOS.md gap 4). Slack is now the colored mark; the Slack brand guidelines are met only if the colored version is the official one.
+
+## Phase 3h (2026-12-12): monochrome marquee, all providers and integrations, launch checklist
+
+Owner decisions after G3c. Where this section differs from the G3 and 3g sections (logo treatment, model and integration lists, "Wordmark marquee (40 s loop, Pause)" in §3), this one is right.
+
+### 1. One source for the names
+
+`src/catalog.mjs` holds every model, call app, integration and automation on the page, with its logo, its text and the app's real status. `tools/build.mjs` renders the sections from it and writes `tools/launch-checklist.md`, the lines in **SHAPE-v6 §6.1**. The status is never printed on the page. To add or rename something: edit the catalog, build, copy the line into SHAPE §6.1; `phase3h.mjs checks` fails until it is there. The build also fails if a Zapier, Make or n8n count is not the one in `FACTS-app.md` (f).
+
+### 2. Marquee
+
+- Monochrome again, as in 3f: root logo files in the text colour (`--sec`). Pointing at an item makes it `--ink`; no brand colour. The cards keep their brand colours.
+- It shows the 12 integration cards plus Zapier, Make, n8n and MCP. **Zoom, Google Meet and Microsoft Teams left the strip**: they are call capture, not integrations. The loop is 56 s (was 40 s for fewer items).
+- The visible Pause button is gone. The strip pauses on hover, on keyboard focus, off screen and with the global motion toggle. Reduced motion: static.
+- "Pause animation" / "Wstrzymaj animację" is clipped away until it has focus, stays in the tab order and carries `aria-pressed`. Focus alone holds the strip; a press pauses it for good, a second press resumes it, even while focused. Pressing it during a global pause turns motion back on, as the old button did. It is never `hidden`, so with reduced motion it is still there although nothing moves.
+- It sits outside the `aria-hidden` strip and keeps its full size while clipped: resizing it on focus caused a small layout shift.
+- Touch screens have no hover and usually no Tab key. There the header and footer motion controls are the way to pause it.
+- The play state is now a class; the inline `animation-play-state` that REVIEW-3f flagged is gone.
+- The hero and dictation controls behave as before. Only the layout of the hero controls changed (§8).
+
+### 3. Models
+
+17 options in one radio group with three labelled groups: "On this Mac" (4), "Your account" (4 cards, 8 chips) and "Any OpenAI-compatible endpoint" (1). One "Available" per group replaces one per tile. Arrow keys walk all 17 and wrap, there is one tab stop, and Hum still reacts. LM Studio and MLX are cards (H §5a proposed chips). MLX has no usable logo and shows its name. The endpoint has its own sentence in the Settings mock about where the transcript goes.
+
+### 4. Integrations
+
+- "Records your calls, no bot": Zoom, Google Meet, Microsoft Teams, without a Connect button.
+- "Your follow-ups": the 12 cards of H §5b. Outlook Calendar and Outlook Mail are now one "Outlook" card.
+- "Automations": Zapier (10,000+ apps), Make (3,500+ apps), n8n (2,000+ integrations), Webhooks, MCP. The counts are the platforms' own figures.
+- An "Also" row with 12 names as text, then "See all integrations" to `/en/integrations/` (`/pl/integracje/` in PL), a placeholder link like the others.
+- FAQ ("Which models…", "Which apps…", "What leaves my Mac?"), the privacy bullet, the leads and the menu descriptions follow the new lists.
+
+### 5. Credits
+
+The footer carries "llama.cpp logo: github.com/ggml-org/llama-brand" as plain text, and a trademark line that names OpenAI. **The legal page must carry both too** (SHAPE §6.1). The Google Drive logo is not shown, so its attribution is not needed.
+
+### 6. Polish
+
+Only the header, the footer, the menu and the new pause button have PL strings, including their accessible names (§8). **The page body is still English only**, so the new section copy has no Polish yet.
+
+### 7. Closed
+
+**G3c open question 2 is closed:** the back-to-top button stays visible on mobile. The owner accepts the slight overlap. No code change.
+
+### 8. Fixes after REVIEW-3h
+
+- **B1, hero Skip at 390 px.** The button row was called `.grp`, like the bordered "Compare Lintel" list, and took its `overflow:hidden`, border and background. It is now `.ctl-row`. Up to 639 px the hint has its own line above the buttons, so a longer hint no longer moves them.
+- **B2, marks on the dark tile.** Zoom `#548DFF` (3.91:1), Make `#B075E3` (3.83:1) and Linear `#7E88DB` (3.79:1) are dark-theme tints, measured on the card tile `#373430`, not on the page. Light is unchanged. Details in LOGOS.md, "Dark card tile".
+- **B3, header names in PL.** The home link and both navs use `data-aria-en/pl`. The motion and theme buttons also depend on state, so they carry `data-aria-<state>-<lang>` and `relabel()` in `app.js` picks one. The English names did not change. New PL strings, not yet reviewed by the owner: "Wstrzymaj ruch", "Wznów ruch", "Motyw: systemowy / jasny / ciemny. Zmień motyw", "Lintel, strona główna", "Menu główne".
+- **Nit 3, FAQ "Can I stop the motion".** It now says that on a phone or in a narrow window the pause button is inside the menu, and names the footer setting.
+- The other nits are unchanged.
+
+### 9. Verification
+
+`node tools/serve.mjs 4317`, then `node tools/phase3h.mjs checks|shots|all` (results and captures in `screens/g3h/`).
+
+- After the fixes, all 58 checks of `phase3h.mjs checks` pass at 1440 × 900 and 390 × 844: marquee states, the pause button, the keyboard path, names against SHAPE, no duplicate ids, no overflow, 0 outside requests, 0 console errors, CLS 0.
+- `phase3g.mjs checks` passes in full (Hum's journey is intact), `phase3f.mjs keys` 29 of 29.
+- The fixes were probed in Chrome: Skip, Replay and Pause fully visible at 390, 360 and 320 px before and after Skip, also with reduced motion; mark contrast read from the rendered colours in both themes; header names through language, pause and theme changes at 1440 and 390 px.
+- Lighthouse 13.6 mobile, median of 3 after the fixes (`tools/lh-3h.json`): **100 / 100 / 100 / 100**, FCP = LCP 1.26 s (3g: 1.12 s), TBT 0, CLS 0.
+- `index.html` is 320 KB (3g: 283 KB), transfer 84 KB (3g: 72 KB). Only the 37 logo symbols the page uses are inlined.
+
+### 10. Open
+
+- Nothing here changes what the app can do: most of these names are not built (SHAPE §6.1).
+- New copy to check against the app: the descriptions of LM Studio, MLX, Google Gemini, Asana, HubSpot, Salesforce, Webhooks and MCP, and the endpoint sentences.
+- The monochrome marks go against several brand guidelines (LOGOS.md, Phase 3h) and need the owner's acceptance.
+- Make's count was read by a fetch tool only, and its page also says 3,000+; n8n's pages give several figures (FACTS (f)).
+- The Zoom wordmark is still small in its tile (30 × 8 px).
+- The captures in `screens/g3h/` are from before the §8 fixes.
+- Chrome only, with emulated touch. No Safari, Firefox, real device or VoiceOver test.
+- `tools/capture.mjs` clicks integration tiles by position and was not updated for the new order.

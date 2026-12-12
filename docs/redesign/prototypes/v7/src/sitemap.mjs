@@ -17,8 +17,8 @@ export const PAGES = [
   P('meeting-notes', 'SHAPE #3', ['Meeting notes', 'meeting-notes'], ['Notatki ze spotkań', 'notatki-ze-spotkan'], { icon: 'i-file', ...D('Notes with speakers, written on your Mac', 'Notatki z podziałem na osoby, pisane na Twoim Macu') }),
   P('dictation', 'SHAPE #4', ['Dictation', 'dictation'], ['Dyktowanie', 'dyktowanie'], { icon: 'i-mic', ...D('Speak, and clean text lands in any app', 'Mówisz, a czysty tekst trafia do każdej aplikacji') }),
   P('launcher', 'SHAPE #5', ['Launcher', 'launcher'], ['Launcher', 'launcher'], { icon: 'i-search', ...D('Apps, files and clipboard history', 'Aplikacje, pliki i historia schowka') }),
-  P('models', 'new (E §8.3; v7 section 4)', ['Models', 'models'], ['Modele', 'modele'], { icon: 'i-chip', ...D('A model on this Mac, or your own account', 'Model na tym Macu albo Twoje własne konto') }),
-  P('integrations', 'new (E §8.3, SHAPE Q9; v7 section 5)', ['Integrations', 'integrations'], ['Integracje', 'integracje'], { icon: 'i-app', ...D('Calendars, mail, tickets and chat', 'Kalendarze, poczta, zgłoszenia i czat') }),
+  P('models', 'new (E §8.3; v7 section 4)', ['Models', 'models'], ['Modele', 'modele'], { icon: 'i-chip', ...D('On this Mac, your own account or your endpoint', 'Na tym Macu, przez Twoje konto albo Twój serwer') }),
+  P('integrations', 'new (E §8.3, SHAPE Q9; v7 section 5)', ['Integrations', 'integrations'], ['Integracje', 'integracje'], { icon: 'i-app', ...D('Calendars, mail, tickets, CRM and automations', 'Kalendarze, poczta, zgłoszenia, CRM i automatyzacje') }),
   P('download', 'SHAPE #7', ['Download', 'download'], ['Pobierz', 'pobierz'], { icon: 'i-down', ...D('macOS 26 · Apple silicon · Free', 'macOS 26 · Apple silicon · Za darmo') }),
   P('changelog', 'SHAPE #9', ['Changelog', 'changelog'], ['Lista zmian', 'lista-zmian'], { icon: 'i-replay', ...D('What shipped in each version', 'Co weszło w każdej wersji') }),
   // Compare
@@ -87,9 +87,15 @@ export const UI = {
   fbrand: T('Meeting notes, follow-ups, dictation and a launcher, in one native Mac app.', 'Notatki ze spotkań, dalsze kroki, dyktowanie i launcher w jednej natywnej aplikacji na Maca.'),
   toTop: T('Back to top', 'Wróć na górę'),
   fnote: T('No cookies. No trackers. No third-party requests.', 'Bez ciasteczek. Bez śledzenia. Bez zapytań do innych serwisów.'),
+  credLlama: T('llama.cpp logo: github.com/ggml-org/llama-brand', 'Logo llama.cpp: github.com/ggml-org/llama-brand'),
+  credMarks: T('The ChatGPT logo is a mark of OpenAI. All other names and logos belong to their owners, who do not sponsor or endorse Lintel.', 'Logo ChatGPT to znak OpenAI. Pozostałe nazwy i loga należą do ich właścicieli, którzy nie sponsorują ani nie wspierają Lintela.'),
   motion: T('Motion', 'Ruch'), mOn: T('Motion on', 'Ruch włączony'), mPaused: T('Paused', 'Wstrzymany'),
   theme: T('Theme', 'Motyw'), tSys: T('System', 'Systemowy'), tLight: T('Light', 'Jasny'), tDark: T('Dark', 'Ciemny'),
   footNav: T('Sitemap', 'Mapa strony'),
+  home: T('Lintel, home', 'Lintel, strona główna'), mainNav: T('Main', 'Menu główne'),
+  // accessible names that depend on state: app.js picks by state and language
+  motionPause: T('Pause motion', 'Wstrzymaj ruch'), motionPlay: T('Play motion', 'Wznów ruch'),
+  themeSys: T('Theme: system. Change theme', 'Motyw: systemowy. Zmień motyw'), themeLight: T('Theme: light. Change theme', 'Motyw: jasny. Zmień motyw'), themeDark: T('Theme: dark. Change theme', 'Motyw: ciemny. Zmień motyw'),
 };
 
 export const href = (p, lang) => {

@@ -6,6 +6,9 @@ import { PAGES, byId, MENU, DIRECT, FOOTER, UI, href } from './sitemap.mjs';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const tx = (t, tag = 'span', cls = '') => `<${tag}${cls ? ` class="${cls}"` : ''} data-en="${esc(t.en)}" data-pl="${esc(t.pl)}">${esc(t.en)}</${tag}>`;
+// Accessible name that follows the language toggle. ariaBy has one per state (the first is server-rendered); relabel() in app.js sets it.
+const aria = (t) => `aria-label="${esc(t.en)}" data-aria-en="${esc(t.en)}" data-aria-pl="${esc(t.pl)}"`;
+const ariaBy = (states) => `aria-label="${esc(Object.values(states)[0].en)}" ` + Object.entries(states).map(([k, t]) => `data-aria-${k}-en="${esc(t.en)}" data-aria-${k}-pl="${esc(t.pl)}"`).join(' ');
 const L = (p) => ({ en: p.en.label, pl: p.pl.label });
 const icon = (id, cls = 'ic') => `<svg class="${cls}" aria-hidden="true" focusable="false"><use href="#${id}"/></svg>`;
 const attrs = (p) => `href="#" data-ph data-href-en="${esc(href(p, 'en'))}" data-href-pl="${esc(href(p, 'pl'))}" title="${esc(href(p, 'en'))}"`;
@@ -35,8 +38,8 @@ export function header() {
     ${megaPanel(g)}</li>`).join('\n      ');
   const direct = DIRECT.map((id) => `<li>${link(byId[id], 'nav-a')}</li>`).join('');
   const lang = (cls = 'lang') => langBtn(cls);
-  const motion = `<button class="ibtn" type="button" data-motion-toggle aria-pressed="false" aria-label="Pause motion">${icon('i-pause', 'ic mo-pause')}${icon('i-play', 'ic mo-play')}</button>`;
-  const themeB = `<button class="ibtn" type="button" data-theme-cycle aria-label="Theme: system. Change theme">${icon('i-sys', 'ic th-s')}${icon('i-sun', 'ic th-l')}${icon('i-moon', 'ic th-d')}</button>`;
+  const motion = `<button class="ibtn" type="button" data-motion-toggle aria-pressed="false" ${ariaBy({ on: UI.motionPause, paused: UI.motionPlay })}>${icon('i-pause', 'ic mo-pause')}${icon('i-play', 'ic mo-play')}</button>`;
+  const themeB = `<button class="ibtn" type="button" data-theme-cycle ${ariaBy({ system: UI.themeSys, light: UI.themeLight, dark: UI.themeDark })}>${icon('i-sys', 'ic th-s')}${icon('i-sun', 'ic th-l')}${icon('i-moon', 'ic th-d')}</button>`;
   const dl = (cls) => link(byId.download, cls, tx(UI.download));
   const acc = MENU.map((g) => {
     const cols = g.cols.map((c) => `<p class="acc-sub">${tx(c.title)}</p><ul>${c.ids.map((id) => `<li>${link(byId[id], 'acc-a', accInner(byId[id]))}</li>`).join('')}</ul>`).join('');
@@ -46,11 +49,11 @@ export function header() {
   }).join('\n      ');
   return `<header class="nav" id="site-nav">
   <div class="wrap nav-bar">
-    <a class="brand" href="/en/" aria-label="Lintel, home">
+    <a class="brand" href="/en/" ${aria(UI.home)}>
       <svg viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="#mark" class="cur-fill"/><circle class="acc-fill" cx="128" cy="128" r="34"/></svg>
       <span>Lintel</span>
     </a>
-    <nav class="dnav" aria-label="Main">
+    <nav class="dnav" ${aria(UI.mainNav)}>
       <ul class="nav-links">
       ${trig}
       ${direct}
@@ -66,7 +69,7 @@ export function header() {
   </div>
   <div class="mega-scrim" data-scrim hidden></div>
   <div class="mpanel" id="mnav" hidden>
-    <nav class="mnav-in" aria-label="Main">
+    <nav class="mnav-in" ${aria(UI.mainNav)}>
       ${acc}
       <ul class="acc-direct">${DIRECT.map((id) => `<li>${link(byId[id], 'acc-a acc-top', accInner(byId[id]))}</li>`).join('')}</ul>
       <div class="mp-cta">${dl('btn btn-pri')}</div>
@@ -83,7 +86,7 @@ export function footer() {
   <div class="wrap">
     <div class="fcols">
       <div class="fbrand">
-        <a class="brand" href="/en/" aria-label="Lintel, home"><svg viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="#mark" class="cur-fill"/><circle class="acc-fill" cx="128" cy="128" r="34"/></svg><span>Lintel</span></a>
+        <a class="brand" href="/en/" ${aria(UI.home)}><svg viewBox="0 0 256 256" aria-hidden="true" focusable="false"><use href="#mark" class="cur-fill"/><circle class="acc-fill" cx="128" cy="128" r="34"/></svg><span>Lintel</span></a>
         ${tx(UI.fbrand, 'p')}
       </div>
       <nav class="fmap" aria-label="${esc(UI.footNav.en)}" data-aria-en="${esc(UI.footNav.en)}" data-aria-pl="${esc(UI.footNav.pl)}">
@@ -100,6 +103,8 @@ export function footer() {
       <div class="seg" role="group" aria-label="${esc(UI.theme.en)}" data-aria-en="${esc(UI.theme.en)}" data-aria-pl="${esc(UI.theme.pl)}">${seg('theme', [['system', UI.tSys, true], ['light', UI.tLight, false], ['dark', UI.tDark, false]])}</div>
       ${langBtn('lang lang-f')}
     </div>
+    <!-- Phase 3h: attribution required by assets/logos/LOGOS.md. Plain text, no link. The legal page must carry it too. -->
+    <div class="fcred">${tx(UI.credLlama, 'p')}${tx(UI.credMarks, 'p')}</div>
   </div>
   <!-- Phase 3g: Hum's corner seat. The button is hidden (and out of the tab order) until Hum has landed on it. -->
   <div class="hum-corner" id="hum-corner">
@@ -109,6 +114,9 @@ export function footer() {
   </div>
 </footer>`;
 }
+
+/** Body link to a page of the sitemap. The body is English only, so the label is too; the target follows the toggle. */
+export const bodyLink = (id, label) => link(byId[id], 'more', `${esc(label)} ${icon('i-right')}`);
 
 /** Markdown mapping table for NOTES.md: page -> group -> EN label/slug -> PL label/slug -> source. */
 export function table() {

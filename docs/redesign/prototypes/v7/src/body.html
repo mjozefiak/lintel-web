@@ -32,6 +32,8 @@
   <symbol id="i-skip" viewBox="0 0 20 20"><path d="M5 5l6 5-6 5zM14.5 5v10"/></symbol>
   <symbol id="i-chip" viewBox="0 0 20 20"><rect x="5" y="5" width="10" height="10" rx="2"/><path d="M8 2.5V5M12 2.5V5M8 15v2.5M12 15v2.5M2.5 8H5M2.5 12H5M15 8h2.5M15 12h2.5"/></symbol>
   <!--LOGOS-->
+  <symbol id="i-globe" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.4 2.1 3.5 4.6 3.5 7.5s-1.1 5.4-3.5 7.5c-2.4-2.1-3.5-4.6-3.5-7.5S7.6 4.6 10 2.5z"/></symbol>
+  <symbol id="i-hook" viewBox="0 0 20 20"><path d="M3 10h9.5M9 6.5L12.5 10 9 13.5"/><circle cx="15.5" cy="10" r="2"/></symbol>
   <symbol id="i-key" viewBox="0 0 20 20"><circle cx="7" cy="10" r="3.5"/><path d="M10.5 10H17.5M15 10v2.5"/></symbol>
 </svg>
 
@@ -110,7 +112,7 @@
       </figure>
       <div class="stage-ctl">
         <span class="hint" id="stage-hint">Try it: approve a card.</span>
-        <span class="grp">
+        <span class="ctl-row">
           <button class="ctl" type="button" data-hero="pause" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span></button>
           <button class="ctl" type="button" data-hero="replay"><svg class="ic" aria-hidden="true"><use href="#i-replay"/></svg>Replay</button>
           <button class="ctl" type="button" data-hero="skip"><svg class="ic" aria-hidden="true"><use href="#i-skip"/></svg>Skip</button>
@@ -278,15 +280,11 @@
     <div class="band-h rv">
       <p class="eyebrow">04 / Works with your models</p>
       <h2 id="h-models">Works with your models</h2>
-      <p class="lead">Write the notes and find the follow-ups with a model on your Mac, or with the provider you already use. Pick one in Settings and switch any time.</p>
+      <p class="lead">Write the notes and find the follow-ups with a model on your Mac, the provider you already use, or your own endpoint. Pick one in Settings and switch any time.</p>
     </div>
     <div class="models">
       <div class="mgrid" role="radiogroup" aria-label="Notes are written by" id="mgrid">
-        <button class="mt rv-s" type="button" role="radio" aria-checked="true" data-model="Built-in model" data-where="local"><span class="mono logo b-llama-cpp" aria-hidden="true"><svg class="lg logo-themed" focusable="false"><use href="#lg-llama-cpp"/></svg></span><span class="nm">llama.cpp</span><span class="ds">Built in. Downloads and runs on this Mac.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">On this Mac</span></span></button>
-        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="Ollama" data-where="local"><span class="mono logo b-ollama" aria-hidden="true"><svg class="lg logo-themed" focusable="false"><use href="#lg-ollama"/></svg></span><span class="nm">Ollama</span><span class="ds">The local models you already run.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">On this Mac</span></span></button>
-        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="Claude" data-where="cloud"><span class="mono logo b-claude" aria-hidden="true"><svg class="lg logo-claude" focusable="false"><use href="#lg-claude"/></svg></span><span class="nm">Claude</span><span class="ds">Through your own Claude account.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">Your account</span></span></button>
-        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="ChatGPT" data-where="cloud"><span class="mono logo b-chatgpt" aria-hidden="true"><svg class="lg logo-themed" focusable="false"><use href="#lg-chatgpt"/></svg></span><span class="nm">ChatGPT</span><span class="ds">Through your own ChatGPT account.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">Your account</span></span></button>
-        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="OpenCode" data-where="cloud"><span class="mono logo b-opencode" aria-hidden="true"><svg class="lg logo-themed" focusable="false"><use href="#lg-opencode"/></svg></span><span class="nm">OpenCode</span><span class="ds">Through your own OpenCode setup.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">Your account</span></span></button>
+        <!--MODELS-->
       </div>
       <div class="settings rv-s">
         <div class="win" aria-live="polite">
@@ -294,7 +292,7 @@
           <div class="sset">
             <div class="srow"><div><div class="k">Notes are written by</div><div class="h">Also finds the follow-ups</div></div><span class="popup"><span id="m-name">Built-in model</span><svg class="ic" aria-hidden="true"><use href="#i-updown"/></svg></span></div>
             <div class="srow"><div><div class="k">Tidy up dictation with</div><div class="h">Standard and Full levels</div></div><span class="popup"><span id="m-name2">Built-in model</span><svg class="ic" aria-hidden="true"><use href="#i-updown"/></svg></span></div>
-            <p class="where"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span class="swap-t"><span class="on" data-w="local">The transcript stays on this Mac. The model runs here.</span><span data-w="cloud">The transcript goes to <b id="m-name3">Claude</b> through your own account, only because you chose it.</span></span></p>
+            <p class="where"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span class="swap-t"><span class="on" data-w="local">The transcript stays on this Mac. The model runs here.</span><span data-w="cloud">The transcript goes to <b id="m-name3">Claude</b> through your own account, only because you chose it.</span><span data-w="own">The transcript goes only to the address you set, because you chose it. If that is on this Mac, it stays here.</span></span></p>
           </div>
         </div>
       </div>
@@ -308,33 +306,29 @@
     <div class="band-h rv">
       <p class="eyebrow">05 / Integrations</p>
       <h2 id="h-int">Follow-ups land where you work</h2>
-      <p class="lead">It records the calls you already have, then sends the follow-ups to your calendars, mail, tickets and chat. Connect the ones you use. Each card shows exactly what will be sent, and nothing goes out until you click.</p>
+      <p class="lead">It records the calls you already have, then sends the follow-ups to your calendars, mail, tickets, CRM and chat. Connect the ones you use. Each card shows exactly what will be sent, and nothing goes out until you click.</p>
     </div>
   </div>
-  <div class="marq" id="marq" aria-hidden="true">
-    <div class="marq-track"><span class="mq"><svg class="lg lg-zoom logo-zoom" focusable="false"><use href="#lg-zoom"/></svg>Zoom</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-google-meet"/></svg>Google Meet</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-microsoft-teams"/></svg>Microsoft Teams</span><span class="mq"><svg class="lg logo-themed" focusable="false"><use href="#lg-apple"/></svg>Apple Calendar</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-google-calendar"/></svg>Google Calendar</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-microsoft-outlook"/></svg>Outlook</span><span class="mq"><svg class="lg logo-jira" focusable="false"><use href="#lg-jira"/></svg>Jira</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-slack"/></svg>Slack</span><span class="mq"><svg class="lg logo-linear" focusable="false"><use href="#lg-linear"/></svg>Linear</span><span class="mq"><svg class="lg logo-themed" focusable="false"><use href="#lg-notion"/></svg>Notion</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-gmail"/></svg>Gmail</span><span class="mq"><svg class="lg logo-themed" focusable="false"><use href="#lg-apple"/></svg>Apple Mail</span><span class="mq"><svg class="lg lg-zoom logo-zoom" focusable="false"><use href="#lg-zoom"/></svg>Zoom</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-google-meet"/></svg>Google Meet</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-microsoft-teams"/></svg>Microsoft Teams</span><span class="mq"><svg class="lg logo-themed" focusable="false"><use href="#lg-apple"/></svg>Apple Calendar</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-google-calendar"/></svg>Google Calendar</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-microsoft-outlook"/></svg>Outlook</span><span class="mq"><svg class="lg logo-jira" focusable="false"><use href="#lg-jira"/></svg>Jira</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-slack"/></svg>Slack</span><span class="mq"><svg class="lg logo-linear" focusable="false"><use href="#lg-linear"/></svg>Linear</span><span class="mq"><svg class="lg logo-themed" focusable="false"><use href="#lg-notion"/></svg>Notion</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-gmail"/></svg>Gmail</span><span class="mq"><svg class="lg logo-themed" focusable="false"><use href="#lg-apple"/></svg>Apple Mail</span></div>
+  <div class="marq-w" id="marq-w">
+    <div class="marq" id="marq" aria-hidden="true"><div class="marq-track"><!--MARQUEE--></div></div>
+    <!-- WCAG 2.2.2: in the tab order, off screen until focused. Outside the aria-hidden strip. -->
+    <button class="ctl marq-btn" type="button" data-marq="pause" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg><span data-en="Pause animation" data-pl="Wstrzymaj animację">Pause animation</span></button>
   </div>
   <div class="wrap">
-    <div class="marq-ctl"><button class="ctl" type="button" data-marq="pause" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span></button></div>
-    <div class="igroup"><h3 id="h-int-calls">Your calls</h3>
-    <ul class="igrid" aria-labelledby="h-int-calls">
-      <li class="it rv-s"><span class="mono logo b-zoom" aria-hidden="true"><svg class="lg logo-zoom" focusable="false"><use href="#lg-zoom"/></svg></span><span class="nm">Zoom</span><span class="ds">Calls in the Zoom app. No bot joins</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Zoom"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo logo-mc b-google-meet" aria-hidden="true"><svg class="lg lg-mc" focusable="false"><use href="#lg-google-meet"/></svg></span><span class="nm">Google Meet</span><span class="ds">Calls in your browser. No bot joins</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Google Meet"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo logo-mc b-microsoft-teams" aria-hidden="true"><svg class="lg lg-mc" focusable="false"><use href="#lg-microsoft-teams"/></svg></span><span class="nm">Microsoft Teams</span><span class="ds">Calls in the Teams app. No bot joins</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Microsoft Teams"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+    <div class="igroup"><div class="gh"><h3 id="h-int-calls">Records your calls, no bot</h3><!--AVAILABLE--></div>
+    <ul class="icalls" aria-labelledby="h-int-calls">
+      <!--CALLS-->
     </ul></div>
-    <div class="igroup"><h3 id="h-int-fu">Your follow-ups</h3>
+    <div class="igroup"><div class="gh"><h3 id="h-int-fu">Your follow-ups</h3><!--AVAILABLE--></div>
     <ul class="igrid" id="igrid" aria-labelledby="h-int-fu">
-      <li class="it rv-s"><span class="mono logo b-apple" aria-hidden="true"><svg class="lg logo-themed" focusable="false"><use href="#lg-apple"/></svg></span><span class="nm">Apple Calendar</span><span class="ds">Calendar on this Mac</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Apple Calendar"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo logo-mc b-google-calendar" aria-hidden="true"><svg class="lg lg-mc" focusable="false"><use href="#lg-google-calendar"/></svg></span><span class="nm">Google Calendar</span><span class="ds">Invites from your account</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Google Calendar"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo logo-mc b-microsoft-outlook" aria-hidden="true"><svg class="lg lg-mc" focusable="false"><use href="#lg-microsoft-outlook"/></svg></span><span class="nm">Outlook Calendar</span><span class="ds">Microsoft 365 and Outlook.com</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Outlook Calendar"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo b-apple" aria-hidden="true"><svg class="lg logo-themed" focusable="false"><use href="#lg-apple"/></svg></span><span class="nm">Apple Mail</span><span class="ds">Opens as a draft</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Apple Mail"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo logo-mc b-gmail" aria-hidden="true"><svg class="lg lg-mc" focusable="false"><use href="#lg-gmail"/></svg></span><span class="nm">Gmail</span><span class="ds">Sends from your address</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Gmail"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo logo-mc b-microsoft-outlook" aria-hidden="true"><svg class="lg lg-mc" focusable="false"><use href="#lg-microsoft-outlook"/></svg></span><span class="nm">Outlook Mail</span><span class="ds">Sends from your address</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Outlook Mail"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo b-jira" aria-hidden="true"><svg class="lg logo-jira" focusable="false"><use href="#lg-jira"/></svg></span><span class="nm">Jira</span><span class="ds">Tickets, created as you</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Jira"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo b-linear" aria-hidden="true"><svg class="lg logo-linear" focusable="false"><use href="#lg-linear"/></svg></span><span class="nm">Linear</span><span class="ds">Issues in your team</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Linear"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo logo-mc b-slack" aria-hidden="true"><svg class="lg lg-mc" focusable="false"><use href="#lg-slack"/></svg></span><span class="nm">Slack</span><span class="ds">A message to a channel</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Slack"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo b-notion" aria-hidden="true"><svg class="lg logo-themed" focusable="false"><use href="#lg-notion"/></svg></span><span class="nm">Notion</span><span class="ds">Notes as a page</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Notion"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <!--CARDS-->
     </ul></div>
+    <div class="igroup"><div class="gh"><h3 id="h-int-auto">Automations</h3><!--AVAILABLE--></div>
+    <ul class="igrid igrid-5" aria-labelledby="h-int-auto">
+      <!--AUTOMATIONS-->
+    </ul></div>
+    <div class="ialso rv-s"><p id="h-int-also">Also</p><ul aria-labelledby="h-int-also"><!--ALSO--></ul></div>
+    <!--ALLINT-->
   </div>
 </section>
 
@@ -350,7 +344,7 @@
     <div>
       <ul class="plist">
         <li class="rv-s"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span>Notes and dictations are saved on this Mac, encrypted. Recordings are deleted once the transcript is ready, unless you choose to keep them.</span></li>
-        <li class="rv-s"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>You choose who writes the notes: a model on this Mac, or Claude, ChatGPT or OpenCode through your own account.</span></li>
+        <li class="rv-s"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>You choose who writes the notes: a model on this Mac, a provider such as Claude or ChatGPT through your own account, or an endpoint you set.</span></li>
         <li class="rv-s"><svg class="ic" aria-hidden="true"><use href="#i-checkc"/></svg><span>Every email, invite and ticket waits for your click.</span></li>
         <li class="rv-s"><svg class="ic" aria-hidden="true"><use href="#i-person"/></svg><span>No account, no sign-up and no bot in the call.</span></li>
       </ul>
@@ -416,10 +410,10 @@
       <details><summary>Which Macs does it run on?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p>macOS 26 on a Mac with Apple silicon. Intel Macs, Windows and iPhone are not supported.</p></details>
       <details><summary>Does a bot join my calls?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p>No. Lintel listens on your Mac, to your microphone and the call’s audio. When you record a meeting, tell the other people; Lintel reminds you.</p></details>
       <details><summary>Where is the audio processed?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p>On your Mac. Lintel turns the recording into a transcript there, then deletes the recording. The audio is encrypted while it waits, and you can choose to keep it for 30 days.</p></details>
-      <details><summary>Which models can write the notes?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p>A built-in model on this Mac, your own Ollama models, or Claude, ChatGPT or OpenCode through your own account. You choose in Settings, and you can switch any time.</p></details>
-      <details><summary>Which apps can it prepare follow-ups for?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p>Apple, Google and Outlook calendars, Apple Mail, Gmail and Outlook, Jira, Linear, Slack and Notion. Each one after you connect it, and every card waits for your click.</p></details>
-      <details><summary>What leaves my Mac?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p>Only what you choose: the transcript, if you pick a provider outside this Mac to write the notes, and the fields on a card, when you click to send it. Lintel also downloads its models and checks for updates.</p></details>
-      <details><summary>Can I stop the motion on this page?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p>Yes. Use the pause button at the top of the page or in the footer. With Reduce motion turned on in macOS, every demo shows its final state and nothing moves.</p></details>
+      <details><summary>Which models can write the notes?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p>On this Mac: the built-in model (llama.cpp), Ollama, LM Studio or MLX. Through your own account: Claude, ChatGPT, OpenCode, Google Gemini, Mistral, xAI Grok, DeepSeek, Groq, OpenRouter, Perplexity, Azure OpenAI or AWS Bedrock. Or any OpenAI-compatible endpoint you set. You choose in Settings, and you can switch any time.</p></details>
+      <details><summary>Which apps can it prepare follow-ups for?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p>Gmail, Google Calendar, Outlook, Apple Calendar, Apple Mail, Linear, Jira, Asana, HubSpot, Salesforce, Slack and Notion, and more through Zapier, Make, n8n, webhooks and MCP. Each one after you connect it, and every card waits for your click.</p></details>
+      <details><summary>What leaves my Mac?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p>Only what you choose: the transcript, if you pick a provider or an endpoint outside this Mac to write the notes, and the fields on a card, when you click to send it. Lintel also downloads its models and checks for updates.</p></details>
+      <details><summary>Can I stop the motion on this page?<svg class="ic" aria-hidden="true"><use href="#i-down"/></svg></summary><p>Yes. Use the pause button at the top of the page or the motion setting in the footer. On a phone or in a narrow window, the pause button is inside the menu. With Reduce motion turned on in macOS, every demo shows its final state and nothing moves.</p></details>
     </div>
   </div>
 </section>
