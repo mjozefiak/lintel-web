@@ -1,6 +1,6 @@
 # Gate G4: v7 gotowe do akceptacji (Faza 3h)
 
-**Plik:** `docs/redesign/prototypes/v7/index.html`. **Review:** `prototypes/v7/REVIEW-3h.md`: pierwszy przebieg FAIL (3 drobne blokery), po poprawkach **PASS**. Zrzuty `prototypes/v7/screens/g3h/` są sprzed tych poprawek.
+**Plik:** `docs/redesign/prototypes/v7/index.html`. **Review:** `prototypes/v7/REVIEW-3h.md`: pierwszy przebieg FAIL (3 drobne blokery), po poprawkach **PASS**. Zrzuty po poprawkach: `prototypes/v7/screens/g3h/`.
 
 ## Co się zmieniło
 - **Marquee** monochromatyczne, bez widocznego przycisku Pause. Staje po hoverze, fokusie i poza ekranem; przy reduced motion stoi. Ukryty do fokusu przycisk „Pause animation / Wstrzymaj animację". Na dotyku pauzuje globalny przełącznik ruchu. Sterowanie demem w hero działa jak dotąd.
