@@ -1,10 +1,10 @@
 # Gate G4: specyfikacja redesignu gotowa do akceptacji (Faza 4)
 
-Wszystko jest lokalnie na `feat/redesign-prep`: bez pusha, PR i issues. To same dokumenty, więc bramka walidacji nie była uruchamiana. Niezależny review: **1 bloker, 10 dużych, 14 drobnych**; fixer oznaczył wszystkie jako rozwiązane (część jako instrukcje dla kroków), bez drugiego przebiegu review.
+Wszystko jest lokalnie na `feat/redesign-prep`: bez pusha, PR i issues. To same dokumenty, więc bramka walidacji nie była uruchamiana. Niezależny review: **1 bloker, 10 dużych, 14 drobnych**; fixer oznaczył wszystkie jako rozwiązane (część jako instrukcje dla kroków), bez drugiego przebiegu review. Znane pozostałości: stara nazwa sekretu w `docs/launch/cloudflare-setup.md`, nieaktualne notatki U5 i Q6 w tekstach, linia o Gemini do poprawy w kroku 0.7.
 
 ## ⚠ Pilne
 
-Opublikowana beta pyta o `lintelapp.com/appcast.xml` i dostaje **404** (stan z 2026-12-12). Krok 0.2 wchodzi do `main` jako pierwszy. Potrzebne wcześniej: sekrety `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` i zmienna `RELEASE_REPO=mjozefiak/lintel`.
+Opublikowana beta pyta o `lintelapp.com/appcast.xml` i dostaje **404** (stan z 2026-12-12). Krok 0.2 wchodzi do `main` jako pierwszy. Potrzebne wcześniej: sekrety `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` i zmienna `RELEASE_REPO=mjozefiak/lintel`. Jeśli 0.2 obleje tylko mobilny TBT w Lighthouse (naprawia to 0.3): czy mimo to mergować?
 
 ## Dokumenty
 
@@ -22,12 +22,14 @@ Opublikowana beta pyta o `lintelapp.com/appcast.xml` i dostaje **404** (stan z 2
 
 ## Decyzje właściciela (w nawiasie domyślne)
 
-1. **Ikona strony** (domyślnie zostaje A): A logo Lintel; **B Hum na ciemnym kafelku (rekomendacja: favicon i avatary)**; C Hum w pierścieniu; D zbliżenie Huma.
-2. Czy „oficjalne wydanie” z akcjami musi być stabilne? (beta liczy się dla claimów; `SITE_LIVE` włącza tylko właściciel)
-3. Etykieta „Beta” i które wydanie po pierwszym stabilnym? (pokazywać; najnowsze dowolne). Potrzebne już przy kroku 0.10; gałąź appcast zapisuje wcześniejszą decyzję „bez etykiety”.
-4. Czy aplikacja naprawdę nie wysyła telemetrii? Dane wydawcy do strony prawnej. Kto sprawdza polski tekst? (wszystkie trzy blokują start)
-5. Jeden Hum na stronie czy dwa? (jeden) Hum na obrazkach OG? (tak) Jasny tint logo Claude, poza zaakceptowanym ryzykiem dla ciemnego? (zostaje jak w v7)
-6. Grupa „Your account” jako „Your account or API key”? (tak)
+1. **Ikona strony** [Q12] (domyślnie zostaje A): A logo Lintel; **B Hum na ciemnym kafelku (rekomendacja: favicon i avatary)**; C Hum w pierścieniu; D zbliżenie Huma.
+2. Czy „oficjalne wydanie” z akcjami musi być stabilne? [Q1] (beta liczy się dla claimów; `SITE_LIVE` włącza tylko właściciel)
+3. Etykieta „Beta” i które wydanie po pierwszym stabilnym? [Q2] (pokazywać; najnowsze dowolne). Potrzebne już przy kroku 0.10; gałąź appcast zapisuje wcześniejszą decyzję „bez etykiety”.
+4. Czy aplikacja naprawdę nie wysyła telemetrii? Dane wydawcy do strony prawnej. Kto sprawdza polski tekst? [Q9–Q11] (wszystkie trzy blokują start)
+5. Jeden Hum na stronie czy dwa? [Q16, Q17] (jeden) Hum na obrazkach OG? (tak) Jasny tint logo Claude, poza zaakceptowanym ryzykiem dla ciemnego? (zostaje jak w v7)
+6. Grupa „Your account” jako „Your account or API key”? [Q4] (tak)
+7. Limit LCP w CI z 1,2 s na 1,8 s? [Q5] (tak; łagodzi obecny budżet)
+8. Adres `/client-metadata.json` dla logowania aplikacji [Q18]: po wydaniu aplikacji nie da się go zmienić. (tak)
 
 Pozostałe pytania z domyślnymi odpowiedziami: [BACKLOG.md](BACKLOG.md), sekcja „Questions”.
 
