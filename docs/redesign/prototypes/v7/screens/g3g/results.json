@@ -1,0 +1,130 @@
+{
+  "journeys": {
+    "desktop-light": {
+      "video": {
+        "frames": 543,
+        "seconds": 9.8329918384552,
+        "outFrames": 246
+      },
+      "final": {
+        "y": 0,
+        "cls": 0,
+        "errs": [],
+        "ext": []
+      }
+    },
+    "desktop-dark": {
+      "video": {
+        "frames": 546,
+        "seconds": 9.966320037841797,
+        "outFrames": 250
+      },
+      "final": {
+        "y": 0,
+        "cls": 0,
+        "errs": [],
+        "ext": []
+      }
+    },
+    "mobile-light": {
+      "video": {
+        "frames": 504,
+        "seconds": 9.399674892425537,
+        "outFrames": 235
+      },
+      "final": {
+        "y": 0,
+        "cls": 0,
+        "errs": [],
+        "ext": []
+      }
+    },
+    "mobile-dark": {
+      "video": {
+        "frames": 504,
+        "seconds": 9.416341066360474,
+        "outFrames": 236
+      },
+      "final": {
+        "y": 0,
+        "cls": 0,
+        "errs": [],
+        "ext": []
+      }
+    },
+    "reduced-desktop": {
+      "place": "corner",
+      "yAfter": 0,
+      "cls": 0,
+      "errs": []
+    },
+    "reduced-mobile": {
+      "place": "corner",
+      "yAfter": 0,
+      "cls": 0,
+      "errs": []
+    }
+  },
+  "logos": {
+    "desktop-light": {
+      "svgNoUse": 0,
+      "dupIds": [],
+      "colors": [
+        "rgb(17, 17, 17)",
+        "rgb(194, 95, 64)",
+        "rgb(11, 92, 255)",
+        "rgb(25, 22, 16)",
+        "rgb(0, 82, 204)",
+        "rgb(94, 106, 210)"
+      ],
+      "errs": [],
+      "ext": [],
+      "cls": 0
+    },
+    "desktop-dark": {
+      "svgNoUse": 0,
+      "dupIds": [],
+      "colors": [
+        "rgb(250, 250, 250)",
+        "rgb(217, 119, 87)",
+        "rgb(11, 92, 255)",
+        "rgb(241, 238, 233)",
+        "rgb(77, 141, 255)",
+        "rgb(94, 106, 210)"
+      ],
+      "errs": [],
+      "ext": [],
+      "cls": 0
+    },
+    "mobile-light": {
+      "svgNoUse": 0,
+      "dupIds": [],
+      "colors": [
+        "rgb(17, 17, 17)",
+        "rgb(194, 95, 64)",
+        "rgb(11, 92, 255)",
+        "rgb(25, 22, 16)",
+        "rgb(0, 82, 204)",
+        "rgb(94, 106, 210)"
+      ],
+      "errs": [],
+      "ext": [],
+      "cls": 0
+    },
+    "mobile-dark": {
+      "svgNoUse": 0,
+      "dupIds": [],
+      "colors": [
+        "rgb(250, 250, 250)",
+        "rgb(217, 119, 87)",
+        "rgb(11, 92, 255)",
+        "rgb(241, 238, 233)",
+        "rgb(77, 141, 255)",
+        "rgb(94, 106, 210)"
+      ],
+      "errs": [],
+      "ext": [],
+      "cls": 0
+    }
+  }
+}

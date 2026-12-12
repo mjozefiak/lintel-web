@@ -1,0 +1,498 @@
+{
+  "_note": "Machine-readable logo manifest. brandColor values are logo-only, not Lintel tokens. contrast = WCAG ratio on #161310 (dark) and #F6F3ED (light); multi-color entries report the worst and best fill.",
+  "backgrounds": {
+    "dark": "#161310",
+    "light": "#F6F3ED"
+  },
+  "logos": [
+    {
+      "slug": "gmail",
+      "name": "Gmail",
+      "kind": "multi-color",
+      "files": {
+        "color": "color/gmail.svg",
+        "mono": null
+      },
+      "brandColor": "#EA4335",
+      "themeAware": false,
+      "chipOnLight": true,
+      "source": "svgl library `gmail.svg` (github.com/pheralb/svgl)",
+      "license": "Mark is the owner's trademark; SVG from the svgl collection (MIT for the repo, marks not licensed)",
+      "contrast": {
+        "fills": [
+          "#fc413d",
+          "#60d673",
+          "#42c868",
+          "#0ebc5f",
+          "#00a9bb",
+          "#3c90ff",
+          "#3186ff",
+          "#ff63a0",
+          "#fc5c30",
+          "#feb10c",
+          "#fec700",
+          "#ffdb0f"
+        ],
+        "dark": 5.25,
+        "light": 1.23,
+        "darkMax": 13.56,
+        "lightMax": 3.18
+      },
+      "accessibleName": "Gmail"
+    },
+    {
+      "slug": "google-calendar",
+      "name": "Google Calendar",
+      "kind": "multi-color",
+      "files": {
+        "color": "color/google-calendar.svg",
+        "mono": null
+      },
+      "brandColor": "#4285F4",
+      "themeAware": false,
+      "chipOnLight": true,
+      "source": "svgl `google-calendar.svg`",
+      "license": "Mark is the owner's trademark; SVG from the svgl collection (MIT for the repo, marks not licensed)",
+      "contrast": {
+        "fills": [
+          "#bbe2ff",
+          "#3c90ff",
+          "#3186ff",
+          "#4fa0ff",
+          "#a9a8ff"
+        ],
+        "dark": 5.27,
+        "light": 1.23,
+        "darkMax": 13.6,
+        "lightMax": 3.17
+      },
+      "accessibleName": "Google Calendar"
+    },
+    {
+      "slug": "google-meet",
+      "name": "Google Meet",
+      "kind": "multi-color",
+      "files": {
+        "color": "color/google-meet.svg",
+        "mono": null
+      },
+      "brandColor": "#00897B",
+      "themeAware": false,
+      "chipOnLight": true,
+      "source": "svgl `google-meet.svg`",
+      "license": "Mark is the owner's trademark; SVG from the svgl collection (MIT for the repo, marks not licensed)",
+      "contrast": {
+        "fills": [
+          "#f6a100",
+          "#ffbe00",
+          "#ffb5e8",
+          "#ffdbf5",
+          "#ffe921",
+          "#fec700"
+        ],
+        "dark": 8.83,
+        "light": 1.12,
+        "darkMax": 14.92,
+        "lightMax": 1.89
+      },
+      "accessibleName": "Google Meet"
+    },
+    {
+      "slug": "microsoft-outlook",
+      "name": "Microsoft Outlook",
+      "kind": "multi-color",
+      "files": {
+        "color": "color/microsoft-outlook.svg",
+        "mono": null
+      },
+      "brandColor": "#0078D4",
+      "themeAware": false,
+      "chipOnLight": true,
+      "source": "svgl `microsoft-outlook.svg`",
+      "license": "Mark is the owner's trademark; SVG from the svgl collection (MIT for the repo, marks not licensed)",
+      "contrast": {
+        "fills": [
+          "#20a7fa",
+          "#3bd5ff",
+          "#c4b0ff",
+          "#165ad9",
+          "#1880e5",
+          "#8587ff",
+          "#448aff",
+          "#0032b1",
+          "#1a43a6",
+          "#2052cb",
+          "#5f20cb",
+          "#0045b9",
+          "#0d1f69",
+          "#4dc4ff",
+          "#0fafff",
+          "#6ce0ff",
+          "#50d5ff",
+          "#275ff0",
+          "#002177",
+          "#0060d1",
+          "#0383f1",
+          "#f4a7f7",
+          "#49deff",
+          "#29c3ff",
+          "#0091ff",
+          "#183dad",
+          "#0fa5f7",
+          "#74c6ff"
+        ],
+        "dark": 1.25,
+        "light": 1.38,
+        "darkMax": 12.11,
+        "lightMax": 13.38
+      },
+      "accessibleName": "Microsoft Outlook"
+    },
+    {
+      "slug": "microsoft-teams",
+      "name": "Microsoft Teams",
+      "kind": "multi-color",
+      "files": {
+        "color": "color/microsoft-teams.svg",
+        "mono": null
+      },
+      "brandColor": "#6264A7",
+      "themeAware": false,
+      "chipOnLight": true,
+      "source": "svgl `microsoft-teams.svg`",
+      "license": "Mark is the owner's trademark; SVG from the svgl collection (MIT for the repo, marks not licensed)",
+      "contrast": {
+        "fills": [
+          "#a98aff",
+          "#8c75ff",
+          "#5f50e2",
+          "#3c2cb8",
+          "#85c2ff",
+          "#7588ff",
+          "#6459fe",
+          "#bd96ff",
+          "#6868f7",
+          "#3923b1",
+          "#a1d3ff",
+          "#e3acfd",
+          "#9fa2ff",
+          "#8282ff",
+          "#688eff",
+          "#230f94",
+          "#6965f6",
+          "#8f8fff",
+          "#6864f6",
+          "#5149de"
+        ],
+        "dark": 1.38,
+        "light": 1.43,
+        "darkMax": 11.7,
+        "lightMax": 12.1
+      },
+      "accessibleName": "Microsoft Teams"
+    },
+    {
+      "slug": "slack",
+      "name": "Slack",
+      "kind": "multi-color",
+      "files": {
+        "color": "color/slack.svg",
+        "mono": null
+      },
+      "brandColor": "#4A154B",
+      "themeAware": false,
+      "chipOnLight": true,
+      "source": "svgl `slack.svg` (four-color hash)",
+      "license": "Mark is the owner's trademark; SVG from the svgl collection (MIT for the repo, marks not licensed)",
+      "contrast": {
+        "fills": [
+          "#36c5f0",
+          "#2eb67d",
+          "#ecb22e",
+          "#e01e5a"
+        ],
+        "dark": 3.97,
+        "light": 1.73,
+        "darkMax": 9.67,
+        "lightMax": 4.21
+      },
+      "accessibleName": "Slack"
+    },
+    {
+      "slug": "claude",
+      "name": "Claude",
+      "kind": "single-color",
+      "files": {
+        "color": "color/claude.svg",
+        "mono": "claude.svg"
+      },
+      "brandColor": "#D97757",
+      "themeAware": true,
+      "themeValues": {
+        "light": "#C25F40",
+        "dark": "#D97757"
+      },
+      "css": ".logo-claude",
+      "source": "Simple Icons 16.40.0 `claude`",
+      "license": "CC0 (Simple Icons data); mark is the owner's trademark",
+      "contrast": {
+        "fills": [
+          "#D97757"
+        ],
+        "dark": 5.93,
+        "light": 2.82
+      },
+      "accessibleName": "Claude"
+    },
+    {
+      "slug": "linear",
+      "name": "Linear",
+      "kind": "single-color",
+      "files": {
+        "color": "color/linear.svg",
+        "mono": "linear.svg"
+      },
+      "brandColor": "#5E6AD2",
+      "themeAware": false,
+      "themeValues": {
+        "light": "#5E6AD2",
+        "dark": "#5E6AD2"
+      },
+      "css": ".logo-linear",
+      "source": "Simple Icons 16.40.0 `linear`",
+      "license": "CC0 (Simple Icons data); mark is the owner's trademark",
+      "contrast": {
+        "fills": [
+          "#5E6AD2"
+        ],
+        "dark": 3.94,
+        "light": 4.24
+      },
+      "accessibleName": "Linear"
+    },
+    {
+      "slug": "jira",
+      "name": "Jira",
+      "kind": "single-color",
+      "files": {
+        "color": "color/jira.svg",
+        "mono": "jira.svg"
+      },
+      "brandColor": "#0052CC",
+      "themeAware": true,
+      "themeValues": {
+        "light": "#0052CC",
+        "dark": "#4D8DFF"
+      },
+      "css": ".logo-jira",
+      "source": "Simple Icons 16.40.0 `jira`",
+      "license": "CC0 (Simple Icons data); mark is the owner's trademark",
+      "contrast": {
+        "fills": [
+          "#0052CC"
+        ],
+        "dark": 2.71,
+        "light": 6.16
+      },
+      "accessibleName": "Jira"
+    },
+    {
+      "slug": "zoom",
+      "name": "Zoom",
+      "kind": "single-color",
+      "files": {
+        "color": "color/zoom.svg",
+        "mono": "zoom.svg"
+      },
+      "brandColor": "#0B5CFF",
+      "themeAware": false,
+      "themeValues": {
+        "light": "#0B5CFF",
+        "dark": "#0B5CFF"
+      },
+      "css": ".logo-zoom",
+      "source": "Simple Icons 16.40.0 `zoom`",
+      "license": "CC0 (Simple Icons data); mark is the owner's trademark",
+      "contrast": {
+        "fills": [
+          "#0B5CFF"
+        ],
+        "dark": 3.52,
+        "light": 4.75
+      },
+      "accessibleName": "Zoom"
+    },
+    {
+      "slug": "chatgpt",
+      "name": "ChatGPT (OpenAI mark)",
+      "kind": "black-white",
+      "files": {
+        "mono": "chatgpt.svg",
+        "colorLight": "color/chatgpt-light.svg",
+        "colorDark": "color/chatgpt-dark.svg"
+      },
+      "brandColor": "#000000",
+      "themeAware": true,
+      "themeValues": {
+        "light": "#111111",
+        "dark": "#FAFAFA"
+      },
+      "css": ".logo-themed (inline) | .logo-mask.logo-mask--chatgpt (img/span)",
+      "source": "Simple Icons 11.0.0 `openai`; brand is black/white (SI hex #412991 is the legacy ChatGPT purple, not used)",
+      "contrast": {
+        "fills": [
+          "#111111",
+          "#FAFAFA"
+        ],
+        "light": 17.05,
+        "dark": 17.73
+      },
+      "license": "CC0 (Simple Icons data); mark is the owner's trademark",
+      "accessibleName": "ChatGPT (OpenAI mark)"
+    },
+    {
+      "slug": "notion",
+      "name": "Notion",
+      "kind": "black-white",
+      "files": {
+        "mono": "notion.svg",
+        "colorLight": "color/notion-light.svg",
+        "colorDark": "color/notion-dark.svg"
+      },
+      "brandColor": "#000000",
+      "themeAware": true,
+      "themeValues": {
+        "light": "#111111",
+        "dark": "#FAFAFA"
+      },
+      "css": ".logo-themed (inline) | .logo-mask.logo-mask--notion (img/span)",
+      "source": "Simple Icons 16.40.0 `notion`",
+      "contrast": {
+        "fills": [
+          "#111111",
+          "#FAFAFA"
+        ],
+        "light": 17.05,
+        "dark": 17.73
+      },
+      "license": "CC0 (Simple Icons data); mark is the owner's trademark",
+      "accessibleName": "Notion"
+    },
+    {
+      "slug": "apple",
+      "name": "Apple",
+      "kind": "black-white",
+      "files": {
+        "mono": "apple.svg",
+        "colorLight": "color/apple-light.svg",
+        "colorDark": "color/apple-dark.svg"
+      },
+      "brandColor": "#000000",
+      "themeAware": true,
+      "themeValues": {
+        "light": "#111111",
+        "dark": "#FAFAFA"
+      },
+      "css": ".logo-themed (inline) | .logo-mask.logo-mask--apple (img/span)",
+      "source": "Simple Icons 16.40.0 `apple`",
+      "contrast": {
+        "fills": [
+          "#111111",
+          "#FAFAFA"
+        ],
+        "light": 17.05,
+        "dark": 17.73
+      },
+      "license": "CC0 (Simple Icons data); Apple trademark",
+      "aliases": [
+        "apple-calendar",
+        "apple-mail"
+      ],
+      "accessibleName": "Apple"
+    },
+    {
+      "slug": "ollama",
+      "name": "Ollama",
+      "kind": "black-white",
+      "files": {
+        "mono": "ollama.svg",
+        "colorLight": "color/ollama-light.svg",
+        "colorDark": "color/ollama-dark.svg"
+      },
+      "brandColor": "#000000",
+      "themeAware": true,
+      "themeValues": {
+        "light": "#111111",
+        "dark": "#FAFAFA"
+      },
+      "css": ".logo-themed (inline) | .logo-mask.logo-mask--ollama (img/span)",
+      "source": "Simple Icons 16.40.0 `ollama`",
+      "contrast": {
+        "fills": [
+          "#111111",
+          "#FAFAFA"
+        ],
+        "light": 17.05,
+        "dark": 17.73
+      },
+      "license": "CC0 (Simple Icons data); mark is the owner's trademark",
+      "accessibleName": "Ollama"
+    },
+    {
+      "slug": "opencode",
+      "name": "OpenCode",
+      "kind": "black-white",
+      "files": {
+        "mono": "opencode.svg",
+        "colorLight": "color/opencode-light.svg",
+        "colorDark": "color/opencode-dark.svg"
+      },
+      "brandColor": "#000000",
+      "themeAware": true,
+      "themeValues": {
+        "light": "#111111",
+        "dark": "#FAFAFA"
+      },
+      "css": ".logo-themed (inline) | .logo-mask.logo-mask--opencode (img/span)",
+      "source": "Simple Icons 16.40.0 `opencode`",
+      "contrast": {
+        "fills": [
+          "#111111",
+          "#FAFAFA"
+        ],
+        "light": 17.05,
+        "dark": 17.73
+      },
+      "license": "CC0 (Simple Icons data); mark is the owner's trademark",
+      "accessibleName": "OpenCode"
+    },
+    {
+      "slug": "llama-cpp",
+      "name": "llama.cpp",
+      "kind": "black-white",
+      "files": {
+        "mono": "llama-cpp.svg",
+        "colorLight": "color/llama-cpp-light.svg",
+        "colorDark": "color/llama-cpp-dark.svg"
+      },
+      "brandColor": "#111111 / #FAFAFA",
+      "themeAware": true,
+      "themeValues": {
+        "light": "#111111",
+        "dark": "#FAFAFA"
+      },
+      "css": ".logo-themed (inline) | .logo-mask.logo-mask--llama-cpp (img/span)",
+      "source": "github.com/ggml-org/llama-brand `logo/svg/icon/icon-light.svg` and `icon-dark.svg` (same two paths, fills #111111 / #FAFAFA)",
+      "contrast": {
+        "fills": [
+          "#111111",
+          "#FAFAFA"
+        ],
+        "light": 17.05,
+        "dark": 17.73
+      },
+      "license": "CC BY-NC 4.0 plus BRAND-USAGE.md permission for referring to llama.cpp (commercial use, rescaling, monochrome rendering allowed); attribute the llama-brand repository (see LOGOS.md)",
+      "accessibleName": "llama.cpp"
+    }
+  ]
+}

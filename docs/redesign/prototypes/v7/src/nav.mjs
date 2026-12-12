@@ -94,11 +94,18 @@ export function footer() {
       <span>© 2026 Lintel</span>
       ${tx(UI.fnote)}
       <a href="#" data-ph data-href-en="/llms.txt" data-href-pl="/llms.txt" title="/llms.txt">llms.txt</a>
+      <a href="#top" data-totop data-en="${esc(UI.toTop.en)}" data-pl="${esc(UI.toTop.pl)}">${esc(UI.toTop.en)}</a>
       <span class="sp"></span>
       <div class="seg" role="group" aria-label="${esc(UI.motion.en)}" data-aria-en="${esc(UI.motion.en)}" data-aria-pl="${esc(UI.motion.pl)}">${seg('motion', [['on', UI.mOn, true], ['paused', UI.mPaused, false]])}</div>
       <div class="seg" role="group" aria-label="${esc(UI.theme.en)}" data-aria-en="${esc(UI.theme.en)}" data-aria-pl="${esc(UI.theme.pl)}">${seg('theme', [['system', UI.tSys, true], ['light', UI.tLight, false], ['dark', UI.tDark, false]])}</div>
       ${langBtn('lang lang-f')}
     </div>
+  </div>
+  <!-- Phase 3g: Hum's corner seat. The button is hidden (and out of the tab order) until Hum has landed on it. -->
+  <div class="hum-corner" id="hum-corner">
+    <button class="totop" id="totop" type="button" hidden aria-label="${esc(UI.toTop.en)}" data-aria-en="${esc(UI.toTop.en)}" data-aria-pl="${esc(UI.toTop.pl)}"></button>
+    <div class="hum-seat" id="corner-seat" aria-hidden="true"></div>
+    <span class="totop-up" aria-hidden="true">${icon('i-up')}</span>
   </div>
 </footer>`;
 }

@@ -279,37 +279,71 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
   .status{min-width:0}
 }
 
-/* ---------- mascot slot: Hum (mascot-v2/a-hum), prerendered, mounted after idle ---------- */
-#mascot-slot{position:absolute;z-index:6;top:-66px;right:226px;width:92px;height:92px;--lx:0;--ly:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#mascot-slot.docked{position:fixed;top:auto;left:auto;margin:0;right:20px;bottom:20px;width:64px;height:64px;z-index:25}
-#mascot-slot.docked.enter{animation:dock-in 420ms var(--spring) both}
-@keyframes dock-in{from{opacity:0;transform:translateY(24px) scale(.6)}}
-#mascot-slot.swap{visibility:hidden}
-@media (max-width:639px){#mascot-slot{right:auto;left:50%;margin-left:-40px;top:-62px;width:80px;height:80px}#mascot-slot.docked{width:52px;height:52px;right:14px;bottom:14px}}
-/* mascot-v2 modules: their token names, mapped to this page's tokens (follows the theme toggle) */
-#mascot-slot{--text-primary:var(--ink);--text-secondary:var(--sec);--accent-fill:var(--acc);--accent-on:var(--on-acc);--status-error:var(--err);--surface-card:var(--card);--surface-page:var(--page)}
-#mascot-slot>svg.mx{display:block;width:100%;height:100%}
-
-/* ---------- sound band (Phase 3f): band 2 with its sound path (src/bands/band2s.*) in #pix1, the only band ---------- */
+/* ---------- Hum: one element, three seats (Phase 3g) ----------
+   .hum fills whichever seat holds it. The seats are fixed-size boxes out of the flow, so moving Hum never shifts
+   layout. A hop is WAAPI on .hum (travel: translate + scale) and .hum-sq (squash, stretch, tilt); see app.js. */
+.hum-seat{position:absolute;pointer-events:none}
+#mascot-slot{z-index:6;top:-66px;right:226px;width:92px;height:92px}
 .bslot{position:relative}
-/* two Hums never share a viewport: handover between the slot Hum and a band's own Hum (bands 2, 4), see app.js syncSit */
-#mascot-slot{transition:opacity 260ms ease-out,transform 260ms var(--spring)}
-#mascot-slot.sitout{opacity:0;transform:scale(.7);pointer-events:none}
-.bslot .sb-hum{transition:opacity 260ms ease-out}
-.bslot .sb.hum-out .sb-hum{opacity:0;pointer-events:none}
+#band-seat{z-index:7;left:50%;top:26px;width:100px;height:100px;margin-left:-50px}
+@media (max-width:639px){#mascot-slot{right:auto;left:50%;margin-left:-40px;top:-62px;width:80px;height:80px}#band-seat{width:92px;height:92px;margin-left:-46px;top:30px}}
+/* mascot-v2 modules: their token names, mapped to this page's tokens (follows the theme toggle) */
+.hum{--text-primary:var(--ink);--text-secondary:var(--sec);--accent-fill:var(--acc);--accent-on:var(--on-acc);--status-error:var(--err);--surface-card:var(--card);--surface-page:var(--page)}
+.hum,.hum-sq{position:absolute;inset:0;-webkit-tap-highlight-color:transparent}
+.hum{pointer-events:auto;cursor:pointer}
+.hum-sq{transform-origin:50% 92%}
+.hum svg.mx{display:block;width:100%;height:100%}
+/* in the air: happy eyes, no ground shadow */
+.hum .h-sh{transition:opacity 160ms ease-out}
+.hum.is-air{pointer-events:none}
+/* a hop that starts in view passes over the sticky nav (z 30); one that starts under the nav drops out from under it */
+:root.hum-over #mascot-slot,:root.hum-over #band-seat,:root.hum-over .hum-corner{z-index:31}
+.hum.is-air .h-sh,.hum.is-air .mx-hum .e-open{opacity:0}
+.hum.is-air .mx-hum .e-happy{opacity:1}
+/* in the band: the mouth opens with the voice (--amp, written by mascot-v2 core) */
+#band-seat .mx-hum .face .h-smile{fill:var(--on-acc);stroke:none;transform-box:fill-box;transform-origin:50% 0}
+#band-seat .mx-hum[data-state=listening] .h-smile{opacity:1;transform:scaleY(calc(.9 + var(--amp,0)*3.2));transition:opacity .2s,transform .09s linear}
+/* the corner: a real button under Hum. It sits in the footer (fixed), so the open mobile menu makes it inert too. */
+.hum-corner{position:fixed;z-index:25;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:56px;height:56px;pointer-events:none}
+#corner-seat{z-index:1;inset:0}
+#corner-seat .hum{pointer-events:none}
+#corner-seat .h-sh{opacity:0}
+.totop{position:absolute;inset:0;padding:0;border:1px solid var(--hair);border-radius:50%;background:var(--card);box-shadow:var(--shadow);cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;animation:tt-in 260ms var(--spring)}
+.totop[hidden]{display:none}
+.totop:focus-visible{border-radius:50%;outline-offset:3px}
+@keyframes tt-in{from{opacity:0;transform:scale(.6)}}
+.totop-up{position:absolute;z-index:2;right:-4px;top:-4px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--page);opacity:0;transform:scale(.4);transition:opacity var(--base) ease-out,transform var(--base) var(--spring)}
+.totop-up .ic{width:12px;height:12px;stroke-width:2.4}
+.totop:not([hidden])~.totop-up{opacity:1;transform:none}
+.totop:not([hidden]):hover~.totop-up{transform:translateY(-3px)}
+.totop:active~.hum-seat{transform:scale(.94)}
+:root.menu-open .hum-corner{visibility:hidden}
+@media (max-width:639px){.hum-corner{width:48px;height:48px;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
+@media print{.hum-corner{display:none}}
 
 /* ---------- third-party logos (sprite #lg-*, assets/logos/) ----------
-   Monochrome currentColor at rest (follows light/dark); the brand colour (assets/logos/brand-colors.json,
-   logo-only, not a Lintel token) on hover and focus. Fixed box sizes. Names stay in text next to them. */
-.logo{color:var(--ink);transition:color var(--base) ease-out,background-color var(--base) ease-out}
-.logo .lg{display:block;width:22px;height:22px;fill:currentColor;stroke:none}
+   Brand colours at rest (official marks; logo-only values, not Lintel tokens). Black/white brands and the
+   Apple and llama.cpp marks are theme-aware (.logo-themed), Claude and Jira get a contrast tint on one theme
+   (assets/logos/logos.css). Multi-colour marks (.lg-mc) sit on a white chip in light. Names stay in text next to
+   the marks. Hover and focus: lift and glow, transform/opacity/filter only. Fixed box sizes. */
+.logo{color:var(--ink)}
+.logo .lg{display:block;width:22px;height:22px;fill:currentColor;stroke:none;transition:transform 180ms ease-out,filter 180ms ease-out}
 .it .logo .lg{width:20px;height:20px}
 .logo.b-zoom .lg{width:30px;height:8px}
 .marq-track .mq .lg.lg-zoom{width:66px;height:18px}
 .mono.nologo{background:none;border:1px dashed var(--hair);color:var(--sec);font-size:.75rem}
-/* .mono.logo: beats .mt[aria-checked=true] .mono, so the selected (and focused) tile shows the brand too */
-@media (hover:hover){.mt:hover .mono.logo,.it:hover .mono.logo{color:var(--brand,var(--ink))}}
-.mt:focus-visible .mono.logo,.it:focus-within .mono.logo{color:var(--brand,var(--ink))}
+.mono.logo-mc{background:var(--mc-bg)}
+.mono.logo-mc .lg{width:22px;height:22px}
+.it .mono.logo-mc .lg{width:22px;height:22px}
+.mono.logo.logo-mc.b-microsoft-outlook .lg,.mono.logo.logo-mc.b-microsoft-teams .lg{width:24px;height:24px}
+:root{--mc-bg:var(--fill)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--mc-bg:#fff}}
+:root[data-theme="light"]{--mc-bg:#fff}
+@media (hover:hover){.mt:hover .mono.logo .lg,.it:hover .mono.logo .lg{transform:translateY(-1px);filter:drop-shadow(0 2px 5px rgb(0 0 0/.3))}}
+.mt:focus-visible .mono.logo .lg,.it:focus-within .mono.logo .lg{transform:translateY(-1px);filter:drop-shadow(0 2px 5px rgb(0 0 0/.3))}
+@media (prefers-reduced-motion:reduce){.logo .lg{transition:none}.mt:hover .mono.logo .lg,.it:hover .mono.logo .lg,.mt:focus-visible .mono.logo .lg,.it:focus-within .mono.logo .lg{transform:none}}
+.marq-track .mq .lg-mc{box-sizing:content-box;padding:3px;margin:-3px;border-radius:6px;background:var(--mc-bg)}
+.marq-track .mq .lg-mc.lg-tight{padding:0;margin:0;background:none}
 .marq-track .mq{display:inline-flex;align-items:center;gap:10px;height:28px}
 .marq-track .mq .lg{width:22px;height:22px;flex:none;fill:currentColor;stroke:none}
 .igroup{margin-top:32px}

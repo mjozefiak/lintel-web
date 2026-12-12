@@ -94,6 +94,8 @@ CHECKS_TABLE
 
 ## 6. Mascot slot contract (for the mascot-v2 integration)
 
+> Superseded by "Phase 3g": one Hum with three seats, no docked mode and no section moods.
+
 - **One element**, `<div id="mascot-slot" data-state="…" aria-hidden="true">`, in the hero `.stage-col`. Its box is fixed (92 px desktop, 80 px mobile; docked 64 and 52 px), so a replacement can never shift layout.
 - **The host owns the state.** The page writes:
   - `data-state` ∈ `idle | listening | thinking | acting | done | sleeping | error`;
@@ -518,3 +520,80 @@ Results are in `tools/lh-3f-default.json` and `tools/lh-3f-pl.json`. The size is
 - **The scrim is visual only** (`pointer-events: none`). A click outside closes the panel, and it also reaches whatever is under it on the page.
 - **Untested:** Safari, Firefox, real touch devices, VoiceOver (the keyboard and ARIA checks ran in Chrome only).
 - **Claims.** Everything in §2 and in the G3 claims list still applies. The new menu descriptions ("Follow-ups prepared for you to approve", "A model on this Mac, or your own account", "Calendars, mail, tickets and chat", "MIT licence, on GitHub") need `Claim` entries before any live build.
+
+## Phase 3g (2026-12-12): Hum's journey and the band that starts from Hum
+
+Owner items 1 to 3. This section replaces the G3 "Two Hums" handover (`syncSit`, `.hum-out`, `.sitout`), the docked mascot of §6 (`.docked`, section moods, sleep after 20 s) and the band Hum of Phase 3f. The logo sections were not touched.
+
+### 1. The white line is gone
+
+The line was `--ink`, which is near-white in the dark theme; the ribbon under it was `--page`. Both are removed. The sound path now uses `--acc` only: a ribbon at .20, a centre line at .60 and an echo at .28, all fading out towards the edges through one gradient. The path is the thread the bars sit on: each bar is centred on it and moves with it, so the two read as one object.
+
+### 2. Band choreography (`src/bands/band2s.js`)
+
+| State | What shows | Cost |
+| --- | --- | --- |
+| Calm: Hum is not in the band | A row of 4 px dots, no path | 0 frames, the runner sleeps |
+| Hum has landed and its seat is fully in view: `sing(true)` | The sound front leaves Hum at 560 units/s. Bars and path wake by distance, with a swell riding on the front (near bars at about 0.1 s, the outer ones at about 1.5 s) | 30 fps |
+| Singing | Each syllable travels outward, Hum's mouth opens with the same level (`--amp`), and scroll and pointer still react | 30 fps |
+| Hum leaves: `sing(false)` | The source stops, the last sound runs out and the band settles to dots. If it is already off screen it settles at once | then 0 |
+
+- The prerendered markup is still the singing frame (no JS, reduced motion). With motion on, the head script sets `html[data-sb=calm]`, so the first paint is already the dots and nothing jumps when the script mounts.
+- The band has no Hum of its own any more. `#band-seat` is a sibling of `.sb`, because `.sb` clips its content.
+- `mount(el, { lang, calm })` returns `{ el, sing(on), singing(), unmount() }`. `band2.js` and `bands.html` are unchanged.
+
+### 3. Hum's journey (`Journey` in `src/app.js`)
+
+There is one Hum (`#hum`) and three fixed-size seats: `#mascot-slot` (hero), `#band-seat` (band), `#corner-seat` (inside the footer's back-to-top button).
+
+| Move | When |
+| --- | --- |
+| hero → band | After 16 px of scroll, once the band seat is in view, or slightly earlier if Hum is about to slide under the nav (this is the mobile case, so the take-off stays visible) |
+| band → corner | The band seat is leaving under the nav |
+| corner → band → hero | The same on the way up, with hysteresis |
+| corner → hero | The button was pressed: Hum waits in the corner while the page scrolls up, then hops straight to the hero seat |
+
+- **The hop.** Hum is moved to the new seat in the DOM and animated from where it was (FLIP), so it stays glued to the seat while the page scrolls. WAAPI, transform only: a ballistic arc on `.hum`, and crouch, stretch, hang, landing squash, rebound and settle on `.hum-sq`. It takes 1.2 to 1.4 s. The arc is capped so the peak stays on screen. A new target in mid-air continues from the current position.
+- **Over the nav.** A hop that starts in view passes over the sticky nav (`html.hum-over`). One that starts behind the nav drops out from under it. With a menu open, Hum stays below the nav.
+- **The button.** `<button id="totop">`, 56 px (48 px on mobile), EN and PL `aria-label`, 2 px focus ring, an arrow badge, `env(safe-area-inset-*)` offsets. It is `hidden` until Hum has landed, so it is never in the tab order without Hum. It lives in `<footer>`, so the open mobile menu makes it inert, and CSS hides it too. When it disappears after a press, focus moves to the logo link.
+- **Reduced motion:** Hum changes seats instantly, the band keeps its static singing frame, the button scrolls without animation. **Paused:** also instant, and the band is frozen.
+- **No JS:** Hum stays in the hero. The footer has a plain "Back to top" link to `#top`, which is also there with JS.
+- **Removed:** the docked mascot followed the sections and the demos (moods, sleeping). As a button it stays idle and only looks around. Clicks on tabs, models and Connect get a small reaction. The `data-mstate` attributes in `body.html` and `data-ms` on the steps are now unused; they were left because some are in the logo sections.
+
+### 4. Verification
+
+`node tools/serve.mjs 4317`, then `node tools/phase3g.mjs checks|shots|all [port]` (results in `screens/final/results-3g.json`, frames in `screens/final/3g-*.png`). `node tools/_hop3g.mjs <desktop|mobile> <band|corner|hero> <out.png> [port]` draws a film strip of a hop.
+
+- Every check passes at 1440 × 900 and 390 × 844: arc, squash and stretch, landing position, silence before landing, reveal by distance, gluing during scroll, the button by keyboard, click and tap, focus after the press, rapid scrolling, reload and `#download`, paused, reduced motion, no JS.
+- CLS is 0 over the whole journey, up and down. 0 console errors or warnings, 0 outside requests.
+- Lighthouse 13.6 mobile, median of 3 (`tools/lh-3g-default.json`): **100 / 100 / 100 / 100**, FCP = LCP about 1.1 s, TBT 0, CLS 0. Transfer 68 KB (3f: 65 KB).
+- Main thread with the band singing, desktop: about 147 ms/s of task time, 19 ms/s of script (one 3 s window; 3f: 144 and 17).
+
+### 5. Known issues
+
+- **The button does cover text on mobile while the page scrolls.** The content column leaves 20 px at the side, so a 48 px button overlaps the last 36 px or so of it. At the end of the page nothing is under it. Avoiding the overlap entirely would mean hiding the button while scrolling down.
+- **Mobile, stopping right at the trigger point:** the band seat is at the bottom edge then, so Hum lands partly below the fold. The band waits, calm, and the reveal starts when the seat scrolls into view.
+- `env(safe-area-inset-*)` is 0 until the page sets `viewport-fit=cover`, which would need side padding everywhere; not changed here.
+- `tools/phase3f.mjs` (`shots`, `video`, `checks`) looks for the old band Hum (`#pix1 .sb2-hum`) and is stale for the band; its `keys` part (menus) still works and passes 29 of 29. The 3f band screenshots and videos still show the white line.
+- Older than this phase: at 390 px the hero's "Skip" button is cut off at the right edge.
+- Only tested in Chrome, with emulated touch. Safari, Firefox, real devices and VoiceOver are open.
+
+## Phase 3g integration (2026-12-12): real logos in the models and integrations sections
+
+**Wired (`src/body.html`, `src/style.css`, `tools/build.mjs`).** All logos are inline `<symbol>`s in the existing sprite, so there are no runtime requests (0 outside requests, 0 `style=` attributes).
+
+- Brand colors at rest (not only on hover any more). Claude, Linear, Jira and Zoom: `currentColor` plus `.logo-claude|linear|jira|zoom` from `assets/logos/logos.css` (Claude and Jira use the contrast tint on one theme, see LOGOS.md). ChatGPT, Notion, Ollama, OpenCode, **Apple** (Apple Calendar and Apple Mail, tile and marquee) and **llama.cpp** (built-in model tile): `.logo-themed`, `#FAFAFA` on dark and `#111111` on light.
+- Gmail, Google Calendar, Google Meet, Outlook (Calendar and Mail), Teams and Slack are the multi-color official marks from `assets/logos/color/`, inlined as symbols by `build.mjs` (`multiSymbol`). Their internal ids are prefixed `lg-<slug>-` (Outlook and Teams used `a`, `b`...; no duplicate ids on the page). On light they sit on a white tile (`--mc-bg`), on dark on the normal tile fill; in the marquee they get a 3 px white chip on light.
+- The old hover-only `brand-colors.json` classes (`.b-*`) are no longer generated. `logos.css` is inlined without its `.logo-mask` rules (those would request files). The names stay in text next to every mark; tiles remain `aria-hidden`.
+- Hover and keyboard focus (`.mt:hover`, `.it:hover`, focus-within): the mark lifts 1 px with a soft `drop-shadow`; transform and filter only, off under `prefers-reduced-motion`.
+- The llama.cpp attribution required by LOGOS.md is **still not on any page**; add it to the credits or legal page before launch.
+
+**Captures** (`node tools/phase3g-integ.mjs`, needs `serve.mjs 4317`) into `screens/g3g/`, results in `screens/g3g/results.json`:
+- Hum journey (hero, hop into the band, landed, singing, corner, click on back to top, back in the hero): PNG frames and `journey-<desktop|mobile>-<light|dark>.webm` (desktop 1440 × 900, mobile 390 × 844, about 10 s each).
+- Logo sections: `logos-models-*`, `logos-integrations-*`, `logos-grid-*` for both viewports and themes, `logos-hover-*` (desktop).
+- Reduced motion: `reduced-desktop-*` and `reduced-mobile-*` (hero, band, corner, after click).
+
+**Results.** 0 console errors or warnings, 0 outside requests, CLS 0 in every journey and logo run, and every journey ends at `scrollY` 0. `node tools/phase3g.mjs checks` still passes in full (the Hum journey is intact).
+Lighthouse 13.6 mobile, median of 3 (`tools/lh-3g-integ.json`): **Performance 100, Accessibility 100, Best Practices 100, SEO 100**, FCP = LCP 1.12 s, TBT 0, CLS 0. Transfer 72 KB (before this change: 68 KB), `index.html` 283 KB.
+
+**Cautions.** Zoom is the cropped wordmark and stays small (30 × 8 px) in its tile. The multi-color marks are svgl copies, not the owners' own kits (LOGOS.md gap 4). Slack is now the colored mark; the Slack brand guidelines are met only if the colored version is the official one.

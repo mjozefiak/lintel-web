@@ -85,6 +85,7 @@ export const UI = {
   menuClose: T('Close menu', 'Zamknij menu'),
   langBtn: T(', show the menu and footer in Polish', ', pokaż menu i stopkę po angielsku'),
   fbrand: T('Meeting notes, follow-ups, dictation and a launcher, in one native Mac app.', 'Notatki ze spotkań, dalsze kroki, dyktowanie i launcher w jednej natywnej aplikacji na Maca.'),
+  toTop: T('Back to top', 'Wróć na górę'),
   fnote: T('No cookies. No trackers. No third-party requests.', 'Bez ciasteczek. Bez śledzenia. Bez zapytań do innych serwisów.'),
   motion: T('Motion', 'Ruch'), mOn: T('Motion on', 'Ruch włączony'), mPaused: T('Paused', 'Wstrzymany'),
   theme: T('Theme', 'Motyw'), tSys: T('System', 'Systemowy'), tLight: T('Light', 'Jasny'), tDark: T('Dark', 'Ciemny'),

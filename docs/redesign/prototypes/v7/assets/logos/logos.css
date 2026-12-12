@@ -1,0 +1,56 @@
+/* Logo helpers. Logo-only colors: official brand values, NOT Lintel tokens (see LOGOS.md).
+   Theme model matches the site: system theme with dark fallback, overridden by :root[data-theme="light|dark"].
+   Motion: transform / opacity / filter only, off under prefers-reduced-motion. No style attributes needed. */
+
+:root{ /* dark (fallback) */
+  --logo-fg:#FAFAFA;        /* black/white brands, shown white on #161310 (17.7:1) */
+  --logo-claude:#D97757;    /* 5.93:1 on #161310 */
+  --logo-jira:#4D8DFF;      /* brand #0052CC is 2.71:1 on dark; tint 5.79:1 */
+  --logo-linear:#5E6AD2;    /* 3.94:1 */
+  --logo-zoom:#0B5CFF;      /* 3.52:1 */
+  --logo-chip:transparent;  /* multi-color marks sit directly on dark */
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    --logo-fg:#111111;      /* 17.05:1 on #F6F3ED */
+    --logo-claude:#C25F40;  /* brand #D97757 is 2.82:1 on light; tint 3.79:1 */
+    --logo-jira:#0052CC;    /* 6.16:1 */
+    --logo-linear:#5E6AD2;  /* 4.24:1 */
+    --logo-zoom:#0B5CFF;    /* 4.75:1 */
+    --logo-chip:#FFFFFF;    /* multi-color marks have pale parts (yellow, cyan); give them a white chip on light */
+  }
+}
+:root[data-theme="light"]{
+  --logo-fg:#111111;--logo-claude:#C25F40;--logo-jira:#0052CC;--logo-linear:#5E6AD2;--logo-zoom:#0B5CFF;--logo-chip:#FFFFFF;
+}
+
+/* 1. Inline <svg> / <symbol> use of the currentColor files (<slug>.svg). */
+.logo-themed{color:var(--logo-fg)}            /* chatgpt notion apple ollama opencode llama-cpp */
+.logo-claude{color:var(--logo-claude)}
+.logo-jira{color:var(--logo-jira)}
+.logo-linear{color:var(--logo-linear)}
+.logo-zoom{color:var(--logo-zoom)}
+
+/* 2. <img>/<span> use of the themed marks: the file is a mask, so it follows --logo-fg. */
+.logo-mask{display:inline-block;background-color:var(--logo-fg);
+  -webkit-mask:var(--logo-src) center/contain no-repeat;mask:var(--logo-src) center/contain no-repeat}
+.logo-mask--chatgpt{--logo-src:url("chatgpt.svg")}
+.logo-mask--notion{--logo-src:url("notion.svg")}
+.logo-mask--apple{--logo-src:url("apple.svg")}
+.logo-mask--ollama{--logo-src:url("ollama.svg")}
+.logo-mask--opencode{--logo-src:url("opencode.svg")}
+.logo-mask--llama-cpp{--logo-src:url("llama-cpp.svg")}
+
+/* 3. Multi-color official marks: use color/<slug>.svg in <img>; .logo-chip adds the light-theme chip. */
+.logo-chip{display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:var(--logo-chip)}
+
+/* Hover / focus: subtle lift and glow. Add to the logo element or its link/tile. */
+.logo-hover{transition:transform .18s ease-out,opacity .18s ease-out,filter .18s ease-out;opacity:.92;will-change:auto}
+@media (hover:hover){
+  .logo-hover:hover{transform:translateY(-1px);opacity:1;filter:drop-shadow(0 2px 6px rgb(0 0 0 / .28))}
+}
+.logo-hover:focus-visible,:focus-visible>.logo-hover{transform:translateY(-1px);opacity:1;filter:drop-shadow(0 2px 6px rgb(0 0 0 / .28))}
+@media (prefers-reduced-motion:reduce){
+  .logo-hover{transition:none}
+  .logo-hover:hover,.logo-hover:focus-visible,:focus-visible>.logo-hover{transform:none}
+}

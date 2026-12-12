@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#161310" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#F6F3ED" media="(prefers-color-scheme: light)">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect width='256' height='256' rx='56' fill='%23161310'/%3E%3Cpath fill='%23F1EEE9' transform='translate(28 28) scale(.78)' d='M99.01 19.82A112 112 0 1 1 19.82 99.01L64.25 110.92A66 66 0 1 0 110.92 64.25Z'/%3E%3Ccircle cx='128' cy='128' r='27' fill='%236BBDAB'/%3E%3C/svg%3E">
-<script>(function(h,q){try{var t=localStorage.getItem('lintel-theme');if(t==='light'||t==='dark')h.setAttribute('data-theme',t)}catch(e){}if(/[?&]lang=pl(?:&|$)/.test(q))h.setAttribute('data-nl','pl')})(document.documentElement,location.search)</script>
+<script>(function(h,q){try{var t=localStorage.getItem('lintel-theme');if(t==='light'||t==='dark')h.setAttribute('data-theme',t)}catch(e){}if(/[?&]lang=pl(?:&|$)/.test(q))h.setAttribute('data-nl','pl');try{if(!/[?&]motion=off\b/.test(q)&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&localStorage.getItem('lintel-motion')!=='paused')h.setAttribute('data-sb','calm')}catch(e){}})(document.documentElement,location.search)</script>
 <style>
 /* ==========================================================================
    Lintel v7 prototype. Tokens from docs/redesign/tokens.dtcg.json.
@@ -292,60 +292,127 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
   .status{min-width:0}
 }
 
-/* ---------- mascot slot: Hum (mascot-v2/a-hum), prerendered, mounted after idle ---------- */
-#mascot-slot{position:absolute;z-index:6;top:-66px;right:226px;width:92px;height:92px;--lx:0;--ly:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#mascot-slot.docked{position:fixed;top:auto;left:auto;margin:0;right:20px;bottom:20px;width:64px;height:64px;z-index:25}
-#mascot-slot.docked.enter{animation:dock-in 420ms var(--spring) both}
-@keyframes dock-in{from{opacity:0;transform:translateY(24px) scale(.6)}}
-#mascot-slot.swap{visibility:hidden}
-@media (max-width:639px){#mascot-slot{right:auto;left:50%;margin-left:-40px;top:-62px;width:80px;height:80px}#mascot-slot.docked{width:52px;height:52px;right:14px;bottom:14px}}
-/* mascot-v2 modules: their token names, mapped to this page's tokens (follows the theme toggle) */
-#mascot-slot{--text-primary:var(--ink);--text-secondary:var(--sec);--accent-fill:var(--acc);--accent-on:var(--on-acc);--status-error:var(--err);--surface-card:var(--card);--surface-page:var(--page)}
-#mascot-slot>svg.mx{display:block;width:100%;height:100%}
-
-/* ---------- sound band (Phase 3f): band 2 with its sound path (src/bands/band2s.*) in #pix1, the only band ---------- */
+/* ---------- Hum: one element, three seats (Phase 3g) ----------
+   .hum fills whichever seat holds it. The seats are fixed-size boxes out of the flow, so moving Hum never shifts
+   layout. A hop is WAAPI on .hum (travel: translate + scale) and .hum-sq (squash, stretch, tilt); see app.js. */
+.hum-seat{position:absolute;pointer-events:none}
+#mascot-slot{z-index:6;top:-66px;right:226px;width:92px;height:92px}
 .bslot{position:relative}
-/* two Hums never share a viewport: handover between the slot Hum and a band's own Hum (bands 2, 4), see app.js syncSit */
-#mascot-slot{transition:opacity 260ms ease-out,transform 260ms var(--spring)}
-#mascot-slot.sitout{opacity:0;transform:scale(.7);pointer-events:none}
-.bslot .sb-hum{transition:opacity 260ms ease-out}
-.bslot .sb.hum-out .sb-hum{opacity:0;pointer-events:none}
+#band-seat{z-index:7;left:50%;top:26px;width:100px;height:100px;margin-left:-50px}
+@media (max-width:639px){#mascot-slot{right:auto;left:50%;margin-left:-40px;top:-62px;width:80px;height:80px}#band-seat{width:92px;height:92px;margin-left:-46px;top:30px}}
+/* mascot-v2 modules: their token names, mapped to this page's tokens (follows the theme toggle) */
+.hum{--text-primary:var(--ink);--text-secondary:var(--sec);--accent-fill:var(--acc);--accent-on:var(--on-acc);--status-error:var(--err);--surface-card:var(--card);--surface-page:var(--page)}
+.hum,.hum-sq{position:absolute;inset:0;-webkit-tap-highlight-color:transparent}
+.hum{pointer-events:auto;cursor:pointer}
+.hum-sq{transform-origin:50% 92%}
+.hum svg.mx{display:block;width:100%;height:100%}
+/* in the air: happy eyes, no ground shadow */
+.hum .h-sh{transition:opacity 160ms ease-out}
+.hum.is-air{pointer-events:none}
+/* a hop that starts in view passes over the sticky nav (z 30); one that starts under the nav drops out from under it */
+:root.hum-over #mascot-slot,:root.hum-over #band-seat,:root.hum-over .hum-corner{z-index:31}
+.hum.is-air .h-sh,.hum.is-air .mx-hum .e-open{opacity:0}
+.hum.is-air .mx-hum .e-happy{opacity:1}
+/* in the band: the mouth opens with the voice (--amp, written by mascot-v2 core) */
+#band-seat .mx-hum .face .h-smile{fill:var(--on-acc);stroke:none;transform-box:fill-box;transform-origin:50% 0}
+#band-seat .mx-hum[data-state=listening] .h-smile{opacity:1;transform:scaleY(calc(.9 + var(--amp,0)*3.2));transition:opacity .2s,transform .09s linear}
+/* the corner: a real button under Hum. It sits in the footer (fixed), so the open mobile menu makes it inert too. */
+.hum-corner{position:fixed;z-index:25;right:calc(20px + env(safe-area-inset-right,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));width:56px;height:56px;pointer-events:none}
+#corner-seat{z-index:1;inset:0}
+#corner-seat .hum{pointer-events:none}
+#corner-seat .h-sh{opacity:0}
+.totop{position:absolute;inset:0;padding:0;border:1px solid var(--hair);border-radius:50%;background:var(--card);box-shadow:var(--shadow);cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;animation:tt-in 260ms var(--spring)}
+.totop[hidden]{display:none}
+.totop:focus-visible{border-radius:50%;outline-offset:3px}
+@keyframes tt-in{from{opacity:0;transform:scale(.6)}}
+.totop-up{position:absolute;z-index:2;right:-4px;top:-4px;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--page);opacity:0;transform:scale(.4);transition:opacity var(--base) ease-out,transform var(--base) var(--spring)}
+.totop-up .ic{width:12px;height:12px;stroke-width:2.4}
+.totop:not([hidden])~.totop-up{opacity:1;transform:none}
+.totop:not([hidden]):hover~.totop-up{transform:translateY(-3px)}
+.totop:active~.hum-seat{transform:scale(.94)}
+:root.menu-open .hum-corner{visibility:hidden}
+@media (max-width:639px){.hum-corner{width:48px;height:48px;right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
+@media print{.hum-corner{display:none}}
 
 /* ---------- third-party logos (sprite #lg-*, assets/logos/) ----------
-   Monochrome currentColor at rest (follows light/dark); the brand colour (assets/logos/brand-colors.json,
-   logo-only, not a Lintel token) on hover and focus. Fixed box sizes. Names stay in text next to them. */
-.logo{color:var(--ink);transition:color var(--base) ease-out,background-color var(--base) ease-out}
-.logo .lg{display:block;width:22px;height:22px;fill:currentColor;stroke:none}
+   Brand colours at rest (official marks; logo-only values, not Lintel tokens). Black/white brands and the
+   Apple and llama.cpp marks are theme-aware (.logo-themed), Claude and Jira get a contrast tint on one theme
+   (assets/logos/logos.css). Multi-colour marks (.lg-mc) sit on a white chip in light. Names stay in text next to
+   the marks. Hover and focus: lift and glow, transform/opacity/filter only. Fixed box sizes. */
+.logo{color:var(--ink)}
+.logo .lg{display:block;width:22px;height:22px;fill:currentColor;stroke:none;transition:transform 180ms ease-out,filter 180ms ease-out}
 .it .logo .lg{width:20px;height:20px}
 .logo.b-zoom .lg{width:30px;height:8px}
 .marq-track .mq .lg.lg-zoom{width:66px;height:18px}
 .mono.nologo{background:none;border:1px dashed var(--hair);color:var(--sec);font-size:.75rem}
-/* .mono.logo: beats .mt[aria-checked=true] .mono, so the selected (and focused) tile shows the brand too */
-@media (hover:hover){.mt:hover .mono.logo,.it:hover .mono.logo{color:var(--brand,var(--ink))}}
-.mt:focus-visible .mono.logo,.it:focus-within .mono.logo{color:var(--brand,var(--ink))}
+.mono.logo-mc{background:var(--mc-bg)}
+.mono.logo-mc .lg{width:22px;height:22px}
+.it .mono.logo-mc .lg{width:22px;height:22px}
+.mono.logo.logo-mc.b-microsoft-outlook .lg,.mono.logo.logo-mc.b-microsoft-teams .lg{width:24px;height:24px}
+:root{--mc-bg:var(--fill)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--mc-bg:#fff}}
+:root[data-theme="light"]{--mc-bg:#fff}
+@media (hover:hover){.mt:hover .mono.logo .lg,.it:hover .mono.logo .lg{transform:translateY(-1px);filter:drop-shadow(0 2px 5px rgb(0 0 0/.3))}}
+.mt:focus-visible .mono.logo .lg,.it:focus-within .mono.logo .lg{transform:translateY(-1px);filter:drop-shadow(0 2px 5px rgb(0 0 0/.3))}
+@media (prefers-reduced-motion:reduce){.logo .lg{transition:none}.mt:hover .mono.logo .lg,.it:hover .mono.logo .lg,.mt:focus-visible .mono.logo .lg,.it:focus-within .mono.logo .lg{transform:none}}
+.marq-track .mq .lg-mc{box-sizing:content-box;padding:3px;margin:-3px;border-radius:6px;background:var(--mc-bg)}
+.marq-track .mq .lg-mc.lg-tight{padding:0;margin:0;background:none}
 .marq-track .mq{display:inline-flex;align-items:center;gap:10px;height:28px}
 .marq-track .mq .lg{width:22px;height:22px;flex:none;fill:currentColor;stroke:none}
 .igroup{margin-top:32px}
 .igroup h3{font:600 .9375rem/1.3 var(--sans);color:var(--sec)}
 .igroup .igrid{margin-top:12px}
-/* generated by tools/build.mjs from assets/logos/brand-colors.json (logo-only colours, not Lintel tokens) */
-.b-chatgpt{--brand-d:var(--ink);--brand-l:#412991}
-.b-claude{--brand-d:#D97757;--brand-l:#D97757}
-.b-gmail{--brand-d:#EA4335;--brand-l:#EA4335}
-.b-google-calendar{--brand-d:#4285F4;--brand-l:#4285F4}
-.b-google-meet{--brand-d:#00897B;--brand-l:#00897B}
-.b-jira{--brand-d:var(--ink);--brand-l:#0052CC}
-.b-linear{--brand-d:#5E6AD2;--brand-l:#5E6AD2}
-.b-microsoft-outlook{--brand-d:#0078D4;--brand-l:#0078D4}
-.b-microsoft-teams{--brand-d:var(--ink);--brand-l:#6264A7}
-.b-notion{--brand-d:var(--ink);--brand-l:#000000}
-.b-ollama{--brand-d:var(--ink);--brand-l:#000000}
-.b-opencode{--brand-d:var(--ink);--brand-l:#000000}
-.b-slack{--brand-d:var(--ink);--brand-l:#4A154B}
-.b-zoom{--brand-d:var(--ink);--brand-l:#0B5CFF}
-.logo{--brand:var(--brand-d)}
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .logo{--brand:var(--brand-l)}}
-:root[data-theme="light"] .logo{--brand:var(--brand-l)}
+/* assets/logos/logos.css (logo-only colours, not Lintel tokens) */
+/* Logo helpers. Logo-only colors: official brand values, NOT Lintel tokens (see LOGOS.md).
+   Theme model matches the site: system theme with dark fallback, overridden by :root[data-theme="light|dark"].
+   Motion: transform / opacity / filter only, off under prefers-reduced-motion. No style attributes needed. */
+
+:root{ /* dark (fallback) */
+  --logo-fg:#FAFAFA;        /* black/white brands, shown white on #161310 (17.7:1) */
+  --logo-claude:#D97757;    /* 5.93:1 on #161310 */
+  --logo-jira:#4D8DFF;      /* brand #0052CC is 2.71:1 on dark; tint 5.79:1 */
+  --logo-linear:#5E6AD2;    /* 3.94:1 */
+  --logo-zoom:#0B5CFF;      /* 3.52:1 */
+  --logo-chip:transparent;  /* multi-color marks sit directly on dark */
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    --logo-fg:#111111;      /* 17.05:1 on #F6F3ED */
+    --logo-claude:#C25F40;  /* brand #D97757 is 2.82:1 on light; tint 3.79:1 */
+    --logo-jira:#0052CC;    /* 6.16:1 */
+    --logo-linear:#5E6AD2;  /* 4.24:1 */
+    --logo-zoom:#0B5CFF;    /* 4.75:1 */
+    --logo-chip:#FFFFFF;    /* multi-color marks have pale parts (yellow, cyan); give them a white chip on light */
+  }
+}
+:root[data-theme="light"]{
+  --logo-fg:#111111;--logo-claude:#C25F40;--logo-jira:#0052CC;--logo-linear:#5E6AD2;--logo-zoom:#0B5CFF;--logo-chip:#FFFFFF;
+}
+
+/* 1. Inline <svg> / <symbol> use of the currentColor files (<slug>.svg). */
+.logo-themed{color:var(--logo-fg)}            /* chatgpt notion apple ollama opencode llama-cpp */
+.logo-claude{color:var(--logo-claude)}
+.logo-jira{color:var(--logo-jira)}
+.logo-linear{color:var(--logo-linear)}
+.logo-zoom{color:var(--logo-zoom)}
+
+/* 2. <img>/<span> use of the themed marks: the file is a mask, so it follows --logo-fg. */
+  -webkit-mask:var(--logo-src) center/contain no-repeat;mask:var(--logo-src) center/contain no-repeat}
+
+/* 3. Multi-color official marks: use color/<slug>.svg in <img>; .logo-chip adds the light-theme chip. */
+.logo-chip{display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:var(--logo-chip)}
+
+/* Hover / focus: subtle lift and glow. Add to the logo element or its link/tile. */
+.logo-hover{transition:transform .18s ease-out,opacity .18s ease-out,filter .18s ease-out;opacity:.92;will-change:auto}
+@media (hover:hover){
+  .logo-hover:hover{transform:translateY(-1px);opacity:1;filter:drop-shadow(0 2px 6px rgb(0 0 0 / .28))}
+}
+.logo-hover:focus-visible,:focus-visible>.logo-hover{transform:translateY(-1px);opacity:1;filter:drop-shadow(0 2px 6px rgb(0 0 0 / .28))}
+@media (prefers-reduced-motion:reduce){
+  .logo-hover{transition:none}
+  .logo-hover:hover,.logo-hover:focus-visible,:focus-visible>.logo-hover{transform:none}
+}
+
 
 /* ---------- dev-only band switcher (fixed, so it never shifts layout; hidden in print and with ?dev=0) ---------- */
 /* ---------- sections ---------- */
@@ -769,13 +836,18 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
 .sb2-cap{position:absolute;left:50%;bottom:12px;z-index:1;transform:translateX(-50%);padding:4px 10px;border-radius:999px;background:var(--page)}
 @media (max-width:639px){.sb2-hum{top:20px;width:92px;height:92px;margin-left:-46px}}
 
-/* Band 2s · the sound path over band 2's spectrum (band2.css still styles the bars, Hum and caption).
-   Tokens only: the ribbon is the page colour carving a channel through the bars, the line is ink,
-   the echo is the accent text colour. Strokes keep their width when the SVG is scaled (slice). */
-.sb2s .sb2-path .rib{fill:var(--page);fill-opacity:.72}
-.sb2s .sb2-path .ln,.sb2s .sb2-path .ec{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.sb2s .sb2-path .ln{stroke:var(--ink);stroke-width:2.25}
-.sb2s .sb2-path .ec{stroke:var(--acc-text);stroke-width:1.5;stroke-opacity:.85}
+/* Band 2s · the sound path behind band 2's spectrum (band2.css still styles the bars and the caption).
+   Teal family only (--acc at an opacity), no ink and no page-colour channel: the path is the thread the
+   bars sit on, and it fades out towards the edges. Strokes keep their width when the SVG is scaled (slice). */
+.sb2s .st{stop-color:var(--acc)}
+.sb2s .sb2-path .rib{fill:url(#sb2s-g);fill-opacity:.2}
+.sb2s .sb2-path .ln,.sb2s .sb2-path .ec{fill:none;stroke:url(#sb2s-g);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.sb2s .sb2-path .ln{stroke-width:2;stroke-opacity:.6}
+.sb2s .sb2-path .ec{stroke-width:1.5;stroke-opacity:.28}
+/* Before the script runs, when motion is on (shell.html sets data-sb=calm): the calm row of dots, so the
+   band never jumps from the singing frame to calm. The same geometry as the script's calm state. */
+:root[data-sb=calm] .sb2s .sb2-sp rect{y:82px;height:4px}
+:root[data-sb=calm] .sb2s .sb2-path{opacity:0}
 
 </style>
 </head>
@@ -798,6 +870,7 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
   <symbol id="i-x" viewBox="0 0 20 20"><path d="M6 6l8 8M14 6l-8 8"/></symbol>
   <symbol id="i-check" viewBox="0 0 20 20"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></symbol>
   <symbol id="i-down" viewBox="0 0 20 20"><path d="M5.5 8l4.5 4.5L14.5 8"/></symbol>
+  <symbol id="i-up" viewBox="0 0 20 20"><path d="M10 16V4.5M5 9.5l5-5 5 5"/></symbol>
   <symbol id="i-right" viewBox="0 0 20 20"><path d="M8 5.5l4.5 4.5L8 14.5"/></symbol>
   <symbol id="i-updown" viewBox="0 0 20 20"><path d="M7 8l3-3 3 3M7 12l3 3 3-3"/></symbol>
   <symbol id="i-file" viewBox="0 0 20 20"><path d="M5.5 2.5h6l4 4v11h-10z"/><path d="M11.5 2.5v4h4"/></symbol>
@@ -812,19 +885,21 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
   <symbol id="i-replay" viewBox="0 0 20 20"><path d="M4.5 10a5.5 5.5 0 1 0 1.7-4M4.5 3.5V6.5h3"/></symbol>
   <symbol id="i-skip" viewBox="0 0 20 20"><path d="M5 5l6 5-6 5zM14.5 5v10"/></symbol>
   <symbol id="i-chip" viewBox="0 0 20 20"><rect x="5" y="5" width="10" height="10" rx="2"/><path d="M8 2.5V5M12 2.5V5M8 15v2.5M12 15v2.5M2.5 8H5M2.5 12H5M15 8h2.5M15 12h2.5"/></symbol>
+  <symbol id="lg-apple" viewBox="0 0 24 24"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></symbol>
   <symbol id="lg-chatgpt" viewBox="0 0 24 24"><path d="M22.2819 9.8211a5.9847 5.9847 0 0 0-.5157-4.9108 6.0462 6.0462 0 0 0-6.5098-2.9A6.0651 6.0651 0 0 0 4.9807 4.1818a5.9847 5.9847 0 0 0-3.9977 2.9 6.0462 6.0462 0 0 0 .7427 7.0966 5.98 5.98 0 0 0 .511 4.9107 6.051 6.051 0 0 0 6.5146 2.9001A5.9847 5.9847 0 0 0 13.2599 24a6.0557 6.0557 0 0 0 5.7718-4.2058 5.9894 5.9894 0 0 0 3.9977-2.9001 6.0557 6.0557 0 0 0-.7475-7.0729zm-9.022 12.6081a4.4755 4.4755 0 0 1-2.8764-1.0408l.1419-.0804 4.7783-2.7582a.7948.7948 0 0 0 .3927-.6813v-6.7369l2.02 1.1686a.071.071 0 0 1 .038.052v5.5826a4.504 4.504 0 0 1-4.4945 4.4944zm-9.6607-4.1254a4.4708 4.4708 0 0 1-.5346-3.0137l.142.0852 4.783 2.7582a.7712.7712 0 0 0 .7806 0l5.8428-3.3685v2.3324a.0804.0804 0 0 1-.0332.0615L9.74 19.9502a4.4992 4.4992 0 0 1-6.1408-1.6464zM2.3408 7.8956a4.485 4.485 0 0 1 2.3655-1.9728V11.6a.7664.7664 0 0 0 .3879.6765l5.8144 3.3543-2.0201 1.1685a.0757.0757 0 0 1-.071 0l-4.8303-2.7865A4.504 4.504 0 0 1 2.3408 7.872zm16.5963 3.8558L13.1038 8.364 15.1192 7.2a.0757.0757 0 0 1 .071 0l4.8303 2.7913a4.4944 4.4944 0 0 1-.6765 8.1042v-5.6772a.79.79 0 0 0-.407-.667zm2.0107-3.0231l-.142-.0852-4.7735-2.7818a.7759.7759 0 0 0-.7854 0L9.409 9.2297V6.8974a.0662.0662 0 0 1 .0284-.0615l4.8303-2.7866a4.4992 4.4992 0 0 1 6.6802 4.66zM8.3065 12.863l-2.02-1.1638a.0804.0804 0 0 1-.038-.0567V6.0742a4.4992 4.4992 0 0 1 7.3757-3.4537l-.142.0805L8.704 5.459a.7948.7948 0 0 0-.3927.6813zm1.0976-2.3654l2.602-1.4998 2.6069 1.4998v2.9994l-2.5974 1.4997-2.6067-1.4997Z"/></symbol>
   <symbol id="lg-claude" viewBox="0 0 24 24"><path d="m4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z"/></symbol>
-  <symbol id="lg-gmail" viewBox="0 0 24 24"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></symbol>
-  <symbol id="lg-google-calendar" viewBox="0 0 24 24"><path d="M18.316 5.684H24v12.632h-5.684V5.684zM5.684 24h12.632v-5.684H5.684V24zM18.316 5.684V0H1.895A1.894 1.894 0 0 0 0 1.895v16.421h5.684V5.684h12.632zm-7.207 6.25v-.065c.272-.144.5-.349.687-.617s.279-.595.279-.982c0-.379-.099-.72-.3-1.025a2.05 2.05 0 0 0-.832-.714 2.703 2.703 0 0 0-1.197-.257c-.6 0-1.094.156-1.481.467-.386.311-.65.671-.793 1.078l1.085.452c.086-.249.224-.461.413-.633.189-.172.445-.257.767-.257.33 0 .602.088.816.264a.86.86 0 0 1 .322.703c0 .33-.12.589-.36.778-.24.19-.535.284-.886.284h-.567v1.085h.633c.407 0 .748.109 1.02.327.272.218.407.499.407.843 0 .336-.129.614-.387.832s-.565.327-.924.327c-.351 0-.651-.103-.897-.311-.248-.208-.422-.502-.521-.881l-1.096.452c.178.616.505 1.082.977 1.401.472.319.984.478 1.538.477a2.84 2.84 0 0 0 1.293-.291c.382-.193.684-.458.902-.794.218-.336.327-.72.327-1.149 0-.429-.115-.797-.344-1.105a2.067 2.067 0 0 0-.881-.689zm2.093-1.931l.602.913L15 10.045v5.744h1.187V8.446h-.827l-2.158 1.557zM22.105 0h-3.289v5.184H24V1.895A1.894 1.894 0 0 0 22.105 0zm-3.289 23.5l4.684-4.684h-4.684V23.5zM0 22.105C0 23.152.848 24 1.895 24h3.289v-5.184H0v3.289z"/></symbol>
-  <symbol id="lg-google-meet" viewBox="0 0 24 24"><path d="M5.53 2.13 0 7.75h5.53zm.398 0v5.62h7.608v3.65l5.47-4.45c-.014-1.22.031-2.25-.025-3.46-.148-1.09-1.287-1.47-2.236-1.36zM23.1 4.32c-.802.295-1.358.995-2.047 1.49-2.506 2.05-4.982 4.12-7.468 6.19 3.025 2.59 6.04 5.18 9.065 7.76 1.218.671 1.428-.814 1.328-1.64v-13a.828.828 0 0 0-.877-.825zM.038 8.15v7.7h5.53v-7.7zm13.577 8.1H6.008v5.62c3.864-.006 7.737.011 11.58-.009 1.02-.07 1.618-1.12 1.468-2.07v-2.51l-5.47-4.68v3.65zm-13.577 0c.02 1.44-.041 2.88.033 4.31.162.948 1.158 1.43 2.047 1.31h3.464v-5.62z"/></symbol>
+  <symbol id="lg-gmail" viewBox="0 0 192 192"><path fill="url(#lg-gmail-gmail-a)" d="M146 44h38v110c0 6.627-5.373 12-12 12h-20a6 6 0 0 1-6-6z"/><path fill="#fc413d" d="M46 44H8v110c0 6.627 5.373 12 12 12h20a6 6 0 0 0 6-6z"/><path fill="url(#lg-gmail-gmail-b)" d="M39.226 30.456c-8.033-6.752-20.018-5.714-26.77 2.319-6.752 8.032-5.714 20.017 2.319 26.77l76.078 63.949a8 8 0 0 0 10.295 0l76.078-63.95c8.032-6.752 9.07-18.737 2.318-26.77-6.752-8.032-18.737-9.07-26.769-2.318L96 78.18z"/><defs><linearGradient id="lg-gmail-gmail-a" x1="165" x2="165" y1="44" y2="166" gradientUnits="userSpaceOnUse"><stop stop-color="#60d673"/><stop offset=".17" stop-color="#42c868"/><stop offset=".39" stop-color="#0ebc5f"/><stop offset=".62" stop-color="#00a9bb"/><stop offset=".86" stop-color="#3c90ff"/><stop offset="1" stop-color="#3186ff"/></linearGradient><linearGradient id="lg-gmail-gmail-b" x1="8" x2="184" y1="46.13" y2="46.13" gradientUnits="userSpaceOnUse"><stop offset=".08" stop-color="#ff63a0"/><stop offset=".3" stop-color="#fc413d"/><stop offset=".5" stop-color="#fc413d"/><stop offset=".65" stop-color="#fc413d"/><stop offset=".72" stop-color="#fc5c30"/><stop offset=".86" stop-color="#feb10c"/><stop offset=".91" stop-color="#fec700"/><stop offset=".96" stop-color="#ffdb0f"/></linearGradient></defs></symbol>
+  <symbol id="lg-google-calendar" viewBox="0 0 192 192"><path fill="#bbe2ff" d="M32 36.8C32 20.894 44.894 8 60.8 8h70.4C147.106 8 160 20.894 160 36.8v30.4c0 15.906-12.894 28.8-28.8 28.8H60.8C44.894 96 32 83.106 32 67.2z"/><path fill="#3c90ff" d="M19.867 49.392C17.818 33.82 29.94 20 45.645 20h100.71c15.706 0 27.827 13.82 25.778 29.392L166 96l6.133 46.608C174.182 158.18 162.061 172 146.355 172H45.645c-15.706 0-27.827-13.82-25.778-29.392L26 96z"/><mask id="lg-google-calendar-gcal-a" width="154" height="152" x="19" y="20" maskUnits="userSpaceOnUse" mask-type="alpha"><path fill="#3c90ff" d="M19.867 49.392C17.818 33.82 29.94 20 45.645 20h100.71c15.706 0 27.827 13.82 25.778 29.392L166 96l6.133 46.608C174.182 158.18 162.061 172 146.355 172H45.645c-15.706 0-27.827-13.82-25.778-29.392L26 96z"/></mask><g mask="url(#lg-google-calendar-gcal-a)"><path fill="url(#lg-google-calendar-gcal-b)" d="M0 0h166v76H0z" transform="matrix(1 0 0 -1 13 172)"/></g><mask id="lg-google-calendar-gcal-c" width="154" height="152" x="19" y="20" maskUnits="userSpaceOnUse" mask-type="alpha"><path fill="#3186ff" d="M19.867 49.392C17.818 33.82 29.94 20 45.645 20h100.71c15.706 0 27.827 13.82 25.778 29.392L166 96l6.133 46.608C174.182 158.18 162.061 172 146.355 172H45.645c-15.706 0-27.827-13.82-25.778-29.392L26 96z"/></mask><g mask="url(#lg-google-calendar-gcal-c)"><path fill="url(#lg-google-calendar-gcal-d)" d="M32 27.2C32 16.596 40.596 8 51.2 8h89.6c10.604 0 19.2 8.596 19.2 19.2V96H32z" filter="url(#lg-google-calendar-gcal-e)"/></g><path fill="#fff" d="M75.353 133.336q-6.282 0-10.777-2.043t-7.61-5.465q-3.065-3.474-4.342-6.793T51.603 115a2.07 2.07 0 0 1 1.021-1.124l5.67-2.247q.714-.357 1.43-.102.714.204 1.685 2.349 1.022 2.145 2.86 4.546a14.3 14.3 0 0 0 4.495 3.728q2.606 1.328 6.435 1.328 6.18 0 9.807-3.575 3.677-3.575 3.677-9.091 0-5.976-3.882-9.194-3.881-3.269-10.266-3.269h-5.362a1.9 1.9 0 0 1-1.328-.51q-.51-.562-.511-1.277v-5.465q0-.767.51-1.277a1.82 1.82 0 0 1 1.329-.562h4.647q5.721 0 9.194-3.116t3.473-8.07q0-4.902-3.116-7.916t-8.58-3.014q-3.065 0-5.312 1.022a11.5 11.5 0 0 0-3.882 2.86 22.7 22.7 0 0 0-2.809 3.78q-1.174 1.941-1.89 2.145-.714.153-1.379-.255l-5.363-2.605q-.664-.358-.868-1.124t1.226-3.575q1.481-2.86 4.494-5.823a21 21 0 0 1 7.049-4.597q4.035-1.635 9.398-1.634 9.96 0 15.782 5.26 5.823 5.21 5.823 13.791 0 5.925-2.86 10.266-2.81 4.34-7.968 6.13v.204q6.231 1.838 9.806 6.741 3.627 4.853 3.626 11.594 0 9.654-6.742 15.834-6.74 6.18-17.57 6.18zm51.25-1.175q-.868 0-1.533-.664a2.25 2.25 0 0 1-.612-1.583V73.118l-11.492 8.274q-.614.46-1.431.307a1.96 1.96 0 0 1-1.225-.766l-3.32-4.7a1.98 1.98 0 0 1-.358-1.43q.153-.816.817-1.276l20.379-14.557q.256-.204.562-.306.307-.153.715-.153h4.291q.868 0 1.379.613.562.56.562 1.43v69.36q0 .92-.664 1.583a2 2 0 0 1-1.533.664z"/><defs><linearGradient id="lg-google-calendar-gcal-b" x1="83" x2="83" y1="76" gradientUnits="userSpaceOnUse"><stop stop-color="#4fa0ff"/><stop offset="1" stop-color="#3186ff"/></linearGradient><linearGradient id="lg-google-calendar-gcal-d" x1="89.06" x2="89.06" y1="21.75" y2="96.39" gradientUnits="userSpaceOnUse"><stop stop-color="#a9a8ff"/><stop offset=".8" stop-color="#3c90ff"/></linearGradient><filter id="lg-google-calendar-gcal-e" width="152" height="112" x="20" y="-4" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="blur" stdDeviation="6"/></filter></defs></symbol>
+  <symbol id="lg-google-meet" viewBox="0 0 192 192"><path fill="url(#lg-google-meet-gmeet-a)" d="M110.015 108.88c-6.829-4.718-6.921-14.778-.179-19.62L165 49.643c7.94-5.701 19-.038 19 9.737v77.755c0 9.675-10.861 15.359-18.821 9.859z"/><path fill="url(#lg-google-meet-gmeet-b)" d="M8 71c0-24.3 19.7-44 44-44h64c11.046 0 20 8.954 20 20v98c0 11.046-8.954 20-20 20H28c-11.046 0-20-8.954-20-20z"/><mask id="lg-google-meet-gmeet-e" width="129" height="138" x="8" y="27" maskUnits="userSpaceOnUse" mask-type="luminance"><path fill="#fff" d="M8 71c0-24.3 19.7-44 44-44h64c11.046 0 20 8.954 20 20v98c0 11.046-8.954 20-20 20H28c-11.046 0-20-8.954-20-20z"/></mask><g filter="url(#lg-google-meet-gmeet-c)" mask="url(#lg-google-meet-gmeet-e)"><path fill="url(#lg-google-meet-gmeet-f)" d="m73.906 99.198 110-63.198v124z"/></g><circle cx="38" cy="135" r="14" fill="#fff"/><defs><linearGradient id="lg-google-meet-gmeet-a" x1="128.8" x2="227.2" y1="104.44" y2="104.44" gradientUnits="userSpaceOnUse"><stop stop-color="#f6a100"/><stop offset="1" stop-color="#ffbe00"/></linearGradient><linearGradient id="lg-google-meet-gmeet-f" x1="136.22" x2="78.5" y1="91.32" y2="91.19" gradientUnits="userSpaceOnUse"><stop offset=".15" stop-color="#ffb5e8"/><stop offset="1" stop-color="#ffdbf5" stop-opacity="0"/></linearGradient><radialGradient id="lg-google-meet-gmeet-b" cx="0" cy="0" r="1" gradientTransform="matrix(-159.725 0 0 -135.852 160.325 96)" gradientUnits="userSpaceOnUse"><stop offset=".15" stop-color="#ffe921"/><stop offset="1" stop-color="#fec700"/></radialGradient><filter id="lg-google-meet-gmeet-c" width="166" height="180" x="45.91" y="8" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur result="blur" stdDeviation="14"/></filter></defs></symbol>
   <symbol id="lg-jira" viewBox="0 0 24 24"><path d="M11.571 11.513H0a5.218 5.218 0 0 0 5.232 5.215h2.13v2.057A5.215 5.215 0 0 0 12.575 24V12.518a1.005 1.005 0 0 0-1.005-1.005zm5.723-5.756H5.736a5.215 5.215 0 0 0 5.215 5.214h2.129v2.058a5.218 5.218 0 0 0 5.215 5.214V6.758a1.001 1.001 0 0 0-1.001-1.001zM23.013 0H11.455a5.215 5.215 0 0 0 5.215 5.215h2.129v2.057A5.215 5.215 0 0 0 24 12.483V1.005A1.001 1.001 0 0 0 23.013 0Z"/></symbol>
   <symbol id="lg-linear" viewBox="0 0 24 24"><path d="M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z"/></symbol>
-  <symbol id="lg-microsoft-outlook" viewBox="0 0 24 24"><path d="M7.88 12.04q0 .45-.11.87-.1.41-.33.74-.22.33-.58.52-.37.2-.87.2t-.85-.2q-.35-.21-.57-.55-.22-.33-.33-.75-.1-.42-.1-.86t.1-.87q.1-.43.34-.76.22-.34.59-.54.36-.2.87-.2t.86.2q.35.21.57.55.22.34.31.77.1.43.1.88zM24 12v9.38q0 .46-.33.8-.33.32-.8.32H7.13q-.46 0-.8-.33-.32-.33-.32-.8V18H1q-.41 0-.7-.3-.3-.29-.3-.7V7q0-.41.3-.7Q.58 6 1 6h6.5V2.55q0-.44.3-.75.3-.3.75-.3h12.9q.44 0 .75.3.3.3.3.75V10.85l1.24.72h.01q.1.07.18.18.07.12.07.25zm-6-8.25v3h3v-3zm0 4.5v3h3v-3zm0 4.5v1.83l3.05-1.83zm-5.25-9v3h3.75v-3zm0 4.5v3h3.75v-3zm0 4.5v2.03l2.41 1.5 1.34-.8v-2.73zM9 3.75V6h2l.13.01.12.04v-2.3zM5.98 15.98q.9 0 1.6-.3.7-.32 1.19-.86.48-.55.73-1.28.25-.74.25-1.61 0-.83-.25-1.55-.24-.71-.71-1.24t-1.15-.83q-.68-.3-1.55-.3-.92 0-1.64.3-.71.3-1.2.85-.5.54-.75 1.3-.25.74-.25 1.63 0 .85.26 1.56.26.72.74 1.23.48.52 1.17.81.69.3 1.56.3zM7.5 21h12.39L12 16.08V17q0 .41-.3.7-.29.3-.7.3H7.5zm15-.13v-7.24l-5.9 3.54Z"/></symbol>
-  <symbol id="lg-microsoft-teams" viewBox="0 0 24 24"><path d="M20.625 8.127q-.55 0-1.025-.205-.475-.205-.832-.563-.358-.357-.563-.832Q18 6.053 18 5.502q0-.54.205-1.02t.563-.837q.357-.358.832-.563.474-.205 1.025-.205.54 0 1.02.205t.837.563q.358.357.563.837.205.48.205 1.02 0 .55-.205 1.025-.205.475-.563.832-.357.358-.837.563-.48.205-1.02.205zm0-3.75q-.469 0-.797.328-.328.328-.328.797 0 .469.328.797.328.328.797.328.469 0 .797-.328.328-.328.328-.797 0-.469-.328-.797-.328-.328-.797-.328zM24 10.002v5.578q0 .774-.293 1.46-.293.685-.803 1.194-.51.51-1.195.803-.686.293-1.459.293-.445 0-.908-.105-.463-.106-.85-.329-.293.95-.855 1.729-.563.78-1.319 1.336-.756.557-1.67.861-.914.305-1.898.305-1.148 0-2.162-.398-1.014-.399-1.805-1.102-.79-.703-1.312-1.664t-.674-2.086h-5.8q-.411 0-.704-.293T0 16.881V6.873q0-.41.293-.703t.703-.293h8.59q-.34-.715-.34-1.5 0-.727.275-1.365.276-.639.75-1.114.475-.474 1.114-.75.638-.275 1.365-.275t1.365.275q.639.276 1.114.75.474.475.75 1.114.275.638.275 1.365t-.275 1.365q-.276.639-.75 1.113-.475.475-1.114.75-.638.276-1.365.276-.188 0-.375-.024-.188-.023-.375-.058v1.078h10.875q.469 0 .797.328.328.328.328.797zM12.75 2.373q-.41 0-.78.158-.368.158-.638.434-.27.275-.428.639-.158.363-.158.773 0 .41.158.78.159.368.428.638.27.27.639.428.369.158.779.158.41 0 .773-.158.364-.159.64-.428.274-.27.433-.639.158-.369.158-.779 0-.41-.158-.773-.159-.364-.434-.64-.275-.275-.639-.433-.363-.158-.773-.158zM6.937 9.814h2.25V7.94H2.814v1.875h2.25v6h1.875zm10.313 7.313v-6.75H12v6.504q0 .41-.293.703t-.703.293H8.309q.152.809.556 1.5.405.691.985 1.19.58.497 1.318.779.738.281 1.582.281.926 0 1.746-.352.82-.351 1.436-.966.615-.616.966-1.43.352-.815.352-1.752zm5.25-1.547v-5.203h-3.75v6.855q.305.305.691.452.387.146.809.146.469 0 .879-.176.41-.175.715-.48.304-.305.48-.715t.176-.879Z"/></symbol>
+  <symbol id="lg-llama-cpp" viewBox="0 0 600 600"><path d="M600 392L504.249 558L504.137 557.929C487.252 584.069 458.193 600 426.864 600H120L240 392H600Z"/><path d="M240 392H0L199.602 46.0254C216.032 17.5463 246.411 3.25756e-05 279.29 0H466.154L240 392Z"/></symbol>
+  <symbol id="lg-microsoft-outlook" viewBox="60 90.4 570.02 539.67"><defs><linearGradient id="lg-microsoft-outlook-a" x1="9.989" x2="30.932" y1="22.365" y2="9.375" gradientTransform="scale(15)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#20a7fa" stop-opacity="1"/><stop offset=".4" stop-color="#3bd5ff" stop-opacity="1"/><stop offset="1" stop-color="#c4b0ff" stop-opacity="1"/></linearGradient><linearGradient id="lg-microsoft-outlook-b" x1="17.197" x2="28.856" y1="26.794" y2="8.126" gradientTransform="scale(15)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#165ad9" stop-opacity="1"/><stop offset=".501" stop-color="#1880e5" stop-opacity="1"/><stop offset="1" stop-color="#8587ff" stop-opacity="1"/></linearGradient><linearGradient id="lg-microsoft-outlook-c" x1="25.701" x2="12.756" y1="27.048" y2="16.501" gradientTransform="scale(15)" gradientUnits="userSpaceOnUse"><stop offset=".237" stop-color="#448aff" stop-opacity="0"/><stop offset=".792" stop-color="#0032b1" stop-opacity=".2"/></linearGradient><linearGradient id="lg-microsoft-outlook-d" x1="24.053" x2="44.51" y1="31.11" y2="18.018" gradientTransform="scale(15)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#1a43a6" stop-opacity="1"/><stop offset=".492" stop-color="#2052cb" stop-opacity="1"/><stop offset="1" stop-color="#5f20cb" stop-opacity="1"/></linearGradient><linearGradient id="lg-microsoft-outlook-e" x1="29.828" x2="17.397" y1="30.327" y2="19.571" gradientTransform="scale(15)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0045b9" stop-opacity="0"/><stop offset=".67" stop-color="#0d1f69" stop-opacity=".2"/></linearGradient><linearGradient id="lg-microsoft-outlook-g" x1="41.998" x2="23.852" y1="29.943" y2="29.943" gradientTransform="scale(15)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#4dc4ff" stop-opacity="1"/><stop offset=".196" stop-color="#0fafff" stop-opacity="1"/></linearGradient><linearGradient id="lg-microsoft-outlook-k" x1="3.458" x2="20.929" y1="37.872" y2="37.86" gradientTransform="scale(15)" gradientUnits="userSpaceOnUse"><stop offset=".206" stop-color="#6ce0ff" stop-opacity="1"/><stop offset=".535" stop-color="#50d5ff" stop-opacity="0"/></linearGradient><radialGradient id="lg-microsoft-outlook-f" cx="0" cy="0" r="1" fx="0" fy="0" gradientTransform="matrix(0 -405.04051 438.393 0 360.027 102.268)" gradientUnits="userSpaceOnUse"><stop offset=".568" stop-color="#275ff0" stop-opacity="0"/><stop offset=".992" stop-color="#002177" stop-opacity="1"/></radialGradient><radialGradient id="lg-microsoft-outlook-h" cx="0" cy="0" r="1" fx="0" fy="0" gradientTransform="scale(173.58) rotate(-45 5.168 -1.292)" gradientUnits="userSpaceOnUse"><stop offset=".259" stop-color="#0060d1" stop-opacity=".4"/><stop offset=".908" stop-color="#0383f1" stop-opacity="0"/></radialGradient><radialGradient id="lg-microsoft-outlook-i" cx="0" cy="0" r="1" fx="0" fy="0" gradientTransform="matrix(357.40702 -468.44593 423.59457 323.18709 159.471 697.08)" gradientUnits="userSpaceOnUse"><stop offset=".732" stop-color="#f4a7f7" stop-opacity="0"/><stop offset="1" stop-color="#f4a7f7" stop-opacity=".501961"/></radialGradient><radialGradient id="lg-microsoft-outlook-j" cx="0" cy="0" r="1" fx="0" fy="0" gradientTransform="matrix(-170.86087 259.7254 -674.01813 -443.40415 278.562 412.979)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#49deff" stop-opacity="1"/><stop offset=".724" stop-color="#29c3ff" stop-opacity="1"/></radialGradient><radialGradient id="lg-microsoft-outlook-l" cx="0" cy="0" r="1" fx="0" fy="0" gradientTransform="rotate(46.924 -378.504 245.25) scale(315.927)" gradientUnits="userSpaceOnUse"><stop offset=".039" stop-color="#0091ff" stop-opacity="1"/><stop offset=".919" stop-color="#183dad" stop-opacity="1"/></radialGradient><radialGradient id="lg-microsoft-outlook-m" cx="0" cy="0" r="1" fx="0" fy="0" gradientTransform="matrix(0 168 -193.782 0 180 491.159)" gradientUnits="userSpaceOnUse"><stop offset=".558" stop-color="#0fa5f7" stop-opacity="0"/><stop offset="1" stop-color="#74c6ff" stop-opacity=".501961"/></radialGradient></defs><path d="m463.984 140.145-344.347 218.27-29.614-46.72v-40.257a43.26 43.26 0 0 1 19.72-36.293L309.91 105.258c30.496-19.79 69.777-19.793 100.277-.008Zm0 0" stroke="none" fill-rule="nonzero" fill="url(#lg-microsoft-outlook-a)"/><path d="M407.102 103.34a91.293 91.293 0 0 1 3.082 1.914l156.214 101.332-387.336 245.52-59.437-93.77L403.895 177.8c26.925-17.102 28.105-55.57 3.207-74.461Zm0 0" stroke="none" fill-rule="nonzero" fill="url(#lg-microsoft-outlook-b)"/><path d="M407.102 103.34a91.293 91.293 0 0 1 3.082 1.914l156.214 101.332-387.336 245.52-59.437-93.77L403.895 177.8c26.925-17.102 28.105-55.57 3.207-74.461Zm0 0" stroke="none" fill-rule="nonzero" fill="url(#lg-microsoft-outlook-c)"/><path d="M333.602 498.988 179.066 452.11 507.63 243.836c27.672-17.54 27.601-57.938-.133-75.379l-1.48-.93 4.261 2.649 99.996 64.867a43.263 43.263 0 0 1 19.723 36.3v38.962Zm0 0" stroke="none" fill-rule="nonzero" fill="url(#lg-microsoft-outlook-d)"/><path d="M333.602 498.988 179.066 452.11 507.63 243.836c27.672-17.54 27.601-57.938-.133-75.379l-1.48-.93 4.261 2.649 99.996 64.867a43.263 43.263 0 0 1 19.723 36.3v38.962Zm0 0" stroke="none" fill-rule="nonzero" fill="url(#lg-microsoft-outlook-e)"/><path d="M410.188 105.25c-30.5-19.785-69.782-19.781-100.282.008L109.742 235.145a43.26 43.26 0 0 0-19.719 36.292v1.97a44.479 44.479 0 0 0 20.735 36.16l248.887 156.91L609.16 309.805a44.468 44.468 0 0 0 20.824-37.664v38.168l.008-38.965c0-14.66-7.426-28.32-19.722-36.301Zm0 0" stroke="none" fill-rule="nonzero" fill="url(#lg-microsoft-outlook-f)"/><path d="M315.77 630.05h220.449c51.777 0 93.75-41.972 93.75-93.75V272.14c0 15.301-7.864 29.528-20.82 37.665l-327.907 205.89a60.712 60.712 0 0 0-28.422 51.414c.004 34.762 28.184 62.942 62.95 62.942Zm0 0" stroke="none" fill-rule="nonzero" fill="url(#lg-microsoft-outlook-g)"/><path d="M315.77 630.05h220.449c51.777 0 93.75-41.972 93.75-93.75V272.14c0 15.301-7.864 29.528-20.82 37.665l-327.907 205.89a60.712 60.712 0 0 0-28.422 51.414c.004 34.762 28.184 62.942 62.95 62.942Zm0 0" stroke="none" fill-rule="nonzero" fill="url(#lg-microsoft-outlook-h)"/><path d="M315.77 630.05h220.449c51.777 0 93.75-41.972 93.75-93.75V272.14c0 15.301-7.864 29.528-20.82 37.665l-327.907 205.89a60.712 60.712 0 0 0-28.422 51.414c.004 34.762 28.184 62.942 62.95 62.942Zm0 0" stroke="none" fill-rule="nonzero" fill="url(#lg-microsoft-outlook-i)"/><path d="M405.402 630.035H183.738c-51.777 0-93.75-41.972-93.75-93.75v-264.34a44.473 44.473 0 0 0 20.754 37.621l327.582 206.52a61.737 61.737 0 0 1 28.809 52.226c-.004 34.09-27.64 61.723-61.73 61.723Zm0 0" stroke="none" fill-rule="nonzero" fill="url(#lg-microsoft-outlook-j)"/><path d="M405.402 630.035H183.738c-51.777 0-93.75-41.972-93.75-93.75v-264.34a44.473 44.473 0 0 0 20.754 37.621l327.582 206.52a61.737 61.737 0 0 1 28.809 52.226c-.004 34.09-27.64 61.723-61.73 61.723Zm0 0" stroke="none" fill-rule="nonzero" fill="url(#lg-microsoft-outlook-k)"/><path d="M108.75 345h142.5c26.926 0 48.75 21.824 48.75 48.75v142.5c0 26.926-21.824 48.75-48.75 48.75h-142.5C81.824 585 60 563.176 60 536.25v-142.5C60 366.824 81.824 345 108.75 345Zm0 0" stroke="none" fill-rule="nonzero" fill="url(#lg-microsoft-outlook-l)"/><path d="M108.75 345h142.5c26.926 0 48.75 21.824 48.75 48.75v142.5c0 26.926-21.824 48.75-48.75 48.75h-142.5C81.824 585 60 563.176 60 536.25v-142.5C60 366.824 81.824 345 108.75 345Zm0 0" stroke="none" fill-rule="nonzero" fill="url(#lg-microsoft-outlook-m)"/><path d="M179.387 534c-19.848 0-36.137-6.21-48.875-18.625-12.739-12.414-19.11-28.617-19.11-48.605 0-21.11 6.465-38.18 19.395-51.22C143.73 402.517 160.66 396 181.594 396c19.781 0 35.879 6.238 48.297 18.715 12.484 12.476 18.726 28.93 18.726 49.351 0 20.985-6.469 37.899-19.398 50.75C216.352 527.606 199.742 534 179.387 534Zm.574-26.352c10.816 0 19.523-3.695 26.117-11.082 6.594-7.386 9.89-17.664 9.89-30.824 0-13.719-3.202-24.394-9.6-32.031-6.403-7.637-14.95-11.453-25.638-11.453-11.011 0-19.878 3.941-26.597 11.824-6.723 7.824-10.082 18.191-10.082 31.102 0 13.101 3.36 23.468 10.082 31.101 6.719 7.574 15.328 11.363 25.828 11.363Zm0 0" stroke="none" fill-rule="nonzero" fill="#fff" fill-opacity="1"/><path d="M179.332 535.848c-19.77 0-36-6.375-48.691-19.13-12.688-12.753-19.036-29.398-19.036-49.929 0-21.684 6.442-39.219 19.325-52.61 12.882-13.394 29.75-20.09 50.601-20.09 19.703 0 35.742 6.411 48.114 19.227 12.437 12.82 18.652 29.72 18.652 50.7 0 21.55-6.442 38.93-19.32 52.129-12.82 13.136-29.368 19.703-49.645 19.703Zm.57-27.067c10.778 0 19.453-3.797 26.02-11.383 6.57-7.59 9.851-18.144 9.851-31.664 0-14.093-3.187-25.058-9.562-32.902-6.379-7.844-14.89-11.766-25.54-11.766-10.972 0-19.804 4.047-26.5 12.149-6.694 8.031-10.042 18.683-10.042 31.945 0 13.457 3.348 24.106 10.043 31.95 6.695 7.78 15.273 11.671 25.73 11.671Zm0 0" stroke="none" fill-rule="nonzero" fill="#fff" fill-opacity="1"/></symbol>
+  <symbol id="lg-microsoft-teams" viewBox="4 4 36 38"><path fill="url(#lg-microsoft-teams-a)" d="M22 20h12a6 6 0 0 1 6 6v10a6 6 0 0 1-12 0V26a6 6 0 0 0-6-6Z"/><path fill="url(#lg-microsoft-teams-b)" d="M8 24a6 6 0 0 1 6-6h8a6 6 0 0 1 6 6v12a6 6 0 0 0 6 6H18c-5.523 0-10-4.477-10-10v-8Z"/><path fill="url(#lg-microsoft-teams-c)" fill-opacity=".7" d="M8 24a6 6 0 0 1 6-6h8a6 6 0 0 1 6 6v12a6 6 0 0 0 6 6H18c-5.523 0-10-4.477-10-10v-8Z"/><path fill="url(#lg-microsoft-teams-d)" fill-opacity=".7" d="M8 24a6 6 0 0 1 6-6h8a6 6 0 0 1 6 6v12a6 6 0 0 0 6 6H18c-5.523 0-10-4.477-10-10v-8Z"/><path fill="url(#lg-microsoft-teams-e)" d="M33 18a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z"/><path fill="url(#lg-microsoft-teams-f)" fill-opacity=".46" d="M33 18a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z"/><path fill="url(#lg-microsoft-teams-g)" fill-opacity=".4" d="M33 18a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z"/><path fill="url(#lg-microsoft-teams-h)" d="M18 16a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"/><path fill="url(#lg-microsoft-teams-i)" fill-opacity=".6" d="M18 16a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"/><path fill="url(#lg-microsoft-teams-j)" fill-opacity=".5" d="M18 16a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"/><rect width="16" height="16" x="4" y="23" fill="url(#lg-microsoft-teams-k)" rx="3.25"/><rect width="16" height="16" x="4" y="23" fill="url(#lg-microsoft-teams-l)" fill-opacity=".7" rx="3.25"/><path fill="#fff" d="M15.48 28.105h-2.448v7.466h-2.065v-7.466H8.52V26.43h6.96v1.676Z"/><defs><radialGradient id="lg-microsoft-teams-a" cx="0" cy="0" r="1" gradientTransform="matrix(13.4784 0 0 33.2694 39.797 22.174)" gradientUnits="userSpaceOnUse"><stop stop-color="#A98AFF"/><stop offset=".14" stop-color="#8C75FF"/><stop offset=".565" stop-color="#5F50E2"/><stop offset=".9" stop-color="#3C2CB8"/></radialGradient><radialGradient id="lg-microsoft-teams-b" cx="0" cy="0" r="1" gradientTransform="matrix(12.1875 30.39997 -30.74442 12.3256 8.812 16.4)" gradientUnits="userSpaceOnUse"><stop stop-color="#85C2FF"/><stop offset=".69" stop-color="#7588FF"/><stop offset="1" stop-color="#6459FE"/></radialGradient><radialGradient id="lg-microsoft-teams-d" cx="0" cy="0" r="1" gradientTransform="rotate(113.326 8.093 17.645) scale(19.2186 15.4273)" gradientUnits="userSpaceOnUse"><stop stop-color="#BD96FF"/><stop offset=".687" stop-color="#BD96FF" stop-opacity="0"/></radialGradient><radialGradient id="lg-microsoft-teams-e" cx="0" cy="0" r="1" gradientTransform="matrix(0 -10 12.6216 0 33 11.571)" gradientUnits="userSpaceOnUse"><stop offset=".268" stop-color="#6868F7"/><stop offset="1" stop-color="#3923B1"/></radialGradient><radialGradient id="lg-microsoft-teams-f" cx="0" cy="0" r="1" gradientTransform="matrix(5.47024 4.59847 -6.65117 7.91208 28.867 10.544)" gradientUnits="userSpaceOnUse"><stop offset=".271" stop-color="#A1D3FF"/><stop offset=".813" stop-color="#A1D3FF" stop-opacity="0"/></radialGradient><radialGradient id="lg-microsoft-teams-g" cx="0" cy="0" r="1" gradientTransform="rotate(-41.658 32.118 -43.42) scale(8.51275 20.8824)" gradientUnits="userSpaceOnUse"><stop stop-color="#E3ACFD"/><stop offset=".816" stop-color="#9FA2FF" stop-opacity="0"/></radialGradient><radialGradient id="lg-microsoft-teams-h" cx="0" cy="0" r="1" gradientTransform="matrix(0 -12 15.146 0 18 8.286)" gradientUnits="userSpaceOnUse"><stop offset=".268" stop-color="#8282FF"/><stop offset="1" stop-color="#3923B1"/></radialGradient><radialGradient id="lg-microsoft-teams-i" cx="0" cy="0" r="1" gradientTransform="rotate(40.052 -3.155 21.416) scale(8.57554 12.4035)" gradientUnits="userSpaceOnUse"><stop offset=".271" stop-color="#A1D3FF"/><stop offset=".813" stop-color="#A1D3FF" stop-opacity="0"/></radialGradient><radialGradient id="lg-microsoft-teams-j" cx="0" cy="0" r="1" gradientTransform="rotate(-41.658 20.382 -26.516) scale(10.2153 25.0589)" gradientUnits="userSpaceOnUse"><stop stop-color="#E3ACFD"/><stop offset=".816" stop-color="#9FA2FF" stop-opacity="0"/></radialGradient><radialGradient id="lg-microsoft-teams-k" cx="0" cy="0" r="1" gradientTransform="rotate(45 -25.763 16.328) scale(22.6274)" gradientUnits="userSpaceOnUse"><stop offset=".047" stop-color="#688EFF"/><stop offset=".947" stop-color="#230F94"/></radialGradient><radialGradient id="lg-microsoft-teams-l" cx="0" cy="0" r="1" gradientTransform="matrix(0 11.2 -13.0702 0 12 32.6)" gradientUnits="userSpaceOnUse"><stop offset=".571" stop-color="#6965F6" stop-opacity="0"/><stop offset="1" stop-color="#8F8FFF"/></radialGradient><linearGradient id="lg-microsoft-teams-c" x1="20.594" x2="20.594" y1="18" y2="42" gradientUnits="userSpaceOnUse"><stop offset=".801" stop-color="#6864F6" stop-opacity="0"/><stop offset="1" stop-color="#5149DE"/></linearGradient></defs></symbol>
   <symbol id="lg-notion" viewBox="0 0 24 24"><path d="M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z"/></symbol>
   <symbol id="lg-ollama" viewBox="0 0 24 24"><path d="M16.361 10.26a.894.894 0 0 0-.558.47l-.072.148.001.207c0 .193.004.217.059.353.076.193.152.312.291.448.24.238.51.3.872.205a.86.86 0 0 0 .517-.436.752.752 0 0 0 .08-.498c-.064-.453-.33-.782-.724-.897a1.06 1.06 0 0 0-.466 0zm-9.203.005c-.305.096-.533.32-.65.639a1.187 1.187 0 0 0-.06.52c.057.309.31.59.598.667.362.095.632.033.872-.205.14-.136.215-.255.291-.448.055-.136.059-.16.059-.353l.001-.207-.072-.148a.894.894 0 0 0-.565-.472 1.02 1.02 0 0 0-.474.007Zm4.184 2c-.131.071-.223.25-.195.383.031.143.157.288.353.407.105.063.112.072.117.136.004.038-.01.146-.029.243-.02.094-.036.194-.036.222.002.074.07.195.143.253.064.052.076.054.255.059.164.005.198.001.264-.03.169-.082.212-.234.15-.525-.052-.243-.042-.28.087-.355.137-.08.281-.219.324-.314a.365.365 0 0 0-.175-.48.394.394 0 0 0-.181-.033c-.126 0-.207.03-.355.124l-.085.053-.053-.032c-.219-.13-.259-.145-.391-.143a.396.396 0 0 0-.193.032zm.39-2.195c-.373.036-.475.05-.654.086-.291.06-.68.195-.951.328-.94.46-1.589 1.226-1.787 2.114-.04.176-.045.234-.045.53 0 .294.005.357.043.524.264 1.16 1.332 2.017 2.714 2.173.3.033 1.596.033 1.896 0 1.11-.125 2.064-.727 2.493-1.571.114-.226.169-.372.22-.602.039-.167.044-.23.044-.523 0-.297-.005-.355-.045-.531-.288-1.29-1.539-2.304-3.072-2.497a6.873 6.873 0 0 0-.855-.031zm.645.937a3.283 3.283 0 0 1 1.44.514c.223.148.537.458.671.662.166.251.26.508.303.82.02.143.01.251-.043.482-.08.345-.332.705-.672.957a3.115 3.115 0 0 1-.689.348c-.382.122-.632.144-1.525.138-.582-.006-.686-.01-.853-.042-.57-.107-1.022-.334-1.35-.68-.264-.28-.385-.535-.45-.946-.03-.192.025-.509.137-.776.136-.326.488-.73.836-.963.403-.269.934-.46 1.422-.512.187-.02.586-.02.773-.002zm-5.503-11a1.653 1.653 0 0 0-.683.298C5.617.74 5.173 1.666 4.985 2.819c-.07.436-.119 1.04-.119 1.503 0 .544.064 1.24.155 1.721.02.107.031.202.023.208a8.12 8.12 0 0 1-.187.152 5.324 5.324 0 0 0-.949 1.02 5.49 5.49 0 0 0-.94 2.339 6.625 6.625 0 0 0-.023 1.357c.091.78.325 1.438.727 2.04l.13.195-.037.064c-.269.452-.498 1.105-.605 1.732-.084.496-.095.629-.095 1.294 0 .67.009.803.088 1.266.095.555.288 1.143.503 1.534.071.128.243.393.264.407.007.003-.014.067-.046.141a7.405 7.405 0 0 0-.548 1.873c-.062.417-.071.552-.071.991 0 .56.031.832.148 1.279L3.42 24h1.478l-.05-.091c-.297-.552-.325-1.575-.068-2.597.117-.472.25-.819.498-1.296l.148-.29v-.177c0-.165-.003-.184-.057-.293a.915.915 0 0 0-.194-.25 1.74 1.74 0 0 1-.385-.543c-.424-.92-.506-2.286-.208-3.451.124-.486.329-.918.544-1.154a.787.787 0 0 0 .223-.531c0-.195-.07-.355-.224-.522a3.136 3.136 0 0 1-.817-1.729c-.14-.96.114-2.005.69-2.834.563-.814 1.353-1.336 2.237-1.475.199-.033.57-.028.776.01.226.04.367.028.512-.041.179-.085.268-.19.374-.431.093-.215.165-.333.36-.576.234-.29.46-.489.822-.729.413-.27.884-.467 1.352-.561.17-.035.25-.04.569-.04.319 0 .398.005.569.04a4.07 4.07 0 0 1 1.914.997c.117.109.398.457.488.602.034.057.095.177.132.267.105.241.195.346.374.43.14.068.286.082.503.045.343-.058.607-.053.943.016 1.144.23 2.14 1.173 2.581 2.437.385 1.108.276 2.267-.296 3.153-.097.15-.193.27-.333.419-.301.322-.301.722-.001 1.053.493.539.801 1.866.708 3.036-.062.772-.26 1.463-.533 1.854a2.096 2.096 0 0 1-.224.258.916.916 0 0 0-.194.25c-.054.109-.057.128-.057.293v.178l.148.29c.248.476.38.823.498 1.295.253 1.008.231 2.01-.059 2.581a.845.845 0 0 0-.044.098c0 .006.329.009.732.009h.73l.02-.074.036-.134c.019-.076.057-.3.088-.516.029-.217.029-1.016 0-1.258-.11-.875-.295-1.57-.597-2.226-.032-.074-.053-.138-.046-.141.008-.005.057-.074.108-.152.376-.569.607-1.284.724-2.228.031-.26.031-1.378 0-1.628-.083-.645-.182-1.082-.348-1.525a6.083 6.083 0 0 0-.329-.7l-.038-.064.131-.194c.402-.604.636-1.262.727-2.04a6.625 6.625 0 0 0-.024-1.358 5.512 5.512 0 0 0-.939-2.339 5.325 5.325 0 0 0-.95-1.02 8.097 8.097 0 0 1-.186-.152.692.692 0 0 1 .023-.208c.208-1.087.201-2.443-.017-3.503-.19-.924-.535-1.658-.98-2.082-.354-.338-.716-.482-1.15-.455-.996.059-1.8 1.205-2.116 3.01a6.805 6.805 0 0 0-.097.726c0 .036-.007.066-.015.066a.96.96 0 0 1-.149-.078A4.857 4.857 0 0 0 12 3.03c-.832 0-1.687.243-2.456.698a.958.958 0 0 1-.148.078c-.008 0-.015-.03-.015-.066a6.71 6.71 0 0 0-.097-.725C8.997 1.392 8.337.319 7.46.048a2.096 2.096 0 0 0-.585-.041Zm.293 1.402c.248.197.523.759.682 1.388.03.113.06.244.069.292.007.047.026.152.041.233.067.365.098.76.102 1.24l.002.475-.12.175-.118.178h-.278c-.324 0-.646.041-.954.124l-.238.06c-.033.007-.038-.003-.057-.144a8.438 8.438 0 0 1 .016-2.323c.124-.788.413-1.501.696-1.711.067-.05.079-.049.157.013zm9.825-.012c.17.126.358.46.498.888.28.854.36 2.028.212 3.145-.019.14-.024.151-.057.144l-.238-.06a3.693 3.693 0 0 0-.954-.124h-.278l-.119-.178-.119-.175.002-.474c.004-.669.066-1.19.214-1.772.157-.623.434-1.185.68-1.382.078-.062.09-.063.159-.012z"/></symbol>
   <symbol id="lg-opencode" viewBox="0 0 24 24"><path d="M22 24H2V0h20zM17 4.8H7v14.4h10z"/></symbol>
-  <symbol id="lg-slack" viewBox="0 0 24 24"><path d="M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313zM8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312zM18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312zM15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z"/></symbol>
+  <symbol id="lg-slack" viewBox="0 0 2447.6 2452.5"><g clip-rule="evenodd" fill-rule="evenodd"><path d="m897.4 0c-135.3.1-244.8 109.9-244.7 245.2-.1 135.3 109.5 245.1 244.8 245.2h244.8v-245.1c.1-135.3-109.5-245.1-244.9-245.3.1 0 .1 0 0 0m0 654h-652.6c-135.3.1-244.9 109.9-244.8 245.2-.2 135.3 109.4 245.1 244.7 245.3h652.7c135.3-.1 244.9-109.9 244.8-245.2.1-135.4-109.5-245.2-244.8-245.3z" fill="#36c5f0" /><path d="m2447.6 899.2c.1-135.3-109.5-245.1-244.8-245.2-135.3.1-244.9 109.9-244.8 245.2v245.3h244.8c135.3-.1 244.9-109.9 244.8-245.3zm-652.7 0v-654c.1-135.2-109.4-245-244.7-245.2-135.3.1-244.9 109.9-244.8 245.2v654c-.2 135.3 109.4 245.1 244.7 245.3 135.3-.1 244.9-109.9 244.8-245.3z" fill="#2eb67d" /><path d="m1550.1 2452.5c135.3-.1 244.9-109.9 244.8-245.2.1-135.3-109.5-245.1-244.8-245.2h-244.8v245.2c-.1 135.2 109.5 245 244.8 245.2zm0-654.1h652.7c135.3-.1 244.9-109.9 244.8-245.2.2-135.3-109.4-245.1-244.7-245.3h-652.7c-135.3.1-244.9 109.9-244.8 245.2-.1 135.4 109.4 245.2 244.7 245.3z" fill="#ecb22e" /><path d="m0 1553.2c-.1 135.3 109.5 245.1 244.8 245.2 135.3-.1 244.9-109.9 244.8-245.2v-245.2h-244.8c-135.3.1-244.9 109.9-244.8 245.2zm652.7 0v654c-.2 135.3 109.4 245.1 244.7 245.3 135.3-.1 244.9-109.9 244.8-245.2v-653.9c.2-135.3-109.4-245.1-244.7-245.3-135.4 0-244.9 109.8-244.8 245.1 0 0 0 .1 0 0" fill="#e01e5a" /></g></symbol>
   <symbol id="lg-zoom" viewBox="0 8.85 24 6.3"><path d="M5.033 14.649H.743a.74.74 0 0 1-.686-.458.74.74 0 0 1 .16-.808L3.19 10.41H1.06A1.06 1.06 0 0 1 0 9.35h3.957c.301 0 .57.18.686.458a.74.74 0 0 1-.161.808L1.51 13.59h2.464c.585 0 1.06.475 1.06 1.06zM24 11.338c0-1.14-.927-2.066-2.066-2.066-.61 0-1.158.265-1.537.686a2.061 2.061 0 0 0-1.536-.686c-1.14 0-2.066.926-2.066 2.066v3.311a1.06 1.06 0 0 0 1.06-1.06v-2.251a1.004 1.004 0 0 1 2.013 0v2.251c0 .586.474 1.06 1.06 1.06v-3.311a1.004 1.004 0 0 1 2.012 0v2.251c0 .586.475 1.06 1.06 1.06zM16.265 12a2.728 2.728 0 1 1-5.457 0 2.728 2.728 0 0 1 5.457 0zm-1.06 0a1.669 1.669 0 1 0-3.338 0 1.669 1.669 0 0 0 3.338 0zm-4.82 0a2.728 2.728 0 1 1-5.458 0 2.728 2.728 0 0 1 5.457 0zm-1.06 0a1.669 1.669 0 1 0-3.338 0 1.669 1.669 0 0 0 3.338 0z"/></symbol>
   <symbol id="i-key" viewBox="0 0 20 20"><circle cx="7" cy="10" r="3.5"/><path d="M10.5 10H17.5M15 10v2.5"/></symbol>
 </svg>
@@ -896,9 +971,10 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
     </div>
 
     <div class="stage-col">
-      <!-- Mascot slot: Hum (mascot-v2/a-hum), prerendered by tools/build.mjs. Host-owned state, see NOTES.md §6 and "G3 integration". -->
-      <div id="mascot-slot" data-state="done" aria-hidden="true">
-        <svg class="mx mx-hum" data-state="done" viewBox="0 0 128 128" width="92" height="92" aria-hidden="true" focusable="false">
+      <!-- Hum's hero seat. Hum (#hum: .hum-sq > mascot-v2/a-hum SVG, prerendered by tools/build.mjs) is one element that
+           hops between three seats: here, #band-seat in the band, and #corner-seat in the footer's back-to-top button.
+           See "Hum's journey" in src/app.js and NOTES.md "Phase 3g". Without JS it stays here. -->
+      <div id="mascot-slot" class="hum-seat" aria-hidden="true"><div id="hum" class="hum" data-state="done"><div class="hum-sq"><svg class="mx mx-hum" data-state="done" viewBox="0 0 128 128" width="92" height="92" aria-hidden="true" focusable="false">
 <ellipse class="h-sh f-ink" cx="64" cy="121" rx="30" ry="4" fill-opacity=".14"/>
 <g class="h-rip"><circle class="h-r1 s-acc" cx="64" cy="64" r="46" stroke-width="2.5"/><circle class="h-r2 s-acc" cx="64" cy="64" r="46" stroke-width="2"/></g>
 <g class="h-ring" transform="rotate(-105 64 64)"><circle class="s-qt" cx="64" cy="64" r="56" stroke-width="3" stroke-opacity=".4" pathLength="100" stroke-dasharray="83.3 16.7"/><circle class="h-arc s-ink" cx="64" cy="64" r="56" stroke-width="4.5" pathLength="100" stroke-dasharray="30 70"/></g>
@@ -917,8 +993,7 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
 <g class="h-ok"><circle class="f-ink" cx="101" cy="98" r="12"/><path class="s-pg" stroke-width="3.5" d="M95.5 98l4 4 7.5-7.5"/></g>
 <g class="sp"><path class="f-acc" d="M18 18l2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2z"/><path class="f-acc" d="M110 12.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/><path class="f-acc" d="M10 74.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/></g>
 <g class="zz"><path class="s-qt" stroke-width="3" d="M100 30h7l-7 8h7"/><path class="s-qt" stroke-width="3.5" d="M110 8h9l-9 11h9"/></g>
-</svg>
-      </div>
+</svg></div></div></div>
 
       <figure class="stage-fig" aria-labelledby="cap-stage">
         <div class="stage" id="stage" data-phase="ready">
@@ -981,27 +1056,8 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
   </div>
 </section>
 
-<div class="bslot" id="pix1"><div class="sb sb2 sb2s" data-band="2" data-lang="en" role="img" aria-label="Hum, the Lintel mascot, sings: sound level bars fan out on both sides and a sound wave travels out from it."><svg class="sb2-bars" viewBox="-720 0 1440 168" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g class="sb2-sp"><rect class="b" x="-78" y="42.2" width="4" height="83.7" rx="2"/><rect class="b" x="74" y="42.2" width="4" height="83.7" rx="2"/><rect class="b" x="-88" y="30.8" width="4" height="106.4" rx="2"/><rect class="b" x="84" y="30.8" width="4" height="106.4" rx="2"/><rect class="b" x="-98" y="49.8" width="4" height="68.5" rx="2"/><rect class="b" x="94" y="49.8" width="4" height="68.5" rx="2"/><rect class="b" x="-108" y="50.7" width="4" height="66.6" rx="2"/><rect class="b" x="104" y="50.7" width="4" height="66.6" rx="2"/><rect class="b" x="-118" y="44.2" width="4" height="79.7" rx="2"/><rect class="b" x="114" y="44.2" width="4" height="79.7" rx="2"/><rect class="b" x="-128" y="41.3" width="4" height="85.4" rx="2"/><rect class="b" x="124" y="41.3" width="4" height="85.4" rx="2"/><rect class="b" x="-138" y="46.4" width="4" height="75.2" rx="2"/><rect class="b" x="134" y="46.4" width="4" height="75.2" rx="2"/><rect class="b" x="-148" y="37.4" width="4" height="93.3" rx="2"/><rect class="b" x="144" y="37.4" width="4" height="93.3" rx="2"/><rect class="b" x="-158" y="37" width="4" height="94" rx="2"/><rect class="b" x="154" y="37" width="4" height="94" rx="2"/><rect class="b" x="-168" y="40.6" width="4" height="86.9" rx="2"/><rect class="b" x="164" y="40.6" width="4" height="86.9" rx="2"/><rect class="b" x="-178" y="50.7" width="4" height="66.6" rx="2"/><rect class="b" x="174" y="50.7" width="4" height="66.6" rx="2"/><rect class="b" x="-188" y="64.1" width="4" height="39.9" rx="2"/><rect class="b" x="184" y="64.1" width="4" height="39.9" rx="2"/><rect class="b" x="-198" y="50.2" width="4" height="67.6" rx="2"/><rect class="b" x="194" y="50.2" width="4" height="67.6" rx="2"/><rect class="b" x="-208" y="55.4" width="4" height="57.3" rx="2"/><rect class="b" x="204" y="55.4" width="4" height="57.3" rx="2"/><rect class="b" x="-218" y="67.2" width="4" height="33.6" rx="2"/><rect class="b" x="214" y="67.2" width="4" height="33.6" rx="2"/><rect class="b" x="-228" y="63.6" width="4" height="40.9" rx="2"/><rect class="b" x="224" y="63.6" width="4" height="40.9" rx="2"/><rect class="b" x="-238" y="62" width="4" height="44.1" rx="2"/><rect class="b" x="234" y="62" width="4" height="44.1" rx="2"/><rect class="b" x="-248" y="65.7" width="4" height="36.7" rx="2"/><rect class="b" x="244" y="65.7" width="4" height="36.7" rx="2"/><rect class="b c2" x="-258" y="71.7" width="4" height="24.6" rx="2"/><rect class="b c2" x="254" y="71.7" width="4" height="24.6" rx="2"/><rect class="b c2" x="-268" y="72.7" width="4" height="22.7" rx="2"/><rect class="b c2" x="264" y="72.7" width="4" height="22.7" rx="2"/><rect class="b c2" x="-278" y="73.5" width="4" height="21.1" rx="2"/><rect class="b c2" x="274" y="73.5" width="4" height="21.1" rx="2"/><rect class="b c2" x="-288" y="66.6" width="4" height="34.9" rx="2"/><rect class="b c2" x="284" y="66.6" width="4" height="34.9" rx="2"/><rect class="b c2" x="-298" y="67.9" width="4" height="32.3" rx="2"/><rect class="b c2" x="294" y="67.9" width="4" height="32.3" rx="2"/><rect class="b c2" x="-308" y="69.6" width="4" height="28.8" rx="2"/><rect class="b c2" x="304" y="69.6" width="4" height="28.8" rx="2"/><rect class="b c2" x="-318" y="72.6" width="4" height="22.9" rx="2"/><rect class="b c2" x="314" y="72.6" width="4" height="22.9" rx="2"/><rect class="b c2" x="-328" y="70.4" width="4" height="27.3" rx="2"/><rect class="b c2" x="324" y="70.4" width="4" height="27.3" rx="2"/><rect class="b c2" x="-338" y="74" width="4" height="20.1" rx="2"/><rect class="b c2" x="334" y="74" width="4" height="20.1" rx="2"/><rect class="b c2" x="-348" y="68.6" width="4" height="30.8" rx="2"/><rect class="b c2" x="344" y="68.6" width="4" height="30.8" rx="2"/><rect class="b c2" x="-358" y="70" width="4" height="28" rx="2"/><rect class="b c2" x="354" y="70" width="4" height="28" rx="2"/><rect class="b c2" x="-368" y="70.8" width="4" height="26.4" rx="2"/><rect class="b c2" x="364" y="70.8" width="4" height="26.4" rx="2"/><rect class="b c2" x="-378" y="74.5" width="4" height="19" rx="2"/><rect class="b c2" x="374" y="74.5" width="4" height="19" rx="2"/><rect class="b c2" x="-388" y="67.9" width="4" height="32.2" rx="2"/><rect class="b c2" x="384" y="67.9" width="4" height="32.2" rx="2"/><rect class="b c2" x="-398" y="68" width="4" height="32.1" rx="2"/><rect class="b c2" x="394" y="68" width="4" height="32.1" rx="2"/><rect class="b c2" x="-408" y="75" width="4" height="18" rx="2"/><rect class="b c2" x="404" y="75" width="4" height="18" rx="2"/><rect class="b c3" x="-418" y="69.5" width="4" height="29.1" rx="2"/><rect class="b c3" x="414" y="69.5" width="4" height="29.1" rx="2"/><rect class="b c3" x="-428" y="69.6" width="4" height="28.9" rx="2"/><rect class="b c3" x="424" y="69.6" width="4" height="28.9" rx="2"/><rect class="b c3" x="-438" y="72.5" width="4" height="23.1" rx="2"/><rect class="b c3" x="434" y="72.5" width="4" height="23.1" rx="2"/><rect class="b c3" x="-448" y="71.9" width="4" height="24.3" rx="2"/><rect class="b c3" x="444" y="71.9" width="4" height="24.3" rx="2"/><rect class="b c3" x="-458" y="76.6" width="4" height="14.8" rx="2"/><rect class="b c3" x="454" y="76.6" width="4" height="14.8" rx="2"/><rect class="b c3" x="-468" y="76.6" width="4" height="14.8" rx="2"/><rect class="b c3" x="464" y="76.6" width="4" height="14.8" rx="2"/><rect class="b c3" x="-478" y="74.8" width="4" height="18.4" rx="2"/><rect class="b c3" x="474" y="74.8" width="4" height="18.4" rx="2"/><rect class="b c3" x="-488" y="77.8" width="4" height="12.4" rx="2"/><rect class="b c3" x="484" y="77.8" width="4" height="12.4" rx="2"/><rect class="b c3" x="-498" y="78.5" width="4" height="11.1" rx="2"/><rect class="b c3" x="494" y="78.5" width="4" height="11.1" rx="2"/><rect class="b c3" x="-508" y="76.9" width="4" height="14.2" rx="2"/><rect class="b c3" x="504" y="76.9" width="4" height="14.2" rx="2"/><rect class="b c3" x="-518" y="79.3" width="4" height="9.5" rx="2"/><rect class="b c3" x="514" y="79.3" width="4" height="9.5" rx="2"/><rect class="b c3" x="-528" y="78.4" width="4" height="11.2" rx="2"/><rect class="b c3" x="524" y="78.4" width="4" height="11.2" rx="2"/><rect class="b c3" x="-538" y="79" width="4" height="10.1" rx="2"/><rect class="b c3" x="534" y="79" width="4" height="10.1" rx="2"/><rect class="b c3" x="-548" y="80.1" width="4" height="7.9" rx="2"/><rect class="b c3" x="544" y="80.1" width="4" height="7.9" rx="2"/><rect class="b c3" x="-558" y="78.8" width="4" height="10.4" rx="2"/><rect class="b c3" x="554" y="78.8" width="4" height="10.4" rx="2"/><rect class="b c3" x="-568" y="80.4" width="4" height="7.3" rx="2"/><rect class="b c3" x="564" y="80.4" width="4" height="7.3" rx="2"/><rect class="b c4" x="-578" y="79.2" width="4" height="9.6" rx="2"/><rect class="b c4" x="574" y="79.2" width="4" height="9.6" rx="2"/><rect class="b c4" x="-588" y="80.1" width="4" height="7.9" rx="2"/><rect class="b c4" x="584" y="80.1" width="4" height="7.9" rx="2"/><rect class="b c4" x="-598" y="79.9" width="4" height="8.2" rx="2"/><rect class="b c4" x="594" y="79.9" width="4" height="8.2" rx="2"/><rect class="b c4" x="-608" y="79.8" width="4" height="8.4" rx="2"/><rect class="b c4" x="604" y="79.8" width="4" height="8.4" rx="2"/><rect class="b c4" x="-618" y="80" width="4" height="8" rx="2"/><rect class="b c4" x="614" y="80" width="4" height="8" rx="2"/><rect class="b c4" x="-628" y="80.7" width="4" height="6.6" rx="2"/><rect class="b c4" x="624" y="80.7" width="4" height="6.6" rx="2"/><rect class="b c4" x="-638" y="80" width="4" height="8" rx="2"/><rect class="b c4" x="634" y="80" width="4" height="8" rx="2"/><rect class="b c4" x="-648" y="80.8" width="4" height="6.4" rx="2"/><rect class="b c4" x="644" y="80.8" width="4" height="6.4" rx="2"/><rect class="b c4" x="-658" y="80.5" width="4" height="7" rx="2"/><rect class="b c4" x="654" y="80.5" width="4" height="7" rx="2"/><rect class="b c4" x="-668" y="80.7" width="4" height="6.6" rx="2"/><rect class="b c4" x="664" y="80.7" width="4" height="6.6" rx="2"/><rect class="b c4" x="-678" y="81" width="4" height="6.1" rx="2"/><rect class="b c4" x="674" y="81" width="4" height="6.1" rx="2"/><rect class="b c4" x="-688" y="81.1" width="4" height="5.9" rx="2"/><rect class="b c4" x="684" y="81.1" width="4" height="5.9" rx="2"/><rect class="b c4" x="-698" y="80.9" width="4" height="6.2" rx="2"/><rect class="b c4" x="694" y="80.9" width="4" height="6.2" rx="2"/><rect class="b c4" x="-708" y="81.1" width="4" height="5.9" rx="2"/><rect class="b c4" x="704" y="81.1" width="4" height="5.9" rx="2"/></g><g class="sb2-path"><path class="rib" d="M-720 80.2Q-708 78.4 -702 77.5Q-696 76.5 -690 75.6Q-684 74.8 -678 74.2Q-672 73.6 -666 73.1Q-660 72.7 -654 72.4Q-648 72.1 -642 72.1Q-636 72 -630 72.4Q-624 72.8 -618 73.9Q-612 74.9 -606 76.6Q-600 78.2 -594 78.8Q-588 79.3 -582 80.4Q-576 81.5 -570 84.3Q-564 87.2 -558 91.5Q-552 95.7 -546 100Q-540 104.4 -534 107.2Q-528 110.1 -522 110.4Q-516 110.7 -510 108.3Q-504 105.9 -498 101.8Q-492 97.7 -486 93.5Q-480 89.2 -474 86.4Q-468 83.6 -462 82.8Q-456 81.9 -450 79.9Q-444 77.8 -438 75.4Q-432 72.9 -426 70.3Q-420 67.7 -414 64.7Q-408 61.7 -402 58.1Q-396 54.5 -390 50.5Q-384 46.6 -378 43.3Q-372 40 -366 38.5Q-360 37.1 -354 38.4Q-348 39.8 -342 44Q-336 48.1 -330 54.1Q-324 60 -318 66Q-312 72 -306 75.7Q-300 79.4 -294 81.5Q-288 83.7 -282 87.5Q-276 91.2 -270 95.1Q-264 99 -258 101.7Q-252 104.4 -246 105.3Q-240 106.1 -234 105.3Q-228 104.5 -222 102.7Q-216 100.9 -210 99.4Q-204 97.8 -198 96.9Q-192 95.9 -186 95.2Q-180 94.5 -174 93.6Q-168 92.7 -162 91Q-156 89.4 -150 86.8Q-144 84.3 -138 81.3Q-132 78.3 -126 75.6Q-120 72.9 -114 71.8Q-108 70.6 -102 71Q-96 71.4 -90 70.9Q-84 70.3 -78 68.7Q-72 67.1 -66 66.8Q-60 66.6 -54 67.6Q-48 68.6 -42 70.4Q-36 72.2 -30 74.2Q-24 76.1 -18 77.7Q-12 79.3 -6 80.3Q0 81.2 6 80.3Q12 79.3 18 77.7Q24 76.1 30 74.2Q36 72.2 42 70.4Q48 68.6 54 67.6Q60 66.6 66 66.8Q72 67.1 78 68.7Q84 70.3 90 70.9Q96 71.4 102 71Q108 70.6 114 71.8Q120 72.9 126 75.6Q132 78.3 138 81.3Q144 84.3 150 86.8Q156 89.4 162 91Q168 92.7 174 93.6Q180 94.5 186 95.2Q192 95.9 198 96.9Q204 97.8 210 99.4Q216 100.9 222 102.7Q228 104.5 234 105.3Q240 106.1 246 105.3Q252 104.4 258 101.7Q264 99 270 95.1Q276 91.2 282 87.5Q288 83.7 294 81.5Q300 79.4 306 75.7Q312 72 318 66Q324 60 330 54.1Q336 48.1 342 44Q348 39.8 354 38.4Q360 37.1 366 38.5Q372 40 378 43.3Q384 46.6 390 50.5Q396 54.5 402 58.1Q408 61.7 414 64.7Q420 67.7 426 70.3Q432 72.9 438 75.4Q444 77.8 450 79.9Q456 81.9 462 82.8Q468 83.6 474 86.4Q480 89.2 486 93.5Q492 97.7 498 101.8Q504 105.9 510 108.3Q516 110.7 522 110.4Q528 110.1 534 107.2Q540 104.4 546 100Q552 95.7 558 91.5Q564 87.2 570 84.3Q576 81.5 582 80.4Q588 79.3 594 78.8Q600 78.2 606 76.6Q612 74.9 618 73.9Q624 72.8 630 72.4Q636 72 642 72.1Q648 72.1 654 72.4Q660 72.7 666 73.1Q672 73.6 678 74.2Q684 74.8 690 75.6Q696 76.5 702 77.5Q708 78.4 714 79.3L720 80.2L720 85Q708 83.8 702 83.3Q696 82.7 690 82.3Q684 81.9 678 81.7Q672 81.5 666 81.4Q660 81.3 654 81.2Q648 81 642 80.9Q636 80.8 630 80.9Q624 81 618 81.4Q612 81.9 606 82.6Q600 83.4 594 84.3Q588 85.3 582 87.6Q576 90 570 94.3Q564 98.5 558 104.1Q552 109.6 546 115Q540 120.5 534 124.1Q528 127.8 522 128.4Q516 129 510 126.3Q504 123.7 498 118.8Q492 113.9 486 108.2Q480 102.5 474 97.7Q468 93 462 90Q456 86.9 450 86.8Q444 86.7 438 86.3Q432 85.9 426 85.1Q420 84.3 414 82.7Q408 81.2 402 78.5Q396 75.8 390 72.3Q384 68.8 378 65.4Q372 61.9 366 59.8Q360 57.7 354 57.9Q348 58.2 342 60.8Q336 63.5 330 67.6Q324 71.8 318 75.8Q312 79.8 306 82.5Q300 85.2 294 89.3Q288 93.5 282 99.1Q276 104.7 270 110.3Q264 115.8 258 119.9Q252 124 246 125.9Q240 127.8 234 127.6Q228 127.4 222 125.6Q216 123.8 210 122.3Q204 120.7 198 119.8Q192 118.8 186 117.7Q180 116.6 174 114.9Q168 113.1 162 110.5Q156 107.9 150 104.2Q144 100.6 138 96.3Q132 92.1 126 88Q120 84 114 81.4Q108 78.7 102 77.9Q96 77.1 90 76.5Q84 75.8 78 74.9Q72 74 66 74.3Q60 74.5 54 75.7Q48 77 42 78.9Q36 80.7 30 82.5Q24 84.4 18 85.7Q12 86.9 6 87.5Q0 88 -6 87.5Q-12 86.9 -18 85.7Q-24 84.4 -30 82.5Q-36 80.7 -42 78.9Q-48 77 -54 75.7Q-60 74.5 -66 74.3Q-72 74 -78 74.9Q-84 75.8 -90 76.5Q-96 77.1 -102 77.9Q-108 78.7 -114 81.4Q-120 84 -126 88Q-132 92.1 -138 96.3Q-144 100.6 -150 104.2Q-156 107.9 -162 110.5Q-168 113.1 -174 114.9Q-180 116.6 -186 117.7Q-192 118.8 -198 119.8Q-204 120.7 -210 122.3Q-216 123.8 -222 125.6Q-228 127.4 -234 127.6Q-240 127.8 -246 125.9Q-252 124 -258 119.9Q-264 115.8 -270 110.3Q-276 104.7 -282 99.1Q-288 93.5 -294 89.3Q-300 85.2 -306 82.5Q-312 79.8 -318 75.8Q-324 71.8 -330 67.6Q-336 63.5 -342 60.8Q-348 58.2 -354 57.9Q-360 57.7 -366 59.8Q-372 61.9 -378 65.4Q-384 68.8 -390 72.3Q-396 75.8 -402 78.5Q-408 81.2 -414 82.7Q-420 84.3 -426 85.1Q-432 85.9 -438 86.3Q-444 86.7 -450 86.8Q-456 86.9 -462 90Q-468 93 -474 97.7Q-480 102.5 -486 108.2Q-492 113.9 -498 118.8Q-504 123.7 -510 126.3Q-516 129 -522 128.4Q-528 127.8 -534 124.1Q-540 120.5 -546 115Q-552 109.6 -558 104.1Q-564 98.5 -570 94.3Q-576 90 -582 87.6Q-588 85.3 -594 84.3Q-600 83.4 -606 82.6Q-612 81.9 -618 81.4Q-624 81 -630 80.9Q-636 80.8 -642 80.9Q-648 81 -654 81.2Q-660 81.3 -666 81.4Q-672 81.5 -678 81.7Q-684 81.9 -690 82.3Q-696 82.7 -702 83.3Q-708 83.8 -714 84.4L-720 85Z"/><path class="ec" d="M-720 83.2Q-708 82.1 -702 81.3Q-696 80.6 -690 79.7Q-684 78.8 -678 78.1Q-672 77.3 -666 76.7Q-660 76.2 -654 76.1Q-648 76 -642 76.3Q-636 76.7 -630 77.4Q-624 78.2 -618 79.3Q-612 80.3 -606 81.3Q-600 82.3 -594 82.9Q-588 83.4 -582 84.5Q-576 85.5 -570 87.2Q-564 89 -558 91.3Q-552 93.7 -546 96.2Q-540 98.7 -534 101Q-528 103.3 -522 104.8Q-516 106.3 -510 106.7Q-504 107 -498 106.2Q-492 105.3 -486 103.1Q-480 100.9 -474 98Q-468 95.2 -462 92.5Q-456 89.8 -450 90Q-444 90.3 -438 89.6Q-432 88.9 -426 87Q-420 85.1 -414 82.3Q-408 79.5 -402 76.3Q-396 73.1 -390 70Q-384 67 -378 64.7Q-372 62.5 -366 61.3Q-360 60.2 -354 60.3Q-348 60.5 -342 61.9Q-336 63.3 -330 65.5Q-324 67.8 -318 70.5Q-312 73.1 -306 74.8Q-300 76.4 -294 75.6Q-288 74.9 -282 75.2Q-276 75.6 -270 77.1Q-264 78.6 -258 81.1Q-252 83.6 -246 86.8Q-240 89.9 -234 93.2Q-228 96.6 -222 99.4Q-216 102.3 -210 104.6Q-204 107 -198 108.8Q-192 110.6 -186 111.2Q-180 111.9 -174 111.3Q-168 110.7 -162 109.3Q-156 107.8 -150 105.7Q-144 103.6 -138 101.1Q-132 98.7 -126 96.1Q-120 93.6 -114 91.2Q-108 88.9 -102 87.3Q-96 85.7 -90 84.8Q-84 83.9 -78 82.9Q-72 82 -66 81Q-60 80 -54 79.1Q-48 78.3 -42 77.8Q-36 77.3 -30 77.2Q-24 77.1 -18 77.5Q-12 77.9 -6 78.7Q0 79.4 6 78.7Q12 77.9 18 77.5Q24 77.1 30 77.2Q36 77.3 42 77.8Q48 78.3 54 79.1Q60 80 66 81Q72 82 78 82.9Q84 83.9 90 84.8Q96 85.7 102 87.3Q108 88.9 114 91.2Q120 93.6 126 96.1Q132 98.7 138 101.1Q144 103.6 150 105.7Q156 107.8 162 109.3Q168 110.7 174 111.3Q180 111.9 186 111.2Q192 110.6 198 108.8Q204 107 210 104.6Q216 102.3 222 99.4Q228 96.6 234 93.2Q240 89.9 246 86.8Q252 83.6 258 81.1Q264 78.6 270 77.1Q276 75.6 282 75.2Q288 74.9 294 75.6Q300 76.4 306 74.8Q312 73.1 318 70.5Q324 67.8 330 65.5Q336 63.3 342 61.9Q348 60.5 354 60.3Q360 60.2 366 61.3Q372 62.5 378 64.7Q384 67 390 70Q396 73.1 402 76.3Q408 79.5 414 82.3Q420 85.1 426 87Q432 88.9 438 89.6Q444 90.3 450 90Q456 89.8 462 92.5Q468 95.2 474 98Q480 100.9 486 103.1Q492 105.3 498 106.2Q504 107 510 106.7Q516 106.3 522 104.8Q528 103.3 534 101Q540 98.7 546 96.2Q552 93.7 558 91.3Q564 89 570 87.2Q576 85.5 582 84.5Q588 83.4 594 82.9Q600 82.3 606 81.3Q612 80.3 618 79.3Q624 78.2 630 77.4Q636 76.7 642 76.3Q648 76 654 76.1Q660 76.2 666 76.7Q672 77.3 678 78.1Q684 78.8 690 79.7Q696 80.6 702 81.3Q708 82.1 714 82.6L720 83.2"/><path class="ln" d="M-720 82.6Q-708 81.1 -702 80.4Q-696 79.6 -690 79Q-684 78.4 -678 78Q-672 77.5 -666 77.3Q-660 77 -654 76.8Q-648 76.6 -642 76.5Q-636 76.4 -630 76.6Q-624 76.9 -618 77.7Q-612 78.4 -606 79.6Q-600 80.8 -594 81.5Q-588 82.3 -582 84Q-576 85.8 -570 89.3Q-564 92.9 -558 97.8Q-552 102.6 -546 107.5Q-540 112.4 -534 115.7Q-528 118.9 -522 119.4Q-516 119.8 -510 117.3Q-504 114.8 -498 110.3Q-492 105.8 -486 100.9Q-480 95.9 -474 92.1Q-468 88.3 -462 86.4Q-456 84.4 -450 83.3Q-444 82.3 -438 80.8Q-432 79.4 -426 77.7Q-420 76 -414 73.7Q-408 71.4 -402 68.3Q-396 65.2 -390 61.4Q-384 57.7 -378 54.3Q-372 50.9 -366 49.2Q-360 47.4 -354 48.2Q-348 49 -342 52.4Q-336 55.8 -330 60.9Q-324 65.9 -318 70.9Q-312 75.9 -306 79.1Q-300 82.3 -294 85.4Q-288 88.6 -282 93.3Q-276 98 -270 102.7Q-264 107.4 -258 110.8Q-252 114.2 -246 115.6Q-240 117 -234 116.5Q-228 116 -222 114.2Q-216 112.4 -210 110.8Q-204 109.3 -198 108.3Q-192 107.4 -186 106.5Q-180 105.6 -174 104.2Q-168 102.9 -162 100.8Q-156 98.6 -150 95.5Q-144 92.4 -138 88.8Q-132 85.2 -126 81.8Q-120 78.4 -114 76.6Q-108 74.7 -102 74.5Q-96 74.3 -90 73.7Q-84 73.1 -78 71.8Q-72 70.6 -66 70.5Q-60 70.5 -54 71.6Q-48 72.8 -42 74.6Q-36 76.5 -30 78.4Q-24 80.2 -18 81.7Q-12 83.1 -6 83.9Q0 84.6 6 83.9Q12 83.1 18 81.7Q24 80.2 30 78.4Q36 76.5 42 74.6Q48 72.8 54 71.6Q60 70.5 66 70.5Q72 70.6 78 71.8Q84 73.1 90 73.7Q96 74.3 102 74.5Q108 74.7 114 76.6Q120 78.4 126 81.8Q132 85.2 138 88.8Q144 92.4 150 95.5Q156 98.6 162 100.8Q168 102.9 174 104.2Q180 105.6 186 106.5Q192 107.4 198 108.3Q204 109.3 210 110.8Q216 112.4 222 114.2Q228 116 234 116.5Q240 117 246 115.6Q252 114.2 258 110.8Q264 107.4 270 102.7Q276 98 282 93.3Q288 88.6 294 85.4Q300 82.3 306 79.1Q312 75.9 318 70.9Q324 65.9 330 60.9Q336 55.8 342 52.4Q348 49 354 48.2Q360 47.4 366 49.2Q372 50.9 378 54.3Q384 57.7 390 61.4Q396 65.2 402 68.3Q408 71.4 414 73.7Q420 76 426 77.7Q432 79.4 438 80.8Q444 82.3 450 83.3Q456 84.4 462 86.4Q468 88.3 474 92.1Q480 95.9 486 100.9Q492 105.8 498 110.3Q504 114.8 510 117.3Q516 119.8 522 119.4Q528 118.9 534 115.7Q540 112.4 546 107.5Q552 102.6 558 97.8Q564 92.9 570 89.3Q576 85.8 582 84Q588 82.3 594 81.5Q600 80.8 606 79.6Q612 78.4 618 77.7Q624 76.9 630 76.6Q636 76.4 642 76.5Q648 76.6 654 76.8Q660 77 666 77.3Q672 77.5 678 78Q684 78.4 690 79Q696 79.6 702 80.4Q708 81.1 714 81.9L720 82.6"/></g></svg>
-<div class="sb-in sb2-in"><div class="sb-hum sb2-hum"><svg class="mx mx-hum" data-state="listening" viewBox="0 0 128 128" width="128" height="128" aria-hidden="true" focusable="false">
-<ellipse class="h-sh f-ink" cx="64" cy="121" rx="30" ry="4" fill-opacity=".14"/>
-<g class="h-rip"><circle class="h-r1 s-acc" cx="64" cy="64" r="46" stroke-width="2.5"/><circle class="h-r2 s-acc" cx="64" cy="64" r="46" stroke-width="2"/></g>
-<g class="h-ring" transform="rotate(-105 64 64)"><circle class="s-qt" cx="64" cy="64" r="56" stroke-width="3" stroke-opacity=".4" pathLength="100" stroke-dasharray="83.3 16.7"/><circle class="h-arc s-ink" cx="64" cy="64" r="56" stroke-width="4.5" pathLength="100" stroke-dasharray="30 70"/></g>
-<g class="h-err" transform="rotate(-75 64 64)"><circle class="s-err" cx="64" cy="64" r="56" stroke-width="4.5" pathLength="100" stroke-dasharray="66.7 33.3"/></g>
-<g class="rig"><g class="lean"><g class="amp"><g class="body">
-<circle class="f-acc" cx="64" cy="64" r="44"/>
-<g class="h-sw"><circle class="f-cream" cx="82" cy="50" r="20" fill-opacity=".13"/><circle class="f-cream" cx="48" cy="84" r="13" fill-opacity=".08"/></g>
-<path class="f-cream" fill-opacity=".55" d="M32 54a34 34 0 0 1 21-23 4 4 0 0 1 3 7 27 27 0 0 0-16 18 4 4 0 0 1-8-2z"/>
-</g></g>
-<g class="face"><g class="gaze">
-<g class="eye el"><rect class="e-open f-on" x="44" y="51" width="12" height="22" rx="6"/><path class="e-happy s-on" d="M43 65q7-9 14 0"/><path class="e-shut s-on" d="M43 63q7 6 14 0"/><circle class="e-dot f-on" cx="50" cy="64" r="4.5"/></g>
-<g class="eye er"><rect class="e-open f-on" x="72" y="51" width="12" height="22" rx="6"/><path class="e-happy s-on" d="M71 65q7-9 14 0"/><path class="e-shut s-on" d="M71 63q7 6 14 0"/><circle class="e-dot f-on" cx="78" cy="64" r="4.5"/></g>
-<path class="h-smile s-on" d="M58 81q6 5 12 0"/><path class="h-wob s-on" d="M53 84q2.75-3 5.5 0t5.5 0 5.5 0 5.5 0"/>
-</g></g></g></g>
-<g class="h-card"><rect class="f-card s-ink" x="94" y="64" width="28" height="21" rx="4" stroke-width="2.5"/><path class="s-qt" stroke-width="2.5" d="M100 71h16M100 78h10"/></g>
-<g class="h-ok"><circle class="f-ink" cx="101" cy="98" r="12"/><path class="s-pg" stroke-width="3.5" d="M95.5 98l4 4 7.5-7.5"/></g>
-<g class="sp"><path class="f-acc" d="M18 18l2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2z"/><path class="f-acc" d="M110 12.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/><path class="f-acc" d="M10 74.5l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/></g>
-<g class="zz"><path class="s-qt" stroke-width="3" d="M100 30h7l-7 8h7"/><path class="s-qt" stroke-width="3.5" d="M110 8h9l-9 11h9"/></g>
-</svg></div><p class="sb-cap sb2-cap">Listens on your Mac</p></div></div></div>
+<div class="bslot" id="pix1"><div class="sb sb2 sb2s" data-band="2" data-lang="en" role="img" aria-label="Hum, the Lintel mascot, sings: sound level bars fan out on both sides and a sound wave travels out from it."><svg class="sb2-bars" viewBox="-720 0 1440 168" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><linearGradient id="sb2s-g" gradientUnits="userSpaceOnUse" x1="-720" y1="0" x2="720" y2="0"><stop class="st" offset="0" stop-opacity="0"/><stop class="st" offset="0.18" stop-opacity="0.45"/><stop class="st" offset="0.36" stop-opacity="1"/><stop class="st" offset="0.64" stop-opacity="1"/><stop class="st" offset="0.82" stop-opacity="0.45"/><stop class="st" offset="1" stop-opacity="0"/></linearGradient></defs><g class="sb2-path"><path class="rib" d="M-22 81.9Q-34 79.4 -40 78.2Q-46 77 -52 76Q-58 75.1 -64 74.6Q-70 74.1 -76 74.1Q-82 74.2 -88 75Q-94 75.8 -100 75.8Q-106 75.8 -112 75.8Q-118 75.9 -124 76.3Q-130 76.8 -136 77.5Q-142 78.2 -148 78.9Q-154 79.7 -160 80.3Q-166 80.9 -172 81.3Q-178 81.7 -184 82Q-190 82.3 -196 82.7Q-202 83.1 -208 83.7Q-214 84.3 -220 85Q-226 85.7 -232 86.2Q-238 86.7 -244 86.7Q-250 86.7 -256 85.8Q-262 85 -268 83.4Q-274 81.8 -280 79.9Q-286 78 -292 76.4Q-298 74.8 -304 74Q-310 73.1 -316 73.4Q-322 73.7 -328 72.5Q-334 71.3 -340 68.9Q-346 66.6 -352 64.9Q-358 63.2 -364 62.5Q-370 61.7 -376 61.8Q-382 61.9 -388 62.6Q-394 63.2 -400 64.2Q-406 65.1 -412 66.1Q-418 67.1 -424 68.2Q-430 69.3 -436 70.6Q-442 71.9 -448 73.4Q-454 74.9 -460 76.6Q-466 78.3 -472 79.8Q-478 81.3 -484 82.1Q-490 83 -496 83.9Q-502 84.9 -508 85.8Q-514 86.8 -520 87.3Q-526 87.8 -532 87.5Q-538 87.2 -544 86Q-550 84.9 -556 83.3Q-562 81.6 -568 80Q-574 78.4 -580 77.3Q-586 76.1 -592 75.7Q-598 75.3 -604 75.5Q-610 75.7 -616 76.4Q-622 77 -628 77.8Q-634 78.6 -640 78.9Q-646 79.2 -652 78.9Q-658 78.5 -664 78.2Q-670 78 -676 77.9Q-682 77.8 -688 77.9Q-694 78 -700 78.4Q-706 78.7 -712 79.2L-718 79.7L-718 85.4Q-706 85.1 -700 85Q-694 84.9 -688 85Q-682 85 -676 85.1Q-670 85.1 -664 85.2Q-658 85.3 -652 85.3Q-646 85.4 -640 85.4Q-634 85.4 -628 85.4Q-622 85.5 -616 85.8Q-610 86 -604 86.7Q-598 87.4 -592 88.6Q-586 89.9 -580 91.7Q-574 93.6 -568 95.6Q-562 97.7 -556 99.6Q-550 101.4 -544 102.4Q-538 103.5 -532 103.3Q-526 103.2 -520 102Q-514 100.7 -508 98.7Q-502 96.7 -496 94.5Q-490 92.4 -484 93.2Q-478 94 -472 94.3Q-466 94.5 -460 94.3Q-454 94 -448 93.5Q-442 93.1 -436 92.6Q-430 92.1 -424 91.5Q-418 90.8 -412 89.9Q-406 88.9 -400 87.7Q-394 86.5 -388 85.1Q-382 83.8 -376 82.7Q-370 81.7 -364 81.3Q-358 80.8 -352 81.1Q-346 81.4 -340 82.3Q-334 83.1 -328 83.9Q-322 84.7 -316 85.9Q-310 87.1 -304 89.3Q-298 91.5 -292 94.4Q-286 97.3 -280 100.2Q-274 103.2 -268 105.6Q-262 108 -256 109.4Q-250 110.9 -244 111Q-238 111.1 -232 110.6Q-226 110.1 -220 109.4Q-214 108.8 -208 108.1Q-202 107.5 -196 106.6Q-190 105.7 -184 104.8Q-178 103.8 -172 102.7Q-166 101.6 -160 100.1Q-154 98.6 -148 96.7Q-142 94.7 -136 92.7Q-130 90.7 -124 89.1Q-118 87.5 -112 86.4Q-106 85.3 -100 84.7Q-94 84.2 -88 83.5Q-82 82.9 -76 82.2Q-70 81.6 -64 81.3Q-58 81.1 -52 81.2Q-46 81.3 -40 81.7Q-34 82 -28 82.4L-22 82.8ZM22 81.9Q34 79.4 40 78.2Q46 77 52 76Q58 75.1 64 74.6Q70 74.1 76 74.1Q82 74.2 88 75Q94 75.8 100 75.8Q106 75.8 112 75.8Q118 75.9 124 76.3Q130 76.8 136 77.5Q142 78.2 148 78.9Q154 79.7 160 80.3Q166 80.9 172 81.3Q178 81.7 184 82Q190 82.3 196 82.7Q202 83.1 208 83.7Q214 84.3 220 85Q226 85.7 232 86.2Q238 86.7 244 86.7Q250 86.7 256 85.8Q262 85 268 83.4Q274 81.8 280 79.9Q286 78 292 76.4Q298 74.8 304 74Q310 73.1 316 73.4Q322 73.7 328 72.5Q334 71.3 340 68.9Q346 66.6 352 64.9Q358 63.2 364 62.5Q370 61.7 376 61.8Q382 61.9 388 62.6Q394 63.2 400 64.2Q406 65.1 412 66.1Q418 67.1 424 68.2Q430 69.3 436 70.6Q442 71.9 448 73.4Q454 74.9 460 76.6Q466 78.3 472 79.8Q478 81.3 484 82.1Q490 83 496 83.9Q502 84.9 508 85.8Q514 86.8 520 87.3Q526 87.8 532 87.5Q538 87.2 544 86Q550 84.9 556 83.3Q562 81.6 568 80Q574 78.4 580 77.3Q586 76.1 592 75.7Q598 75.3 604 75.5Q610 75.7 616 76.4Q622 77 628 77.8Q634 78.6 640 78.9Q646 79.2 652 78.9Q658 78.5 664 78.2Q670 78 676 77.9Q682 77.8 688 77.9Q694 78 700 78.4Q706 78.7 712 79.2L718 79.7L718 85.4Q706 85.1 700 85Q694 84.9 688 85Q682 85 676 85.1Q670 85.1 664 85.2Q658 85.3 652 85.3Q646 85.4 640 85.4Q634 85.4 628 85.4Q622 85.5 616 85.8Q610 86 604 86.7Q598 87.4 592 88.6Q586 89.9 580 91.7Q574 93.6 568 95.6Q562 97.7 556 99.6Q550 101.4 544 102.4Q538 103.5 532 103.3Q526 103.2 520 102Q514 100.7 508 98.7Q502 96.7 496 94.5Q490 92.4 484 93.2Q478 94 472 94.3Q466 94.5 460 94.3Q454 94 448 93.5Q442 93.1 436 92.6Q430 92.1 424 91.5Q418 90.8 412 89.9Q406 88.9 400 87.7Q394 86.5 388 85.1Q382 83.8 376 82.7Q370 81.7 364 81.3Q358 80.8 352 81.1Q346 81.4 340 82.3Q334 83.1 328 83.9Q322 84.7 316 85.9Q310 87.1 304 89.3Q298 91.5 292 94.4Q286 97.3 280 100.2Q274 103.2 268 105.6Q262 108 256 109.4Q250 110.9 244 111Q238 111.1 232 110.6Q226 110.1 220 109.4Q214 108.8 208 108.1Q202 107.5 196 106.6Q190 105.7 184 104.8Q178 103.8 172 102.7Q166 101.6 160 100.1Q154 98.6 148 96.7Q142 94.7 136 92.7Q130 90.7 124 89.1Q118 87.5 112 86.4Q106 85.3 100 84.7Q94 84.2 88 83.5Q82 82.9 76 82.2Q70 81.6 64 81.3Q58 81.1 52 81.2Q46 81.3 40 81.7Q34 82 28 82.4L22 82.8Z"/><path class="ec" d="M-22 82.1Q-34 79.9 -40 78.8Q-46 77.7 -52 76.9Q-58 76.1 -64 75.6Q-70 75.1 -76 75.1Q-82 75.1 -88 75.6Q-94 76 -100 75.3Q-106 74.5 -112 73.5Q-118 72.5 -124 71.9Q-130 71.3 -136 71.5Q-142 71.7 -148 73Q-154 74.2 -160 76.6Q-166 78.9 -172 81.9Q-178 85 -184 88.5Q-190 91.9 -196 95.5Q-202 99.1 -208 102.1Q-214 105.1 -220 107.6Q-226 110.1 -232 111.8Q-238 113.6 -244 114.5Q-250 115.4 -256 114.7Q-262 114 -268 112.2Q-274 110.4 -280 107.8Q-286 105.2 -292 102.2Q-298 99.2 -304 96.2Q-310 93.3 -316 90.8Q-322 88.4 -328 87.1Q-334 85.9 -340 84.2Q-346 82.5 -352 79.9Q-358 77.3 -364 74.1Q-370 70.9 -376 67.6Q-382 64.3 -388 61.4Q-394 58.5 -400 56.6Q-406 54.6 -412 53.9Q-418 53.1 -424 53.8Q-430 54.4 -436 56.3Q-442 58.2 -448 60.9Q-454 63.7 -460 66.9Q-466 70.1 -472 73.2Q-478 76.4 -484 78.7Q-490 81 -496 81.9Q-502 82.8 -508 84.5Q-514 86.2 -520 88.4Q-526 90.6 -532 92.9Q-538 95.1 -544 96.9Q-550 98.8 -556 99.9Q-562 101 -568 101.2Q-574 101.4 -580 100.8Q-586 100.1 -592 98.8Q-598 97.5 -604 95.8Q-610 94.1 -616 92.4Q-622 90.7 -628 89.3Q-634 87.8 -640 87Q-646 86.3 -652 85.9Q-658 85.5 -664 84.9Q-670 84.3 -676 83.6Q-682 82.9 -688 82.3Q-694 81.7 -700 81.3Q-706 81 -712 80.9L-718 80.9M22 82.1Q34 79.9 40 78.8Q46 77.7 52 76.9Q58 76.1 64 75.6Q70 75.1 76 75.1Q82 75.1 88 75.6Q94 76 100 75.3Q106 74.5 112 73.5Q118 72.5 124 71.9Q130 71.3 136 71.5Q142 71.7 148 73Q154 74.2 160 76.6Q166 78.9 172 81.9Q178 85 184 88.5Q190 91.9 196 95.5Q202 99.1 208 102.1Q214 105.1 220 107.6Q226 110.1 232 111.8Q238 113.6 244 114.5Q250 115.4 256 114.7Q262 114 268 112.2Q274 110.4 280 107.8Q286 105.2 292 102.2Q298 99.2 304 96.2Q310 93.3 316 90.8Q322 88.4 328 87.1Q334 85.9 340 84.2Q346 82.5 352 79.9Q358 77.3 364 74.1Q370 70.9 376 67.6Q382 64.3 388 61.4Q394 58.5 400 56.6Q406 54.6 412 53.9Q418 53.1 424 53.8Q430 54.4 436 56.3Q442 58.2 448 60.9Q454 63.7 460 66.9Q466 70.1 472 73.2Q478 76.4 484 78.7Q490 81 496 81.9Q502 82.8 508 84.5Q514 86.2 520 88.4Q526 90.6 532 92.9Q538 95.1 544 96.9Q550 98.8 556 99.9Q562 101 568 101.2Q574 101.4 580 100.8Q586 100.1 592 98.8Q598 97.5 604 95.8Q610 94.1 616 92.4Q622 90.7 628 89.3Q634 87.8 640 87Q646 86.3 652 85.9Q658 85.5 664 84.9Q670 84.3 676 83.6Q682 82.9 688 82.3Q694 81.7 700 81.3Q706 81 712 80.9L718 80.9"/><path class="ln" d="M-22 82.3Q-34 80.7 -40 79.9Q-46 79.1 -52 78.6Q-58 78.1 -64 77.9Q-70 77.8 -76 78.2Q-82 78.5 -88 79.3Q-94 80 -100 80.3Q-106 80.6 -112 81.1Q-118 81.7 -124 82.7Q-130 83.7 -136 85.1Q-142 86.4 -148 87.8Q-154 89.2 -160 90.2Q-166 91.2 -172 92Q-178 92.7 -184 93.4Q-190 94 -196 94.7Q-202 95.3 -208 95.9Q-214 96.5 -220 97.2Q-226 97.9 -232 98.4Q-238 98.9 -244 98.8Q-250 98.8 -256 97.6Q-262 96.5 -268 94.5Q-274 92.5 -280 90.1Q-286 87.7 -292 85.4Q-298 83.2 -304 81.6Q-310 80.1 -316 79.7Q-322 79.2 -328 78.2Q-334 77.2 -340 75.6Q-346 74 -352 73Q-358 72 -364 71.9Q-370 71.7 -376 72.3Q-382 72.8 -388 73.8Q-394 74.8 -400 75.9Q-406 77 -412 78Q-418 79 -424 79.8Q-430 80.7 -436 81.6Q-442 82.5 -448 83.5Q-454 84.5 -460 85.4Q-466 86.4 -472 87Q-478 87.6 -484 87.7Q-490 87.7 -496 89.2Q-502 90.8 -508 92.3Q-514 93.7 -520 94.6Q-526 95.5 -532 95.4Q-538 95.3 -544 94.2Q-550 93.2 -556 91.4Q-562 89.7 -568 87.8Q-574 86 -580 84.5Q-586 83 -592 82.2Q-598 81.3 -604 81.1Q-610 80.9 -616 81.1Q-622 81.3 -628 81.6Q-634 82 -640 82.1Q-646 82.3 -652 82.1Q-658 81.9 -664 81.7Q-670 81.6 -676 81.5Q-682 81.4 -688 81.4Q-694 81.5 -700 81.7Q-706 81.9 -712 82.2L-718 82.6M22 82.3Q34 80.7 40 79.9Q46 79.1 52 78.6Q58 78.1 64 77.9Q70 77.8 76 78.2Q82 78.5 88 79.3Q94 80 100 80.3Q106 80.6 112 81.1Q118 81.7 124 82.7Q130 83.7 136 85.1Q142 86.4 148 87.8Q154 89.2 160 90.2Q166 91.2 172 92Q178 92.7 184 93.4Q190 94 196 94.7Q202 95.3 208 95.9Q214 96.5 220 97.2Q226 97.9 232 98.4Q238 98.9 244 98.8Q250 98.8 256 97.6Q262 96.5 268 94.5Q274 92.5 280 90.1Q286 87.7 292 85.4Q298 83.2 304 81.6Q310 80.1 316 79.7Q322 79.2 328 78.2Q334 77.2 340 75.6Q346 74 352 73Q358 72 364 71.9Q370 71.7 376 72.3Q382 72.8 388 73.8Q394 74.8 400 75.9Q406 77 412 78Q418 79 424 79.8Q430 80.7 436 81.6Q442 82.5 448 83.5Q454 84.5 460 85.4Q466 86.4 472 87Q478 87.6 484 87.7Q490 87.7 496 89.2Q502 90.8 508 92.3Q514 93.7 520 94.6Q526 95.5 532 95.4Q538 95.3 544 94.2Q550 93.2 556 91.4Q562 89.7 568 87.8Q574 86 580 84.5Q586 83 592 82.2Q598 81.3 604 81.1Q610 80.9 616 81.1Q622 81.3 628 81.6Q634 82 640 82.1Q646 82.3 652 82.1Q658 81.9 664 81.7Q670 81.6 676 81.5Q682 81.4 688 81.4Q694 81.5 700 81.7Q706 81.9 712 82.2L718 82.6"/></g><g class="sb2-sp"><rect class="b" x="-78" y="36.2" width="4" height="83.7" rx="2"/><rect class="b" x="74" y="36.2" width="4" height="83.7" rx="2"/><rect class="b" x="-88" y="25.8" width="4" height="106.4" rx="2"/><rect class="b" x="84" y="25.8" width="4" height="106.4" rx="2"/><rect class="b" x="-98" y="46" width="4" height="68.5" rx="2"/><rect class="b" x="94" y="46" width="4" height="68.5" rx="2"/><rect class="b" x="-108" y="47.3" width="4" height="66.6" rx="2"/><rect class="b" x="104" y="47.3" width="4" height="66.6" rx="2"/><rect class="b" x="-118" y="41.6" width="4" height="79.7" rx="2"/><rect class="b" x="114" y="41.6" width="4" height="79.7" rx="2"/><rect class="b" x="-128" y="40.3" width="4" height="85.4" rx="2"/><rect class="b" x="124" y="40.3" width="4" height="85.4" rx="2"/><rect class="b" x="-138" y="47.4" width="4" height="75.2" rx="2"/><rect class="b" x="134" y="47.4" width="4" height="75.2" rx="2"/><rect class="b" x="-148" y="40.8" width="4" height="93.3" rx="2"/><rect class="b" x="144" y="40.8" width="4" height="93.3" rx="2"/><rect class="b" x="-158" y="42.6" width="4" height="94" rx="2"/><rect class="b" x="154" y="42.6" width="4" height="94" rx="2"/><rect class="b" x="-168" y="47.8" width="4" height="86.9" rx="2"/><rect class="b" x="164" y="47.8" width="4" height="86.9" rx="2"/><rect class="b" x="-178" y="59.2" width="4" height="66.6" rx="2"/><rect class="b" x="174" y="59.2" width="4" height="66.6" rx="2"/><rect class="b" x="-188" y="73.6" width="4" height="39.9" rx="2"/><rect class="b" x="184" y="73.6" width="4" height="39.9" rx="2"/><rect class="b" x="-198" y="60.8" width="4" height="67.6" rx="2"/><rect class="b" x="194" y="60.8" width="4" height="67.6" rx="2"/><rect class="b" x="-208" y="67.1" width="4" height="57.3" rx="2"/><rect class="b" x="204" y="67.1" width="4" height="57.3" rx="2"/><rect class="b" x="-218" y="80" width="4" height="33.6" rx="2"/><rect class="b" x="214" y="80" width="4" height="33.6" rx="2"/><rect class="b" x="-228" y="77.5" width="4" height="40.9" rx="2"/><rect class="b" x="224" y="77.5" width="4" height="40.9" rx="2"/><rect class="b" x="-238" y="76.8" width="4" height="44.1" rx="2"/><rect class="b" x="234" y="76.8" width="4" height="44.1" rx="2"/><rect class="b" x="-248" y="80.7" width="4" height="36.7" rx="2"/><rect class="b" x="244" y="80.7" width="4" height="36.7" rx="2"/><rect class="b c2" x="-258" y="85.6" width="4" height="24.6" rx="2"/><rect class="b c2" x="254" y="85.6" width="4" height="24.6" rx="2"/><rect class="b c2" x="-268" y="83.9" width="4" height="22.7" rx="2"/><rect class="b c2" x="264" y="83.9" width="4" height="22.7" rx="2"/><rect class="b c2" x="-278" y="81.2" width="4" height="21.1" rx="2"/><rect class="b c2" x="274" y="81.2" width="4" height="21.1" rx="2"/><rect class="b c2" x="-288" y="70.2" width="4" height="34.9" rx="2"/><rect class="b c2" x="284" y="70.2" width="4" height="34.9" rx="2"/><rect class="b c2" x="-298" y="67.7" width="4" height="32.3" rx="2"/><rect class="b c2" x="294" y="67.7" width="4" height="32.3" rx="2"/><rect class="b c2" x="-308" y="66.5" width="4" height="28.8" rx="2"/><rect class="b c2" x="304" y="66.5" width="4" height="28.8" rx="2"/><rect class="b c2" x="-318" y="67.9" width="4" height="22.9" rx="2"/><rect class="b c2" x="314" y="67.9" width="4" height="22.9" rx="2"/><rect class="b c2" x="-328" y="65.7" width="4" height="27.3" rx="2"/><rect class="b c2" x="324" y="65.7" width="4" height="27.3" rx="2"/><rect class="b c2" x="-338" y="66.6" width="4" height="20.1" rx="2"/><rect class="b c2" x="334" y="66.6" width="4" height="20.1" rx="2"/><rect class="b c2" x="-348" y="58.6" width="4" height="30.8" rx="2"/><rect class="b c2" x="344" y="58.6" width="4" height="30.8" rx="2"/><rect class="b c2" x="-358" y="58.3" width="4" height="28" rx="2"/><rect class="b c2" x="354" y="58.3" width="4" height="28" rx="2"/><rect class="b c2" x="-368" y="58.4" width="4" height="26.4" rx="2"/><rect class="b c2" x="364" y="58.4" width="4" height="26.4" rx="2"/><rect class="b c2" x="-378" y="62.6" width="4" height="19" rx="2"/><rect class="b c2" x="374" y="62.6" width="4" height="19" rx="2"/><rect class="b c2" x="-388" y="57.3" width="4" height="32.2" rx="2"/><rect class="b c2" x="384" y="57.3" width="4" height="32.2" rx="2"/><rect class="b c2" x="-398" y="59.2" width="4" height="32.1" rx="2"/><rect class="b c2" x="394" y="59.2" width="4" height="32.1" rx="2"/><rect class="b c2" x="-408" y="68" width="4" height="18" rx="2"/><rect class="b c2" x="404" y="68" width="4" height="18" rx="2"/><rect class="b c3" x="-418" y="64.1" width="4" height="29.1" rx="2"/><rect class="b c3" x="414" y="64.1" width="4" height="29.1" rx="2"/><rect class="b c3" x="-428" y="65.7" width="4" height="28.9" rx="2"/><rect class="b c3" x="424" y="65.7" width="4" height="28.9" rx="2"/><rect class="b c3" x="-438" y="70" width="4" height="23.1" rx="2"/><rect class="b c3" x="434" y="70" width="4" height="23.1" rx="2"/><rect class="b c3" x="-448" y="71" width="4" height="24.3" rx="2"/><rect class="b c3" x="444" y="71" width="4" height="24.3" rx="2"/><rect class="b c3" x="-458" y="77.4" width="4" height="14.8" rx="2"/><rect class="b c3" x="454" y="77.4" width="4" height="14.8" rx="2"/><rect class="b c3" x="-468" y="79" width="4" height="14.8" rx="2"/><rect class="b c3" x="464" y="79" width="4" height="14.8" rx="2"/><rect class="b c3" x="-478" y="78.3" width="4" height="18.4" rx="2"/><rect class="b c3" x="474" y="78.3" width="4" height="18.4" rx="2"/><rect class="b c3" x="-488" y="81.6" width="4" height="12.4" rx="2"/><rect class="b c3" x="484" y="81.6" width="4" height="12.4" rx="2"/><rect class="b c3" x="-498" y="83.6" width="4" height="11.1" rx="2"/><rect class="b c3" x="494" y="83.6" width="4" height="11.1" rx="2"/><rect class="b c3" x="-508" y="84.7" width="4" height="14.2" rx="2"/><rect class="b c3" x="504" y="84.7" width="4" height="14.2" rx="2"/><rect class="b c3" x="-518" y="89.4" width="4" height="9.5" rx="2"/><rect class="b c3" x="514" y="89.4" width="4" height="9.5" rx="2"/><rect class="b c3" x="-528" y="89.9" width="4" height="11.2" rx="2"/><rect class="b c3" x="524" y="89.9" width="4" height="11.2" rx="2"/><rect class="b c3" x="-538" y="90.4" width="4" height="10.1" rx="2"/><rect class="b c3" x="534" y="90.4" width="4" height="10.1" rx="2"/><rect class="b c3" x="-548" y="90.1" width="4" height="7.9" rx="2"/><rect class="b c3" x="544" y="90.1" width="4" height="7.9" rx="2"/><rect class="b c3" x="-558" y="86.3" width="4" height="10.4" rx="2"/><rect class="b c3" x="554" y="86.3" width="4" height="10.4" rx="2"/><rect class="b c3" x="-568" y="84.8" width="4" height="7.3" rx="2"/><rect class="b c3" x="564" y="84.8" width="4" height="7.3" rx="2"/><rect class="b c4" x="-578" y="80.6" width="4" height="9.6" rx="2"/><rect class="b c4" x="574" y="80.6" width="4" height="9.6" rx="2"/><rect class="b c4" x="-588" y="79.1" width="4" height="7.9" rx="2"/><rect class="b c4" x="584" y="79.1" width="4" height="7.9" rx="2"/><rect class="b c4" x="-598" y="77.4" width="4" height="8.2" rx="2"/><rect class="b c4" x="594" y="77.4" width="4" height="8.2" rx="2"/><rect class="b c4" x="-608" y="76.7" width="4" height="8.4" rx="2"/><rect class="b c4" x="604" y="76.7" width="4" height="8.4" rx="2"/><rect class="b c4" x="-618" y="77" width="4" height="8" rx="2"/><rect class="b c4" x="614" y="77" width="4" height="8" rx="2"/><rect class="b c4" x="-628" y="78.2" width="4" height="6.6" rx="2"/><rect class="b c4" x="624" y="78.2" width="4" height="6.6" rx="2"/><rect class="b c4" x="-638" y="78.1" width="4" height="8" rx="2"/><rect class="b c4" x="634" y="78.1" width="4" height="8" rx="2"/><rect class="b c4" x="-648" y="79.1" width="4" height="6.4" rx="2"/><rect class="b c4" x="644" y="79.1" width="4" height="6.4" rx="2"/><rect class="b c4" x="-658" y="78.4" width="4" height="7" rx="2"/><rect class="b c4" x="654" y="78.4" width="4" height="7" rx="2"/><rect class="b c4" x="-668" y="78.4" width="4" height="6.6" rx="2"/><rect class="b c4" x="664" y="78.4" width="4" height="6.6" rx="2"/><rect class="b c4" x="-678" y="78.4" width="4" height="6.1" rx="2"/><rect class="b c4" x="674" y="78.4" width="4" height="6.1" rx="2"/><rect class="b c4" x="-688" y="78.5" width="4" height="5.9" rx="2"/><rect class="b c4" x="684" y="78.5" width="4" height="5.9" rx="2"/><rect class="b c4" x="-698" y="78.4" width="4" height="6.2" rx="2"/><rect class="b c4" x="694" y="78.4" width="4" height="6.2" rx="2"/><rect class="b c4" x="-708" y="78.9" width="4" height="5.9" rx="2"/><rect class="b c4" x="704" y="78.9" width="4" height="5.9" rx="2"/></g></svg>
+<div class="sb-in sb2-in"><p class="sb-cap sb2-cap">Listens on your Mac</p></div></div><div id="band-seat" class="hum-seat" aria-hidden="true"></div></div>
 
 <!-- ================= HOW IT WORKS ================= -->
 <section class="band" id="how" aria-labelledby="h-how" data-mstate="listening">
@@ -1163,11 +1219,11 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
     </div>
     <div class="models">
       <div class="mgrid" role="radiogroup" aria-label="Notes are written by" id="mgrid">
-        <button class="mt rv-s" type="button" role="radio" aria-checked="true" data-model="Built-in model" data-where="local"><span class="mono nologo" aria-hidden="true">Lc</span><span class="nm">llama.cpp</span><span class="ds">Built in. Downloads and runs on this Mac.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">On this Mac</span></span></button>
-        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="Ollama" data-where="local"><span class="mono logo b-ollama" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-ollama"/></svg></span><span class="nm">Ollama</span><span class="ds">The local models you already run.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">On this Mac</span></span></button>
-        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="Claude" data-where="cloud"><span class="mono logo b-claude" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-claude"/></svg></span><span class="nm">Claude</span><span class="ds">Through your own Claude account.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">Your account</span></span></button>
-        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="ChatGPT" data-where="cloud"><span class="mono logo b-chatgpt" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-chatgpt"/></svg></span><span class="nm">ChatGPT</span><span class="ds">Through your own ChatGPT account.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">Your account</span></span></button>
-        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="OpenCode" data-where="cloud"><span class="mono logo b-opencode" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-opencode"/></svg></span><span class="nm">OpenCode</span><span class="ds">Through your own OpenCode setup.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">Your account</span></span></button>
+        <button class="mt rv-s" type="button" role="radio" aria-checked="true" data-model="Built-in model" data-where="local"><span class="mono logo b-llama-cpp" aria-hidden="true"><svg class="lg logo-themed" focusable="false"><use href="#lg-llama-cpp"/></svg></span><span class="nm">llama.cpp</span><span class="ds">Built in. Downloads and runs on this Mac.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">On this Mac</span></span></button>
+        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="Ollama" data-where="local"><span class="mono logo b-ollama" aria-hidden="true"><svg class="lg logo-themed" focusable="false"><use href="#lg-ollama"/></svg></span><span class="nm">Ollama</span><span class="ds">The local models you already run.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">On this Mac</span></span></button>
+        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="Claude" data-where="cloud"><span class="mono logo b-claude" aria-hidden="true"><svg class="lg logo-claude" focusable="false"><use href="#lg-claude"/></svg></span><span class="nm">Claude</span><span class="ds">Through your own Claude account.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">Your account</span></span></button>
+        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="ChatGPT" data-where="cloud"><span class="mono logo b-chatgpt" aria-hidden="true"><svg class="lg logo-themed" focusable="false"><use href="#lg-chatgpt"/></svg></span><span class="nm">ChatGPT</span><span class="ds">Through your own ChatGPT account.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">Your account</span></span></button>
+        <button class="mt rv-s" type="button" role="radio" aria-checked="false" tabindex="-1" data-model="OpenCode" data-where="cloud"><span class="mono logo b-opencode" aria-hidden="true"><svg class="lg logo-themed" focusable="false"><use href="#lg-opencode"/></svg></span><span class="nm">OpenCode</span><span class="ds">Through your own OpenCode setup.</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><span class="tag">Your account</span></span></button>
       </div>
       <div class="settings rv-s">
         <div class="win" aria-live="polite">
@@ -1193,28 +1249,28 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
     </div>
   </div>
   <div class="marq" id="marq" aria-hidden="true">
-    <div class="marq-track"><span class="mq"><svg class="lg lg-zoom" focusable="false"><use href="#lg-zoom"/></svg>Zoom</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-google-meet"/></svg>Google Meet</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-microsoft-teams"/></svg>Microsoft Teams</span><span class="mq">Apple Calendar</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-google-calendar"/></svg>Google Calendar</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-microsoft-outlook"/></svg>Outlook</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-jira"/></svg>Jira</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-slack"/></svg>Slack</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-linear"/></svg>Linear</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-notion"/></svg>Notion</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-gmail"/></svg>Gmail</span><span class="mq">Apple Mail</span><span class="mq"><svg class="lg lg-zoom" focusable="false"><use href="#lg-zoom"/></svg>Zoom</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-google-meet"/></svg>Google Meet</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-microsoft-teams"/></svg>Microsoft Teams</span><span class="mq">Apple Calendar</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-google-calendar"/></svg>Google Calendar</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-microsoft-outlook"/></svg>Outlook</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-jira"/></svg>Jira</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-slack"/></svg>Slack</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-linear"/></svg>Linear</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-notion"/></svg>Notion</span><span class="mq"><svg class="lg" focusable="false"><use href="#lg-gmail"/></svg>Gmail</span><span class="mq">Apple Mail</span></div>
+    <div class="marq-track"><span class="mq"><svg class="lg lg-zoom logo-zoom" focusable="false"><use href="#lg-zoom"/></svg>Zoom</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-google-meet"/></svg>Google Meet</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-microsoft-teams"/></svg>Microsoft Teams</span><span class="mq"><svg class="lg logo-themed" focusable="false"><use href="#lg-apple"/></svg>Apple Calendar</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-google-calendar"/></svg>Google Calendar</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-microsoft-outlook"/></svg>Outlook</span><span class="mq"><svg class="lg logo-jira" focusable="false"><use href="#lg-jira"/></svg>Jira</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-slack"/></svg>Slack</span><span class="mq"><svg class="lg logo-linear" focusable="false"><use href="#lg-linear"/></svg>Linear</span><span class="mq"><svg class="lg logo-themed" focusable="false"><use href="#lg-notion"/></svg>Notion</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-gmail"/></svg>Gmail</span><span class="mq"><svg class="lg logo-themed" focusable="false"><use href="#lg-apple"/></svg>Apple Mail</span><span class="mq"><svg class="lg lg-zoom logo-zoom" focusable="false"><use href="#lg-zoom"/></svg>Zoom</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-google-meet"/></svg>Google Meet</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-microsoft-teams"/></svg>Microsoft Teams</span><span class="mq"><svg class="lg logo-themed" focusable="false"><use href="#lg-apple"/></svg>Apple Calendar</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-google-calendar"/></svg>Google Calendar</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-microsoft-outlook"/></svg>Outlook</span><span class="mq"><svg class="lg logo-jira" focusable="false"><use href="#lg-jira"/></svg>Jira</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-slack"/></svg>Slack</span><span class="mq"><svg class="lg logo-linear" focusable="false"><use href="#lg-linear"/></svg>Linear</span><span class="mq"><svg class="lg logo-themed" focusable="false"><use href="#lg-notion"/></svg>Notion</span><span class="mq"><svg class="lg lg-mc" focusable="false"><use href="#lg-gmail"/></svg>Gmail</span><span class="mq"><svg class="lg logo-themed" focusable="false"><use href="#lg-apple"/></svg>Apple Mail</span></div>
   </div>
   <div class="wrap">
     <div class="marq-ctl"><button class="ctl" type="button" data-marq="pause" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span></button></div>
     <div class="igroup"><h3 id="h-int-calls">Your calls</h3>
     <ul class="igrid" aria-labelledby="h-int-calls">
-      <li class="it rv-s"><span class="mono logo b-zoom" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-zoom"/></svg></span><span class="nm">Zoom</span><span class="ds">Calls in the Zoom app. No bot joins</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Zoom"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo b-google-meet" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-google-meet"/></svg></span><span class="nm">Google Meet</span><span class="ds">Calls in your browser. No bot joins</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Google Meet"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo b-microsoft-teams" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-microsoft-teams"/></svg></span><span class="nm">Microsoft Teams</span><span class="ds">Calls in the Teams app. No bot joins</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Microsoft Teams"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo b-zoom" aria-hidden="true"><svg class="lg logo-zoom" focusable="false"><use href="#lg-zoom"/></svg></span><span class="nm">Zoom</span><span class="ds">Calls in the Zoom app. No bot joins</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Zoom"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo logo-mc b-google-meet" aria-hidden="true"><svg class="lg lg-mc" focusable="false"><use href="#lg-google-meet"/></svg></span><span class="nm">Google Meet</span><span class="ds">Calls in your browser. No bot joins</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Google Meet"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo logo-mc b-microsoft-teams" aria-hidden="true"><svg class="lg lg-mc" focusable="false"><use href="#lg-microsoft-teams"/></svg></span><span class="nm">Microsoft Teams</span><span class="ds">Calls in the Teams app. No bot joins</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Microsoft Teams"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
     </ul></div>
     <div class="igroup"><h3 id="h-int-fu">Your follow-ups</h3>
     <ul class="igrid" id="igrid" aria-labelledby="h-int-fu">
-      <li class="it rv-s"><span class="mono nologo" aria-hidden="true">AC</span><span class="nm">Apple Calendar</span><span class="ds">Calendar on this Mac</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Apple Calendar"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo b-google-calendar" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-google-calendar"/></svg></span><span class="nm">Google Calendar</span><span class="ds">Invites from your account</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Google Calendar"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo b-microsoft-outlook" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-microsoft-outlook"/></svg></span><span class="nm">Outlook Calendar</span><span class="ds">Microsoft 365 and Outlook.com</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Outlook Calendar"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono nologo" aria-hidden="true">AM</span><span class="nm">Apple Mail</span><span class="ds">Opens as a draft</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Apple Mail"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo b-gmail" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-gmail"/></svg></span><span class="nm">Gmail</span><span class="ds">Sends from your address</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Gmail"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo b-microsoft-outlook" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-microsoft-outlook"/></svg></span><span class="nm">Outlook Mail</span><span class="ds">Sends from your address</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Outlook Mail"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo b-jira" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-jira"/></svg></span><span class="nm">Jira</span><span class="ds">Tickets, created as you</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Jira"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo b-linear" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-linear"/></svg></span><span class="nm">Linear</span><span class="ds">Issues in your team</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Linear"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo b-slack" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-slack"/></svg></span><span class="nm">Slack</span><span class="ds">A message to a channel</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Slack"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
-      <li class="it rv-s"><span class="mono logo b-notion" aria-hidden="true"><svg class="lg" focusable="false"><use href="#lg-notion"/></svg></span><span class="nm">Notion</span><span class="ds">Notes as a page</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Notion"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo b-apple" aria-hidden="true"><svg class="lg logo-themed" focusable="false"><use href="#lg-apple"/></svg></span><span class="nm">Apple Calendar</span><span class="ds">Calendar on this Mac</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Apple Calendar"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo logo-mc b-google-calendar" aria-hidden="true"><svg class="lg lg-mc" focusable="false"><use href="#lg-google-calendar"/></svg></span><span class="nm">Google Calendar</span><span class="ds">Invites from your account</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Google Calendar"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo logo-mc b-microsoft-outlook" aria-hidden="true"><svg class="lg lg-mc" focusable="false"><use href="#lg-microsoft-outlook"/></svg></span><span class="nm">Outlook Calendar</span><span class="ds">Microsoft 365 and Outlook.com</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Outlook Calendar"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo b-apple" aria-hidden="true"><svg class="lg logo-themed" focusable="false"><use href="#lg-apple"/></svg></span><span class="nm">Apple Mail</span><span class="ds">Opens as a draft</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Apple Mail"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo logo-mc b-gmail" aria-hidden="true"><svg class="lg lg-mc" focusable="false"><use href="#lg-gmail"/></svg></span><span class="nm">Gmail</span><span class="ds">Sends from your address</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Gmail"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo logo-mc b-microsoft-outlook" aria-hidden="true"><svg class="lg lg-mc" focusable="false"><use href="#lg-microsoft-outlook"/></svg></span><span class="nm">Outlook Mail</span><span class="ds">Sends from your address</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Outlook Mail"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo b-jira" aria-hidden="true"><svg class="lg logo-jira" focusable="false"><use href="#lg-jira"/></svg></span><span class="nm">Jira</span><span class="ds">Tickets, created as you</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Jira"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo b-linear" aria-hidden="true"><svg class="lg logo-linear" focusable="false"><use href="#lg-linear"/></svg></span><span class="nm">Linear</span><span class="ds">Issues in your team</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Linear"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo logo-mc b-slack" aria-hidden="true"><svg class="lg lg-mc" focusable="false"><use href="#lg-slack"/></svg></span><span class="nm">Slack</span><span class="ds">A message to a channel</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Slack"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
+      <li class="it rv-s"><span class="mono logo b-notion" aria-hidden="true"><svg class="lg logo-themed" focusable="false"><use href="#lg-notion"/></svg></span><span class="nm">Notion</span><span class="ds">Notes as a page</span><span class="tags"><span class="tag av"><span class="dot ok"></span>Available</span><button class="conn" type="button" aria-pressed="false" aria-label="Connect Notion"><span class="n">Connect</span><span class="y" aria-hidden="true">Connected</span></button></span></li>
     </ul></div>
   </div>
 </section>
@@ -1336,11 +1392,18 @@ figcaption{margin-top:14px;color:var(--sec);font-size:.8125rem;line-height:1.4;t
       <span>© 2026 Lintel</span>
       <span data-en="No cookies. No trackers. No third-party requests." data-pl="Bez ciasteczek. Bez śledzenia. Bez zapytań do innych serwisów.">No cookies. No trackers. No third-party requests.</span>
       <a href="#" data-ph data-href-en="/llms.txt" data-href-pl="/llms.txt" title="/llms.txt">llms.txt</a>
+      <a href="#top" data-totop data-en="Back to top" data-pl="Wróć na górę">Back to top</a>
       <span class="sp"></span>
       <div class="seg" role="group" aria-label="Motion" data-aria-en="Motion" data-aria-pl="Ruch"><button type="button" data-motion-set="on" aria-pressed="true"><span data-en="Motion on" data-pl="Ruch włączony">Motion on</span></button><button type="button" data-motion-set="paused" aria-pressed="false"><span data-en="Paused" data-pl="Wstrzymany">Paused</span></button></div>
       <div class="seg" role="group" aria-label="Theme" data-aria-en="Theme" data-aria-pl="Motyw"><button type="button" data-theme-set="system" aria-pressed="true"><span data-en="System" data-pl="Systemowy">System</span></button><button type="button" data-theme-set="light" aria-pressed="false"><span data-en="Light" data-pl="Jasny">Light</span></button><button type="button" data-theme-set="dark" aria-pressed="false"><span data-en="Dark" data-pl="Ciemny">Dark</span></button></div>
       <button class="lang lang-f" type="button" data-lang-toggle><span class="l-en">EN</span> <span class="l-sep" aria-hidden="true">|</span> <span class="l-pl">PL</span><span class="sr" data-en=", show the menu and footer in Polish" data-pl=", pokaż menu i stopkę po angielsku">, show the menu and footer in Polish</span></button>
     </div>
+  </div>
+  <!-- Phase 3g: Hum's corner seat. The button is hidden (and out of the tab order) until Hum has landed on it. -->
+  <div class="hum-corner" id="hum-corner">
+    <button class="totop" id="totop" type="button" hidden aria-label="Back to top" data-aria-en="Back to top" data-aria-pl="Wróć na górę"></button>
+    <div class="hum-seat" id="corner-seat" aria-hidden="true"></div>
+    <span class="totop-up" aria-hidden="true"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-up"/></svg></span>
   </div>
 </footer>
 
@@ -1723,24 +1786,29 @@ function classSetter() {
 return { esc, pickLang, f1, clamp, rng, voice, talk, motionMode, levelEmitter, stateEmitter, createRunner, register, unregister, release, ensureMarkup, wrap, cleanHum, classSetter };
 })();
 __M.band2s = (() => { "use strict";
-// Band 2s · Hum sings the spectrum, with its sound path (Phase 3f; the owner's pick at G3).
-// A fork of band2.js (kept unchanged for the bands.html archive) that adds a living sound path:
-// a waveform ribbon that leaves Hum on both sides and travels out through the spectrum.
-//  - Sync with Hum: the ribbon's amplitude at distance d from Hum is the voice level at t - d/C,
-//    so every syllable Hum sings leaves Hum as a swell and travels to the edges.
-//  - Scroll: energy speeds the travel and lifts the amplitude (and the bars, as in band 2).
-//  - Cursor: the path bends toward the pointer and widens around it.
-// Same runner as every band (load + idle start, IntersectionObserver, hidden tab, Pause, reduced
-// motion = static final frame). Writes only SVG attributes; no style="" anywhere.
-const { markup: humSvg, mount: humMount } = __M.hum;
-const { esc, f1, clamp, voice, createRunner, levelEmitter, stateEmitter, register, unregister, release, ensureMarkup, pickLang, cleanHum } = __M.shared;
+// Band 2s · Hum sings the spectrum, with its sound path (Phase 3f; choreography reworked in Phase 3g).
+// The band has no Hum of its own: the page's one Hum hops into the empty seat in the middle (src/app.js,
+// "Hum's journey") and calls sing(true) when it lands. Everything then starts FROM Hum:
+//  - Reveal: sound travels outward at C units/s. The bars and the path at distance d wake when the front
+//    gets there (G[d] goes 0 -> 1), and a swell (the landing "splash") rides on the front.
+//  - Voice: the level at distance d is what Hum sang d/C seconds ago, so each syllable travels to the edges.
+//  - One object: the bars are threaded on the path. The path is the centre line of the bars and moves them.
+//  - sing(false): the source stops, the last sound runs out to the edges and the band settles to a calm
+//    row of dots. Calm costs nothing: the runner sleeps (0 frames).
+// Static frame (server render, no JS, reduced motion) = the singing frame.
+// Writes only SVG attributes; no style="" anywhere. bands.html still uses the untouched band2.js.
+const { esc, f1, clamp, voice, createRunner, levelEmitter, stateEmitter, register, unregister, release, ensureMarkup, pickLang } = __M.shared;
 const BAND = 2;
 const COPY = {
   en: { label: 'Hum, the Lintel mascot, sings: sound level bars fan out on both sides and a sound wave travels out from it.', cap: 'Listens on your Mac' },
   pl: { label: 'Hum, maskotka Lintela, śpiewa: po obu stronach rozchodzą się słupki poziomu dźwięku, a od niej płynie fala dźwięku.', cap: 'Słucha na Twoim Macu' },
 };
-const N = 64, GAP = 74, PITCH = 10, BW = 4, MID = 84, HMAX = 64;
-const xOf = (k, side) => (side < 0 ? -(GAP + k * PITCH) - BW : GAP + k * PITCH);
+const N = 64, GAP = 74, PITCH = 10, BW = 4, MID = 84, HMAX = 64, HMIN = 4;
+const EDGE = 720, D0 = 22, STEP = 12, NG = Math.floor((EDGE - D0) / STEP) + 1; // distance samples, from under Hum to the edge
+const C = 560;        // sound speed, viewBox units per s (Hum -> edge in about 1.3 s)
+const VOICE0 = 1.75;  // voice clock at the moment Hum starts: the start of a phrase, never a pause
+const AL = 17, AE = 27; // peak swing of the path and of its echo
+const dOf = (k) => GAP + k * PITCH + BW / 2;
 const tone = (k) => (k < 18 ? '' : k < 34 ? ' c2' : k < 50 ? ' c3' : ' c4');
 const hash = (k) => { const s = Math.sin(k * 127.1) * 43758.5453; return s - Math.floor(s); };
 
@@ -1751,40 +1819,42 @@ function spec(k, t) {
   const jit = 0.75 + 0.25 * Math.sin(t * 9 + hash(k) * 6.28);
   return clamp((g(f1c, 4) + 0.75 * g(f2c, 6) + 0.5 * g(f3c, 8) + 0.12) * tilt * jit);
 }
-const STATIC_T = 4.2;
-const hOf = (v) => f1(4 + v * HMAX * 2);
-const bar = (k, side, v) => { const h = hOf(v); return `<rect class="b${tone(k)}" x="${xOf(k, side)}" y="${f1(MID - h / 2)}" width="${BW}" height="${h}" rx="2"/>`; };
-
-/* ---------- the sound path ---------- */
-const X0 = 720, STEP = 12, NP = (2 * X0) / STEP + 1; // 121 samples across the viewBox
-const C = 520;          // travel speed, viewBox units per s (Hum -> edge in about 1.4 s)
-const AMAX = 40;        // peak half-swing of the line
-// envelope over distance from Hum: grows out of Hum, widest at 200..420, fades to the edges
-const envD = (d) => clamp(0.18 + d / 150) * clamp((X0 - d) / 260 + 0.1);
-// the level Hum sang at time t (s): the band's voice, plus scroll energy
+// what Hum sings at voice time t (s), plus scroll energy
 const sung = (t, energy) => clamp(voice(t * 1000, 5) * 1.05 + energy * 0.5, 0, 1.25);
-/**
- * Path geometry for time t (s). Returns three d strings: ribbon (area), line, echo.
- * px/py: pointer in viewBox units (null when away). speed: phase speed multiplier (scroll).
- */
-function wave(t, energy, px, py, phase) {
-  const top = [], bot = [], ln = [], ec = [];
-  for (let i = 0; i < NP; i++) {
-    const x = -X0 + i * STEP, d = Math.abs(x);
-    const lv = sung(t - d / C, energy);            // delayed: the swell travels outward
-    const a = envD(d) * (0.3 + 0.85 * lv) * AMAX;   // never flat: the path hums between phrases
-    const ph = d * 0.021 - phase;                    // carrier travels outward from Hum
-    const y = Math.sin(ph) * 0.78 + Math.sin(ph * 2.3 + 1.1) * 0.22;
-    let yy = MID + y * a;
-    let w = 2 + lv * 9 * envD(d);                  // ribbon half-width
-    if (px !== null) {
-      const g = Math.exp(-((x - px) * (x - px)) / (2 * 90 * 90));
-      yy += (py - yy) * 0.55 * g; w += 7 * g;
+// swing over distance: small at Hum, widest at 180..420, easing off to the edges
+const envD = (d) => clamp(0.25 + d / 200) * clamp((EDGE - d) / 300 + 0.15);
+const gAt = (G, d) => { const x = clamp((d - D0) / STEP, 0, NG - 1), i = Math.floor(x), j = Math.min(NG - 1, i + 1); return G[i] + (G[j] - G[i]) * (x - i); };
+const near = (x, px, w) => (px === null ? 0 : Math.exp(-((x - px) * (x - px)) / (2 * w * w)));
+
+/** Swing factor of the path at distance d (0 where the sound has not arrived). f: { t, energy, phase, px, py, G } */
+const swing = (d, f) => gAt(f.G, d) * envD(d) * (0.35 + 0.8 * sung(f.t - d / C, f.energy));
+const carrier = (d, phase) => { const p = d * 0.021 - phase; return Math.sin(p) * 0.8 + Math.sin(p * 2.3 + 1.1) * 0.2; };
+/** Centre line at x: the path, and the centre of the bar that sits there. */
+function lineY(x, f) {
+  const d = Math.abs(x);
+  const y = MID + carrier(d, f.phase) * swing(d, f) * AL;
+  return f.px === null ? y : y + (f.py - y) * 0.3 * near(x, f.px, 90) * gAt(f.G, d);
+}
+function barBox(v, yc) { // keep the bar inside the 168-unit box
+  const h = f1(Math.min(HMIN + v * HMAX * 2, 2 * Math.min(yc - 6, 162 - yc)));
+  return [f1(yc - h / 2), h];
+}
+/** The path on both sides of Hum, drawn only where the sound is. Returns three d strings. */
+function paths(f) {
+  let rib = '', ln = '', ec = '';
+  for (const side of [-1, 1]) {
+    const c = [], e = [], up = [], lo = [];
+    for (let i = 0; i < NG; i++) {
+      if (f.G[i] < 0.02) { if (c.length) break; continue; }
+      const d = D0 + i * STEP, x = side * d, s = swing(d, f), y = lineY(x, f);
+      const w = (1.5 + 9 * s + 6 * near(x, f.px, 90)) * f.G[i] * clamp((d - D0) / 70 + 0.1); // the ribbon leaves Hum as a point
+      c.push([x, y]); e.push([x, MID - Math.sin(d * 0.019 - f.phase * 0.9 + 0.6) * s * AE]);
+      up.push([x, y - w]); lo.push([x, y + w]);
     }
-    const e = MID + Math.sin(ph * 0.9 - 0.8) * a * 0.62;
-    ln.push([x, yy]); ec.push([x, e]); top.push([x, yy - w]); bot.push([x, yy + w]);
+    if (c.length < 3) continue;
+    rib += smooth(up) + smooth(lo.reverse(), true) + 'Z'; ln += smooth(c); ec += smooth(e);
   }
-  return { rib: smooth(top) + smooth(bot.reverse(), true) + 'Z', line: smooth(ln), echo: smooth(ec) };
+  return { rib, ln, ec };
 }
 // quadratic smoothing through midpoints; `cont` continues an open path (L instead of M)
 function smooth(p, cont) {
@@ -1792,90 +1862,115 @@ function smooth(p, cont) {
   for (let i = 1; i < p.length - 1; i++) s += 'Q' + f1(p[i][0]) + ' ' + f1(p[i][1]) + ' ' + f1((p[i][0] + p[i + 1][0]) / 2) + ' ' + f1((p[i][1] + p[i + 1][1]) / 2);
   const l = p[p.length - 1]; return s + 'L' + f1(l[0]) + ' ' + f1(l[1]);
 }
-const STATIC_PHASE = STATIC_T * 5.2;
-const staticWave = () => wave(STATIC_T, 0, null, null, STATIC_PHASE);
+
+/* the static singing frame */
+const STATIC_T = 4.2, STATIC_PHASE = STATIC_T * 5.2;
+const staticF = () => ({ t: STATIC_T, energy: 0, phase: STATIC_PHASE, px: null, py: MID, G: new Float32Array(NG).fill(1) });
+const staticV = (k) => spec(k, STATIC_T) * 0.8;
 
 function content(lang) {
-  const c = COPY[lang] || COPY.en;
+  const c = COPY[lang] || COPY.en, f = staticF(), w = paths(f);
   let bars = '';
-  for (let k = 0; k < N; k++) { const v = spec(k, STATIC_T) * 0.8; bars += bar(k, -1, v) + bar(k, 1, v); }
-  const w = staticWave();
-  return `<svg class="sb2-bars" viewBox="-720 0 1440 168" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><g class="sb2-sp">${bars}</g><g class="sb2-path"><path class="rib" d="${w.rib}"/><path class="ec" d="${w.echo}"/><path class="ln" d="${w.line}"/></g></svg>
-<div class="sb-in sb2-in"><div class="sb-hum sb2-hum">${humSvg.replace('data-state="idle"', 'data-state="listening"')}</div><p class="sb-cap sb2-cap">${esc(c.cap)}</p></div>`;
+  for (let k = 0; k < N; k++) for (const s of [-1, 1]) {
+    const x = s * dOf(k), [y, h] = barBox(staticV(k), lineY(x, f));
+    bars += `<rect class="b${tone(k)}" x="${f1(x - BW / 2)}" y="${y}" width="${BW}" height="${h}" rx="2"/>`;
+  }
+  const stops = [[0, 0], [0.18, 0.45], [0.36, 1], [0.64, 1], [0.82, 0.45], [1, 0]].map(([o, a]) => `<stop class="st" offset="${o}" stop-opacity="${a}"/>`).join('');
+  return `<svg class="sb2-bars" viewBox="-720 0 1440 168" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><linearGradient id="sb2s-g" gradientUnits="userSpaceOnUse" x1="-720" y1="0" x2="720" y2="0">${stops}</linearGradient></defs><g class="sb2-path"><path class="rib" d="${w.rib}"/><path class="ec" d="${w.ec}"/><path class="ln" d="${w.ln}"/></g><g class="sb2-sp">${bars}</g></svg>
+<div class="sb-in sb2-in"><p class="sb-cap sb2-cap">${esc(c.cap)}</p></div>`;
 }
 const label = (lang) => (COPY[lang] || COPY.en).label;
 const markup = (lang = 'en') => `<div class="sb sb2 sb2s" data-band="2" data-lang="${lang}" role="img" aria-label="${esc(label(lang))}">${content(lang)}</div>`;
 
+/**
+ * mount(el, { lang, calm }) -> { el, sing(on), singing(), unmount() }
+ * calm: true starts from the calm band (nobody sings yet) instead of the static singing frame.
+ */
 function mount(el, opts = {}) {
   const lang = pickLang(el, opts);
   ensureMarkup(el, BAND, lang, content, label);
   el.classList.add('sb2s');
   const svg = el.querySelector('.sb2-bars');
-  const rects = [...svg.querySelectorAll('.sb2-sp rect')];
-  const pRib = svg.querySelector('.sb2-path .rib'), pLn = svg.querySelector('.sb2-path .ln'), pEc = svg.querySelector('.sb2-path .ec');
+  const rects = [...svg.querySelectorAll('.sb2-sp rect')]; // left, right, left, right … by distance
+  const pRib = svg.querySelector('.rib'), pLn = svg.querySelector('.ln'), pEc = svg.querySelector('.ec');
   const lvl = levelEmitter(el), st = stateEmitter(el);
-  const cur = new Float32Array(N); for (let k = 0; k < N; k++) cur[k] = spec(k, STATIC_T) * 0.8;
-  const hum = humMount(el.querySelector('.sb2-hum'), { state: 'listening', follow: true, poke: true });
-  hum.pause();
-  const onLevel = (e) => hum.setLevel(e.detail.level);
-  el.addEventListener('band:level', onLevel);
+  const cur = new Float32Array(N), G = new Float32Array(NG);
+  const f = { t: STATIC_T, energy: 0, phase: STATIC_PHASE, px: null, py: MID, G };
+  let want = false, mark = false, since = -1e6, quiet = false; // want: Hum sings; since: live time of the last change; quiet: settled
+  let tx = null, ty = MID, lastY = scrollY, scale = 1, runner = null;
 
-  let runner = null;
-  let px = null, py = MID, tx = null, ty = MID, energy = 0, lastY = scrollY, pokeAt = 0, scale = 1, box = null, phase = STATIC_PHASE, t0 = null;
-  const measure = () => { box = el.getBoundingClientRect(); scale = Math.max(box.width / 1440, box.height / 168); };
-  const onMove = (e) => { const b = el.getBoundingClientRect(); if (!box) measure(); tx = (e.clientX - b.left - b.width / 2) / scale; ty = clamp((e.clientY - b.top - b.height / 2) / scale + MID, 14, 154); };
+  const measure = () => { const b = el.getBoundingClientRect(); scale = Math.max(b.width / 1440, b.height / 168) || 1; };
+  const onMove = (e) => { const b = el.getBoundingClientRect(); tx = (e.clientX - b.left - b.width / 2) / scale; ty = clamp((e.clientY - b.top - b.height / 2) / scale + MID, 20, 148); };
   const onLeave = () => { tx = null; };
-  const onScroll = () => { const d = Math.abs(scrollY - lastY); lastY = scrollY; energy = Math.min(1.6, energy + d * 0.006); };
+  const onScroll = () => { const d = Math.abs(scrollY - lastY); lastY = scrollY; if (want) f.energy = Math.min(1.6, f.energy + d * 0.006); };
   el.addEventListener('pointermove', onMove, { passive: true });
   el.addEventListener('pointerleave', onLeave);
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', measure);
 
+  function paint() {
+    for (let k = 0; k < N; k++) for (let s = 0; s < 2; s++) {
+      const x = (s ? 1 : -1) * dOf(k), v = clamp(cur[k] + 0.4 * near(x, f.px, 46) * gAt(G, dOf(k)));
+      const [y, h] = barBox(v, lineY(x, f)), r = rects[2 * k + s];
+      r.setAttribute('y', y); r.setAttribute('height', h);
+    }
+    const w = paths(f);
+    pRib.setAttribute('d', w.rib); pEc.setAttribute('d', w.ec); pLn.setAttribute('d', w.ln);
+  }
+
   runner = createRunner(el, {
     fps: 30,
     frame(tms, dt) {
-      // live time starts at the static frame's moment, so the first live frame continues the static one
-      const t = STATIC_T + tms / 1000;
-      const env = voice(t * 1000, 5);
-      energy *= Math.pow(0.9, dt / 33);
-      const loud = clamp(env * 1.05 + energy * 0.5, 0, 1.25);
-      let sum = 0;
-      for (let k = 0; k < N; k++) {
-        let target = spec(k, t) * loud;
-        if (px !== null) { const d = Math.abs(Math.abs(px) - (GAP + k * PITCH)); target += 0.55 * Math.exp(-(d * d) / (2 * 46 * 46)); }
-        target = clamp(target);
-        cur[k] += (target - cur[k]) * (target > cur[k] ? 0.55 : 0.18);
-        const h = hOf(cur[k]), y = f1(MID - h / 2), a = rects[2 * k], b = rects[2 * k + 1];
-        a.setAttribute('height', h); a.setAttribute('y', y); b.setAttribute('height', h); b.setAttribute('y', y);
-        if (k < 24) sum += cur[k];
+      const now = tms / 1000;
+      if (mark) { mark = false; since = now; }
+      const age = now - since, front = age * C, sec = dt / 1000;
+      f.t = want ? VOICE0 + age : f.t + sec; // Hum always starts at the start of a phrase
+      f.energy *= Math.pow(0.9, dt / 33);
+      let gmax = 0;
+      for (let i = 0; i < NG; i++) { // the front passes: wake (or, once Hum has left, let go) at distance d
+        if (front >= i * STEP) G[i] += ((want ? 1 : 0) - G[i]) * (1 - Math.pow(want ? 0.62 : 0.8, dt / 33));
+        if (G[i] < 0.004) G[i] = 0; gmax = Math.max(gmax, G[i]);
       }
-      // pointer eases in and out, so the path never snaps
-      if (tx !== null) { px = px === null ? tx : px + (tx - px) * 0.25; py += (ty - py) * 0.25; }
-      else if (px !== null) { py += (MID - py) * 0.12; if (Math.abs(py - MID) < 1) px = null; }
-      phase += (dt / 1000) * (5.2 + energy * 9); // scroll makes the sound run faster
-      const w = wave(t, energy, px, py, phase);
-      pRib.setAttribute('d', w.rib); pLn.setAttribute('d', w.line); pEc.setAttribute('d', w.echo);
-      lvl.emit(clamp(sum / 24 * 1.6));
-      if (energy > 1.1 && tms - pokeAt > 2500) { pokeAt = tms; hum.poke(); }
+      let sum = 0, vmax = 0;
+      for (let k = 0; k < N; k++) {
+        const d = dOf(k), splash = want ? 0.5 * Math.exp(-((d - front) * (d - front)) / (2 * 55 * 55)) * clamp(1.15 - d / EDGE) : 0;
+        const target = clamp(spec(k, f.t) * sung(f.t - (d - GAP) / C, f.energy) + splash) * gAt(G, d);
+        cur[k] += (target - cur[k]) * (target > cur[k] ? 0.55 : 0.2);
+        if (cur[k] < 0.004) cur[k] = 0;
+        vmax = Math.max(vmax, cur[k]); if (k < 24) sum += cur[k];
+      }
+      // the pointer eases in and out, so the path never snaps
+      if (tx !== null) { f.px = f.px === null ? tx : f.px + (tx - f.px) * 0.25; f.py += (ty - f.py) * 0.25; }
+      else if (f.px !== null) { f.py += (MID - f.py) * 0.15; if (Math.abs(f.py - MID) < 1) f.px = null; }
+      f.phase += sec * (5.2 + f.energy * 9); // scrolling makes the sound run faster
+      paint();
+      if (want) lvl.emit(clamp(sum / 24 * 1.6)); else lvl.zero();
+      quiet = !want && gmax === 0 && vmax === 0;
     },
-    onMode(m) { if (m === 'off') restore(); },
-    onRun(on) { if (on) { hum.resume(); measure(); st('listening'); } else { hum.pause(); lvl.zero(); hum.setLevel(0); } },
+    idle: () => quiet && !mark && !want,
+    onMode(m) { if (m === 'off') final(); },
+    onRun(on) { if (on) measure(); else { lvl.zero(); rest(); } },
   });
 
-  function restore() {
-    for (let k = 0; k < N; k++) { const v = spec(k, STATIC_T) * 0.8, h = hOf(v), y = f1(MID - h / 2); cur[k] = v; rects[2 * k].setAttribute('height', h); rects[2 * k].setAttribute('y', y); rects[2 * k + 1].setAttribute('height', h); rects[2 * k + 1].setAttribute('y', y); }
-    const w = staticWave(); pRib.setAttribute('d', w.rib); pLn.setAttribute('d', w.line); pEc.setAttribute('d', w.echo);
-    px = null; tx = null; py = MID; phase = STATIC_PHASE; runner && runner.reset();
-    hum.setState('listening'); hum.setLevel(0);
+  function final() { // the static singing frame
+    for (let k = 0; k < N; k++) cur[k] = staticV(k);
+    Object.assign(f, { t: STATIC_T, energy: 0, phase: STATIC_PHASE, px: null, py: MID }); G.fill(1); tx = null; quiet = false;
+    paint();
   }
+  function calm() { cur.fill(0); G.fill(0); f.energy = 0; f.px = null; quiet = true; paint(); }
+  // out of view with nobody singing: finish settling at once, so a half-faded sound never waits there frozen
+  function rest() { if (runner && !want && !quiet && !runner.inView && runner.mode === 'on') { mark = false; calm(); } }
+  if (opts.calm) calm(); else { for (let k = 0; k < N; k++) cur[k] = staticV(k); G.fill(1); }
 
   const ctl = {
-    el, hum,
+    el,
+    /** Hum landed and sings (true), or left (false). */
+    sing(on) { on = !!on; if (on === want) return; want = on; mark = true; quiet = false; st(on ? 'listening' : 'idle'); runner.wake(); rest(); },
+    singing: () => want,
     unmount() {
-      runner.destroy(); restore(); lvl.zero();
-      el.removeEventListener('band:level', onLevel); el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerleave', onLeave);
-      removeEventListener('scroll', onScroll); removeEventListener('resize', measure);
-      hum.destroy(); cleanHum(el.querySelector('.sb2-hum svg.mx'), 'listening'); release(el, ctl);
+      runner.destroy(); final(); lvl.zero();
+      el.removeEventListener('pointermove', onMove); el.removeEventListener('pointerleave', onLeave);
+      removeEventListener('scroll', onScroll); removeEventListener('resize', measure); release(el, ctl);
     },
   };
   return register(el, ctl);
@@ -2055,18 +2150,18 @@ Seq.prototype.stop=function(){clearTimeout(this.t);this.t=null;this.paused=false
 function watch(el,cb,opt){if(!el||!('IntersectionObserver' in W))return;new IntersectionObserver(function(es){es.forEach(function(en){cb(en.isIntersecting,en)})},opt||{threshold:.25}).observe(el)}
 var pageVisible=!d.hidden;d.addEventListener('visibilitychange',function(){pageVisible=!d.hidden;listeners.forEach(function(f){f(motion())})});
 
-/* ======================= mascot: Hum in #mascot-slot ======================= */
-/* The host owns #mascot-slot (NOTES.md §6 and "G3 integration"). Hum's SVG is prerendered in the slot
-   (mascot-v2 layer 0: CSS only). boot() mounts the mascot-v2 runtime on it after load + idle (layer 1:
-   pointer follow, voice level, poke). The page drives it with setState / lookEl / setLevel / pause. */
+/* ======================= mascot: Hum ======================= */
+/* One Hum (#hum), prerendered in the hero seat (mascot-v2 layer 0: CSS only). boot() mounts the mascot-v2
+   runtime on it after load + idle (layer 1: pointer follow, voice level, poke). The page drives it with
+   setState / lookEl / setLevel / pause; Journey (below) decides which seat it sits in. */
 var Mascot=(function(){
-  var slot=$('#mascot-slot'), svg=$('svg.mx',slot), impl=null, lastState=slot.getAttribute('data-state'), held=false, looking=false;
+  var el=$('#hum'), svg=$('svg.mx',el), impl=null, lastState=el.getAttribute('data-state'), held=false, looking=false;
   var STATES=['idle','listening','thinking','acting','done','sleeping','error'];
   function setState(s){
-    if(STATES.indexOf(s)<0||s===lastState)return; lastState=s; slot.setAttribute('data-state',s);
+    if(STATES.indexOf(s)<0||s===lastState)return; lastState=s; el.setAttribute('data-state',s);
     if(impl)impl.setState(s);else if(svg)svg.setAttribute('data-state',s);
   }
-  function lookEl(el){looking=!!el;if(impl)impl.lookAt(el||null)}
+  function lookEl(t){looking=!!t;if(impl)impl.lookAt(t||null)}
   function poke(){if(impl&&motion()!=='off')impl.poke()}
   function setLevel(v){if(impl)impl.setLevel(v)}
   function pause(on){held=on;if(impl){on?impl.pause():impl.resume()}}
@@ -2074,67 +2169,134 @@ var Mascot=(function(){
     if(impl||!svg)return;
     if(motion()==='off')LintelMods.core.setMotion('reduce');
     impl=LintelMods.hum.mount(svg,{state:lastState,follow:true,poke:false,sleepAfter:0});
-    slot.classList.add('ext');slot.setAttribute('data-variant','a');
     if(held)impl.pause();
   }
-  return {slot:slot,setState:setState,lookEl:lookEl,poke:poke,setLevel:setLevel,pause:pause,mount:mount,looking:function(){return looking},state:function(){return lastState},api:function(){return impl}};
+  return {el:el,setState:setState,lookEl:lookEl,poke:poke,setLevel:setLevel,pause:pause,mount:mount,looking:function(){return looking},state:function(){return lastState},api:function(){return impl}};
 })();
 W.LintelMascot=Mascot;
 
-var M=Mascot.slot, lastPointer=0, lastInput=performance.now();
+var lastPointer=0;
 /* demo gaze: look at an element unless the visitor moved the pointer in the last 2.5 s (then Hum follows the pointer) */
 function gazeAt(el){if(!el||performance.now()-lastPointer<2500)return;Mascot.lookEl(el)}
 function gazeHome(){if(performance.now()-lastPointer>2500)Mascot.lookEl(null)}
-/* Hum pauses with the page motion, a hidden tab, or while it sits out next to a band's own Hum */
-var sitout=false;
-function syncMascotPause(){Mascot.pause(motion()!=='on'||!pageVisible||sitout)}
+function syncMascotPause(){Mascot.pause(motion()!=='on'||!pageVisible)}
 onMotion(syncMascotPause);
+if(hoverOK)W.addEventListener('pointermove',function(){lastPointer=performance.now();if(Mascot.looking())Mascot.lookEl(null)},{passive:true});
+Mascot.el.addEventListener('click',function(){Mascot.poke()});
+Mascot.el.addEventListener('pointerenter',function(){Mascot.poke()});
 
-if(hoverOK)W.addEventListener('pointermove',function(){lastPointer=lastInput=performance.now();wake();if(Mascot.looking())Mascot.lookEl(null)},{passive:true});
-M.addEventListener('click',function(){Mascot.poke()});
-M.addEventListener('pointerenter',function(){Mascot.poke()});
+/* ======================= the sound band (src/bands/band2s) ======================= */
+/* Prerendered as the singing frame; html[data-sb=calm] (shell.html, motion on) shows it calm until it is mounted.
+   It sings only while Hum sits in it: Journey calls Band.sing(). Its level opens Hum's mouth. */
+var Band=(function(){
+  var el=$('#pix1>.sb'), ctl=null;
+  el.addEventListener('band:level',function(e){if(Journey.at('band'))Mascot.setLevel(e.detail.level)});
+  return {
+    mount:function(){if(!ctl){ctl=LintelMods.band2s.mount(el,{lang:'en',calm:root.getAttribute('data-sb')==='calm'});root.removeAttribute('data-sb')}},
+    sing:function(on){if(ctl)ctl.sing(on)},
+    api:function(){return ctl}
+  };
+})();
+W.LintelBand=Band;
 
-/* sleep after 20 s without input while docked; any input wakes it */
-var asleep=false, beforeSleep='idle';
-function wake(){if(asleep){asleep=false;Mascot.setState(beforeSleep==='sleeping'?'idle':beforeSleep);Mascot.poke()}}
-['scroll','keydown','pointerdown','touchstart'].forEach(function(ev){W.addEventListener(ev,function(){lastInput=performance.now();wake()},{passive:true})});
-setInterval(function(){
-  if(!live()||asleep||!M.classList.contains('docked'))return;
-  if(performance.now()-lastInput>20000){beforeSleep=Mascot.state();asleep=true;Mascot.setState('sleeping')}
-},1000);
+/* ======================= Hum's journey: hero -> band -> corner (back to top) ======================= */
+/* Where Hum belongs follows from the scroll position (want(), with hysteresis). A change is a hop: Hum is moved to
+   the new seat in the DOM, then animated from where it was on screen to identity (FLIP), so it stays glued to the
+   seat while the page scrolls. WAAPI on transform only, no fill, no inline styles. Motion paused or off: it just
+   changes seats. The band starts to sing when Hum lands, not when it takes off. */
+var Journey=(function(){
+  var hum=Mascot.el, sq=$('.hum-sq',hum), btn=$('#totop'), brand=$('#site-nav .brand');
+  var seats={hero:$('#mascot-slot'),band:$('#band-seat'),corner:$('#corner-seat')};
+  var NAV=64, place='hero', air=false, going=false, anims=[], raf=0, booted=false, goT=0;
 
-/* docking: the slot leaves the hero for the corner once the hero is out of view */
-var heroCol=$('.stage-col'), docked=false;
-function setDock(on){
-  if(on===docked)return;docked=on;
-  M.classList.add('swap');
-  requestAnimationFrame(function(){
-    M.classList.toggle('docked',on);M.classList.remove('enter');
-    requestAnimationFrame(function(){M.classList.remove('swap');if(on&&motion()!=='off')M.classList.add('enter')});
-  });
-  if(Bands)Bands.repick();
-  if(on){sectionState()}else if(!asleep){Hero.mood()}
-}
-watch(heroCol,function(vis){setDock(!vis)},{threshold:0});
+  function want(){
+    var vh=W.innerHeight, y=W.scrollY, r=seats.band.getBoundingClientRect(), c=r.top+r.height/2, h=seats.hero.getBoundingClientRect();
+    if(going){ /* back to top was pressed: wait in the corner until the hero seat is in view, then hop straight there */
+      return (h.top>56&&h.bottom<vh)||y<2?'hero':place;
+    }
+    if(c<(place==='corner'?190:130))return 'corner';                  /* the band is leaving under the nav */
+    /* leave the hero when the band seat is in view, or a little earlier if Hum is about to slide under the nav, so the
+       take-off is always visible. Never on load: the visitor has to scroll first. */
+    if(place==='hero')return y>16&&(c<vh-60||(h.top<NAV+28&&c<vh+30))?'band':'hero';
+    return y<6||c>vh+60||(h.top>NAV+70&&c>vh-10)?'hero':'band';
+  }
 
-/* section moods while docked */
-var sections=$$('[data-mstate]'), activeSection=null, owners={};
-function sectionState(){
-  if(!docked||asleep||bandDriver)return;
-  var s=activeSection; if(!s)return;
-  if(owners[s.id]&&owners[s.id]())return; /* a running demo drives the mascot */
-  Mascot.setState(s.getAttribute('data-mstate'));
-  if(s.id==='download')gazeAt($('#dl-btn'));else gazeHome();
-}
-if('IntersectionObserver' in W){
-  var vis={};
-  var sio=new IntersectionObserver(function(es){
-    es.forEach(function(en){vis[en.target.id]=en.isIntersecting?en.intersectionRatio:0});
-    var best=null,br=0;sections.forEach(function(s){if((vis[s.id]||0)>br){br=vis[s.id];best=s}});
-    if(best&&best!==activeSection){activeSection=best;sectionState()}
-  },{threshold:[0,.15,.3,.5,.7]});
-  sections.forEach(function(s){sio.observe(s)});
-}
+  /* ballistic path: up by `up` px (no more than the room above, so the peak stays on screen), then fall to the seat.
+     p = 0..1 of the flight. drop: Hum was hidden under the nav, so it just falls out from under it */
+  function keyframes(dx,dy,s0,ground,room,drop){
+    var up=Math.min(Math.max(44,Math.min(96,40+Math.abs(dx)*.06+Math.abs(dy)*.08)),Math.max(14,room)), top=dy>0?up:up-dy; /* dy>0: the seat is below */
+    var a=drop?dy*.5:Math.pow(Math.sqrt(top)+Math.sqrt(top+dy),2), b=drop?dy*.5:-2*Math.sqrt(a*top), dist=Math.sqrt(dx*dx+dy*dy);
+    var T0=ground?170:0, T1=Math.max(460,Math.min(820,420+dist*.5)), T2=380, T=T0+T1+T2, n=16, move=[], i, p, q;
+    function at(x,y,s){return 'translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+s.toFixed(3)+')'}
+    move.push({transform:at(-dx,-dy,s0),offset:0});
+    for(i=0;i<=n;i++){p=i/n;q=a*p*p+b*p;if(i||ground)move.push({transform:at(dx*(p-1),q-dy,s0+(1-s0)*p),offset:(T0+T1*p)/T})}
+    move.push({transform:'none',offset:1});
+    var o=function(ms){return ms/T}, tilt=Math.max(-14,Math.min(14,dx*.03));
+    var body=[{transform:'none',offset:0,easing:'cubic-bezier(.3,0,.5,1)'}];
+    if(ground)body.push({transform:'scale(1.2,.74)',offset:o(T0*.72),easing:'cubic-bezier(.5,0,.8,.6)'}); /* anticipation */
+    body.push({transform:'rotate('+tilt+'deg) scale(.86,1.18)',offset:o(T0+T1*.1),easing:'ease-out'},       /* take-off stretch */
+      {transform:'rotate('+(tilt*.3).toFixed(1)+'deg) scale(1.03,.98)',offset:o(T0+T1*.45),easing:'ease-in'}, /* hang */
+      {transform:'rotate(0deg) scale(.88,1.15)',offset:o(T0+T1*.97),easing:'ease-out'},                       /* fall stretch */
+      {transform:'scale(1.26,.68)',offset:o(T0+T1+70),easing:'cubic-bezier(.3,0,.4,1)'},                     /* landing squash */
+      {transform:'translateY(-7%) scale(.93,1.1)',offset:o(T0+T1+190),easing:'ease-in-out'},                 /* rebound */
+      {transform:'scale(1.06,.94)',offset:o(T0+T1+290),easing:'ease-in-out'},{transform:'none',offset:1});     /* settle */
+    return {move:move,body:body,total:T,land:T0+T1};
+  }
+
+  function depart(next){
+    if(place==='band'||next!=='band'){Band.sing(false);Mascot.setLevel(null)}
+    if(next!=='corner'){if(d.activeElement===btn)brand.focus({preventScroll:true});btn.hidden=true} /* never leave focus on a hidden button */
+    if(place==='corner'&&going){going=false;clearTimeout(goT)}
+  }
+  /* Hum starts to sing once it has landed and its seat is fully in view, so the reveal never plays below the fold (phones) */
+  function sing(){if(place!=='band'||hum.classList.contains('is-air'))return;var r=seats.band.getBoundingClientRect();if(r.bottom<=W.innerHeight&&r.top>=NAV)Band.sing(true)}
+  function arrive(){
+    if(place==='band'){Mascot.lookEl(null);Mascot.setLevel(0);Mascot.setState('listening');sing()}
+    else if(place==='corner'){Mascot.lookEl(null);Mascot.setState('idle');btn.hidden=false}
+    else Hero.mood();
+  }
+  function settle(){air=false;hum.classList.remove('is-air');root.classList.remove('hum-over');anims.forEach(function(a){a.onfinish=null;a.cancel()});anims=[]}
+
+  function go(next){
+    var from=hum.getBoundingClientRect(), wasAir=air, vh=W.innerHeight;
+    depart(next);settle();place=next;
+    Mascot.setState(next==='band'?'listening':'idle');if(next==='band')Mascot.setLevel(0);
+    seats[next].appendChild(hum);
+    if(!live()||!hum.animate||d.hidden||(!booted&&(from.bottom<64||from.top>vh))){arrive();return}
+    var to=hum.getBoundingClientRect();
+    var seen=from.top>NAV-from.height*.6&&from.top<vh;
+    var fy=Math.max(NAV-from.height,Math.min(vh,from.top)); /* a start out of sight comes in from the edge: from under the nav or from below */
+    if(seen){fy=from.top;if(!$('#site-nav [aria-expanded=true]'))root.classList.add('hum-over')}
+    var k=keyframes(to.left+to.width/2-from.left-from.width/2, to.top+to.height/2-fy-from.height/2, from.width/to.width, seen&&!wasAir, Math.min(fy,to.top)-6, !seen&&from.top<NAV&&to.top>fy);
+    air=true;hum.classList.add('is-air');
+    anims=[hum.animate(k.move,{duration:k.total}),sq.animate(k.body,{duration:k.total}),
+      hum.animate([{opacity:1},{opacity:1}],{duration:k.land})]; /* a timer on the same clock: touchdown */
+    anims[2].onfinish=function(){hum.classList.remove('is-air');arrive()};
+    anims[0].onfinish=settle;
+  }
+  function check(){raf=0;if(!booted)return;var n=want();if(n!==place)go(n);else sing()}
+  function kick(){if(!raf)raf=requestAnimationFrame(check)}
+
+  function toTop(){
+    if(place==='corner'){going=true;clearTimeout(goT);goT=setTimeout(function(){going=false;kick()},4000)} /* safety net: the scroll was stopped */
+    W.scrollTo({top:0,behavior:live()?'smooth':'auto'});kick();
+  }
+  function stopGoing(){if(going){going=false;clearTimeout(goT);kick()}} /* the visitor took the scroll over */
+  btn.addEventListener('click',toTop);
+  $$('[data-totop]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();toTop();brand.focus({preventScroll:true})})});
+  ['wheel','touchmove'].forEach(function(ev){W.addEventListener(ev,stopGoing,{passive:true})});
+  W.addEventListener('scroll',kick,{passive:true});W.addEventListener('resize',kick);
+  onMotion(function(m){if(m!=='on'&&air){var landed=!hum.classList.contains('is-air');settle();if(!landed)arrive()}});
+
+  return {
+    boot:function(){var n=want();if(n!==place)go(n);booted=true},
+    at:function(p){return place===p&&!hum.classList.contains('is-air')},
+    place:function(){return place}, air:function(){return air}
+  };
+})();
+W.LintelJourney=Journey;
+/* the hero story moves Hum only while Hum sits in the hero; a visitor's click elsewhere gets a small reaction */
+function atHero(){return Journey.at('hero')}
 
 /* ======================= hero story ======================= */
 var Hero=(function(){
@@ -2156,7 +2318,7 @@ var Hero=(function(){
     ptr.classList.remove('on');fly.className='fly';phase('ready');upd();
   }
   function mood(){
-    if(docked)return;
+    if(!atHero())return;
     var p=stage.getAttribute('data-phase');
     Mascot.setState(p==='rec'?'listening':p==='think'?'thinking':p==='act'?'acting':p==='done'?'done':(left()===0?'done':'idle'));
   }
@@ -2173,30 +2335,30 @@ var Hero=(function(){
     if(c.classList.contains('ok'))return;
     var b=$('.approve',c);b.classList.add('pressed');setTimeout(function(){b.classList.remove('pressed')},140);
     c.classList.add('ok');setInert(c,false);upd();
-    if(!docked){Mascot.setState('done');Mascot.poke();if(left()>0&&!byUser)setTimeout(function(){if(stage.getAttribute('data-phase')!=='done')Mascot.setState('acting')},700)}
-    if(left()===0){phase('done');if(!docked)Mascot.setState('done')}
+    if(atHero()){Mascot.setState('done');Mascot.poke();if(left()>0&&!byUser)setTimeout(function(){if(atHero()&&stage.getAttribute('data-phase')!=='done')Mascot.setState('acting')},700)}
+    if(left()===0){phase('done');if(atHero())Mascot.setState('done')}
   }
   function build(){
     var S=[], t=function(ms,f){S.push([ms,f])};
     t(0,function(){
       lines.forEach(function(l){l.classList.add('h');l.classList.remove('src')});
       cards.forEach(function(c){c.classList.add('h');c.classList.remove('ok');setInert(c,true)});
-      ptr.classList.remove('on');fly.className='fly';phase('rec');cnt('listen');if(!docked)Mascot.setState('listening');gazeAt($('#lines'));
+      ptr.classList.remove('on');fly.className='fly';phase('rec');cnt('listen');if(atHero())Mascot.setState('listening');gazeAt($('#lines'));
     });
     lines.forEach(function(l,i){t(i?950:500,function(){l.classList.remove('h');gazeAt(l)})});
-    t(900,function(){phase('think');if(!docked)Mascot.setState('thinking');cnt('write')});
-    t(1500,function(){phase('act');if(!docked)Mascot.setState('acting');cnt('find')});
+    t(900,function(){phase('think');if(atHero())Mascot.setState('thinking');cnt('write')});
+    t(1500,function(){phase('act');if(atHero())Mascot.setState('acting');cnt('find')});
     ['mail','cal','jira'].forEach(function(id){
       t(250,function(){var l=line(id);l.classList.add('src');gazeAt(l);moveFly(l,card(id),CHIP[id])});
       t(650,function(){var c=card(id);c.classList.remove('h');setInert(c,false);gazeAt(c);cnt(cards.filter(function(x){return !x.classList.contains('h')}).length)});
       t(350,function(){line(id).classList.remove('src')});
     });
-    t(500,function(){phase('ready');if(!docked)Mascot.setState('idle');upd();gazeAt($('.approve',card('mail')))});
+    t(500,function(){phase('ready');if(atHero())Mascot.setState('idle');upd();gazeAt($('.approve',card('mail')))});
     ['mail','cal','jira'].forEach(function(id,i){
       t(i?650:700,function(){var b=$('.approve',card(id));pointTo(b);gazeAt(b)});
       t(800,function(){ptr.classList.add('click');setTimeout(function(){ptr.classList.remove('click')},140);approve(card(id))});
     });
-    t(600,function(){ptr.classList.remove('on');phase('done');if(!docked)Mascot.setState('done');gazeHome()});
+    t(600,function(){ptr.classList.remove('on');phase('done');if(atHero())Mascot.setState('done');gazeHome()});
     t(4200,function(){});
     return S;
   }
@@ -2234,11 +2396,9 @@ var Hero=(function(){
     es.forEach(function(en){if(en.isIntersecting){
       cur=en.target;steps.forEach(function(s){s.classList.toggle('cur',s===cur)});
       grid.setAttribute('data-step',cur.getAttribute('data-n'));
-      if(docked&&!asleep&&activeSection&&activeSection.id==='how'){Mascot.setState(cur.getAttribute('data-ms'));gazeAt(cur)}
     }});
   },{rootMargin:'-45% 0px -45% 0px'});
   steps.forEach(function(s){io.observe(s)});
-  owners.how=function(){if(!cur)return false;Mascot.setState(cur.getAttribute('data-ms'));return true};
 })();
 
 /* ======================= character-split helper (text stays in the DOM) ======================= */
@@ -2259,19 +2419,18 @@ function splitChars(el){
   var typed=splitChars($('#dtext')), heard=splitChars($('#dheard'));
   var seq=new Seq(), inView=false, userPaused=false, holding=false, mine=false;
   function ph(p){box.setAttribute('data-ph',p);var k=p==='done'?'type':p;steps.forEach(function(s){s.classList.toggle('cur',s.getAttribute('data-d')===k)})}
-  function mood(s){if(docked&&!asleep&&activeSection&&activeSection.id==='dictation')Mascot.setState(s)}
   function finalState(){seq.stop();typed.concat(heard).forEach(function(c){c.classList.remove('h')});heardBox.classList.remove('raw');talk.setAttribute('aria-pressed','false');box.classList.remove('typing');ph('done')}
   function reveal(arr,per,step,S){for(var i=0;i<arr.length;i+=per){(function(a){S.push([step,function(){a.forEach(function(c){c.classList.remove('h')})}])})(arr.slice(i,i+per))}}
   function listenSteps(){
-    var S=[[0,function(){typed.concat(heard).forEach(function(c){c.classList.add('h')});heardBox.classList.add('raw');box.classList.add('typing');talk.setAttribute('aria-pressed','true');ph('listen');mood('listening');gazeAt(heardBox)}]];
+    var S=[[0,function(){typed.concat(heard).forEach(function(c){c.classList.add('h')});heardBox.classList.add('raw');box.classList.add('typing');talk.setAttribute('aria-pressed','true');ph('listen');gazeAt(heardBox)}]];
     reveal(heard,2,42,S);return S;
   }
   function finishSteps(){
-    var S=[[350,function(){heard.forEach(function(c){c.classList.remove('h')});talk.setAttribute('aria-pressed','false');ph('tidy');mood('thinking')}],
+    var S=[[350,function(){heard.forEach(function(c){c.classList.remove('h')});talk.setAttribute('aria-pressed','false');ph('tidy')}],
            [450,function(){heardBox.classList.remove('raw')}],
-           [800,function(){ph('type');mood('acting');gazeAt($('#dtext'))}]];
+           [800,function(){ph('type');gazeAt($('#dtext'))}]];
     reveal(typed,3,28,S);
-    S.push([300,function(){box.classList.remove('typing');ph('done');mood('done')}]);
+    S.push([300,function(){box.classList.remove('typing');ph('done')}]);
     return S;
   }
   function loopSteps(){return listenSteps().concat(finishSteps()).concat([[3600,function(){}]])}
@@ -2292,7 +2451,6 @@ function splitChars(el){
   bPause.addEventListener('click',function(){if(motion()==='paused'){setMotion('on',true);userPaused=false}else userPaused=!userPaused;sync()});
   watch(box,function(v){inView=v;sync()},{threshold:.4});
   onMotion(sync);
-  owners.dictation=function(){return seq.running&&!seq.paused};
 })();
 
 /* ======================= notes tabs (from v6c) ======================= */
@@ -2300,7 +2458,7 @@ $$('[role=tablist]').forEach(function(list){
   var tabs=$$('[role=tab]',list);
   function select(t,focus){tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;d.getElementById(x.getAttribute('aria-controls')).classList.toggle('on',on)});if(focus)t.focus()}
   tabs.forEach(function(t,i){
-    t.addEventListener('click',function(){select(t);Mascot.setState('thinking')});
+    t.addEventListener('click',function(){select(t);Mascot.poke()});
     t.addEventListener('keydown',function(e){var k=e.key,n=null;if(k==='ArrowRight')n=tabs[(i+1)%tabs.length];if(k==='ArrowLeft')n=tabs[(i-1+tabs.length)%tabs.length];if(n){e.preventDefault();select(n,true)}});
   });
 });
@@ -2314,7 +2472,7 @@ $$('[role=tablist]').forEach(function(list){
     n1.textContent=name;n2.textContent=name;n3.textContent=name;
     ws.forEach(function(w){w.classList.toggle('on',w.getAttribute('data-w')===where)});
     if(focus)o.focus();
-    if(motion()!=='off'){Mascot.setState('thinking');setTimeout(function(){Mascot.setState('done')},700)}else Mascot.setState('done');
+    Mascot.poke();
     gazeAt(o);
   }
   opts.forEach(function(o,i){
@@ -2329,7 +2487,7 @@ $$('[role=tablist]').forEach(function(list){
   $$('.igrid .conn').forEach(function(b){b.addEventListener('click',function(){
     var on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));
     var nm=b.closest('.it').querySelector('.nm').textContent;b.setAttribute('aria-label',(on?'Disconnect ':'Connect ')+nm);
-    Mascot.setState(on?'done':'idle');if(on)Mascot.poke();gazeAt(b);
+    if(on)Mascot.poke();gazeAt(b);
   })});
   $$('.igrid .it').forEach(function(t){t.addEventListener('pointerenter',function(){gazeAt(t)})});
   var mq=$('#marq'), b=$('[data-marq=pause]'), inView=false, userPaused=false;
@@ -2364,59 +2522,6 @@ $$('[role=tablist]').forEach(function(list){
   $$('.kbd',panel).forEach(function(k){k.addEventListener('pointerenter',function(){press(k)})});
 })();
 
-/* ======================= sound bands (src/bands) and their hooks for Hum ======================= */
-/* Phase 3f: #pix1 holds the one band (band2s: band 2 + its sound path), prerendered. The hooks below
-   still accept any band module. It is mounted from boot(). Bands 2 and 4 carry their own Hum, handed over with the slot Hum (syncSit)
-   so two Hums never share a viewport. Bands 1, 3 and 5 have no Hum: while one is
-   in view and Hum is docked, it drives Hum through band:state and band:level. */
-var bandDriver=null;
-var Bands=(function(){
-  var mounted=[], last={}, humTop=new Set(), humAny=new Set(), humEls=[], inView=new Set(), slotSeen=true;
-  function own(el){var n=el.getAttribute('data-band');return n==='2'||n==='4'}
-  function shown(){return $$('.bslot>.sb').filter(function(el){return getComputedStyle(el).display!=='none'})}
-  function pickDriver(){
-    var next=null;inView.forEach(function(el){if(!next)next=el});
-    if(!docked||asleep)next=null;
-    if(next===bandDriver)return;
-    bandDriver=next;
-    if(next){Mascot.lookEl(null);Mascot.setState(last[next.getAttribute('data-band')]||'listening')}
-    else{Mascot.setLevel(null);sectionState()}
-  }
-  /* handover: a band Hum in the upper 60 % of the viewport owns it (the slot Hum sits out); a band Hum lower
-     down fades out only while the slot Hum is itself on screen (below the nav, or docked). Exactly one Hum is visible at any scroll position. */
-  function syncSit(){
-    var on=humTop.size>0;
-    humEls.forEach(function(el){el.classList.toggle('hum-out',!on&&slotSeen&&humAny.has(el))});
-    if(on===sitout)return;sitout=on;M.classList.toggle('sitout',on);syncMascotPause();
-  }
-  function mount(){
-    if(mounted.length)return;
-    /* is the slot Hum itself on screen (below the sticky nav)? If not, a lower band Hum stays visible */
-    if('IntersectionObserver' in W)new IntersectionObserver(function(es){slotSeen=es[es.length-1].isIntersecting;syncSit()},{rootMargin:'-64px 0px 0px 0px'}).observe(M);
-    shown().forEach(function(el){
-      var n=el.getAttribute('data-band'), mod=el.classList.contains('sb2s')?LintelMods.band2s:LintelMods['band'+n];if(!mod)return;
-      mounted.push(mod.mount(el,{lang:'en'}));
-      if('IntersectionObserver' in W){
-        if(own(el)){
-          var h=$('.sb-hum',el)||el;humEls.push(el);
-          new IntersectionObserver(function(es){es.forEach(function(en){en.isIntersecting?humAny.add(el):humAny.delete(el)});syncSit()}).observe(h);
-          new IntersectionObserver(function(es){es.forEach(function(en){en.isIntersecting?humTop.add(el):humTop.delete(el)});syncSit()},{rootMargin:'0px 0px -40% 0px'}).observe(h);
-        }
-        else new IntersectionObserver(function(es){es.forEach(function(en){en.isIntersecting?inView.add(el):inView.delete(el)});pickDriver()},{threshold:.5}).observe(el);
-      }
-    });
-  }
-  d.addEventListener('band:state',function(e){
-    var el=e.target;if(!el.getAttribute||own(el))return;last[el.getAttribute('data-band')]=e.detail.state;
-    if(el===bandDriver&&!asleep)Mascot.setState(e.detail.state);
-  });
-  d.addEventListener('band:level',function(e){
-    if(e.target!==bandDriver)return;var v=e.detail.level;Mascot.setLevel(v>0?v:null); /* a final 0 hands the voice back to Hum */
-  });
-  return {mount:mount,repick:pickDriver,mounted:function(){return mounted},driver:function(){return bandDriver}};
-})();
-W.LintelBands=Bands;
-
 /* ======================= eyebrow cursors and the reveal fallback ======================= */
 (function(){
   var eb=$$('.eyebrow:not(.pix-label)');
@@ -2434,8 +2539,8 @@ W.LintelBands=Bands;
 
 /* ======================= start after load + idle (never before LCP) ======================= */
 function boot(){
-  Mascot.mount();Bands.mount();
-  if(motion()==='off'){Mascot.setState('done');return}
+  Mascot.mount();Band.mount();syncMascotPause();Journey.boot();
+  if(motion()==='off')return;
   setTimeout(function(){Hero.start()},900);
 }
 var ric=W.requestIdleCallback||function(f){return setTimeout(f,200)};
