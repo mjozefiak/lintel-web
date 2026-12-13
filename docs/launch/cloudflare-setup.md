@@ -12,40 +12,29 @@ Remaining, owner side:
 2. In the app repository: secret `LINTEL_WEB_DISPATCH_TOKEN` so a release rebuilds the site.
 3. Cutover (section 5): clear `claims-audit.md`, set `SITE_LIVE=1`, Search Console and Bing.
 
-Sections 1 to 4 below are the original instructions for a Git-integrated project. The project was created as direct upload instead (reasons in the ADR), so skip the Git, build-command and deploy-hook parts; section 4 (verification) was done and passed.
+The GitHub workflow builds the static site into `out/` and uploads it to the existing Pages project. Section 4 records the checks for that deployment.
 
-Everything here needs the owner's Cloudflare account. The site builds to `out/` (static files plus the generated `_headers` and `_redirects`), so it runs on Cloudflare Pages or on Workers Static Assets unchanged. The site stays `noindex` until the cutover section.
+## 1. Pages project
 
-## 1. Pages or Workers Static Assets
+Use the Cloudflare dashboard to manage the direct-upload project `lintel-web` and its custom domains. GitHub Actions handles uploads.
 
-Cloudflare steers new projects to Workers Static Assets; Pages is still supported. Check on the day:
+## 2. Configure GitHub Actions
 
-1. Cloudflare dashboard, Workers & Pages, Create. If "Pages" is offered and "Connect to Git" works, use Pages (simplest: `_headers` and `_redirects` are native).
-2. If only Workers is offered, use Workers Static Assets with the same `out/` directory and the same two files (both are supported there). Record the choice and the reason in `docs/decisions/0002-hosting.md` (new ADR).
-3. Confirm the current `_headers` limits in the official docs for the chosen product. The build enforces 100 rules and 2000 characters per line (`HEADERS_LIMITS` in `scripts/lib/headers.mjs`). If the docs say otherwise, change that constant and rebuild.
+Set the deploy secrets and repository variables in `mjozefiak/lintel-web`. The workflow uses Node 24, runs `pnpm build`, and uploads `out/` to Cloudflare Pages.
 
-## 2. Create the project
-
-- Source: GitHub repository `mjozefiak/lintel-web`, production branch `main`, preview deployments for pull requests on.
-- Build command: `pnpm build`
-- Output directory: `out`
-- Node version: 24 (build variable `NODE_VERSION=24`). pnpm is provided via corepack: add build variable `ENABLE_EXPERIMENTAL_COREPACK=1` or set the install command to `corepack enable && pnpm install --frozen-lockfile`.
-- Environment variables (Production and Preview):
-
-| Variable       | Value                                                                     | Note                                                                                                                                                                                                                                                    |
-| -------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SITE_URL`     | `https://lintelapp.com`                                                   | Canonical origin, used for canonical, hreflang, sitemap, OG.                                                                                                                                                                                            |
-| `GITHUB_REPO`  | `<owner>/<app repo>` (repository variable `RELEASE_REPO` in `deploy.yml`) | The app repository whose releases carry the DMG and `appcast.xml` (`mjozefiak/lintel`). Unset: placeholder download data and no `/appcast.xml`; the deploy workflow refuses an empty `RELEASE_REPO`, and a manual deploy must set `GITHUB_REPO` itself. |
-| `GITHUB_TOKEN` | read-only token (public repo: no scopes)                                  | Optional; raises the API rate limit. Secret, never in the repo.                                                                                                                                                                                         |
-| `NOTARIZED`    | unset until the app is notarized, then `1`                                | Drops the Gatekeeper note.                                                                                                                                                                                                                              |
-| `SITE_LIVE`    | **unset**                                                                 | Set to `1` only at the cutover. Unset means `noindex` everywhere and no `sitemap.xml`.                                                                                                                                                                  |
+| Setting                                         | Value                                                                                                     |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub Actions secrets for uploading to the Pages project.                                                |
+| `RELEASE_REPO`                                  | Set to `mjozefiak/lintel`. The workflow passes it as `GITHUB_REPO` to read the installer and update feed. |
+| `NOTARIZED`                                     | Set to `1` to hide the Gatekeeper note once the app is notarized.                                         |
+| `SITE_LIVE`                                     | Leave unset until cutover. The site is then `noindex` and omits the sitemap.                              |
 
 ## 3. Deploy trigger (companion change C1)
 
 Direct upload projects have no deploy hook. The app repository sends a `repository_dispatch` event `release-published` to this repository, which runs `deploy.yml`.
 
 1. In the app repository add secret `LINTEL_WEB_DISPATCH_TOKEN`, a fine-grained personal access token limited to `lintel-web` with Contents: read and write (needed for `repository_dispatch`). The `release.yml` step that uses it sends the `release-published` event (a missing token or a failed dispatch is a warning, never fails the release).
-2. Manual path: run a deploy from the dashboard or push to `main`.
+2. For a manual upload, open GitHub Actions → Deploy → Run workflow, choose `main`, and run it (`deploy.yml` via `workflow_dispatch`). A push to `main` also triggers the workflow.
 
 ## 4. Verify the preview (before any domain)
 
@@ -65,13 +54,13 @@ If a header differs from `out/_headers` (merged, truncated, or ignored), fix `sc
 
 1. Pages project, Custom domains: add `lintelapp.com` (Cloudflare manages the DNS record when the zone is on Cloudflare). Add `www.lintelapp.com` and redirect it to the apex (Redirect Rule, 301, preserve path and query); `_redirects` already sends `/` to `/en/`.
 2. Check HTTPS is active. HSTS is already sent by `_headers` (`max-age=31536000; includeSubDomains`, no preload); confirm no other subdomain of `lintelapp.com` needs plain HTTP before relying on `includeSubDomains`.
-3. Set `SITE_LIVE=1` in Production variables only (never in Preview) and redeploy. Verify: `robots` is `index, follow`, `robots.txt` allows and lists the sitemap, `sitemap.xml` returns all four URLs with hreflang alternates, and Preview deployments are still `noindex`.
+3. Set the GitHub repository variable `SITE_LIVE` to `1` and run the Deploy workflow on `main`. Verify: `robots` is `index, follow`, `robots.txt` allows and lists the sitemap, `sitemap.xml` returns all four URLs with hreflang alternates, and Preview deployments are still `noindex`.
 4. Rich Results Test on `/en/` and `/pl/`; URL Inspection live test.
 5. Google Search Console: add the domain property (DNS TXT), submit `https://lintelapp.com/sitemap.xml`. Bing Webmaster Tools: import from Search Console or verify by DNS, submit the sitemap.
 6. App repo: C2 PR retires the old landing (`docs/index.html`, `pages.yml`, GitHub Pages off, AGENTS.md row), merged only after steps 1 to 4 pass.
 
-Rollback: unset `SITE_LIVE` and redeploy (pages go `noindex` again; ask Search Console to remove URLs if they were already indexed).
+Rollback: unset the GitHub repository variable `SITE_LIVE` and run the Deploy workflow on `main` (pages go `noindex` again; ask Search Console to remove URLs if they were already indexed).
 
 ## 6. A week after launch
 
-Search Console coverage and Core Web Vitals (field data when available), a broken-link check, and publish a test release to confirm the deploy hook rebuilds the site end to end.
+Search Console coverage and Core Web Vitals (field data when available), a broken-link check, and publish a test release to verify that the app’s `release-published` dispatch runs `deploy.yml` and uploads a fresh build to Cloudflare Pages.

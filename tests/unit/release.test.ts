@@ -1,11 +1,19 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { fromSnapshot, loadRelease, megabytes, parseChecksum } from '@/lib/release';
+import { Install } from '@/components/sections/Install';
+import { en } from '@/content/en';
+import { pl } from '@/content/pl';
+import { fromSnapshot, megabytes, parseChecksum } from '@/lib/release';
+import { releasePages } from '../../scripts/lib/releases.mjs';
+import { buildRelease } from './helpers/selection';
 
 const sha = 'a'.repeat(64);
 
 function release(overrides: Record<string, unknown> = {}) {
   return {
     tag_name: 'v1.2.3',
+    html_url: 'https://github.com/o/r/releases/tag/v1.2.3',
     draft: false,
     prerelease: false,
     published_at: '2026-12-01T10:00:00Z',
@@ -13,7 +21,7 @@ function release(overrides: Record<string, unknown> = {}) {
       {
         name: 'Lintel.dmg',
         size: 9_437_184,
-        browser_download_url: 'https://example.test/Lintel.dmg',
+        browser_download_url: 'https://github.com/o/r/releases/download/v1.2.3/Lintel.dmg',
         state: 'uploaded',
       },
       {
@@ -41,9 +49,9 @@ const api = 'https://api.github.com/repos/o/r/releases?per_page=100';
 const env = { GITHUB_REPO: 'o/r' };
 
 describe('loadRelease', () => {
-  it('reads version, size and checksum from the latest release', async () => {
+  it('reads version, notes URL, size and checksum from the latest stable release', async () => {
     const warn = vi.fn();
-    const info = await loadRelease(
+    const info = await buildRelease(
       env,
       fakeFetch({
         [api]: [release()],
@@ -54,11 +62,13 @@ describe('loadRelease', () => {
     expect(info).toMatchObject({
       repo: 'o/r',
       version: '1.2.3',
+      prerelease: false,
+      notesUrl: 'https://github.com/o/r/releases/tag/v1.2.3',
       dmgSizeBytes: 9_437_184,
       sha256: sha,
       source: 'github',
     });
-    expect(info.dmgUrl).toBe('https://example.test/Lintel.dmg');
+    expect(info.dmgUrl).toBe('https://github.com/o/r/releases/download/v1.2.3/Lintel.dmg');
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -68,7 +78,7 @@ describe('loadRelease', () => {
         {
           name: 'Whatever-2.dmg',
           size: 1_048_576,
-          browser_download_url: 'https://example.test/x.dmg',
+          browser_download_url: 'https://github.com/o/r/releases/download/v1.2.3/x.dmg',
           state: 'uploaded',
         },
         {
@@ -79,12 +89,12 @@ describe('loadRelease', () => {
         },
       ],
     });
-    const info = await loadRelease(
+    const info = await buildRelease(
       env,
       fakeFetch({ [api]: [odd], 'https://example.test/x.sha': `${sha} x.dmg` }),
       vi.fn(),
     );
-    expect(info.dmgUrl).toBe('https://example.test/x.dmg');
+    expect(info.dmgUrl).toBe('https://github.com/o/r/releases/download/v1.2.3/x.dmg');
     expect(info.sha256).toBe(sha);
   });
 
@@ -95,19 +105,19 @@ describe('loadRelease', () => {
         {
           name: 'Lintel.dmg',
           size: 1_048_576,
-          browser_download_url: 'https://example.test/Lintel.dmg',
+          browser_download_url: 'https://github.com/o/r/releases/download/v1.2.3/Lintel.dmg',
           state: 'uploaded',
         },
       ],
     });
-    const info = await loadRelease(env, fakeFetch({ [api]: [noSum] }), warn);
+    const info = await buildRelease(env, fakeFetch({ [api]: [noSum] }), warn);
     expect(info.sha256).toBeNull();
     expect(info.source).toBe('github');
     expect(warn).toHaveBeenCalledOnce();
   });
 
   it('does not trust a malformed checksum file', async () => {
-    const info = await loadRelease(
+    const info = await buildRelease(
       env,
       fakeFetch({
         [api]: [release()],
@@ -120,24 +130,25 @@ describe('loadRelease', () => {
 
   it('falls back to the snapshot when the API fails', async () => {
     const warn = vi.fn();
-    const info = await loadRelease(env, fakeFetch({ [api]: new Error('network down') }), warn);
+    const info = await buildRelease(env, fakeFetch({ [api]: new Error('network down') }), warn);
     expect(info.source).toBe('snapshot');
     expect(info.repo).toBe('o/r');
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('network down'));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('request-failed (Error)'));
   });
 
   it('falls back when GitHub answers with an error status', async () => {
-    const info = await loadRelease(env, fakeFetch({}), vi.fn());
+    const info = await buildRelease(env, fakeFetch({}), vi.fn());
     expect(info.source).toBe('snapshot');
   });
 
-  it('offers the newest published release, a pre-release included, without any label', async () => {
+  it('offers the newest published pre-release with the flag used for the Beta label', async () => {
     const beta = release({
       tag_name: 'v0.1.0-beta.1',
+      html_url: 'https://github.com/o/r/releases/tag/v0.1.0-beta.1',
       prerelease: true,
       published_at: '2026-12-02T10:00:00Z',
     });
-    const info = await loadRelease(
+    const info = await buildRelease(
       env,
       fakeFetch({
         [api]: [release(), beta],
@@ -146,12 +157,16 @@ describe('loadRelease', () => {
       vi.fn(),
     );
     expect(info.source).toBe('github');
-    expect(info.version).toBe('0.1.0-beta.1');
+    expect(info).toMatchObject({
+      version: '0.1.0-beta.1',
+      prerelease: true,
+      notesUrl: 'https://github.com/o/r/releases/tag/v0.1.0-beta.1',
+    });
   });
 
   it('skips a draft even when it is the newest', async () => {
     const draft = release({ tag_name: 'v9.0.0', draft: true, published_at: null });
-    const info = await loadRelease(
+    const info = await buildRelease(
       env,
       fakeFetch({ [api]: [draft, release()], 'https://example.test/Lintel.dmg.sha256': sha }),
       vi.fn(),
@@ -161,9 +176,9 @@ describe('loadRelease', () => {
 
   it('has a download button when every release is a pre-release', async () => {
     const only = release({ tag_name: 'v0.1.0-beta.2', prerelease: true });
-    const info = await loadRelease(env, fakeFetch({ [api]: [only] }), vi.fn());
+    const info = await buildRelease(env, fakeFetch({ [api]: [only] }), vi.fn());
     expect(info.source).toBe('github');
-    expect(info.dmgUrl).toBe('https://example.test/Lintel.dmg');
+    expect(info.dmgUrl).toBe('https://github.com/o/r/releases/download/v1.2.3/Lintel.dmg');
   });
 
   it('prefers the newest release that has a .dmg when the newest has none', async () => {
@@ -172,7 +187,7 @@ describe('loadRelease', () => {
       published_at: '2026-12-09T00:00:00Z',
       assets: [{ name: 'notes.txt', size: 1, browser_download_url: 'https://example.test/n' }],
     });
-    const info = await loadRelease(env, fakeFetch({ [api]: [noDmg, release()] }), vi.fn());
+    const info = await buildRelease(env, fakeFetch({ [api]: [noDmg, release()] }), vi.fn());
     expect(info.version).toBe('1.2.3');
   });
 
@@ -184,7 +199,7 @@ describe('loadRelease', () => {
         {
           name: 'Lintel.dmg',
           size: 1,
-          browser_download_url: 'https://example.test/pending.dmg',
+          browser_download_url: 'https://github.com/o/r/releases/download/v1.2.3/pending.dmg',
           state: 'open',
         },
         {
@@ -195,7 +210,7 @@ describe('loadRelease', () => {
         },
       ],
     });
-    const info = await loadRelease(
+    const info = await buildRelease(
       env,
       fakeFetch({
         [api]: [pending, release()],
@@ -206,7 +221,7 @@ describe('loadRelease', () => {
     );
     expect(info).toMatchObject({
       version: '1.2.3',
-      dmgUrl: 'https://example.test/Lintel.dmg',
+      dmgUrl: 'https://github.com/o/r/releases/download/v1.2.3/Lintel.dmg',
       dmgSizeBytes: 9_437_184,
       sha256: sha,
       source: 'github',
@@ -220,7 +235,7 @@ describe('loadRelease', () => {
         {
           name: 'Lintel.dmg',
           size: 1_048_576,
-          browser_download_url: 'https://example.test/Lintel.dmg',
+          browser_download_url: 'https://github.com/o/r/releases/download/v1.2.3/Lintel.dmg',
           state: 'uploaded',
         },
         {
@@ -235,7 +250,7 @@ describe('loadRelease', () => {
       [api]: [openSum],
       'https://example.test/Lintel.dmg.sha256': `${sha}  Lintel.dmg\n`,
     });
-    const info = await loadRelease(env, spy, warn);
+    const info = await buildRelease(env, spy, warn);
     expect(info).toMatchObject({ source: 'github', sha256: null });
     // The unfinished checksum is never downloaded.
     expect(spy).toHaveBeenCalledOnce();
@@ -244,7 +259,7 @@ describe('loadRelease', () => {
 
   it('falls back to the snapshot when no release has a .dmg or none exists', async () => {
     for (const list of [[], [release({ draft: true })]]) {
-      const info = await loadRelease(env, fakeFetch({ [api]: list }), vi.fn());
+      const info = await buildRelease(env, fakeFetch({ [api]: list }), vi.fn());
       expect(info.source).toBe('snapshot');
     }
   });
@@ -252,7 +267,7 @@ describe('loadRelease', () => {
   it('uses the snapshot without any request when no repository is configured', async () => {
     const fetchSpy = vi.fn();
     const warn = vi.fn();
-    const info = await loadRelease({}, fetchSpy, warn);
+    const info = await buildRelease({}, fetchSpy, warn);
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(info).toEqual(fromSnapshot({}));
     expect(warn).toHaveBeenCalledOnce();
@@ -260,7 +275,7 @@ describe('loadRelease', () => {
 
   it('sends the token only as an Authorization header', async () => {
     const spy = fakeFetch({ [api]: [release()] });
-    await loadRelease({ ...env, GITHUB_TOKEN: 'secret-token' }, spy, vi.fn());
+    await buildRelease({ ...env, GITHUB_TOKEN: 'secret-token' }, spy, vi.fn());
     const call = spy.mock.calls[0] as unknown as [string, { headers: Record<string, string> }];
     expect(call[0]).not.toContain('secret-token');
     expect(call[1].headers.authorization).toBe('Bearer secret-token');
@@ -271,31 +286,102 @@ describe('strict mode (RELEASE_STRICT=1)', () => {
   const strict = { ...env, RELEASE_STRICT: '1' };
 
   it('throws on an API, network or format error instead of using the snapshot', async () => {
-    await expect(loadRelease(strict, fakeFetch({}), vi.fn())).rejects.toThrow(/404|answered/);
+    await expect(buildRelease(strict, fakeFetch({}), vi.fn())).rejects.toThrow(/404|answered/);
     await expect(
-      loadRelease(strict, fakeFetch({ [api]: new Error('network down') }), vi.fn()),
-    ).rejects.toThrow(/network down/);
+      buildRelease(strict, fakeFetch({ [api]: new Error('network down') }), vi.fn()),
+    ).rejects.toThrow(/request-failed/);
     await expect(
-      loadRelease(strict, fakeFetch({ [api]: { not: 'an array' } }), vi.fn()),
+      buildRelease(strict, fakeFetch({ [api]: { not: 'an array' } }), vi.fn()),
     ).rejects.toThrow(/not an array/);
+  });
+
+  it('throws when the selected release has no html_url', async () => {
+    const fetchImpl = fakeFetch({ [api]: [release({ html_url: undefined })] });
+    await expect(buildRelease(strict, fetchImpl, vi.fn())).rejects.toThrow(
+      'missing tag, notes URL',
+    );
   });
 
   it('keeps the snapshot when no published release has a .dmg yet', async () => {
     for (const list of [[], [release({ draft: true })]]) {
-      const info = await loadRelease(strict, fakeFetch({ [api]: list }), vi.fn());
+      const info = await buildRelease(strict, fakeFetch({ [api]: list }), vi.fn());
       expect(info.source).toBe('snapshot');
     }
   });
 
   it('still reads a real release, and non-strict mode is unchanged', async () => {
-    const info = await loadRelease(strict, fakeFetch({ [api]: [release()] }), vi.fn());
+    const info = await buildRelease(strict, fakeFetch({ [api]: [release()] }), vi.fn());
     expect(info.source).toBe('github');
-    const lax = await loadRelease(env, fakeFetch({}), vi.fn());
+    const lax = await buildRelease(env, fakeFetch({}), vi.fn());
     expect(lax.source).toBe('snapshot');
   });
 });
 
+describe('install release label', () => {
+  it.each([
+    ['EN', en],
+    ['PL', pl],
+  ] as const)('renders the release notes link and labels only betas in %s', (_locale, messages) => {
+    const notesUrl = 'https://github.com/o/r/releases/tag/v1.2.3';
+    const render = (prerelease: boolean) =>
+      renderToStaticMarkup(
+        createElement(Install, {
+          messages,
+          release: { ...fromSnapshot(), version: '1.2.3', notesUrl, prerelease },
+          notarized: true,
+        }),
+      );
+    const beta = render(true);
+    const stable = render(false);
+    const notesLink = `<a href="${notesUrl}" rel="noopener">1.2.3</a>`;
+    expect(beta).toContain(`${messages.install.download} · Beta`);
+    expect(beta).toContain(`${notesLink} · Beta`);
+    expect(stable).toContain(notesLink);
+    expect(stable).not.toContain('Beta');
+  });
+});
+
 describe('hardening', () => {
+  it.each([
+    ['notes URL over HTTP', 'html_url', 'http://github.com/o/r/releases/tag/v1.2.3'],
+    ['notes URL off GitHub', 'html_url', 'https://github.com.example.test/notes'],
+    ['DMG URL over HTTP', 'browser_download_url', 'http://github.com/o/r/Lintel.dmg'],
+    ['DMG URL off GitHub', 'browser_download_url', 'https://github.com.example.test/Lintel.dmg'],
+  ])('treats a %s as a format error in strict and fallback modes', async (_title, field, url) => {
+    const original = release();
+    const candidate =
+      field === 'html_url'
+        ? release({ html_url: url })
+        : release({
+            assets: original.assets.map((asset) =>
+              asset.name.endsWith('.dmg') ? { ...asset, browser_download_url: url } : asset,
+            ),
+          });
+    const fetchImpl = fakeFetch({ [api]: [candidate] });
+    const error = 'notes and download URLs must use https://github.com';
+    await expect(buildRelease({ ...env, RELEASE_STRICT: '1' }, fetchImpl, vi.fn())).rejects.toThrow(
+      error,
+    );
+    const warn = vi.fn();
+    await expect(buildRelease(env, fetchImpl, warn)).resolves.toEqual(fromSnapshot(env));
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining(error));
+  });
+
+  it('never requests a cross-origin next page from the releases Link header', async () => {
+    const fetchImpl = vi.fn(async (url: string) =>
+      url === api
+        ? Response.json([release()], {
+            headers: { link: '<https://other.example.test/releases?page=2>; rel="next"' },
+          })
+        : Response.json([]),
+    );
+    const pages = await Array.fromAsync(
+      releasePages({ repo: 'o/r', token: 'test-token', fetchImpl }),
+    );
+    expect(pages).toEqual([[release()]]);
+    expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual([api]);
+  });
+
   it('rejects a repository value that is not owner/name, without any request', async () => {
     for (const bad of [
       'o',
@@ -310,7 +396,7 @@ describe('hardening', () => {
     ]) {
       const fetchSpy = vi.fn();
       const warn = vi.fn();
-      const info = await loadRelease({ GITHUB_REPO: bad }, fetchSpy, warn);
+      const info = await buildRelease({ GITHUB_REPO: bad }, fetchSpy, warn);
       expect(fetchSpy, bad).not.toHaveBeenCalled();
       expect(info.source).toBe('snapshot');
       expect(info.repo, `${bad} must not reach links`).toBe(fromSnapshot({}).repo);
@@ -323,7 +409,7 @@ describe('hardening', () => {
       [api]: [release()],
       'https://example.test/Lintel.dmg.sha256': `${sha} f`,
     });
-    await loadRelease({ ...env, GITHUB_TOKEN: 'secret-token' }, spy, vi.fn());
+    await buildRelease({ ...env, GITHUB_TOKEN: 'secret-token' }, spy, vi.fn());
     const calls = spy.mock.calls as unknown as Array<[string, { headers: Record<string, string> }]>;
     expect(calls).toHaveLength(2);
     expect(calls[0]?.[1].headers.authorization).toBe('Bearer secret-token');
@@ -335,7 +421,7 @@ describe('hardening', () => {
       [api]: [release()],
       'https://example.test/Lintel.dmg.sha256': `${sha} f`,
     });
-    await loadRelease(env, spy, vi.fn());
+    await buildRelease(env, spy, vi.fn());
     const calls = spy.mock.calls as unknown as Array<[string, { signal?: AbortSignal }]>;
     for (const call of calls) expect(call[1].signal).toBeInstanceOf(AbortSignal);
   });
@@ -353,8 +439,17 @@ describe('helpers', () => {
     expect(megabytes(100)).toBe(1);
   });
 
-  it('marks the committed snapshot as placeholder data', async () => {
-    const raw = (await import('../../release.snapshot.json')).default as { placeholder?: boolean };
-    expect(raw.placeholder).toBe(true);
+  it('uses the verified beta for offline download data', () => {
+    expect(fromSnapshot()).toEqual({
+      repo: 'mjozefiak/lintel',
+      version: '0.1.0-beta.1',
+      publishedAt: '2026-11-23T06:02:21Z',
+      dmgUrl: 'https://github.com/mjozefiak/lintel/releases/download/v0.1.0-beta.1/Lintel.dmg',
+      dmgSizeBytes: 18_791_971,
+      sha256: 'fbb8b96da352dc7f31f2752a849175a24c28cafb882b3ea910c2a673e67d6097',
+      prerelease: true,
+      notesUrl: 'https://github.com/mjozefiak/lintel/releases/tag/v0.1.0-beta.1',
+      source: 'snapshot',
+    });
   });
 });

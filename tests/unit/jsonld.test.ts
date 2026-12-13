@@ -13,6 +13,8 @@ const base: ReleaseInfo = {
   dmgUrl: 'https://github.com/acme/lintel/releases/download/v1.2.3/Lintel.dmg',
   dmgSizeBytes: 8_000_000,
   sha256: null,
+  prerelease: false,
+  notesUrl: 'https://github.com/acme/lintel/releases/tag/v1.2.3',
   source: 'github',
 };
 
@@ -50,23 +52,23 @@ describe('home JSON-LD', () => {
     expect(app).not.toHaveProperty('review');
   });
 
-  it('carries release facts only from a real GitHub release, never from the placeholder snapshot', () => {
+  it('carries release facts only from a real GitHub release, never from the committed snapshot', () => {
     const real = byType(
       homeGraph({ site, locale: 'en', messages: en, release: base }),
       'SoftwareApplication',
     );
     expect(real.softwareVersion).toBe('1.2.3');
     expect(real.downloadUrl).toBe(base.dmgUrl);
-    const placeholder = homeGraph({
+    const offline = homeGraph({
       site,
       locale: 'en',
       messages: en,
-      release: { ...base, source: 'snapshot', version: '0.0.0' },
+      release: { ...base, source: 'snapshot' },
     });
-    const app = byType(placeholder, 'SoftwareApplication');
+    const app = byType(offline, 'SoftwareApplication');
     expect(app).not.toHaveProperty('softwareVersion');
     expect(app).not.toHaveProperty('downloadUrl');
-    expect(byType(placeholder, 'Organization')).not.toHaveProperty('sameAs');
+    expect(byType(offline, 'Organization')).not.toHaveProperty('sameAs');
   });
 
   it('leaves planned and assumption FAQ answers out of the FAQPage', () => {
