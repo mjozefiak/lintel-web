@@ -28,7 +28,7 @@ Cloudflare Pages sends the same root `404.html` for any unknown path, so its pol
 | What are the limits?                               | 100 rules, 2,000 characters per line including spaces                                                                                                                         | Same page, and [Limits](https://developers.cloudflare.com/pages/platform/limits/)                                                                                                                  |
 | Does order inside a rule matter?                   | No. A rule's removals run before its own values are set                                                                                                                       | `attachHeaders` in [`pages-shared/asset-server/handler.ts`](https://github.com/cloudflare/workers-sdk/blob/4bdaacb4b8dd9ed85df1b3b2ff3653758be82178/packages/pages-shared/asset-server/handler.ts) |
 | Does a redirect (`/`) get the headers of its path? | By the source, yes: headers are added to every response below status 500. The documentation says only that "the redirect takes priority". The browser runs nothing from a 302 | Same file                                                                                                                                                                                          |
-| Does a 404 get them?                               | By the source, yes, by the requested path, and its `Cache-Control` becomes `no-store`. The local server does not add the `no-store`                                           | Same file                                                                                                                                                                                          |
+| Does a 404 get them?                               | By the source, yes, by the requested path, and its `Cache-Control` becomes `no-store`. The local server does the same                                                         | Same file                                                                                                                                                                                          |
 
 The source is the public code, not proof of what production runs.
 
@@ -39,6 +39,7 @@ Step 0.5 merges only after a deployed preview shows all of this:
 - A page and an unknown URL each answer with exactly one CSP. Count the **policies**, not only the header lines: a failed removal may arrive as one line with two policies joined by a comma, so `default-src` must appear once.
 - The browser reports no violation on any page or on an unknown URL.
 - `/` answers 302 to `/en/`.
+- `/en` and `/en/index.html` answer 308 to `/en/`, and `/pl/legal` likewise. `scripts/serve.mjs` assumes this: the [Serving Pages documentation](https://developers.cloudflare.com/pages/configuration/serving-pages/) names the `index.html` redirect but no status code, and does not describe the URL without the slash.
 
 **Fallback if it fails:** after the build, move each page's payload script into a same-origin file. Every page then shares the same few hashes, and one `/*` rule is enough.
 

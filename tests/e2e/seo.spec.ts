@@ -174,12 +174,45 @@ test.describe('served headers', () => {
   });
 
   test('an unknown URL', async ({ request }) => {
-    const response = await request.get('/definitely/not/here/');
-    expect(response.status()).toBe(404);
-    expect(served(response)).toEqual({
-      ...common,
-      'content-security-policy': [cspOf('404.html')],
-    });
+    // The last one matches a rule with a long cache lifetime, which a 404 must not get.
+    for (const path of ['/definitely/not/here/', '/nope/index.html', '/_next/static/nope.js']) {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status(), path).toBe(404);
+      expect(served(response), path).toEqual({
+        ...common,
+        'cache-control': ['no-store'],
+        'content-security-policy': [cspOf('404.html')],
+      });
+    }
+  });
+
+  // Cloudflare Pages serves a page at one URL only (ADR 0003).
+  test('the other forms of a page URL redirect to it', async ({ request }) => {
+    const forms = [
+      ['/en', '/en/', 'en/index.html'],
+      ['/pl/legal', '/pl/legal/', 'pl/legal/index.html'],
+      ['/en/index.html', '/en/', 'en/index.html'],
+      ['/pl/legal/index.html?ref=x', '/pl/legal/?ref=x', 'pl/legal/index.html'],
+      // then `/` redirects on to `/en/`
+      ['/index.html', '/', 'en/index.html'],
+    ] as const;
+    for (const [from, to, file] of forms) {
+      const redirect = await request.get(from, { maxRedirects: 0 });
+      expect(redirect.status(), from).toBe(308);
+      expect(redirect.headers().location, from).toBe(to);
+      // No page rule matches this URL, so the redirect carries the `/*` policy.
+      expect(served(redirect), from).toEqual({
+        ...common,
+        'content-security-policy': [cspOf('404.html')],
+      });
+      const response = await request.get(from);
+      expect(response.status(), from).toBe(200);
+      expect(served(response), from).toEqual({
+        ...common,
+        ...htmlCache,
+        'content-security-policy': [cspOf(file)],
+      });
+    }
   });
 
   test('the / redirect', async ({ request }) => {
