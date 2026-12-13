@@ -400,7 +400,7 @@ test.describe('without JavaScript on a wide screen', () => {
     test.skip(browserName !== 'chromium', 'only Chromium reports the emulated setting to CSS');
     await page.goto('/en/fixtures/');
     await expect(page.locator('.dnav')).toBeHidden();
-    await expect(page.locator('.motion-btn:visible, .theme-btn:visible')).toHaveCount(0);
+    await expect(page.locator('.theme-btn:visible')).toHaveCount(0);
     await menuButton(page).click();
     await phoneGroup(page, resources).locator('summary').click();
     await phoneMenu(page).locator(`a[href="${legal.en}"]`).click();

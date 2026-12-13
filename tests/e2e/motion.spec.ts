@@ -1,56 +1,44 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// R15. The controls are in the header of the test pages, and loose at their end until the new footer has
-// them (step 1.4).
+// R15. The control is in the footer (owner decision of 2026-12-13), here on the test pages.
 const text = {
-  en: { pause: 'Pause motion', play: 'Play motion', group: 'Motion', paused: 'Paused' },
-  pl: { pause: 'Wstrzymaj ruch', play: 'Wznów ruch', group: 'Ruch', paused: 'Wstrzymany' },
+  en: { on: 'Motion on', paused: 'Paused', group: 'Motion' },
+  pl: { on: 'Ruch włączony', paused: 'Wstrzymany', group: 'Ruch' },
 };
 const html = (page: Page) => page.locator('html');
 const loopState = (page: Page) => expect(page.getByTestId('loop'));
 const stored = (page: Page) => page.evaluate(() => localStorage.getItem('lintel-motion'));
+const button = (page: Page, name: 'on' | 'paused', locale: 'en' | 'pl' = 'en') =>
+  page
+    .getByRole('contentinfo')
+    .getByRole('group', { name: text[locale].group })
+    .getByRole('button', { name: text[locale][name] });
 
-/** Uses a control of the header. On a phone it is in the menu, which hides the rest of the page. */
-async function inHeader(page: Page, act: () => Promise<void>) {
-  const menu = page.locator('.mnav > summary');
-  const phone = await menu.isVisible();
-  if (phone) await menu.click();
-  await act();
-  if (phone) await menu.click();
-}
-const press = (page: Page, name: string) =>
-  inHeader(page, () => page.getByRole('button', { name }).click());
-
-for (const locale of ['en', 'pl'] as const) {
-  const { pause, play, group, paused } = text[locale];
-
+for (const locale of ['en', 'pl'] as const)
   test(`/${locale}/fixtures/: Pause stops the loops and is kept on the next page`, async ({
     page,
   }) => {
     await page.goto(`/${locale}/fixtures/`);
     await expect(html(page)).toHaveAttribute('data-motion', 'on');
     await loopState(page).toHaveCSS('animation-play-state', 'running');
+    await expect(button(page, 'on', locale)).toHaveAttribute('aria-pressed', 'true');
 
-    await press(page, pause);
+    await button(page, 'paused', locale).click();
     await expect(html(page)).toHaveAttribute('data-motion', 'paused');
     await loopState(page).toHaveCSS('animation-play-state', 'paused');
     expect(await stored(page)).toBe('paused');
-    // the second control on the page shows the same state
-    const inFooter = page.getByRole('group', { name: group }).getByRole('button', { name: paused });
-    await expect(inFooter).toHaveAttribute('aria-pressed', 'true');
 
     await page.reload();
-    await inHeader(page, () => expect(page.getByRole('button', { name: play })).toBeVisible());
+    await expect(button(page, 'paused', locale)).toHaveAttribute('aria-pressed', 'true');
     await loopState(page).toHaveCSS('animation-play-state', 'paused');
     await page.goto(`/${locale}/`);
     await expect(html(page)).toHaveAttribute('data-motion', 'paused');
 
     await page.goto(`/${locale}/fixtures/`);
-    await press(page, play);
+    await button(page, 'on', locale).click();
     await expect(html(page)).toHaveAttribute('data-motion', 'on');
     expect(await stored(page)).toBeNull();
   });
-}
 
 test('reduced motion turns motion off, disables the control and follows a change', async ({
   page,
@@ -58,13 +46,11 @@ test('reduced motion turns motion off, disables the control and follows a change
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/en/fixtures/');
   await expect(html(page)).toHaveAttribute('data-motion', 'off');
-  await inHeader(page, () =>
-    expect(page.getByRole('button', { name: 'Pause motion' })).toBeDisabled(),
-  );
+  for (const name of ['on', 'paused'] as const) await expect(button(page, name)).toBeDisabled();
   await loopState(page).toHaveCSS('animation-name', 'none');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(html(page)).toHaveAttribute('data-motion', 'on');
-  await press(page, 'Pause motion');
+  await button(page, 'paused').click();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(html(page)).toHaveAttribute('data-motion', 'off');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -90,17 +76,20 @@ test('blocked storage: motion is on and Pause works for the page', async ({ page
   );
   await page.goto('/en/fixtures/');
   await expect(html(page)).toHaveAttribute('data-motion', 'on');
-  await press(page, 'Pause motion');
+  await button(page, 'paused').click();
   await expect(html(page)).toHaveAttribute('data-motion', 'paused');
 });
 
 test('the footer theme control and the header one agree', async ({ page }) => {
   await page.goto('/en/fixtures/');
-  const group = page.getByRole('group', { name: 'Theme' });
+  const group = page.getByRole('contentinfo').getByRole('group', { name: 'Theme' });
   await group.getByRole('button', { name: 'Dark' }).click();
-  await inHeader(page, () =>
-    expect(page.getByRole('button', { name: 'Theme: dark. Change theme' })).toBeVisible(),
-  );
+  // On a phone the header has it in the menu, which hides the rest of the page.
+  const menu = page.locator('.mnav > summary');
+  const phone = await menu.isVisible();
+  if (phone) await menu.click();
+  await expect(page.getByRole('button', { name: 'Theme: dark. Change theme' })).toBeVisible();
+  if (phone) await menu.click();
   await expect(html(page)).toHaveAttribute('data-theme', 'dark');
   await group.getByRole('button', { name: 'System' }).click();
   await expect(html(page)).not.toHaveAttribute('data-theme');

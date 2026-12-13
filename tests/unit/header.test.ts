@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { Header } from '@/components/shell/Header';
 import { LanguageLink } from '@/components/shell/LanguageLink';
 import { claims } from '@/content/claims';
-import { descriptions, direct, links, menu, type NavId } from '@/content/nav';
+import { descriptions, direct, links, menu, shellText, type NavId } from '@/content/nav';
 import { pages, publishedPages, type PageId } from '@/content/pages';
 import { locales, otherLocale, type Locale } from '@/lib/i18n';
 import { isVisible, navItem } from '@/lib/nav';
@@ -67,6 +67,13 @@ describe.each(locales)('the header in %s', (locale) => {
       if (id !== 'home') expect(text(html)).toContain(label);
     }
     expect(found.filter((address) => address === '' || address === '#')).toEqual([]);
+  });
+
+  it('has the theme control in the bar and in the phone menu, and leaves motion to the footer', () => {
+    const html = header(locale, 'home', whole);
+    expect(html.split(`aria-label="${shellText.themeSys[locale]}"`).length - 1).toBe(2);
+    const names = [...html.matchAll(/aria-label="([^"]+)"/g)].map((match) => match[1]);
+    for (const name of names) expect(name).not.toMatch(/motion|ruch|animac/i);
   });
 
   it('marks the links to the page itself', () => {
