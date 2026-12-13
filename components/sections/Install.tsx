@@ -24,12 +24,20 @@ export function Install({
           {install.title}
         </h2>
         <a className="dlbar" href={release.dmgUrl} rel="noopener">
-          <span>{install.download}</span>
+          <span>
+            {install.download}
+            {release.prerelease ? ` · ${install.beta}` : null}
+          </span>
           <span className="arr" aria-hidden="true">
             →
           </span>
         </a>
         <p className="meta install-meta">
+          <a href={release.notesUrl} rel="noopener">
+            {release.version}
+          </a>
+          {release.prerelease ? ` · ${install.beta}` : null}
+          {' · '}
           {hero.requirements} · {megabytes(release.dmgSizeBytes)} MB ·{' '}
           <a href={`https://github.com/${release.repo}/releases`} rel="noopener">
             {install.allReleases}

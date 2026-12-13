@@ -18,6 +18,7 @@ import {
   inlineScriptHashes,
   parseHeaders,
 } from '../../scripts/lib/headers.mjs';
+import { sitePaths } from '@/content/pages';
 
 const script = new URL('../../scripts/postbuild.mjs', import.meta.url).pathname;
 const dirs: string[] = [];
@@ -33,22 +34,24 @@ function fixture() {
   mkdirSync(dir);
   const page = (body: string) =>
     `<html><head><script>boot(1)</script></head><body>${body}<script type="application/ld+json">{}</script></body></html>`;
-  mkdirSync(join(dir, 'en'), { recursive: true });
-  writeFileSync(join(dir, 'en', 'index.html'), page('<script>payload("en")</script>'));
+  for (const path of sitePaths) {
+    mkdirSync(join(dir, path), { recursive: true });
+    writeFileSync(join(dir, path, 'index.html'), page(`<script>payload("${path}")</script>`));
+  }
   writeFileSync(join(dir, 'index.html'), page('<script>payload("root")</script>'));
   writeFileSync(join(dir, '404.html'), page('<script>payload("404")</script>'));
   writeFileSync(join(dir, 'sitemap.xml'), '<urlset/>');
   return dir;
 }
 
-/** `count` pages, half per language, each with its own payload script, plus `/` and the 404 page. */
+/** `count` pages (the site's own first), each with its own payload script, plus `/` and the 404 page. */
 function manyPages(count: number) {
   const dir = fixture();
-  rmSync(join(dir, 'en'), { recursive: true });
-  const paths = Array.from(
-    { length: count },
+  const extra = Array.from(
+    { length: count - sitePaths.length },
     (_, i) => `/${i % 2 ? 'pl' : 'en'}/section/page-${i >> 1}/`,
   );
+  const paths = [...sitePaths, ...extra];
   for (const path of paths) {
     mkdirSync(join(dir, path), { recursive: true });
     writeFileSync(
@@ -165,6 +168,29 @@ describe('scripts/postbuild.mjs', () => {
     const result = tryRun(dir);
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain('en/about.html: expected index.html files');
+  });
+
+  it.each(['404.html', ...sitePaths.map((path) => `${path.slice(1)}index.html`)])(
+    'fails when the export has no %s',
+    (file) => {
+      const dir = fixture();
+      rmSync(join(dir, file));
+      const result = tryRun(dir);
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain(`missing from the export: ${file}`);
+      expect(existsSync(join(dir, '_headers'))).toBe(false);
+    },
+  );
+
+  it('accepts pages without scripts, the 404 page included', () => {
+    const dir = fixture();
+    for (const file of ['404.html', 'en/index.html'])
+      writeFileSync(join(dir, file), '<html><body>No scripts</body></html>');
+    const result = tryRun(dir);
+    expect(result.status, result.stderr).toBe(0);
+    const rules = parseHeaders(readFileSync(join(dir, '_headers'), 'utf8'));
+    for (const path of ['/unknown/', '/en/'])
+      expect(headersFor(rules, path)['content-security-policy'], path).toBe(buildCsp([]));
   });
 
   it('pins the full set of headers for a page, / and an unknown URL', () => {

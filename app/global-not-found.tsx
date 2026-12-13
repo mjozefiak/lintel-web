@@ -5,6 +5,7 @@ import { ThemeColorTags } from '@/components/shell/ThemeColorTags';
 import { en } from '@/content/en';
 import { pl } from '@/content/pl';
 import { BOOT_SCRIPT } from '@/lib/boot';
+import { pathFor } from '@/lib/seo';
 
 export { siteViewport as viewport } from '@/lib/seo';
 
@@ -30,13 +31,13 @@ export default function GlobalNotFound() {
           <h1 className="h-lg">{en.notFound.title}</h1>
           <p className="lead">
             {en.notFound.text}{' '}
-            <Link href="/en/" prefetch={false}>
+            <Link href={pathFor('en', 'home')} prefetch={false}>
               {en.notFound.home}
             </Link>
           </p>
           <p className="lead" lang="pl">
             {pl.notFound.title}. {pl.notFound.text}{' '}
-            <Link href="/pl/" prefetch={false}>
+            <Link href={pathFor('pl', 'home')} prefetch={false}>
               {pl.notFound.home}
             </Link>
           </p>

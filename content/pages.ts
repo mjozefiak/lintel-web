@@ -1,3 +1,9 @@
+// The site's locales, with the pages: one registry, with no imports, so `scripts/postbuild.mjs`
+// can read it with plain Node, which resolves neither the `@/` alias nor TS config.
+
+export const locales = ['en', 'pl'] as const;
+export type Locale = (typeof locales)[number];
+
 export type TemplateId =
   | 'home'
   | 'feature'
@@ -275,6 +281,17 @@ type RegisteredPage = Page & { id: PageId };
 
 export const pages: readonly RegisteredPage[] = registry;
 export const publishedPages = pages.filter((page) => page.published);
+
+/** The URL of a page in one language. The only function that builds a page URL (ADR 0004). */
+export function pathFor(locale: Locale, page: PageId): string {
+  const path = pageById(page).path[locale];
+  return path === '' ? `/${locale}/` : `/${locale}/${path}/`;
+}
+
+/** The URL path of every published page in every locale. */
+export const sitePaths: string[] = publishedPages.flatMap((page) =>
+  locales.map((locale) => pathFor(locale, page.id)),
+);
 
 export function pageById(id: PageId): RegisteredPage {
   const page = pages.find((p) => p.id === id);

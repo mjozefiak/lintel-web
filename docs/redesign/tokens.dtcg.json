@@ -119,18 +119,18 @@
       "secondary-dark": {
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.6392, 0.6078, 0.5608],
-          "hex": "#a39b8f"
+          "components": [0.6902, 0.6549, 0.6078],
+          "hex": "#b0a79b"
         },
-        "$description": "BrandPalette.secondaryTextDark (--sec). 6.7:1 on surface-dark."
+        "$description": "BrandPalette.secondaryTextDark (--sec) is #a39b8f; lightened for 4.5:1 on every web background (owner decision 2026-12-13). 7.8:1 on surface-dark."
       },
       "secondary-light": {
         "$value": {
           "colorSpace": "srgb",
-          "components": [0.4196, 0.3922, 0.3529],
-          "hex": "#6b645a"
+          "components": [0.3804, 0.3529, 0.3176],
+          "hex": "#615a51"
         },
-        "$description": "BrandPalette.secondaryTextLight (--sec). 5.3:1 on surface-light."
+        "$description": "BrandPalette.secondaryTextLight (--sec) is #6b645a; darkened for 4.5:1 on every web background (owner decision 2026-12-13). 6.1:1 on surface-light."
       },
       "ok-dark": {
         "$value": {

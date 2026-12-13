@@ -1,6 +1,8 @@
 node_modules/
 .next/
 out/
+# the release lookup of one build (scripts/lookup-release.mjs)
+.release/
 .env*
 !.env.example
 .DS_Store
