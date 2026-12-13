@@ -5,13 +5,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { loadRelease } from '@/lib/release';
-import { APPCAST_CACHE, loadAppcast } from '../../scripts/lib/appcast.mjs';
+import { loadRelease, type ReleaseFetch } from '@/lib/release';
+import { APPCAST_CACHE, readAppcast } from '../../scripts/lib/appcast.mjs';
 import { probeFeed } from '../../scripts/lib/feed-probe.mjs';
 import { buildHeaders, headersFor, parseHeaders } from '../../scripts/lib/headers.mjs';
+import { lookup, selectionFile } from './helpers/selection';
 
 const run = promisify(execFile);
 const script = new URL('../../scripts/postbuild.mjs', import.meta.url).pathname;
+const lookupScript = new URL('../../scripts/lookup-release.mjs', import.meta.url).pathname;
 
 // UTF-8 BOM, non-ASCII, a raw 0xFF byte (invalid UTF-8, so a decode/re-encode changes it), CRLF,
 // a trailing signature comment and no trailing newline.
@@ -64,7 +66,7 @@ const rel = (tag: string, over: Partial<Rel> = {}): Rel => ({
   assets: [dmgAsset, ...(over.assets ?? [])],
 });
 
-describe('loadAppcast', () => {
+describe('update feed', () => {
   const quiet = () => {};
   /** A fake GitHub: `pages` are answered in order through Link headers. */
   const api = (pages: unknown[][], assetBody: Buffer = FEED) =>
@@ -81,8 +83,14 @@ describe('loadAppcast', () => {
       }
       return new Response(new Uint8Array(assetBody));
     });
-  const load = (pages: unknown[][], over: Record<string, unknown> = {}) =>
-    loadAppcast({ repo: 'o/r', fetchImpl: api(pages), warn: quiet, ...over });
+  /** One lookup, then the reader `postbuild.mjs` uses. */
+  const load = async (
+    pages: unknown[][],
+    over: { fetchImpl?: ReleaseFetch; warn?: (m: string) => void } = {},
+  ) => {
+    const built = await lookup({ GITHUB_REPO: 'o/r' }, over.fetchImpl ?? api(pages));
+    return readAppcast(built, over.warn ?? quiet);
+  };
 
   it('returns the exact bytes of the newest release asset', async () => {
     const found = await load([
@@ -140,9 +148,9 @@ describe('loadAppcast', () => {
       feedOnly('v3', [feedAsset(), { ...dmgAsset, state: 'open' }]),
     ]) {
       const pages = [[newer, download], [old]];
-      const fetchImpl = api(pages);
-      expect((await loadRelease({ GITHUB_REPO: 'o/r' }, fetchImpl, quiet)).version).toBe('2');
-      expect((await load(pages))?.tag).toBe('v1');
+      const built = await lookup({ GITHUB_REPO: 'o/r' }, api(pages));
+      expect((await loadRelease(built, quiet)).version).toBe('2');
+      expect(readAppcast(built, quiet)?.tag).toBe('v1');
       expect(await load([[newer, download]])).toBeNull();
       expect(await load([[newer]])).toBeNull();
     }
@@ -156,12 +164,12 @@ describe('loadAppcast', () => {
       assets: [feedAsset()],
     });
     const pages = [[older], [newest]];
-    const fetchImpl = api(pages);
-    expect(await loadRelease({ GITHUB_REPO: 'o/r' }, fetchImpl, quiet)).toMatchObject({
+    const built = await lookup({ GITHUB_REPO: 'o/r' }, api(pages));
+    expect(await loadRelease(built, quiet)).toMatchObject({
       version: '2-beta',
       prerelease: true,
     });
-    expect((await load(pages))?.tag).toBe('v2-beta');
+    expect(readAppcast(built, quiet)?.tag).toBe('v2-beta');
   });
 
   it('stops after five pages', async () => {
@@ -179,11 +187,11 @@ describe('loadAppcast', () => {
 
   it('throws naming the status when GitHub fails, so the build fails', async () => {
     const down = vi.fn(async () => new Response('no', { status: 503 }));
-    await expect(loadAppcast({ repo: 'o/r', fetchImpl: down as never })).rejects.toThrow(/503/);
+    await expect(load([], { fetchImpl: down })).rejects.toThrow(/503/);
     const boom = vi.fn(async () => {
       throw new Error('offline');
     });
-    await expect(loadAppcast({ repo: 'o/r', fetchImpl: boom as never })).rejects.toThrow(/offline/);
+    await expect(load([], { fetchImpl: boom })).rejects.toThrow(/offline/);
   });
 
   it('fails when the download does not match the size or digest GitHub reports', async () => {
@@ -206,15 +214,13 @@ describe('loadAppcast', () => {
         ? new Response(JSON.stringify(releases))
         : new Response(new Uint8Array(FEED));
     });
-    await loadAppcast({ repo: 'o/r', token: 'T', fetchImpl: fetchImpl as never });
+    await lookup({ GITHUB_REPO: 'o/r', GITHUB_TOKEN: 'T' }, fetchImpl);
     expect(seen.api).toBe('Bearer T');
     expect(seen.asset).toBeUndefined();
-    await loadAppcast({
-      repo: 'o/r',
-      token: 'T',
-      apiBase: 'http://127.0.0.1:1',
-      fetchImpl: fetchImpl as never,
-    });
+    await lookup(
+      { GITHUB_REPO: 'o/r', GITHUB_TOKEN: 'T', APPCAST_API_BASE: 'http://127.0.0.1:1' },
+      fetchImpl,
+    );
     expect(seen.api).toBeUndefined();
   });
 });
@@ -248,7 +254,12 @@ describe('scripts/postbuild.mjs feed', () => {
   }
 
   const base = 'https://mock-github.test';
-  const build = (
+  const node = (mock: string, file: string, env: Record<string, string>) =>
+    run('node', ['--import', `data:text/javascript,${encodeURIComponent(mock)}`, file], {
+      env: { ...process.env, SITE_LIVE: '', GITHUB_TOKEN: '', ...env },
+    });
+  /** As `pnpm build` does: the lookup, then postbuild, which may not make any request. */
+  const build = async (
     dir: string,
     env: Record<string, string>,
     releases: unknown = [],
@@ -263,9 +274,10 @@ describe('scripts/postbuild.mjs feed', () => {
         throw new Error('Unexpected request: ' + url);
       };
     `;
-    return run('node', ['--import', `data:text/javascript,${encodeURIComponent(mock)}`, script], {
-      env: { ...process.env, SITE_LIVE: '', GITHUB_TOKEN: '', OUT_DIR: dir, ...env },
-    });
+    const built = { OUT_DIR: dir, RELEASE_SELECTION_FILE: selectionFile(), ...env };
+    await node(mock, lookupScript, built);
+    const offline = `globalThis.fetch = async (url) => { throw new Error('postbuild fetched ' + url); };`;
+    return node(offline, script, built);
   };
 
   it('writes the identical bytes and the feed headers', async () => {

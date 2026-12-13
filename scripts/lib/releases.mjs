@@ -1,5 +1,5 @@
 // Release listing and selection shared by the update feed (`appcast.mjs`) and the download button
-// (`lib/release.ts`). Owner decision of 2026-11-21: both follow the same rule, the newest PUBLISHED
+// (`lib/release.ts`), run once per build by `lookup.mjs`. Owner decision of 2026-11-21: both follow the same rule, the newest PUBLISHED
 // release with an uploaded DMG, including pre-releases and excluding drafts.
 
 export const DEFAULT_API_BASE = 'https://api.github.com';

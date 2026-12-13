@@ -1,0 +1,213 @@
+import { execFile } from 'node:child_process';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { promisify } from 'node:util';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { loadChangelog } from '@/lib/changelog';
+import { fromSnapshot, loadRelease, type ReleaseFetch } from '@/lib/release';
+import { readAppcast } from '../../scripts/lib/appcast.mjs';
+import { writeSelection } from '../../scripts/lib/lookup.mjs';
+import { lookup, selectionFile } from './helpers/selection';
+
+afterEach(() => vi.unstubAllGlobals());
+
+const sha = 'a'.repeat(64);
+const FEED = Buffer.from([0xef, 0xbb, 0xbf, 0x3c, 0x72, 0xff]);
+const asset = (name: string, url: string, size = 90) => ({
+  name,
+  size,
+  state: 'uploaded',
+  browser_download_url: url,
+});
+const release = (version: string) => ({
+  tag_name: `v${version}`,
+  html_url: `https://github.com/o/r/releases/tag/v${version}`,
+  draft: false,
+  prerelease: false,
+  published_at: '2026-12-01T10:00:00Z',
+  assets: [
+    asset('Lintel.dmg', `https://github.com/o/r/releases/download/v${version}/Lintel.dmg`, 1024),
+    asset('Lintel.dmg.sha256', 'https://x.test/sha'),
+    asset('appcast.xml', 'https://x.test/appcast.xml', FEED.length),
+  ],
+});
+
+/** GitHub as it looks when a new release is published right after the first listing. */
+function movingGitHub() {
+  let listings = 0;
+  return vi.fn<ReleaseFetch>(async (url) => {
+    if (url.startsWith('https://api.github.com/'))
+      return Response.json([release(listings++ === 0 ? '1.0.0' : '2.0.0')]);
+    if (url === 'https://x.test/sha') return new Response(sha);
+    return new Response(new Uint8Array(FEED));
+  });
+}
+const down: ReleaseFetch = async () => {
+  throw new Error('network down');
+};
+const env = { GITHUB_REPO: 'o/r' };
+const strict = { ...env, RELEASE_STRICT: '1' };
+
+describe('one release lookup per build', () => {
+  it('gives the download and the feed the same release, from one listing', async () => {
+    const github = movingGitHub();
+    const built = await lookup(env, github);
+    const none = vi.fn<ReleaseFetch>();
+    vi.stubGlobal('fetch', none);
+    const warn = vi.fn();
+    // Read twice each: Next may load the data once per build worker.
+    for (let i = 0; i < 2; i++) {
+      expect(await loadRelease(built, warn)).toMatchObject({
+        version: '1.0.0',
+        sha256: sha,
+        source: 'github',
+      });
+      const feed = readAppcast(built, warn);
+      expect(feed?.tag).toBe('v1.0.0');
+      expect(Buffer.compare(feed!.bytes, FEED)).toBe(0);
+    }
+    expect(none).not.toHaveBeenCalled();
+    expect(warn).not.toHaveBeenCalled();
+    const listings = github.mock.calls.filter(([url]) => url.includes('api.github.com'));
+    expect(listings).toHaveLength(1);
+  });
+
+  it('never writes the token into the file', async () => {
+    const built = await lookup({ ...env, GITHUB_TOKEN: 'secret-token' }, movingGitHub());
+    expect(readFileSync(built.RELEASE_SELECTION_FILE!, 'utf8')).not.toContain('secret-token');
+  });
+
+  it('gives the changelog reader the selected release without another listing', async () => {
+    const built = await lookup(env, movingGitHub());
+    const fetchImpl = vi.fn<ReleaseFetch>();
+    const warn = vi.fn();
+    await expect(loadChangelog(built, fetchImpl, warn)).resolves.toEqual([]);
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('[changelog]'));
+  });
+
+  it('makes no request and leaves no earlier file without a usable GITHUB_REPO', async () => {
+    for (const GITHUB_REPO of [undefined, '', 'o/..']) {
+      const RELEASE_SELECTION_FILE = selectionFile();
+      writeFileSync(RELEASE_SELECTION_FILE, '{}');
+      const fetchImpl = vi.fn<ReleaseFetch>();
+      await writeSelection(
+        { GITHUB_REPO, RELEASE_STRICT: '1', RELEASE_SELECTION_FILE },
+        { fetchImpl, log: () => {} },
+      );
+      expect(fetchImpl).not.toHaveBeenCalled();
+      expect(existsSync(RELEASE_SELECTION_FILE)).toBe(false);
+    }
+  });
+});
+
+describe('failed lookup', () => {
+  const failing: [string, ReleaseFetch][] = [
+    ['the listing', down],
+    [
+      'the checksum download',
+      async (url) => {
+        if (url === 'https://x.test/sha') throw new Error('network down');
+        return Response.json([release('1.0.0')]);
+      },
+    ],
+    [
+      'the feed download',
+      async (url) => {
+        if (url === 'https://x.test/appcast.xml') throw new Error('network down');
+        if (url === 'https://x.test/sha') return new Response(sha);
+        return Response.json([release('1.0.0')]);
+      },
+    ],
+  ];
+
+  it.each(failing)('stops a strict build when %s fails', async (_what, fetchImpl) => {
+    await expect(lookup(strict, fetchImpl)).rejects.toThrow('network down');
+  });
+
+  it('stops a strict build at the lookup on a release it cannot offer', async () => {
+    const offGitHub = { ...release('1.0.0'), html_url: 'https://example.test/notes' };
+    await expect(lookup(strict, async () => Response.json([offGitHub]))).rejects.toThrow(
+      'must use https://github.com',
+    );
+  });
+
+  it('without strict mode falls back to the snapshot and still fails the feed', async () => {
+    const built = await lookup(env, down);
+    const warn = vi.fn();
+    expect(await loadRelease(built, warn)).toEqual(fromSnapshot(env));
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      '[release] network down: using release.snapshot.json.',
+    );
+    expect(() => readAppcast(built, warn)).toThrow('network down');
+  });
+
+  it('keeps a checksum failure to the download and a feed failure to the feed', async () => {
+    const sums = await lookup(env, failing[1]![1]);
+    expect((await loadRelease(sums, vi.fn())).source).toBe('snapshot');
+    const feed = await lookup(env, failing[2]![1]);
+    expect((await loadRelease(feed, vi.fn())).source).toBe('github');
+    expect(() => readAppcast(feed, vi.fn())).toThrow('network down');
+  });
+});
+
+describe('missing selection file', () => {
+  const missing = () => ({ ...env, RELEASE_SELECTION_FILE: selectionFile() });
+  const broken: [string, () => Promise<Record<string, string | undefined>>][] = [
+    ['is absent', async () => missing()],
+    [
+      'is not JSON',
+      async () => {
+        const built = missing();
+        writeFileSync(built.RELEASE_SELECTION_FILE, '{"repo":');
+        return built;
+      },
+    ],
+    [
+      'belongs to another repository',
+      async () => ({ ...(await lookup(env, movingGitHub())), GITHUB_REPO: 'o/other' }),
+    ],
+  ];
+
+  it.each(broken)('fails a strict build when the file %s', async (_what, make) => {
+    const built = { ...(await make()), RELEASE_STRICT: '1' };
+    await expect(loadRelease(built, vi.fn())).rejects.toThrow(/selection\.json.*lookup-release/);
+    expect(() => readAppcast(built, vi.fn())).toThrow(/selection\.json.*lookup-release/);
+  });
+
+  it.each(broken)('is no release data without strict mode when the file %s', async (_w, make) => {
+    const built = await make();
+    const warn = vi.fn();
+    expect(await loadRelease(built, warn)).toEqual(fromSnapshot(built));
+    expect(readAppcast(built, warn)).toBeUndefined();
+    expect(warn).toHaveBeenCalledTimes(2);
+    for (const [message] of warn.mock.calls) expect(message).toContain('lookup-release');
+  });
+});
+
+describe('build scripts', () => {
+  const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'));
+
+  it('look the release up before Next reads it', () => {
+    expect(scripts.build).toBe(
+      'node scripts/lookup-release.mjs && next build && node scripts/postbuild.mjs',
+    );
+    expect(scripts.dev).toBe('node scripts/lookup-release.mjs && next dev');
+  });
+
+  it('exit non-zero with the reason when a strict lookup fails', async () => {
+    const mock = `globalThis.fetch = async () => new Response('no', { status: 503 });`;
+    const run = promisify(execFile)(
+      'node',
+      [
+        '--import',
+        `data:text/javascript,${encodeURIComponent(mock)}`,
+        'scripts/lookup-release.mjs',
+      ],
+      { env: { ...process.env, ...strict, RELEASE_SELECTION_FILE: selectionFile() } },
+    );
+    await expect(run).rejects.toMatchObject({
+      code: 1,
+      stderr: expect.stringMatching(/^\[release\] .*503.*RELEASE_STRICT/),
+    });
+  });
+});

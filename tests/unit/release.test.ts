@@ -4,8 +4,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { Install } from '@/components/sections/Install';
 import { en } from '@/content/en';
 import { pl } from '@/content/pl';
-import { fromSnapshot, loadRelease, megabytes, parseChecksum } from '@/lib/release';
+import { fromSnapshot, megabytes, parseChecksum } from '@/lib/release';
 import { releasePages } from '../../scripts/lib/releases.mjs';
+import { buildRelease } from './helpers/selection';
 
 const sha = 'a'.repeat(64);
 
@@ -50,7 +51,7 @@ const env = { GITHUB_REPO: 'o/r' };
 describe('loadRelease', () => {
   it('reads version, notes URL, size and checksum from the latest stable release', async () => {
     const warn = vi.fn();
-    const info = await loadRelease(
+    const info = await buildRelease(
       env,
       fakeFetch({
         [api]: [release()],
@@ -88,7 +89,7 @@ describe('loadRelease', () => {
         },
       ],
     });
-    const info = await loadRelease(
+    const info = await buildRelease(
       env,
       fakeFetch({ [api]: [odd], 'https://example.test/x.sha': `${sha} x.dmg` }),
       vi.fn(),
@@ -109,14 +110,14 @@ describe('loadRelease', () => {
         },
       ],
     });
-    const info = await loadRelease(env, fakeFetch({ [api]: [noSum] }), warn);
+    const info = await buildRelease(env, fakeFetch({ [api]: [noSum] }), warn);
     expect(info.sha256).toBeNull();
     expect(info.source).toBe('github');
     expect(warn).toHaveBeenCalledOnce();
   });
 
   it('does not trust a malformed checksum file', async () => {
-    const info = await loadRelease(
+    const info = await buildRelease(
       env,
       fakeFetch({
         [api]: [release()],
@@ -129,14 +130,14 @@ describe('loadRelease', () => {
 
   it('falls back to the snapshot when the API fails', async () => {
     const warn = vi.fn();
-    const info = await loadRelease(env, fakeFetch({ [api]: new Error('network down') }), warn);
+    const info = await buildRelease(env, fakeFetch({ [api]: new Error('network down') }), warn);
     expect(info.source).toBe('snapshot');
     expect(info.repo).toBe('o/r');
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('network down'));
   });
 
   it('falls back when GitHub answers with an error status', async () => {
-    const info = await loadRelease(env, fakeFetch({}), vi.fn());
+    const info = await buildRelease(env, fakeFetch({}), vi.fn());
     expect(info.source).toBe('snapshot');
   });
 
@@ -147,7 +148,7 @@ describe('loadRelease', () => {
       prerelease: true,
       published_at: '2026-12-02T10:00:00Z',
     });
-    const info = await loadRelease(
+    const info = await buildRelease(
       env,
       fakeFetch({
         [api]: [release(), beta],
@@ -165,7 +166,7 @@ describe('loadRelease', () => {
 
   it('skips a draft even when it is the newest', async () => {
     const draft = release({ tag_name: 'v9.0.0', draft: true, published_at: null });
-    const info = await loadRelease(
+    const info = await buildRelease(
       env,
       fakeFetch({ [api]: [draft, release()], 'https://example.test/Lintel.dmg.sha256': sha }),
       vi.fn(),
@@ -175,7 +176,7 @@ describe('loadRelease', () => {
 
   it('has a download button when every release is a pre-release', async () => {
     const only = release({ tag_name: 'v0.1.0-beta.2', prerelease: true });
-    const info = await loadRelease(env, fakeFetch({ [api]: [only] }), vi.fn());
+    const info = await buildRelease(env, fakeFetch({ [api]: [only] }), vi.fn());
     expect(info.source).toBe('github');
     expect(info.dmgUrl).toBe('https://github.com/o/r/releases/download/v1.2.3/Lintel.dmg');
   });
@@ -186,7 +187,7 @@ describe('loadRelease', () => {
       published_at: '2026-12-09T00:00:00Z',
       assets: [{ name: 'notes.txt', size: 1, browser_download_url: 'https://example.test/n' }],
     });
-    const info = await loadRelease(env, fakeFetch({ [api]: [noDmg, release()] }), vi.fn());
+    const info = await buildRelease(env, fakeFetch({ [api]: [noDmg, release()] }), vi.fn());
     expect(info.version).toBe('1.2.3');
   });
 
@@ -209,7 +210,7 @@ describe('loadRelease', () => {
         },
       ],
     });
-    const info = await loadRelease(
+    const info = await buildRelease(
       env,
       fakeFetch({
         [api]: [pending, release()],
@@ -249,7 +250,7 @@ describe('loadRelease', () => {
       [api]: [openSum],
       'https://example.test/Lintel.dmg.sha256': `${sha}  Lintel.dmg\n`,
     });
-    const info = await loadRelease(env, spy, warn);
+    const info = await buildRelease(env, spy, warn);
     expect(info).toMatchObject({ source: 'github', sha256: null });
     // The unfinished checksum is never downloaded.
     expect(spy).toHaveBeenCalledOnce();
@@ -258,7 +259,7 @@ describe('loadRelease', () => {
 
   it('falls back to the snapshot when no release has a .dmg or none exists', async () => {
     for (const list of [[], [release({ draft: true })]]) {
-      const info = await loadRelease(env, fakeFetch({ [api]: list }), vi.fn());
+      const info = await buildRelease(env, fakeFetch({ [api]: list }), vi.fn());
       expect(info.source).toBe('snapshot');
     }
   });
@@ -266,7 +267,7 @@ describe('loadRelease', () => {
   it('uses the snapshot without any request when no repository is configured', async () => {
     const fetchSpy = vi.fn();
     const warn = vi.fn();
-    const info = await loadRelease({}, fetchSpy, warn);
+    const info = await buildRelease({}, fetchSpy, warn);
     expect(fetchSpy).not.toHaveBeenCalled();
     expect(info).toEqual(fromSnapshot({}));
     expect(warn).toHaveBeenCalledOnce();
@@ -274,7 +275,7 @@ describe('loadRelease', () => {
 
   it('sends the token only as an Authorization header', async () => {
     const spy = fakeFetch({ [api]: [release()] });
-    await loadRelease({ ...env, GITHUB_TOKEN: 'secret-token' }, spy, vi.fn());
+    await buildRelease({ ...env, GITHUB_TOKEN: 'secret-token' }, spy, vi.fn());
     const call = spy.mock.calls[0] as unknown as [string, { headers: Record<string, string> }];
     expect(call[0]).not.toContain('secret-token');
     expect(call[1].headers.authorization).toBe('Bearer secret-token');
@@ -285,31 +286,33 @@ describe('strict mode (RELEASE_STRICT=1)', () => {
   const strict = { ...env, RELEASE_STRICT: '1' };
 
   it('throws on an API, network or format error instead of using the snapshot', async () => {
-    await expect(loadRelease(strict, fakeFetch({}), vi.fn())).rejects.toThrow(/404|answered/);
+    await expect(buildRelease(strict, fakeFetch({}), vi.fn())).rejects.toThrow(/404|answered/);
     await expect(
-      loadRelease(strict, fakeFetch({ [api]: new Error('network down') }), vi.fn()),
+      buildRelease(strict, fakeFetch({ [api]: new Error('network down') }), vi.fn()),
     ).rejects.toThrow(/network down/);
     await expect(
-      loadRelease(strict, fakeFetch({ [api]: { not: 'an array' } }), vi.fn()),
+      buildRelease(strict, fakeFetch({ [api]: { not: 'an array' } }), vi.fn()),
     ).rejects.toThrow(/not an array/);
   });
 
   it('throws when the selected release has no html_url', async () => {
     const fetchImpl = fakeFetch({ [api]: [release({ html_url: undefined })] });
-    await expect(loadRelease(strict, fetchImpl, vi.fn())).rejects.toThrow('missing tag, notes URL');
+    await expect(buildRelease(strict, fetchImpl, vi.fn())).rejects.toThrow(
+      'missing tag, notes URL',
+    );
   });
 
   it('keeps the snapshot when no published release has a .dmg yet', async () => {
     for (const list of [[], [release({ draft: true })]]) {
-      const info = await loadRelease(strict, fakeFetch({ [api]: list }), vi.fn());
+      const info = await buildRelease(strict, fakeFetch({ [api]: list }), vi.fn());
       expect(info.source).toBe('snapshot');
     }
   });
 
   it('still reads a real release, and non-strict mode is unchanged', async () => {
-    const info = await loadRelease(strict, fakeFetch({ [api]: [release()] }), vi.fn());
+    const info = await buildRelease(strict, fakeFetch({ [api]: [release()] }), vi.fn());
     expect(info.source).toBe('github');
-    const lax = await loadRelease(env, fakeFetch({}), vi.fn());
+    const lax = await buildRelease(env, fakeFetch({}), vi.fn());
     expect(lax.source).toBe('snapshot');
   });
 });
@@ -356,11 +359,11 @@ describe('hardening', () => {
           });
     const fetchImpl = fakeFetch({ [api]: [candidate] });
     const error = 'notes and download URLs must use https://github.com';
-    await expect(loadRelease({ ...env, RELEASE_STRICT: '1' }, fetchImpl, vi.fn())).rejects.toThrow(
+    await expect(buildRelease({ ...env, RELEASE_STRICT: '1' }, fetchImpl, vi.fn())).rejects.toThrow(
       error,
     );
     const warn = vi.fn();
-    await expect(loadRelease(env, fetchImpl, warn)).resolves.toEqual(fromSnapshot(env));
+    await expect(buildRelease(env, fetchImpl, warn)).resolves.toEqual(fromSnapshot(env));
     expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining(error));
   });
 
@@ -393,7 +396,7 @@ describe('hardening', () => {
     ]) {
       const fetchSpy = vi.fn();
       const warn = vi.fn();
-      const info = await loadRelease({ GITHUB_REPO: bad }, fetchSpy, warn);
+      const info = await buildRelease({ GITHUB_REPO: bad }, fetchSpy, warn);
       expect(fetchSpy, bad).not.toHaveBeenCalled();
       expect(info.source).toBe('snapshot');
       expect(info.repo, `${bad} must not reach links`).toBe(fromSnapshot({}).repo);
@@ -406,7 +409,7 @@ describe('hardening', () => {
       [api]: [release()],
       'https://example.test/Lintel.dmg.sha256': `${sha} f`,
     });
-    await loadRelease({ ...env, GITHUB_TOKEN: 'secret-token' }, spy, vi.fn());
+    await buildRelease({ ...env, GITHUB_TOKEN: 'secret-token' }, spy, vi.fn());
     const calls = spy.mock.calls as unknown as Array<[string, { headers: Record<string, string> }]>;
     expect(calls).toHaveLength(2);
     expect(calls[0]?.[1].headers.authorization).toBe('Bearer secret-token');
@@ -418,7 +421,7 @@ describe('hardening', () => {
       [api]: [release()],
       'https://example.test/Lintel.dmg.sha256': `${sha} f`,
     });
-    await loadRelease(env, spy, vi.fn());
+    await buildRelease(env, spy, vi.fn());
     const calls = spy.mock.calls as unknown as Array<[string, { signal?: AbortSignal }]>;
     for (const call of calls) expect(call[1].signal).toBeInstanceOf(AbortSignal);
   });

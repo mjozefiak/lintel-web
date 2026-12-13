@@ -9,6 +9,7 @@ The first public builds are betas. The owner confirmed on 2026-12-12 that a publ
 ## Decision
 
 - The download uses the newest published GitHub release with an uploaded `.dmg`, including pre-releases and excluding drafts. `scripts/lib/releases.mjs` orders the fetched pages together by publication date. The update feed starts its search at the download release and can fall back to an older release.
+- A build looks the releases up once: `scripts/lookup-release.mjs` runs before `next build`, makes every request the download and the feed need, and writes the git-ignored `.release/selection.json`, which `lib/release.ts` and `scripts/lib/appcast.mjs` only read, so both see the same release.
 - A claim can be `shipped` when its feature is in a published release, betas included, **and** someone has checked it there (`verifiedIn`). Claims such as `no-bot` and `speakers` still need that check.
 - A pre-release is labelled "Beta" in both locales. Step 0.10 ships the v7 default while Q2 remains open.
 - The changelog uses the selected download release’s uploaded `CHANGELOG.md` asset. The parser emits headings, lists, bold, code, HTTPS links and plain text. An unreadable changelog yields an empty state and a warning, including in strict mode.

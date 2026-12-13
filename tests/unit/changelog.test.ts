@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { loadChangelog, MAX_CHANGELOG_BYTES, parseChangelog } from '@/lib/changelog';
 import { loadRelease, type ReleaseFetch } from '@/lib/release';
+import { lookup } from './helpers/selection';
 
 const fixture = readFileSync(new URL('../fixtures/CHANGELOG-beta1.md', import.meta.url), 'utf8');
 const env = { GITHUB_REPO: 'o/r', GITHUB_TOKEN: 'test-token', RELEASE_STRICT: '1' };
@@ -170,7 +171,8 @@ describe('loadChangelog', () => {
     const warn = vi.fn();
     const newer = { ...beta, published_at: '2026-11-25T00:00:00Z', assets: [beta.assets[2]!] };
     const fetchImpl = github(undefined, [newer, beta]);
-    expect(await loadChangelog(env, fetchImpl, warn)).toEqual(parseChangelog(fixture));
+    const built = await lookup(env, fetchImpl);
+    expect(await loadChangelog(built, fetchImpl, warn)).toEqual(parseChangelog(fixture));
     expect(fetchImpl).toHaveBeenLastCalledWith(changelogUrl, {
       headers: { 'user-agent': 'lintel-web-build' },
       signal: expect.any(AbortSignal),
@@ -191,9 +193,10 @@ describe('loadChangelog', () => {
   ] as const)('warns and returns empty for %s in strict mode', async (_title, notes) => {
     const warn = vi.fn();
     const fetchImpl = github(notes);
-    await expect(loadChangelog(env, fetchImpl, warn)).resolves.toEqual([]);
+    const built = await lookup(env, fetchImpl);
+    await expect(loadChangelog(built, fetchImpl, warn)).resolves.toEqual([]);
     expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('[changelog]'));
-    await expect(loadRelease(env, fetchImpl, warn)).resolves.toMatchObject({ source: 'github' });
+    await expect(loadRelease(built, warn)).resolves.toMatchObject({ source: 'github' });
   });
 
   it.each([
@@ -202,7 +205,8 @@ describe('loadChangelog', () => {
   ] as const)('warns without requesting a %s changelog', async (_title, assets) => {
     const warn = vi.fn();
     const fetchImpl = github(undefined, [{ ...beta, assets: [...assets] }]);
-    expect(await loadChangelog(env, fetchImpl, warn)).toEqual([]);
+    const built = await lookup(env, fetchImpl);
+    expect(await loadChangelog(built, fetchImpl, warn)).toEqual([]);
     expect(fetchImpl.mock.calls.map(([url]) => url)).not.toContain(changelogUrl);
     expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('[changelog]'));
   });
@@ -214,7 +218,8 @@ describe('loadChangelog', () => {
       { ...beta.assets[2]!, size: MAX_CHANGELOG_BYTES + 1 },
     ];
     const fetchImpl = github(undefined, [{ ...beta, assets }]);
-    await expect(loadChangelog(env, fetchImpl, warn)).resolves.toEqual([]);
+    const built = await lookup(env, fetchImpl);
+    await expect(loadChangelog(built, fetchImpl, warn)).resolves.toEqual([]);
     expect(fetchImpl.mock.calls.map(([url]) => url)).not.toContain(changelogUrl);
     expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('size limit'));
   });
@@ -225,13 +230,9 @@ describe('loadChangelog', () => {
       headers: { 'content-length': String(MAX_CHANGELOG_BYTES + 1) },
     });
     const getReader = vi.spyOn(response.body!, 'getReader');
-    await expect(
-      loadChangelog(
-        env,
-        github(() => response),
-        warn,
-      ),
-    ).resolves.toEqual([]);
+    const fetchImpl = github(() => response);
+    const built = await lookup(env, fetchImpl);
+    await expect(loadChangelog(built, fetchImpl, warn)).resolves.toEqual([]);
     expect(getReader).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('size limit'));
   });
@@ -247,13 +248,9 @@ describe('loadChangelog', () => {
       else controller.close();
     });
     const body = new ReadableStream({ pull, cancel }, { highWaterMark: 0 });
-    await expect(
-      loadChangelog(
-        env,
-        github(() => new Response(body)),
-        warn,
-      ),
-    ).resolves.toEqual([]);
+    const fetchImpl = github(() => new Response(body));
+    const built = await lookup(env, fetchImpl);
+    await expect(loadChangelog(built, fetchImpl, warn)).resolves.toEqual([]);
     expect(cancel).toHaveBeenCalledOnce();
     expect(pull).toHaveBeenCalledTimes(2);
     expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('size limit'));

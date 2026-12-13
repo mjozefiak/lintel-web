@@ -1,4 +1,5 @@
-import { getReleaseData, loadReleaseData, REQUEST_TIMEOUT_MS, type ReleaseFetch } from './release';
+import type { ReleaseFetch } from '../scripts/lib/releases.mjs';
+import { getReleaseData, loadReleaseData } from './release';
 
 export type Inline =
   { type: 'text' | 'bold' | 'code'; text: string } | { type: 'link'; text: string; href: string };
@@ -12,6 +13,8 @@ export type Block =
 export type ChangelogEntry = { version: string; date: string; beta: boolean; blocks: Block[] };
 
 export const MAX_CHANGELOG_BYTES = 256 * 1024;
+/** Network calls must not be able to stall a build: Next gives static generation 60 seconds. */
+const REQUEST_TIMEOUT_MS = 10_000;
 
 const RELEASE_HEADING =
   /^##[ \t]+\[v?(\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?)\][ \t]+-[ \t]+(\d{4}-\d{2}-\d{2})(?:[ \t]+\[YANKED\])?[ \t]*$/;
@@ -183,7 +186,7 @@ export function loadChangelog(
   fetchImpl: ReleaseFetch = fetch,
   warn = warnChangelog,
 ): Promise<ChangelogEntry[]> {
-  return readChangelog(loadReleaseData(env, fetchImpl, warn), fetchImpl, warn);
+  return readChangelog(loadReleaseData(env, warn), fetchImpl, warn);
 }
 
 export function getChangelog(): Promise<ChangelogEntry[]> {
