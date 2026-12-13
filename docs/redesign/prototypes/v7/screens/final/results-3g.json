@@ -1,0 +1,462 @@
+{
+  "desktop": [
+    {
+      "name": "load: Hum in the hero, no hop",
+      "pass": true,
+      "info": "hero"
+    },
+    {
+      "name": "load: band calm (4 px dots, no path), asleep",
+      "pass": true,
+      "info": {
+        "barMax": 4,
+        "line": 0,
+        "frames": 1
+      }
+    },
+    {
+      "name": "load: button hidden",
+      "pass": true
+    },
+    {
+      "name": "hop: an arc (rises above its start, then falls to the seat)",
+      "pass": true,
+      "info": {
+        "start": -666,
+        "peak": -706
+      }
+    },
+    {
+      "name": "hop: squash and stretch",
+      "pass": true,
+      "info": {
+        "minY": 0.68,
+        "maxY": 1.18
+      }
+    },
+    {
+      "name": "hop: lands centred in the band gap",
+      "pass": true,
+      "info": [
+        [
+          720,
+          537,
+          100
+        ],
+        [
+          720,
+          537
+        ]
+      ]
+    },
+    {
+      "name": "band: silent until Hum lands",
+      "pass": true,
+      "info": 0
+    },
+    {
+      "name": "band: sound reaches near bars before far ones",
+      "pass": true,
+      "info": {
+        "k0": 150,
+        "k10": 317,
+        "k20": 517,
+        "k30": 683,
+        "k45": 983,
+        "k60": 1217
+      }
+    },
+    {
+      "name": "band: singing (state, bars, path)",
+      "pass": true,
+      "info": {
+        "barMax": 47.8
+      }
+    },
+    {
+      "name": "band: Hum stays glued to the seat while scrolling",
+      "pass": true
+    },
+    {
+      "name": "corner: Hum sits in the visible button",
+      "pass": true,
+      "info": {
+        "x": 1364,
+        "y": 824,
+        "width": 56,
+        "height": 56
+      }
+    },
+    {
+      "name": "corner: inside the viewport",
+      "pass": true
+    },
+    {
+      "name": "corner: no footer content under the button at the end of the page",
+      "pass": true,
+      "info": []
+    },
+    {
+      "name": "corner: Tab reaches a named button with a focus ring",
+      "pass": true,
+      "info": {
+        "id": "totop",
+        "name": "Back to top",
+        "tag": "BUTTON",
+        "outline": "solid 2px"
+      }
+    },
+    {
+      "name": "Enter: page at the top, Hum back in the hero",
+      "pass": true,
+      "info": {
+        "y": 0
+      }
+    },
+    {
+      "name": "Enter: button hidden, focus on the logo link",
+      "pass": true,
+      "info": "brand"
+    },
+    {
+      "name": "band settled again (dots, no path)",
+      "pass": true,
+      "info": {
+        "barMax": 4,
+        "line": 0
+      }
+    },
+    {
+      "name": "scroll up: corner to band, button hidden",
+      "pass": true
+    },
+    {
+      "name": "scroll up: band to hero",
+      "pass": true
+    },
+    {
+      "name": "click: back to the top",
+      "pass": true,
+      "info": 0
+    },
+    {
+      "name": "rapid scrolling: one Hum, right seat, nothing stuck",
+      "pass": true
+    },
+    {
+      "name": "CLS 0 over the whole journey (input-flagged shifts included)",
+      "pass": true,
+      "info": [
+        0,
+        []
+      ]
+    },
+    {
+      "name": "no console errors or warnings, no outside requests",
+      "pass": true,
+      "info": []
+    }
+  ],
+  "desktop modes": [
+    {
+      "name": "PL, light: button and footer link in Polish, no errors",
+      "pass": true,
+      "info": [
+        [
+          "Wróć na górę",
+          "Wróć na górę"
+        ],
+        []
+      ]
+    },
+    {
+      "name": "reduced motion: instant swap into the band, 0 animations, static singing frame",
+      "pass": true,
+      "info": {
+        "an": 0,
+        "frames": 0
+      }
+    },
+    {
+      "name": "reduced motion: instant swap into the corner",
+      "pass": true
+    },
+    {
+      "name": "reduced motion: instant return to the top",
+      "pass": true,
+      "info": [
+        0,
+        "hero",
+        "brand"
+      ]
+    },
+    {
+      "name": "reduced motion: no errors",
+      "pass": true,
+      "info": []
+    },
+    {
+      "name": "paused: instant swap, band frozen",
+      "pass": true
+    },
+    {
+      "name": "no JS: Hum in the hero, plain footer link to #top, no button",
+      "pass": true
+    },
+    {
+      "name": "deep link #download: Hum starts in the corner",
+      "pass": true,
+      "info": "corner"
+    },
+    {
+      "name": "reload mid-page: corner again",
+      "pass": true,
+      "info": [
+        8985,
+        8985
+      ]
+    }
+  ],
+  "mobile": [
+    {
+      "name": "load: Hum in the hero, no hop",
+      "pass": true,
+      "info": "hero"
+    },
+    {
+      "name": "load: band calm (4 px dots, no path), asleep",
+      "pass": true,
+      "info": {
+        "barMax": 4,
+        "line": 0,
+        "frames": 0
+      }
+    },
+    {
+      "name": "load: button hidden",
+      "pass": true
+    },
+    {
+      "name": "hop: an arc (rises above its start, then falls to the seat)",
+      "pass": true,
+      "info": {
+        "start": -772,
+        "peak": -821
+      }
+    },
+    {
+      "name": "hop: squash and stretch",
+      "pass": true,
+      "info": {
+        "minY": 0.68,
+        "maxY": 1.18
+      }
+    },
+    {
+      "name": "hop: lands centred in the band gap",
+      "pass": true,
+      "info": [
+        [
+          195,
+          507.4,
+          92
+        ],
+        [
+          195,
+          507.40625
+        ]
+      ]
+    },
+    {
+      "name": "band: silent until Hum lands",
+      "pass": true,
+      "info": 0
+    },
+    {
+      "name": "band: sound reaches near bars before far ones",
+      "pass": true,
+      "info": {
+        "k0": 150,
+        "k10": 317,
+        "k20": 517,
+        "k30": 683,
+        "k45": 983,
+        "k60": 1216
+      }
+    },
+    {
+      "name": "band: singing (state, bars, path)",
+      "pass": true,
+      "info": {
+        "barMax": 47.8
+      }
+    },
+    {
+      "name": "band: Hum stays glued to the seat while scrolling",
+      "pass": true
+    },
+    {
+      "name": "corner: Hum sits in the visible button",
+      "pass": true,
+      "info": {
+        "x": 334,
+        "y": 784,
+        "width": 48,
+        "height": 48
+      }
+    },
+    {
+      "name": "corner: inside the viewport",
+      "pass": true
+    },
+    {
+      "name": "corner: no footer content under the button at the end of the page",
+      "pass": true,
+      "info": []
+    },
+    {
+      "name": "corner: Tab reaches a named button with a focus ring",
+      "pass": true,
+      "info": {
+        "id": "totop",
+        "name": "Back to top",
+        "tag": "BUTTON",
+        "outline": "solid 2px"
+      }
+    },
+    {
+      "name": "Enter: page at the top, Hum back in the hero",
+      "pass": true,
+      "info": {
+        "y": 0
+      }
+    },
+    {
+      "name": "Enter: button hidden, focus on the logo link",
+      "pass": true,
+      "info": "brand"
+    },
+    {
+      "name": "band settled again (dots, no path)",
+      "pass": true,
+      "info": {
+        "barMax": 4,
+        "line": 0
+      }
+    },
+    {
+      "name": "scroll up: corner to band, button hidden",
+      "pass": true
+    },
+    {
+      "name": "scroll up: band to hero",
+      "pass": true
+    },
+    {
+      "name": "click: back to the top",
+      "pass": true,
+      "info": 0
+    },
+    {
+      "name": "rapid scrolling: one Hum, right seat, nothing stuck",
+      "pass": true
+    },
+    {
+      "name": "CLS 0 over the whole journey (input-flagged shifts included)",
+      "pass": true,
+      "info": [
+        0,
+        []
+      ]
+    },
+    {
+      "name": "no console errors or warnings, no outside requests",
+      "pass": true,
+      "info": []
+    }
+  ],
+  "mobile modes": [
+    {
+      "name": "stopped at the trigger: band waits, calm, while Hum is below the fold",
+      "pass": true,
+      "info": {
+        "hum": [
+          195,
+          867.4,
+          92
+        ],
+        "barMax": 4
+      }
+    },
+    {
+      "name": "scrolled into view: the reveal starts from Hum (near bars up, far bars still dots)",
+      "pass": true,
+      "info": [
+        61.3,
+        4
+      ]
+    },
+    {
+      "name": "PL, light: button and footer link in Polish, no errors",
+      "pass": true,
+      "info": [
+        [
+          "Wróć na górę",
+          "Wróć na górę"
+        ],
+        []
+      ]
+    },
+    {
+      "name": "reduced motion: instant swap into the band, 0 animations, static singing frame",
+      "pass": true,
+      "info": {
+        "an": 0,
+        "frames": 0
+      }
+    },
+    {
+      "name": "reduced motion: instant swap into the corner",
+      "pass": true
+    },
+    {
+      "name": "reduced motion: instant return to the top",
+      "pass": true,
+      "info": [
+        0,
+        "hero",
+        "brand"
+      ]
+    },
+    {
+      "name": "reduced motion: no errors",
+      "pass": true,
+      "info": []
+    },
+    {
+      "name": "paused: instant swap, band frozen",
+      "pass": true
+    },
+    {
+      "name": "no JS: Hum in the hero, plain footer link to #top, no button",
+      "pass": true
+    },
+    {
+      "name": "deep link #download: Hum starts in the corner",
+      "pass": true,
+      "info": "corner"
+    },
+    {
+      "name": "reload mid-page: corner again",
+      "pass": true,
+      "info": [
+        12576,
+        12576
+      ]
+    },
+    {
+      "name": "open menu hides the button",
+      "pass": true
+    }
+  ]
+}

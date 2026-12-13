@@ -1,0 +1,17 @@
+/* Lintel mascot base (shared by every concept). Colours only from tokens.dtcg.json. */
+.mx{overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round;-webkit-tap-highlight-color:transparent}
+/* theme-adaptive (site tokens, with dark fallbacks) */
+.f-ink{fill:var(--text-primary,#f1eee9)}.s-ink{stroke:var(--text-primary,#f1eee9)}
+.f-acc{fill:var(--accent-fill,#6bbdab)}.s-acc{stroke:var(--accent-fill,#6bbdab)}
+.f-on{fill:var(--accent-on,#161310)}.s-on{stroke:var(--accent-on,#161310)}
+.f-qt{fill:var(--text-secondary,#a39b8f)}.s-qt{stroke:var(--text-secondary,#a39b8f)}
+.f-err{fill:var(--status-error,#ff6961)}.s-err{stroke:var(--status-error,#ff6961)}
+.f-card{fill:var(--surface-card,#26221e)}.s-pg{stroke:var(--surface-page,#161310)}
+/* fixed palette (same in both themes: the character keeps its look) */
+.f-cream{fill:#f1eee9}.s-cream{stroke:#f1eee9}.f-coal{fill:#161310}
+.f-teal{fill:#6bbdab}.s-teal{stroke:#6bbdab}.f-deep{fill:#267c6c}
+.f-line{fill:#191610}.f-crim{fill:#d70015}.s-line{stroke:#191610}.s-red{stroke:#ff6961}.f-red{fill:#ff6961}
+/* motion switches */
+.mx[data-paused] *,.mx[data-off] *{animation-play-state:paused!important}
+.mx[data-motion=reduce] *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.mx:not([data-motion=full]) *{animation:none!important;transition:none!important}}

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-thinking" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path opacity=".35" class="m-quiet m-track" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>,<path class="m-ink m-half" d="M120.75 6.95A28 28 0 0 1 147.8 53.8L137.19 43.19A13 13 0 0 0 124.64 21.44Z"/>,<path class="m-ink m-sweep" d="M120.75 6.95A28 28 0 0 1 155.05 26.75L140.56 30.64A13 13 0 0 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="110" cy="140" r="12"/>
+<circle class="m-ink" cx="166" cy="140" r="12"/>
+<path class="m-quiet" d="M118.5 186h19a4.5 4.5 0 0 1 4.5 4.5v0a4.5 4.5 0 0 1 -4.5 4.5h-19a4.5 4.5 0 0 1 -4.5 -4.5v0a4.5 4.5 0 0 1 4.5 -4.5Z"/>
+</svg>

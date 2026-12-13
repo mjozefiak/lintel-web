@@ -1,0 +1,78 @@
+/* Concept A · Hum. Transform and opacity only. Base styles are the static (reduced-motion) frame. */
+.mx-hum .rig,.mx-hum .lean,.mx-hum .amp,.mx-hum .body{transform-origin:64px 108px}
+.mx-hum .h-sw,.mx-hum .h-arc,.mx-hum .h-rip,.mx-hum .h-rip>*{transform-origin:64px 64px}
+.mx-hum .eye,.mx-hum .eye>*,.mx-hum .h-ok,.mx-hum .sp>*,.mx-hum .zz>*,.mx-hum .h-card{transform-box:fill-box;transform-origin:center}
+.mx-hum .face path{stroke-width:5}.mx-hum .face .h-wob{stroke-width:3.5}
+.mx-hum .e-happy,.mx-hum .e-shut,.mx-hum .e-dot,.mx-hum .h-smile,.mx-hum .h-wob,.mx-hum .h-rip,.mx-hum .h-ring,.mx-hum .h-err,.mx-hum .h-card,.mx-hum .h-ok,.mx-hum .sp,.mx-hum .zz{opacity:0}
+.mx-hum .gaze,.mx-hum .eye,.mx-hum .eye>*,.mx-hum .rig,.mx-hum .face>*>path,.mx-hum>g:not(.rig){transition:opacity .2s,transform .4s cubic-bezier(.3,1.5,.5,1)}
+.mx-hum .amp{transition:transform .12s}
+/* pointer follow (vars written by core.js) */
+.mx-hum .lean{transform:rotate(calc(var(--lx,0)*5deg))}
+.mx-hum .face{transform:translate(calc(var(--lx,0)*7px),calc(var(--ly,0)*6px))}
+/* ambient: breathe, blink, inner light, glance around when nobody is pointing */
+.mx-hum .body{animation:h-br 4s ease-in-out infinite}
+.mx-hum .e-open{animation:h-bl 5.5s var(--bd,0s) infinite}
+.mx-hum .h-sw{animation:h-spin 9s linear infinite}
+.mx-hum[data-state=idle]:not(.is-track) .gaze{animation:h-la 9s ease-in-out infinite}
+@keyframes h-br{50%{transform:scale(1.03,.97)}}
+@keyframes h-bl{0%,93%,100%{transform:none}95%{transform:scaleY(.1)}}
+@keyframes h-spin{to{transform:rotate(360deg)}}
+@keyframes h-la{0%,30%,100%{transform:none}38%,50%{transform:translate(-8px,2px)}58%,72%{transform:translate(7px,-4px)}}
+/* listening: the orb swells with the voice, ripples come in */
+.mx-hum[data-state=listening] .h-rip{opacity:1;transform:scale(calc(1 + var(--amp,0)*.08))}
+.mx-hum .h-r1{transform:scale(1.1);opacity:.55}.mx-hum .h-r2{transform:scale(1.22);opacity:.25}
+.mx-hum[data-state=listening] .h-rip>*{animation:h-rp 1.8s ease-out infinite}
+.mx-hum[data-state=listening] .h-r2{animation-delay:-.9s}
+@keyframes h-rp{from{transform:scale(1);opacity:.75}to{transform:scale(1.34);opacity:0}}
+.mx-hum[data-state=listening] .amp{transform:scale(calc(1 + var(--amp,0)*.08))}
+.mx-hum[data-state=listening] .eye{transform:scale(1.12,1.16)}
+.mx-hum[data-state=listening] .gaze{transform:translateY(-2px)}
+/* thinking: looks up, squints, the app's ring sweeps around */
+.mx-hum[data-state=thinking] .h-ring{opacity:1}
+.mx-hum[data-state=thinking] .h-arc{animation:h-spin 1.1s linear infinite}
+.mx-hum[data-state=thinking] .gaze{transform:translate(6px,-8px)}
+.mx-hum[data-state=thinking] .er{transform:scaleY(.55)}
+.mx-hum[data-state=thinking] .rig{animation:h-tk 2.4s ease-in-out infinite}
+@keyframes h-tk{50%{transform:rotate(-5deg)}}
+/* acting: nods and sends follow-up cards out */
+.mx-hum[data-state=acting] .h-card{opacity:1;animation:h-cd 1.6s ease-in-out infinite}
+@keyframes h-cd{0%{transform:translate(-20px,6px) scale(.4);opacity:0}25%{opacity:1}60%{transform:none;opacity:1}100%{transform:translate(12px,-14px) scale(.9);opacity:0}}
+.mx-hum[data-state=acting] .gaze{transform:translate(9px,3px)}
+.mx-hum[data-state=acting] .rig{animation:h-nd 1.6s ease-in-out infinite}
+@keyframes h-nd{20%{transform:translateY(4px)}40%{transform:none}}
+/* done: happy eyes, hop, check, sparkles */
+.mx-hum[data-state=done] .e-open,.mx-hum[data-state=sleeping] .e-open,.mx-hum[data-state=error] .e-open{opacity:0}
+.mx-hum[data-state=done] .e-happy,.mx-hum[data-state=done] .h-smile,.mx-hum[data-state=done] .h-ok,.mx-hum[data-state=done] .sp{opacity:1}
+.mx-hum[data-state=done] .rig{animation:h-hop .8s cubic-bezier(.3,.7,.4,1),h-sway 3s .8s ease-in-out infinite}
+@keyframes h-hop{15%{transform:translateY(2px) scale(1.07,.9)}45%{transform:translateY(-14px) scale(.95,1.06)}75%{transform:scale(1.04,.96)}}
+@keyframes h-sway{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.mx-hum[data-state=done] .h-ok{animation:h-pop .45s .3s both cubic-bezier(.3,1.6,.5,1)}
+@keyframes h-pop{from{transform:scale(0)}}
+.mx-hum[data-state=done] .sp>*{animation:h-tw 1.6s ease-in-out infinite}
+.mx-hum .sp>:nth-child(2){animation-delay:-.5s}.mx-hum .sp>:nth-child(3){animation-delay:-1s}
+@keyframes h-tw{50%{transform:scale(.4) rotate(45deg);opacity:.4}}
+/* sleeping: shut eyes, sinks, slow deep breath, z's */
+.mx-hum[data-state=sleeping] .e-shut,.mx-hum[data-state=sleeping] .zz{opacity:1}
+.mx-hum[data-state=sleeping] .face{transform:none}
+.mx-hum[data-state=sleeping] .gaze{transform:translateY(5px)}
+.mx-hum[data-state=sleeping] .rig{transform:translateY(4px)}
+.mx-hum[data-state=sleeping] .body{animation:h-br2 6s ease-in-out infinite}
+@keyframes h-br2{50%{transform:scale(1.05,.94)}}
+.mx-hum[data-state=sleeping] .zz>*{animation:h-z 3s linear infinite}
+.mx-hum .zz>:last-child{animation-delay:-1.5s}
+@keyframes h-z{from{transform:translate(-6px,10px) scale(.5);opacity:0}30%{opacity:1}to{transform:translate(6px,-8px) scale(1.1);opacity:0}}
+/* error: dazed, deflated, tilted, the app's error ring */
+.mx-hum[data-state=error] .e-dot,.mx-hum[data-state=error] .h-wob,.mx-hum[data-state=error] .h-err{opacity:1}
+.mx-hum[data-state=error] .gaze{transform:translate(-6px,6px)}
+.mx-hum[data-state=error] .er{transform:scale(.65)}
+.mx-hum[data-state=error] .rig{transform:rotate(-10deg) translateY(4px);animation:h-shk .5s}
+@keyframes h-shk{25%{transform:rotate(-10deg) translate(-4px,4px)}50%{transform:rotate(-10deg) translate(4px,4px)}75%{transform:rotate(-10deg) translate(-2px,4px)}}
+.mx-hum[data-state=error] .amp{transform:scale(1.05,.92)}
+/* reactions */
+.mx-hum.is-near[data-state=idle] .eye{transform:scale(1.15)}
+.mx-hum.is-poke .amp,.mx-hum.is-wake .amp{animation:h-sq .6s}
+@keyframes h-sq{25%{transform:scale(1.14,.84)}55%{transform:scale(.94,1.08)}80%{transform:scale(1.03,.98)}}
+.mx-hum.is-poke .e-open,.mx-hum.is-poke .e-dot,.mx-hum.is-poke .e-shut{opacity:0}.mx-hum.is-poke .e-happy{opacity:1}
+/* reduced motion: the app's static half ring */
+.mx-hum[data-motion=reduce] .h-arc{stroke-dasharray:50 50}
+@media (prefers-reduced-motion:reduce){.mx-hum:not([data-motion=full]) .h-arc{stroke-dasharray:50 50}}

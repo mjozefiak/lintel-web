@@ -1,0 +1,372 @@
+[
+  {
+    "g": "docs",
+    "name": "every checklist line is in SHAPE-v6",
+    "pass": true,
+    "info": []
+  },
+  {
+    "g": "docs",
+    "name": "every name on the page is in the checklist",
+    "pass": true,
+    "info": []
+  },
+  {
+    "g": "desktop",
+    "name": "marquee runs in view",
+    "pass": true
+  },
+  {
+    "g": "desktop",
+    "name": "pause button: clipped away, not clickable, in the tab order, not display:none, not in aria-hidden",
+    "pass": true,
+    "info": {
+      "clip": "inset(50%)",
+      "hit": false,
+      "d": "flex",
+      "v": "visible",
+      "t": 0,
+      "hid": false,
+      "ariaHid": false
+    }
+  },
+  {
+    "g": "desktop",
+    "name": "no visible pause control",
+    "pass": true
+  },
+  {
+    "g": "desktop",
+    "name": "hover pauses",
+    "pass": true
+  },
+  {
+    "g": "desktop",
+    "name": "leaving resumes",
+    "pass": true
+  },
+  {
+    "g": "desktop",
+    "name": "reachable with Tab",
+    "pass": true
+  },
+  {
+    "g": "desktop",
+    "name": "focus pauses, not pressed",
+    "pass": true
+  },
+  {
+    "g": "desktop",
+    "name": "focused button is visible over the strip",
+    "pass": true,
+    "info": {
+      "x": 1132.4375,
+      "y": 474.484375,
+      "width": 147.5625,
+      "height": 32
+    }
+  },
+  {
+    "g": "desktop",
+    "name": "press: paused, aria-pressed=true",
+    "pass": true
+  },
+  {
+    "g": "desktop",
+    "name": "stays paused after blur",
+    "pass": true
+  },
+  {
+    "g": "desktop",
+    "name": "press again: resumes while focused, aria-pressed=false",
+    "pass": true
+  },
+  {
+    "g": "desktop",
+    "name": "showing the button does not change the layout",
+    "pass": true
+  },
+  {
+    "g": "desktop",
+    "name": "global motion toggle pauses it",
+    "pass": true
+  },
+  {
+    "g": "desktop",
+    "name": "button resumes from the global pause",
+    "pass": true
+  },
+  {
+    "g": "desktop",
+    "name": "off screen: paused",
+    "pass": true
+  },
+  {
+    "g": "desktop",
+    "name": "marquee marks are one colour (the text colour)",
+    "pass": true
+  },
+  {
+    "g": "desktop",
+    "name": "no style attribute in both sections",
+    "pass": true
+  },
+  {
+    "g": "desktop",
+    "name": "arrows walk all 17 options across groups and wrap, one tab stop, settings follow",
+    "pass": true,
+    "info": 17
+  },
+  {
+    "g": "desktop",
+    "name": "ArrowLeft wraps back to the last group",
+    "pass": true
+  },
+  {
+    "g": "desktop",
+    "name": "Hum reacts to a pick",
+    "pass": true,
+    "info": 10
+  },
+  {
+    "g": "desktop",
+    "name": "Connect toggles",
+    "pass": true
+  },
+  {
+    "g": "desktop",
+    "name": "calls have no Connect",
+    "pass": true
+  },
+  {
+    "g": "desktop",
+    "name": "no duplicate ids, no missing symbols",
+    "pass": true,
+    "info": {
+      "dup": [],
+      "miss": [],
+      "wide": 0,
+      "over": [],
+      "small": 0
+    }
+  },
+  {
+    "g": "desktop",
+    "name": "no horizontal overflow",
+    "pass": true,
+    "info": []
+  },
+  {
+    "g": "desktop",
+    "name": "targets at least 24 px high",
+    "pass": true
+  },
+  {
+    "g": "desktop",
+    "name": "PL: button label, credits and link target",
+    "pass": true,
+    "info": [
+      "Wstrzymaj animację",
+      "pl",
+      "Logo llama.cpp: github.com/ggml-org/llama-brandLogo ChatGPT to znak OpenAI. Pozostałe nazwy i loga należą do ich właścicieli, którzy nie sponsorują ani nie wspierają Lintela.",
+      "/pl/integracje/",
+      "Pause animation",
+      "/en/integrations/"
+    ]
+  },
+  {
+    "g": "desktop",
+    "name": "CLS 0, no console errors, no outside requests",
+    "pass": true,
+    "info": [
+      0,
+      [],
+      [],
+      []
+    ]
+  },
+  {
+    "g": "desktop",
+    "name": "hero Pause, Replay and Skip are there and Pause toggles",
+    "pass": true
+  },
+  {
+    "g": "desktop",
+    "name": "reduced motion: static strip",
+    "pass": true
+  },
+  {
+    "g": "mobile",
+    "name": "marquee runs in view",
+    "pass": true
+  },
+  {
+    "g": "mobile",
+    "name": "pause button: clipped away, not clickable, in the tab order, not display:none, not in aria-hidden",
+    "pass": true,
+    "info": {
+      "clip": "inset(50%)",
+      "hit": false,
+      "d": "flex",
+      "v": "visible",
+      "t": 0,
+      "hid": false,
+      "ariaHid": false
+    }
+  },
+  {
+    "g": "mobile",
+    "name": "no visible pause control",
+    "pass": true
+  },
+  {
+    "g": "mobile",
+    "name": "reachable with Tab",
+    "pass": true
+  },
+  {
+    "g": "mobile",
+    "name": "focus pauses, not pressed",
+    "pass": true
+  },
+  {
+    "g": "mobile",
+    "name": "focused button is visible over the strip",
+    "pass": true,
+    "info": {
+      "x": 222.4375,
+      "y": 445.515625,
+      "width": 147.5625,
+      "height": 32
+    }
+  },
+  {
+    "g": "mobile",
+    "name": "press: paused, aria-pressed=true",
+    "pass": true
+  },
+  {
+    "g": "mobile",
+    "name": "stays paused after blur",
+    "pass": true
+  },
+  {
+    "g": "mobile",
+    "name": "press again: resumes while focused, aria-pressed=false",
+    "pass": true
+  },
+  {
+    "g": "mobile",
+    "name": "showing the button does not change the layout",
+    "pass": true
+  },
+  {
+    "g": "mobile",
+    "name": "global motion toggle pauses it",
+    "pass": true
+  },
+  {
+    "g": "mobile",
+    "name": "button resumes from the global pause",
+    "pass": true
+  },
+  {
+    "g": "mobile",
+    "name": "off screen: paused",
+    "pass": true
+  },
+  {
+    "g": "mobile",
+    "name": "marquee marks are one colour (the text colour)",
+    "pass": true
+  },
+  {
+    "g": "mobile",
+    "name": "no style attribute in both sections",
+    "pass": true
+  },
+  {
+    "g": "mobile",
+    "name": "arrows walk all 17 options across groups and wrap, one tab stop, settings follow",
+    "pass": true,
+    "info": 17
+  },
+  {
+    "g": "mobile",
+    "name": "ArrowLeft wraps back to the last group",
+    "pass": true
+  },
+  {
+    "g": "mobile",
+    "name": "Hum reacts to a pick",
+    "pass": true,
+    "info": 16
+  },
+  {
+    "g": "mobile",
+    "name": "Connect toggles",
+    "pass": true
+  },
+  {
+    "g": "mobile",
+    "name": "calls have no Connect",
+    "pass": true
+  },
+  {
+    "g": "mobile",
+    "name": "no duplicate ids, no missing symbols",
+    "pass": true,
+    "info": {
+      "dup": [],
+      "miss": [],
+      "wide": 0,
+      "over": [],
+      "small": 0
+    }
+  },
+  {
+    "g": "mobile",
+    "name": "no horizontal overflow",
+    "pass": true,
+    "info": []
+  },
+  {
+    "g": "mobile",
+    "name": "targets at least 24 px high",
+    "pass": true
+  },
+  {
+    "g": "mobile",
+    "name": "PL: button label, credits and link target",
+    "pass": true,
+    "info": [
+      "Wstrzymaj animację",
+      "pl",
+      "Logo llama.cpp: github.com/ggml-org/llama-brandLogo ChatGPT to znak OpenAI. Pozostałe nazwy i loga należą do ich właścicieli, którzy nie sponsorują ani nie wspierają Lintela.",
+      "/pl/integracje/",
+      "Pause animation",
+      "/en/integrations/"
+    ]
+  },
+  {
+    "g": "mobile",
+    "name": "CLS 0, no console errors, no outside requests",
+    "pass": true,
+    "info": [
+      0,
+      [],
+      [],
+      []
+    ]
+  },
+  {
+    "g": "mobile",
+    "name": "hero Pause, Replay and Skip are there and Pause toggles",
+    "pass": true
+  },
+  {
+    "g": "mobile",
+    "name": "reduced motion: static strip",
+    "pass": true
+  }
+]

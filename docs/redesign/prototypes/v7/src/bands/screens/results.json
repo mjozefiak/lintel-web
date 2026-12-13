@@ -1,0 +1,269 @@
+{
+  "date": "2026-12-11",
+  "chrome": "158.0.8127.109",
+  "bands": {
+    "1": {
+      "height_desktop": {
+        "jsOff": 184,
+        "mounted": 184,
+        "pl": 184,
+        "unmounted": 184,
+        "stable": true
+      },
+      "staticMatch_desktop": {
+        "pixels": 266400,
+        "diff": 0,
+        "pct": 0
+      },
+      "height_mobile": {
+        "jsOff": 236,
+        "mounted": 236,
+        "pl": 236,
+        "unmounted": 236,
+        "stable": true
+      },
+      "staticMatch_mobile": {
+        "pixels": 369720,
+        "diff": 0,
+        "pct": 0
+      },
+      "rafPerSec": {
+        "offscreen": 0,
+        "live": 60,
+        "paused": 0,
+        "hidden": 0
+      },
+      "taskMsPerSec": 111.8,
+      "events": {
+        "levels": 31,
+        "max": 0.92,
+        "last": 0,
+        "states": [
+          "thinking",
+          "acting",
+          "listening"
+        ]
+      }
+    },
+    "2": {
+      "height_desktop": {
+        "jsOff": 168,
+        "mounted": 168,
+        "pl": 168,
+        "unmounted": 168,
+        "stable": true
+      },
+      "staticMatch_desktop": {
+        "pixels": 243360,
+        "diff": 0,
+        "pct": 0
+      },
+      "height_mobile": {
+        "jsOff": 168,
+        "mounted": 168,
+        "pl": 168,
+        "unmounted": 168,
+        "stable": true
+      },
+      "staticMatch_mobile": {
+        "pixels": 263640,
+        "diff": 0,
+        "pct": 0
+      },
+      "rafPerSec": {
+        "offscreen": 0,
+        "live": 60,
+        "paused": 0,
+        "hidden": 0
+      },
+      "taskMsPerSec": 122.6,
+      "events": {
+        "levels": 40,
+        "max": 0.78,
+        "last": 0,
+        "states": []
+      }
+    },
+    "3": {
+      "height_desktop": {
+        "jsOff": 184,
+        "mounted": 184,
+        "pl": 184,
+        "unmounted": 184,
+        "stable": true
+      },
+      "staticMatch_desktop": {
+        "pixels": 266400,
+        "diff": 0,
+        "pct": 0
+      },
+      "height_mobile": {
+        "jsOff": 272,
+        "mounted": 272,
+        "pl": 272,
+        "unmounted": 272,
+        "stable": true
+      },
+      "staticMatch_mobile": {
+        "pixels": 425880,
+        "diff": 0,
+        "pct": 0
+      },
+      "rafPerSec": {
+        "offscreen": 0,
+        "live": 60,
+        "paused": 0,
+        "hidden": 0
+      },
+      "taskMsPerSec": 94.1,
+      "events": {
+        "levels": 46,
+        "max": 0.99,
+        "last": 0,
+        "states": [
+          "listening",
+          "thinking"
+        ]
+      }
+    },
+    "4": {
+      "height_desktop": {
+        "jsOff": 184,
+        "mounted": 184,
+        "pl": 184,
+        "unmounted": 184,
+        "stable": true
+      },
+      "staticMatch_desktop": {
+        "pixels": 266400,
+        "diff": 0,
+        "pct": 0
+      },
+      "height_mobile": {
+        "jsOff": 272,
+        "mounted": 272,
+        "pl": 272,
+        "unmounted": 272,
+        "stable": true
+      },
+      "staticMatch_mobile": {
+        "pixels": 425880,
+        "diff": 0,
+        "pct": 0
+      },
+      "rafPerSec": {
+        "offscreen": 0,
+        "live": 60,
+        "paused": 0,
+        "hidden": 0
+      },
+      "taskMsPerSec": 104.9,
+      "events": {
+        "levels": 42,
+        "max": 0.98,
+        "last": 0,
+        "states": [
+          "listening",
+          "acting"
+        ]
+      }
+    },
+    "5": {
+      "height_desktop": {
+        "jsOff": 168,
+        "mounted": 168,
+        "pl": 168,
+        "unmounted": 168,
+        "stable": true
+      },
+      "staticMatch_desktop": {
+        "pixels": 243360,
+        "diff": 0,
+        "pct": 0
+      },
+      "height_mobile": {
+        "jsOff": 168,
+        "mounted": 168,
+        "pl": 168,
+        "unmounted": 168,
+        "stable": true
+      },
+      "staticMatch_mobile": {
+        "pixels": 263640,
+        "diff": 0,
+        "pct": 0
+      },
+      "rafPerSec": {
+        "offscreen": 0,
+        "live": 60,
+        "paused": 0,
+        "hidden": 0
+      },
+      "taskMsPerSec": 97.6,
+      "events": {
+        "levels": 54,
+        "max": 1,
+        "last": 0,
+        "states": [
+          "listening"
+        ]
+      }
+    }
+  },
+  "cls_desktop": 0,
+  "shifts_desktop": 0,
+  "csp_desktop": [],
+  "console_desktop": [],
+  "cls_mobile": 0,
+  "shifts_mobile": 0,
+  "csp_mobile": [],
+  "console_mobile": [],
+  "baselineTaskMsPerSec": 0.4,
+  "extra": {
+    "motion=off": {
+      "rafPerBand": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0
+      },
+      "sameAfter1s": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true,
+        "5": true
+      }
+    },
+    "motion=paused": {
+      "rafPerBand": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0,
+        "5": 0
+      },
+      "sameAfter1s": {
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true,
+        "5": true
+      }
+    },
+    "band5FramesPer3s": [
+      168,
+      40,
+      0,
+      170,
+      38,
+      0,
+      169,
+      36,
+      0,
+      0,
+      0
+    ]
+  }
+}

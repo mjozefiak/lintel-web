@@ -1,0 +1,1492 @@
+{
+  "$description": "Lintel website v6 design tokens. Format: W3C Design Tokens Format Module 2025.10 and Color Module 2025.10 (designtokens.org/tr/2025.10). DTCG has no modes: color.dark and color.light are parallel semantic groups aliasing color.palette; dark is :root, light applies under prefers-color-scheme: light. Values trace to the macOS app (paths in each group $description); anything marked web-derived is a marketing-scale extension, not an app value. Generated 2026-12-11 for docs/redesign (Phase 2).",
+  "$extensions": {
+    "com.lintelapp.tokens": {
+      "version": "v6-draft-1",
+      "date": "2026-12-11",
+      "appRepoRef": "lintel main (goldens and BrandPalette as of 2026-12-11)"
+    }
+  },
+  "color": {
+    "$type": "color",
+    "$description": "Colours. Source: lintel/Sources/LintelUI/Brand/LintelBrand.swift (BrandPalette).",
+    "palette": {
+      "$description": "Brand primitives, 1:1 from lintel/Sources/LintelUI/Brand/LintelBrand.swift (BrandPalette). Do not add colours (owner rule, AGENTS.md). Status colours are graphics only.",
+      "surface-dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0863, 0.0745, 0.0627],
+          "hex": "#161310"
+        },
+        "$description": "BrandPalette.surfaceDark (also onAccentDark, onStatusDark). Warm black."
+      },
+      "surface-light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9647, 0.9529, 0.9294],
+          "hex": "#f6f3ed"
+        },
+        "$description": "BrandPalette.surfaceLight."
+      },
+      "ink-dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9451, 0.9333, 0.9137],
+          "hex": "#f1eee9"
+        },
+        "$description": "BrandPalette.inkDark."
+      },
+      "ink-light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.098, 0.0863, 0.0627],
+          "hex": "#191610"
+        },
+        "$description": "BrandPalette.inkLight (also hairlineLight, fillLight base)."
+      },
+      "accent-dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4196, 0.7412, 0.6706],
+          "hex": "#6bbdab"
+        },
+        "$description": "BrandPalette.accentDark = accentTextDark. Verdigris."
+      },
+      "accent-light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.149, 0.4863, 0.4235],
+          "hex": "#267c6c"
+        },
+        "$description": "BrandPalette.accentLight. Fills and graphics (3:1)."
+      },
+      "accent-text-light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0118, 0.3804, 0.3216],
+          "hex": "#036152"
+        },
+        "$description": "BrandPalette.accentTextLight. Accent used as text in light (4.5:1)."
+      },
+      "white": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1, 1, 1],
+          "hex": "#ffffff"
+        },
+        "$description": "BrandPalette.onAccentLight, onStatusLight, cardLight, hairlineDark/fillDark base."
+      },
+      "window-dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1098, 0.098, 0.0824],
+          "hex": "#1c1915"
+        },
+        "$description": "BrandPalette.windowDark (--win)."
+      },
+      "window-light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9647, 0.9569, 0.9412],
+          "hex": "#f6f4f0"
+        },
+        "$description": "BrandPalette.windowLight (--win)."
+      },
+      "sidebar-dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0784, 0.0706, 0.0627],
+          "hex": "#141210"
+        },
+        "$description": "BrandPalette.sidebarDark (--side)."
+      },
+      "sidebar-light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9059, 0.8941, 0.8706],
+          "hex": "#e7e4de"
+        },
+        "$description": "BrandPalette.sidebarLight (--side)."
+      },
+      "card-dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.149, 0.1333, 0.1176],
+          "hex": "#26221e"
+        },
+        "$description": "BrandPalette.cardDark (--card)."
+      },
+      "secondary-dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6392, 0.6078, 0.5608],
+          "hex": "#a39b8f"
+        },
+        "$description": "BrandPalette.secondaryTextDark (--sec). 6.7:1 on surface-dark."
+      },
+      "secondary-light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.4196, 0.3922, 0.3529],
+          "hex": "#6b645a"
+        },
+        "$description": "BrandPalette.secondaryTextLight (--sec). 5.3:1 on surface-light."
+      },
+      "ok-dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1961, 0.8431, 0.2941],
+          "hex": "#32d74b"
+        },
+        "$description": "BrandPalette.statusOkDark. Graphics only."
+      },
+      "ok-light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1176, 0.5569, 0.2431],
+          "hex": "#1e8e3e"
+        },
+        "$description": "BrandPalette.statusOkLight. Graphics only."
+      },
+      "attention-dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1, 0.6235, 0.0392],
+          "hex": "#ff9f0a"
+        },
+        "$description": "BrandPalette.statusAttentionDark. Graphics only."
+      },
+      "attention-light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.698, 0.3686, 0],
+          "hex": "#b25e00"
+        },
+        "$description": "BrandPalette.statusAttentionLight. Graphics only."
+      },
+      "error-dark": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1, 0.4118, 0.3804],
+          "hex": "#ff6961"
+        },
+        "$description": "BrandPalette.statusErrorDark. Graphics only."
+      },
+      "error-light": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8431, 0, 0.0824],
+          "hex": "#d70015"
+        },
+        "$description": "BrandPalette.statusErrorLight. Graphics only."
+      }
+    },
+    "dark": {
+      "$description": "Semantic colours, dark theme. Default (:root): dark is the fallback when the system expresses no preference. Values and alphas from lintel/Sources/LintelUI/Brand/LintelBrand.swift (BrandPalette); glass from lintel/.ai/prototypes/lintel-brand/index.html (.dark --glass).",
+      "surface": {
+        "$description": "Page and mock surfaces. window/sidebar are for app-window mocks only.",
+        "page": {
+          "$value": "{color.palette.surface-dark}",
+          "$description": "Page background (brand surface)."
+        },
+        "window": {
+          "$value": "{color.palette.window-dark}",
+          "$description": "App-window mock pane."
+        },
+        "sidebar": {
+          "$value": "{color.palette.sidebar-dark}",
+          "$description": "App-window mock sidebar."
+        },
+        "card": {
+          "$value": "{color.palette.card-dark}",
+          "$description": "Cards, grouped rows, secondary buttons, mock cards."
+        }
+      },
+      "text": {
+        "$description": "Text colours.",
+        "primary": {
+          "$value": "{color.palette.ink-dark}",
+          "$description": "Body and headings."
+        },
+        "secondary": {
+          "$value": "{color.palette.secondary-dark}",
+          "$description": "Leads, captions, labels. Replaces the web-only --muted (dropped)."
+        }
+      },
+      "accent": {
+        "$description": "One flat accent. No gradients, no glow (BrandPalette doc comment).",
+        "fill": {
+          "$value": "{color.palette.accent-dark}",
+          "$description": "Primary button, selection bar, ring, level bars, focus ring."
+        },
+        "text": {
+          "$value": "{color.palette.accent-dark}",
+          "$description": "Links and small accent text."
+        },
+        "on": {
+          "$value": "{color.palette.surface-dark}",
+          "$description": "Text on an accent fill (BrandPalette.onAccent*)."
+        }
+      },
+      "line": {
+        "$description": "BrandPalette.hairlineAlpha = 0.11 in both themes. The current site 0.13/0.14 is retired.",
+        "hairline": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [1, 1, 1],
+            "hex": "#ffffff",
+            "alpha": 0.11
+          },
+          "$description": "Every border and divider."
+        }
+      },
+      "fill": {
+        "$description": "BrandPalette.fillAlpha = (light 0.06, dark 0.08).",
+        "default": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [1, 1, 1],
+            "hex": "#ffffff",
+            "alpha": 0.08
+          },
+          "$description": "Chips, kbd, search fields, evidence block, segmented track."
+        }
+      },
+      "tint": {
+        "$description": "Selection tints: BrandPalette.windowSelectionTintAlpha (0.14, 0.20) and LintelBrand.selectionTintAlpha for the launcher (0.14, 0.18).",
+        "window": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.4196, 0.7412, 0.6706],
+            "hex": "#6bbdab",
+            "alpha": 0.2
+          },
+          "$description": "Selected row, current nav item, selected tab."
+        },
+        "launcher": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.4196, 0.7412, 0.6706],
+            "hex": "#6bbdab",
+            "alpha": 0.18
+          },
+          "$description": "Launcher mock selection only."
+        }
+      },
+      "glass": {
+        "$description": "Launcher mock only, with backdrop-filter blur(30px) saturate(1.3) (lintel/.ai/prototypes/lintel-brand/index.html .panel). Fallback: surface.card.",
+        "launcher": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.149, 0.1333, 0.1176],
+            "hex": "#26221e",
+            "alpha": 0.66
+          }
+        }
+      },
+      "status": {
+        "$description": "Graphics only (glyphs, dots, ring error). Status text stays in text.primary/secondary.",
+        "ok": {
+          "$value": "{color.palette.ok-dark}"
+        },
+        "attention": {
+          "$value": "{color.palette.attention-dark}"
+        },
+        "error": {
+          "$value": "{color.palette.error-dark}"
+        },
+        "on": {
+          "$value": "{color.palette.surface-dark}",
+          "$description": "Glyph inside a filled status circle (BrandPalette.onStatus*)."
+        }
+      },
+      "focus": {
+        "$description": "Focus indicator colour (graphics, 3:1).",
+        "ring": {
+          "$value": "{color.palette.accent-dark}"
+        }
+      }
+    },
+    "light": {
+      "$description": "Semantic colours, light theme. Applied under @media (prefers-color-scheme: light). Values and alphas from lintel/Sources/LintelUI/Brand/LintelBrand.swift (BrandPalette); glass from lintel/.ai/prototypes/lintel-brand/index.html (.light --glass).",
+      "surface": {
+        "$description": "Page and mock surfaces. window/sidebar are for app-window mocks only.",
+        "page": {
+          "$value": "{color.palette.surface-light}",
+          "$description": "Page background (brand surface)."
+        },
+        "window": {
+          "$value": "{color.palette.window-light}",
+          "$description": "App-window mock pane."
+        },
+        "sidebar": {
+          "$value": "{color.palette.sidebar-light}",
+          "$description": "App-window mock sidebar."
+        },
+        "card": {
+          "$value": "{color.palette.white}",
+          "$description": "Cards, grouped rows, secondary buttons, mock cards."
+        }
+      },
+      "text": {
+        "$description": "Text colours.",
+        "primary": {
+          "$value": "{color.palette.ink-light}",
+          "$description": "Body and headings."
+        },
+        "secondary": {
+          "$value": "{color.palette.secondary-light}",
+          "$description": "Leads, captions, labels. Replaces the web-only --muted (dropped)."
+        }
+      },
+      "accent": {
+        "$description": "One flat accent. No gradients, no glow (BrandPalette doc comment).",
+        "fill": {
+          "$value": "{color.palette.accent-light}",
+          "$description": "Primary button, selection bar, ring, level bars, focus ring."
+        },
+        "text": {
+          "$value": "{color.palette.accent-text-light}",
+          "$description": "Links and small accent text."
+        },
+        "on": {
+          "$value": "{color.palette.white}",
+          "$description": "Text on an accent fill (BrandPalette.onAccent*)."
+        }
+      },
+      "line": {
+        "$description": "BrandPalette.hairlineAlpha = 0.11 in both themes. The current site 0.13/0.14 is retired.",
+        "hairline": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.098, 0.0863, 0.0627],
+            "hex": "#191610",
+            "alpha": 0.11
+          },
+          "$description": "Every border and divider."
+        }
+      },
+      "fill": {
+        "$description": "BrandPalette.fillAlpha = (light 0.06, dark 0.08).",
+        "default": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.098, 0.0863, 0.0627],
+            "hex": "#191610",
+            "alpha": 0.06
+          },
+          "$description": "Chips, kbd, search fields, evidence block, segmented track."
+        }
+      },
+      "tint": {
+        "$description": "Selection tints: BrandPalette.windowSelectionTintAlpha (0.14, 0.20) and LintelBrand.selectionTintAlpha for the launcher (0.14, 0.18).",
+        "window": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.149, 0.4863, 0.4235],
+            "hex": "#267c6c",
+            "alpha": 0.14
+          },
+          "$description": "Selected row, current nav item, selected tab."
+        },
+        "launcher": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [0.149, 0.4863, 0.4235],
+            "hex": "#267c6c",
+            "alpha": 0.14
+          },
+          "$description": "Launcher mock selection only."
+        }
+      },
+      "glass": {
+        "$description": "Launcher mock only, with backdrop-filter blur(30px) saturate(1.3) (lintel/.ai/prototypes/lintel-brand/index.html .panel). Fallback: surface.card.",
+        "launcher": {
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [1, 1, 1],
+            "hex": "#ffffff",
+            "alpha": 0.7
+          }
+        }
+      },
+      "status": {
+        "$description": "Graphics only (glyphs, dots, ring error). Status text stays in text.primary/secondary.",
+        "ok": {
+          "$value": "{color.palette.ok-light}"
+        },
+        "attention": {
+          "$value": "{color.palette.attention-light}"
+        },
+        "error": {
+          "$value": "{color.palette.error-light}"
+        },
+        "on": {
+          "$value": "{color.palette.white}",
+          "$description": "Glyph inside a filled status circle (BrandPalette.onStatus*)."
+        }
+      },
+      "focus": {
+        "$description": "Focus indicator colour (graphics, 3:1).",
+        "ring": {
+          "$value": "{color.palette.accent-light}"
+        }
+      }
+    },
+    "mascot": {
+      "$description": "Mascot SVG colour classes (SHAPE-v6 §7 constraint 3). app/globals.css maps .m-ink, .m-accent, .m-quiet and .m-error to these per theme.",
+      "dark": {
+        "$description": "Mascot colour classes, dark theme. Aliases only: no new colours.",
+        "ink": {
+          "$value": "{color.dark.text.primary}",
+          "$description": ".m-ink"
+        },
+        "accent": {
+          "$value": "{color.dark.accent.fill}",
+          "$description": ".m-accent"
+        },
+        "quiet": {
+          "$value": "{color.dark.text.secondary}",
+          "$description": ".m-quiet"
+        },
+        "error": {
+          "$value": "{color.dark.status.error}",
+          "$description": ".m-error (graphics only, the guide-error pose)"
+        }
+      },
+      "light": {
+        "$description": "Mascot colour classes, light theme. Aliases only: no new colours.",
+        "ink": {
+          "$value": "{color.light.text.primary}",
+          "$description": ".m-ink"
+        },
+        "accent": {
+          "$value": "{color.light.accent.fill}",
+          "$description": ".m-accent"
+        },
+        "quiet": {
+          "$value": "{color.light.text.secondary}",
+          "$description": ".m-quiet"
+        },
+        "error": {
+          "$value": "{color.light.status.error}",
+          "$description": ".m-error (graphics only, the guide-error pose)"
+        }
+      }
+    }
+  },
+  "typography": {
+    "$description": "System font stack only, no webfonts (owner rule). Body weight 400 (the app uses regular; the current site 300 is retired). Families and weights: lintel/Sources/LintelUI/TextSize.swift (system text styles, never a fixed font), lintel/.ai/prototypes/lintel-brand/index.html. Marketing sizes are web-derived: body, callout, label and kbd are app styles x ~1.3; heading sizes are set for the web and keep only the app weights and hierarchy; desktop values in $value, mobile minimum in $extensions com.lintelapp.fluid. letterSpacing is px at the desktop size (DTCG allows px/rem only); the em source is in com.lintelapp.css.",
+    "fontFamily": {
+      "$type": "fontFamily",
+      "$description": "Web equivalent of SF Pro via the system stack (D-app-design-language §3.2).",
+      "sans": {
+        "$value": [
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "SF Pro Text",
+          "SF Pro Display",
+          "system-ui",
+          "Segoe UI",
+          "Roboto",
+          "sans-serif"
+        ]
+      },
+      "mono": {
+        "$value": ["ui-monospace", "SF Mono", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
+        "$description": "Timestamp chips and the SHA-256 line only (notes.preview/meeting-transcript golden)."
+      }
+    },
+    "fontWeight": {
+      "$type": "fontWeight",
+      "$description": "App weights: body regular, callout/caption semibold variants, title3 semibold, title1/paneTitle bold (TextSize.swift, grep counts in D §3.2).",
+      "regular": {
+        "$value": 400
+      },
+      "medium": {
+        "$value": 500,
+        "$description": "Pill text (PillMetrics.fontSize: medium weight)."
+      },
+      "semibold": {
+        "$value": 600
+      },
+      "bold": {
+        "$value": 700
+      }
+    },
+    "style": {
+      "$type": "typography",
+      "$description": "Marketing type scale (web-derived sizes, app weights). Anchors: display/title1 = title1 bold and paneTitleFont; title2 = title3 semibold; label = section header 11pt semibold secondary; button = LintelBorderedButton body semibold.",
+      "display": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontSize": {
+            "value": 3.75,
+            "unit": "rem"
+          },
+          "fontWeight": 700,
+          "letterSpacing": {
+            "value": -1.32,
+            "unit": "px"
+          },
+          "lineHeight": 1.05
+        },
+        "$description": "Home H1.",
+        "$extensions": {
+          "com.lintelapp.fluid": {
+            "min": {
+              "value": 2.375,
+              "unit": "rem"
+            },
+            "minViewport": {
+              "value": 390,
+              "unit": "px"
+            },
+            "maxViewport": {
+              "value": 1200,
+              "unit": "px"
+            },
+            "css": "clamp(min, linear interpolation, max)"
+          },
+          "com.lintelapp.css": {
+            "letterSpacing": "-0.022em"
+          }
+        }
+      },
+      "title1": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontSize": {
+            "value": 2.75,
+            "unit": "rem"
+          },
+          "fontWeight": 700,
+          "letterSpacing": {
+            "value": -0.79,
+            "unit": "px"
+          },
+          "lineHeight": 1.1
+        },
+        "$description": "Inner page H1.",
+        "$extensions": {
+          "com.lintelapp.fluid": {
+            "min": {
+              "value": 2,
+              "unit": "rem"
+            },
+            "minViewport": {
+              "value": 390,
+              "unit": "px"
+            },
+            "maxViewport": {
+              "value": 1200,
+              "unit": "px"
+            },
+            "css": "clamp(min, linear interpolation, max)"
+          },
+          "com.lintelapp.css": {
+            "letterSpacing": "-0.018em"
+          }
+        }
+      },
+      "title2": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontSize": {
+            "value": 2,
+            "unit": "rem"
+          },
+          "fontWeight": 600,
+          "letterSpacing": {
+            "value": -0.38,
+            "unit": "px"
+          },
+          "lineHeight": 1.15
+        },
+        "$description": "Section H2.",
+        "$extensions": {
+          "com.lintelapp.fluid": {
+            "min": {
+              "value": 1.625,
+              "unit": "rem"
+            },
+            "minViewport": {
+              "value": 390,
+              "unit": "px"
+            },
+            "maxViewport": {
+              "value": 1200,
+              "unit": "px"
+            },
+            "css": "clamp(min, linear interpolation, max)"
+          },
+          "com.lintelapp.css": {
+            "letterSpacing": "-0.012em"
+          }
+        }
+      },
+      "title3": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontSize": {
+            "value": 1.3125,
+            "unit": "rem"
+          },
+          "fontWeight": 600,
+          "letterSpacing": {
+            "value": -0.1,
+            "unit": "px"
+          },
+          "lineHeight": 1.3
+        },
+        "$description": "H3, card titles.",
+        "$extensions": {
+          "com.lintelapp.fluid": {
+            "min": {
+              "value": 1.1875,
+              "unit": "rem"
+            },
+            "minViewport": {
+              "value": 390,
+              "unit": "px"
+            },
+            "maxViewport": {
+              "value": 1200,
+              "unit": "px"
+            },
+            "css": "clamp(min, linear interpolation, max)"
+          },
+          "com.lintelapp.css": {
+            "letterSpacing": "-0.005em"
+          }
+        }
+      },
+      "lead": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontSize": {
+            "value": 1.3125,
+            "unit": "rem"
+          },
+          "fontWeight": 400,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.45
+        },
+        "$description": "Lead paragraph, text.secondary.",
+        "$extensions": {
+          "com.lintelapp.fluid": {
+            "min": {
+              "value": 1.125,
+              "unit": "rem"
+            },
+            "minViewport": {
+              "value": 390,
+              "unit": "px"
+            },
+            "maxViewport": {
+              "value": 1200,
+              "unit": "px"
+            },
+            "css": "clamp(min, linear interpolation, max)"
+          },
+          "com.lintelapp.css": {
+            "letterSpacing": "0em"
+          }
+        }
+      },
+      "body": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontSize": {
+            "value": 1.0625,
+            "unit": "rem"
+          },
+          "fontWeight": 400,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.55
+        },
+        "$description": "Body copy. Max measure 64ch.",
+        "$extensions": {
+          "com.lintelapp.css": {
+            "letterSpacing": "0em"
+          }
+        }
+      },
+      "callout": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontSize": {
+            "value": 0.9375,
+            "unit": "rem"
+          },
+          "fontWeight": 400,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.45
+        },
+        "$description": "Help text, figcaptions, fact labels.",
+        "$extensions": {
+          "com.lintelapp.css": {
+            "letterSpacing": "0em"
+          }
+        }
+      },
+      "label": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontSize": {
+            "value": 0.8125,
+            "unit": "rem"
+          },
+          "fontWeight": 600,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.3
+        },
+        "$description": "Section labels, sentence case, text.secondary. No uppercase eyebrows.",
+        "$extensions": {
+          "com.lintelapp.css": {
+            "letterSpacing": "0em"
+          }
+        }
+      },
+      "button": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontSize": {
+            "value": 1.0625,
+            "unit": "rem"
+          },
+          "fontWeight": 600,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.2
+        },
+        "$description": "Buttons.",
+        "$extensions": {
+          "com.lintelapp.fluid": {
+            "min": {
+              "value": 1,
+              "unit": "rem"
+            },
+            "minViewport": {
+              "value": 390,
+              "unit": "px"
+            },
+            "maxViewport": {
+              "value": 1200,
+              "unit": "px"
+            },
+            "css": "clamp(min, linear interpolation, max)"
+          },
+          "com.lintelapp.css": {
+            "letterSpacing": "0em"
+          }
+        }
+      },
+      "kbd": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontSize": {
+            "value": 0.8125,
+            "unit": "rem"
+          },
+          "fontWeight": 600,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.3
+        },
+        "$description": "Key caps (prototype kbd 11pt semibold, scaled).",
+        "$extensions": {
+          "com.lintelapp.css": {
+            "letterSpacing": "0em"
+          }
+        }
+      },
+      "mono": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.mono}",
+          "fontSize": {
+            "value": 0.8125,
+            "unit": "rem"
+          },
+          "fontWeight": 400,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.3
+        },
+        "$description": "Timestamp chip, SHA-256.",
+        "$extensions": {
+          "com.lintelapp.css": {
+            "letterSpacing": "0em"
+          }
+        }
+      }
+    },
+    "mock": {
+      "$type": "typography",
+      "$description": "Text inside app-window mocks keeps app sizes (lintel/.ai/prototypes/lintel-brand/index.html: row title 14, secondary 12, section header 11, pane title 18) with a 12px floor for the Lighthouse legible-font audit.",
+      "title": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontSize": {
+            "value": 1.125,
+            "unit": "rem"
+          },
+          "fontWeight": 700,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.25
+        },
+        "$description": "Pane title (prototype .pane h3 18; paneTitleFont 20pt bold).",
+        "$extensions": {
+          "com.lintelapp.css": {
+            "letterSpacing": "0em"
+          }
+        }
+      },
+      "row": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontSize": {
+            "value": 0.875,
+            "unit": "rem"
+          },
+          "fontWeight": 400,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.3
+        },
+        "$description": "Row title.",
+        "$extensions": {
+          "com.lintelapp.css": {
+            "letterSpacing": "0em"
+          }
+        }
+      },
+      "secondary": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontSize": {
+            "value": 0.75,
+            "unit": "rem"
+          },
+          "fontWeight": 400,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.3
+        },
+        "$description": "Row subtitle, hints.",
+        "$extensions": {
+          "com.lintelapp.css": {
+            "letterSpacing": "0em"
+          }
+        }
+      },
+      "header": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontSize": {
+            "value": 0.75,
+            "unit": "rem"
+          },
+          "fontWeight": 600,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.3
+        },
+        "$description": "Section header (app 11pt, raised to the 12px floor).",
+        "$extensions": {
+          "com.lintelapp.css": {
+            "letterSpacing": "0em"
+          }
+        }
+      },
+      "search": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontSize": {
+            "value": 1.25,
+            "unit": "rem"
+          },
+          "fontWeight": 400,
+          "letterSpacing": {
+            "value": 0,
+            "unit": "px"
+          },
+          "lineHeight": 1.2
+        },
+        "$description": "Launcher search field (prototype .field 20px).",
+        "$extensions": {
+          "com.lintelapp.css": {
+            "letterSpacing": "0em"
+          }
+        }
+      }
+    }
+  },
+  "radius": {
+    "$type": "dimension",
+    "$description": "Owner ladder 6/8/10/12/16 plus capsule. Sources: PrimaryButtonStyle.cornerRadius 8; SidebarRow.rowCornerRadius 7 and prototype kbd 5 map to 6; prototype .fs/.banner and actions .ac 10; prototype .win 12; PanelController glass 16; LintelPill capsule. Inner radius = outer - padding.",
+    "sm": {
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "kbd, chips, timestamp chip, small mock controls."
+    },
+    "md": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Buttons, rows, tabs, evidence block, search field."
+    },
+    "lg": {
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      },
+      "$description": "Grouped cards, action card, banners, FAQ items."
+    },
+    "xl": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "$description": "App-window mocks, choice cards, feature cards."
+    },
+    "2xl": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "Launcher panel mock, largest hero frame."
+    },
+    "capsule": {
+      "$value": {
+        "value": 9999,
+        "unit": "px"
+      },
+      "$description": "Pill and buttons inside it (height / 2)."
+    }
+  },
+  "spacing": {
+    "1": {
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "2": {
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "3": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "4": {
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "5": {
+      "$value": {
+        "value": 20,
+        "unit": "px"
+      },
+      "$description": "Mobile gutter; app pane padding (D §3.4). In the app's paddings, not in its 2/4/8/12/16/24 spacing scale."
+    },
+    "6": {
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "Desktop gutter."
+    },
+    "8": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      },
+      "$description": "Web-derived."
+    },
+    "12": {
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      },
+      "$description": "Web-derived."
+    },
+    "16": {
+      "$value": {
+        "value": 64,
+        "unit": "px"
+      },
+      "$description": "Web-derived. Section padding, mobile."
+    },
+    "24": {
+      "$value": {
+        "value": 96,
+        "unit": "px"
+      },
+      "$description": "Web-derived. Section padding, desktop."
+    },
+    "32": {
+      "$value": {
+        "value": 128,
+        "unit": "px"
+      },
+      "$description": "Web-derived. Hero top padding, desktop."
+    },
+    "$type": "dimension",
+    "$description": "App scale 2/4/8/12/16/24 from lintel/.uxproof/conventions.md (manual rules) and .uxproof/tokens.json space.*. 20 from the app paddings (D §3.4). 32 and up are web-derived (multiples of 8) for marketing sections.",
+    "0-5": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "$description": "Component and layout sizes. App metrics from lintel/.ai/prototypes/lintel-brand/index.html (launcher), PillContent.swift (PillMetrics), lintel-actions prototype (card head); layout widths are web-derived.",
+    "launcher-row": {
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      },
+      "$description": "Launcher row height (prototype .row)."
+    },
+    "launcher-field": {
+      "$value": {
+        "value": 56,
+        "unit": "px"
+      },
+      "$description": "Launcher search field height."
+    },
+    "launcher-section-header": {
+      "$value": {
+        "value": 26,
+        "unit": "px"
+      }
+    },
+    "launcher-footer": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    },
+    "launcher-width": {
+      "$value": {
+        "value": 760,
+        "unit": "px"
+      },
+      "$description": "Panel width (prototype .panel)."
+    },
+    "icon-tile": {
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      },
+      "$description": "App icon tile in rows (radius 6 on the web; app 7)."
+    },
+    "action-icon-tile": {
+      "$value": {
+        "value": 36,
+        "unit": "px"
+      },
+      "$description": "Action card head tile (lintel-actions .cardhead .ti)."
+    },
+    "selection-bar": {
+      "$value": {
+        "value": 3,
+        "unit": "px"
+      },
+      "$description": "Accent bar of a selected row/step (prototype .row.sel:before; onboarding.goal golden)."
+    },
+    "pill-height": {
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      },
+      "$description": "PillMetrics.height(.medium)."
+    },
+    "mock-titlebar": {
+      "$value": {
+        "value": 28,
+        "unit": "px"
+      },
+      "$description": "Web-derived window mock title bar."
+    },
+    "hit-target": {
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      },
+      "$description": "Minimum interactive height on the page (web-derived; app targets >= 24pt)."
+    },
+    "content-max": {
+      "$value": {
+        "value": 1120,
+        "unit": "px"
+      },
+      "$description": "Web-derived."
+    },
+    "text-max": {
+      "$value": {
+        "value": 680,
+        "unit": "px"
+      },
+      "$description": "Web-derived. About 64ch at type.style.body."
+    },
+    "mock-font-floor": {
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "$description": "No text below 12px inside mocks."
+    },
+    "breakpoint": {
+      "$description": "Web-derived layout breakpoints (prose in DIRECTION §5, §8 and §10). Not app values.",
+      "mobile": {
+        "$value": {
+          "value": 390,
+          "unit": "px"
+        },
+        "$description": "Mobile reference width; lower bound of the fluid clamp() type range."
+      },
+      "compact": {
+        "$value": {
+          "value": 640,
+          "unit": "px"
+        },
+        "$description": "Below this: one-column layout, mobile nav, component crops instead of window mocks."
+      },
+      "desktop": {
+        "$value": {
+          "value": 1200,
+          "unit": "px"
+        },
+        "$description": "Upper bound of the fluid clamp() type range."
+      }
+    }
+  },
+  "border": {
+    "$description": "Borders. Width 1px hairline everywhere; 2px accent for a selected choice card (onboarding.goal/both golden) and the focus ring.",
+    "width": {
+      "$type": "dimension",
+      "$description": "Border widths (web): 1px hairline (app hairlines are 1px), 2px selected and focus.",
+      "hairline": {
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      "selected": {
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      },
+      "focus": {
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      },
+      "focus-offset": {
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      }
+    },
+    "dark": {
+      "$type": "border",
+      "$description": "Dark theme composites.",
+      "hairline": {
+        "$value": {
+          "color": "{color.dark.line.hairline}",
+          "width": "{border.width.hairline}",
+          "style": "solid"
+        }
+      },
+      "selected": {
+        "$value": {
+          "color": "{color.dark.accent.fill}",
+          "width": "{border.width.selected}",
+          "style": "solid"
+        }
+      },
+      "focus": {
+        "$value": {
+          "color": "{color.dark.focus.ring}",
+          "width": "{border.width.focus}",
+          "style": "solid"
+        }
+      }
+    },
+    "light": {
+      "$type": "border",
+      "$description": "Light theme composites.",
+      "hairline": {
+        "$value": {
+          "color": "{color.light.line.hairline}",
+          "width": "{border.width.hairline}",
+          "style": "solid"
+        }
+      },
+      "selected": {
+        "$value": {
+          "color": "{color.light.accent.fill}",
+          "width": "{border.width.selected}",
+          "style": "solid"
+        }
+      },
+      "focus": {
+        "$value": {
+          "color": "{color.light.focus.ring}",
+          "width": "{border.width.focus}",
+          "style": "solid"
+        }
+      }
+    }
+  },
+  "shadow": {
+    "$type": "shadow",
+    "$description": "Minimal: no shadows on the page. One shadow for app-window mocks only. Geometry from the app icon drop shadow (lintel/Resources/Brand/lintel-app-icon.svg feDropShadow: dy 12, stdDeviation 16 = CSS blur radius 32, alpha 0.35). The icon's flood colour (#000) is an asset value, not BrandPalette, so it is not used: both colours are palette entries with an alpha (dark: color.palette.sidebar-dark, light: color.palette.ink-light). DTCG references cannot carry an alpha, so the hex is repeated here and must match the palette entry. Never coloured.",
+    "mock-dark": {
+      "$value": {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [0.0784, 0.0706, 0.0627],
+          "hex": "#141210",
+          "alpha": 0.35
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 12,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 32,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "color.palette.sidebar-dark (#141210), the darkest palette entry, at the icon's 0.35. On the dark page it is faint by design; the hairline does the separation."
+    },
+    "mock-light": {
+      "$value": {
+        "color": {
+          "colorSpace": "srgb",
+          "components": [0.098, 0.0863, 0.0627],
+          "hex": "#191610",
+          "alpha": 0.16
+        },
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 12,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 32,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$description": "color.palette.ink-light (#191610) at a web-derived alpha of 0.16."
+    }
+  },
+  "motion": {
+    "$description": "From the app: lintel/Sources/LintelUI/Components/LintelRingAppearance.swift, LintelRing.swift, PillHover.swift, LintelPill.swift; caret from lintel-brand prototype. Animate transform and opacity only. prefers-reduced-motion: reduce shows the final frame, rings static, the sweep becomes a static half ring (number.sweep-reduced). Any sequence runs once, <= sequence-max, then rests; a loop longer than 5s needs a Pause control.",
+    "duration": {
+      "$type": "duration",
+      "$description": "Durations and delays from LintelRingAppearance, LintelRing, PillHover, LintelPill; sequence-max is a web rule.",
+      "instant": {
+        "$value": {
+          "value": 80,
+          "unit": "ms"
+        },
+        "$description": "LintelPill level bars .easeOut(duration: 0.08)."
+      },
+      "fast": {
+        "$value": {
+          "value": 150,
+          "unit": "ms"
+        },
+        "$description": "Switch knob transition (lintel-actions prototype .sw)."
+      },
+      "base": {
+        "$value": {
+          "value": 200,
+          "unit": "ms"
+        },
+        "$description": "PillHover .spring(duration: 0.2): hover, tab switch, card open."
+      },
+      "hover-expand-delay": {
+        "$value": {
+          "value": 300,
+          "unit": "ms"
+        },
+        "$description": "PillHover.expandDelay."
+      },
+      "hover-collapse-delay": {
+        "$value": {
+          "value": 500,
+          "unit": "ms"
+        },
+        "$description": "PillHover.collapseDelay."
+      },
+      "confirmation": {
+        "$value": {
+          "value": 1400,
+          "unit": "ms"
+        },
+        "$description": "Confirmation bubble lifetime (D §3.7)."
+      },
+      "ring-sweep": {
+        "$value": {
+          "value": 1100,
+          "unit": "ms"
+        },
+        "$description": "LintelRingAppearance.sweepSecondsPerTurn (processing, indeterminate)."
+      },
+      "caret": {
+        "$value": {
+          "value": 1100,
+          "unit": "ms"
+        },
+        "$description": "Launcher caret blink, steps(1) (prototype .cur)."
+      },
+      "dot-breathe": {
+        "$value": {
+          "value": 1600,
+          "unit": "ms"
+        },
+        "$description": "LintelRing breathe: opacity 1 -> 0.4, autoreverse, ease-in-out."
+      },
+      "sequence-max": {
+        "$value": {
+          "value": 5000,
+          "unit": "ms"
+        },
+        "$description": "Web rule: longest auto-playing sequence without a Pause control (WCAG 2.2.2)."
+      },
+      "ring-live": {
+        "$value": {
+          "value": 8000,
+          "unit": "ms"
+        },
+        "$description": "LintelRingAppearance.liveSecondsPerTurn (listening). On the web it stops at sequence-max."
+      }
+    },
+    "easing": {
+      "$type": "cubicBezier",
+      "$description": "Core Animation / SwiftUI curves used by the app; spring-approx is web-derived.",
+      "linear": {
+        "$value": [0, 0, 1, 1],
+        "$description": "Ring turn (CABasicAnimation default timing)."
+      },
+      "ease-out": {
+        "$value": [0, 0, 0.58, 1],
+        "$description": "CAMediaTimingFunction easeOut / SwiftUI .easeOut."
+      },
+      "ease-in-out": {
+        "$value": [0.42, 0, 0.58, 1],
+        "$description": "CAMediaTimingFunction easeInEaseOut (dot breathe)."
+      },
+      "spring-approx": {
+        "$value": [0.2, 0.8, 0.2, 1],
+        "$description": "Web-derived approximation of SwiftUI .spring(duration: 0.2), no bounce."
+      }
+    },
+    "number": {
+      "$type": "number",
+      "$description": "Ring motion parameters from LintelRingAppearance.swift and LintelRing.swift.",
+      "sweep-arc": {
+        "$value": 0.3,
+        "$description": "LintelRingAppearance.indeterminateSweep."
+      },
+      "sweep-reduced": {
+        "$value": 0.5,
+        "$description": "LintelRingAppearance.reducedIndeterminateSweep (static under reduced motion)."
+      },
+      "breathe-min-opacity": {
+        "$value": 0.4,
+        "$description": "LintelRing breathe toValue."
+      }
+    }
+  },
+  "mark": {
+    "$type": "number",
+    "$description": "Ring geometry for the ring component and mascot poses (256 grid): lintel/Resources/Brand/lintel-symbol.svg and LintelRingAppearance (cut widths). The logo itself is unchanged and is not built from these tokens.",
+    "view-box": {
+      "$value": 256
+    },
+    "outer-radius": {
+      "$value": 112
+    },
+    "inner-radius": {
+      "$value": 66
+    },
+    "core-radius": {
+      "$value": 34
+    },
+    "cut-angle-deg": {
+      "$value": 60,
+      "$description": "normalCutWidth."
+    },
+    "cut-angle-error-deg": {
+      "$value": 120,
+      "$description": "errorCutWidth."
+    },
+    "cut-center-deg": {
+      "$value": -135,
+      "$description": "Cut centred at the upper left."
+    }
+  }
+}

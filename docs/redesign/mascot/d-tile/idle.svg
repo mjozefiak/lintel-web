@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--d pose-idle" aria-hidden="true" focusable="false">
+<path class="m-ink" fill-rule="evenodd" d="M86 86h84a54 54 0 0 1 54 54v42a54 54 0 0 1 -54 54h-84a54 54 0 0 1 -54 -54v-42a54 54 0 0 1 54 -54ZM86 106h84a34 34 0 0 1 34 34v42a34 34 0 0 1 -34 34h-84a34 34 0 0 1 -34 -34v-42a34 34 0 0 1 34 -34Z"/>
+<path class="m-ink" d="M126 60h4a4 4 0 0 1 4 4v20a4 4 0 0 1 -4 4h-4a4 4 0 0 1 -4 -4v-20a4 4 0 0 1 4 -4Z"/>
+<path class="m-quiet" d="M120.75 6.95A28 28 0 1 1 100.95 26.75L115.44 30.64A13 13 0 1 0 124.64 21.44Z"/>
+<circle class="m-ink" cx="100" cy="156" r="13"/>
+<circle class="m-ink" cx="156" cy="156" r="13"/>
+</svg>

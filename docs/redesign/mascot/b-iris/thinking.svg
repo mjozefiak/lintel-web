@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--b pose-thinking" aria-hidden="true" focusable="false">
+<path opacity=".35" class="m-quiet m-track" d="M101.08 27.54A104 104 0 1 1 27.54 101.08L58.45 109.37A72 72 0 1 0 109.37 58.45Z"/>
+<path class="m-ink m-half" d="M101.08 27.54A104 104 0 0 1 201.54 201.54L178.91 178.91A72 72 0 0 0 109.37 58.45Z"/>
+<path class="m-ink m-sweep" d="M101.08 27.54A104 104 0 0 1 228.46 101.08L197.55 109.37A72 72 0 0 0 109.37 58.45Z"/>
+<circle class="m-ink m-look" cx="150" cy="114" r="28"/>
+</svg>

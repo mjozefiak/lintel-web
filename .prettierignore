@@ -6,6 +6,12 @@ next-env.d.ts
 .ai
 .claude
 docs/prototype
+docs/redesign/prototypes
+docs/redesign/mascot*
+docs/research/2026-12-redesign
 .lighthouseci
 playwright-report
 test-results
+.agents
+.claude
+skills-lock.json

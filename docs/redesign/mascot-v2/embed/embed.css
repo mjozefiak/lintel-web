@@ -1,0 +1,13 @@
+*{box-sizing:border-box}
+html{background:var(--surface-page);color:var(--text-primary);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+body{margin:0}
+.hero{max-width:1120px;margin:0 auto;padding:48px 20px;display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center}
+.eyebrow{font-size:12px;font-weight:600;color:var(--accent-text);text-transform:uppercase;letter-spacing:.06em;margin:0}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.08;margin:8px 0 14px;letter-spacing:-.02em}
+p{color:var(--text-secondary);max-width:560px}
+.m{width:120px;height:120px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+button{font:inherit;font-size:14px;color:var(--text-primary);background:var(--fill-default);border:1px solid var(--line-hairline);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+button[aria-pressed=true]{background:var(--accent-fill);color:var(--accent-on);border-color:transparent}
+button:focus-visible{outline:2px solid var(--accent-fill);outline-offset:2px}
+@media (max-width:640px){.hero{grid-template-columns:1fr}.m{order:-1}}

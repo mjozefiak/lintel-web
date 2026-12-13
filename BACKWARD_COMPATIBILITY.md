@@ -1,6 +1,6 @@
 # BACKWARD_COMPATIBILITY.md
 
-Protected contract surfaces of `lintel-web`. A change to any of them is deliberate, noted in the PR body, and follows the path below. Review skills check changes against this file; implementation skills warn when a change violates it. Source: `docs/specs/2026-11-06-landing-page.md`.
+Protected contract surfaces of `lintel-web`. A change to any of them is deliberate, noted in the PR body, and follows the path below. Review skills check changes against this file; implementation skills warn when a change violates it. Source: `docs/specs/2026-11-06-landing-page.md` and `docs/specs/2026-12-12-site-redesign.md`. Sections 1 to 5 describe what is protected today; section 7 lists decided changes that are not built yet.
 
 ## 1. Public URLs and discovery
 
@@ -18,7 +18,7 @@ Protected contract surfaces of `lintel-web`. A change to any of them is delibera
 
 ## 3. Build-time configuration
 
-- **Surface:** environment variable names and meanings: `SITE_URL`, `SITE_LIVE`, `GITHUB_REPO`, `GITHUB_TOKEN`, `NOTARIZED`; the dispatch token secret name `LINTEL_WEB_DISPATCH_TOKEN` (stored in the app repo: a fine-grained personal access token limited to `lintel-web` that sends the `repository_dispatch` event `release-published`; direct upload projects have no deploy hook).
+- **Surface:** environment variable names and meanings: `SITE_URL`, `SITE_LIVE`, `GITHUB_REPO`, `GITHUB_TOKEN`, `NOTARIZED`, `RELEASE_STRICT`; the dispatch token secret name `LINTEL_WEB_DISPATCH_TOKEN` (stored in the app repo: a fine-grained personal access token limited to `lintel-web` that sends the `repository_dispatch` event `release-published`; direct upload projects have no deploy hook, [ADR 0002](docs/decisions/0002-hosting.md)).
 - **Breaking:** renaming or changing the meaning of a variable; making `SITE_LIVE` default to on.
 - **Path:** document the change in the PR body and in `AGENTS.md`, keep reading the old name for one release cycle, update the Cloudflare project settings in the same rollout.
 
@@ -32,8 +32,22 @@ Protected contract surfaces of `lintel-web`. A change to any of them is delibera
 
 - **Surface:** `Fact` and `Claim` registries and the product statements they back (local first, encrypted at rest, what the agent does and does not change).
 - **Breaking:** a statement that becomes false after a product change; promoting a `planned` claim to a normal section before it ships.
-- **Path:** product changes that affect a claim update the registry in the same rollout; the Phase 3.1 audit must pass before launch.
+- **Path:** product changes that affect a claim update the registry in the same rollout; the launch audit must pass before launch (step 5.4 of the redesign spec; Phase 3.1 of the old spec).
 
 ## 6. Not protected
 
 Internal component APIs, CSS class names, file layout under `components/` and `lib/`, demo fixtures. Change them freely inside the gate.
+
+## 7. Decided changes, not built yet
+
+From `docs/specs/2026-12-12-site-redesign.md`. Each step updates the section above that it changes, in the same pull request.
+
+| Section | Change                                                                                                                                                                                  | Step      | Decision                                                              |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | --------------------------------------------------------------------- |
+| §1      | `/client-metadata.json`, the app's OAuth Client ID Metadata Document, is added. Never moved or removed once an app release uses it (address: open question Q18)                         | 0.2b      | Spec R25                                                              |
+| §1      | Polish pages get Polish slugs. `/pl/legal/` moves to `/pl/informacje-prawne/` with a 301. The home and privacy addresses are fixed from the first vendor submission, before `SITE_LIVE` | 0.6       | [ADR 0004](docs/decisions/0004-localised-paths.md)                    |
+| §2      | `CHANGELOG.md` is read too, and a beta release gets a label (default, open question Q2)                                                                                                 | 0.10      | [ADR 0005](docs/decisions/0005-betas-and-changelog.md)                |
+| §3      | `NOTARIZED` is removed, and a launch gate runs when `SITE_LIVE` is on. `SITE_LIVE` keeps its meaning, stays off by default and is set only by the owner                                 | 0.8, 2.7b | [ADR 0010](docs/decisions/0010-shown-as-available-and-launch-gate.md) |
+| §4      | One CSP per page, each allowing only that page's scripts                                                                                                                                | 0.5       | Spec R5                                                               |
+| §4      | Clarification of the "no inline `style` attributes" rule: a DOM-only exception for Hum's custom properties. Served HTML stays at zero `style=` and the CSP does not change              | 1.6       | [ADR 0008](docs/decisions/0008-cssom-custom-properties.md)            |
+| §5      | Status `shipped-at-launch`, one claim per named product; the fact `uploads` and four old claims are retired                                                                             | 0.7, 2.7b | [ADR 0010](docs/decisions/0010-shown-as-available-and-launch-gate.md) |

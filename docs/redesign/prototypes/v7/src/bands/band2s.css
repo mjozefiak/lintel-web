@@ -1,0 +1,12 @@
+/* Band 2s · the sound path behind band 2's spectrum (band2.css still styles the bars and the caption).
+   Teal family only (--acc at an opacity), no ink and no page-colour channel: the path is the thread the
+   bars sit on, and it fades out towards the edges. Strokes keep their width when the SVG is scaled (slice). */
+.sb2s .st{stop-color:var(--acc)}
+.sb2s .sb2-path .rib{fill:url(#sb2s-g);fill-opacity:.2}
+.sb2s .sb2-path .ln,.sb2s .sb2-path .ec{fill:none;stroke:url(#sb2s-g);stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.sb2s .sb2-path .ln{stroke-width:2;stroke-opacity:.6}
+.sb2s .sb2-path .ec{stroke-width:1.5;stroke-opacity:.28}
+/* Before the script runs, when motion is on (shell.html sets data-sb=calm): the calm row of dots, so the
+   band never jumps from the singing frame to calm. The same geometry as the script's calm state. */
+:root[data-sb=calm] .sb2s .sb2-sp rect{y:82px;height:4px}
+:root[data-sb=calm] .sb2s .sb2-path{opacity:0}

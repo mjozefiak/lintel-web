@@ -1,0 +1,14 @@
+import { chromium } from '@playwright/test';
+import fs from 'fs';
+const opts = process.argv[2]==='chrome' ? {channel:'chrome'} : {executablePath: process.argv[2]};
+const b = await chromium.launch(opts);
+console.log('version', b.version());
+const ctx = await b.newContext({ recordVideo: { dir: '/tmp/pwv-'+(process.argv[2]==='chrome'?'chrome':'bundled'), size: { width: 640, height: 400 } } });
+const p = await ctx.newPage();
+await p.setContent('<h1 id=x>hello</h1><script>let i=0;setInterval(()=>{document.getElementById("x").textContent=i++},50)</script>');
+await p.waitForTimeout(1500);
+const v = p.video();
+await ctx.close();
+const path = await v.path();
+console.log(path, fs.statSync(path).size);
+await b.close();

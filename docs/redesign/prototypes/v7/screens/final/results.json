@@ -1,0 +1,160 @@
+{
+  "keys": {
+    "tab-reaches-trigger": true,
+    "enter-opens": true,
+    "tab-enters-panel": true,
+    "escape-closes-returns-focus": true,
+    "arrow-right-next-top": true,
+    "arrow-down-opens-first-link": true,
+    "arrow-right-next-column": true,
+    "focus-visible-outline": true,
+    "status-line-follows-focus": true,
+    "arrow-right-wraps-columns": true,
+    "arrow-left-right-reversible": true,
+    "home-first-link": true,
+    "arrow-up-from-first-returns-to-trigger": true,
+    "arrow-right-switches-open-panel": true,
+    "focusout-closes": true,
+    "click-opens": true,
+    "click-again-closes": true,
+    "outside-click-closes": true,
+    "hover-opens": true,
+    "leave-closes-hover-panel": true,
+    "aria-controls-valid": true,
+    "placeholder-no-nav-and-closes": true,
+    "pl-toggle": true,
+    "pl-persists-in-url": true,
+    "mobile-open": true,
+    "accordion-opens": true,
+    "panel-scrolls-not-page": true,
+    "mobile-escape-closes-returns-focus": true,
+    "mobile-targets-44": true
+  },
+  "checks": {
+    "desktop": {
+      "bandBoxPx": 168,
+      "preLoadFrames": 0,
+      "offscreenFramesPerS": 0,
+      "liveFramesPerS": 60,
+      "pathMoves": true,
+      "cls": 0,
+      "shifts": [],
+      "cspViolations": 0,
+      "cspSamples": [],
+      "errors": [],
+      "foreignRequests": []
+    },
+    "desktop-pl": {
+      "bandBoxPx": 168,
+      "preLoadFrames": 0,
+      "offscreenFramesPerS": 0,
+      "liveFramesPerS": 60,
+      "pathMoves": true,
+      "cls": 0,
+      "shifts": [],
+      "cspViolations": 0,
+      "cspSamples": [],
+      "errors": [],
+      "foreignRequests": []
+    },
+    "mobile": {
+      "bandBoxPx": 168,
+      "preLoadFrames": 0,
+      "offscreenFramesPerS": 0,
+      "liveFramesPerS": 60,
+      "pathMoves": true,
+      "cls": 0,
+      "shifts": [],
+      "cspViolations": 0,
+      "cspSamples": [],
+      "errors": [],
+      "foreignRequests": []
+    },
+    "mobile-pl": {
+      "bandBoxPx": 168,
+      "preLoadFrames": 0,
+      "offscreenFramesPerS": 0,
+      "liveFramesPerS": 61,
+      "pathMoves": true,
+      "cls": 0,
+      "shifts": [],
+      "cspViolations": 0,
+      "cspSamples": [],
+      "errors": [],
+      "foreignRequests": []
+    }
+  },
+  "reduced": {
+    "os-reduce": {
+      "motion": "off",
+      "live": false,
+      "bandFrames": 0,
+      "pageRaf": 0,
+      "pathIsStaticFrame": true,
+      "cls": 0
+    },
+    "motion=off": {
+      "motion": "off",
+      "live": false,
+      "bandFrames": 0,
+      "pageRaf": 0,
+      "pathIsStaticFrame": true,
+      "cls": 0
+    },
+    "paused": {
+      "motion": "paused",
+      "live": true,
+      "bandFrames": 0,
+      "pageRaf": 0,
+      "pathIsStaticFrame": true,
+      "cls": 0
+    }
+  },
+  "source": {
+    "styleAttrs": 0,
+    "setAttributeStyle": false,
+    "literalColours": [],
+    "links": 107
+  },
+  "cost": {
+    "band2s": {
+      "windows": [
+        {
+          "task": 130,
+          "script": 16,
+          "style": 22,
+          "layout": 7
+        },
+        {
+          "task": 145,
+          "script": 18,
+          "style": 26,
+          "layout": 7
+        },
+        {
+          "task": 144,
+          "script": 17,
+          "style": 24,
+          "layout": 8
+        }
+      ],
+      "medianTaskMsPerS": 144,
+      "medianScriptMsPerS": 17
+    },
+    "band2Baseline": {
+      "medianTaskMsPerS": 136,
+      "medianScriptMsPerS": 10,
+      "note": "measured at the start of Phase 3f with ?band=2 on the G3 build, same method"
+    }
+  },
+  "video": {
+    "band-desktop-dark.webm": {
+      "seconds": 6,
+      "bytes": 1323045
+    },
+    "band-desktop-light.webm": {
+      "seconds": 6,
+      "bytes": 1370897
+    }
+  }
+}

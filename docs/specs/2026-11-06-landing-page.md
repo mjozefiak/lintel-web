@@ -1,5 +1,7 @@
 # Lintel landing page (lintelapp.com)
 
+> **SUPERSEDED on 2026-12-12 by [`2026-12-12-site-redesign.md`](2026-12-12-site-redesign.md).** The design, sitemap, copy and phasing below are history. The claims and release rules below still apply where the new spec does not change them.
+
 > Status: **accepted by the owner on 2026-11-06 (spec and prototype v5.1)**; implementation starts in `lintel-web`. Accepted prototype: `.ai/prototypes/lintel-landing/` (open `index.html`; frozen copy `index-accepted-v5.1.html`; evidence and decisions in its `README.md` and `SHAPE.md`). Product context: PR #56 (Notes workspace) and `.ai/specs/2026-11-04-notes-workspace.md`, `.ai/specs/2026-11-03-meeting-notes.md`, measured numbers in `docs/perf.md`. Prose in English, identifiers in English, page copy English + Polish. Implementation happens in a **separate repo `lintel-web`** (private until launch); this spec lives here because the design and the claims it makes belong to the product.
 
 ## 📝 TLDR

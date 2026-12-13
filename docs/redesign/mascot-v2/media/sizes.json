@@ -1,0 +1,52 @@
+{
+  "core": {
+    "js": 2826,
+    "css": 622
+  },
+  "concepts": {
+    "hum": {
+      "shapes": 29,
+      "svgRaw": 2619,
+      "svg": 854,
+      "css": 1775,
+      "cssRaw": 6162,
+      "js": 267,
+      "totalSum": 6344,
+      "totalBundled": 5927,
+      "totalBundledRaw": 17572
+    },
+    "mochi": {
+      "shapes": 36,
+      "svgRaw": 2925,
+      "svg": 993,
+      "css": 1797,
+      "cssRaw": 7108,
+      "js": 260,
+      "totalSum": 6498,
+      "totalBundled": 6154,
+      "totalBundledRaw": 18813
+    },
+    "notch": {
+      "shapes": 45,
+      "svgRaw": 3812,
+      "svg": 1066,
+      "css": 1996,
+      "cssRaw": 7965,
+      "js": 268,
+      "totalSum": 6778,
+      "totalBundled": 6385,
+      "totalBundledRaw": 20570
+    },
+    "porter": {
+      "shapes": 36,
+      "svgRaw": 2758,
+      "svg": 864,
+      "css": 1689,
+      "cssRaw": 6282,
+      "js": 260,
+      "totalSum": 6261,
+      "totalBundled": 5909,
+      "totalBundledRaw": 17829
+    }
+  }
+}

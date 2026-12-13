@@ -1,0 +1,2 @@
+- [Web redesign decisions](web-redesign-decisions.md) — lintel-web redesign + mascot choices (2026-12-11)
+- [Visual decisions need visuals](feedback-visual-decisions.md) — show rendered prototypes before asking for design choices

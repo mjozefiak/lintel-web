@@ -1,0 +1,27 @@
+/* Band 4 · Hum's ring sends out the actions */
+.sb4{--sb-h:184px}
+.sb4 .sb4-in{position:static}
+.sb4-core{position:absolute;left:50%;top:50%;width:184px;height:184px;margin:-92px 0 0 -92px}
+.sb4-ring{position:absolute;inset:0;width:100%;height:100%}
+.sb4-ring path{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;transition:stroke-width .2s}
+.sb4-ring .echo{stroke-opacity:.3;stroke-width:1.5}
+.sb4-core.emit .trace{stroke-width:3.5}
+.sb4-hum{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;z-index:1}
+.sb4-cards{margin:0;padding:0;list-style:none}
+.sb4-card.sb-card{position:absolute;width:292px;transition:opacity .35s,transform .6s cubic-bezier(.2,.9,.25,1.15)}
+.sb4-card.s0,.sb4-card.s2{right:calc(50% + 108px)}
+.sb4-card.s1,.sb4-card.s3{left:calc(50% + 108px)}
+.sb4-card.s0,.sb4-card.s1{top:calc(50% - 46px)}
+.sb4-card.s2,.sb4-card.s3{top:calc(50% + 6px)}
+.sb4.is-live .sb4-card.hid{opacity:0;transform:translateX(150px) scale(.4)}
+.sb4.is-live .sb4-card.s1.hid,.sb4.is-live .sb4-card.s3.hid{transform:translateX(-150px) scale(.4)}
+.sb4.is-live.fade .sb4-card{opacity:0}
+@media (max-width:959px){.sb4-card.sb-card{width:auto;padding:0 5px}.sb4-card .sb-t{display:none}}
+@media (max-width:639px){
+  .sb4{--sb-h:272px}
+  .sb4-core{top:8px;margin-top:0}
+  .sb4-cards{position:absolute;left:var(--gutter,20px);right:var(--gutter,20px);bottom:18px;display:grid;grid-template-columns:auto auto;justify-content:center;gap:8px}
+  .sb4-card.sb-card{position:relative;inset:auto;width:auto;height:34px;padding:0 5px;justify-content:center}
+  .sb4-card .sb-t{display:none}
+  .sb4.is-live .sb4-card.hid,.sb4.is-live .sb4-card.s1.hid,.sb4.is-live .sb4-card.s3.hid{transform:translateY(-60px) scale(.4)}
+}

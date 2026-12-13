@@ -1,0 +1,86 @@
+/* Logo helpers. Logo-only colors: official brand values, NOT Lintel tokens (see LOGOS.md).
+   Theme model matches the site: system theme with dark fallback, overridden by :root[data-theme="light|dark"].
+   Motion: transform / opacity / filter only, off under prefers-reduced-motion. No style attributes needed. */
+
+:root{ /* dark (fallback) */
+  --logo-fg:#FAFAFA;        /* black/white brands, shown white on #161310 (17.7:1) */
+  --logo-claude:#D97757;    /* 5.93:1 on #161310 */
+  --logo-jira:#4D8DFF;      /* brand #0052CC is 2.71:1 on dark; tint 5.79:1 */
+  --logo-linear:#7E88DB;    /* brand #5E6AD2 is 2.63:1 on the dark card tile (#373430); tint 3.79:1 */
+  --logo-zoom:#548DFF;      /* brand #0B5CFF is 2.35:1 on the tile; tint 3.91:1 */
+  --logo-chip:transparent;  /* multi-color marks sit directly on dark */
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    --logo-fg:#111111;      /* 17.05:1 on #F6F3ED */
+    --logo-claude:#C25F40;  /* brand #D97757 is 2.82:1 on light; tint 3.79:1 */
+    --logo-jira:#0052CC;    /* 6.16:1 */
+    --logo-linear:#5E6AD2;  /* 4.24:1 */
+    --logo-zoom:#0B5CFF;    /* 4.75:1 */
+    --logo-chip:#FFFFFF;    /* multi-color marks have pale parts (yellow, cyan); give them a white chip on light */
+  }
+}
+:root[data-theme="light"]{
+  --logo-fg:#111111;--logo-claude:#C25F40;--logo-jira:#0052CC;--logo-linear:#5E6AD2;--logo-zoom:#0B5CFF;--logo-chip:#FFFFFF;
+}
+
+/* 1. Inline <svg> / <symbol> use of the currentColor files (<slug>.svg). */
+.logo-themed{color:var(--logo-fg)}            /* chatgpt notion apple ollama opencode llama-cpp */
+.logo-claude{color:var(--logo-claude)}
+.logo-jira{color:var(--logo-jira)}
+.logo-linear{color:var(--logo-linear)}
+.logo-zoom{color:var(--logo-zoom)}
+
+/* 2. <img>/<span> use of the themed marks: the file is a mask, so it follows --logo-fg. */
+.logo-mask{display:inline-block;background-color:var(--logo-fg);
+  -webkit-mask:var(--logo-src) center/contain no-repeat;mask:var(--logo-src) center/contain no-repeat}
+.logo-mask--chatgpt{--logo-src:url("chatgpt.svg")}
+.logo-mask--notion{--logo-src:url("notion.svg")}
+.logo-mask--apple{--logo-src:url("apple.svg")}
+.logo-mask--ollama{--logo-src:url("ollama.svg")}
+.logo-mask--opencode{--logo-src:url("opencode.svg")}
+.logo-mask--llama-cpp{--logo-src:url("llama-cpp.svg")}
+
+/* 3. Multi-color official marks: use color/<slug>.svg in <img>; .logo-chip adds the light-theme chip. */
+.logo-chip{display:inline-flex;align-items:center;justify-content:center;border-radius:8px;background:var(--logo-chip)}
+
+/* Hover / focus: subtle lift and glow. Add to the logo element or its link/tile. */
+.logo-hover{transition:transform .18s ease-out,opacity .18s ease-out,filter .18s ease-out;opacity:.92;will-change:auto}
+@media (hover:hover){
+  .logo-hover:hover{transform:translateY(-1px);opacity:1;filter:drop-shadow(0 2px 6px rgb(0 0 0 / .28))}
+}
+.logo-hover:focus-visible,:focus-visible>.logo-hover{transform:translateY(-1px);opacity:1;filter:drop-shadow(0 2px 6px rgb(0 0 0 / .28))}
+@media (prefers-reduced-motion:reduce){
+  .logo-hover{transition:none}
+  .logo-hover:hover,.logo-hover:focus-visible,:focus-visible>.logo-hover{transform:none}
+}
+
+/* == p3h-logos additions. Monochrome marquee: put .logo-mono on the list; every mark follows --logo-fg. == */
+.logo-mono{color:var(--logo-fg)}
+:root{--logo-deepseek:#5786FE;--logo-perplexity:#1FB8CD;--logo-asana:#F06A6A;--logo-hubspot:#FF7A59;--logo-salesforce:#00A1E0;--logo-zapier:#FF4F00;--logo-make:#B075E3;/* brand #6D00CC is 1.49:1 on the dark tile; tint 3.83:1 */--logo-n8n:#FF91AC;--logo-google-docs:#4285F4;--logo-trello:#296ED4;--logo-todoist:#E44332;--logo-discord:#5865F2;--logo-things:#2473E7;}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--logo-deepseek:#5786FE;--logo-perplexity:#178898;--logo-asana:#CA5959;--logo-hubspot:#C45E45;--logo-salesforce:#0086BA;--logo-zapier:#E04600;--logo-make:#6D00CC;--logo-n8n:#B26678;--logo-google-docs:#4285F4;--logo-trello:#0052CC;--logo-todoist:#E44332;--logo-discord:#5865F2;--logo-things:#2473E7;}}
+:root[data-theme="light"]{--logo-deepseek:#5786FE;--logo-perplexity:#178898;--logo-asana:#CA5959;--logo-hubspot:#C45E45;--logo-salesforce:#0086BA;--logo-zapier:#E04600;--logo-make:#6D00CC;--logo-n8n:#B26678;--logo-google-docs:#4285F4;--logo-trello:#0052CC;--logo-todoist:#E44332;--logo-discord:#5865F2;--logo-things:#2473E7;}
+.logo-deepseek{color:var(--logo-deepseek)}
+.logo-perplexity{color:var(--logo-perplexity)}
+.logo-asana{color:var(--logo-asana)}
+.logo-hubspot{color:var(--logo-hubspot)}
+.logo-salesforce{color:var(--logo-salesforce)}
+.logo-zapier{color:var(--logo-zapier)}
+.logo-make{color:var(--logo-make)}
+.logo-n8n{color:var(--logo-n8n)}
+.logo-google-docs{color:var(--logo-google-docs)}
+.logo-trello{color:var(--logo-trello)}
+.logo-todoist{color:var(--logo-todoist)}
+.logo-discord{color:var(--logo-discord)}
+.logo-things{color:var(--logo-things)}
+.logo-mask--lm-studio{--logo-src:url("lm-studio.svg")}
+.logo-mask--grok{--logo-src:url("grok.svg")}
+.logo-mask--openrouter{--logo-src:url("openrouter.svg")}
+.logo-mask--mcp{--logo-src:url("mcp.svg")}
+.logo-mask--github{--logo-src:url("github.svg")}
+.logo-mask--gmail{--logo-src:url("gmail.svg")}
+.logo-mask--google-calendar{--logo-src:url("google-calendar.svg")}
+.logo-mask--google-meet{--logo-src:url("google-meet.svg")}
+.logo-mask--microsoft-outlook{--logo-src:url("microsoft-outlook.svg")}
+.logo-mask--microsoft-teams{--logo-src:url("microsoft-teams.svg")}
+.logo-mask--slack{--logo-src:url("slack.svg")}

@@ -1,0 +1,540 @@
+{
+  "checks": {
+    "band1-desktop": {
+      "visible": [
+        "pix1:1",
+        "pix2:5"
+      ],
+      "preLoadFrames": 0,
+      "pix2Offscreen": {
+        "inView": false,
+        "frames": 0
+      },
+      "pix1Live": {
+        "inView": true,
+        "frames": 60
+      },
+      "cls": 0,
+      "shifts": [],
+      "cspViolations": 0,
+      "cspSamples": [],
+      "errors": [],
+      "foreignRequests": []
+    },
+    "band1-mobile": {
+      "visible": [
+        "pix1:1",
+        "pix2:5"
+      ],
+      "preLoadFrames": 0,
+      "pix2Offscreen": {
+        "inView": false,
+        "frames": 0
+      },
+      "pix1Live": {
+        "inView": true,
+        "frames": 61
+      },
+      "cls": 0,
+      "shifts": [],
+      "cspViolations": 0,
+      "cspSamples": [],
+      "errors": [],
+      "foreignRequests": []
+    },
+    "band2-desktop": {
+      "visible": [
+        "pix1:2",
+        "pix2:5"
+      ],
+      "preLoadFrames": 0,
+      "pix2Offscreen": {
+        "inView": false,
+        "frames": 0
+      },
+      "pix1Live": {
+        "inView": true,
+        "frames": 60
+      },
+      "cls": 0,
+      "shifts": [],
+      "cspViolations": 0,
+      "cspSamples": [],
+      "errors": [],
+      "foreignRequests": []
+    },
+    "band2-mobile": {
+      "visible": [
+        "pix1:2",
+        "pix2:5"
+      ],
+      "preLoadFrames": 0,
+      "pix2Offscreen": {
+        "inView": false,
+        "frames": 0
+      },
+      "pix1Live": {
+        "inView": true,
+        "frames": 60
+      },
+      "cls": 0,
+      "shifts": [],
+      "cspViolations": 0,
+      "cspSamples": [],
+      "errors": [],
+      "foreignRequests": []
+    },
+    "band3-desktop": {
+      "visible": [
+        "pix1:3",
+        "pix2:5"
+      ],
+      "preLoadFrames": 0,
+      "pix2Offscreen": {
+        "inView": false,
+        "frames": 0
+      },
+      "pix1Live": {
+        "inView": true,
+        "frames": 60
+      },
+      "cls": 0,
+      "shifts": [],
+      "cspViolations": 0,
+      "cspSamples": [],
+      "errors": [],
+      "foreignRequests": []
+    },
+    "band3-mobile": {
+      "visible": [
+        "pix1:3",
+        "pix2:5"
+      ],
+      "preLoadFrames": 0,
+      "pix2Offscreen": {
+        "inView": false,
+        "frames": 0
+      },
+      "pix1Live": {
+        "inView": true,
+        "frames": 60
+      },
+      "cls": 0,
+      "shifts": [],
+      "cspViolations": 0,
+      "cspSamples": [],
+      "errors": [],
+      "foreignRequests": []
+    },
+    "band4-desktop": {
+      "visible": [
+        "pix1:4",
+        "pix2:5"
+      ],
+      "preLoadFrames": 0,
+      "pix2Offscreen": {
+        "inView": false,
+        "frames": 0
+      },
+      "pix1Live": {
+        "inView": true,
+        "frames": 61
+      },
+      "cls": 0,
+      "shifts": [],
+      "cspViolations": 0,
+      "cspSamples": [],
+      "errors": [],
+      "foreignRequests": []
+    },
+    "band4-mobile": {
+      "visible": [
+        "pix1:4",
+        "pix2:5"
+      ],
+      "preLoadFrames": 0,
+      "pix2Offscreen": {
+        "inView": false,
+        "frames": 0
+      },
+      "pix1Live": {
+        "inView": true,
+        "frames": 61
+      },
+      "cls": 0,
+      "shifts": [],
+      "cspViolations": 0,
+      "cspSamples": [],
+      "errors": [],
+      "foreignRequests": []
+    },
+    "band5-desktop": {
+      "visible": [
+        "pix1:5",
+        "pix2:2"
+      ],
+      "preLoadFrames": 0,
+      "pix2Offscreen": {
+        "inView": false,
+        "frames": 0
+      },
+      "pix1Live": {
+        "inView": true,
+        "frames": 0
+      },
+      "cls": 0,
+      "shifts": [],
+      "cspViolations": 0,
+      "cspSamples": [],
+      "errors": [],
+      "foreignRequests": []
+    },
+    "band5-mobile": {
+      "visible": [
+        "pix1:5",
+        "pix2:2"
+      ],
+      "preLoadFrames": 0,
+      "pix2Offscreen": {
+        "inView": false,
+        "frames": 0
+      },
+      "pix1Live": {
+        "inView": true,
+        "frames": 60
+      },
+      "cls": 0,
+      "shifts": [],
+      "cspViolations": 0,
+      "cspSamples": [],
+      "errors": [],
+      "foreignRequests": []
+    }
+  },
+  "reduced": {
+    "band1-os-reduce": {
+      "motion": "off",
+      "live": false,
+      "bandFrames": 0,
+      "pageRaf": 0,
+      "runningAnimations": 0,
+      "cls": 0
+    },
+    "band1-motion=off": {
+      "motion": "off",
+      "live": false,
+      "bandFrames": 0,
+      "pageRaf": 0,
+      "runningAnimations": 0,
+      "cls": 0
+    },
+    "band1-paused": {
+      "motion": "paused",
+      "live": true,
+      "bandFrames": 0,
+      "pageRaf": 0,
+      "runningAnimations": 43,
+      "cls": 0
+    },
+    "band2-os-reduce": {
+      "motion": "off",
+      "live": false,
+      "bandFrames": 0,
+      "pageRaf": 0,
+      "runningAnimations": 0,
+      "cls": 0
+    },
+    "band2-motion=off": {
+      "motion": "off",
+      "live": false,
+      "bandFrames": 0,
+      "pageRaf": 0,
+      "runningAnimations": 0,
+      "cls": 0
+    },
+    "band2-paused": {
+      "motion": "paused",
+      "live": true,
+      "bandFrames": 0,
+      "pageRaf": 0,
+      "runningAnimations": 43,
+      "cls": 0
+    },
+    "band3-os-reduce": {
+      "motion": "off",
+      "live": false,
+      "bandFrames": 0,
+      "pageRaf": 0,
+      "runningAnimations": 0,
+      "cls": 0
+    },
+    "band3-motion=off": {
+      "motion": "off",
+      "live": false,
+      "bandFrames": 0,
+      "pageRaf": 0,
+      "runningAnimations": 0,
+      "cls": 0
+    },
+    "band3-paused": {
+      "motion": "paused",
+      "live": true,
+      "bandFrames": 0,
+      "pageRaf": 0,
+      "runningAnimations": 43,
+      "cls": 0
+    },
+    "band4-os-reduce": {
+      "motion": "off",
+      "live": false,
+      "bandFrames": 0,
+      "pageRaf": 0,
+      "runningAnimations": 0,
+      "cls": 0
+    },
+    "band4-motion=off": {
+      "motion": "off",
+      "live": false,
+      "bandFrames": 0,
+      "pageRaf": 0,
+      "runningAnimations": 0,
+      "cls": 0
+    },
+    "band4-paused": {
+      "motion": "paused",
+      "live": true,
+      "bandFrames": 0,
+      "pageRaf": 0,
+      "runningAnimations": 43,
+      "cls": 0
+    },
+    "band5-os-reduce": {
+      "motion": "off",
+      "live": false,
+      "bandFrames": 0,
+      "pageRaf": 0,
+      "runningAnimations": 0,
+      "cls": 0
+    },
+    "band5-motion=off": {
+      "motion": "off",
+      "live": false,
+      "bandFrames": 0,
+      "pageRaf": 0,
+      "runningAnimations": 0,
+      "cls": 0
+    },
+    "band5-paused": {
+      "motion": "paused",
+      "live": true,
+      "bandFrames": 0,
+      "pageRaf": 0,
+      "runningAnimations": 43,
+      "cls": 0
+    }
+  },
+  "cost": {
+    "band1": {
+      "windows": [
+        {
+          "task": 89,
+          "script": 4,
+          "style": 14,
+          "layout": 3
+        },
+        {
+          "task": 98,
+          "script": 5,
+          "style": 16,
+          "layout": 3
+        },
+        {
+          "task": 90,
+          "script": 6,
+          "style": 12,
+          "layout": 3
+        }
+      ],
+      "medianTaskMsPerS": 90,
+      "medianScriptMsPerS": 5
+    },
+    "band2": {
+      "windows": [
+        {
+          "task": 136,
+          "script": 11,
+          "style": 22,
+          "layout": 6
+        },
+        {
+          "task": 123,
+          "script": 10,
+          "style": 18,
+          "layout": 6
+        },
+        {
+          "task": 137,
+          "script": 10,
+          "style": 22,
+          "layout": 5
+        }
+      ],
+      "medianTaskMsPerS": 136,
+      "medianScriptMsPerS": 10
+    },
+    "band3": {
+      "windows": [
+        {
+          "task": 96,
+          "script": 6,
+          "style": 13,
+          "layout": 3
+        },
+        {
+          "task": 91,
+          "script": 6,
+          "style": 13,
+          "layout": 3
+        },
+        {
+          "task": 84,
+          "script": 6,
+          "style": 13,
+          "layout": 3
+        }
+      ],
+      "medianTaskMsPerS": 91,
+      "medianScriptMsPerS": 6
+    },
+    "band4": {
+      "windows": [
+        {
+          "task": 111,
+          "script": 9,
+          "style": 21,
+          "layout": 4
+        },
+        {
+          "task": 114,
+          "script": 8,
+          "style": 19,
+          "layout": 4
+        },
+        {
+          "task": 117,
+          "script": 7,
+          "style": 17,
+          "layout": 3
+        }
+      ],
+      "medianTaskMsPerS": 114,
+      "medianScriptMsPerS": 8
+    },
+    "band5": {
+      "windows": [
+        {
+          "task": 21,
+          "script": 0,
+          "style": 3,
+          "layout": 1
+        },
+        {
+          "task": 50,
+          "script": 2,
+          "style": 9,
+          "layout": 1
+        },
+        {
+          "task": 108,
+          "script": 10,
+          "style": 21,
+          "layout": 3
+        }
+      ],
+      "medianTaskMsPerS": 50,
+      "medianScriptMsPerS": 2
+    }
+  },
+  "videos": {
+    "band1-desktop-dark.webm": {
+      "seconds": 7.2,
+      "bytes": 485124
+    },
+    "band1-desktop-light.webm": {
+      "seconds": 7.2,
+      "bytes": 506167
+    },
+    "band1-mobile-dark.webm": {
+      "seconds": 5.7,
+      "bytes": 260683
+    },
+    "band1-mobile-light.webm": {
+      "seconds": 5.7,
+      "bytes": 271539
+    },
+    "band2-desktop-dark.webm": {
+      "seconds": 7.2,
+      "bytes": 650585
+    },
+    "band2-desktop-light.webm": {
+      "seconds": 7.2,
+      "bytes": 719618
+    },
+    "band2-mobile-dark.webm": {
+      "seconds": 5.7,
+      "bytes": 299621
+    },
+    "band2-mobile-light.webm": {
+      "seconds": 5.7,
+      "bytes": 289216
+    },
+    "band3-desktop-dark.webm": {
+      "seconds": 7.2,
+      "bytes": 609611
+    },
+    "band3-desktop-light.webm": {
+      "seconds": 7.2,
+      "bytes": 628751
+    },
+    "band3-mobile-dark.webm": {
+      "seconds": 5.6,
+      "bytes": 268341
+    },
+    "band3-mobile-light.webm": {
+      "seconds": 5.6,
+      "bytes": 295534
+    },
+    "band4-desktop-dark.webm": {
+      "seconds": 7.2,
+      "bytes": 648521
+    },
+    "band4-desktop-light.webm": {
+      "seconds": 7.1,
+      "bytes": 744906
+    },
+    "band4-mobile-dark.webm": {
+      "seconds": 5.7,
+      "bytes": 300492
+    },
+    "band4-mobile-light.webm": {
+      "seconds": 5.7,
+      "bytes": 285152
+    },
+    "band5-desktop-dark.webm": {
+      "seconds": 7.2,
+      "bytes": 604320
+    },
+    "band5-desktop-light.webm": {
+      "seconds": 7.2,
+      "bytes": 968628
+    },
+    "band5-mobile-dark.webm": {
+      "seconds": 5.6,
+      "bytes": 316674
+    },
+    "band5-mobile-light.webm": {
+      "seconds": 5.6,
+      "bytes": 348371
+    }
+  }
+}

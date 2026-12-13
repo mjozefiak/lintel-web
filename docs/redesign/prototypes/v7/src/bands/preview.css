@@ -1,0 +1,17 @@
+/* Preview page chrome only (not part of any band). */
+.pv-bar{position:sticky;top:0;z-index:20;background:var(--page);border-bottom:1px solid var(--hair)}
+.pv-bar-in{display:flex;align-items:center;gap:16px;flex-wrap:wrap;min-height:64px;padding-top:10px;padding-bottom:10px}
+.pv-title{margin:0 auto 0 0;color:var(--sec);font-size:.9375rem}
+.pv-title b{color:var(--ink)}
+.pv-ctl{display:inline-flex;gap:4px}
+.pv-ctl .ctl[aria-pressed=true]{background:var(--tint);color:var(--acc-text);border-color:transparent}
+.pv-sec{padding:56px 0 0}
+.pv-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.pv-head h2{margin:0;font-size:var(--t-title2);font-weight:700;letter-spacing:-.012em}
+.pv-head h2 span{color:var(--sec);font-weight:600}
+.pv-head p{margin:6px 0 0;color:var(--sec);max-width:62ch}
+.pv-hook{display:inline-flex;align-items:center;gap:10px;color:var(--sec);font:500 .8125rem/1 var(--sans);white-space:nowrap}
+.pv-hook meter{width:96px;height:8px}
+.pv-hook output{min-width:5.5em;color:var(--ink)}
+.pv-foot{padding:56px var(--gutter) 72px;color:var(--sec);font-size:.875rem}
+.pv-foot code{font-family:var(--mono);font-size:.8125rem}

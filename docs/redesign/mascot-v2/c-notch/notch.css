@@ -1,0 +1,94 @@
+/* Concept C · Notch. Transform and opacity only. Base styles are the static (reduced-motion) frame. */
+.mx-notch .rig,.mx-notch .lean{transform-origin:64px 118px}
+.mx-notch .hp,.mx-notch .head{transform-origin:64px 86px}
+.mx-notch .n-rg,.mx-notch .n-arc{transform-origin:64px 11px}
+.mx-notch .al{transform-origin:34px 94px}.mx-notch .ar{transform-origin:94px 94px}
+.mx-notch .eye,.mx-notch .eye>*,.mx-notch .n-smile,.mx-notch .n-bars>*,.mx-notch .n-cd,.mx-notch .n-jet,.mx-notch .n-dot,.mx-notch .sp>*,.mx-notch .zz>*{transform-box:fill-box;transform-origin:center}
+.mx-notch .face path{stroke-width:4.5}.mx-notch .face .n-wob,.mx-notch .e-x{stroke-width:3.5}
+.mx-notch .e-happy,.mx-notch .e-shut,.mx-notch .e-x,.mx-notch .n-wob,.mx-notch .n-bars,.mx-notch .n-arc,.mx-notch .n-erg,.mx-notch .n-ear,.mx-notch .n-led,.mx-notch .n-led-x,.mx-notch .n-cd,.mx-notch .sp,.mx-notch .zz{opacity:0}
+.mx-notch .gaze,.mx-notch .eye,.mx-notch .eye>*,.mx-notch .head,.mx-notch .arm,.mx-notch .rig,.mx-notch .face>*>*,.mx-notch .head>*,.mx-notch .torso>*,.mx-notch>g:not(.rig){transition:opacity .18s,transform .45s cubic-bezier(.3,1.4,.5,1)}
+/* pointer follow: the head turns to you, the eyes slide on the visor */
+.mx-notch .lean{transform:rotate(calc(var(--lx,0)*3deg))}
+.mx-notch .hp{transform:rotate(calc(var(--lx,0)*7deg)) translateY(calc(var(--ly,0)*2px))}
+.mx-notch .face{transform:translate(calc(var(--lx,0)*6px),calc(var(--ly,0)*4px))}
+/* ambient: hover bob, jet flicker, blink, glance */
+.mx-notch .rig{animation:n-bob 2.8s ease-in-out infinite}
+.mx-notch .n-jet{animation:n-jet .9s ease-in-out infinite alternate}
+.mx-notch .e-open{animation:n-bl 4.8s var(--bd,0s) infinite}
+.mx-notch[data-state=idle]:not(.is-track) .gaze{animation:n-la 9s ease-in-out infinite}
+@keyframes n-bob{50%{transform:translateY(-3px)}}
+@keyframes n-jet{to{transform:scale(.6,.8);opacity:.5}}
+@keyframes n-bl{0%,92%,100%{transform:none}94%{transform:scaleY(.12)}}
+@keyframes n-la{0%,30%,100%{transform:none}36%,48%{transform:translate(-7px,1px)}56%,70%{transform:translate(6px,-3px)}}
+@keyframes n-spin{to{transform:rotate(360deg)}}
+/* listening: head tilts, hand to the ear, ears glow, the visor shows the voice as level bars */
+.mx-notch[data-state=listening] .n-bars,.mx-notch[data-state=listening] .n-ear,.mx-notch[data-state=listening] .n-led{opacity:1}
+.mx-notch[data-state=listening] .n-smile{opacity:0}
+.mx-notch[data-state=listening] .head{transform:rotate(-8deg)}
+.mx-notch[data-state=listening] .al{transform:rotate(160deg)}
+.mx-notch[data-state=listening] .eye{transform:scale(1.1)}
+.mx-notch[data-state=listening] .gaze{transform:translateY(-2px)}
+.mx-notch[data-state=listening] .n-rg{animation:n-spin 8s linear infinite}
+.mx-notch[data-state=listening] .n-dot{animation:n-br 1.6s ease-in-out infinite alternate}
+@keyframes n-br{to{opacity:.4}}
+.mx-notch .n-bars>:nth-child(1),.mx-notch .n-bars>:nth-child(5){transform:scaleY(calc(.3 + var(--amp,.5)*.5))}
+.mx-notch .n-bars>:nth-child(2),.mx-notch .n-bars>:nth-child(4){transform:scaleY(calc(.3 + var(--amp,.5)*.95))}
+.mx-notch .n-bars>:nth-child(3){transform:scaleY(calc(.3 + var(--amp,.5)*.7))}
+.mx-notch .n-bars>*{transition:transform 80ms ease-out}
+/* thinking: hand on the chin, looks up, the ring sweeps */
+.mx-notch[data-state=thinking] .n-arc{opacity:1;animation:n-spin 1.1s linear infinite}
+.mx-notch[data-state=thinking] .n-rg{opacity:.3}
+.mx-notch[data-state=thinking] .n-dot{opacity:0}
+.mx-notch[data-state=thinking] .ar{transform:rotate(140deg)}
+.mx-notch[data-state=thinking] .head{transform:rotate(-6deg)}
+.mx-notch[data-state=thinking] .gaze{transform:translate(5px,-5px)}
+.mx-notch[data-state=thinking] .el{transform:scaleY(.6)}
+.mx-notch[data-state=thinking] .n-smile{transform:translateX(4px) scaleX(.6)}
+/* acting: holds the card, looks at it, sends it off */
+.mx-notch[data-state=acting] .n-cd{opacity:1;animation:n-cd 2.2s ease-in-out infinite}
+@keyframes n-cd{0%{transform:translateY(8px) scale(.6);opacity:0}15%,55%{transform:none;opacity:1}75%{transform:translate(14px,-34px) scale(.75) rotate(8deg);opacity:1}100%{transform:translate(34px,-60px) scale(.5) rotate(14deg);opacity:0}}
+.mx-notch[data-state=acting] .al{transform:rotate(-35deg)}
+.mx-notch[data-state=acting] .ar{transform:rotate(35deg)}
+.mx-notch[data-state=acting] .gaze{transform:translateY(5px)}
+.mx-notch[data-state=acting] .head{transform:rotate(3deg) translateY(2px)}
+.mx-notch[data-state=acting] .n-led{opacity:1}
+/* done: arms up, happy eyes, hop, sparkles */
+.mx-notch[data-state=done] .e-open,.mx-notch[data-state=sleeping] .e-open,.mx-notch[data-state=error] .e-open{opacity:0}
+.mx-notch[data-state=done] .e-happy,.mx-notch[data-state=done] .sp,.mx-notch[data-state=done] .n-led{opacity:1}
+.mx-notch[data-state=done] .n-smile{transform:scale(1.3)}
+.mx-notch[data-state=done] .al{transform:rotate(150deg);animation:n-wl .5s ease-in-out infinite alternate}
+.mx-notch[data-state=done] .ar{transform:rotate(-150deg);animation:n-wr .5s ease-in-out infinite alternate}
+@keyframes n-wl{to{transform:rotate(128deg)}}@keyframes n-wr{to{transform:rotate(-128deg)}}
+.mx-notch[data-state=done] .lean{animation:n-hop .8s cubic-bezier(.3,.7,.4,1)}
+@keyframes n-hop{15%{transform:translateY(3px) scale(1.04,.94)}45%{transform:translateY(-14px)}75%{transform:translateY(1px)}}
+.mx-notch[data-state=done] .sp>*{animation:n-tw 1.6s ease-in-out infinite}
+.mx-notch .sp>:nth-child(2){animation-delay:-.5s}.mx-notch .sp>:nth-child(3){animation-delay:-1s}
+@keyframes n-tw{50%{transform:scale(.4) rotate(45deg);opacity:.4}}
+/* sleeping: lands, head droops, visor dims, z's */
+.mx-notch[data-state=sleeping] .e-shut,.mx-notch[data-state=sleeping] .zz{opacity:1}
+.mx-notch[data-state=sleeping] .n-smile,.mx-notch[data-state=sleeping] .n-jet,.mx-notch[data-state=sleeping] .n-dot{opacity:0}
+.mx-notch[data-state=sleeping] .face{opacity:.6;transform:translateY(3px)}
+.mx-notch[data-state=sleeping] .n-rg{opacity:.3}
+.mx-notch[data-state=sleeping] .head{transform:rotate(9deg) translateY(4px)}
+.mx-notch[data-state=sleeping] .al{transform:rotate(-10deg)}.mx-notch[data-state=sleeping] .ar{transform:rotate(10deg)}
+.mx-notch[data-state=sleeping] .rig{transform:translateY(4px);animation:n-bob2 5s ease-in-out infinite}
+@keyframes n-bob2{50%{transform:translateY(5px)}}
+.mx-notch[data-state=sleeping] .zz>*{animation:n-z 3s linear infinite}
+.mx-notch .zz>:last-child{animation-delay:-1.5s}
+@keyframes n-z{from{transform:translate(-6px,10px) scale(.5);opacity:0}30%{opacity:1}to{transform:translate(6px,-8px) scale(1.1);opacity:0}}
+/* error: crossed eyes, error ring, red light, slumped and askew */
+.mx-notch[data-state=error] .e-x,.mx-notch[data-state=error] .n-wob,.mx-notch[data-state=error] .n-erg,.mx-notch[data-state=error] .n-led-x{opacity:1}
+.mx-notch[data-state=error] .n-smile,.mx-notch[data-state=error] .n-rg,.mx-notch[data-state=error] .n-dot{opacity:0}
+.mx-notch[data-state=error] .head{transform:rotate(-12deg) translateY(2px)}
+.mx-notch[data-state=error] .al{transform:rotate(24deg)}.mx-notch[data-state=error] .ar{transform:rotate(-8deg)}
+.mx-notch[data-state=error] .lean{animation:n-sh .5s}
+@keyframes n-sh{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+/* reactions */
+.mx-notch.is-near[data-state=idle] .eye{transform:scale(1.15)}
+.mx-notch.is-near[data-state=idle] .ar{transform:rotate(-150deg);animation:n-wr .4s ease-in-out infinite alternate}
+.mx-notch.is-poke .head,.mx-notch.is-wake .head{animation:n-pk .6s}
+@keyframes n-pk{30%{transform:translateY(-6px) rotate(-6deg)}60%{transform:translateY(1px) rotate(4deg)}}
+.mx-notch.is-poke .e-open,.mx-notch.is-poke .e-shut,.mx-notch.is-poke .e-x{opacity:0}.mx-notch.is-poke .e-happy{opacity:1}
+/* reduced motion: the app's static half ring */
+.mx-notch[data-motion=reduce] .n-arc{stroke-dasharray:50 50}
+@media (prefers-reduced-motion:reduce){.mx-notch:not([data-motion=full]) .n-arc{stroke-dasharray:50 50}}

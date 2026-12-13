@@ -1,0 +1,34 @@
+/* Band 3 · Two voices, one summary */
+.sb3{--sb-h:184px}
+.sb3-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0;align-items:center}
+.sb3-wave{position:relative;height:184px}
+.sb3-svg{position:absolute;inset:0;width:100%;height:100%}
+.sb3-svg path{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sb3-svg .sa{stroke:var(--ink);stroke-opacity:.7}
+.sb3-svg .sbb{stroke:var(--sec);stroke-opacity:.85}
+.sb3-svg .sm{stroke:var(--acc);stroke-width:2.5}
+.sb3-who{position:absolute;left:0;display:flex;align-items:center;gap:8px;margin:0;transform:translateY(-50%);font:600 .8125rem/1 var(--sans);color:var(--sec);transition:color .2s}
+.sb3-who.a{top:26.2%}.sb3-who.b{top:73.8%}
+.sb3-who .sb-av{transition:background-color .2s,color .2s}
+.sb3-card{position:relative;padding:14px 16px;border-radius:var(--r-xl,12px);background:var(--card);border:1px solid var(--hair)}
+.sb3-h{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font:600 .875rem/1.2 var(--sans);white-space:nowrap}
+.sb3-h span{color:var(--sec);font-weight:500;font-size:.8125rem;overflow:hidden;text-overflow:ellipsis}
+.sb3-card ul{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.sb3-card li{position:relative;padding-left:16px;font:400 .875rem/20px var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .35s,transform .35s var(--spring,cubic-bezier(.2,.8,.2,1))}
+.sb3-card li::before{content:"";position:absolute;left:2px;top:7px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+/* live */
+.sb3.is-live .sb3-who.on{color:var(--ink)}
+.sb3.is-live .sb3-who.on .sb-av{background:var(--tint);color:var(--acc-text)}
+.sb3.is-live .sb3-card li.hid{opacity:0;transform:translateX(-8px)}
+.sb3.is-live .sb3-card li.new{color:var(--acc-text)}
+.sb3.is-live .sb3-card::after{content:"";position:absolute;right:14px;top:16px;width:12px;height:12px;border-radius:50%;border:2px solid var(--fill);border-top-color:var(--sec);opacity:0;transition:opacity .2s}
+.sb3.is-live .sb3-card.busy::after{opacity:1;animation:sb3-spin .9s linear infinite}
+@keyframes sb3-spin{to{transform:rotate(360deg)}}
+.sb3.is-live.fade .sb3-card li{opacity:0}
+@media (max-width:959px){.sb3-grid{grid-template-columns:minmax(0,1fr) 300px}.sb3-who{font-size:0;gap:0}}
+@media (max-width:639px){
+  .sb3{--sb-h:272px}
+  .sb3-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:112px auto;gap:8px;align-content:center}
+  .sb3-wave{height:112px}
+  .sb3-card{padding:12px 14px}
+}

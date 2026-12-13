@@ -1,0 +1,77 @@
+/* Concept D · Porter. Transform and opacity only. Base styles are the static (reduced-motion) frame. */
+.mx-porter .rig,.mx-porter .lean{transform-origin:64px 114px}
+.mx-porter .door{transform-origin:41px 74px;transform:scaleX(-.42)}
+.mx-porter .beam,.mx-porter .eye,.mx-porter .eye>*,.mx-porter .p-ok,.mx-porter .p-du>*,.mx-porter .sp>*,.mx-porter .zz>*,.mx-porter .p-wv>*{transform-box:fill-box;transform-origin:center}
+.mx-porter .face path{stroke-width:4}
+.mx-porter .e-happy,.mx-porter .e-shut,.mx-porter .e-dot,.mx-porter .p-sm,.mx-porter .p-lt,.mx-porter .p-wv,.mx-porter .p-live,.mx-porter .p-scan,.mx-porter .p-cs,.mx-porter .p-du,.mx-porter .p-ok,.mx-porter .sp,.mx-porter .zz{opacity:0}
+.mx-porter .gaze,.mx-porter .eye,.mx-porter .eye>*,.mx-porter .door,.mx-porter .beam,.mx-porter .beam>*,.mx-porter .rig,.mx-porter .p-sm,.mx-porter .p-cs,.mx-porter>*:not(.rig){transition:opacity .2s,transform .5s cubic-bezier(.3,1.4,.5,1)}
+/* pointer follow: the eyes move around inside the doorway */
+.mx-porter .lean{transform:rotate(calc(var(--lx,0)*3deg))}
+.mx-porter .face{transform:translate(calc(var(--lx,0)*9px),calc(var(--ly,0)*8px))}
+/* ambient: the door moves in a draft, blink, glance */
+.mx-porter[data-state=idle] .door{animation:p-dr 5s ease-in-out infinite}
+.mx-porter .e-open{animation:p-bl 5.2s var(--bd,0s) infinite}
+.mx-porter[data-state=idle]:not(.is-track) .gaze{animation:p-la 9s ease-in-out infinite}
+@keyframes p-dr{50%{transform:scaleX(-.5)}}
+@keyframes p-bl{0%,92%,100%{transform:none}94%{transform:scaleY(.1)}}
+@keyframes p-la{0%,30%,100%{transform:none}36%,48%{transform:translate(-9px,2px)}56%,70%{transform:translate(8px,-5px)}}
+/* listening: brow (beam) lifts and lights up, door opens wider, sound comes in */
+.mx-porter[data-state=listening] .beam{transform:translateY(-5px)}
+.mx-porter[data-state=listening] .p-live,.mx-porter[data-state=listening] .p-wv,.mx-porter[data-state=done] .p-live{opacity:1}
+.mx-porter[data-state=listening] .door{transform:scaleX(-.3)}
+.mx-porter[data-state=listening] .eye{transform:scale(1.15)}
+.mx-porter[data-state=listening] .rig{transform:rotate(3deg)}
+.mx-porter[data-state=listening] .p-wv>*{animation:p-wv 1.4s ease-in infinite}
+.mx-porter .p-wv>:last-child{animation-delay:-.7s}
+@keyframes p-wv{from{transform:translateX(8px);opacity:0}40%{opacity:1}to{transform:translateX(-8px);opacity:0}}
+/* thinking: one side of the brow up, a light runs along the lintel, eyes look up */
+.mx-porter[data-state=thinking] .beam{transform:rotate(-6deg)}
+.mx-porter[data-state=thinking] .p-scan{opacity:1;animation:p-sc 1.1s ease-in-out infinite alternate}
+.mx-porter .p-scan{transform:translateX(32px)}
+@keyframes p-sc{from{transform:none}to{transform:translateX(68px)}}
+.mx-porter[data-state=thinking] .gaze{transform:translate(3px,-10px)}
+.mx-porter[data-state=thinking] .er{transform:scaleY(.6)}
+/* acting: door wide open, follow-ups walk out one by one */
+.mx-porter[data-state=acting] .door{transform:scaleX(-.25)}
+.mx-porter[data-state=acting] .p-cs{opacity:1}
+.mx-porter .p-c:last-child{transform:translate(36px,10px)}
+.mx-porter[data-state=acting] .p-c{animation:p-wk 2s linear infinite}
+.mx-porter[data-state=acting] .p-c:last-child{animation-delay:-1s}
+@keyframes p-wk{0%{transform:scale(.5);opacity:0}15%{opacity:1}25%{transform:translate(12px,-3px)}50%{transform:translate(24px,1px)}75%{transform:translate(36px,-3px)}90%{opacity:1}100%{transform:translate(48px,2px);opacity:0}}
+.mx-porter[data-state=acting] .gaze{transform:translate(8px,8px)}
+/* done: door wide open, light spills out, happy eyes, hop */
+.mx-porter[data-state=done] .door{transform:scaleX(-.2)}
+.mx-porter[data-state=done] .e-open,.mx-porter[data-state=error] .e-open{opacity:0}
+.mx-porter[data-state=done] .e-happy,.mx-porter[data-state=done] .p-sm,.mx-porter[data-state=done] .p-lt,.mx-porter[data-state=done] .p-ok,.mx-porter[data-state=done] .sp{opacity:1}
+.mx-porter[data-state=done] .beam{transform:translateY(-4px)}
+.mx-porter[data-state=done] .rig{animation:p-hop .8s cubic-bezier(.3,.7,.4,1)}
+@keyframes p-hop{15%{transform:scale(1.05,.93)}45%{transform:translateY(-12px) scale(.97,1.04)}75%{transform:scale(1.03,.97)}}
+.mx-porter[data-state=done] .p-ok{animation:p-pop .45s .3s both cubic-bezier(.3,1.6,.5,1)}
+@keyframes p-pop{from{transform:scale(0)}}
+.mx-porter[data-state=done] .sp>*{animation:p-tw 1.6s ease-in-out infinite}
+.mx-porter .sp>:nth-child(2){animation-delay:-.5s}.mx-porter .sp>:nth-child(3){animation-delay:-1s}
+@keyframes p-tw{50%{transform:scale(.4) rotate(45deg);opacity:.4}}
+/* sleeping: door shut, heavy brow, the door snores, z's */
+.mx-porter[data-state=sleeping] .door{transform:none;animation:p-sn 3.2s ease-in-out infinite}
+@keyframes p-sn{50%{transform:scaleX(.96)}}
+.mx-porter[data-state=sleeping] .beam{transform:translateY(3px)}
+.mx-porter[data-state=sleeping] .zz{opacity:1}
+.mx-porter[data-state=sleeping] .zz>*{animation:p-z 3s linear infinite}
+.mx-porter .zz>:last-child{animation-delay:-1.5s}
+@keyframes p-z{from{transform:translate(-6px,10px) scale(.5);opacity:0}30%{opacity:1}to{transform:translate(6px,-8px) scale(1.1);opacity:0}}
+/* error: the beam slips, the door hangs crooked, dazed eyes, dust */
+.mx-porter[data-state=error] .beam{transform-origin:18px 30px;transform:rotate(9deg)}
+.mx-porter[data-state=error] .door{transform:rotate(-7deg) scaleX(-.55)}
+.mx-porter[data-state=error] .e-dot,.mx-porter[data-state=error] .p-du{opacity:1}
+.mx-porter[data-state=error] .er{transform:scale(1.4)}
+.mx-porter[data-state=error] .gaze{transform:translate(-4px,6px)}
+.mx-porter[data-state=error] .rig{animation:p-sh .5s}
+@keyframes p-sh{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.mx-porter[data-state=error] .p-du>*{animation:p-du .9s ease-out both}
+@keyframes p-du{from{transform:scale(.3);opacity:1}to{transform:translateY(-3px) scale(1.3);opacity:.5}}
+/* reactions */
+.mx-porter.is-near[data-state=idle] .beam{transform:translateY(-3px)}
+.mx-porter.is-near[data-state=idle] .eye{transform:scale(1.12)}
+.mx-porter.is-poke .door,.mx-porter.is-wake .door{animation:p-sl .6s}
+@keyframes p-sl{35%{transform:none}}
+.mx-porter.is-poke .e-open,.mx-porter.is-poke .e-dot{opacity:0}.mx-porter.is-poke .e-happy{opacity:1}

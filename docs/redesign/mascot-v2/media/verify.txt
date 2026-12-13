@@ -1,0 +1,30 @@
+PASS sheet: no console errors ()
+PASS sheet: no network requests besides file:// ()
+PASS sheet: 144 live mascots mounted
+PASS sheet: 149 CSS animations running in full motion
+info: elements with a style attribute after JS ran (CSSOM custom properties only): 144
+PASS sheet: script writes only CSS custom properties (no layout styles)
+PASS follow: --lx=0.655 after the pointer moved right
+PASS follow: is-near when the pointer is over the character
+PASS poke: click adds is-poke
+PASS listening: synthetic level drives --amp (0.060 0.060 0.070 0.065 0.126 0.218 0.329 0.384 0.318 0.069 0.480 0.663)
+PASS sleepAfter: stage fell asleep after ~2.5s without pointer movement
+PASS sleepAfter: pointer movement wakes it
+PASS pause: 0 running CSS animations after "Pause all"
+PASS reduced toggle: 0 running animations
+PASS reduced toggle: pointer variables removed
+PASS prefers-reduced-motion: 0 running animations
+PASS prefers-reduced-motion: no pointer tracking
+PASS no JS: 7 distinct states rendered, 808 CSS animations still running
+PASS hum embed: served with CSP
+PASS hum embed: 0 CSP violations, 0 console errors ( )
+PASS hum embed: pointer-follow works under CSP (--lx=-0.870)
+PASS mochi embed: served with CSP
+PASS mochi embed: 0 CSP violations, 0 console errors ( )
+PASS mochi embed: pointer-follow works under CSP (--lx=-0.870)
+PASS notch embed: served with CSP
+PASS notch embed: 0 CSP violations, 0 console errors ( )
+PASS notch embed: pointer-follow works under CSP (--lx=-0.870)
+PASS porter embed: served with CSP
+PASS porter embed: 0 CSP violations, 0 console errors ( )
+PASS porter embed: pointer-follow works under CSP (--lx=-0.870)

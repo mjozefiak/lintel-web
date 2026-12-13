@@ -1,0 +1,127 @@
+{
+  "desktop-light": {
+    "lcp": [
+      "H1#h1"
+    ],
+    "cls": {
+      "cls": 0,
+      "shifts": []
+    },
+    "overflow": 0,
+    "errors": [],
+    "requests": 1,
+    "docked": "docked enter"
+  },
+  "desktop-dark": {
+    "lcp": [
+      "H1#h1"
+    ],
+    "cls": {
+      "cls": 0,
+      "shifts": []
+    },
+    "overflow": 0,
+    "errors": [],
+    "requests": 1,
+    "docked": "docked enter"
+  },
+  "mobile-light": {
+    "lcp": [
+      "H1#h1"
+    ],
+    "cls": {
+      "cls": 0,
+      "shifts": []
+    },
+    "overflow": 0,
+    "errors": [],
+    "requests": 1,
+    "docked": "docked enter"
+  },
+  "mobile-dark": {
+    "lcp": [
+      "H1#h1"
+    ],
+    "cls": {
+      "cls": 0,
+      "shifts": []
+    },
+    "overflow": 0,
+    "errors": [],
+    "requests": 1,
+    "docked": "docked enter"
+  },
+  "reduce": {
+    "dataMotion": "off",
+    "running": 0,
+    "heroPhase": "ready",
+    "hiddenLines": 0,
+    "approved": 1,
+    "dictPhase": "done",
+    "hiddenChars": 0,
+    "mascot": "acting",
+    "revealOpacity": "1"
+  },
+  "motion-off": {
+    "dataMotion": "off",
+    "running": 0,
+    "heroPhase": "ready",
+    "hiddenLines": 0,
+    "approved": 1,
+    "dictPhase": "done",
+    "hiddenChars": 0,
+    "mascot": "acting",
+    "revealOpacity": "1"
+  },
+  "pause": {
+    "before": [
+      "rec",
+      3,
+      0
+    ],
+    "after4s": [
+      "rec",
+      3,
+      0
+    ],
+    "frozen": true,
+    "dataMotion": "paused",
+    "runningCssAnimations": 0,
+    "persistedAfterReload": "paused"
+  },
+  "slotContract": {
+    "cls": "ext",
+    "variant": "c",
+    "text": "c\nlistening",
+    "fallbackHidden": true,
+    "loadedModule": true,
+    "hashFaqKeepsOrb": true,
+    "missingModuleFallsBack": true,
+    "missingModuleConsole": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ]
+  },
+  "interactions": {
+    "hero": [
+      "done",
+      "ListeningWriting notesFinding actions1 to review2 to review3 to reviewAll approved",
+      "All three approved. Replay to watch it again."
+    ],
+    "model": [
+      "Claude",
+      "cloud"
+    ],
+    "dictDown": [
+      "listen",
+      "true"
+    ],
+    "dictUp": [
+      "type",
+      0
+    ],
+    "theme": [
+      "dark",
+      "rgb(22, 19, 16)"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="56" height="56" class="mascot mascot--c pose-guide-error" aria-hidden="true" focusable="false">
+<path class="m-error" d="M36.23 36.91L223.3 80.1L217.01 107.38L29.93 64.19Z"/>
+<path class="m-quiet" d="M62 74h24v146h-24Z"/>
+<path class="m-quiet" d="M170 74h24v146h-24Z"/>
+<path class="m-quiet" d="M36 220h184a4 4 0 0 1 4 4v6a4 4 0 0 1 -4 4h-184a4 4 0 0 1 -4 -4v-6a4 4 0 0 1 4 -4Z"/>
+<circle class="m-quiet" cx="140" cy="196" r="24"/>
+</svg>
