@@ -93,7 +93,7 @@
   "paths": {
     "runs": ".ai/runs",
     "analysis": ".ai/analysis",
-    "specs": ".ai/specs",
+    "specs": "docs/specs",
     "dataModel": ".ai/data-model",
     "prototypes": ".ai/prototypes",
     "scripts": ".ai/scripts",

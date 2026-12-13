@@ -15,6 +15,8 @@ export default defineConfig([
     '.agents/**',
     '.claude/**',
     'docs/prototype/**',
+    'docs/redesign/prototypes/**',
+    'docs/redesign/mascot*/**',
     '.lighthouseci/**',
     'playwright-report/**',
     'test-results/**',

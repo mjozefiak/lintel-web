@@ -5,6 +5,9 @@ pnpm-lock.yaml
 next-env.d.ts
 .ai
 docs/prototype
+docs/redesign/prototypes
+docs/redesign/mascot*
+docs/research/2026-12-redesign
 .lighthouseci
 playwright-report
 test-results
