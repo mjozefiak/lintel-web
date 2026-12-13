@@ -5,11 +5,10 @@ import { descriptions, shellText, type MenuGroup, type NavId } from '@/content/n
 import type { PageId } from '@/content/pages';
 import { getMessages, type Locale } from '@/lib/i18n';
 import { navItem, visibleDirect, visibleMenu } from '@/lib/nav';
-import { pathFor } from '@/lib/seo';
+import { Brand } from './Brand';
 import { LanguageLink } from './LanguageLink';
 import { MegaMenu } from './MegaMenu';
 import { MobileMenu } from './MobileMenu';
-import { MotionControl } from './MotionControl';
 import { ThemeControl } from './ThemeControl';
 
 const ICONS: Partial<Record<NavId, () => ReactNode>> = {
@@ -103,7 +102,7 @@ function Columns({
 /**
  * The header of every v7 page, with the skip link before it; the page has a `<main id="main">`. Needs
  * `styles/shell.css`. The menus show published pages only: `groups` and `direct` are for the test page,
- * which shows them all.
+ * which shows them all. The motion control is in the footer only (owner decision of 2026-12-13).
  */
 export function Header({
   locale,
@@ -127,13 +126,7 @@ export function Header({
       </a>
       <header className="nav">
         <div className="wrap nav-bar">
-          <a className="brand" href={pathFor(locale, 'home')} aria-label={shellText.home[locale]}>
-            <svg viewBox="0 0 256 256" width="26" height="26" aria-hidden="true" focusable="false">
-              <path d="M99.01 19.82A112 112 0 1 1 19.82 99.01L64.25 110.92A66 66 0 1 0 110.92 64.25Z" />
-              <circle className="brand-dot" cx="128" cy="128" r="34" />
-            </svg>
-            <span className="brand-name">{getMessages(locale).nav.brand}</span>
-          </a>
+          <Brand locale={locale} />
 
           {groups.length + direct.length > 0 ? (
             <MegaMenu
@@ -165,7 +158,6 @@ export function Header({
 
           <div className="tools">
             <LanguageLink {...place} />
-            <MotionControl locale={locale} />
             <ThemeControl locale={locale} />
             <DownloadButton {...download} label={downloadLabel} small />
             <MobileMenu
@@ -208,7 +200,6 @@ export function Header({
                 </div>
                 <div className="mnav-tools">
                   <LanguageLink {...place} />
-                  <MotionControl locale={locale} />
                   <ThemeControl locale={locale} />
                 </div>
               </nav>

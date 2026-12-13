@@ -338,7 +338,10 @@ test('a demo starts in view, and Pause jumps to its final state', async ({ page 
   await page.goto('/en/fixtures/');
   await page.getByTestId('typed').scrollIntoViewIfNeeded();
   await expect(typed(page)).not.toHaveCount(0);
-  await page.evaluate(() => document.querySelector<HTMLButtonElement>('.motion-btn')?.click());
+  // With a script, because a real click would scroll the demo out of view first.
+  await page.evaluate(() =>
+    document.querySelector<HTMLButtonElement>('[aria-label="Motion"] button:last-child')?.click(),
+  );
   expect(await typed(page).count()).toBe(0);
   expect(await displaced(page)).toBe(0);
 });

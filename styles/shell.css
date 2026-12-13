@@ -1,8 +1,22 @@
-/* The header, the menus and the controls in them (components/shell), ported from
+/* The header, the menus, the footer and the controls in them (components/shell), ported from
    docs/redesign/prototypes/v7/src/style.css. Every v7 page imports it after styles/base.css. Panels lie
    over the page and move by transform and opacity only, so opening one shifts nothing. */
 :root {
   --nav-height: var(--spacing-16);
+  --corner-size: calc(var(--spacing-12) + var(--spacing-2));
+  --corner-right: calc(var(--spacing-5) + env(safe-area-inset-right, 0px));
+  --corner-bottom: calc(var(--spacing-5) + env(safe-area-inset-bottom, 0px));
+}
+@media (max-width: 639px) {
+  :root {
+    --corner-size: var(--spacing-12);
+    --corner-right: calc(var(--spacing-2) + env(safe-area-inset-right, 0px));
+    --corner-bottom: calc(var(--spacing-3) + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* An element that gets the focus scrolls clear of the corner button, its ring included. */
+html {
+  scroll-padding-bottom: calc(var(--corner-size) + var(--corner-bottom) + var(--spacing-3));
 }
 
 /* ---------- theme and motion controls ----------
@@ -54,6 +68,15 @@
   font-size: var(--typography-style-label-font-size);
   line-height: var(--typography-style-label-line-height);
   cursor: pointer;
+}
+/* The pressed button is bolder. Each keeps room for its bold text, so nothing moves when it is pressed. */
+.pick button::after {
+  content: attr(data-label);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: var(--typography-font-weight-semibold);
 }
 .pick button[aria-pressed='true'] {
   background: var(--tint-window);
@@ -405,7 +428,174 @@ a.nav-top {
 }
 /* The name of the link stays; only the word next to the logo makes room for the download button. */
 @media (max-width: 389px) {
-  .brand-name {
+  .nav .brand-name {
+    display: none;
+  }
+}
+
+/* ---------- the footer ---------- */
+.foot {
+  padding: calc(var(--spacing-12) + var(--spacing-2)) 0 var(--spacing-24);
+  border-top: var(--border-hairline);
+  font-size: var(--typography-style-callout-font-size);
+  line-height: var(--typography-style-callout-line-height);
+}
+.foot-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 4fr);
+  gap: calc(var(--spacing-8) + var(--spacing-2));
+}
+/* The logo is in line with the titles of the columns; its box is as tall as a finger. */
+.foot-brand .brand {
+  margin-top: calc(-1 * var(--spacing-3));
+}
+.foot-brand p {
+  max-width: 28ch;
+  margin-top: var(--spacing-1);
+  color: var(--text-secondary);
+}
+.foot-map {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--spacing-8);
+}
+.foot-map h2 {
+  margin-bottom: var(--spacing-2);
+  color: var(--text-secondary);
+  font: var(--typography-font-weight-semibold) var(--typography-style-label-font-size) /
+    var(--typography-style-label-line-height) var(--typography-font-family-sans);
+  letter-spacing: normal;
+}
+.foot-map a {
+  display: inline-block;
+  max-width: 100%;
+  padding: var(--spacing-1) 0;
+  color: var(--text-primary);
+  text-decoration: none;
+  overflow-wrap: break-word;
+}
+.foot-map a:hover {
+  text-decoration: underline;
+}
+.foot-map a[aria-current] {
+  color: var(--accent-text);
+  font-weight: var(--typography-font-weight-semibold);
+}
+.foot-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3) var(--spacing-5);
+  margin-top: var(--spacing-12);
+  padding-top: var(--spacing-5);
+  border-top: var(--border-hairline);
+}
+.foot-end,
+.foot-credits {
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+}
+.foot-end > a {
+  padding: var(--spacing-1) 0;
+  color: inherit;
+}
+.foot-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3);
+  margin-left: auto;
+  color: var(--text-primary);
+}
+/* Its text, not its padding, is in line with the edge. */
+.foot-tools .lang {
+  margin: 0 calc(-1 * var(--spacing-2));
+}
+.foot-credits {
+  margin-top: var(--spacing-5);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1079px) {
+  .foot-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .foot-brand p {
+    max-width: 48ch;
+  }
+}
+@media (max-width: 719px) {
+  .foot-map {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-6) var(--spacing-5);
+  }
+  .foot-tools {
+    margin-left: 0;
+  }
+}
+
+/* ---------- the corner button ----------
+   A link under the seat that Hum takes in step 1.8. Below the header, so an open panel covers it. */
+.corner {
+  position: fixed;
+  right: var(--corner-right);
+  bottom: var(--corner-bottom);
+  z-index: 25;
+  width: var(--corner-size);
+  height: var(--corner-size);
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-ease-out);
+}
+/* `Corner` sets it while the button would cover the element with the focus. The link stays in the Tab
+   order, and the button is back as soon as it has the focus itself. */
+.corner[data-away] {
+  opacity: 0;
+  pointer-events: none;
+}
+.corner-button,
+.corner-seat,
+.corner-arrow {
+  position: absolute;
+  inset: 0;
+}
+.corner-button {
+  border: var(--border-hairline);
+  border-radius: 50%;
+  background: var(--surface-card);
+  box-shadow: var(--shadow-mock);
+}
+.corner-button:hover {
+  background: linear-gradient(var(--fill-default), var(--fill-default)) var(--surface-card);
+}
+.corner-button:focus-visible {
+  border-radius: 50%;
+}
+.corner-seat,
+.corner-arrow {
+  pointer-events: none;
+}
+.corner-arrow {
+  display: grid;
+  place-items: center;
+  color: var(--text-primary);
+  transition: transform var(--motion-duration-base) var(--motion-easing-spring-approx);
+}
+.corner-button:hover ~ .corner-arrow {
+  transform: translateY(calc(-1 * var(--spacing-0-5)));
+}
+/* With somebody on the seat, the arrow is a badge at the edge. */
+.corner-seat:not(:empty) ~ .corner-arrow {
+  inset: calc(-1 * var(--spacing-1)) calc(-1 * var(--spacing-1)) auto auto;
+  width: var(--spacing-5);
+  height: var(--spacing-5);
+  border-radius: 50%;
+  background: var(--text-primary);
+  color: var(--surface-page);
+}
+.corner-seat:not(:empty) ~ .corner-arrow .ic {
+  width: var(--spacing-3);
+  height: var(--spacing-3);
+}
+@media print {
+  .corner {
     display: none;
   }
 }

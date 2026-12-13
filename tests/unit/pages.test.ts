@@ -24,7 +24,11 @@ const table = readFileSync(
     label: { en: enLabel, pl: plLabel },
     en,
     pl,
-  }));
+  }))
+  // The table is the prototype as accepted; the owner renamed this link on 2026-12-13.
+  .map((row) =>
+    row.id === 'security' ? { ...row, label: { ...row.label, pl: 'Bezpieczeństwo' } } : row,
+  );
 
 describe('page registry', () => {
   it('matches the accepted sitemap table: ids, labels and both paths, in order', () => {
