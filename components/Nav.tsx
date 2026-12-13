@@ -1,24 +1,25 @@
 import { LogoMark } from '@/components/icons';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import type { Messages } from '@/content/messages';
+import type { PageId } from '@/content/pages';
 import { otherLocale, type Locale } from '@/lib/i18n';
-import { pathFor, type PagePath } from '@/lib/seo';
+import { pathFor } from '@/lib/seo';
 
 export function Nav({
   locale,
   messages,
   repoUrl,
-  page = '',
+  page = 'home',
 }: {
   locale: Locale;
   messages: Messages;
   repoUrl: string;
   /** Pages other than the home page link their section anchors back to the home page. */
-  page?: PagePath;
+  page?: PageId;
 }) {
   const { nav, a11y } = messages;
   const other = otherLocale(locale);
-  const home = page === '' ? '' : pathFor(locale, '');
+  const home = page === 'home' ? '' : pathFor(locale, 'home');
   return (
     <header className="nav" data-screen="land-nav" id="nav">
       <div className="wrap">

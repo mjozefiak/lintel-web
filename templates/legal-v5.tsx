@@ -1,21 +1,23 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import '@/app/globals.css';
 import { JsonLd } from '@/components/JsonLd';
 import { Footer } from '@/components/Footer';
 import { Nav } from '@/components/Nav';
-import { getMessages, isLocale } from '@/lib/i18n';
+import { getMessages, type Locale } from '@/lib/i18n';
 import { legalBreadcrumbs } from '@/lib/jsonld';
 import { getRelease } from '@/lib/release';
 import { pageMetadata, pathFor } from '@/lib/seo';
 import { siteUrl } from '@/lib/site';
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
-  const { locale } = await params;
-  if (!isLocale(locale)) return {};
+/** The old legal page (design v5). Step 3.8 replaces it. */
+export function legalRoute(locale: Locale) {
+  return {
+    generateMetadata: () => legalMetadata(locale),
+    Page: () => <LegalPage locale={locale} />,
+  };
+}
+
+function legalMetadata(locale: Locale): Metadata {
   const { legal, nav } = getMessages(locale);
   return pageMetadata({
     locale,
@@ -28,9 +30,7 @@ export async function generateMetadata({
   });
 }
 
-export default async function LegalPage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  if (!isLocale(locale)) notFound();
+async function LegalPage({ locale }: { locale: Locale }) {
   const messages = getMessages(locale);
   const { legal, nav, a11y } = messages;
   const release = await getRelease();
@@ -66,7 +66,7 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
             </a>
           </p>
           <p>
-            <a href={pathFor(locale, '')}>{legal.back}</a>
+            <a href={pathFor(locale, 'home')}>{legal.back}</a>
           </p>
         </div>
       </main>

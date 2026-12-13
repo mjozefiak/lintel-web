@@ -21,7 +21,7 @@ module.exports = {
         'http://127.0.0.1:4173/en/',
         'http://127.0.0.1:4173/pl/',
         'http://127.0.0.1:4173/en/legal/',
-        'http://127.0.0.1:4173/pl/legal/',
+        'http://127.0.0.1:4173/pl/informacje-prawne/',
       ],
       numberOfRuns: 5,
       settings: { chromeFlags: '--no-sandbox' },

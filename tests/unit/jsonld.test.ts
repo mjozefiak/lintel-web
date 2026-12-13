@@ -104,7 +104,7 @@ describe('structured data hygiene', () => {
     const polish = legalBreadcrumbs({ site, locale: 'pl', home: 'Lintel', legal: 'Prawne' });
     expect(polish.itemListElement).toEqual([
       { '@type': 'ListItem', position: 1, name: 'Lintel', item: `${site}/pl/` },
-      { '@type': 'ListItem', position: 2, name: 'Prawne', item: `${site}/pl/legal/` },
+      { '@type': 'ListItem', position: 2, name: 'Prawne', item: `${site}/pl/informacje-prawne/` },
     ]);
   });
 

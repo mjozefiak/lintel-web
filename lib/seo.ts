@@ -1,21 +1,20 @@
 import type { Metadata } from 'next';
+import { pageById, type PageId } from '@/content/pages';
 import { locales, otherLocale, type Locale } from '@/lib/i18n';
 import { robotsFor } from '@/lib/site';
 
 type Env = Record<string, string | undefined>;
 
-/** The pages of the site, as paths below the locale (`''` is the home page). */
-export const pagePaths = ['', 'legal'] as const;
-export type PagePath = (typeof pagePaths)[number];
-
 const OG_LOCALE: Record<Locale, string> = { en: 'en_US', pl: 'pl_PL' };
 
-export function pathFor(locale: Locale, page: PagePath): string {
-  return page === '' ? `/${locale}/` : `/${locale}/${page}/`;
+/** The URL of a page in one language. The only function that builds a page URL (ADR 0004). */
+export function pathFor(locale: Locale, page: PageId): string {
+  const path = pageById(page).path[locale];
+  return path === '' ? `/${locale}/` : `/${locale}/${path}/`;
 }
 
 /** Reciprocal alternates for one page: every locale, plus `x-default` pointing at English. */
-export function languageAlternates(page: PagePath): Record<string, string> {
+export function languageAlternates(page: PageId): Record<string, string> {
   return {
     ...Object.fromEntries(locales.map((l) => [l, pathFor(l, page)])),
     'x-default': pathFor('en', page),
@@ -32,7 +31,7 @@ export const THEME_COLORS = { dark: '#161310' } as const;
  */
 export function pageMetadata(args: {
   locale: Locale;
-  page: PagePath;
+  page: PageId;
   title: string;
   description: string;
   siteName: string;
