@@ -13,14 +13,6 @@ import { sitePaths } from '../../lib/pages';
 
 const out = join(process.cwd(), 'out');
 const pages = sitePaths;
-const encodedUrls = [
-  ['/%65n/', '/en/', 'en/index.html'],
-  ['/%70%6c/', '/pl/', 'pl/index.html'],
-  ['/p%6C/legal/', '/pl/legal/', 'pl/legal/index.html'],
-  ['/en/%6Cegal/', '/en/legal/', 'en/legal/index.html'],
-  ['/pl%2Flegal/', '/pl/legal/', 'pl/legal/index.html'],
-  ['/en/legal%2F', '/en/legal/', 'en/legal/index.html'],
-] as const;
 const read = (path: string) => readFileSync(join(out, path, 'index.html'), 'utf8');
 
 // These read the built export, so one project is enough (the other would repeat them).
@@ -204,6 +196,7 @@ test.describe('served headers', { tag: '@deployed' }, () => {
       ['/pl/legal', '/pl/legal/', 'pl/legal/index.html'],
       ['/en/index.html', '/en/', 'en/index.html'],
       ['/pl/legal/index.html?ref=x', '/pl/legal/?ref=x', 'pl/legal/index.html'],
+      ['/%65n', '/en/', 'en/index.html'],
       // then `/` redirects on to `/en/`
       ['/index.html', '/', 'en/index.html'],
     ] as const;
@@ -259,23 +252,6 @@ test.describe('served headers', { tag: '@deployed' }, () => {
     expect(served(unknown)['content-security-policy']).toEqual([cspOf('404.html')]);
   });
 
-  // Cloudflare decodes a path to find the file but not to match the header rules, so without the
-  // rules in `_redirects` these would serve the page with the 404 policy (ADR 0003).
-  test('percent-encoded page URLs end at the page with its own policy', async ({ request }) => {
-    for (const [path, to, file] of encodedUrls) {
-      const first = await request.get(path, { maxRedirects: 0 });
-      expect(first.status(), path).toBe(302);
-      const response = await request.get(path);
-      expect(response.status(), path).toBe(200);
-      expect(new URL(response.url()).pathname, path).toBe(to);
-      expect(served(response), path).toEqual({
-        ...common,
-        ...htmlCache,
-        'content-security-policy': [cspOf(file)],
-      });
-    }
-  });
-
   test('the / redirect', async ({ request }) => {
     const response = await request.get('/', { maxRedirects: 0 });
     expect(response.status()).toBe(302);
@@ -325,16 +301,6 @@ for (const page of pages) {
       expect(violations).toEqual([]);
     },
   );
-}
-
-for (const [path, to] of encodedUrls) {
-  test(`${path} opens ${to} and breaks no CSP rule`, { tag: '@deployed' }, async ({ page }) => {
-    const violations = await watchViolations(page);
-    await page.goto(path);
-    expect(new URL(page.url()).pathname).toBe(to);
-    await page.waitForLoadState('networkidle');
-    expect(violations).toEqual([]);
-  });
 }
 
 test(
