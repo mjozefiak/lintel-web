@@ -37,7 +37,7 @@ Git integration needs the Cloudflare GitHub app authorized in the dashboard, whi
 
 ## Update feed and deploy guards
 
-`/appcast.xml` is the `appcast.xml` asset of the newest published release that has one, written byte for byte by `scripts/postbuild.mjs` (see `BACKWARD_COMPATIBILITY.md`). `deploy.yml` guards it: it runs only from `main` (a manual run from another branch does not deploy), fails when `RELEASE_REPO` is empty, and before the upload probes `https://lintelapp.com/appcast.xml`: a 200 with no `out/appcast.xml` in the build fails the deploy so a live feed is never dropped; a network error of the probe only warns. A manual build or `wrangler` deploy outside the workflow must set `GITHUB_REPO=mjozefiak/lintel` itself, or the build has no feed.
+`/appcast.xml` is the `appcast.xml` asset of the newest published release that has one, written byte for byte by `scripts/postbuild.mjs` (see `BACKWARD_COMPATIBILITY.md`). `deploy.yml` guards it: it runs only from `main` (a manual run from another branch does not deploy), fails when `RELEASE_REPO` is empty, and before the upload probes `https://lintelapp.com/appcast.xml`: with no `out/appcast.xml` in the build, a 200 with XML fails the deploy so a live feed is never dropped, and so does a probe that cannot tell (a network error, a timeout, or a status other than 200 or 404): retry the deploy, or run it by hand with `allow_feed_removal` if the feed must disappear. With a feed in the build, or with `allow_feed_removal`, an inconclusive probe only warns. A manual build or `wrangler` deploy outside the workflow must set `GITHUB_REPO=mjozefiak/lintel` itself, or the build has no feed.
 
 ## Owner actions
 

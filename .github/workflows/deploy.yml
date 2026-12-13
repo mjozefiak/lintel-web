@@ -88,9 +88,10 @@ jobs:
       - if: env.CF_TOKEN_PRESENT == 'true'
         name: Byte budgets
         run: pnpm size
-      # Never drop a live feed (scripts/lib/feed-probe.mjs): production answering 200 with XML and
-      # no out/appcast.xml in this build stops the deploy unless allow_feed_removal is set. A probe
-      # network error or an odd status only warns.
+      # Never drop a live feed (scripts/lib/feed-probe.mjs): with no out/appcast.xml in this build,
+      # the deploy stops when production answers 200 with XML, and also when the probe cannot tell
+      # (network error, timeout, any status other than 200 or 404), unless allow_feed_removal is set.
+      # With a feed in the build, an inconclusive probe only warns.
       - if: env.CF_TOKEN_PRESENT == 'true'
         name: Keep a live update feed
         run: node scripts/check-feed.mjs

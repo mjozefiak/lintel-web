@@ -314,28 +314,52 @@ describe('deploy feed probe', () => {
     expect(r).toMatchObject({ ok: true, level: 'warning' });
   });
 
-  it('does not count a 200 HTML page, a 404, or an odd status as a live feed', async () => {
-    expect((await probeFeed({ feedInBuild: false, fetchImpl: reply(200, '<html>') })).ok).toBe(
-      true,
-    );
+  it('does not count a 200 HTML page or a 404 as a live feed', async () => {
+    expect(await probeFeed({ feedInBuild: false, fetchImpl: reply(200, '<html>') })).toMatchObject({
+      ok: true,
+      level: 'notice',
+    });
     expect(await probeFeed({ feedInBuild: false, fetchImpl: reply(404) })).toMatchObject({
       ok: true,
       level: 'notice',
     });
-    for (const status of [500, 503, 403])
-      expect(await probeFeed({ feedInBuild: false, fetchImpl: reply(status) })).toMatchObject({
+  });
+
+  // An inconclusive probe: an odd status, or the request itself fails (timeout, network).
+  const boom = (async () => {
+    throw new Error('offline');
+  }) as never;
+  const inconclusive: [string, never][] = [
+    ['500', reply(500)],
+    ['503', reply(503)],
+    ['403', reply(403)],
+    ['a throwing fetch', boom],
+  ];
+
+  it('stops the deploy when the live feed cannot be checked and this build has no feed', async () => {
+    for (const [why, fetchImpl] of inconclusive) {
+      const r = await probeFeed({ feedInBuild: false, fetchImpl });
+      expect({ why, ...r }).toMatchObject({ why, ok: false, level: 'error' });
+      expect(r.message).toMatch(/could not be checked/);
+      expect(r.message).toMatch(/retry/);
+      expect(r.message).toMatch(/allow_feed_removal/);
+    }
+  });
+
+  it('only warns about an inconclusive probe when this build has a feed', async () => {
+    for (const [why, fetchImpl] of inconclusive)
+      expect({ why, ...(await probeFeed({ feedInBuild: true, fetchImpl })) }).toMatchObject({
+        why,
         ok: true,
         level: 'warning',
       });
   });
 
-  it('warns and continues when the probe itself fails', async () => {
-    const boom = (async () => {
-      throw new Error('offline');
-    }) as never;
-    expect(await probeFeed({ feedInBuild: false, fetchImpl: boom })).toMatchObject({
-      ok: true,
-      level: 'warning',
-    });
+  it('only warns about an inconclusive probe when removal is allowed', async () => {
+    for (const [why, fetchImpl] of inconclusive)
+      expect({
+        why,
+        ...(await probeFeed({ feedInBuild: false, allowRemoval: true, fetchImpl })),
+      }).toMatchObject({ why, ok: true, level: 'warning' });
   });
 });
