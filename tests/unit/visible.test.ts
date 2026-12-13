@@ -28,6 +28,33 @@ describe('watch', () => {
     ]);
   });
 
+  it('says nothing after it is stopped, also for entries that were already queued', () => {
+    const observers = fakeObservers();
+    const onChange = vi.fn();
+    const stop = watch(element, onChange);
+    stop();
+    observers.all[0]?.callback([{ target: element, isIntersecting: true, intersectionRatio: 1 }]);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('compares the ratio with the threshold, in both directions', () => {
+    const observers = fakeObservers();
+    const seen: boolean[] = [];
+    watch(element, (visible) => seen.push(visible));
+    // The first report of an observer says `isIntersecting` for any part in view.
+    for (const ratio of [0.01, 0.25, 0.1, 0.9]) observers.show(element, true, ratio);
+    observers.show(element, false);
+    expect(seen).toEqual([false, true, false, true, false]);
+  });
+
+  it('counts any part without a threshold', () => {
+    const observers = fakeObservers();
+    const seen: boolean[] = [];
+    watch(element, (visible) => seen.push(visible), { rootMargin: '300px 0px' });
+    observers.show(element, true, 0.01);
+    expect(seen).toEqual([true]);
+  });
+
   it('never reports anything without IntersectionObserver, so the final state stays', () => {
     vi.stubGlobal('IntersectionObserver', undefined);
     const onChange = vi.fn();

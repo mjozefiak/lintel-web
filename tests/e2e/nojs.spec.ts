@@ -30,7 +30,7 @@ for (const locale of ['en', 'pl'] as const)
 
     // The split text reads as one sentence.
     await expect(page.getByTestId('typed').locator('[aria-hidden]')).toHaveText(
-      'I’ll bring the release checklist.',
+      locale === 'en' ? 'I’ll bring the release checklist.' : 'Przyniosę listę kontrolną wydania.',
     );
 
     // Questions open, and links lead to a page.
