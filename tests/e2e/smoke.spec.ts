@@ -70,7 +70,8 @@ for (const locale of ['en', 'pl'] as const) {
         const note = (node: Node) => {
           if (!(node instanceof HTMLElement || node instanceof SVGElement)) return;
           if (node.matches('next-route-announcer')) return;
-          for (const name of node.style) log.styled.push(`${node.getAttribute('class')} ${name}`);
+          const who = node.matches('.hum svg.mx-hum') ? 'Hum' : node.outerHTML.slice(0, 80);
+          for (const name of node.style) log.styled.push(`${who} ${name}`);
         };
         new MutationObserver((records) => {
           for (const { target, addedNodes } of records) {
@@ -95,9 +96,13 @@ for (const locale of ['en', 'pl'] as const) {
       await page.getByRole('button', { name: 'listening', exact: true }).click();
       await expect
         .poll(() => page.evaluate(() => [...new Set((window as Log).styled)].sort()))
-        .toEqual(['mx-hum --amp', 'mx-hum --bd', 'mx-hum --lx', 'mx-hum --ly']);
-      const others = page.locator('[style]:not(next-route-announcer, .hum svg.mx-hum)');
-      await expect(others).toHaveCount(0);
+        .toEqual(['Hum --amp', 'Hum --bd', 'Hum --lx', 'Hum --ly']);
+      const others = await page.evaluate(() =>
+        [...document.querySelectorAll('[style]:not(next-route-announcer, .hum svg.mx-hum)')].map(
+          (node) => node.outerHTML,
+        ),
+      );
+      expect(others).toEqual([]);
       expect(await page.evaluate(() => (window as Log).blocked)).toEqual([]);
     });
   });

@@ -1,6 +1,6 @@
 # ADR 0008: Exception to "no inline style attributes" for Hum's custom properties
 
-Status: accepted, 2026-12-12. Basis: the redesign spec, "Hum and the sound band within the CSP", rule 2, which names Hum's four properties; owner decision 1 of 2026-12-12 (v7 is the accepted design, and it moves Hum this way); and the precedent of ADR 0001, finding 3. It answers open question 2 of `docs/redesign/GATE-G3b.md`. **Not implemented yet:** step 1.6 of the [redesign spec](../specs/2026-12-12-site-redesign.md) ports Hum and adds the test described here. Today the rule has one exception, Next's route announcer (ADR 0001, finding 3).
+Status: accepted, 2026-12-12. Basis: the redesign spec, "Hum and the sound band within the CSP", rule 2, which names Hum's four properties; owner decision 1 of 2026-12-12 (v7 is the accepted design, and it moves Hum this way); and the precedent of ADR 0001, finding 3. It answers open question 2 of `docs/redesign/GATE-G3b.md`. **Implemented** in step 1.6 of the [redesign spec](../specs/2026-12-12-site-redesign.md): `components/hum/engine.ts` sets the four properties and `tests/e2e/smoke.spec.ts` holds the allow-list. The other exception is Next's route announcer (ADR 0001, finding 3).
 
 ## Context
 

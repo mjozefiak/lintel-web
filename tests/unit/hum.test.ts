@@ -101,7 +101,10 @@ describe('the engine', () => {
     windowEvents = new EventTarget();
     frames = new Map();
     let id = 0;
-    Object.assign(window, { addEventListener: windowEvents.addEventListener.bind(windowEvents) });
+    Object.assign(window, {
+      addEventListener: windowEvents.addEventListener.bind(windowEvents),
+      setTimeout: (run: () => void, ms: number) => setTimeout(run, ms),
+    });
     Object.assign(document.documentElement, { addEventListener: () => {} });
     vi.stubGlobal('requestAnimationFrame', (run: (now: number) => void) => {
       frames.set(++id, run);

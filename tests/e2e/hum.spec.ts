@@ -62,6 +62,8 @@ async function expectBrandDrawing(page: Page, box: Locator, file: string) {
       const brand = new DOMParser().parseFromString(source, 'image/svg+xml').documentElement;
       for (const name of ['width', 'height'])
         brand.setAttribute(name, old?.getAttribute(name) ?? '');
+      // Only for `display: block`; the brand file has its own colours.
+      brand.setAttribute('class', 'hum-small');
       old?.replaceWith(brand);
     },
     readFileSync(file, 'utf8'),
