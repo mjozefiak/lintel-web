@@ -5,18 +5,20 @@ Protected contract surfaces of `lintel-web`. A change to any of them is delibera
 ## 1. Public URLs and discovery
 
 - **Surface:** `/en/`, `/pl/`, their canonical URLs on `https://lintelapp.com`, the `hreflang` set (`en`, `pl`, `x-default` to `/en/`), `sitemap.xml` entries, `robots.txt`, the localized 404, `/.well-known/security.txt`, OG and Twitter image URLs.
+- **Update feed:** `/appcast.xml` is the app's signed update feed. `scripts/postbuild.mjs` copies, byte for byte, the `appcast.xml` asset (state `uploaded`) of the newest published release of `GITHUB_REPO` that has one (drafts excluded, pre-releases included, up to 5 pages of releases); a newer release without the asset is skipped with a warning, because an older, still validly signed feed is safe and a 404 stops updates for every installed app. With no such release the URL is a 404. Once the app ships with this feed URL it is never renamed or removed.
 - **Breaking:** removing or renaming a published URL, changing a canonical, dropping a locale, changing trailing-slash behavior, changing an OG image path that was already shared.
 - **Path:** add a redirect (`_redirects`), keep the old URL for at least one release cycle, update sitemap and hreflang in the same PR, and say so in the PR body. `/` answers with a 302 to `/en/` on purpose (a 301 would be hard to reverse); do not change it to 301 without a decision.
 
 ## 2. Release asset contract (consumed from the app repository)
 
-- **Surface:** the site reads the latest non-draft, non-prerelease GitHub release and expects exactly one asset ending in `.dmg` and one ending in `.dmg.sha256` (`shasum -a 256` format). Names are matched by pattern, not hard-coded (today `Pounce.dmg`, `Pounce.dmg.sha256`).
+- **Surface:** the download button points at the newest **published** GitHub release (by `published_at`) that has a `.dmg` asset (state `uploaded`, and the same for the `.dmg.sha256`): drafts are excluded and **pre-releases are included**. The release is expected to carry one asset ending in `.dmg` and one ending in `.dmg.sha256` (`shasum -a 256` format); names are matched by pattern, not hard-coded (today `Lintel.dmg`, `Lintel.dmg.sha256`). GitHub's `releases/latest` is never used (it skips pre-releases).
+- **Protected rule (owner decision of 2026-11-21):** the first public builds are betas, so the button and the update feed (section 1) follow the same release-selection rule (`scripts/lib/releases.mjs`), and a downloaded copy is never older than what the feed offers. Changing the rule for one without the other needs an owner decision.
 - **Breaking (for the app repo):** publishing a release without either asset, changing the checksum format, renaming the repository without updating `GITHUB_REPO`.
-- **Path:** an app-repo change to the release workflow is announced in the app repo's `BACKWARD_COMPATIBILITY.md` and here; the site degrades (snapshot fallback, SHA line hidden) instead of failing, except in the production build when the snapshot is older than the last tag by more than one release.
+- **Path:** an app-repo change to the release workflow is announced in the app repo's `BACKWARD_COMPATIBILITY.md` and here; the site degrades (snapshot fallback, SHA line hidden) instead of failing, with one exception: with `RELEASE_STRICT=1` (set by `deploy.yml`) an API, network or format error while reading the releases fails the build, so production never ships the placeholder button next to a newer update feed. "No published release has a `.dmg` yet" still uses the snapshot in strict mode.
 
 ## 3. Build-time configuration
 
-- **Surface:** environment variable names and meanings: `SITE_URL`, `SITE_LIVE`, `GITHUB_REPO`, `GITHUB_TOKEN`, `NOTARIZED`; the Cloudflare deploy hook secret name `LINTEL_WEB_DEPLOY_HOOK` (stored in the app repo).
+- **Surface:** environment variable names and meanings: `SITE_URL`, `SITE_LIVE`, `GITHUB_REPO`, `GITHUB_TOKEN`, `NOTARIZED`; the dispatch token secret name `LINTEL_WEB_DISPATCH_TOKEN` (stored in the app repo: a fine-grained personal access token limited to `lintel-web` that sends the `repository_dispatch` event `release-published`; direct upload projects have no deploy hook).
 - **Breaking:** renaming or changing the meaning of a variable; making `SITE_LIVE` default to on.
 - **Path:** document the change in the PR body and in `AGENTS.md`, keep reading the old name for one release cycle, update the Cloudflare project settings in the same rollout.
 

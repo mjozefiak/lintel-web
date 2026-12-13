@@ -1,6 +1,7 @@
 // Pure helpers for `scripts/postbuild.mjs` and `scripts/serve.mjs`: CSP hashing, the `_headers` and
 // `_redirects` text, a parser that follows Cloudflare Pages' merge rules, and the documented limits.
 import { createHash } from 'node:crypto';
+import { APPCAST_CACHE, APPCAST_CONTENT_TYPE, APPCAST_PATH } from './appcast.mjs';
 
 /** Documented Cloudflare Pages limits for `_headers` (to be re-confirmed in spec step 0.5). */
 export const HEADERS_LIMITS = { maxRules: 100, maxLineLength: 2000 };
@@ -51,8 +52,8 @@ export function buildCsp(hashes) {
 
 export const HTML_CACHE = 'public, max-age=0, must-revalidate';
 
-/** `htmlPaths` are URL paths such as `/en/`; they get an explicit cache rule (see the note below). */
-export function buildHeaders({ csp, live, htmlPaths }) {
+/** `htmlPaths` are URL paths such as `/en/`; they get an explicit cache rule (see the note below). `appcast` adds the feed rule. */
+export function buildHeaders({ csp, live, htmlPaths, appcast = false }) {
   const global = [
     `Content-Security-Policy: ${csp}`,
     'Strict-Transport-Security: max-age=31536000; includeSubDomains',
@@ -69,6 +70,14 @@ export function buildHeaders({ csp, live, htmlPaths }) {
   // Cache-Control is never set in `/*`: Cloudflare joins the same header from every matching rule,
   // so each cache policy lives in a rule whose paths no other rule matches.
   for (const path of [...htmlPaths].sort()) lines.push('', path, `  Cache-Control: ${HTML_CACHE}`);
+  // The update feed: its own rule, so Content-Type and Cache-Control are not joined with another's.
+  if (appcast)
+    lines.push(
+      '',
+      APPCAST_PATH,
+      `  Content-Type: ${APPCAST_CONTENT_TYPE}`,
+      `  Cache-Control: ${APPCAST_CACHE}`,
+    );
   lines.push('', '/_next/static/*', '  Cache-Control: public, max-age=31536000, immutable');
   lines.push('', '/icons/*', '  Cache-Control: public, max-age=86400');
   lines.push('', '/og/*', '  Cache-Control: public, max-age=86400');
