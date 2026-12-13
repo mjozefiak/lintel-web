@@ -1,5 +1,4 @@
-import { currentMotion, subscribeMotion } from '@/lib/motion';
-import { pageShown, watch, watchPage } from '@/lib/visible';
+import { mayMove, pageShown, watch, watchMayMove, watchPage } from '@/lib/visible';
 
 /** One step of a story: how long to wait after the step before it, and what to do then. */
 export type Beat = readonly [wait: number, run: () => void];
@@ -119,8 +118,8 @@ export class Sequence {
 }
 
 /**
- * Plays a story while `element` is in view, the tab is shown and motion is on. Off screen and in a
- * hidden tab it waits. When motion is paused or off it jumps to its final state, and nothing is
+ * Plays a story while `element` is in view, the tab is shown and `mayMove` allows it. Off screen and in a
+ * hidden tab it waits. When motion is paused or off, or colours are forced, it jumps to its final state, and nothing is
  * scheduled: a story that never started keeps the final state that the server rendered. So the last
  * beat has to leave exactly that state. Returns a function that ends it.
  */
@@ -138,7 +137,7 @@ export function playInView(
   let played = false;
 
   const sync = () => {
-    if (currentMotion() !== 'on') return sequence.finish();
+    if (!mayMove()) return sequence.finish();
     if (!visible || !pageShown()) return sequence.pause();
     if (sequence.paused) return sequence.resume();
     if (sequence.running || (played && !loop)) return;
@@ -148,7 +147,7 @@ export function playInView(
   sequence.onEnd = sync;
 
   const stops = [
-    subscribeMotion(sync),
+    watchMayMove(sync),
     watchPage(sync),
     watch(
       element,

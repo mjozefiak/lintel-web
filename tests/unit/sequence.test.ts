@@ -258,6 +258,20 @@ describe('playInView', () => {
     expect(scheduled()).toBe(0);
   });
 
+  it('forced colours jump to the final state and keep it, with motion on', () => {
+    const { page, log, advance, scheduled } = play('on', true);
+    observers.show(element, true);
+    advance(0);
+    page.setForcedColors(true);
+    expect(log).toEqual(['a', 'b', 'c']);
+    observers.show(element, false);
+    observers.show(element, true);
+    expect(scheduled()).toBe(0);
+    page.setForcedColors(false);
+    advance(0);
+    expect(log).toEqual(['a', 'b', 'c', 'a']);
+  });
+
   it('an entry delivered after stopping starts nothing', () => {
     const { log, scheduled } = play('on', true);
     stop();

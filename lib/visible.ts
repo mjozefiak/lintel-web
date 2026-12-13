@@ -1,3 +1,27 @@
+import { currentMotion, subscribeMotion } from '@/lib/motion';
+
+const FORCED = '(forced-colors: active)';
+
+const forcedColors = () =>
+  typeof window.matchMedia === 'function' ? window.matchMedia(FORCED) : undefined;
+
+/**
+ * Whether anything may play. Not with motion paused or off, and not in forced colours, where a page
+ * stands in its final state too.
+ */
+export const mayMove = () => currentMotion() === 'on' && !forcedColors()?.matches;
+
+/** Tells `onChange` when `mayMove` may have changed. */
+export function watchMayMove(onChange: () => void): () => void {
+  const colors = forcedColors();
+  colors?.addEventListener('change', onChange);
+  const stop = subscribeMotion(onChange);
+  return () => {
+    stop();
+    colors?.removeEventListener('change', onChange);
+  };
+}
+
 /**
  * Tells `onChange` when `element` enters or leaves the viewport, until the returned function is called.
  * Without `IntersectionObserver` it says nothing, so whatever waits for it keeps its final state.

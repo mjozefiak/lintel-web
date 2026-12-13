@@ -579,7 +579,8 @@ summary.row:hover {
 :root:not([data-motion='on']) .typing .caret {
   animation-play-state: paused;
 }
-@media (prefers-reduced-motion: reduce) {
+/* Both stand in the final state: no reveal, no blinking, no typing. */
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
   *,
   *::before,
   *::after {
@@ -589,6 +590,10 @@ summary.row:hover {
   }
 }
 @media (forced-colors: active) {
+  /* Should the colours be forced after `Boot` has moved a block aside. */
+  [data-wait] {
+    transform: none !important;
+  }
   .eyebrow::after,
   .caret {
     background: CanvasText;
