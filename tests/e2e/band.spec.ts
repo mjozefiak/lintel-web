@@ -114,8 +114,11 @@ for (const locale of locales) {
 }
 
 test('nothing is drawn before the page has loaded', async ({ page }) => {
-  // Tall enough that the band is on screen from the first paint.
-  await page.setViewportSize({ width: 1280, height: 6000 });
+  // An image that takes a while holds `load` back, long after the page has hydrated.
+  await page.route('**/slow.png', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.fulfill({ status: 204 });
+  });
   await page.addInitScript(() => {
     const seen: string[] = [];
     Object.assign(window, { bandWrites: seen });
@@ -123,8 +126,16 @@ test('nothing is drawn before the page has loaded', async ({ page }) => {
       for (const { target } of records)
         if (target instanceof Element && target.closest('.sb')) seen.push(document.readyState);
     }).observe(document, { subtree: true, attributes: true });
+    // On screen before the page has loaded, so a band that did not wait would be seen writing.
+    addEventListener('DOMContentLoaded', () => {
+      const image = new Image();
+      image.src = '/slow.png';
+      document.body.append(image);
+      document.querySelector('.sb')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
   });
   await page.goto('/en/fixtures/');
+  await toBand(page);
   await expectMoving(page);
   const states = await page.evaluate(
     () => (window as unknown as { bandWrites: string[] }).bandWrites,
@@ -186,6 +197,13 @@ test('stops in a hidden tab', async ({ page }) => {
 
 test('stops when paused, and stays still on the next page', async ({ page }) => {
   await page.goto('/en/fixtures/');
+  // Where the box of the band is on the page, and how tall. The footer control under it is not measured:
+  // its pressed button is semibold, so with some fonts it changes width.
+  const slot = () =>
+    page
+      .locator('.sb-slot')
+      .evaluate((node) => [(node as HTMLElement).offsetTop, (node as HTMLElement).offsetHeight]);
+  const box = await slot();
   await toBand(page);
   await expectMoving(page);
   await pressMotion(page);
@@ -205,7 +223,7 @@ test('stops when paused, and stays still on the next page', async ({ page }) => 
   expect((await writes(page)).all).toBe(0);
   await pressMotion(page);
   await expectMoving(page);
-  expect(await layoutShift(page)).toBe(0);
+  expect(await slot()).toEqual(box);
 });
 
 // Under both settings a page stands in its final state.
