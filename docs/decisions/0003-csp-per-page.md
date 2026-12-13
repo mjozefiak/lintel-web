@@ -1,6 +1,6 @@
 # ADR 0003: One CSP per page
 
-Status: accepted, 2026-12-13, **on condition of the deployed check below**. Basis: requirement R5 and "Inline scripts and the per-page CSP" in the [redesign spec](../specs/2026-12-12-site-redesign.md), step 0.5. It supersedes item 1 ("One CSP rule for the whole site") of "Update 2026-11-06" in [ADR 0001](0001-stack-and-budgets.md): that decision held because a second rule adds a policy, and `!` removes the first one.
+Status: accepted, 2026-12-13; the deployed check below **passed**. Basis: requirement R5 and "Inline scripts and the per-page CSP" in the [redesign spec](../specs/2026-12-12-site-redesign.md), step 0.5. It supersedes item 1 ("One CSP rule for the whole site") of "Update 2026-11-06" in [ADR 0001](0001-stack-and-budgets.md): that decision held because a second rule adds a policy, and `!` removes the first one.
 
 ## Context
 
@@ -28,17 +28,33 @@ Cloudflare Pages sends the same root `404.html` for any unknown path, so its pol
 | What are the limits?                               | 100 rules, 2,000 characters per line including spaces                                                                                                                         | Same page, and [Limits](https://developers.cloudflare.com/pages/platform/limits/)                                                                                                                  |
 | Does order inside a rule matter?                   | No. A rule's removals run before its own values are set                                                                                                                       | `attachHeaders` in [`pages-shared/asset-server/handler.ts`](https://github.com/cloudflare/workers-sdk/blob/4bdaacb4b8dd9ed85df1b3b2ff3653758be82178/packages/pages-shared/asset-server/handler.ts) |
 | Does a redirect (`/`) get the headers of its path? | By the source, yes: headers are added to every response below status 500. The documentation says only that "the redirect takes priority". The browser runs nothing from a 302 | Same file                                                                                                                                                                                          |
-| Does a 404 get them?                               | By the source, yes, by the requested path, and its `Cache-Control` becomes `no-store`. The local server does not add the `no-store`                                           | Same file                                                                                                                                                                                          |
+| Does a 404 get them?                               | By the source, yes, by the requested path, and its `Cache-Control` becomes `no-store`. The local server does the same                                                         | Same file                                                                                                                                                                                          |
 
 The source is the public code, not proof of what production runs.
 
-## Deployed check (open)
+## Deployed check (passed 2026-12-13)
 
-Step 0.5 merges only after a deployed preview shows all of this:
+The deployed preview of step 0.5 met all of the conditions above; the fallback below was not needed. The [branch alias](https://feat-redesign-stage-3.lintel-web.pages.dev) and the [commit preview](https://71f8a797.lintel-web.pages.dev) gave identical results, and CI run 49099427717 and Preview run 49099427702 both succeeded on `bc684ae`. On every path checked, a page and an unknown URL alike answered with exactly one **policy** (not merely one header line), the browser reported no violation anywhere, and `/` answered 302 to `/en/`. The table is a sample of the gate report's 14 rows; the remaining rows agree.
 
-- A page and an unknown URL each answer with exactly one CSP. Count the **policies**, not only the header lines: a failed removal may arrive as one line with two policies joined by a comma, so `default-src` must appear once.
-- The browser reports no violation on any page or on an unknown URL.
-- `/` answers 302 to `/en/`.
+| Path                    | Status | Location     | Policies | Equals `out/_headers` | Cache-Control                        |
+| ----------------------- | ------ | ------------ | -------- | --------------------- | ------------------------------------ |
+| `/`                     | 302    | `/en/`       | 1        | yes                   | `public, max-age=0, must-revalidate` |
+| `/en/`                  | 200    |              | 1        | yes                   | `public, max-age=0, must-revalidate` |
+| `/pl/legal/`            | 200    |              | 1        | yes                   | `public, max-age=0, must-revalidate` |
+| `/en`                   | 308    | `/en/`       | 1        | yes                   | none                                 |
+| `/pl/legal`             | 308    | `/pl/legal/` | 1        | yes                   | none                                 |
+| `/en/index.html`        | 308    | `/en/`       | 1        | yes                   | none                                 |
+| `/404`                  | 200    |              | 1        | yes (404 policy)      | `public, max-age=0, must-revalidate` |
+| `/no-such-page/`        | 404    |              | 1        | yes (404 policy)      | `no-store`                           |
+| `/_next/static/nope.js` | 404    |              | 1        | yes (404 policy)      | `no-store`                           |
+
+"Equals" was checked against a local rebuild with CI's build inputs (`GITHUB_REPO`, `NOTARIZED`, `SITE_URL`); it differs from the deployed HTML only in the build ID, which was substituted before comparing.
+
+Found on the preview, worth recording:
+
+- `/404` answers 200 on Cloudflare, while the local server answers 404. The served policy is the 404 page's, so the result is correct.
+- Cloudflare adds `access-control-allow-origin: *`, `report-to` and `nel` on its own, also on production `lintelapp.com` today. They do not come from this decision.
+- `/en` and `/pl/legal` answer 308 to the slash form and `/en/index.html` answers 308 to `/en/`, as `scripts/serve.mjs` does.
 
 **Fallback if it fails:** after the build, move each page's payload script into a same-origin file. Every page then shares the same few hashes, and one `/*` rule is enough.
 

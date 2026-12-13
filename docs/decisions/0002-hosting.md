@@ -35,6 +35,15 @@ Git integration needs the Cloudflare GitHub app authorized in the dashboard, whi
 
 `deploy.yml` runs on push to `main`, on `repository_dispatch` of type `release-published` (sent by the app repository's release workflow) and by hand. It runs lint, typecheck and unit tests, builds with `SITE_URL=https://lintelapp.com`, checks the byte budgets and uploads with a pinned `wrangler`. It needs two repository secrets; without them it prints a notice and ends green, so merging this change is safe before they exist. The full e2e and Lighthouse gates stay in `ci.yml` on pull requests.
 
+## Preview deploys for pull requests
+
+`preview.yml` runs on `pull_request` (never `pull_request_target`) for branches of this repository; pull requests from forks are skipped. It builds with `GITHUB_REPO` from `RELEASE_REPO` and uploads with `wrangler pages deploy --branch <head branch>`, never `main`, the production branch. The address is in the run summary: one URL per commit, and `<branch>.lintel-web.pages.dev` (Cloudflare shortens and normalizes the branch name) for the latest one.
+
+- The build never gets `SITE_LIVE`, so a preview is always `noindex`. Previews are public to anyone who has the address.
+- `RELEASE_STRICT` is not set. Production sets it so that a deploy never replaces the live site with the placeholder download next to a newer update feed; a preview replaces nothing and no installed app reads its feed. When the download data cannot be read, the preview shows the snapshot and the build log says so (the update feed step still fails the build on a GitHub error).
+- The job uses the same two Cloudflare secrets as the deploy, and the token permission **Cloudflare Pages > Edit** covers both. The secrets reach only the upload step, but anyone who can push a branch here can change the workflow, so push access means access to the token. Dependabot runs get no secrets and end green without a preview.
+- Nothing deletes old previews; remove them in the Pages project, Deployments.
+
 ## Update feed and deploy guards
 
 `/appcast.xml` is the `appcast.xml` asset of the newest published release that has one, written byte for byte by `scripts/postbuild.mjs` (see `BACKWARD_COMPATIBILITY.md`). `deploy.yml` guards it: it runs only from `main` (a manual run from another branch does not deploy), fails when `RELEASE_REPO` is empty, and before the upload probes `https://lintelapp.com/appcast.xml`: with no `out/appcast.xml` in the build, a 200 with XML fails the deploy so a live feed is never dropped, and so does a probe that cannot tell (a network error, a timeout, or a status other than 200 or 404): retry the deploy, or run it by hand with `allow_feed_removal` if the feed must disappear. With a feed in the build, or with `allow_feed_removal`, an inconclusive probe only warns. A manual build or `wrangler` deploy outside the workflow must set `GITHUB_REPO=mjozefiak/lintel` itself, or the build has no feed.
@@ -51,5 +60,5 @@ Redeploy a previous build: Pages project, Deployments, choose an earlier deploym
 
 ## Consequences
 
-- No preview deployments for pull requests (direct upload has no Git integration). The PR checks in `ci.yml` cover correctness; add a `wrangler pages deploy --branch <pr>` step later if previews are wanted.
+- Direct upload has no Git integration, so preview deployments come from `preview.yml` (above). The PR checks stay in `ci.yml`.
 - The Cloudflare token lives in GitHub secrets; rotate it from the Cloudflare dashboard.

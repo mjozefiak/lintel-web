@@ -1,7 +1,7 @@
 // Minimal static server for the exported site (`out/`). No dependencies.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
+import { basename, extname, join, normalize } from 'node:path';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { headersFor, parseHeaders, parseRedirects } from './lib/headers.mjs';
@@ -78,14 +78,21 @@ async function redirectFor(pathname) {
   }
 }
 
+// Cloudflare Pages serves a page at one URL only, so `/en` and `/en/index.html` redirect to `/en/`
+// (ADR 0003) and a page is only ever sent with the headers of that URL. Null when already there.
+function canonicalPath(pathname, file) {
+  if (basename(file) !== 'index.html') return null;
+  const directory = pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
+  // One leading slash: `//en/` in `Location` would name a host.
+  return directory === pathname ? null : directory.replace(/^\/+/, '/');
+}
+
 createServer(async (req, res) => {
   let file = null;
   let pathname = '/';
   let search = '';
   try {
-    const url = new URL(req.url ?? '/', 'http://localhost');
-    pathname = url.pathname;
-    search = url.search;
+    ({ pathname, search } = new URL(req.url ?? '/', 'http://localhost'));
     file = await resolveFile(pathname);
   } catch {
     // a malformed request must never take the server down
@@ -106,8 +113,16 @@ createServer(async (req, res) => {
     res.writeHead(404, {
       'content-type': 'text/html; charset=utf-8',
       ...(await deployedHeaders(pathname)),
+      // Cloudflare overrides whatever a matching rule says on a 404 (ADR 0003).
+      'cache-control': 'no-store',
     });
     res.end(notFound);
+    return;
+  }
+  const canonical = canonicalPath(pathname, file);
+  if (canonical) {
+    res.writeHead(308, { ...(await deployedHeaders(pathname)), location: canonical + search });
+    res.end();
     return;
   }
   const type = types[extname(file)] ?? 'application/octet-stream';

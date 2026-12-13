@@ -2,10 +2,14 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const deploy = readFileSync('.github/workflows/deploy.yml', 'utf8');
+const preview = readFileSync('.github/workflows/preview.yml', 'utf8');
 
-describe('deploy workflow invariants', () => {
+describe.each([
+  ['deploy', deploy],
+  ['preview', preview],
+])('%s workflow, shared invariants', (_name, workflow) => {
   it('pins every third-party action to a full commit SHA', () => {
-    const uses = [...deploy.matchAll(/^\s*(?:-\s*)?(?:if:.*\n\s*)?uses:\s*(\S+)/gm)].map(
+    const uses = [...workflow.matchAll(/^\s*(?:-\s*)?(?:if:.*\n\s*)?uses:\s*(\S+)/gm)].map(
       (m) => m[1],
     );
     expect(uses.length).toBeGreaterThan(0);
@@ -13,12 +17,12 @@ describe('deploy workflow invariants', () => {
   });
 
   it('keeps the token permissions read-only', () => {
-    expect(deploy).toMatch(/^permissions:\n {2}contents: read\n/m);
-    expect(deploy).not.toMatch(/write/);
+    expect(workflow).toMatch(/^permissions:\n {2}contents: read\n/m);
+    expect(workflow).not.toMatch(/write/);
   });
 
   it('never expands a secret inside a run script', () => {
-    const lines = deploy.split('\n');
+    const lines = workflow.split('\n');
     lines.forEach((line, i) => {
       if (!line.includes('${{ secrets.')) return;
       // Allowed only as an env: value (a `NAME: ${{ secrets.X }}` line), never inline in a command.
@@ -26,7 +30,9 @@ describe('deploy workflow invariants', () => {
       expect(lines[i - 1] ?? '').not.toMatch(/run:\s*[|>]?\s*$/);
     });
   });
+});
 
+describe('deploy workflow invariants', () => {
   it('skips cleanly and only deploys with both Cloudflare secrets', () => {
     expect(deploy).toContain(
       "secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != ''",
@@ -65,5 +71,39 @@ describe('deploy workflow invariants', () => {
     expect(deploy).toContain(
       "group: ${{ github.ref == 'refs/heads/main' && 'deploy' || format('deploy-skip-{0}', github.run_id) }}",
     );
+  });
+});
+
+describe('preview workflow invariants', () => {
+  it('runs on pull_request only, never pull_request_target', () => {
+    expect(preview).toMatch(/^on:\n {2}pull_request:\n\n/m);
+    expect(preview).not.toContain('pull_request_target');
+  });
+
+  it('skips pull requests from forks', () => {
+    expect(preview).toMatch(
+      /^ {4}if: github\.event\.pull_request\.head\.repo\.full_name == github\.repository &&/m,
+    );
+  });
+
+  it('never receives SITE_LIVE, so a preview stays noindex', () => {
+    expect(preview).not.toContain('SITE_LIVE');
+  });
+
+  it('reads releases from the repository in RELEASE_REPO, as production does', () => {
+    expect(preview).toContain('GITHUB_REPO: ${{ vars.RELEASE_REPO }}');
+  });
+
+  it('never uploads to main, the production branch', () => {
+    expect(preview).toContain("&& github.head_ref != 'main'");
+    expect(preview).toContain('[ "$BRANCH" = "main" ]');
+    const deploys = preview.split('\n').filter((line) => line.includes('pages deploy'));
+    expect(deploys).toHaveLength(1);
+    expect(deploys[0]).toContain('pages deploy out --project-name lintel-web --branch="$BRANCH"');
+  });
+
+  it('passes the branch name through env, never into a script', () => {
+    const expansions = preview.split('\n').filter((line) => /\$\{\{[^}]*head_ref/.test(line));
+    expect(expansions.map((line) => line.trim())).toEqual(['BRANCH: ${{ github.head_ref }}']);
   });
 });
