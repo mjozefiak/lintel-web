@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import '@/styles/base.css';
+import { BandSlot } from '@/components/band/BandSlot';
 import { SplitText } from '@/components/demos/SplitText';
 import { TypedFixture } from '@/components/demos/TypedFixture';
 import { Boot } from '@/components/islands/Boot';
@@ -172,6 +173,9 @@ function FixturesPage({ locale }: { locale: Locale }) {
             />
           </div>
         </section>
+
+        {/* Last on the page, so it starts below the screen. */}
+        <BandSlot locale={locale} />
       </main>
       <footer>
         <div className="wrap actions">

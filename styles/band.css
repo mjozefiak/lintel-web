@@ -1,0 +1,112 @@
+/* The sound band (components/band), ported from docs/redesign/prototypes/v7/src/bands (shared.css,
+   band2.css, band2s.css) and the seat from src/style.css. The box is fixed before any script runs, so
+   nothing shifts. Colours are tokens, or a token at an opacity. */
+.sb-slot {
+  position: relative;
+}
+.sb {
+  position: relative;
+  height: 168px;
+  overflow: hidden;
+  contain: layout paint style;
+  background: var(--surface-page);
+  border-block: var(--border-hairline);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sb-bars {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.sb-bars rect {
+  fill: var(--accent-fill);
+}
+.sb-bars .c2 {
+  fill-opacity: 0.72;
+}
+.sb-bars .c3 {
+  fill-opacity: 0.46;
+}
+.sb-bars .c4 {
+  fill-opacity: 0.24;
+}
+
+/* The sound path behind the bars. Its strokes keep their width when the drawing is scaled. */
+.sb-stop {
+  stop-color: var(--accent-fill);
+}
+.sb-path .rib {
+  fill-opacity: 0.2;
+}
+.sb-path :is(.ln, .ec) {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.sb-path .ln {
+  stroke-width: 2;
+  stroke-opacity: 0.6;
+}
+.sb-path .ec {
+  stroke-width: 1.5;
+  stroke-opacity: 0.28;
+}
+
+.sb-cap {
+  position: absolute;
+  left: 50%;
+  bottom: var(--spacing-3);
+  transform: translateX(-50%);
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-capsule);
+  background: var(--surface-page);
+  color: var(--text-secondary);
+  font: var(--typography-style-label-font-weight) var(--typography-style-label-font-size) /
+    var(--typography-style-label-line-height) var(--typography-font-family-sans);
+  white-space: nowrap;
+}
+
+/* Where Hum lands (step 1.8). */
+.sb-seat {
+  position: absolute;
+  left: 50%;
+  top: 26px;
+  width: 100px;
+  height: 100px;
+  margin-left: -50px;
+  pointer-events: none;
+}
+@media (max-width: 639px) {
+  .sb-seat {
+    top: 30px;
+    width: 92px;
+    height: 92px;
+    margin-left: -46px;
+  }
+}
+
+/* Before the script runs, while motion is on (lib/boot.ts sets data-sb="calm"): the calm row of dots, the
+   same geometry the script starts from, so the band never jumps from singing to calm. */
+:root[data-sb='calm']:not([data-motion='off']) .sb-bars rect {
+  y: 82px;
+  height: 4px;
+}
+:root[data-sb='calm']:not([data-motion='off']) .sb-path {
+  opacity: 0;
+}
+
+@media (forced-colors: active) {
+  .sb-bars rect {
+    fill: CanvasText;
+  }
+  .sb-path .rib {
+    fill: none;
+  }
+  .sb-path :is(.ln, .ec) {
+    stroke: CanvasText;
+  }
+}

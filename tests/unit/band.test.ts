@@ -71,14 +71,20 @@ describe('createRunner', () => {
   const element = {} as Element;
   let frames: Array<(now: number) => void>;
   let now: number;
+  let runners: Array<ReturnType<typeof createRunner>>;
 
   beforeEach(() => {
     frames = [];
+    runners = [];
     now = 0;
     vi.stubGlobal('requestAnimationFrame', (run: (now: number) => void) => frames.push(run));
     vi.stubGlobal('cancelAnimationFrame', () => (frames = []));
   });
-  afterEach(() => vi.unstubAllGlobals());
+  // The motion store outlives a test, so a runner left behind would answer in the next one.
+  afterEach(() => {
+    for (const runner of runners) runner.destroy();
+    vi.unstubAllGlobals();
+  });
 
   /** The browser paints `count` times at 60 Hz. */
   function paint(count: number) {
@@ -101,6 +107,7 @@ describe('createRunner', () => {
       onRun: (on) => running.push(on),
       onView: (whole) => views.push(whole),
     });
+    runners.push(runner);
     const show = (inView: boolean, ratio?: number) => observers.show(element, inView, ratio);
     return {
       page,
