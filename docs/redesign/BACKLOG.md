@@ -474,6 +474,7 @@ Waves and the critical path predate the owner's 2026-12-13 decisions (0.3 merged
 **5.4 · `chore(web): launch audit`** (spec step 5.4)
 
 - Files: `content/`, claims-audit, cloudflare-setup
+- [ ] Review `docs/` for publication before the repository becomes public (scope, estimates, vendor and logo risk notes; git history included)
 - Tests: Gate lists only what the app still has to ship.
 - Agent: opus / high. Every claim against the release candidate; needs a person for device checks and Polish review.
 - Depends on: 0.2b, 0.8, 5.1, 5.2, 5.3; plus the app release (candidate for 5.4, published for 5.5)
