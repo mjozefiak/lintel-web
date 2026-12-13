@@ -24,3 +24,7 @@ Polish search queries get a keyword in the URL. The spec's scratch build (2026-1
 - A path of the other language (`/pl/vs/`, `/en/porownania/`) answers 404.
 - Slugs can still change until `SITE_LIVE`. After that, each is protected by `BACKWARD_COMPATIBILITY.md` §1.
 - **Exception:** `/en/`, `/pl/`, `/en/privacy/` and `/pl/prywatnosc/` are fixed from the first vendor submission. Google checks the home page and the privacy policy before launch (`docs/redesign/APP-LAUNCH-SCOPE.md` §9), so changing one of them during or after the review could invalidate it.
+
+## To check on the deployed preview
+
+- Cloudflare Pages' query-string behavior on `_redirects` must be confirmed there (for example `/pl/legal/?theme=light`), and `scripts/serve.mjs` matched to it.

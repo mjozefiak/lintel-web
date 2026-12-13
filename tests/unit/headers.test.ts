@@ -203,12 +203,13 @@ describe('redirects and security.txt', () => {
     expect(buildRedirects()).toContain('/ /en/ 302');
   });
 
-  it('sends the moved Polish legal page to its new address with a 301, with and without the slash', () => {
+  it('sends every old Polish legal address to its new address with a 301', () => {
     expect(pathFor('pl', 'legal')).toBe('/pl/informacje-prawne/');
     expect(parseRedirects(buildRedirects())).toEqual([
       { from: '/', to: '/en/', status: 302 },
       { from: '/pl/legal', to: pathFor('pl', 'legal'), status: 301 },
       { from: '/pl/legal/', to: pathFor('pl', 'legal'), status: 301 },
+      { from: '/pl/legal/index.html', to: pathFor('pl', 'legal'), status: 301 },
     ]);
   });
 

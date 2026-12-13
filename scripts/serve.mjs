@@ -111,7 +111,7 @@ createServer(async (req, res) => {
     // so this one does too.
     res.writeHead(redirect.status, {
       ...(await deployedHeaders(pathname)),
-      location: redirect.to,
+      location: `${redirect.to}${search}`,
     });
     res.end();
     return;

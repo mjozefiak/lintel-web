@@ -409,7 +409,7 @@ test('serves a bilingual noindex 404 with a 404 status', async ({ page }) => {
   await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/);
 });
 
-for (const from of ['/pl/legal/', '/pl/legal']) {
+for (const from of ['/pl/legal/', '/pl/legal', '/pl/legal/index.html']) {
   test(`redirects ${from} to ${legal.pl} with a 301`, async ({ request, page }) => {
     const response = await request.get(from, { maxRedirects: 0 });
     expect(response.status()).toBe(301);
@@ -420,6 +420,12 @@ for (const from of ['/pl/legal/', '/pl/legal']) {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Informacje prawne');
   });
 }
+
+test('keeps the query string on the moved Polish legal redirect', async ({ request }) => {
+  const response = await request.get('/pl/legal/?theme=light', { maxRedirects: 0 });
+  expect(response.status()).toBe(301);
+  expect(response.headers().location).toBe(`${legal.pl}?theme=light`);
+});
 
 test('answers 404 for a path of the other language and for an unpublished page', async ({
   request,
