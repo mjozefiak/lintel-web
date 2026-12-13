@@ -409,7 +409,7 @@ test('serves a bilingual noindex 404 with a 404 status', async ({ page }) => {
   await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/);
 });
 
-for (const from of ['/pl/legal/', '/pl/legal', '/pl/legal/index.html']) {
+for (const from of ['/pl/legal/', '/pl/legal', '/pl/legal/index', '/pl/legal/index.html']) {
   test(`redirects ${from} to ${legal.pl} with a 301`, async ({ request, page }) => {
     const response = await request.get(from, { maxRedirects: 0 });
     expect(response.status()).toBe(301);

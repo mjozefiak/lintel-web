@@ -134,7 +134,8 @@ export function buildHeaders({ csp, live, pages, appcast = false }) {
 
 /**
  * `/` is a 302 on purpose (BC §1). A published URL that moved gets a 301, with and without the final
- * slash, because Cloudflare matches the two separately.
+ * slash, plus the two `index` forms (`/index.html` and the extensionless one Cloudflare serves it at),
+ * because Cloudflare matches each form separately.
  */
 export function buildRedirects() {
   return [
@@ -142,6 +143,7 @@ export function buildRedirects() {
     '/ /en/ 302',
     '/pl/legal /pl/informacje-prawne/ 301',
     '/pl/legal/ /pl/informacje-prawne/ 301',
+    '/pl/legal/index /pl/informacje-prawne/ 301',
     '/pl/legal/index.html /pl/informacje-prawne/ 301',
     '',
   ].join('\n');
