@@ -5,11 +5,9 @@ import { createHash } from 'node:crypto';
 import {
   DEFAULT_API_BASE,
   REQUEST_TIMEOUT_MS,
-  publishedNewestFirst,
-  releasePages,
+  loadDownloadSelection,
+  uploadedAsset,
 } from './releases.mjs';
-
-export { selectNewestRelease } from './releases.mjs';
 
 export const APPCAST_ASSET = 'appcast.xml';
 export const APPCAST_PATH = '/appcast.xml';
@@ -18,19 +16,14 @@ export const APPCAST_CACHE = 'public, max-age=300';
 export const APPCAST_CONTENT_TYPE = 'application/xml';
 /** A real feed is a few KB; anything above this is not a feed. */
 export const MAX_FEED_BYTES = 1024 * 1024;
-export const MAX_PAGES = 5;
-
-const usable = (release) =>
-  release.assets?.find((a) => a.name === APPCAST_ASSET && a.state === 'uploaded');
 
 /**
- * Returns `{ tag, bytes }` for the newest published release (pre-releases included, drafts not)
- * that carries an uploaded `appcast.xml`, or `null` when no release does. An older, still validly
- * signed feed is safe to serve while a 404 would stop updates for every installed app, so a newer
- * release without the asset is skipped with a warning. Throws when GitHub cannot be reached, the
+ * Looks for an uploaded `appcast.xml` starting at the download release, then considers older
+ * releases. Returns `{ tag, bytes }` or `null` if there is no eligible feed. An older, still validly
+ * signed feed is safe to serve while a 404 would stop updates for every installed app. Throws when GitHub cannot be reached, the
  * download is not the size or SHA-256 GitHub reports, or the file is over 1 MB: the caller fails the
  * build instead of deploying a site that silently drops or corrupts the feed.
- * @param {{ repo: string, token?: string, apiBase?: string, fetchImpl?: typeof fetch, warn?: (m: string) => void }} options
+ * @param {{ repo: string, token?: string, apiBase?: string, fetchImpl?: import('./releases.mjs').ReleaseFetch, warn?: (m: string) => void }} options
  */
 export async function loadAppcast({
   repo,
@@ -39,20 +32,20 @@ export async function loadAppcast({
   fetchImpl = fetch,
   warn = (m) => console.warn(m),
 }) {
+  const selection = await loadDownloadSelection({ repo, token, apiBase, fetchImpl });
+  if (!selection) return null;
   const skipped = [];
-  for await (const page of releasePages({ repo, token, apiBase, fetchImpl, maxPages: MAX_PAGES })) {
-    for (const release of publishedNewestFirst(page)) {
-      const asset = usable(release);
-      if (!asset) {
-        skipped.push(release.tag_name);
-        continue;
-      }
-      if (skipped.length > 0)
-        warn(
-          `postbuild: newer release(s) ${skipped.join(', ')} have no uploaded ${APPCAST_ASSET}; serving the feed of ${release.tag_name}.`,
-        );
-      return { tag: release.tag_name, bytes: await download(release, asset, fetchImpl) };
+  for (const release of selection.feedCandidates) {
+    const asset = uploadedAsset(release, (name) => name === APPCAST_ASSET);
+    if (!asset) {
+      skipped.push(release.tag_name);
+      continue;
     }
+    if (skipped.length > 0)
+      warn(
+        `postbuild: newer release(s) ${skipped.join(', ')} have no uploaded ${APPCAST_ASSET}; serving the feed of ${release.tag_name}.`,
+      );
+    return { tag: release.tag_name, bytes: await download(release, asset, fetchImpl) };
   }
   return null;
 }

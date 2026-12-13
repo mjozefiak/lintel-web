@@ -1,12 +1,12 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, existsSync, rmSync, writeFileSync } from 'node:fs';
-import { createServer, type Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { APPCAST_CACHE, loadAppcast, selectNewestRelease } from '../../scripts/lib/appcast.mjs';
+import { loadRelease } from '@/lib/release';
+import { APPCAST_CACHE, loadAppcast } from '../../scripts/lib/appcast.mjs';
 import { probeFeed } from '../../scripts/lib/feed-probe.mjs';
 import { buildHeaders, headersFor, parseHeaders } from '../../scripts/lib/headers.mjs';
 
@@ -35,6 +35,7 @@ type Asset = {
 };
 type Rel = {
   tag_name: string;
+  html_url: string;
   draft: boolean;
   prerelease: boolean;
   published_at: string | null;
@@ -47,38 +48,20 @@ const feedAsset = (over: Partial<Asset> = {}): Asset => ({
   browser_download_url: 'https://x.test/appcast.xml',
   ...over,
 });
+const dmgAsset: Asset = {
+  name: 'Lintel.dmg',
+  size: 1024,
+  state: 'uploaded',
+  browser_download_url: 'https://x.test/Lintel.dmg',
+};
 const rel = (tag: string, over: Partial<Rel> = {}): Rel => ({
   tag_name: tag,
+  html_url: `https://github.com/o/r/releases/tag/${tag}`,
   draft: false,
   prerelease: false,
   published_at: '2026-11-01T00:00:00Z',
-  assets: [],
   ...over,
-});
-
-describe('selectNewestRelease', () => {
-  it('skips drafts and includes pre-releases', () => {
-    const pick = selectNewestRelease([
-      rel('v3', { draft: true, published_at: null }),
-      rel('v2-beta', { prerelease: true, published_at: '2026-11-03T00:00:00Z' }),
-      rel('v1', { published_at: '2026-11-02T00:00:00Z' }),
-    ]);
-    expect(pick?.tag_name).toBe('v2-beta');
-  });
-
-  it('orders by published_at, not by list position', () => {
-    const pick = selectNewestRelease([
-      rel('old', { published_at: '2026-01-01T00:00:00Z' }),
-      rel('new', { published_at: '2026-12-01T00:00:00Z' }),
-      rel('mid', { published_at: '2026-06-01T00:00:00Z' }),
-    ]);
-    expect(pick?.tag_name).toBe('new');
-  });
-
-  it('ignores a draft even when it has a date, and returns undefined for none', () => {
-    expect(selectNewestRelease([rel('d', { draft: true })])).toBeUndefined();
-    expect(selectNewestRelease([])).toBeUndefined();
-  });
+  assets: [dmgAsset, ...(over.assets ?? [])],
 });
 
 describe('loadAppcast', () => {
@@ -99,7 +82,7 @@ describe('loadAppcast', () => {
       return new Response(new Uint8Array(assetBody));
     });
   const load = (pages: unknown[][], over: Record<string, unknown> = {}) =>
-    loadAppcast({ repo: 'o/r', fetchImpl: api(pages) as never, warn: quiet, ...over });
+    loadAppcast({ repo: 'o/r', fetchImpl: api(pages), warn: quiet, ...over });
 
   it('returns the exact bytes of the newest release asset', async () => {
     const found = await load([
@@ -136,10 +119,49 @@ describe('loadAppcast', () => {
     expect((await load([[draft, beta]]))?.tag).toBe('v2-beta');
   });
 
-  it('follows the Link header to older pages until a feed is found', async () => {
+  it('finds an older feed on another API page', async () => {
     const empty = rel('v3', { published_at: '2026-03-01T00:00:00Z' });
     const withFeed = rel('v1', { published_at: '2026-01-01T00:00:00Z', assets: [feedAsset()] });
     expect((await load([[empty], [withFeed]]))?.tag).toBe('v1');
+  });
+
+  it('never serves a feed newer than the download when a release has no uploaded DMG', async () => {
+    const feedOnly = (tag: string, assets: Asset[] = [feedAsset()]) => ({
+      ...rel(tag, { published_at: '2026-03-01T00:00:00Z' }),
+      assets,
+    });
+    const download = rel('v2', { published_at: '2026-02-01T00:00:00Z' });
+    const old = {
+      ...rel('v1', { published_at: '2026-01-01T00:00:00Z' }),
+      assets: [feedAsset()],
+    };
+    for (const newer of [
+      feedOnly('v3'),
+      feedOnly('v3', [feedAsset(), { ...dmgAsset, state: 'open' }]),
+    ]) {
+      const pages = [[newer, download], [old]];
+      const fetchImpl = api(pages);
+      expect((await loadRelease({ GITHUB_REPO: 'o/r' }, fetchImpl, quiet)).version).toBe('2');
+      expect((await load(pages))?.tag).toBe('v1');
+      expect(await load([[newer, download]])).toBeNull();
+      expect(await load([[newer]])).toBeNull();
+    }
+  });
+
+  it('orders all fetched API pages by publication date before picking download and feed', async () => {
+    const older = rel('v1', { published_at: '2026-01-01T00:00:00Z', assets: [feedAsset()] });
+    const newest = rel('v2-beta', {
+      prerelease: true,
+      published_at: '2026-02-01T00:00:00Z',
+      assets: [feedAsset()],
+    });
+    const pages = [[older], [newest]];
+    const fetchImpl = api(pages);
+    expect(await loadRelease({ GITHUB_REPO: 'o/r' }, fetchImpl, quiet)).toMatchObject({
+      version: '2-beta',
+      prerelease: true,
+    });
+    expect((await load(pages))?.tag).toBe('v2-beta');
   });
 
   it('stops after five pages', async () => {
@@ -213,10 +235,8 @@ describe('feed headers', () => {
 
 describe('scripts/postbuild.mjs feed', () => {
   const dirs: string[] = [];
-  const servers: Server[] = [];
   afterEach(() => {
     for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
-    for (const s of servers.splice(0)) s.close();
   });
 
   function outDir() {
@@ -227,34 +247,36 @@ describe('scripts/postbuild.mjs feed', () => {
     return dir;
   }
 
-  async function github(releases: (base: string) => unknown, status = 200) {
-    const server = createServer((req, res) => {
-      const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-      if (req.url?.startsWith('/repos/o/r/releases')) {
-        res.statusCode = status;
-        res.end(JSON.stringify(releases(base)));
-      } else if (req.url === '/asset/appcast.xml') res.end(FEED);
-      else res.writeHead(404).end();
-    });
-    await new Promise<void>((ok) => server.listen(0, '127.0.0.1', ok));
-    servers.push(server);
-    return `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-  }
-
-  const build = (dir: string, env: Record<string, string>) =>
-    run('node', [script], {
+  const base = 'https://mock-github.test';
+  const build = (
+    dir: string,
+    env: Record<string, string>,
+    releases: unknown = [],
+    status = 200,
+  ) => {
+    const mock = `
+      globalThis.fetch = async (url) => {
+        if (url.startsWith(${JSON.stringify(base + '/repos/o/r/releases')}))
+          return new Response(${JSON.stringify(JSON.stringify(releases))}, { status: ${status} });
+        if (url === ${JSON.stringify(base + '/asset/appcast.xml')})
+          return new Response(Uint8Array.from(${JSON.stringify([...FEED])}));
+        throw new Error('Unexpected request: ' + url);
+      };
+    `;
+    return run('node', ['--import', `data:text/javascript,${encodeURIComponent(mock)}`, script], {
       env: { ...process.env, SITE_LIVE: '', GITHUB_TOKEN: '', OUT_DIR: dir, ...env },
     });
+  };
 
   it('writes the identical bytes and the feed headers', async () => {
-    const base = await github((b) => [
+    const releases = [
       rel('v1.0.0-beta.1', {
         prerelease: true,
-        assets: [feedAsset({ browser_download_url: `${b}/asset/appcast.xml` })],
+        assets: [feedAsset({ browser_download_url: `${base}/asset/appcast.xml` })],
       }),
-    ]);
+    ];
     const dir = outDir();
-    await build(dir, { GITHUB_REPO: 'o/r', APPCAST_API_BASE: base });
+    await build(dir, { GITHUB_REPO: 'o/r', APPCAST_API_BASE: base }, releases);
     expect(sha(readFileSync(join(dir, 'appcast.xml')))).toBe(sha(FEED));
     const h = headersFor(parseHeaders(readFileSync(join(dir, '_headers'), 'utf8')), '/appcast.xml');
     expect(h['content-type']).toBe('application/xml');
@@ -263,9 +285,8 @@ describe('scripts/postbuild.mjs feed', () => {
 
   it('builds without a feed when no release has one, or none exists', async () => {
     for (const releases of [[] as unknown[], [rel('v1')]]) {
-      const base = await github(() => releases);
       const dir = outDir();
-      await build(dir, { GITHUB_REPO: 'o/r', APPCAST_API_BASE: base });
+      await build(dir, { GITHUB_REPO: 'o/r', APPCAST_API_BASE: base }, releases);
       expect(existsSync(join(dir, 'appcast.xml'))).toBe(false);
       expect(existsSync(join(dir, '_headers'))).toBe(true);
       expect(readFileSync(join(dir, '_headers'), 'utf8')).not.toContain('appcast.xml');
@@ -279,8 +300,14 @@ describe('scripts/postbuild.mjs feed', () => {
   });
 
   it('fails the build when the GitHub API fails', async () => {
-    const base = await github(() => ({ message: 'rate limited' }), 403);
-    await expect(build(outDir(), { GITHUB_REPO: 'o/r', APPCAST_API_BASE: base })).rejects.toThrow();
+    await expect(
+      build(
+        outDir(),
+        { GITHUB_REPO: 'o/r', APPCAST_API_BASE: base },
+        { message: 'rate limited' },
+        403,
+      ),
+    ).rejects.toThrow(/403/);
   });
 });
 

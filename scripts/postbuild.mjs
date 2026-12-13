@@ -58,7 +58,7 @@ for (const file of htmlFiles) {
 // without GITHUB_REPO (local and PR builds) no feed is written and a warning is printed; the deploy
 // workflow refuses an empty repository variable and checks that a live feed is not dropped. With
 // GITHUB_REPO set, a GitHub failure or a download that does not match its metadata fails the build.
-// No release carrying an `appcast.xml` asset means no feed and a 404.
+// The feed starts at the selected DMG release. With no eligible feed, the URL is a 404.
 let appcast = false;
 await rm(join(out, 'appcast.xml'), { force: true });
 if (!process.env.GITHUB_REPO) {
@@ -78,7 +78,9 @@ if (!process.env.GITHUB_REPO) {
     appcast = true;
     console.log(`postbuild: /appcast.xml from ${found.tag} (${found.bytes.length} bytes)`);
   } else {
-    console.log('postbuild: no published release has an appcast.xml asset, no feed written.');
+    console.log(
+      'postbuild: no eligible release has an uploaded appcast.xml asset, no feed written.',
+    );
   }
 }
 
