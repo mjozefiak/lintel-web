@@ -81,8 +81,11 @@ async function redirectFor(pathname) {
 createServer(async (req, res) => {
   let file = null;
   let pathname = '/';
+  let search = '';
   try {
-    pathname = new URL(req.url ?? '/', 'http://localhost').pathname;
+    const url = new URL(req.url ?? '/', 'http://localhost');
+    pathname = url.pathname;
+    search = url.search;
     file = await resolveFile(pathname);
   } catch {
     // a malformed request must never take the server down
@@ -93,7 +96,7 @@ createServer(async (req, res) => {
     // so this one does too.
     res.writeHead(redirect.status, {
       ...(await deployedHeaders(pathname)),
-      location: redirect.to,
+      location: `${redirect.to}${search}`,
     });
     res.end();
     return;

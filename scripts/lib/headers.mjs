@@ -107,6 +107,7 @@ export function buildRedirects() {
     '/ /en/ 302',
     '/pl/legal /pl/informacje-prawne/ 301',
     '/pl/legal/ /pl/informacje-prawne/ 301',
+    '/pl/legal/index.html /pl/informacje-prawne/ 301',
     '',
   ].join('\n');
 }
