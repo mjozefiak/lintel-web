@@ -80,17 +80,26 @@ test('the reveal of the new pages hides blocks below the screen and shows them a
   page,
 }) => {
   await page.goto('/en/fixtures/');
-  const opacities = () =>
-    page.$$eval('.rv, .rv-l, .rv-s', (nodes) =>
-      nodes.map((node) => Number(getComputedStyle(node).opacity)),
+  // The blocks that are not at their place yet. Never by opacity: their text keeps its contrast.
+  const displaced = () =>
+    page.$$eval(
+      '.rv, .rv-l, .rv-s',
+      (nodes) =>
+        nodes.filter((node) => {
+          const { transform, opacity } = getComputedStyle(node);
+          if (opacity !== '1') throw new Error(`a block of the reveal is faded: ${opacity}`);
+          if (transform === 'none') return false;
+          const { a, d, e, f } = new DOMMatrix(transform);
+          return [a - 1, d - 1, e, f].some((off) => Math.abs(off) > 0.01);
+        }).length,
     );
-  await expect.poll(async () => Math.min(...(await opacities()))).toBe(0);
+  await expect.poll(displaced).toBeGreaterThan(0);
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y <= height; y += 300) {
     await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
     await page.waitForTimeout(40);
   }
-  await expect.poll(async () => Math.min(...(await opacities()))).toBe(1);
+  await expect.poll(displaced).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
 });
 

@@ -116,6 +116,59 @@ describe('Sequence', () => {
     expect(log).toEqual(['a', 'b', 'c']);
   });
 
+  // The count stops a broken `finish` from looping for ever.
+  it('finish runs the story at hand once, also when its last beat starts it again', () => {
+    const { clock, scheduled } = fakeClock();
+    const sequence = new Sequence(clock);
+    let runs = 0;
+    const again: Beat[] = [
+      [0, () => {}],
+      [10, () => void (++runs < 50 && sequence.start(again))],
+    ];
+    sequence.start(again);
+    sequence.finish();
+    expect(runs).toBe(1);
+    expect(sequence.running).toBe(false);
+    expect(scheduled()).toBe(0);
+    // Afterwards a new story starts as usual.
+    sequence.start([[10, () => {}]]);
+    expect(scheduled()).toBe(1);
+  });
+
+  it('a beat that finishes and then starts again does not restart a story being finished', () => {
+    const { clock, scheduled } = fakeClock();
+    const sequence = new Sequence(clock);
+    let runs = 0;
+    const again: Beat[] = [
+      [
+        0,
+        () => {
+          if (++runs > 50) return;
+          sequence.finish();
+          sequence.start(again);
+        },
+      ],
+      [10, () => {}],
+    ];
+    sequence.start(again);
+    sequence.finish();
+    expect(runs).toBe(1);
+    expect(scheduled()).toBe(0);
+  });
+
+  for (const how of ['finished', 'played'] as const)
+    it(`a pause in the last beat of a ${how} story leaves it ended, with no timer`, () => {
+      const { clock, advance, scheduled } = fakeClock();
+      const sequence = new Sequence(clock);
+      sequence.start([[10, () => sequence.pause()]]);
+      if (how === 'finished') sequence.finish();
+      else advance(10);
+      expect(sequence.running).toBe(false);
+      expect(sequence.paused).toBe(false);
+      sequence.resume();
+      expect(scheduled()).toBe(0);
+    });
+
   it('without beats there is nothing to run and no end', () => {
     const { clock, scheduled } = fakeClock();
     const sequence = new Sequence(clock);
@@ -203,6 +256,29 @@ describe('playInView', () => {
     page.setReducedMotion(true);
     expect(log).toEqual(['a', 'b', 'c', 'a', 'b', 'c']);
     expect(scheduled()).toBe(0);
+  });
+
+  it('forced colours jump to the final state and keep it, with motion on', () => {
+    const { page, log, advance, scheduled } = play('on', true);
+    observers.show(element, true);
+    advance(0);
+    page.setForcedColors(true);
+    expect(log).toEqual(['a', 'b', 'c']);
+    observers.show(element, false);
+    observers.show(element, true);
+    expect(scheduled()).toBe(0);
+    page.setForcedColors(false);
+    advance(0);
+    expect(log).toEqual(['a', 'b', 'c', 'a']);
+  });
+
+  it('an entry delivered after stopping starts nothing', () => {
+    const { log, scheduled } = play('on', true);
+    stop();
+    for (const observer of observers.all)
+      observer.callback([{ target: element, isIntersecting: true, intersectionRatio: 1 }]);
+    expect(scheduled()).toBe(0);
+    expect(log).toEqual([]);
   });
 
   it('stopping leaves no timer and no observer, and listens to nothing', () => {

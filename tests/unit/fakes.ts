@@ -84,15 +84,36 @@ export function fakePage(motion: 'on' | 'paused' | 'off') {
     addEventListener: systemEvents.addEventListener.bind(systemEvents),
     removeEventListener: systemEvents.removeEventListener.bind(systemEvents),
   };
+  const colorEvents = new EventTarget();
+  const colorListeners = new Set<EventListener>();
+  const forced = {
+    matches: false,
+    addEventListener: (type: string, listener: EventListener) => {
+      colorListeners.add(listener);
+      colorEvents.addEventListener(type, listener);
+    },
+    removeEventListener: (type: string, listener: EventListener) => {
+      colorListeners.delete(listener);
+      colorEvents.removeEventListener(type, listener);
+    },
+  };
   const storage = new Map<string, string>(motion === 'paused' ? [['lintel-motion', 'paused']] : []);
   vi.stubGlobal('document', doc);
-  vi.stubGlobal('window', { matchMedia: () => system });
+  const matchMedia = (query: string) => (query.includes('forced-colors') ? forced : system);
+  vi.stubGlobal('window', { matchMedia });
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => storage.get(key) ?? null,
     setItem: (key: string, value: string) => void storage.set(key, value),
     removeItem: (key: string) => void storage.delete(key),
   });
   return {
+    matchMedia,
+    /** How many still listen for forced colours, to catch what was not taken down. */
+    colorListeners: () => colorListeners.size,
+    setForcedColors(matches: boolean) {
+      forced.matches = matches;
+      colorEvents.dispatchEvent(new Event('change'));
+    },
     setHidden(hidden: boolean) {
       doc.hidden = hidden;
       documentEvents.dispatchEvent(new Event('visibilitychange'));

@@ -1,5 +1,4 @@
-import { currentMotion, subscribeMotion } from '@/lib/motion';
-import { pageShown, watch, watchPage } from '@/lib/visible';
+import { mayMove, pageShown, watch, watchMayMove, watchPage } from '@/lib/visible';
 
 /** One step of a story: how long to wait after the step before it, and what to do then. */
 export type Beat = readonly [wait: number, run: () => void];
@@ -27,6 +26,7 @@ export class Sequence {
   private left = 0;
   private active = false;
   private held = false;
+  private finishing = false;
 
   constructor(private readonly clock: Clock = browserClock) {}
 
@@ -39,7 +39,9 @@ export class Sequence {
     return this.held;
   }
 
+  /** Does nothing while `finish` runs, so a story that starts itself again cannot go on. */
   start(beats: readonly Beat[]): void {
+    if (this.finishing) return;
     this.stop();
     const first = beats[0];
     if (!first) return;
@@ -69,11 +71,20 @@ export class Sequence {
     this.held = false;
   }
 
-  /** Runs the beats that are left right now, so the story stands in its final state. */
+  /**
+   * Runs the beats that are left right now, so the story stands in its final state. A beat may `stop` it,
+   * but cannot start it again: afterwards nothing is scheduled or paused.
+   */
   finish(): void {
+    if (this.finishing) return;
     this.disarm();
     this.held = false;
-    while (this.active) this.runNext();
+    this.finishing = true;
+    try {
+      while (this.active) this.runNext();
+    } finally {
+      this.finishing = false;
+    }
   }
 
   private arm(ms: number): void {
@@ -100,13 +111,15 @@ export class Sequence {
     beat?.[1]();
     if (!this.active || this.next < this.beats.length) return false;
     this.active = false;
+    // The last beat may have paused a story that has nothing left.
+    this.held = false;
     return true;
   }
 }
 
 /**
- * Plays a story while `element` is in view, the tab is shown and motion is on. Off screen and in a
- * hidden tab it waits. When motion is paused or off it jumps to its final state, and nothing is
+ * Plays a story while `element` is in view, the tab is shown and `mayMove` allows it. Off screen and in a
+ * hidden tab it waits. When motion is paused or off, or colours are forced, it jumps to its final state, and nothing is
  * scheduled: a story that never started keeps the final state that the server rendered. So the last
  * beat has to leave exactly that state. Returns a function that ends it.
  */
@@ -124,7 +137,7 @@ export function playInView(
   let played = false;
 
   const sync = () => {
-    if (currentMotion() !== 'on') return sequence.finish();
+    if (!mayMove()) return sequence.finish();
     if (!visible || !pageShown()) return sequence.pause();
     if (sequence.paused) return sequence.resume();
     if (sequence.running || (played && !loop)) return;
@@ -134,7 +147,7 @@ export function playInView(
   sequence.onEnd = sync;
 
   const stops = [
-    subscribeMotion(sync),
+    watchMayMove(sync),
     watchPage(sync),
     watch(
       element,
