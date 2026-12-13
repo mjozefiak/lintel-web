@@ -199,7 +199,7 @@ describe('loadAppcast', () => {
 
 describe('feed headers', () => {
   it('adds a short-cache XML rule only when the feed exists', () => {
-    const base = { csp: "default-src 'self'", live: false, htmlPaths: ['/en/'] };
+    const base = { csp: "default-src 'self'", live: false, pages: [] };
     const without = parseHeaders(buildHeaders(base));
     expect(headersFor(without, '/appcast.xml')['content-type']).toBeUndefined();
     const withFeed = parseHeaders(buildHeaders({ ...base, appcast: true }));

@@ -78,8 +78,9 @@ createServer(async (req, res) => {
     // a malformed request must never take the server down
   }
   if (pathname === '/') {
-    // `_redirects`: `/ /en/ 302`
-    res.writeHead(302, { location: '/en/' });
+    // `_redirects`: `/ /en/ 302`. Cloudflare's asset server adds the matching
+    // `_headers` rules to a redirect as well (ADR 0003), so this one does too.
+    res.writeHead(302, { ...(await deployedHeaders(pathname)), location: '/en/' });
     res.end();
     return;
   }

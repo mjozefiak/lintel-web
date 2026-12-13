@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { type APIResponse, expect, test } from '@playwright/test';
+import { type APIResponse, type Page, expect, test } from '@playwright/test';
 import {
   buildCsp,
   headersFor,
@@ -155,8 +155,9 @@ test.describe('served headers', () => {
 
   const htmlFiles = () =>
     readdirSync(out, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.html'));
-  const cspOf = (...files: string[]) =>
-    buildCsp(files.flatMap((f) => inlineScriptHashes(readFileSync(join(out, f), 'utf8'))));
+  // The policy with the hashes of exactly this file's inline scripts.
+  const cspOf = (file: string) =>
+    buildCsp(inlineScriptHashes(readFileSync(join(out, file), 'utf8')));
 
   test('every built page', async ({ request }) => {
     const built = htmlFiles().filter((f) => f !== '404.html' && f !== 'index.html');
@@ -167,7 +168,7 @@ test.describe('served headers', () => {
       expect(served(response), file).toEqual({
         ...common,
         ...htmlCache,
-        'content-security-policy': [cspOf(...htmlFiles())],
+        'content-security-policy': [cspOf(file)],
       });
     }
   });
@@ -177,7 +178,7 @@ test.describe('served headers', () => {
     expect(response.status()).toBe(404);
     expect(served(response)).toEqual({
       ...common,
-      'content-security-policy': [cspOf(...htmlFiles())],
+      'content-security-policy': [cspOf('404.html')],
     });
   });
 
@@ -185,24 +186,34 @@ test.describe('served headers', () => {
     const response = await request.get('/', { maxRedirects: 0 });
     expect(response.status()).toBe(302);
     expect(response.headers().location).toBe('/en/');
-    // The local server sends its redirect without the `_headers` rules that match `/`.
-    expect(served(response)).toEqual({});
+    // `_headers` applies to the redirect too (ADR 0003).
+    expect(served(response)).toEqual({
+      ...common,
+      ...htmlCache,
+      'content-security-policy': [cspOf('index.html')],
+    });
   });
 });
+
+/** Collects every CSP violation the browser reports in this tab, across navigations. */
+async function watchViolations(tab: Page) {
+  const violations: string[] = [];
+  await tab.exposeFunction('reportViolation', (v: string) => violations.push(v));
+  await tab.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (e) =>
+      (window as unknown as { reportViolation(v: string): void }).reportViolation(
+        `${e.violatedDirective} ${e.blockedURI}`,
+      ),
+    );
+  });
+  return violations;
+}
 
 for (const page of pages) {
   test(`${page} is served with the security headers and breaks no CSP rule`, async ({
     page: tab,
   }) => {
-    const violations: string[] = [];
-    await tab.exposeFunction('reportViolation', (v: string) => violations.push(v));
-    await tab.addInitScript(() => {
-      document.addEventListener('securitypolicyviolation', (e) =>
-        (window as unknown as { reportViolation(v: string): void }).reportViolation(
-          `${e.violatedDirective} ${e.blockedURI}`,
-        ),
-      );
-    });
+    const violations = await watchViolations(tab);
     const response = await tab.goto(page);
     const headers = response?.headers() ?? {};
     expect(headers['content-security-policy']).toContain("script-src 'self' 'sha256-");
@@ -219,6 +230,19 @@ for (const page of pages) {
     expect(violations).toEqual([]);
   });
 }
+
+test('an unknown URL breaks no CSP rule, nor does the page its link opens', async ({ page }) => {
+  const violations = await watchViolations(page);
+  const response = await page.goto('/definitely/not/here/');
+  expect(response?.status()).toBe(404);
+  await page.waitForLoadState('networkidle');
+  expect(violations).toEqual([]);
+  // Each page allows only its own scripts, so moving between pages must not need another page's.
+  await page.locator('a[href="/en/"]').click();
+  await expect(page).toHaveURL(/\/en\/$/);
+  await page.waitForLoadState('networkidle');
+  expect(violations).toEqual([]);
+});
 
 test('redirects / to /en/ with a 302', async ({ request }) => {
   const response = await request.get('/', { maxRedirects: 0 });

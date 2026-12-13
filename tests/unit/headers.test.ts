@@ -5,6 +5,7 @@ import {
   buildHeaders,
   buildRedirects,
   headerProblems,
+  headerWarnings,
   headersFor,
   inlineScriptHashes,
   inlineScripts,
@@ -52,7 +53,12 @@ describe('CSP', () => {
 });
 
 describe('_headers', () => {
-  const text = buildHeaders({ csp: buildCsp([]), live: false, htmlPaths: ['/en/', '/pl/'] });
+  const notFound = buildCsp(["'sha256-404'"]);
+  const pages = ['/en/', '/pl/', '/', '/en/legal/'].map((path) => ({
+    path,
+    csp: buildCsp([`'sha256-${path}'`]),
+  }));
+  const text = buildHeaders({ csp: notFound, live: false, pages });
   const rules = parseHeaders(text);
 
   it('parses and stays inside the Cloudflare limits', () => {
@@ -64,8 +70,30 @@ describe('_headers', () => {
     expect(headerProblems('nopath\n  X: y\n')).toHaveLength(1);
   });
 
+  it('gives each page its own CSP and every other path the one of the 404 page', () => {
+    for (const { path, csp } of pages)
+      expect(headersFor(rules, path)['content-security-policy'], path).toBe(csp);
+    for (const path of ['/nope/', '/en/nope/', '/en', '/_next/static/chunks/a.js', '/og/en.png'])
+      expect(headersFor(rules, path)['content-security-policy'], path).toBe(notFound);
+  });
+
+  it('writes the page rules after /*, each removing the CSP before it sets its own', () => {
+    expect(rules[0]?.pattern).toBe('/*');
+    expect(rules[0]?.unset).toEqual([]);
+    expect(text).toContain(
+      [
+        '/en/',
+        '  ! Content-Security-Policy',
+        `  Content-Security-Policy: ${buildCsp(["'sha256-/en/'"])}`,
+        '  Cache-Control: public, max-age=0, must-revalidate',
+        '',
+      ].join('\n'),
+    );
+  });
+
   it('sends the security headers on every path and exactly one CSP and one Cache-Control', () => {
     for (const path of [
+      '/',
       '/en/',
       '/pl/',
       '/en/legal/',
@@ -74,8 +102,7 @@ describe('_headers', () => {
       '/og/en.png',
     ]) {
       const headers = headersFor(rules, path);
-      expect(headers['content-security-policy'], path).toBe(buildCsp([]));
-      expect(headers['content-security-policy']).not.toContain(', default-src');
+      expect(headers['content-security-policy']?.match(/default-src/g), path).toHaveLength(1);
       expect(headers['x-content-type-options']).toBe('nosniff');
       expect(headers['strict-transport-security']).toBe('max-age=31536000; includeSubDomains');
       expect(headers['strict-transport-security']).not.toContain('preload');
@@ -97,13 +124,41 @@ describe('_headers', () => {
 
   it('adds X-Robots-Tag noindex until the build is live', () => {
     expect(headersFor(rules, '/en/')['x-robots-tag']).toBe('noindex, nofollow');
-    const live = parseHeaders(buildHeaders({ csp: buildCsp([]), live: true, htmlPaths: ['/en/'] }));
+    const live = parseHeaders(buildHeaders({ csp: notFound, live: true, pages }));
     expect(headersFor(live, '/en/')['x-robots-tag']).toBeUndefined();
   });
 
   it('joins a header that several matching rules set (Cloudflare behavior the layout avoids)', () => {
     const joined = parseHeaders('/*\n  A: 1\n/x\n  A: 2\n');
     expect(headersFor(joined, '/x')).toEqual({ a: '1, 2' });
+  });
+
+  it('removes a header with "!" and sets it again, as Cloudflare does', () => {
+    const at = (file: string) => headersFor(parseHeaders(file), '/x');
+    expect(at('/*\n  A: 1\n  B: 1\n/x\n  ! A\n')).toEqual({ b: '1' });
+    expect(at('/*\n  A: 1\n/x\n  ! a\n  A: 2\n')).toEqual({ a: '2' });
+    // within one rule the removal runs first, wherever its line is
+    expect(at('/*\n  A: 1\n/x\n  A: 2\n  ! A\n')).toEqual({ a: '2' });
+    // it only removes what an earlier rule has set
+    expect(at('/x\n  ! A\n  A: 2\n/*\n  A: 1\n')).toEqual({ a: '2, 1' });
+    // a rule that does not match removes nothing
+    expect(at('/*\n  A: 1\n/y\n  ! A\n')).toEqual({ a: '1' });
+  });
+
+  it('refuses a malformed "!" line', () => {
+    for (const line of ['!A', '!', '! A: 1', '!A: 1', '! A B'])
+      expect(headerProblems(`/x\n  ${line}\n`), line).toEqual(['line 2: expected "! Name"']);
+    expect(headerProblems('  ! Orphan\n')).toHaveLength(1);
+  });
+
+  it('warns from 90 rules and fails above 100', () => {
+    const file = (count: number) =>
+      Array.from({ length: count }, (_, i) => `/p${i}\n  A: 1\n`).join('\n');
+    expect(headerWarnings(file(89))).toEqual([]);
+    expect(headerWarnings(file(90))).toHaveLength(1);
+    expect(headerProblems(file(90))).toEqual([]);
+    expect(headerProblems(file(100))).toEqual([]);
+    expect(headerProblems(file(101))).toEqual(['101 rules exceed the limit of 100']);
   });
 });
 
