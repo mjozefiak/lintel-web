@@ -167,7 +167,7 @@ Rules for this path:
 - **A push makes the approvals stale.** After a new commit, or a change of the PR's target branch, all three must hold again.
 - **Hard stops, unchanged.** No agent merges a PR with `do-not-merge`, `blocked`, `qa-failed`, `changes-requested`, an active `qa` label (a tester is on the PR) or a live `in-progress` claim of another run. The stops that `om-auto-merge-buddy` already respects hold here too: an open human QA NO-GO and `automerge-blocked` (parked until a human clears it). The app repository also stops on `state:needs-decision` and on `needs-human-qa` without the owner's `qa-approved`. These two labels do not exist here today; if they are added, the same stops apply.
 - **`risk-high`.** The rule that a `risk-high` PR needs a QA reviewer is met by a QA agent separate from the author. Self-QA by the author stays forbidden.
-- **Merge with a head guard:** `gh pr merge <number> --squash --match-head-commit <sha>`, with the SHA the three approvals name. Stacked PRs merge in stack order, base first.
+- **Merge with a head guard:** `gh pr merge <number> --squash --match-head-commit <sha>`, with the SHA the three approvals name. `om-approve-merge-pr` calls **merge-pr** without naming the guard, so on this path the agent runs the guarded command itself. Stacked PRs merge in stack order, base first.
 - **Check the deploy after a merge to `main`.** Every push to `main`, docs-only changes included, starts `.github/workflows/deploy.yml`. It runs lint, typecheck and unit tests, builds the site, checks the byte budgets and the update feed, and uploads the result to Cloudflare Pages, which serves lintelapp.com. It does not run e2e or Lighthouse, and nobody has to approve it. The merging agent waits for the run of the merge commit and reports the result on the PR. A green run is not enough: without the Cloudflare secrets the job is green and deploys nothing, so check that the step "Upload to Cloudflare Pages" ran. A run that waits in the queue is cancelled when a newer one arrives; then report the newer run.
 - **Worker agents on OpenCode Go and Codex never merge and never set `qa-approved`.**
 - Agents still never push a tag, publish a release, approve a deployment or touch secrets. The deploy that a merge starts by itself is not such an approval.
@@ -180,9 +180,9 @@ A `risk-high` PR gets a second, read-only review by Codex, besides the independe
 - The Claude reviewer checks each Codex finding against the code and writes the result in the review. A confirmed blocker or major blocks the merge like the reviewer's own finding. The reviewer does not approve before this is done.
 - Codex never edits, labels or merges in this role.
 - Like the first review, it covers one head: a push makes it stale.
-- If Codex is unavailable, the PR waits, or the owner waives the second review on the PR.
+- If Codex is unavailable, the PR waits, also when a run stops with an error (for example a usage limit) and gives no verdict, or the owner waives the second review on the PR.
 
-Run it in a worktree checked out at the PR's head, after `git fetch origin main` (when the PR targets another branch, use that branch in both places). The command is `agentHarness.models.codex-deep.commands.review` with the model and effort from the config filled in, and without `--output-schema`, which only the harness needs:
+Run it in a worktree checked out at the PR's head, after `git fetch origin main` (when the PR targets another branch, use that branch in both places). The command is `agentHarness.models.codex-deep.commands.review` with the model and effort from the config filled in, and without `--output-schema`, which only the harness needs. Take the command and the model from `main`, not from the PR under review, because a PR can change both:
 
 ```bash
 echo "Review the changes of this branch: git diff origin/main...HEAD. Follow CODE_REVIEW.md, SDLC.md and BACKWARD_COMPATIBILITY.md. Do not change anything. List every finding with its severity (blocker, major, minor, nit), file and line, and the reason. End with the verdict: merge, or changes requested." |
