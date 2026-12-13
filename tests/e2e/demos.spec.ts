@@ -261,6 +261,47 @@ test.describe('reduced motion', () => {
   });
 });
 
+test('a stored pause shows the demos in their final state and starts no timer', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('lintel-motion', 'paused');
+    // The delays of every interval, so of the dictation bars too.
+    const w = window as unknown as { __intervals: number[] };
+    w.__intervals = [];
+    const real = window.setInterval.bind(window);
+    window.setInterval = ((fn: () => void, ms: number) => {
+      w.__intervals.push(ms);
+      return real(fn, ms);
+    }) as typeof window.setInterval;
+  });
+  await page.goto('/en/');
+  const record = page.locator('[data-demo="record"]');
+  await record.scrollIntoViewIfNeeded();
+  await ready(page, 'record');
+  // Playing takes over ten seconds, so this state at once means that no timeline ran.
+  await expect(record.locator('.blk.on')).toHaveCount(6 + 9, { timeout: 1000 });
+  await expect(record.locator('.demo-ctl')).toHaveText('Replay', { timeout: 1000 });
+  const dictate = page.locator('[data-demo="dictate"]');
+  await dictate.scrollIntoViewIfNeeded();
+  await ready(page, 'dictate');
+  await expect(dictate.locator('.heard')).toHaveClass(/done/, { timeout: 1000 });
+  await expect(dictate.locator('.btn')).toHaveText('Replay', { timeout: 1000 });
+});
+
+test('a demo that is playing jumps to its end when the system asks for less motion', async ({
+  page,
+}) => {
+  await page.goto('/en/');
+  const record = page.locator('[data-demo="record"]');
+  await record.scrollIntoViewIfNeeded();
+  await ready(page, 'record');
+  await expect(record.locator('.demo-ctl')).toHaveText('Skip');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(record.locator('.demo-ctl')).toHaveText('Replay', { timeout: 1000 });
+  await expect(record.locator('.blk.on')).toHaveCount(6 + 9, { timeout: 1000 });
+});
+
 test('layout shift stays zero while the demos load and play', async ({ page }) => {
   await page.addInitScript(() => {
     (window as unknown as { __cls: number }).__cls = 0;

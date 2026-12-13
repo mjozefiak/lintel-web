@@ -1,3 +1,4 @@
+import { currentMotion, subscribeMotion } from '@/lib/motion';
 import { buildRows, type Row } from './rows';
 
 type Pointer = { x: number; y: number; lastMove: number };
@@ -9,11 +10,14 @@ const ASSEMBLE_MS = 1300;
 const RIPPLE_MS = 900;
 const LENS_MS = 1100;
 
-/** Draws the scan-line field into `canvas`, sized to `hero`; animates only while something moves. */
+/**
+ * Draws the scan-line field into `canvas`, sized to `hero`; animates only while something moves, and not
+ * at all unless motion is on (`lib/motion.ts`).
+ */
 export function startField(canvas: HTMLCanvasElement, hero: HTMLElement, mark: HTMLElement): Field {
   const ctx = canvas.getContext('2d');
   if (!ctx) return { destroy: () => {}, ripple: () => {} };
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let still = currentMotion() !== 'on';
 
   let rows: Row[] = [];
   let width = 0;
@@ -22,7 +26,7 @@ export function startField(canvas: HTMLCanvasElement, hero: HTMLElement, mark: H
   let color = '#6bbdab';
   let centerX = 0;
   let centerY = 0;
-  let progress = reduced ? 1 : 0;
+  let progress = still ? 1 : 0;
   let startedAt = 0;
   let pointer: Pointer = { x: -999, y: -999, lastMove: -Infinity };
   let ripple: Ripple | null = null;
@@ -123,7 +127,7 @@ export function startField(canvas: HTMLCanvasElement, hero: HTMLElement, mark: H
   }
 
   function kick() {
-    if (!frame && visible) frame = requestAnimationFrame(tick);
+    if (!still && !frame && visible) frame = requestAnimationFrame(tick);
   }
 
   function position(event: PointerEvent) {
@@ -132,12 +136,13 @@ export function startField(canvas: HTMLCanvasElement, hero: HTMLElement, mark: H
   }
 
   const onMove = (event: PointerEvent) => {
-    if (event.pointerType === 'touch') return;
+    if (still || event.pointerType === 'touch') return;
     const p = position(event);
     pointer = { ...p, lastMove: performance.now() };
     kick();
   };
   const onDown = (event: PointerEvent) => {
+    if (still) return;
     const p = position(event);
     pointer = { ...p, lastMove: performance.now() };
     ripple = { ...p, start: performance.now() };
@@ -149,13 +154,27 @@ export function startField(canvas: HTMLCanvasElement, hero: HTMLElement, mark: H
     resizeTimer = window.setTimeout(build, 160);
   };
 
+  // Paused, or less motion asked for: stop the loop and leave the finished field on screen.
+  function settle() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    progress = 1;
+    ripple = null;
+    pointer = { x: -999, y: -999, lastMove: -Infinity };
+    draw(performance.now());
+  }
+
   build();
-  if (!reduced) {
+  const unsubscribe = subscribeMotion(() => {
+    still = currentMotion() !== 'on';
+    if (still) settle();
+  });
+  if (!still) {
     startedAt = performance.now();
     kick();
-    hero.addEventListener('pointermove', onMove, { passive: true });
-    hero.addEventListener('pointerdown', onDown, { passive: true });
   }
+  hero.addEventListener('pointermove', onMove, { passive: true });
+  hero.addEventListener('pointerdown', onDown, { passive: true });
   window.addEventListener('resize', onResize);
 
   const observer =
@@ -169,11 +188,12 @@ export function startField(canvas: HTMLCanvasElement, hero: HTMLElement, mark: H
 
   return {
     ripple: (x = centerX, y = centerY) => {
-      if (reduced) return;
+      if (still) return;
       ripple = { x, y, start: performance.now() };
       kick();
     },
     destroy: () => {
+      unsubscribe();
       if (frame) cancelAnimationFrame(frame);
       hero.removeEventListener('pointermove', onMove);
       hero.removeEventListener('pointerdown', onDown);
