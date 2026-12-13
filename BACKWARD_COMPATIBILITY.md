@@ -24,7 +24,7 @@ Protected contract surfaces of `lintel-web`. A change to any of them is delibera
 
 ## 4. Security headers and CSP
 
-- **Surface:** the generated `_headers` (CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, cache rules) and the rule that there are no inline `style` attributes and no third-party origins.
+- **Surface:** the generated `_headers` (CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, cache rules; `Cross-Origin-Opener-Policy` is left out on purpose, ADR 0001 update 2026-11-23) and the rule that there are no inline `style` attributes and no third-party origins.
 - **Breaking:** loosening the CSP (`'unsafe-inline'`, new origins), enabling HSTS preload (hard to reverse), adding a cookie.
 - **Path:** needs an ADR and an explicit owner decision; tightening is always allowed.
 

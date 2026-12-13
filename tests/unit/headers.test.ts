@@ -81,7 +81,8 @@ describe('_headers', () => {
       expect(headers['strict-transport-security']).not.toContain('preload');
       expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
       expect(headers['permissions-policy']).toBe('camera=(), microphone=(), geolocation=()');
-      expect(headers['cross-origin-opener-policy']).toBe('same-origin');
+      // Left out on purpose (ADR 0001, update 2026-11-23): it costs about 100 ms of mobile blocking time.
+      expect(headers['cross-origin-opener-policy']).toBeUndefined();
       if (headers['cache-control']) expect(headers['cache-control']).not.toContain(', public');
     }
   });

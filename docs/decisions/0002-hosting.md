@@ -26,7 +26,7 @@ Git integration needs the Cloudflare GitHub app authorized in the dashboard, whi
 ## Verification (2026-11-06, production and `*.pages.dev`)
 
 - `/en/`, `/pl/`, `/en/legal/`, `/pl/legal/` return 200; `/nope` returns 404 with the bilingual page; `/sitemap.xml` returns 404; `robots.txt` is `Disallow: /`.
-- Exactly one `content-security-policy` header on a page (the per-page rules are not merged), plus `strict-transport-security`, `x-content-type-options`, `referrer-policy`, `permissions-policy`, `cross-origin-opener-policy`; `x-robots-tag: noindex, nofollow` and the robots meta tag.
+- Exactly one `content-security-policy` header on a page (the per-page rules are not merged), plus `strict-transport-security`, `x-content-type-options`, `referrer-policy`, `permissions-policy`, `cross-origin-opener-policy` (COOP was removed later, on 2026-11-23, see ADR 0001); `x-robots-tag: noindex, nofollow` and the robots meta tag.
 - No CSP violation in the browser console.
 - Lighthouse mobile: accessibility 100, best practices 100, SEO 66. The only failing SEO audit is "page is not blocked from indexing", expected until `SITE_LIVE=1`.
 - `www` returns 301 to the apex with path and query.
