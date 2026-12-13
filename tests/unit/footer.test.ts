@@ -100,7 +100,6 @@ describe.each(locales)('the footer in %s', (locale) => {
       ].map(([, key, copy]) => [key, copy]),
     );
     const [product, compare, alternatives, resources] = columns.map(({ title }) => title[locale]);
-    // Not `motion.*`: the Polish deck says "Animacje" and the site "Ruch"; the owner decides.
     expect(deck).toMatchObject({
       brand: shellText.fbrand[locale],
       'nav.aria': shellText.footNav[locale],
@@ -111,6 +110,9 @@ describe.each(locales)('the footer in %s', (locale) => {
       copyright: shellText.copyright[locale],
       note: shellText.fnote[locale],
       top: shellText.toTop[locale],
+      'motion.aria': shellText.motion[locale],
+      'motion.on': shellText.mOn[locale],
+      'motion.paused': shellText.mPaused[locale],
       'theme.aria': shellText.theme[locale],
       'theme.system': shellText.tSys[locale],
       'theme.light': shellText.tLight[locale],

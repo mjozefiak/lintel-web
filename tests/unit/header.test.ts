@@ -112,6 +112,27 @@ describe('the language link', () => {
   });
 });
 
+it.each(locales)(
+  'the labels that the owner settled are the ones of the copy deck (%s)',
+  (locale) => {
+    const deck = readFileSync(
+      new URL(`../../docs/redesign/copy/home.${locale}.md`, import.meta.url),
+      'utf8',
+    );
+    const copy = (key: string) =>
+      deck
+        .split('\n')
+        .find((row) => row.startsWith(`| \`${key}\``))
+        ?.split('|')[2]
+        ?.trim();
+    const compare = menu.find(({ id }) => id === 'compare');
+    expect(links.security.label[locale]).toBe(copy('nav.page.security.label'));
+    expect(compare?.columns[0]?.title[locale]).toBe(copy('nav.group.compare.notes'));
+    expect(shellText.motionPause[locale]).toBe(copy('nav.motion.pause.aria'));
+    expect(shellText.motionPlay[locale]).toBe(copy('nav.motion.play.aria'));
+  },
+);
+
 describe('menu descriptions', () => {
   it.each(locales)('are the ones of the copy deck (%s)', (locale) => {
     const deck = readFileSync(

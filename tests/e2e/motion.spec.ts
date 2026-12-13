@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 // R15. The control is in the footer (owner decision of 2026-12-13), here on the test pages.
 const text = {
   en: { on: 'Motion on', paused: 'Paused', group: 'Motion' },
-  pl: { on: 'Ruch włączony', paused: 'Wstrzymany', group: 'Ruch' },
+  pl: { on: 'Animacje włączone', paused: 'Wstrzymane', group: 'Animacje' },
 };
 const html = (page: Page) => page.locator('html');
 const loopState = (page: Page) => expect(page.getByTestId('loop'));

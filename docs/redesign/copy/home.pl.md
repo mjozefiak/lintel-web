@@ -53,21 +53,21 @@ Date: 2026-12-12. English: `home.en.md`. The text is Polish; the notes are in En
 
 ## 3. Header and footer: menu groups
 
-| Key                              | Text                   | Tags | Note |
-| -------------------------------- | ---------------------- | ---- | ---- |
-| `nav.group.product`              | Produkt                | UI   |      |
-| `nav.group.product.features`     | Funkcje                | UI   |      |
-| `nav.group.product.works`        | Modele i integracje    | UI   |      |
-| `nav.group.product.get`          | Pobierz Lintela        | UI   |      |
-| `nav.group.compare`              | Porównania             | UI   |      |
-| `nav.group.compare.notes`        | Notatki i dalsze kroki | UI   |      |
-| `nav.group.compare.dictation`    | Dyktowanie i launcher  | UI   |      |
-| `nav.group.compare.alternatives` | Alternatywy            | UI   |      |
-| `nav.group.compare.best`         | Najlepsze na Maca      | UI   |      |
-| `nav.group.resources`            | Zasoby                 | UI   |      |
-| `nav.group.resources.help`       | Pomoc                  | UI   |      |
-| `nav.group.resources.trust`      | Zaufanie               | UI   |      |
-| `nav.group.resources.company`    | O projekcie            | UI   |      |
+| Key                              | Text                         | Tags | Note |
+| -------------------------------- | ---------------------------- | ---- | ---- |
+| `nav.group.product`              | Produkt                      | UI   |      |
+| `nav.group.product.features`     | Funkcje                      | UI   |      |
+| `nav.group.product.works`        | Modele i integracje          | UI   |      |
+| `nav.group.product.get`          | Pobierz Lintela              | UI   |      |
+| `nav.group.compare`              | Porównania                   | UI   |      |
+| `nav.group.compare.notes`        | Notatki i akcje po spotkaniu | UI   |      |
+| `nav.group.compare.dictation`    | Dyktowanie i launcher        | UI   |      |
+| `nav.group.compare.alternatives` | Alternatywy                  | UI   |      |
+| `nav.group.compare.best`         | Najlepsze na Maca            | UI   |      |
+| `nav.group.resources`            | Zasoby                       | UI   |      |
+| `nav.group.resources.help`       | Pomoc                        | UI   |      |
+| `nav.group.resources.trust`      | Zaufanie                     | UI   |      |
+| `nav.group.resources.company`    | O projekcie                  | UI   |      |
 
 ## 4. Header and footer: page links
 

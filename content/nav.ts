@@ -5,7 +5,7 @@ type Text = { en: string; pl: string };
 /** Menu and footer entries that are not pages. `page` is the page an anchor belongs to. */
 export const links = {
   security: {
-    label: { en: 'Security contact', pl: 'Zgłoś problem z bezpieczeństwem' },
+    label: { en: 'Security contact', pl: 'Bezpieczeństwo' },
     href: '/.well-known/security.txt',
   },
   source: {
@@ -245,9 +245,9 @@ export const shellText = {
     en: 'The ChatGPT logo is a mark of OpenAI. All other names and logos belong to their owners, who do not sponsor or endorse Lintel.',
     pl: 'Logo ChatGPT to znak OpenAI. Pozostałe nazwy i loga należą do swoich właścicieli, którzy nie sponsorują ani nie rekomendują Lintela.',
   },
-  motion: { en: 'Motion', pl: 'Ruch' },
-  mOn: { en: 'Motion on', pl: 'Ruch włączony' },
-  mPaused: { en: 'Paused', pl: 'Wstrzymany' },
+  motion: { en: 'Motion', pl: 'Animacje' },
+  mOn: { en: 'Motion on', pl: 'Animacje włączone' },
+  mPaused: { en: 'Paused', pl: 'Wstrzymane' },
   theme: { en: 'Theme', pl: 'Motyw' },
   tSys: { en: 'System', pl: 'Systemowy' },
   tLight: { en: 'Light', pl: 'Jasny' },
@@ -257,8 +257,8 @@ export const shellText = {
   mainNav: { en: 'Main', pl: 'Menu główne' },
   /** Read after "EN PL", so it starts with a comma. */
   langHint: { en: ', switch to Polish', pl: ', przejdź na angielski' },
-  motionPause: { en: 'Pause motion', pl: 'Wstrzymaj ruch' },
-  motionPlay: { en: 'Play motion', pl: 'Wznów ruch' },
+  motionPause: { en: 'Pause motion', pl: 'Wstrzymaj animacje' },
+  motionPlay: { en: 'Play motion', pl: 'Wznów animacje' },
   themeSys: { en: 'Theme: system. Change theme', pl: 'Motyw: systemowy. Zmień motyw' },
   themeLight: { en: 'Theme: light. Change theme', pl: 'Motyw: jasny. Zmień motyw' },
   themeDark: { en: 'Theme: dark. Change theme', pl: 'Motyw: ciemny. Zmień motyw' },
