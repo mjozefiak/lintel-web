@@ -1,6 +1,7 @@
 // Runs after `next build` (see the `build` script): turns `out/` into a deployable Cloudflare Pages
-// bundle. Writes `_headers` (with CSP script hashes computed from the built HTML), `_redirects` and
-// `.well-known/security.txt`, and removes `sitemap.xml` unless the build is live (SITE_LIVE=1).
+// bundle. Writes `_headers` (one CSP per page, with the hashes of that page's inline scripts),
+// `_redirects` and `.well-known/security.txt`, and removes `sitemap.xml` unless the build is live
+// (SITE_LIVE=1).
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +12,9 @@ import {
   buildHeaders,
   buildRedirects,
   headerProblems,
+  headerWarnings,
   inlineScriptHashes,
+  parseHeaders,
   securityTxt,
 } from './lib/headers.mjs';
 
@@ -44,14 +47,23 @@ await rm(join(out, '_not-found', 'index.html'), { force: true });
 await rm(join(out, '_not-found', 'index.txt'), { force: true });
 
 const htmlFiles = (await walk(out)).filter((f) => f.endsWith('.html'));
-const hashes = [];
-const htmlPaths = [];
+const pages = [];
+let notFoundHashes = [];
+let scripts = 0;
 for (const file of htmlFiles) {
-  hashes.push(...inlineScriptHashes(await readFile(file, 'utf8')));
+  const hashes = inlineScriptHashes(await readFile(file, 'utf8'));
+  scripts += hashes.length;
   const rel = relative(out, file).split(sep).join('/');
-  // 404 pages are served for unknown paths, so they get no path rule of their own.
-  if (rel === '404.html') continue;
-  htmlPaths.push(rel === 'index.html' ? '/' : `/${rel.replace(/index\.html$/, '')}`);
+  // 404.html is served for unknown paths, so its policy is the `/*` one and it gets no path rule.
+  if (rel === '404.html') {
+    notFoundHashes = hashes;
+    continue;
+  }
+  // Cloudflare serves `x.html` at `/x`, where no page rule would match and the browser would block
+  // the page's scripts. The export only writes index.html files (`trailingSlash`).
+  if (!/(^|\/)index\.html$/.test(rel))
+    throw new Error(`${rel}: expected index.html files and one 404.html, so no CSP rule fits it.`);
+  pages.push({ path: `/${rel.replace(/index\.html$/, '')}`, csp: buildCsp(hashes) });
 }
 
 // The update feed (a release asset of the app repository), copied byte for byte. Guarantees:
@@ -82,15 +94,16 @@ if (!process.env.GITHUB_REPO) {
   }
 }
 
-const headers = buildHeaders({ csp: buildCsp(hashes), live, htmlPaths, appcast });
+const headers = buildHeaders({ csp: buildCsp(notFoundHashes), live, pages, appcast });
 const problems = headerProblems(headers);
 if (problems.length > 0)
   throw new Error(`_headers is not valid for Cloudflare Pages: ${problems.join('; ')}`);
+for (const warning of headerWarnings(headers)) console.warn(`postbuild: ${warning}`);
 await writeFile(join(out, '_headers'), headers);
 await writeFile(join(out, '_redirects'), buildRedirects());
 await mkdir(join(out, '.well-known'), { recursive: true });
 await writeFile(join(out, '.well-known', 'security.txt'), securityTxt({ site, repo }));
 if (!live) await rm(join(out, 'sitemap.xml'), { force: true });
 console.log(
-  `postbuild: ${hashes.length} inline scripts hashed across ${htmlFiles.length} pages, live=${live}`,
+  `postbuild: ${scripts} inline scripts hashed across ${htmlFiles.length} pages, ${parseHeaders(headers).length} header rules, live=${live}`,
 );
