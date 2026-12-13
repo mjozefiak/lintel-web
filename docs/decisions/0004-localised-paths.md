@@ -27,4 +27,4 @@ Polish search queries get a keyword in the URL. The spec's scratch build (2026-1
 
 ## To check on the deployed preview
 
-- Cloudflare Pages' query-string behavior on `_redirects` must be confirmed there (for example `/pl/legal/?theme=light`), and `scripts/serve.mjs` matched to it.
+- Cloudflare Pages keeps the query string on `_redirects` redirects (confirmed on the preview 2026-12-13 with `/pl/legal/?theme=light`); `scripts/serve.mjs` matches this behavior.
