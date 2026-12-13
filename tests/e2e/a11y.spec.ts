@@ -24,7 +24,7 @@ for (const colorScheme of ['dark', 'light'] as const)
     { url: '/pl/informacje-prawne/', h1: 'Informacje prawne' },
     { url: '/missing/', h1: 'Page not found' },
     { url: '/en/fixtures/', h1: 'Test page' },
-    { url: '/pl/fixtures/', h1: 'Test page' },
+    { url: '/pl/fixtures/', h1: 'Strona testowa' },
   ]) {
     test(`${url} (${colorScheme} system) has no axe violations (WCAG 2.2 AA)`, async ({ page }) => {
       await page.emulateMedia({ colorScheme });

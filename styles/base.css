@@ -479,10 +479,10 @@ summary.row:hover {
 }
 
 /* ---------- reveal on scroll ----------
-   Opacity and transform only, so nothing shifts. It exists only while motion is on: without JavaScript,
-   with reduced motion, when paused and in print a block is in its final state. It ends when the block is
-   completely in view, so the last block of a page cannot stay half transparent. Do not use it for
-   anything in the first screen. */
+   Transform only, so nothing shifts and no text or focus ring ever loses contrast, however long the page
+   stands half-way. It exists only while motion is on: without JavaScript, with reduced motion, when
+   paused, in forced colours and in print a block is in its final state. It ends when the block is
+   completely in view. Keyboard focus inside a block completes it at once. */
 @media screen and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     :root[data-motion='on'] :is(.rv, .rv-l, .rv-s) {
@@ -493,13 +493,17 @@ summary.row:hover {
   }
   /* Browsers without scroll timelines: `Boot` marks the blocks that are still below the screen. */
   :root[data-motion='on'] :is(.rv, .rv-l, .rv-s):not([data-wait]) {
-    transition:
-      opacity 600ms var(--motion-easing-ease-out),
-      transform 700ms var(--motion-easing-spring-approx);
+    transition: transform 700ms var(--motion-easing-spring-approx);
   }
   :root[data-motion='on'] [data-wait] {
-    opacity: 0;
     transform: var(--reveal-from);
+  }
+  /* `Boot` sets `data-shown`, so the block stays complete when the focus has left. */
+  :root[data-motion='on']
+    :is(.rv, .rv-l, .rv-s):is([data-shown], :focus-visible, :has(:focus-visible)) {
+    animation: none;
+    transform: none;
+    transition: none;
   }
 }
 .rv {
@@ -513,7 +517,6 @@ summary.row:hover {
 }
 @keyframes reveal {
   from {
-    opacity: 0;
     transform: var(--reveal-from);
   }
 }
@@ -523,7 +526,8 @@ summary.row:hover {
 :root:not([data-motion='on']) .typing .caret {
   animation-play-state: paused;
 }
-@media (prefers-reduced-motion: reduce) {
+/* Both stand in the final state: no reveal, no blinking, no typing. */
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
   *,
   *::before,
   *::after {
@@ -533,6 +537,10 @@ summary.row:hover {
   }
 }
 @media (forced-colors: active) {
+  /* Should the colours be forced after `Boot` has moved a block aside. */
+  [data-wait] {
+    transform: none !important;
+  }
   .eyebrow::after,
   .caret {
     background: CanvasText;
