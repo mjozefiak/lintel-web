@@ -109,7 +109,7 @@ if (problems.length > 0)
   throw new Error(`_headers is not valid for Cloudflare Pages: ${problems.join('; ')}`);
 for (const warning of headerWarnings(headers)) console.warn(`postbuild: ${warning}`);
 await writeFile(join(out, '_headers'), headers);
-await writeFile(join(out, '_redirects'), buildRedirects());
+await writeFile(join(out, '_redirects'), buildRedirects(sitePaths));
 await mkdir(join(out, '.well-known'), { recursive: true });
 await writeFile(join(out, '.well-known', 'security.txt'), securityTxt({ site, repo }));
 if (!live) await rm(join(out, 'sitemap.xml'), { force: true });

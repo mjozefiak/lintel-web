@@ -1,10 +1,10 @@
 // Minimal static server for the exported site (`out/`). No dependencies.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { basename, extname, join, normalize } from 'node:path';
+import { basename, dirname, extname, join, normalize, relative, sep } from 'node:path';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { headersFor, parseHeaders } from './lib/headers.mjs';
+import { headersFor, parseHeaders, parseRedirects, redirectFor } from './lib/headers.mjs';
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'out');
 const port = Number(process.env.PORT ?? 4173);
@@ -68,13 +68,30 @@ async function deployedHeaders(pathname) {
   }
 }
 
-// Cloudflare Pages serves a page at one URL only, so `/en` and `/en/index.html` redirect to `/en/`
-// (ADR 0003) and a page is only ever sent with the headers of that URL. Null when already there.
+// The generated `_redirects`, which Cloudflare applies before it looks for a file.
+async function deployedRedirect(pathname) {
+  try {
+    const rules = parseRedirects(await readFile(join(root, '_redirects'), 'utf8'));
+    return redirectFor(rules, pathname);
+  } catch {
+    return null;
+  }
+}
+
+// Cloudflare Pages redirects `/en` and `/en/index.html` to `/en/` (ADR 0003), also when they are
+// percent-encoded, so the target comes from the file. It serves any URL that ends in a slash, encoded or not, as it is.
 function canonicalPath(pathname, file) {
-  if (basename(file) !== 'index.html') return null;
-  const directory = pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
-  // One leading slash: `//en/` in `Location` would name a host.
-  return directory === pathname ? null : directory.replace(/^\/+/, '/');
+  if (basename(file) !== 'index.html' || decodeURIComponent(pathname).endsWith('/')) return null;
+  const directory = relative(root, dirname(file)).split(sep).join('/');
+  return directory ? `/${directory}/` : '/';
+}
+
+// Cloudflare joins repeated slashes before it looks up the file and the header rules (checked on a
+// preview and on production, ADR 0003), so `/pl//legal/` is the page with its own policy, not a
+// redirect. The origin is prepended, not passed as a base, because `//en/` would name a host.
+function requestUrl(target) {
+  const { pathname, search } = new URL(`http://localhost${target}`);
+  return { pathname: pathname.replace(/\/{2,}/g, '/'), search };
 }
 
 createServer(async (req, res) => {
@@ -82,15 +99,19 @@ createServer(async (req, res) => {
   let pathname = '/';
   let search = '';
   try {
-    ({ pathname, search } = new URL(req.url ?? '/', 'http://localhost'));
+    ({ pathname, search } = requestUrl(req.url ?? '/'));
     file = await resolveFile(pathname);
   } catch {
     // a malformed request must never take the server down
   }
-  if (pathname === '/') {
-    // `_redirects`: `/ /en/ 302`. Cloudflare's asset server adds the matching
-    // `_headers` rules to a redirect as well (ADR 0003), so this one does too.
-    res.writeHead(302, { ...(await deployedHeaders(pathname)), location: '/en/' });
+  const redirect = await deployedRedirect(pathname);
+  if (redirect) {
+    // Cloudflare's asset server adds the matching `_headers` rules to a redirect as well (ADR 0003),
+    // so this one does too.
+    res.writeHead(redirect.status, {
+      ...(await deployedHeaders(pathname)),
+      location: redirect.location + search,
+    });
     res.end();
     return;
   }
