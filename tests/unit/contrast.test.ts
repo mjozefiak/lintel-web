@@ -47,7 +47,7 @@ function paint(t: Tokens, layers: string[]): string {
 // [foreground token, background layers from the bottom up]
 type Pair = [string, string[]];
 
-function check(css: string, pairs: Pair[], todo: Record<Theme, string[]>) {
+function check(css: string, pairs: Pair[]) {
   for (const theme of ['dark', 'light'] as const) {
     describe(`${theme} theme colour tokens meet WCAG AA (4.5:1)`, () => {
       const t = themeTokens(css, theme);
@@ -56,7 +56,7 @@ function check(css: string, pairs: Pair[], todo: Record<Theme, string[]>) {
       });
       for (const [fg, layers] of pairs) {
         const name = `${fg} on ${[...layers].reverse().join(' over ')}`;
-        it.skipIf(todo[theme].includes(name))(name, () => {
+        it(name, () => {
           const a = paint(t, [fg]);
           const b = paint(t, layers);
           expect(contrast(a, b), `${a} on ${b}`).toBeGreaterThanOrEqual(4.5);
@@ -86,22 +86,7 @@ describe('styles/tokens.css', () => {
   ];
   // Status colours, the mascot and the focus ring are graphics, so they are not listed.
 
-  // TODO(owner): these pairs are below 4.5:1 with the approved colours and alphas. No colour was
-  // changed. Either keep secondary text off these backgrounds or change an alpha, then delete the
-  // entry here.
-  check(read('../../styles/tokens.css'), pairs, {
-    dark: [
-      'text-secondary on tint-window over surface-card', // 3.89
-      'text-secondary on tint-window over surface-window', // 4.34
-      'text-secondary on tint-launcher over glass-launcher over surface-page', // 4.32
-    ],
-    light: [
-      'text-secondary on tint-window over surface-page', // 4.41
-      'text-secondary on tint-window over surface-window', // 4.45
-      'text-secondary on fill-default over surface-sidebar', // 4.11
-      'text-secondary on tint-window over surface-sidebar', // 3.89
-    ],
-  });
+  check(read('../../styles/tokens.css'), pairs);
 });
 
 // Until step 3.8 deletes it, the old pages still take their colours from here.
@@ -110,7 +95,7 @@ describe('app/globals.css', () => {
     ...each(['ink', 'muted', 'secondary', 'accent-text'], [['bg'], ['fill']]),
     ['onacc', ['accent']],
   ];
-  check(read('../../app/globals.css'), pairs, { dark: [], light: [] });
+  check(read('../../app/globals.css'), pairs);
 });
 
 describe('contrast helper', () => {
