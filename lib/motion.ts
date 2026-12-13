@@ -21,7 +21,7 @@ function apply(motion: Motion): void {
 }
 
 /** The system setting changed while the page is open: stop, or go back to what the visitor chose. */
-function onSystemChange(event: MediaQueryListEvent): void {
+function onSystemChange(event: Pick<MediaQueryList, 'matches'>): void {
   if (event.matches) return apply('off');
   let stored: string | null = null;
   try {
@@ -34,12 +34,16 @@ function onSystemChange(event: MediaQueryListEvent): void {
 
 /** Every control, demo and loop that depends on motion listens here. */
 export function subscribeMotion(listener: () => void): () => void {
-  if (listeners.size === 0) {
+  const first = listeners.size === 0;
+  if (first) {
     // Without `matchMedia` there is no system setting to follow; `data-motion` is then absent too.
     system = typeof window.matchMedia === 'function' ? window.matchMedia(REDUCED) : undefined;
     system?.addEventListener('change', onSystemChange);
   }
   listeners.add(listener);
+  // The setting may have changed since the head script ran, with nothing listening.
+  const value = document.documentElement.dataset.motion;
+  if (first && system && value && system.matches !== (value === 'off')) onSystemChange(system);
   return () => {
     listeners.delete(listener);
     if (listeners.size === 0) system?.removeEventListener('change', onSystemChange);
