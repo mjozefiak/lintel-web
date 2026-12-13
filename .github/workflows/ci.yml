@@ -14,12 +14,12 @@ concurrency:
 
 jobs:
   verify:
-    name: Lint, test, build, e2e, Lighthouse
+    name: Lint, test, build, e2e
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 24
       - name: Enable pnpm (version pinned by packageManager)
@@ -38,17 +38,41 @@ jobs:
         run: |
           pnpm exec playwright install --with-deps webkit firefox
           pnpm test:e2e:engines
-      # Rebuilds with SITE_LIVE=1 (an indexable export), so it must run after the e2e step.
-      - name: Lighthouse CI (mobile and desktop, 5 runs each)
-        run: pnpm lhci
       - name: Upload reports
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: reports
           path: |
             playwright-report
             test-results
-            .lighthouseci
+          if-no-files-found: ignore
+          retention-days: 14
+
+  lighthouse:
+    name: Lighthouse (${{ matrix.profile }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [mobile, desktop]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+      - name: Enable pnpm (version pinned by packageManager)
+        run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      # The SEO audit needs an indexable export. Verify builds the noindex preview for e2e.
+      - run: pnpm lhci --profile=${{ matrix.profile }} --keep-live
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-${{ matrix.profile }}
+          path: .lighthouseci
+          include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 14
