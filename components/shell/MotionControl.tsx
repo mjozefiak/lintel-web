@@ -7,8 +7,9 @@ import { chooseMotion, currentMotion, subscribeMotion } from '@/lib/motion';
 import { ShellIcon } from './ShellIcon';
 
 /**
- * Pauses and resumes all motion (WCAG 2.2.2). `button` is the header form, `group` the footer form. When
- * the system asks for less motion nothing moves, so there is nothing to pause and it is disabled.
+ * Pauses and resumes all motion (WCAG 2.2.2). Pages have it in the footer, as a `group`; `button` is the
+ * compact form. When the system asks for less motion nothing moves, so there is nothing to pause and it is
+ * disabled.
  */
 export function MotionControl({
   locale,
@@ -23,17 +24,21 @@ export function MotionControl({
   if (variant === 'group')
     return (
       <div className="pick" role="group" aria-label={shellText.motion[locale]}>
-        {(['on', 'paused'] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            disabled={disabled}
-            aria-pressed={motion === value}
-            onClick={() => chooseMotion(value)}
-          >
-            {(value === 'on' ? shellText.mOn : shellText.mPaused)[locale]}
-          </button>
-        ))}
+        {(['on', 'paused'] as const).map((value) => {
+          const label = (value === 'on' ? shellText.mOn : shellText.mPaused)[locale];
+          return (
+            <button
+              key={value}
+              type="button"
+              disabled={disabled}
+              aria-pressed={motion === value}
+              data-label={label}
+              onClick={() => chooseMotion(value)}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
     );
   const paused = motion === 'paused';

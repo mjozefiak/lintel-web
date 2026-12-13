@@ -231,6 +231,8 @@ export const shellText = {
     pl: 'Notatki ze spotkań, dalsze kroki, dyktowanie i launcher w jednej natywnej aplikacji na Maca.',
   },
   toTop: { en: 'Back to top', pl: 'Wróć na górę' },
+  /** `{year}` is the year of the build. */
+  copyright: { en: '© {year} Lintel', pl: '© {year} Lintel' },
   fnote: {
     en: 'No cookies. No trackers. No third-party requests.',
     pl: 'Bez ciasteczek. Bez śledzenia. Bez zapytań do innych serwisów.',
@@ -241,7 +243,7 @@ export const shellText = {
   },
   credMarks: {
     en: 'The ChatGPT logo is a mark of OpenAI. All other names and logos belong to their owners, who do not sponsor or endorse Lintel.',
-    pl: 'Logo ChatGPT to znak OpenAI. Pozostałe nazwy i loga należą do ich właścicieli, którzy nie sponsorują ani nie wspierają Lintela.',
+    pl: 'Logo ChatGPT to znak OpenAI. Pozostałe nazwy i loga należą do swoich właścicieli, którzy nie sponsorują ani nie rekomendują Lintela.',
   },
   motion: { en: 'Motion', pl: 'Ruch' },
   mOn: { en: 'Motion on', pl: 'Ruch włączony' },

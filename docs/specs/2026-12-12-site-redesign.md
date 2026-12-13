@@ -427,7 +427,7 @@ A page has four inline scripts today: three short shared ones, and the page's ow
 | Theme   | `lintel-theme`: `light`, `dark` or nothing | `data-theme`, absent for system                                | System                                            |
 | Motion  | `lintel-motion`: `paused` or nothing       | `data-motion`: `on`, `paused` or `off`, set by the head script | On, or `off` when the system asks for less motion |
 
-One inline script in the head applies both before the first paint. **Loops run only under `data-motion="on"`.** In v7 the Hum loops are plain CSS and also run without JavaScript, when the Pause button cannot work (WCAG 2.2.2). Here a page without JavaScript is still. Visitors who chose a theme on the old site keep it, because the key and values stay the same. "Theme" and "Motion" controls are in the header on wide screens, in the menu on phones, and in the footer.
+One inline script in the head applies both before the first paint. **Loops run only under `data-motion="on"`.** In v7 the Hum loops are plain CSS and also run without JavaScript, when the Pause button cannot work (WCAG 2.2.2). Here a page without JavaScript is still. Visitors who chose a theme on the old site keep it, because the key and values stay the same. The "Theme" control is in the header on wide screens, in the menu on phones, and in the footer. The "Motion" control is in the footer only (owner, 2026-12-13).
 
 **Nothing else may force a theme.** Today the layout sets `data-theme="dark"`, which counts as an explicit choice, and fixes `theme-color` and `color-scheme` to dark (`app/[locale]/layout.tsx:16`, `:50`). Step 1.1 removes the attribute, sets `color-scheme` to `dark light`, and writes two `theme-color` tags, `#161310` for a dark system and `#F6F3ED` for a light one, as v7 does. When the visitor picks a theme, and on every load with a stored or requested theme, `ThemeControl` sets both tags to that theme's colour, also as in v7.
 
@@ -1496,3 +1496,4 @@ Made without asking, as this spec was written unattended. Any of them can be cha
 - 2026-12-12: first version.
 - 2026-12-12: corrected after the pre-implementation audit. The findings and fixes are in `docs/redesign/PRE-IMPLEMENT-spec.md`.
 - 2026-12-12: corrected after the independent review (F1 to F25): the update feed merges first, steps 0.2b and 2.7b are new, R25 is new, Q16 to Q18 are new. See the "Resolution" table in `docs/redesign/REVIEW-phase4.md`.
+- 2026-12-13: the motion control is in the footer only, not in the header (owner decision, step 1.4).

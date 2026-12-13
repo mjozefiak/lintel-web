@@ -40,6 +40,7 @@ export function ThemeControl({
             key={value}
             type="button"
             aria-pressed={choice === value}
+            data-label={SHORT[value][locale]}
             onClick={() => chooseTheme(value)}
           >
             {SHORT[value][locale]}

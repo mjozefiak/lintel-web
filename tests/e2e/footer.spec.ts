@@ -54,9 +54,7 @@ const overflow = (page: Page) =>
 
 /** What the corner covers of the element with the focus: nothing, or its name. */
 const covered = (page: Page) =>
-  page.evaluate(async () => {
-    // The corner steps aside in the next frame, and fades.
-    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  page.evaluate(() => {
     const corner = document.querySelector('.corner');
     const focused = document.activeElement;
     if (!corner || !focused || focused === document.body || corner.contains(focused)) return null;
@@ -199,7 +197,7 @@ for (const javaScriptEnabled of [true, false])
             const node = document.activeElement;
             if (!node || node === document.body) return null;
             const { x, y } = node.getBoundingClientRect();
-            return `${node.tagName} ${node.textContent} ${Math.round(x)} ${Math.round(y + scrollY)}`;
+            return `${node.tagName} ${node.textContent} ${Math.round(x)} ${Math.round(y + window.scrollY)}`;
           });
         for (let i = 0; i < 150; i++) {
           await page.keyboard.press('Tab');
@@ -207,7 +205,8 @@ for (const javaScriptEnabled of [true, false])
           if (now === null || (await cornerButton(page).evaluate((n) => n.matches(':focus'))))
             break;
           seen.add(now);
-          expect(await covered(page)).toBeNull();
+          // Polled, because the corner steps aside in the next frame.
+          await expect.poll(() => covered(page)).toBeNull();
         }
         // The whole page, the 34 entries of the footer included, and the corner button comes last.
         expect(seen.size).toBeGreaterThan(45);
