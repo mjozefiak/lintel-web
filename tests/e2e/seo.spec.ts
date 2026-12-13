@@ -9,9 +9,18 @@ import {
 } from '../../scripts/lib/headers.mjs';
 
 import { sitemapEntries } from '../../lib/crawl';
+import { sitePaths } from '../../lib/pages';
 
 const out = join(process.cwd(), 'out');
-const pages = ['/en/', '/pl/', '/en/legal/', '/pl/legal/'];
+const pages = sitePaths;
+const encodedUrls = [
+  ['/%65n/', '/en/', 'en/index.html'],
+  ['/%70%6c/', '/pl/', 'pl/index.html'],
+  ['/p%6C/legal/', '/pl/legal/', 'pl/legal/index.html'],
+  ['/en/%6Cegal/', '/en/legal/', 'en/legal/index.html'],
+  ['/pl%2Flegal/', '/pl/legal/', 'pl/legal/index.html'],
+  ['/en/legal%2F', '/en/legal/', 'en/legal/index.html'],
+] as const;
 const read = (path: string) => readFileSync(join(out, path, 'index.html'), 'utf8');
 
 // These read the built export, so one project is enough (the other would repeat them).
@@ -215,6 +224,56 @@ test.describe('served headers', () => {
     }
   });
 
+  // Cloudflare joins repeated slashes before it looks up the file and the header rules (ADR 0003).
+  test('repeated slashes answer as the single-slash URL does', async ({ request, baseURL }) => {
+    // Absolute URLs: a relative `//en/` would name a host.
+    const get = (path: string) => request.get(`${baseURL}${path}`, { maxRedirects: 0 });
+    for (const [path, file] of [
+      ['//en/', 'en/index.html'],
+      ['/en//', 'en/index.html'],
+      ['/pl//legal/', 'pl/legal/index.html'],
+      ['//pl///legal//?ref=x', 'pl/legal/index.html'],
+    ] as const) {
+      const response = await get(path);
+      expect(response.status(), path).toBe(200);
+      expect(served(response), path).toEqual({
+        ...common,
+        ...htmlCache,
+        'content-security-policy': [cspOf(file)],
+      });
+    }
+    for (const [path, to] of [
+      ['//', '/en/'],
+      ['//en', '/en/'],
+      ['/pl//legal?ref=x//y', '/pl/legal/?ref=x//y'],
+      ['/en//index.html', '/en/'],
+    ] as const) {
+      const response = await get(path);
+      expect(response.status(), path).toBe(path === '//' ? 302 : 308);
+      expect(response.headers().location, path).toBe(to);
+    }
+    const unknown = await get('//not//here/');
+    expect(unknown.status()).toBe(404);
+    expect(served(unknown)['content-security-policy']).toEqual([cspOf('404.html')]);
+  });
+
+  // Cloudflare decodes a path to find the file but not to match the header rules, so without the
+  // rules in `_redirects` these would serve the page with the 404 policy (ADR 0003).
+  test('percent-encoded page URLs end at the page with its own policy', async ({ request }) => {
+    for (const [path, to, file] of encodedUrls) {
+      const first = await request.get(path, { maxRedirects: 0 });
+      expect(first.status(), path).toBe(302);
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(200);
+      expect(new URL(response.url()).pathname, path).toBe(to);
+      expect(served(response), path).toEqual({
+        ...common,
+        ...htmlCache,
+        'content-security-policy': [cspOf(file)],
+      });
+    }
+  });
+
   test('the / redirect', async ({ request }) => {
     const response = await request.get('/', { maxRedirects: 0 });
     expect(response.status()).toBe(302);
@@ -260,6 +319,16 @@ for (const page of pages) {
       .getByRole('button', { name: /theme|motyw/i })
       .first()
       .click();
+    expect(violations).toEqual([]);
+  });
+}
+
+for (const [path, to] of encodedUrls) {
+  test(`${path} opens ${to} and breaks no CSP rule`, async ({ page }) => {
+    const violations = await watchViolations(page);
+    await page.goto(path);
+    expect(new URL(page.url()).pathname).toBe(to);
+    await page.waitForLoadState('networkidle');
     expect(violations).toEqual([]);
   });
 }

@@ -4,6 +4,8 @@ import {
   buildCsp,
   buildHeaders,
   buildRedirects,
+  parseRedirects,
+  redirectFor,
   headerProblems,
   headerWarnings,
   headersFor,
@@ -196,7 +198,46 @@ describe('_headers', () => {
 
 describe('redirects and security.txt', () => {
   it('redirects the root to English with a 302', () => {
-    expect(buildRedirects()).toContain('/ /en/ 302');
+    expect(buildRedirects(['/en/'])).toContain('\n/ /en/ 302\n');
+  });
+
+  describe('percent-encoded page URLs', () => {
+    const rules = parseRedirects(buildRedirects(['/en/', '/pl/legal/']));
+
+    it.each([
+      ['/%65n/', '/%65n'],
+      ['/e%6E/', '/e%6E'],
+      ['/%65%6e/', '/%65%6e'],
+      ['/p%6C/legal/', '/p%6C/legal'],
+      ['/pl/%6Cegal/', '/pl/%6Cegal'],
+      ['/pl/l%65gal/', '/pl/l%65gal'],
+      ['/pl%2Flegal/', '/pl%2Flegal'],
+      // an encoded trailing slash
+      ['/en%2F', '/en/'],
+      ['/pl/legal%2f', '/pl/legal/'],
+    ])('%s loses its trailing slash, or decodes it', (from, to) => {
+      expect(redirectFor(rules, from)).toEqual({ status: 302, location: to });
+    });
+
+    it.each(['/en/', '/pl/legal/', '/en', '/%65n', '/unknown/', '/_next/static/a%20b.js'])(
+      '%s has no redirect rule',
+      (path) => {
+        expect(redirectFor(rules, path)).toBeNull();
+      },
+    );
+
+    it.each(['//evil.com%65/', '//%65vil.com/', '//evil.com%2F', '///evil.com%65/a/'])(
+      '%s never redirects to another host',
+      (path) => {
+        expect(redirectFor(rules, path)).toBeNull();
+      },
+    );
+
+    it('covers the deepest page and stays far below the 100 dynamic rules of Cloudflare', () => {
+      const deep = buildRedirects(['/en/a/b/']);
+      expect(redirectFor(parseRedirects(deep), '/en/a/%62/')?.location).toBe('/en/a/%62');
+      expect(deep.split('\n').filter((line) => line.startsWith('/')).length).toBeLessThan(25);
+    });
   });
 
   it('writes an RFC 9116 file with Contact, an Expires under a year and a canonical URL', () => {
