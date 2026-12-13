@@ -16,6 +16,32 @@ function meta(locale: (typeof locales)[number], page: (typeof pagePaths)[number]
   });
 }
 
+// The public URLs (BC §1), written out on purpose: a test that only compares `pathFor` with itself
+// would not notice that a published URL moved.
+const published = [
+  { page: '', en: '/en/', pl: '/pl/' },
+  { page: 'legal', en: '/en/legal/', pl: '/pl/legal/' },
+] as const;
+
+describe('public URLs', () => {
+  it('are exactly the pinned ones, as paths, canonicals, og:url and alternates', () => {
+    expect([...pagePaths]).toEqual(published.map((p) => p.page));
+    for (const { page, en, pl } of published)
+      for (const [locale, url] of [
+        ['en', en],
+        ['pl', pl],
+      ] as const) {
+        expect(pathFor(locale, page)).toBe(url);
+        const m = meta(locale, page);
+        expect(m.alternates).toEqual({
+          canonical: url,
+          languages: { en, pl, 'x-default': en },
+        });
+        expect((m.openGraph as { url?: string }).url).toBe(url);
+      }
+  });
+});
+
 describe('page metadata', () => {
   it('has a self-referencing canonical on every page and locale', () => {
     for (const page of pagePaths)
