@@ -1,7 +1,12 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test } from '@playwright/test';
-import { headersFor, inlineScriptHashes, parseHeaders } from '../../scripts/lib/headers.mjs';
+import { type APIResponse, expect, test } from '@playwright/test';
+import {
+  buildCsp,
+  headersFor,
+  inlineScriptHashes,
+  parseHeaders,
+} from '../../scripts/lib/headers.mjs';
 
 import { sitemapEntries } from '../../lib/crawl';
 
@@ -112,6 +117,76 @@ test.describe('built output', () => {
     const manifest = JSON.parse(readFileSync(join(out, 'manifest.webmanifest'), 'utf8'));
     for (const icon of manifest.icons) expect(existsSync(join(out, icon.src)), icon.src).toBe(true);
     expect(readdirSync(out)).toContain('_redirects');
+  });
+});
+
+// Step 0.5: the exact protected headers (BC §4) of every built page, `/` and an unknown URL, as served.
+test.describe('served headers', () => {
+  test.skip(({ isMobile }) => isMobile, 'run once');
+
+  const protectedNames = [
+    'content-security-policy',
+    'strict-transport-security',
+    'x-content-type-options',
+    'referrer-policy',
+    'permissions-policy',
+    'cross-origin-opener-policy',
+    'x-robots-tag',
+    'cache-control',
+  ];
+  const common = {
+    'strict-transport-security': ['max-age=31536000; includeSubDomains'],
+    'x-content-type-options': ['nosniff'],
+    'referrer-policy': ['strict-origin-when-cross-origin'],
+    'permissions-policy': ['camera=(), microphone=(), geolocation=()'],
+    'x-robots-tag': ['noindex, nofollow'],
+  };
+  const htmlCache = { 'cache-control': ['public, max-age=0, must-revalidate'] };
+
+  /** Every value of each protected header, so a header sent twice shows up as two values. */
+  function served(response: APIResponse) {
+    const found: Record<string, string[]> = {};
+    for (const { name, value } of response.headersArray()) {
+      const key = name.toLowerCase();
+      if (protectedNames.includes(key)) (found[key] ??= []).push(value);
+    }
+    return found;
+  }
+
+  const htmlFiles = () =>
+    readdirSync(out, { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.html'));
+  const cspOf = (...files: string[]) =>
+    buildCsp(files.flatMap((f) => inlineScriptHashes(readFileSync(join(out, f), 'utf8'))));
+
+  test('every built page', async ({ request }) => {
+    const built = htmlFiles().filter((f) => f !== '404.html' && f !== 'index.html');
+    expect(built.map((f) => `/${f.replace(/index\.html$/, '')}`).sort()).toEqual([...pages].sort());
+    for (const file of built) {
+      const response = await request.get(`/${file.replace(/index\.html$/, '')}`);
+      expect(response.status(), file).toBe(200);
+      expect(served(response), file).toEqual({
+        ...common,
+        ...htmlCache,
+        'content-security-policy': [cspOf(...htmlFiles())],
+      });
+    }
+  });
+
+  test('an unknown URL', async ({ request }) => {
+    const response = await request.get('/definitely/not/here/');
+    expect(response.status()).toBe(404);
+    expect(served(response)).toEqual({
+      ...common,
+      'content-security-policy': [cspOf(...htmlFiles())],
+    });
+  });
+
+  test('the / redirect', async ({ request }) => {
+    const response = await request.get('/', { maxRedirects: 0 });
+    expect(response.status()).toBe(302);
+    expect(response.headers().location).toBe('/en/');
+    // The local server sends its redirect without the `_headers` rules that match `/`.
+    expect(served(response)).toEqual({});
   });
 });
 
