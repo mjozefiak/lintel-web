@@ -89,6 +89,7 @@ describe('update feed', () => {
     over: { fetchImpl?: ReleaseFetch; warn?: (m: string) => void } = {},
   ) => {
     const built = await lookup({ GITHUB_REPO: 'o/r' }, over.fetchImpl ?? api(pages));
+    await loadRelease(built, quiet);
     return readAppcast(built, over.warn ?? quiet);
   };
 
@@ -258,14 +259,7 @@ describe('scripts/postbuild.mjs feed', () => {
     run('node', ['--import', `data:text/javascript,${encodeURIComponent(mock)}`, file], {
       env: { ...process.env, SITE_LIVE: '', GITHUB_TOKEN: '', ...env },
     });
-  /** As `pnpm build` does: the lookup, then postbuild, which may not make any request. */
-  const build = async (
-    dir: string,
-    env: Record<string, string>,
-    releases: unknown = [],
-    status = 200,
-  ) => {
-    const mock = `
+  const mockGitHub = (releases: unknown, status = 200) => `
       globalThis.fetch = async (url) => {
         if (url.startsWith(${JSON.stringify(base + '/repos/o/r/releases')}))
           return new Response(${JSON.stringify(JSON.stringify(releases))}, { status: ${status} });
@@ -274,8 +268,21 @@ describe('scripts/postbuild.mjs feed', () => {
         throw new Error('Unexpected request: ' + url);
       };
     `;
+  /**
+   * As `pnpm build` does: the lookup, the pages (the download reader stands in for `next build`),
+   * then postbuild, which may not make any request. `meanwhile` runs before postbuild.
+   */
+  const build = async (
+    dir: string,
+    env: Record<string, string>,
+    releases: unknown = [],
+    status = 200,
+    meanwhile: (built: Record<string, string>) => Promise<unknown> = async () => {},
+  ) => {
     const built = { OUT_DIR: dir, RELEASE_SELECTION_FILE: selectionFile(), ...env };
-    await node(mock, lookupScript, built);
+    await node(mockGitHub(releases, status), lookupScript, built);
+    await loadRelease(built, () => {});
+    await meanwhile(built);
     const offline = `globalThis.fetch = async (url) => { throw new Error('postbuild fetched ' + url); };`;
     return node(offline, script, built);
   };
@@ -293,6 +300,28 @@ describe('scripts/postbuild.mjs feed', () => {
     const h = headersFor(parseHeaders(readFileSync(join(dir, '_headers'), 'utf8')), '/appcast.xml');
     expect(h['content-type']).toBe('application/xml');
     expect(h['cache-control']).toBe('public, max-age=300');
+  });
+
+  it.each([
+    ['1', 'stops a strict build'],
+    ['', 'writes no feed without strict mode'],
+  ])('%s: %s when the file was replaced between the render and postbuild', async (strict) => {
+    const published = (tag: string) => [
+      rel(tag, {
+        assets: [feedAsset({ browser_download_url: `${base}/asset/appcast.xml` })],
+      }),
+    ];
+    const env = { GITHUB_REPO: 'o/r', APPCAST_API_BASE: base, RELEASE_STRICT: strict };
+    const dir = outDir();
+    const run = build(dir, env, published('v1'), 200, (built) =>
+      node(mockGitHub(published('v2')), lookupScript, built),
+    );
+    if (strict) await expect(run).rejects.toThrow(/another release lookup/);
+    else {
+      expect((await run).stderr).toMatch(/another release lookup.*appcast\.xml is not written/);
+      expect(readFileSync(join(dir, '_headers'), 'utf8')).not.toContain('appcast.xml');
+    }
+    expect(existsSync(join(dir, 'appcast.xml'))).toBe(false);
   });
 
   it('builds without a feed when no release has one, or none exists', async () => {

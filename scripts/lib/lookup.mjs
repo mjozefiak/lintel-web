@@ -1,5 +1,5 @@
 // Every request for release data that the download and the update feed need, made once per build.
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { APPCAST_ASSET, MAX_FEED_BYTES } from './appcast.mjs';
@@ -53,7 +53,7 @@ export async function writeSelection(env, { fetchImpl = fetch, log = console.log
     }),
   }));
   /** @type {import('./selection.mjs').Selection} */
-  const record = { repo };
+  const record = { repo, buildId: randomUUID() };
   if (listing.error !== undefined) record.error = listing.error;
   else if (!listing.found) record.selection = null;
   else {

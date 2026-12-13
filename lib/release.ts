@@ -4,7 +4,8 @@ import {
   uploadedAsset,
   type GitHubAsset,
 } from '../scripts/lib/releases.mjs';
-import { downloadLinks, readSelection } from '../scripts/lib/selection.mjs';
+import { recordRendered } from '../scripts/lib/rendered.mjs';
+import { downloadLinks, readSelection, type Selection } from '../scripts/lib/selection.mjs';
 
 export type { ReleaseFetch } from '../scripts/lib/releases.mjs';
 
@@ -71,10 +72,20 @@ export async function loadReleaseData(
     return { info: fromSnapshot({}) };
   }
   const { record, problem } = readSelection(env);
-  if (!record) {
-    warn(`[release] ${problem}: using release.snapshot.json.`);
-    return { info: fromSnapshot(env) };
-  }
+  if (!record) warn(`[release] ${problem}: using release.snapshot.json.`);
+  const data = record ? fromSelection(repo, record, env, warn) : { info: fromSnapshot(env) };
+  // `next dev` renders on request: only a build leaves a record for `postbuild` to compare.
+  if (env.NODE_ENV !== 'development')
+    recordRendered(env, { buildId: record?.buildId ?? null, ...data.info });
+  return data;
+}
+
+function fromSelection(
+  repo: string,
+  record: Selection,
+  env: Env,
+  warn: (message: string) => void,
+): ReleaseData {
   try {
     if (record.error !== undefined) throw new Error(record.error);
     if (!record.selection) throw new NoDmgError('no published release has an uploaded .dmg asset');

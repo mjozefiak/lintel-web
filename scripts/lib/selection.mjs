@@ -8,9 +8,11 @@ export const SELECTION_FILE = '.release/selection.json';
 
 /**
  * Exactly one of `error` (the releases could not be listed) and `selection` is set; `selection` is
- * `null` when no published release has a DMG. `repo` says whose releases these are.
+ * `null` when no published release has a DMG. `repo` says whose releases these are, `buildId` which
+ * lookup wrote the file.
  * @typedef {{
  *   repo: string,
+ *   buildId: string,
  *   error?: string,
  *   selection?: null | {
  *     release: import('./releases.mjs').GitHubRelease,

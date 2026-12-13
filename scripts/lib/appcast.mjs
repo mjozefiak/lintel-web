@@ -1,6 +1,7 @@
 // The app's update feed (`/appcast.xml`). The feed is a release asset of the app repository, signed
 // by the app's release process, so it is copied byte for byte: fetched as bytes by `lookup.mjs`,
 // never decoded, parsed or re-encoded.
+import { renderedMismatch } from './rendered.mjs';
 import { readSelection } from './selection.mjs';
 
 export const APPCAST_ASSET = 'appcast.xml';
@@ -13,8 +14,9 @@ export const MAX_FEED_BYTES = 1024 * 1024;
 
 /**
  * The feed of this build's lookup, which starts at the download release: `{ tag, bytes }`, `null`
- * when no eligible release has a feed, `undefined` when there was no lookup to read. Throws what
- * made the lookup or the download of the feed fail, so the build fails.
+ * when no eligible release has a feed, `undefined` when there is no feed to trust: no lookup to
+ * read, or pages that show another download than the lookup names (`RELEASE_STRICT=1` throws for
+ * both). Throws what made the lookup or the download of the feed fail, so the build fails.
  * @param {Record<string, string | undefined>} env
  * @param {(m: string) => void} [warn]
  */
@@ -27,6 +29,13 @@ export function readAppcast(env, warn = (m) => console.warn(m)) {
   const feed = record.selection?.feed;
   const error = record.error ?? feed?.error;
   if (error !== undefined) throw new Error(error);
+  const mismatch = renderedMismatch(env, record);
+  if (mismatch) {
+    const message = `${mismatch}; /appcast.xml is not written`;
+    if (env.RELEASE_STRICT === '1') throw new Error(`${message} and the build stops`);
+    warn(`postbuild: ${message}.`);
+    return undefined;
+  }
   if (!feed) return null;
   if (feed.skipped.length > 0)
     warn(

@@ -141,12 +141,111 @@ describe('failed lookup', () => {
     expect(() => readAppcast(built, warn)).toThrow('request-failed (Error)');
   });
 
-  it('keeps a checksum failure to the download and a feed failure to the feed', async () => {
-    const sums = await lookup(env, failing[1]![1]);
-    expect((await loadRelease(sums, vi.fn())).source).toBe('snapshot');
+  it('keeps a feed failure to the feed', async () => {
     const feed = await lookup(env, failing[2]![1]);
     expect((await loadRelease(feed, vi.fn())).source).toBe('github');
     expect(() => readAppcast(feed, vi.fn())).toThrow('request-failed (Error)');
+  });
+});
+
+describe('the feed matches the download the pages rendered', () => {
+  const only = (version: string): ReleaseFetch => {
+    return async (url) => {
+      if (url === 'https://x.test/sha') return new Response(sha);
+      if (url === 'https://x.test/appcast.xml') return new Response(new Uint8Array(FEED));
+      return Response.json([release(version)]);
+    };
+  };
+  /** The lookup of build A, then its pages. */
+  const rendered = async (fetchImpl: ReleaseFetch = only('1.0.0')) => {
+    const built = await lookup(env, fetchImpl);
+    await loadRelease(built, () => {});
+    return built;
+  };
+  /** Another build or `pnpm dev` writes the same file. */
+  const replace = (built: Record<string, string | undefined>, version: string) =>
+    writeSelection(built, { fetchImpl: only(version), log: () => {} });
+
+  function expectRefused(built: Record<string, string | undefined>, reason: RegExp) {
+    expect(() => readAppcast({ ...built, RELEASE_STRICT: '1' }, vi.fn())).toThrow(reason);
+    const warn = vi.fn();
+    expect(readAppcast(built, warn)).toBeUndefined();
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(reason));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('/appcast.xml is not written'));
+  }
+
+  it('is refused when the file was replaced with a newer release after the render', async () => {
+    const built = await rendered();
+    expect(readAppcast(built)?.tag).toBe('v1.0.0');
+    await replace(built, '2.0.0');
+    expectRefused(built, /another release lookup/);
+  });
+
+  it('is refused for a file of the same repository and release from another lookup', async () => {
+    const built = await rendered();
+    await replace(built, '1.0.0');
+    expectRefused(built, /another release lookup/);
+  });
+
+  it('is refused when some pages were rendered from another lookup', async () => {
+    const built = await rendered();
+    await replace(built, '2.0.0');
+    await loadRelease(built, () => {});
+    expectRefused(built, /another release lookup/);
+  });
+
+  it('is refused when pages were rendered before the file existed', async () => {
+    const built = { ...env, RELEASE_SELECTION_FILE: selectionFile() };
+    await loadRelease(built, () => {});
+    await replace(built, '2.0.0');
+    await loadRelease(built, () => {});
+    expectRefused(built, /another release lookup/);
+  });
+
+  it.each([
+    [
+      'the checksum download fails',
+      (async (url) => {
+        if (url === 'https://x.test/sha') throw new Error('network down');
+        if (url === 'https://x.test/appcast.xml') return new Response(new Uint8Array(FEED));
+        return Response.json([release('1.0.0')]);
+      }) as ReleaseFetch,
+    ],
+    [
+      'the release cannot be offered',
+      (async (url) => {
+        if (url === 'https://x.test/appcast.xml') return new Response(new Uint8Array(FEED));
+        return Response.json([{ ...release('1.0.0'), html_url: 'https://example.test/notes' }]);
+      }) as ReleaseFetch,
+    ],
+  ])('is refused when %s and the download is on the snapshot', async (_what, fetchImpl) => {
+    const built = await rendered(fetchImpl);
+    expectRefused(built, /committed snapshot/);
+  });
+
+  it.each([
+    ['version', 'tag_name', 'v1.0.1'],
+    ['download URL', 'dmg', 'https://github.com/o/r/releases/download/v1.0.1/Lintel.dmg'],
+  ])('is refused when the pages show another %s', async (_what, field, value) => {
+    const built = await rendered();
+    const record = JSON.parse(readFileSync(built.RELEASE_SELECTION_FILE!, 'utf8'));
+    if (field === 'dmg') record.selection.dmg.browser_download_url = value;
+    else record.selection.release.tag_name = value;
+    writeFileSync(built.RELEASE_SELECTION_FILE!, JSON.stringify(record));
+    expectRefused(built, /the pages offer 1\.0\.0/);
+  });
+
+  it('is refused when no build rendered the download, and `next dev` does not count', async () => {
+    const built = await lookup(env, only('1.0.0'));
+    await loadRelease({ ...built, NODE_ENV: 'development' }, () => {});
+    expectRefused(built, /recorded no rendered release/);
+  });
+
+  it('has nothing to refuse when no release has a DMG', async () => {
+    const built = await rendered(async () => Response.json([]));
+    const warn = vi.fn();
+    expect(readAppcast({ ...built, RELEASE_STRICT: '1' }, warn)).toBeNull();
+    expect(warn).not.toHaveBeenCalled();
   });
 });
 
