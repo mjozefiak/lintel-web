@@ -69,7 +69,7 @@ jobs:
           RELEASE_REPO: ${{ vars.RELEASE_REPO }}
         run: |
           if [ -z "$RELEASE_REPO" ]; then
-            echo "::error title=RELEASE_REPO is empty::Set the repository variable RELEASE_REPO (owner/name of the app repository). Without it the build has no update feed (/appcast.xml) and a placeholder download. See docs/decisions/0002-hosting.md."
+            echo "::error title=RELEASE_REPO is empty::Set the repository variable RELEASE_REPO (owner/name of the app repository). Without it the build has no update feed (/appcast.xml) and uses the committed snapshot. See docs/decisions/0002-hosting.md."
             exit 1
           fi
       - if: env.CF_TOKEN_PRESENT == 'true'
@@ -80,7 +80,7 @@ jobs:
           # Repository variables cannot start with GITHUB_, hence RELEASE_REPO.
           GITHUB_REPO: ${{ vars.RELEASE_REPO }}
           NOTARIZED: ${{ vars.NOTARIZED }}
-          # Production never ships the placeholder download next to a newer feed (BACKWARD_COMPATIBILITY.md).
+          # Production never ships the committed snapshot next to a newer feed (BACKWARD_COMPATIBILITY.md).
           RELEASE_STRICT: '1'
           # Unset until the launch cutover (docs/launch/cloudflare-setup.md): unset means noindex.
           SITE_LIVE: ${{ vars.SITE_LIVE }}

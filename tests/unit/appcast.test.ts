@@ -52,7 +52,7 @@ const dmgAsset: Asset = {
   name: 'Lintel.dmg',
   size: 1024,
   state: 'uploaded',
-  browser_download_url: 'https://x.test/Lintel.dmg',
+  browser_download_url: 'https://github.com/o/r/releases/download/v1/Lintel.dmg',
 };
 const rel = (tag: string, over: Partial<Rel> = {}): Rel => ({
   tag_name: tag,

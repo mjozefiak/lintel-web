@@ -19,7 +19,7 @@ const beta = {
   prerelease: true,
   published_at: '2026-11-23T06:02:21Z',
   assets: [
-    asset('Lintel.dmg', 'https://downloads.test/Lintel.dmg'),
+    asset('Lintel.dmg', 'https://github.com/o/r/releases/download/v0.1.0-beta.1/Lintel.dmg'),
     asset('Lintel.dmg.sha256', 'https://downloads.test/Lintel.dmg.sha256'),
     { ...asset('CHANGELOG.md', changelogUrl), size: Buffer.byteLength(fixture) },
   ],
@@ -105,6 +105,64 @@ describe('parseChangelog', () => {
     expect(paragraph.inlines.every((inline) => inline.type === 'text')).toBe(true);
     expect(paragraph.inlines.map((inline) => inline.text).join('')).toBe(hostile.join('\n'));
   });
+
+  it('keeps an HTTPS link with credentials as text', () => {
+    const link = '[docs](https://user:pass@host/)';
+    const [entry] = parseChangelog(`## [1.0.0] - 2026-11-24\n${link}`);
+    expect(entry?.blocks).toEqual([{ type: 'paragraph', inlines: [{ type: 'text', text: link }] }]);
+  });
+
+  it('parses a YANKED release as its own entry', () => {
+    const entries = parseChangelog(
+      '## [2.0.0] - 2026-12-02\n- Current\n## [1.9.0] - 2026-12-01 [YANKED]\n- Yanked',
+    );
+    expect(entries.map(({ version }) => version)).toEqual(['2.0.0', '1.9.0']);
+    expect(entries.map(({ blocks }) => blocks)).toEqual(
+      ['Current', 'Yanked'].map((text) => [
+        { type: 'list', ordered: false, items: [[{ type: 'text', text }]] },
+      ]),
+    );
+  });
+
+  it.each([
+    '## 1.9.0 - 2026-12-01',
+    '## [1.9.0] – 2026-12-01',
+    '## [Unreleased](https://example.test/compare)',
+    '## [Unreleased][link]',
+  ])('ends the preceding version at %s', (heading) => {
+    const entries = parseChangelog(
+      `## [2.0.0] - 2026-12-02\n- Current\n${heading}\n- Outside\n## [1.8.0] - 2026-11-30\n- Older`,
+    );
+    expect(entries.map(({ version }) => version)).toEqual(['2.0.0', '1.8.0']);
+    expect(entries.map(({ blocks }) => blocks)).toEqual(
+      ['Current', 'Older'].map((text) => [
+        { type: 'list', ordered: false, items: [[{ type: 'text', text }]] },
+      ]),
+    );
+  });
+
+  it.each([
+    ['spaces + U+2028', '#', ' ', '\u2028'],
+    ['spaces + CR', '#', ' ', '\r'],
+    ['backticks + U+2028', '', '`', '\u2028'],
+    ['backticks + CR', '', '`', '\r'],
+  ])('parses 256 KiB with %s in under 200 ms', (_label, marker, fill, terminator) => {
+    const prefix = '## [1.0.0] - 2026-11-24\n' + marker;
+    const markdown =
+      prefix +
+      fill.repeat(MAX_CHANGELOG_BYTES - Buffer.byteLength(prefix + terminator)) +
+      terminator;
+    const start = performance.now();
+    const entries = parseChangelog(markdown);
+    const elapsed = performance.now() - start;
+    expect(entries).toHaveLength(1);
+    expect(elapsed).toBeLessThan(200);
+  });
+
+  it('rejects parser input over the byte limit', () => {
+    const markdown = fixture + 'é'.repeat(MAX_CHANGELOG_BYTES / 2);
+    expect(() => parseChangelog(markdown)).toThrow('exceeds the size limit');
+  });
 });
 
 describe('loadChangelog', () => {
@@ -130,7 +188,6 @@ describe('loadChangelog', () => {
     ],
     ['invalid UTF-8', () => new Response(Uint8Array.of(0xff))],
     ['no release headings', () => new Response('<html>error</html>')],
-    ['huge body without a length header', () => new Response('x'.repeat(MAX_CHANGELOG_BYTES + 1))],
   ] as const)('warns and returns empty for %s in strict mode', async (_title, notes) => {
     const warn = vi.fn();
     const fetchImpl = github(notes);
@@ -142,15 +199,63 @@ describe('loadChangelog', () => {
   it.each([
     ['missing', beta.assets.slice(0, 2)],
     ['unfinished', [...beta.assets.slice(0, 2), { ...beta.assets[2]!, state: 'open' }]],
-    [
-      'too large',
-      [...beta.assets.slice(0, 2), { ...beta.assets[2]!, size: MAX_CHANGELOG_BYTES + 1 }],
-    ],
   ] as const)('warns without requesting a %s changelog', async (_title, assets) => {
     const warn = vi.fn();
     const fetchImpl = github(undefined, [{ ...beta, assets: [...assets] }]);
     expect(await loadChangelog(env, fetchImpl, warn)).toEqual([]);
     expect(fetchImpl.mock.calls.map(([url]) => url)).not.toContain(changelogUrl);
     expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('[changelog]'));
+  });
+
+  it('rejects a changelog whose declared asset size exceeds the limit before fetching it', async () => {
+    const warn = vi.fn();
+    const assets = [
+      ...beta.assets.slice(0, 2),
+      { ...beta.assets[2]!, size: MAX_CHANGELOG_BYTES + 1 },
+    ];
+    const fetchImpl = github(undefined, [{ ...beta, assets }]);
+    await expect(loadChangelog(env, fetchImpl, warn)).resolves.toEqual([]);
+    expect(fetchImpl.mock.calls.map(([url]) => url)).not.toContain(changelogUrl);
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('size limit'));
+  });
+
+  it('rejects an oversized Content-Length before reading a valid changelog', async () => {
+    const warn = vi.fn();
+    const response = new Response(fixture, {
+      headers: { 'content-length': String(MAX_CHANGELOG_BYTES + 1) },
+    });
+    const getReader = vi.spyOn(response.body!, 'getReader');
+    await expect(
+      loadChangelog(
+        env,
+        github(() => response),
+        warn,
+      ),
+    ).resolves.toEqual([]);
+    expect(getReader).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('size limit'));
+  });
+
+  it('cancels a changelog stream without Content-Length as soon as its bytes exceed the limit', async () => {
+    const warn = vi.fn();
+    const cancel = vi.fn();
+    const encoder = new TextEncoder();
+    const chunks = [encoder.encode(fixture), encoder.encode('é'.repeat(MAX_CHANGELOG_BYTES / 2))];
+    const pull = vi.fn((controller: ReadableStreamDefaultController<Uint8Array>) => {
+      const chunk = chunks.shift();
+      if (chunk) controller.enqueue(chunk);
+      else controller.close();
+    });
+    const body = new ReadableStream({ pull, cancel }, { highWaterMark: 0 });
+    await expect(
+      loadChangelog(
+        env,
+        github(() => new Response(body)),
+        warn,
+      ),
+    ).resolves.toEqual([]);
+    expect(cancel).toHaveBeenCalledOnce();
+    expect(pull).toHaveBeenCalledTimes(2);
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('size limit'));
   });
 });

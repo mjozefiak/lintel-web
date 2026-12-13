@@ -14,8 +14,8 @@ export type ChangelogEntry = { version: string; date: string; beta: boolean; blo
 export const MAX_CHANGELOG_BYTES = 256 * 1024;
 
 const RELEASE_HEADING =
-  /^##[ \t]+\[v?(\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?)\][ \t]+-[ \t]+(\d{4}-\d{2}-\d{2})[ \t]*$/;
-const UNRELEASED = /^##[ \t]+(?:\[Unreleased\]|Unreleased)(?:[ \t]+-.*)?[ \t]*$/i;
+  /^##[ \t]+\[v?(\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?)\][ \t]+-[ \t]+(\d{4}-\d{2}-\d{2})(?:[ \t]+\[YANKED\])?[ \t]*$/;
+const LEVEL_TWO_HEADING = /^ {0,3}##(?:[ \t]|$)/;
 const HEADING = /^(#{1,6})[ \t]+(.+)$/;
 const LIST_ITEM = /^ {0,3}([-+*]|\d{1,9}[.)])[ \t]+(.+)$/;
 const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
@@ -55,7 +55,8 @@ export function parseChangelog(markdown: string): ChangelogEntry[] {
   let previous: Block | undefined;
   let fence: { marker: string; opener: string; lines: string[] } | undefined;
 
-  for (const line of markdown.replace(/^\uFEFF/, '').split(/\r?\n/)) {
+  // Split on every regex line terminator so block patterns never match across one.
+  for (const line of markdown.replace(/^\uFEFF/, '').split(/\r\n|[\n\r\u2028\u2029]/)) {
     const fenceLine = line.match(FENCE);
     if (fence) {
       const [, marker, rest] = fenceLine ?? [];
@@ -85,7 +86,7 @@ export function parseChangelog(markdown: string): ChangelogEntry[] {
       previous = undefined;
       continue;
     }
-    if (UNRELEASED.test(line)) current = undefined;
+    if (LEVEL_TWO_HEADING.test(line)) current = undefined;
     if (!current) continue;
     if (!line.trim()) {
       previous = undefined;

@@ -60,6 +60,12 @@ export function parseChecksum(text: string): string | null {
 /** The legitimate "nothing to download yet" case: the snapshot is used even in strict mode. */
 class NoDmgError extends Error {}
 
+function githubReleaseUrl(value: unknown): string | undefined {
+  if (typeof value !== 'string') return;
+  const url = URL.parse(value);
+  if (url?.protocol === 'https:' && url.host === 'github.com') return url.href;
+}
+
 export async function loadReleaseData(
   env: Env,
   fetchImpl: ReleaseFetch = fetch,
@@ -85,6 +91,10 @@ export async function loadReleaseData(
     const { release, dmg } = selection;
     if (!release.tag_name || !release.html_url || typeof release.prerelease !== 'boolean')
       throw new Error('the selected release is missing tag, notes URL or pre-release status');
+    const notesUrl = githubReleaseUrl(release.html_url);
+    const dmgUrl = githubReleaseUrl(dmg.browser_download_url);
+    if (!notesUrl || !dmgUrl)
+      throw new Error('the selected release notes and download URLs must use https://github.com');
     const checksumAsset = uploadedAsset(release, (name) => name.endsWith('.dmg.sha256'));
     let sha256: string | null = null;
     if (checksumAsset) {
@@ -101,11 +111,11 @@ export async function loadReleaseData(
         repo,
         version: release.tag_name.replace(/^v/, ''),
         publishedAt: release.published_at ?? snapshot.publishedAt,
-        dmgUrl: dmg.browser_download_url,
+        dmgUrl,
         dmgSizeBytes: dmg.size,
         sha256,
         prerelease: release.prerelease,
-        notesUrl: release.html_url,
+        notesUrl,
         source: 'github',
       },
       changelogAsset: uploadedAsset(release, (name) => name === 'CHANGELOG.md'),
