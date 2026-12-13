@@ -7,14 +7,15 @@ import {
 
 /**
  * Release data for the install section, read at BUILD time (decision D9): the browser never calls
- * GitHub. The release is the newest PUBLISHED one with a `.dmg` asset: drafts are excluded and
- * pre-releases are included (owner decision of 2026-11-21, the first public builds are betas; the
- * update feed follows the same rule, see `scripts/lib/releases.mjs`), and nothing on the page labels
- * a pre-release. When the API fails, no release has a `.dmg`, or the repository is not configured,
+ * GitHub. The release is the newest PUBLISHED one with an uploaded `.dmg` asset (asset `state`
+ * `uploaded`, as for the update feed's `appcast.xml`; an `open` upload is unfinished): drafts are
+ * excluded and pre-releases are included (owner decision of 2026-11-21, the first public builds are
+ * betas; the update feed follows the same rule, see `scripts/lib/releases.mjs`), and nothing on the
+ * page labels a pre-release. When the API fails, no release has a `.dmg`, or the repository is not configured,
  * the committed snapshot is used and a warning is logged. Strict mode (`RELEASE_STRICT=1`, set by the
  * deploy workflow) throws on an API, network or format error instead, so production never ships the
  * placeholder button next to a newer update feed; "no published release has a .dmg yet" still uses
- * the snapshot. A missing checksum asset
+ * the snapshot. A missing or not uploaded checksum asset
  * leaves `sha256` null, and the install section then hides the SHA line instead of printing a guess.
  */
 export type ReleaseInfo = {
@@ -41,7 +42,8 @@ export function isValidRepo(value: string | undefined): value is string {
   return validRepo(value);
 }
 
-type GitHubAsset = { name: string; size: number; browser_download_url: string };
+/** `state` is `uploaded` once GitHub has the whole file; `open` while an upload is unfinished. */
+type GitHubAsset = { name: string; size: number; browser_download_url: string; state: string };
 type GitHubRelease = {
   tag_name: string;
   draft: boolean;
@@ -49,6 +51,10 @@ type GitHubRelease = {
   published_at: string | null;
   assets: GitHubAsset[];
 };
+
+/** The release's uploaded asset whose name ends in `suffix`, or `undefined`. */
+const uploadedAsset = (release: GitHubRelease, suffix: string) =>
+  release.assets?.find((a) => a.name.endsWith(suffix) && a.state === 'uploaded');
 
 export function fromSnapshot(env: Env = {}): ReleaseInfo {
   return {
@@ -103,14 +109,14 @@ export async function loadRelease(
       maxPages: 5,
     })) {
       release = (publishedNewestFirst(page) as GitHubRelease[]).find((r) =>
-        r.assets?.some((a) => a.name.endsWith('.dmg')),
+        uploadedAsset(r, '.dmg'),
       );
       if (release) break;
     }
-    if (!release) throw new NoDmgError('no published release has a .dmg asset');
-    const dmg = release.assets.find((a) => a.name.endsWith('.dmg'));
-    if (!dmg) throw new NoDmgError('no published release has a .dmg asset');
-    const checksumAsset = release.assets.find((a) => a.name.endsWith('.dmg.sha256'));
+    if (!release) throw new NoDmgError('no published release has an uploaded .dmg asset');
+    const dmg = uploadedAsset(release, '.dmg');
+    if (!dmg) throw new NoDmgError('no published release has an uploaded .dmg asset');
+    const checksumAsset = uploadedAsset(release, '.dmg.sha256');
     let sha256: string | null = null;
     if (checksumAsset) {
       const checksum = await fetchImpl(checksumAsset.browser_download_url, {

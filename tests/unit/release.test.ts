@@ -14,11 +14,13 @@ function release(overrides: Record<string, unknown> = {}) {
         name: 'Lintel.dmg',
         size: 9_437_184,
         browser_download_url: 'https://example.test/Lintel.dmg',
+        state: 'uploaded',
       },
       {
         name: 'Lintel.dmg.sha256',
         size: 90,
         browser_download_url: 'https://example.test/Lintel.dmg.sha256',
+        state: 'uploaded',
       },
     ],
     ...overrides,
@@ -67,11 +69,13 @@ describe('loadRelease', () => {
           name: 'Whatever-2.dmg',
           size: 1_048_576,
           browser_download_url: 'https://example.test/x.dmg',
+          state: 'uploaded',
         },
         {
           name: 'Whatever-2.dmg.sha256',
           size: 90,
           browser_download_url: 'https://example.test/x.sha',
+          state: 'uploaded',
         },
       ],
     });
@@ -92,6 +96,7 @@ describe('loadRelease', () => {
           name: 'Lintel.dmg',
           size: 1_048_576,
           browser_download_url: 'https://example.test/Lintel.dmg',
+          state: 'uploaded',
         },
       ],
     });
@@ -169,6 +174,72 @@ describe('loadRelease', () => {
     });
     const info = await loadRelease(env, fakeFetch({ [api]: [noDmg, release()] }), vi.fn());
     expect(info.version).toBe('1.2.3');
+  });
+
+  it('skips a newer release whose .dmg is not uploaded yet', async () => {
+    const pending = release({
+      tag_name: 'v2.0.0',
+      published_at: '2026-12-09T00:00:00Z',
+      assets: [
+        {
+          name: 'Lintel.dmg',
+          size: 1,
+          browser_download_url: 'https://example.test/pending.dmg',
+          state: 'open',
+        },
+        {
+          name: 'Lintel.dmg.sha256',
+          size: 90,
+          browser_download_url: 'https://example.test/pending.dmg.sha256',
+          state: 'uploaded',
+        },
+      ],
+    });
+    const info = await loadRelease(
+      env,
+      fakeFetch({
+        [api]: [pending, release()],
+        'https://example.test/pending.dmg.sha256': `${'b'.repeat(64)}  Lintel.dmg\n`,
+        'https://example.test/Lintel.dmg.sha256': `${sha}  Lintel.dmg\n`,
+      }),
+      vi.fn(),
+    );
+    expect(info).toMatchObject({
+      version: '1.2.3',
+      dmgUrl: 'https://example.test/Lintel.dmg',
+      dmgSizeBytes: 9_437_184,
+      sha256: sha,
+      source: 'github',
+    });
+  });
+
+  it('leaves sha256 null when the checksum asset is not uploaded', async () => {
+    const warn = vi.fn();
+    const openSum = release({
+      assets: [
+        {
+          name: 'Lintel.dmg',
+          size: 1_048_576,
+          browser_download_url: 'https://example.test/Lintel.dmg',
+          state: 'uploaded',
+        },
+        {
+          name: 'Lintel.dmg.sha256',
+          size: 90,
+          browser_download_url: 'https://example.test/Lintel.dmg.sha256',
+          state: 'open',
+        },
+      ],
+    });
+    const spy = fakeFetch({
+      [api]: [openSum],
+      'https://example.test/Lintel.dmg.sha256': `${sha}  Lintel.dmg\n`,
+    });
+    const info = await loadRelease(env, spy, warn);
+    expect(info).toMatchObject({ source: 'github', sha256: null });
+    // The unfinished checksum is never downloaded.
+    expect(spy).toHaveBeenCalledOnce();
+    expect(warn).toHaveBeenCalledOnce();
   });
 
   it('falls back to the snapshot when no release has a .dmg or none exists', async () => {
