@@ -40,10 +40,10 @@ Cloudflare steers new projects to Workers Static Assets; Pages is still supporte
 
 ## 3. Deploy trigger (companion change C1)
 
-Direct upload projects have no deploy hook. The app repository sends a `repository_dispatch` event `release-published` to this repository, which runs `deploy.yml`. The original hook instructions below are kept for a Git-integrated project only.
+Direct upload projects have no deploy hook. The app repository sends a `repository_dispatch` event `release-published` to this repository, which runs `deploy.yml`. Step 1, the original hook instruction, is kept for a Git-integrated project only.
 
 1. Project settings, Builds, Deploy hooks: create `release` for branch `main`; copy the URL.
-2. In the app repository add it as secret `LINTEL_WEB_DEPLOY_HOOK`. The `release.yml` step that calls it is in the C1 PR there (a failing hook is logged, never fails the release).
+2. In the app repository add secret `LINTEL_WEB_DISPATCH_TOKEN`, a fine-grained personal access token limited to `lintel-web` with Contents: read and write (needed for `repository_dispatch`). The `release.yml` step that uses it sends the `release-published` event (a missing token or a failed dispatch is a warning, never fails the release).
 3. Manual path: run a deploy from the dashboard or push to `main`.
 
 ## 4. Verify the preview (before any domain)
