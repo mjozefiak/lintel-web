@@ -80,26 +80,27 @@ test('the reveal of the new pages hides blocks below the screen and shows them a
   page,
 }) => {
   await page.goto('/en/fixtures/');
-  // The blocks that are not at their place yet. Never by opacity: their text keeps its contrast.
-  const displaced = () =>
-    page.$$eval(
-      '.rv, .rv-l, .rv-s',
-      (nodes) =>
-        nodes.filter((node) => {
-          const { transform, opacity } = getComputedStyle(node);
-          if (opacity !== '1') throw new Error(`a block of the reveal is faded: ${opacity}`);
-          if (transform === 'none') return false;
-          const { a, d, e, f } = new DOMMatrix(transform);
-          return [a - 1, d - 1, e, f].some((off) => Math.abs(off) > 0.01);
-        }).length,
-    );
-  await expect.poll(displaced).toBeGreaterThan(0);
+  // The blocks that are not at their final state yet, and among them those that cannot be seen.
+  const blocks = () =>
+    page.$$eval('.rv, .rv-l, .rv-s', (nodes) => {
+      let unfinished = 0;
+      let hidden = 0;
+      for (const node of nodes) {
+        const { transform, opacity } = getComputedStyle(node);
+        const { a, d, e, f } = new DOMMatrix(transform === 'none' ? '' : transform);
+        const moved = [a - 1, d - 1, e, f].some((off) => Math.abs(off) > 0.01);
+        if (moved || opacity !== '1') unfinished++;
+        if (opacity === '0') hidden++;
+      }
+      return { unfinished, hidden };
+    });
+  await expect.poll(async () => (await blocks()).hidden).toBeGreaterThan(0);
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y <= height; y += 300) {
     await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
     await page.waitForTimeout(40);
   }
-  await expect.poll(displaced).toBe(0);
+  await expect.poll(async () => (await blocks()).unfinished).toBe(0);
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
 });
 

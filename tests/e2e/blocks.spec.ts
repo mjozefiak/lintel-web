@@ -128,6 +128,22 @@ for (const locale of ['en', 'pl'] as const)
     expect((await first.boundingBox())?.x).toBeCloseTo(before?.x ?? -1, 0);
   });
 
+// v7 takes the hint of a linked row away on a phone, from the screen and from assistive technology.
+test('a linked row shows its hint on wide screens only, a plain row always', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en/fixtures/');
+  const rows = page.locator('[data-block="rows"]');
+  const link = rows.locator('a.row').first();
+  const title = await link.locator('.row-title').innerText();
+  for (const width of [1280, 640, 639, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    const wide = width >= 640;
+    await expect(link.locator('.row-hint'), `${width} px`).toBeVisible({ visible: wide });
+    await expect(link, `${width} px`).toHaveAccessibleName(wide ? `${title} Meeting notes` : title);
+    await expect(rows.locator('div.row .row-hint'), `${width} px`).toBeVisible();
+  }
+});
+
 test('the focus ring of every block control is visible', async ({ page }) => {
   await page.goto('/en/fixtures/');
   const controls = page.locator('[data-block] :is(a, button, summary, [tabindex])');
@@ -169,12 +185,18 @@ const faded = (page: Page, selector: string) =>
       .map((node) => `${node.tagName} ${node.className}`),
   );
 
-/** Scrolls until half of the block has come in from below, and stays there. */
-async function scrollHalfWay(page: Page, selector: string) {
-  await page.locator(selector).evaluate((node) => {
-    const { top, height } = node.getBoundingClientRect();
-    window.scrollTo({ top: top + scrollY - innerHeight + height / 2, behavior: 'instant' });
-  });
+/**
+ * Scrolls until this share of the block has come in from below, and stays there. The place is taken from
+ * the layout, as the scroll timeline takes it, so the offset of the reveal does not count.
+ */
+async function scrollIn(page: Page, selector: string, share: number) {
+  await page.locator(selector).evaluate((node, share) => {
+    let top = 0;
+    for (let at = node as HTMLElement | null; at; at = at.offsetParent as HTMLElement | null)
+      top += at.offsetTop;
+    const height = (node as HTMLElement).offsetHeight;
+    window.scrollTo({ top: top - innerHeight + height * share, behavior: 'instant' });
+  }, share);
   // Two frames, so the scroll timeline has followed.
   await page.evaluate(
     () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
@@ -196,28 +218,31 @@ async function withoutScrollTimelines(page: Page) {
   });
 }
 
-for (const theme of ['dark', 'light'] as const)
-  test(`a block that stands half-way keeps its contrast (${theme})`, async ({ page }) => {
-    await page.setViewportSize({ width: 1024, height: 600 });
-    await page.goto(`/en/fixtures/?theme=${theme}`);
-    const count = await page.locator(REVEALED).count();
-    expect(count).toBeGreaterThan(3);
-    await page.$$eval(REVEALED, (nodes) =>
-      nodes.forEach((node, i) => node.setAttribute('data-probe', String(i))),
-    );
-    for (let i = 0; i < count; i++) {
-      const block = `[data-probe="${i}"]`;
-      await scrollHalfWay(page, block);
-      expect(await displaced(page, block), `${block} is on its way`).toBe(1);
-      expect(await faded(page, block), block).toEqual([]);
-      const { violations, passes } = await new AxeBuilder({ page })
-        .include(block)
-        .withRules(['color-contrast'])
-        .analyze();
-      expect(violations, block).toEqual([]);
-      expect(passes.length, `${block}: something was checked`).toBeGreaterThan(0);
-    }
-  });
+const opacity = (page: Page, selector: string) =>
+  page.locator(selector).evaluate((node) => Number(getComputedStyle(node).opacity));
+
+// As in v7 the block fades in as it moves. The owner accepts the low contrast on the way (2026-12-13).
+test('a block fades in as it comes into view, and ends opaque at its place', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await page.goto('/en/fixtures/');
+  const count = await page.locator(REVEALED).count();
+  expect(count).toBeGreaterThan(3);
+  await page.$$eval(REVEALED, (nodes) =>
+    nodes.forEach((node, i) => node.setAttribute('data-probe', String(i))),
+  );
+  for (let i = 0; i < count; i++) {
+    const block = `[data-probe="${i}"]`;
+    await scrollIn(page, block, 0);
+    expect(await opacity(page, block), `${block} before it comes in`).toBeLessThan(0.05);
+    await scrollIn(page, block, 0.5);
+    expect(await opacity(page, block), `${block} half-way`).toBeGreaterThan(0.3);
+    expect(await opacity(page, block), `${block} half-way`).toBeLessThan(0.7);
+    expect(await displaced(page, block), `${block} is on its way`).toBe(1);
+    await scrollIn(page, block, 1.02);
+    expect(await opacity(page, block), `${block} in view`).toBe(1);
+    expect(await displaced(page, block), `${block} in view`).toBe(0);
+  }
+});
 
 for (const path of ['scroll timelines', 'the fallback'] as const)
   test(`${path}: keyboard focus completes a block at once, and it stays`, async ({ page }) => {
@@ -226,9 +251,10 @@ for (const path of ['scroll timelines', 'the fallback'] as const)
     await page.goto('/en/fixtures/');
     // The rows with links; the link before them is in the block of buttons.
     const block = '[data-block="rows"] .rv-s';
-    if (path === 'scroll timelines') await scrollHalfWay(page, block);
+    if (path === 'scroll timelines') await scrollIn(page, block, 0.5);
     else await expect(page.locator(block)).toHaveAttribute('data-wait', '');
     expect(await displaced(page, block)).toBe(1);
+    expect(await faded(page, block)).not.toEqual([]);
     await page.locator('[data-block="buttons"] .more').evaluate((node) => {
       (node as HTMLElement).focus({ preventScroll: true });
     });
@@ -260,8 +286,9 @@ test('keyboard focus completes a block without any script file', async ({ page }
   await page.route('**/*.js', (route) => route.abort());
   await page.goto('/en/fixtures/');
   const block = '[data-block="rows"] .rv-s';
-  await scrollHalfWay(page, block);
+  await scrollIn(page, block, 0.5);
   expect(await displaced(page, block)).toBe(1);
+  expect(await faded(page, block)).not.toEqual([]);
   await page
     .locator(`${block} a`)
     .first()
@@ -269,6 +296,7 @@ test('keyboard focus completes a block without any script file', async ({ page }
       (node as HTMLElement).focus({ preventScroll: true });
     });
   expect(await displaced(page, block)).toBe(0);
+  expect(await faded(page, block)).toEqual([]);
 });
 
 /** Collects every layout shift from the first frame of the next page on. */
@@ -286,7 +314,7 @@ const shifted = (page: Page) =>
 
 /**
  * Nothing shifts while the page loads, hydrates, plays its demo to the end and scrolls, and every block
- * ends at its place.
+ * ends at its place, fully opaque.
  */
 async function expectReveal(page: Page) {
   expect(await displaced(page)).toBeGreaterThan(0);
@@ -300,6 +328,7 @@ async function expectReveal(page: Page) {
   await page.waitForTimeout(200);
   await scrollThrough(page);
   await expect.poll(() => displaced(page)).toBe(0);
+  await expect.poll(() => faded(page, REVEALED)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
   expect(await shifted(page)).toBe(0);
 }
@@ -317,6 +346,11 @@ test('the reveal fallback does the same without scroll timelines', async ({ page
   await expect(page.locator('[data-wait]').first()).toBeAttached();
   await expectReveal(page);
   await expect(page.locator('[data-wait]')).toHaveCount(0);
+  // Without a timeline the fade is a transition.
+  await expect(page.locator(REVEALED).last()).toHaveCSS(
+    'transition-property',
+    'opacity, transform',
+  );
 });
 
 const typed = (page: Page) => page.getByTestId('typed').locator('.c.h');
@@ -327,6 +361,7 @@ for (const setting of ['reduced motion', 'a stored pause'] as const)
     else await page.addInitScript(() => localStorage.setItem('lintel-motion', 'paused'));
     await page.goto('/en/fixtures/');
     expect(await displaced(page)).toBe(0);
+    expect(await faded(page, REVEALED)).toEqual([]);
     await page.getByTestId('typed').scrollIntoViewIfNeeded();
     // Longer than load, idle and the first beat need.
     await page.waitForTimeout(2000);
@@ -371,6 +406,17 @@ for (const path of ['scroll timelines', 'the fallback'] as const)
     await expectStill(page);
     await expect(page.locator('html')).not.toHaveAttribute('data-typed');
   });
+
+// The fallback does not watch the setting, so the stylesheet has to show what it has hidden.
+test('forced colours turned on later show the blocks the fallback has hidden', async ({ page }) => {
+  await withoutScrollTimelines(page);
+  await page.goto('/en/fixtures/');
+  await expect(page.locator('[data-wait]').first()).toBeAttached();
+  expect(await faded(page, '[data-wait]')).not.toEqual([]);
+  await page.emulateMedia({ forcedColors: 'active' });
+  expect(await faded(page, REVEALED)).toEqual([]);
+  expect(await displaced(page)).toBe(0);
+});
 
 test('forced colours turned on while the demo types jump to the final state', async ({ page }) => {
   await page.goto('/en/fixtures/');

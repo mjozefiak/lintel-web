@@ -25,9 +25,9 @@ pnpm exec playwright install chromium   # once
 pnpm test:e2e       # Playwright smoke + axe, serves out/ with scripts/serve.mjs
 pnpm size           # byte budgets (eager JS/CSS, HTML, lazy chunks) on the built export
 pnpm assets         # re-render the committed OG images and icons (needs Playwright's Chromium)
-pnpm lhci           # live build + Lighthouse CI, mobile and desktop, 5 runs each
+pnpm lhci           # live build + Lighthouse CI, mobile and desktop; homes 5 runs, other pages 3
 ```
 
 `pnpm lhci` uses Chrome: set `CHROME_PATH` if it is not found (on macOS the default install is used automatically).
 
-CI (`.github/workflows/ci.yml`) runs the same gate in order: lint, typecheck, test, build, e2e, Lighthouse CI.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, test, build, e2e and the byte budgets in the `verify` job, and Lighthouse CI in a separate `lighthouse` job; a final job requires both to pass.

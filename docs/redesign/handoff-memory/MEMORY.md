@@ -1,3 +1,2 @@
 - [Web redesign decisions](web-redesign-decisions.md) — lintel-web redesign + mascot choices (2026-12-11)
-- [Herdr orchestration](herdr-orchestration.md) — only orchestrate via hc agents with model/effort/advisor
 - [Visual decisions need visuals](feedback-visual-decisions.md) — show rendered prototypes before asking for design choices

@@ -2,7 +2,7 @@
 // serves the test pages that `scripts/postbuild.mjs` moved to `.next/fixtures/`.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { basename, extname, join, normalize } from 'node:path';
+import { basename, dirname, extname, join, normalize, relative, sep } from 'node:path';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { headersFor, parseHeaders, parseRedirects } from './lib/headers.mjs';
@@ -87,12 +87,21 @@ async function redirectFor(pathname) {
 }
 
 // Cloudflare Pages serves a page at one URL only, so `/en` and `/en/index.html` redirect to `/en/`
-// (ADR 0003) and a page is only ever sent with the headers of that URL. Null when already there.
+// (ADR 0003), also when they are percent-encoded, so the target comes from the file. It serves any
+// URL that ends in a slash, encoded or not, as it is. Null when already there.
 function canonicalPath(pathname, file) {
-  if (basename(file) !== 'index.html') return null;
-  const directory = pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
-  // One leading slash: `//en/` in `Location` would name a host.
-  return directory === pathname ? null : directory.replace(/^\/+/, '/');
+  if (basename(file) !== 'index.html' || decodeURIComponent(pathname).endsWith('/')) return null;
+  const directory = relative(root, dirname(file)).split(sep).join('/');
+  return directory ? `/${directory}/` : '/';
+}
+
+// Cloudflare joins repeated slashes before it looks up the file and the header rules (checked on a
+// preview and on production, ADR 0003), so `/pl//informacje-prawne/` is the page with its own
+// policy, not a redirect. The origin is prepended, not passed as a base, because `//en/` would name
+// a host.
+function requestUrl(target) {
+  const { pathname, search } = new URL(`http://localhost${target}`);
+  return { pathname: pathname.replace(/\/{2,}/g, '/'), search };
 }
 
 createServer(async (req, res) => {
@@ -100,7 +109,7 @@ createServer(async (req, res) => {
   let pathname = '/';
   let search = '';
   try {
-    ({ pathname, search } = new URL(req.url ?? '/', 'http://localhost'));
+    ({ pathname, search } = requestUrl(req.url ?? '/'));
     file = await resolveFile(pathname);
   } catch {
     // a malformed request must never take the server down

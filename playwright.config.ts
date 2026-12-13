@@ -1,6 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const port = 4173;
+// Set by the `csp` job of preview.yml to test a deployed preview; otherwise the tests serve `out/`.
+const deployed = process.env.E2E_BASE_URL;
+const baseURL = deployed || `http://127.0.0.1:${port}`;
 // WebKit and Firefox run a focused subset (layout, header, demos); `pnpm test:e2e:engines` turns them on.
 const engines = process.env.PW_ENGINES === 'all';
 const focused = /(layout|header|demos)\.spec\.ts/;
@@ -12,13 +15,15 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: `http://127.0.0.1:${port}`, trace: 'retain-on-failure' },
-  webServer: {
-    command: 'node scripts/serve.mjs',
-    url: `http://127.0.0.1:${port}/en/`,
-    reuseExistingServer: !process.env.CI,
-    env: { PORT: String(port), E2E_FIXTURES: '1' },
-  },
+  use: { baseURL, trace: 'retain-on-failure' },
+  webServer: deployed
+    ? undefined
+    : {
+        command: 'node scripts/serve.mjs',
+        url: `${baseURL}/en/`,
+        reuseExistingServer: !process.env.CI,
+        env: { PORT: String(port), E2E_FIXTURES: '1' },
+      },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },

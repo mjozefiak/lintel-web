@@ -17,6 +17,7 @@ Cloudflare Pages sends the same root `404.html` for any unknown path, so its pol
 - The directives do not change, only the list of hashes. There is no `'unsafe-inline'`, no `'unsafe-eval'` and no new origin. This is a tightening under `BACKWARD_COMPATIBILITY.md` §4.
 - The build fails above 100 rules or above 2,000 characters in a line, and warns from 90 rules. Cloudflare itself skips what is over the limit without failing the deploy.
 - The build fails on an HTML file that is neither an `index.html` nor the root `404.html`. Cloudflare serves `x.html` at `/x`, where no page rule would match.
+- The build fails when the export lacks `404.html` or a published page of the registry (`content/pages.ts`, read with plain Node). A page without inline scripts is still valid.
 
 `parseHeaders` and `headersFor` (`scripts/lib/headers.mjs`) model the `!` rule, so `scripts/serve.mjs` and the tests see the same headers.
 
@@ -55,8 +56,26 @@ Found on the preview, worth recording:
 - `/404` answers 200 on Cloudflare, while the local server answers 404. The served policy is the 404 page's, so the result is correct.
 - Cloudflare adds `access-control-allow-origin: *`, `report-to` and `nel` on its own, also on production `lintelapp.com` today. They do not come from this decision.
 - `/en` and `/pl/legal` answer 308 to the slash form and `/en/index.html` answers 308 to `/en/`, as `scripts/serve.mjs` does.
+- Repeated slashes do not redirect. Cloudflare joins them first, so `//en/` and `/pl//legal/` answer 200 with the page's own policy, and `/pl//legal` answers 308 to `/pl/legal/`. Checked on the commit preview `71f8a797`; production `lintelapp.com` answers 200 as well. `scripts/serve.mjs` does the same.
+- Percent-encoded page URLs (`/%65n/`, `/pl%2Flegal/`, `/pl/legal%2F`) answered 200 with the 404 page's policy, so the browser blocked the page's scripts. See the known limit below.
 
 **Fallback if it fails:** after the build, move each page's payload script into a same-origin file. Every page then shares the same few hashes, and one `/*` rule is enough.
+
+## Known limit: percent-encoded page URLs
+
+A page URL with an encoded letter and a trailing slash, such as `/%65n/` or `/p%6C/legal/`, answers 200 with the 404 page's policy, so the browser blocks the page's inline scripts. Nothing on the site links to such a URL, and the policy there is too strict, never too loose. With one policy for the whole site, as before this decision, `/%65n/` worked.
+
+Cloudflare decodes a path to find the file, but matches `_headers` and `_redirects` against the path as sent. No probed pattern matches only the encoded form of a letter (probed on a preview, commit `f96ff35`, 2026-12-13):
+
+- An encoded letter in a rule is decoded first: the rule `/q7/%6C` matched a request for `/q7/l` and not one for `/q7/%6C`.
+- A rule with a bare `%` before a placeholder or a splat matched nothing. `wrangler pages dev` does apply such rules, so it is no proof here.
+- A whole-segment placeholder does match an encoded segment: the rule `/q8/:x/` answered a request for `/q8/%6C/` with a 302. It also matches the page's plain address, so it cannot be used without an exemption for every real page.
+
+A broader header rule would have to allow the scripts of several pages, which loosens the CSP. Considered and not tried: a `200` self-rewrite for each real page, then a redirect for every other slashed path; if an exemption did not apply, that page would redirect in a loop. What could work, each needing its own decision: the fallback above (no inline payload, so one policy fits all pages), or a Pages Function or a zone rule that redirects to the decoded URL.
+
+## Deployed regression test
+
+The `csp` job of `preview.yml` repeats this check for every pull request. After the upload it runs the tests tagged `@deployed` in `tests/e2e/seo.spec.ts` against the preview of that commit (`E2E_BASE_URL`): every page of the registry in both locales, an unknown URL, the redirects and repeated slashes. It compares each served policy with the hashes in the uploaded export and fails on any violation in the browser. It has no secrets. When nothing was uploaded (no Cloudflare secrets), it is skipped.
 
 ## Consequences
 
