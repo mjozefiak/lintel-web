@@ -978,15 +978,15 @@ Lighthouse moves to its own CI job with separate mobile and desktop lanes, becau
 
 ### What the owner has to do, and when
 
-| Before step   | Action                                                                                                                                                                                 | If it is missing                                                    |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| **0.2, done** | Done on 2026-12-13: the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` and the variable `RELEASE_REPO=mjozefiak/lintel` were set, and 0.2 was reviewed and merged as PR #8 | Nothing: the published beta receives updates through `/appcast.xml` |
-| 0.4           | Check that the token may also create preview deploys                                                                                                                                   | No previews, so 0.5 and 0.10 cannot pass their exit tests           |
-| 0.10          | Answer Q2                                                                                                                                                                              | The step ships its default, the "Beta" label                        |
-| 2.7           | Compare the new home with v7                                                                                                                                                           | The step does not merge                                             |
-| 4.1 to 4.6    | Read the tone of the comparison pages                                                                                                                                                  | These steps do not merge                                            |
-| 5.4           | Answer Q9, Q10 and Q11                                                                                                                                                                 | The launch audit stays open                                         |
-| 5.5           | Answer Q1; afterwards set `SITE_LIVE=1`                                                                                                                                                | The site stays `noindex`                                            |
+| Before step   | Action                                                                                                                                                                                                                     | If it is missing                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| **0.2, done** | The secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` and the variable `RELEASE_REPO=mjozefiak/lintel` were set on 2026-11-21 (`docs/redesign/GATE-G4.md:45`); 0.2 was reviewed and merged as PR #8 on 2026-12-13 | Nothing: the published beta receives updates through `/appcast.xml` |
+| 0.4           | Check that the token may also create preview deploys                                                                                                                                                                       | No previews, so 0.5 and 0.10 cannot pass their exit tests           |
+| 0.10          | Answer Q2                                                                                                                                                                                                                  | The step ships its default, the "Beta" label                        |
+| 2.7           | Compare the new home with v7                                                                                                                                                                                               | The step does not merge                                             |
+| 4.1 to 4.6    | Read the tone of the comparison pages                                                                                                                                                                                      | These steps do not merge                                            |
+| 5.4           | Answer Q9, Q10 and Q11                                                                                                                                                                                                     | The launch audit stays open                                         |
+| 5.5           | Answer Q1; afterwards set `SITE_LIVE=1`                                                                                                                                                                                    | The site stays `noindex`                                            |
 
 Today's live page still says that the app is not notarized, which is no longer true. Setting `NOTARIZED=1` hides that sentence now, without waiting for this plan.
 
@@ -1407,6 +1407,7 @@ Each step that changes a surface updates `BACKWARD_COMPATIBILITY.md` in the same
 - [ ] Facts, platform numbers and competitor facts were checked in the last 30 days
 - [ ] Every Polish page was read by a native speaker
 - [ ] The trademark note and the llama.cpp credit are on the legal page
+- [ ] Review `docs/` for publication before the repository becomes public (scope, estimates, vendor and logo risk notes; git history included)
 - [ ] Lighthouse passes on the deployed preview for one page per template
 - [ ] The manual pass of step 5.3 has no open blocker
 

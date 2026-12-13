@@ -17,16 +17,29 @@ permanent storage.
 - **Every WebM recording under `docs/`** (42 files). The largest were
   `docs/redesign/prototypes/v7/screens/video-mobile-{light,dark}.webm`, 13 MB each.
 - **`docs/research/2026-12-redesign/screens/`** (27 full-page PNG screenshots) and
-  **`docs/research/2026-12-redesign/motion/`** (JPG frames, WebM recordings, the `*-info.json`
-  capture metadata and `mascots-part-a.md`): screenshots and recordings of other companies' pages,
-  Otter, Granola, Fireflies, Raycast, Wispr Flow, GitHub, Linear and Angular among them. Several
-  show people's photos and testimonials.
+  **`docs/research/2026-12-redesign/motion/`** (JPG frames, WebM recordings and the `*-info.json`
+  capture metadata): screenshots and recordings of other companies' pages, Otter, Granola,
+  Fireflies, Raycast, Wispr Flow, GitHub, Linear and Angular among them. Several show people's
+  photos and testimonials.
 - **The `screens/` folders of the rejected prototypes** `docs/redesign/prototypes/{v6a,v6b,v6c,v7b}/`
   (71 PNG files): they document variants that were not chosen.
 
 Kept: everything else in `docs/redesign/prototypes/v7/` (its PNG stills and all source files),
-the mascot v2 stills and metadata, and every document. Source URLs for the research captures
-remain in the research notes.
+the mascot v2 stills and metadata, and every document. The removed research note `mascots-part-a.md`
+is kept as `docs/research/2026-12-redesign/F-mascots-part-a.md`. The research notes name the sites;
+the captured addresses are listed below.
+
+## Source addresses
+
+From the `url` field of the removed `*-info.json` capture metadata:
+
+- https://angular.dev
+- https://github.com
+- https://github.com/this-page-does-not-exist-lintel-research (a deliberate 404)
+- https://github.com/features/copilot
+- https://linear.app
+- https://www.raycast.com
+- https://wisprflow.ai
 
 ## Why
 
