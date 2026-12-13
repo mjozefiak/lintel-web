@@ -4,6 +4,8 @@
 
 Done: Pages project `lintel-web` (direct upload), custom domains `lintelapp.com` and `www` (301 to the apex), proxied DNS records, first deploy, header and noindex verification. Everything is recorded in [ADR 0002](../decisions/0002-hosting.md). The site is public and `noindex`.
 
+Previews: `.github/workflows/preview.yml` uploads every pull request from this repository (not from forks) to a preview deployment, with the same two secrets and `RELEASE_REPO`. The address is in the run summary, `curl -sSI <preview>/en/` shows `x-robots-tag: noindex`, and `SITE_LIVE` is never passed to it. Details: ADR 0002, "Preview deploys for pull requests".
+
 Remaining, owner side:
 
 1. Secrets `CLOUDFLARE_API_TOKEN` (Account > Cloudflare Pages > Edit) and `CLOUDFLARE_ACCOUNT_ID` so `.github/workflows/deploy.yml` can deploy; repository variables `RELEASE_REPO`, `NOTARIZED`.
