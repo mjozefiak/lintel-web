@@ -4,6 +4,26 @@ import { describe, expect, it } from 'vitest';
 const deploy = readFileSync('.github/workflows/deploy.yml', 'utf8');
 const preview = readFileSync('.github/workflows/preview.yml', 'utf8');
 
+/** The step with this `name:`, from its name to the next step or the end of the file. */
+function step(workflow: string, name: string): string {
+  const from = workflow.indexOf(`name: ${name}\n`);
+  expect(from, `step ${name}`).toBeGreaterThan(-1);
+  const to = workflow.indexOf('\n      - ', from);
+  return workflow.slice(from, to === -1 ? undefined : to);
+}
+
+/** The text of every `run:` script: its own line and each deeper indented line after it. */
+function scripts(workflow: string): string[] {
+  const lines = workflow.split('\n');
+  return lines.flatMap((line, i) => {
+    const [, key, inline] = line.match(/^(\s*(?:- )?)run:(.*)$/) ?? [];
+    if (key === undefined) return [];
+    const rest = lines.slice(i + 1);
+    const end = rest.findIndex((next) => next.trim() && next.search(/\S/) <= key.length);
+    return [[inline, ...rest.slice(0, end === -1 ? undefined : end)].join('\n')];
+  });
+}
+
 describe.each([
   ['deploy', deploy],
   ['preview', preview],
@@ -100,6 +120,27 @@ describe('preview workflow invariants', () => {
     const deploys = preview.split('\n').filter((line) => line.includes('pages deploy'));
     expect(deploys).toHaveLength(1);
     expect(deploys[0]).toContain('pages deploy out --project-name lintel-web --branch="$BRANCH"');
+  });
+
+  it('hands each Cloudflare secret to the upload step alone', () => {
+    // The only other mention is the presence check, which yields true or false, never a value.
+    const rest = preview.replace(
+      "CF_TOKEN_PRESENT: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}",
+      '',
+    );
+    const [, env = ''] = step(preview, 'Upload to a Cloudflare Pages preview').split(
+      '\n        env:\n',
+    );
+    for (const name of ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID']) {
+      expect(rest.split(`secrets.${name}`), name).toHaveLength(2);
+      expect(env).toContain(`${name}: \${{ secrets.${name} }}`);
+    }
+  });
+
+  it('expands no expression inside a run script, so untrusted text stays data', () => {
+    const runs = scripts(preview);
+    expect(runs.length).toBeGreaterThan(0);
+    for (const run of runs) expect(run).not.toContain('${{');
   });
 
   it('passes the branch name through env, never into a script', () => {
