@@ -195,7 +195,7 @@ Still in force: no `style=""`, no gradients, filters, masks or text inside the S
 
 ## Open questions
 
-1. **Which icon?** The default until you answer is A, so nothing changes.
+1. **Which icon?** The default until you answer is A, so nothing changes. **Owner, 2026-12-13: option B, Hum on a dark tile.**
 2. **Should the OG image show Hum?** Default: yes, step 5.2 of the site spec replaces the current images, which still use the old v5.1 design (spec open question Q17). Until then nothing changes.
 3. **Should Hum appear on the privacy and comparison pages?** SHAPE §7 says no, and owner decision 8 says Hum is used widely. My default: only the corner button there, with no poses in the content.
 4. **Should the macOS app use Hum?** This sheet assumes no.

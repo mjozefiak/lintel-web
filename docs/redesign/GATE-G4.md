@@ -22,7 +22,7 @@ Opublikowana beta pyta o `lintelapp.com/appcast.xml` i dostaje **404** (stan z 2
 
 ## Decyzje właściciela (w nawiasie domyślne)
 
-1. **Ikona strony** [Q12] (domyślnie zostaje A): A logo Lintel; **B Hum na ciemnym kafelku (rekomendacja: favicon i avatary)**; C Hum w pierścieniu; D zbliżenie Huma.
+1. **Ikona strony** [Q12] (domyślnie zostaje A): A logo Lintel; **B Hum na ciemnym kafelku (rekomendacja: favicon i avatary)**; C Hum w pierścieniu; D zbliżenie Huma. **Wybrano B (2026-12-13).**
 2. Czy „oficjalne wydanie” z akcjami musi być stabilne? [Q1] (beta liczy się dla claimów; `SITE_LIVE` włącza tylko właściciel)
 3. Etykieta „Beta” i które wydanie po pierwszym stabilnym? [Q2] (pokazywać; najnowsze dowolne). Potrzebne już przy kroku 0.10; gałąź appcast zapisuje wcześniejszą decyzję „bez etykiety”.
 4. Czy aplikacja naprawdę nie wysyła telemetrii? Dane wydawcy do strony prawnej. Kto sprawdza polski tekst? [Q9–Q11] (wszystkie trzy blokują start)
@@ -38,3 +38,10 @@ Pozostałe pytania z domyślnymi odpowiedziami: [BACKLOG.md](BACKLOG.md), sekcja
 - Wg researchu Anthropic nie pozwala aplikacjom trzecim korzystać z danych logowania planu użytkownika (uruchamiania `claude -p` użytkownika strona dostawcy nie rozstrzyga); Gemini wymaga klucza API zamiast konta Google.
 - Microsoft wymaga do weryfikacji wydawcy konta organizacji; bez niej część firm zablokuje Outlook i Teams.
 - Spec aplikacji wyklucza dziś m.in. Reminders, Things, Obsidian i zdalne endpointy: potrzebne poprawki specu i prototypu.
+
+## Odpowiedzi właściciela (2026-12-13)
+
+- **Zakres aplikacji:** premiera etapami, a Zapier i endpoint zgodny z OpenAI od pierwszego dnia. Zastępuje to decyzję G4 z 2026-12-12 („wszystko natywnie przed startem”). Podział na etapy jeszcze nie zapadł: propozycja jest w przygotowaniu.
+- **Appcast:** najpierw review i merge PR #9 (`feat/mobile-tbt-coop`, krok 0.3), potem PR #8 (`feat/appcast-feed`, krok 0.2) po zaktualizowaniu o `main`. To odwrotnie niż w specu: CI w #8 pada tylko na mobilnym Total Blocking Time w Lighthouse, który usuwa #9. Sekrety `CLOUDFLARE_API_TOKEN` i `CLOUDFLARE_ACCOUNT_ID` oraz zmienna `RELEASE_REPO=mjozefiak/lintel` są ustawione od 2026-11-21.
+- **Ikona strony [Q12]:** opcja B, Hum na ciemnym kafelku.
+- **Faza 5:** push i PR na każdy etap (grupę kroków backlogu), nie na każdy krok. Podział na etapy jeszcze nie zapadł. Numery kroków bez zmian.
