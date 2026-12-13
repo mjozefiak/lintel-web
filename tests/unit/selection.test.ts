@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { inspect, promisify } from 'node:util';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadChangelog } from '@/lib/changelog';
@@ -446,7 +447,46 @@ describe('build scripts', () => {
     expect(scripts.build).toBe(
       'node scripts/lookup-release.mjs && next build && node scripts/postbuild.mjs',
     );
-    expect(scripts.dev).toBe('node scripts/lookup-release.mjs && next dev');
+    expect(scripts.dev).toBe('node scripts/lookup-release.mjs --dev && next dev');
+  });
+
+  it.each([
+    ['.env.local reaches a build', { '.env.local': 'o/local' }, [], 'o/local'],
+    [
+      '.env.production wins in a build',
+      { '.env.production': 'o/prod', '.env.development': 'o/dev' },
+      [],
+      'o/prod',
+    ],
+    [
+      '.env.development wins in dev',
+      { '.env.production': 'o/prod', '.env.development': 'o/dev' },
+      ['--dev'],
+      'o/dev',
+    ],
+  ])('load env files as Next does: %s', async (_what, files, args, repo) => {
+    const project = dirname(selectionFile());
+    for (const [name, value] of Object.entries(files))
+      writeFileSync(join(project, name), `GITHUB_REPO=${value}\n`);
+    const mock = `globalThis.fetch = async () => Response.json([]);`;
+    const file = join(project, 'selection.json');
+    const built: Record<string, string | undefined> = {
+      ...process.env,
+      RELEASE_SELECTION_FILE: file,
+    };
+    // Vitest sets NODE_ENV=test, under which Next reads other files.
+    for (const name of ['GITHUB_REPO', 'NODE_ENV', 'RELEASE_STRICT']) delete built[name];
+    await promisify(execFile)(
+      'node',
+      [
+        '--import',
+        `data:text/javascript,${encodeURIComponent(mock)}`,
+        resolve('scripts/lookup-release.mjs'),
+        ...args,
+      ],
+      { cwd: project, env: built as NodeJS.ProcessEnv },
+    );
+    expect(JSON.parse(readFileSync(file, 'utf8')).repo).toBe(repo);
   });
 
   it('exit non-zero with the reason when a strict lookup fails', async () => {

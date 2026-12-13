@@ -9,7 +9,7 @@
     "node": ">=22.19.0"
   },
   "scripts": {
-    "dev": "node scripts/lookup-release.mjs && next dev",
+    "dev": "node scripts/lookup-release.mjs --dev && next dev",
     "build": "node scripts/lookup-release.mjs && next build && node scripts/postbuild.mjs",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
