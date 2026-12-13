@@ -94,6 +94,40 @@ test('the theme toggle switches and remembers the theme', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
+test('the theme toggle stores the choice under the key and values of the old site', async ({
+  page,
+}) => {
+  await page.goto('/en/?theme=dark');
+  const stored = () => page.evaluate(() => localStorage.getItem('lintel-theme'));
+  expect(await stored(), '?theme= is not stored').toBeNull();
+  await page.locator('header button').click();
+  expect(await stored()).toBe('light');
+});
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`a stored ${theme} theme is applied before the body exists, on every page`, async ({
+    page,
+  }) => {
+    await page.addInitScript((value) => {
+      localStorage.setItem('lintel-theme', value);
+      // The theme the document had at the moment its body was inserted, so before any paint.
+      new MutationObserver((_, observer) => {
+        if (!document.body) return;
+        observer.disconnect();
+        (window as unknown as { __first?: string }).__first =
+          document.documentElement.dataset.theme;
+      }).observe(document, { childList: true, subtree: true });
+    }, theme);
+    for (const path of ['/en/', '/pl/', '/en/legal/', '/pl/informacje-prawne/']) {
+      await page.goto(path);
+      const first = await page.evaluate(() => (window as unknown as { __first?: string }).__first);
+      expect(first, path).toBe(theme);
+      await page.waitForLoadState('networkidle');
+      await expect(page.locator('html'), path).toHaveAttribute('data-theme', theme);
+    }
+  });
+}
+
 test('the language link leads to the other locale', async ({ page }) => {
   await page.goto('/en/');
   await page.getByRole('link', { name: 'PL, Polski' }).click();

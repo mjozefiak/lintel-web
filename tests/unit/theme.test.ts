@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { THEME_BOOTSTRAP, THEME_KEY } from '@/lib/theme';
+import { THEME_BOOTSTRAP, THEME_KEY, themes } from '@/lib/theme';
 
 function run(search: string, stored: string | null): string | undefined {
   const root = { dataset: {} as Record<string, string> };
@@ -11,6 +11,12 @@ function run(search: string, stored: string | null): string | undefined {
 }
 
 describe('theme bootstrap (the only authored inline script)', () => {
+  it('reads the key and the values that visitors of the old site already have stored', () => {
+    // Written out on purpose: renaming either one would silently drop a choice made before.
+    expect(THEME_KEY).toBe('lintel-theme');
+    expect(themes).toEqual(['dark', 'light']);
+  });
+
   it('keeps the default when nothing is requested or stored', () => {
     expect(run('', null)).toBeUndefined();
   });
