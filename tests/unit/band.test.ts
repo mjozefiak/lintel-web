@@ -139,13 +139,14 @@ describe('createRunner', () => {
     expect(views).toEqual([false, true, false]);
   });
 
-  it('stops off screen, in a hidden tab and when paused, and its time stops with it', () => {
+  it('stops off screen, hidden, paused and in forced colours, and its time stops with it', () => {
     const { page, log, running, show } = setup();
     show(true);
     for (const [stop, start] of [
       [() => show(false), () => show(true)],
       [() => page.setHidden(true), () => page.setHidden(false)],
       [() => chooseMotion('paused'), () => chooseMotion('on')],
+      [() => page.setForcedColors(true), () => page.setForcedColors(false)],
     ] as const) {
       paint(6);
       const before = log.at(-1)![0];
@@ -158,7 +159,7 @@ describe('createRunner', () => {
       // Ten seconds passed, but the story went on where it stopped.
       expect(log.at(-1)![0] - before).toBeLessThan(200);
     }
-    expect(running).toEqual([true, false, true, false, true, false, true]);
+    expect(running).toEqual([true, false, true, false, true, false, true, false, true]);
   });
 
   it('schedules nothing while motion is off', () => {

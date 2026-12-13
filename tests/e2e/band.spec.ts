@@ -208,34 +208,42 @@ test('stops when paused, and stays still on the next page', async ({ page }) => 
   expect(await layoutShift(page)).toBe(0);
 });
 
-test('reduced motion: the still frame, and nothing is scheduled', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript(() => {
-    const request = window.requestAnimationFrame.bind(window);
-    Object.assign(window, { frameRequests: 0 });
-    window.requestAnimationFrame = (run) => {
-      (window as unknown as { frameRequests: number }).frameRequests++;
-      return request(run);
-    };
-  });
-  await page.goto('/en/fixtures/');
-  await toBand(page);
-  await page.waitForTimeout(2000);
-  const still = await frame(page);
-  expect(Math.max(...still.heights)).toBeGreaterThan(40);
-  const requests = () =>
-    page.evaluate(() => (window as unknown as { frameRequests: number }).frameRequests);
-  const before = await requests();
-  expect((await writes(page)).all).toBe(0);
-  expect(await requests()).toBe(before);
+// Under both settings a page stands in its final state.
+const settings = {
+  'reduced motion': [{ reducedMotion: 'reduce' }, { reducedMotion: 'no-preference' }],
+  'forced colours': [{ forcedColors: 'active' }, { forcedColors: 'none' }],
+} as const;
 
-  // The setting changes while the page is open: it sings, then goes back to the same still frame.
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await expectMoving(page);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expectStill(page);
-  expect(await frame(page)).toEqual(still);
-});
+for (const [setting, [on, off]] of Object.entries(settings))
+  test(`${setting}: the still frame, and nothing is scheduled`, async ({ page }) => {
+    await page.emulateMedia(on);
+    await page.addInitScript(() => {
+      const request = window.requestAnimationFrame.bind(window);
+      Object.assign(window, { frameRequests: 0 });
+      window.requestAnimationFrame = (run) => {
+        (window as unknown as { frameRequests: number }).frameRequests++;
+        return request(run);
+      };
+    });
+    await page.goto('/en/fixtures/');
+    await toBand(page);
+    await page.waitForTimeout(2000);
+    await expect(band(page).locator('.sb-path')).toHaveCSS('opacity', '1');
+    const still = await frame(page);
+    expect(Math.max(...still.heights)).toBeGreaterThan(40);
+    const requests = () =>
+      page.evaluate(() => (window as unknown as { frameRequests: number }).frameRequests);
+    const before = await requests();
+    expect((await writes(page)).all).toBe(0);
+    expect(await requests()).toBe(before);
+
+    // The setting changes while the page is open: it sings, then goes back to the same still frame.
+    await page.emulateMedia(off);
+    await expectMoving(page);
+    await page.emulateMedia(on);
+    await expectStill(page);
+    expect(await frame(page)).toEqual(still);
+  });
 
 // The spec's performance check: a phone profile with the processor slowed four times.
 test('task time on a slowed phone: nothing while stopped, short tasks while singing', async ({
