@@ -65,12 +65,13 @@ Found on the preview, worth recording:
 
 A page URL with an encoded letter and a trailing slash, such as `/%65n/` or `/p%6C/legal/`, answers 200 with the 404 page's policy, so the browser blocks the page's inline scripts. Nothing on the site links to such a URL, and the policy there is too strict, never too loose. With one policy for the whole site, as before this decision, `/%65n/` worked.
 
-Cloudflare decodes a path to find the file, but matches `_headers` and `_redirects` against the path as sent. No `_redirects` pattern can match an encoded letter (probed on a preview, commit `f96ff35`, 2026-12-13):
+Cloudflare decodes a path to find the file, but matches `_headers` and `_redirects` against the path as sent. No probed pattern matches only the encoded form of a letter (probed on a preview, commit `f96ff35`, 2026-12-13):
 
 - An encoded letter in a rule is decoded first: the rule `/q7/%6C` matched a request for `/q7/l` and not one for `/q7/%6C`.
 - A rule with a bare `%` before a placeholder or a splat matched nothing. `wrangler pages dev` does apply such rules, so it is no proof here.
+- A whole-segment placeholder does match an encoded segment: the rule `/q8/:x/` answered a request for `/q8/%6C/` with a 302. It also matches the page's plain address, so it cannot be used without an exemption for every real page.
 
-A broader header rule would have to allow the scripts of several pages, which loosens the CSP. What could work, each needing its own decision: the fallback above (no inline payload, so one policy fits all pages), or a Pages Function or a zone rule that redirects to the decoded URL.
+A broader header rule would have to allow the scripts of several pages, which loosens the CSP. Considered and not tried: a `200` self-rewrite for each real page, then a redirect for every other slashed path; if an exemption did not apply, that page would redirect in a loop. What could work, each needing its own decision: the fallback above (no inline payload, so one policy fits all pages), or a Pages Function or a zone rule that redirects to the decoded URL.
 
 ## Deployed regression test
 
