@@ -1,6 +1,6 @@
 # D – App visual language audit (Lintel macOS app → website redesign)
 
-Date: 2026-12-11. Scope: read-only audit of `/Users/mikolaj/Projects/lintel/lintel` (app repo, `main` @ 15c7768d). No code was modified in either repo, nothing was sent to external services.
+Date: 2026-12-11. Scope: read-only audit of the app repository `lintel` (`main` @ 15c7768d). No code was modified in either repo, nothing was sent to external services.
 
 Legend: **[Measured]** = read from a file or computed by me (path cited). **[Opinion]** = my judgement.
 

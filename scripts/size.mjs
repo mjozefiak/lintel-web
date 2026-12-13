@@ -1,7 +1,7 @@
 // Checks gzip sizes of eager assets and late JavaScript chunks for every published page.
 import { readFile, readdir } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { publishedPages } from '../content/pages.ts';
 
@@ -77,7 +77,7 @@ export function budgetProblems(measured, budgets = BUDGETS) {
     .map(([key, limit]) => `${key} ${kb(measured[key])} exceeds ${kb(limit)}`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const check = process.argv.includes('--check');
   let failed = false;
   for (const page of SIZE_PAGES) {

@@ -1,17 +1,15 @@
 import type { Metadata, Viewport } from 'next';
-import { pageById, type PageId } from '@/content/pages';
 import { locales, otherLocale, type Locale } from '@/lib/i18n';
+import { pathFor, type PageId } from '@/content/pages';
 import { robotsFor } from '@/lib/site';
 
 type Env = Record<string, string | undefined>;
 
-const OG_LOCALE: Record<Locale, string> = { en: 'en_US', pl: 'pl_PL' };
+// `pathFor` is defined once, in the page registry, so plain Node can read it too (ADR 0004); the
+// rest of the site imports it from here.
+export { pathFor };
 
-/** The URL of a page in one language. The only function that builds a page URL (ADR 0004). */
-export function pathFor(locale: Locale, page: PageId): string {
-  const path = pageById(page).path[locale];
-  return path === '' ? `/${locale}/` : `/${locale}/${path}/`;
-}
+const OG_LOCALE: Record<Locale, string> = { en: 'en_US', pl: 'pl_PL' };
 
 /** Reciprocal alternates for one page: every locale, plus `x-default` pointing at English. */
 export function languageAlternates(page: PageId): Record<string, string> {

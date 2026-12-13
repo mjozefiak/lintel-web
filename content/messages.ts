@@ -86,6 +86,7 @@ export type Messages = {
     eyebrow: string;
     title: string;
     download: string;
+    beta: string;
     allReleases: string;
     steps: Array<{ title: string; text: string }>;
     gatekeeperLead: string;
