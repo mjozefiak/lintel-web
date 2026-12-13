@@ -415,6 +415,12 @@ summary.row:hover {
 .row .ic {
   color: var(--text-secondary);
 }
+/* A link needs no explanation on a phone, as in v7: the hint is neither shown nor read out. */
+@media (max-width: 639px) {
+  a.row .row-hint {
+    display: none;
+  }
+}
 .faq summary {
   justify-content: space-between;
   list-style: none;
@@ -535,10 +541,12 @@ summary.row:hover {
 }
 
 /* ---------- reveal on scroll ----------
-   Transform only, so nothing shifts and no text or focus ring ever loses contrast, however long the page
-   stands half-way. It exists only while motion is on: without JavaScript, with reduced motion, when
-   paused, in forced colours and in print a block is in its final state. It ends when the block is
-   completely in view. Keyboard focus inside a block completes it at once. */
+   Opacity and transform only, so nothing shifts. As in v7 a block fades in as it moves, so its text has
+   low contrast while the page stands half-way (accepted by the owner). It exists only while motion is on:
+   without JavaScript, with reduced motion, when paused, in forced colours and in print a block is in its
+   final state. It ends when the block is completely in view, so the last block of a page cannot stay half
+   transparent. Keyboard focus inside a block completes it at once. Do not use it for anything in the first
+   screen. */
 @media screen and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     :root[data-motion='on'] :is(.rv, .rv-l, .rv-s) {
@@ -549,15 +557,19 @@ summary.row:hover {
   }
   /* Browsers without scroll timelines: `Boot` marks the blocks that are still below the screen. */
   :root[data-motion='on'] :is(.rv, .rv-l, .rv-s):not([data-wait]) {
-    transition: transform 700ms var(--motion-easing-spring-approx);
+    transition:
+      opacity 600ms var(--motion-easing-ease-out),
+      transform 700ms var(--motion-easing-spring-approx);
   }
   :root[data-motion='on'] [data-wait] {
+    opacity: 0;
     transform: var(--reveal-from);
   }
   /* `Boot` sets `data-shown`, so the block stays complete when the focus has left. */
   :root[data-motion='on']
     :is(.rv, .rv-l, .rv-s):is([data-shown], :focus-visible, :has(:focus-visible)) {
     animation: none;
+    opacity: 1;
     transform: none;
     transition: none;
   }
@@ -573,6 +585,7 @@ summary.row:hover {
 }
 @keyframes reveal {
   from {
+    opacity: 0;
     transform: var(--reveal-from);
   }
 }
@@ -595,6 +608,7 @@ summary.row:hover {
 @media (forced-colors: active) {
   /* Should the colours be forced after `Boot` has moved a block aside. */
   [data-wait] {
+    opacity: 1 !important;
     transform: none !important;
   }
   .eyebrow::after,

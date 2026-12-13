@@ -346,6 +346,11 @@ test('the reveal fallback does the same without scroll timelines', async ({ page
   await expect(page.locator('[data-wait]').first()).toBeAttached();
   await expectReveal(page);
   await expect(page.locator('[data-wait]')).toHaveCount(0);
+  // Without a timeline the fade is a transition.
+  await expect(page.locator(REVEALED).last()).toHaveCSS(
+    'transition-property',
+    'opacity, transform',
+  );
 });
 
 const typed = (page: Page) => page.getByTestId('typed').locator('.c.h');
@@ -401,6 +406,17 @@ for (const path of ['scroll timelines', 'the fallback'] as const)
     await expectStill(page);
     await expect(page.locator('html')).not.toHaveAttribute('data-typed');
   });
+
+// The fallback does not watch the setting, so the stylesheet has to show what it has hidden.
+test('forced colours turned on later show the blocks the fallback has hidden', async ({ page }) => {
+  await withoutScrollTimelines(page);
+  await page.goto('/en/fixtures/');
+  await expect(page.locator('[data-wait]').first()).toBeAttached();
+  expect(await faded(page, '[data-wait]')).not.toEqual([]);
+  await page.emulateMedia({ forcedColors: 'active' });
+  expect(await faded(page, REVEALED)).toEqual([]);
+  expect(await displaced(page)).toBe(0);
+});
 
 test('forced colours turned on while the demo types jump to the final state', async ({ page }) => {
   await page.goto('/en/fixtures/');
