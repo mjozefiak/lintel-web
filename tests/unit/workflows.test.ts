@@ -1,8 +1,64 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
 const deploy = readFileSync('.github/workflows/deploy.yml', 'utf8');
 const preview = readFileSync('.github/workflows/preview.yml', 'utf8');
+
+/** Every job of a workflow: its id and the block of YAML below its id. */
+function workflowJobs(workflow: string): Map<string, string> {
+  const start = workflow.indexOf('\njobs:\n');
+  if (start === -1) throw new Error('the workflow has no jobs');
+  const jobs = new Map<string, string>();
+  let current: string | undefined;
+  let block: string[] = [];
+  for (const line of workflow.slice(start + '\njobs:\n'.length).split('\n')) {
+    const id = line.match(/^ {2}([\w-]+):\s*$/);
+    if (id) {
+      if (current) jobs.set(current, block.join('\n'));
+      current = id[1];
+      block = [];
+    } else if (current) {
+      block.push(line);
+    }
+  }
+  if (current) jobs.set(current, block.join('\n'));
+  return jobs;
+}
+
+describe('ci workflow, the check the main ruleset requires', () => {
+  const jobs = workflowJobs(ci);
+  const required = 'Lint, test, build, e2e, Lighthouse';
+  const findGate = () =>
+    [...jobs.entries()].filter(([, block]) => block.split('\n').includes(`    name: ${required}`));
+
+  it('uses the required name for exactly one job', () => {
+    const names = [...ci.matchAll(/^ {4}name: (.+)$/gm)].map((match) => match[1]);
+    expect(names.filter((name) => name === required)).toHaveLength(1);
+    expect(findGate()).toHaveLength(1);
+  });
+
+  it('always runs and needs every other job, so a skip cannot pass as green', () => {
+    const [gate] = findGate();
+    expect(gate).toBeDefined();
+    const [id, block] = gate!;
+    expect(block.split('\n')).toContain('    if: ${{ always() }}');
+    const needs = block.match(/^ {4}needs: \[([^\]]*)\]$/m);
+    expect(needs).not.toBeNull();
+    const listed = (needs?.[1] ?? '')
+      .split(',')
+      .map((job) => job.trim())
+      .filter(Boolean)
+      .sort();
+    expect(listed).toEqual([...jobs.keys()].filter((job) => job !== id).sort());
+  });
+
+  it('passes toJSON(needs) through env, never into the script', () => {
+    const [, block] = findGate()[0]!;
+    expect(block).toContain('NEEDS: ${{ toJSON(needs) }}');
+    expect(block.match(/^\s+run:.*\$\{\{/m)).toBeNull();
+  });
+});
 
 describe.each([
   ['deploy', deploy],
