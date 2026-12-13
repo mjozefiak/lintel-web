@@ -1,10 +1,10 @@
 # Hum: brand sheet
 
-Date: 2026-12-12. Status: proposal for the owner. Nothing here is wired into the site, and no file in `app/` or `public/` has changed.
+Date: 2026-12-12. Status: proposal for the owner; the owner chose icon option B on 2026-12-13. Nothing here is wired into the site, and no file in `app/` or `public/` has changed.
 
 Hum is Lintel's mascot: a small teal orb that listens. This file holds the rules. [sheet.html](sheet.html) shows them in light and dark, and `assets/` has the files.
 
-**Decision needed:** which icon to use on the site, A, B, C or D. See [Icon options](#icon-options). My recommendation is **B for the site icon and social avatars, with A (the Lintel mark) staying on the macOS app**. Until you choose, the site keeps A.
+**Decided:** the owner chose option **B** on 2026-12-13: B for the site icon and social avatars, with A (the Lintel mark) staying on the macOS app. See [Icon options](#icon-options). The site keeps A until step 5.2 of the site spec lands.
 
 ## Sources
 

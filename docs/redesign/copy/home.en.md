@@ -354,7 +354,7 @@ Changed keys: `meta.title`, `nav.lang.hint`, `nav.page.dictation.desc`, `how.ste
 | `models.item.opencode.name`      | OpenCode                                                                                                                                                        | `writer-opencode`\*; GATE: OpenCode                                |                                                                                  |
 | `models.item.opencode.desc`      | Through your own OpenCode setup.                                                                                                                                | `writer-opencode`\*; GATE: OpenCode                                |                                                                                  |
 | `models.item.gemini.name`        | Google Gemini                                                                                                                                                   | `writer-gemini`\*; GATE: Google Gemini                             |                                                                                  |
-| `models.item.gemini.desc`        | Through your own Google account.                                                                                                                                | `writer-gemini`\*; GATE: Google Gemini                             | How the app will sign in is not decided; may be an API key (U5).                 |
+| `models.item.gemini.desc`        | With your own Gemini API key.                                                                                                                                   | `writer-gemini`\*; GATE: Google Gemini                             | API key: Google's terms do not allow account sign-in in another app (app scope, Google Gemini). |
 | `models.item.mistral.name`       | Mistral                                                                                                                                                         | `writer-mistral`\*; GATE: Mistral                                  |                                                                                  |
 | `models.item.grok.name`          | xAI Grok                                                                                                                                                        | `writer-grok`\*; GATE: xAI Grok                                    |                                                                                  |
 | `models.item.deepseek.name`      | DeepSeek                                                                                                                                                        | `writer-deepseek`\*; GATE: DeepSeek                                |                                                                                  |
@@ -605,7 +605,7 @@ Changed keys: `meta.title`, `nav.lang.hint`, `nav.page.dictation.desc`, `how.ste
 
 ## Claims: problems and evidence
 
-App paths are in the app repository; the app is at `v0.1.0-beta.2` or later on `main`. “FACTS” is `docs/redesign/FACTS-app.md`. `docs/redesign/APP-LAUNCH-SCOPE.md`, written in parallel, reaches the same result on E2, E5, E7 and E10. It differs on E3 (see Q6).
+App paths are in the app repository; the app is at `v0.1.0-beta.2` or later on `main`. “FACTS” is `docs/redesign/FACTS-app.md`. `docs/redesign/APP-LAUNCH-SCOPE.md`, written in parallel, reaches the same result on E2, E3, E5, E7 and E10.
 
 ### Corrected in this copy
 
@@ -695,7 +695,7 @@ Lines tagged “every model”, “every integration and automation”, “every
 - **U2. “let Lintel suggest one when a call starts”:** this setting is off by default (`MeetingsSettings.swift:199`), and browsers are left out on purpose (`SuggestionPolicy.swift:8-9`), so Google Meet gets no suggestion by default.
 - **U3. “Speakers by name”:** Lintel knows a name only if someone says it or the user types it, and a guess needs a Yes (FACTS (d)). Safer: “Speakers told apart”.
 - **U4. “Through your own Claude account”:** today this needs the user’s own Claude Code, installed and signed in (FACTS (c)). Safer: “Through Claude Code and your own account.”
-- **U5. “Through your own … account”** for the other providers is a guess. Several of them normally use an API key. Check each one when it is built. `APP-LAUNCH-SCOPE.md` (Q2) suggests “Your account or API key” for the group title.
+- **U5. “Through your own … account”** for the other providers is a guess. Several of them normally use an API key. Check each one when it is built. Settled in step 0.7 of the site spec: Google Gemini uses an API key, and the group title is “Your account or API key”.
 - **U6. The Settings mock changes two rows with one click.** In the app, notes and dictation are separate choices (`CHANGELOG.md:16`). Make the mock change only the notes row.
 - **U7. “the apps people ask about”** has no source. The dates it promises need `content/competitors.ts`, which does not exist yet.
 - **U8. Launcher mock keys:** ⌘1–⌘5 open suggestions on the empty panel only (`PanelController.swift:206-212`), and no ⌘K was found. The mock shows ⌘2–⌘4 and ⌘K with a query typed.
@@ -724,4 +724,4 @@ Lines tagged “every model”, “every integration and automation”, “every
 - **Q3.** In Polish the shipped app labels the user „Ja”, and the actions prototype „Ty”. Default: „Ty”, because the page speaks to the reader. The app should pick one.
 - **Q4.** `og.title` and `og.description` differ from the meta texts. This needs new fields in `lib/seo.ts`. Default if that is not wanted: use `meta.title` and `meta.description`.
 - **Q5.** Polish comparison pages are called „Lintel vs Granola”, as in v7. „Lintel a Granola” is more natural Polish, but „vs” matches the page names already accepted.
-- **Q6.** Full dictation level: `APP-LAUNCH-SCOPE.md` (Q5) assumes the app will offer it before launch. This copy says “Standard level”, which is true today. If Full ships, restore “Standard and Full levels”.
+- **Q6.** Full dictation level: closed. The page says “Standard level”, which is what ships, and `APP-LAUNCH-SCOPE.md` (P8, Q5) no longer needs Full for launch. If Full ships later, restore “Standard and Full levels”.

@@ -4,9 +4,9 @@ Date: 2026-12-12. **Drafts only: no GitHub issues were created.** Source of trut
 
 ## Rules for every PR
 
-- One `feat/` branch per step, based on `main`, one PR, step number in the body. Step numbers never change; 0.2b and 2.7b were added after the independent review.
-  - **Owner, 2026-12-13:** push and open a PR per stage (a group of steps), not per step. The stage grouping is not decided yet. Steps 0.2 and 0.3 stay as their open PRs #8 and #9.
-- **0.2 goes first and is urgent**, then 0.1. This is the only place where the order is not numeric.
+- `feat/` branches based on `main`; commits and the PR body cite the step number. Step numbers never change; 0.2b and 2.7b were added after the independent review.
+  - **Owner, 2026-12-13:** push and open a PR per stage (a group of steps), not per step. The stage grouping is not decided yet. 0.3 was merged as PR #9 on 2026-12-13; 0.2 stays as PR #8.
+- **0.3 is merged; 0.2 is next and urgent**, then 0.1.
   - **Owner, 2026-12-13:** PR #9 (0.3) merges before PR #8 (0.2), because #8 fails only on the mobile blocking time that #9 removes.
 - Full gate: `pnpm lint`, `typecheck`, `test`, `build`, `test:e2e`, `lhci`, plus `pnpm size`. Docs-only PRs say so. UI PRs carry `needs-qa`. No step sets `SITE_LIVE`.
 - **Risk-high** (spec's set: 0.2, 0.2b, 0.3, 0.5, 0.6, 0.8, 2.7b, 5.5): opus plus independent review by someone else, no self-QA.
@@ -36,13 +36,13 @@ Date: 2026-12-12. **Drafts only: no GitHub issues were created.** Source of trut
 
 ### Order
 
-Rows are in execution order: 0.2 is first, and 0.2b waits until after 1.2 because it has time to spare (it can move up to any point after 0.1; the app needs it before its F5 is released). Every dependency points to an earlier row. "Wave" is the earliest slot under the strict shared-file rule.
+Rows are in execution order: 0.3 is merged, 0.2 is next, and 0.2b waits until after 1.2 because it has time to spare (it can move up to any point after 0.1; the app needs it before its F5 is released). Every dependency points to an earlier row. "Wave" is the earliest slot under the strict shared-file rule.
 
 | Step | PR title                                                     | Depends on                     | Agent (model / effort) | Wave |
 | ---- | ------------------------------------------------------------ | ------------------------------ | ---------------------- | ---: |
-| 0.2  | feat(web): land the update feed and shared release rule      | —                              | opus / medium          |    1 |
-| 0.1  | docs(web): land the v7 redesign documents                    | 0.2                            | sonnet / low           |    2 |
-| 0.3  | fix(web): drop COOP to fix mobile blocking time              | 0.2                            | opus / medium          |    3 |
+| 0.3  | fix(web): drop COOP to fix mobile blocking time              | —                              | opus / medium          |    3 |
+| 0.2  | feat(web): land the update feed and shared release rule      | 0.3                            | opus / medium          |    1 |
+| 0.1  | docs(web): land the v7 redesign documents                    | 0.2, 0.3                       | sonnet / low           |    2 |
 | 0.4  | ci(web): preview deploys for pull requests                   | 0.1, 0.2                       | sonnet / medium        |    4 |
 | 0.5  | feat(web): one CSP rule per page                             | 0.3, 0.4                       | opus / high            |    5 |
 | 0.6  | feat(web): page registry, Polish slugs and per-locale routes | 0.5                            | opus / high            |    6 |
@@ -89,6 +89,8 @@ Rows are in execution order: 0.2 is first, and 0.2b waits until after 1.2 becaus
 | 5.5  | feat(web): mark remaining claims shipped for launch          | 5.4                            | opus / medium          |   40 |
 | 5.6  | docs(web): archive the redesign delta as capability specs    | 5.5                            | sonnet / low           |   41 |
 
+Waves and the critical path predate the owner's 2026-12-13 decisions (0.3 merged first; one PR per stage) and will be recomputed with the stage grouping.
+
 ### PR drafts
 
 "Parallel with" lists steps with no dependency either way **and no shared file**, docs included.
@@ -98,10 +100,10 @@ Rows are in execution order: 0.2 is first, and 0.2b waits until after 1.2 becaus
 **0.1 · `docs(web): land the v7 redesign documents`** (spec step 0.1)
 
 - Files: `docs/`, `AGENTS.md`, BC, `.ai/agentic.config.json`, `eslint.config.mjs`, `.prettierignore`
-- Tests: Full gate; **`pnpm lint` green** (red on this branch today: ignore `docs/redesign/prototypes`, `docs/redesign/mascot*` and, for Prettier, `docs/research/2026-12-redesign`; format five markdown files in `docs/redesign/`); `out/` unchanged.
-- Rebase on `main` after 0.2. Only `AGENTS.md` and BC were changed on both branches.
+- Tests: Full gate; **`pnpm lint` green** (red on this branch today: ignore `docs/redesign/prototypes`, `docs/redesign/mascot*` and, for Prettier, `docs/research/2026-12-redesign`; then run `prettier --write` on every file that `prettier --check .` still lists (12 on 2026-12-13, all in `docs/`)); `out/` unchanged.
+- Rebase on `main` after 0.2. `AGENTS.md`, BC and `docs/specs/2026-11-06-landing-page.md` are changed on both sides.
 - Agent: sonnet / low.
-- Depends on: 0.2
+- Depends on: 0.2, 0.3
 - Parallel with: nothing
 
 **0.2 · `feat(web): land the update feed and shared release rule`** (spec step 0.2)
@@ -109,9 +111,9 @@ Rows are in execution order: 0.2 is first, and 0.2b waits until after 1.2 becaus
 - Files: `scripts/lib/{appcast,releases,feed-probe,headers}.mjs`, `scripts/{postbuild,check-feed}.mjs`, `lib/release.ts`, `deploy.yml`, BC §1–3, `AGENTS.md`, ADR 0002, cloudflare-setup (15 files on `origin/feat/appcast-feed`)
 - Tests: `appcast`, `release`, `workflows` unit tests; SHA-256 of the live `/appcast.xml` against the release asset.
 - Same PR, two text corrections: no "no beta label" wording in BC §2; secret name `LINTEL_WEB_DISPATCH_TOKEN` in BC §3.
-- **Urgent:** the published beta asks for this feed and gets a 404. Based on `main`, not on `feat/redesign-prep`. If only mobile blocking time fails in Lighthouse (the failure 0.3 removes), say so and let the owner decide.
+- **Urgent:** the published beta asks for this feed and gets a 404. Based on `main`, not on `feat/redesign-prep`. 0.3, merged first, removes the mobile blocking-time failure.
 - Agent: opus / medium. Risk-high: public feed compiled into every app build. Independent review.
-- Depends on: —
+- Depends on: 0.3 (merged)
 - Parallel with: nothing
 
 **0.2b · `feat(web): OAuth client metadata document for the app`** (spec step 0.2b)
@@ -127,7 +129,7 @@ Rows are in execution order: 0.2 is first, and 0.2b waits until after 1.2 becaus
 - Files: `scripts/lib/headers.mjs`, `tests/unit/headers.test.ts`, BC §4, ADR 0001 and 0002, cloudflare-setup
 - Tests: Branch tests; mobile TBT under 150 ms on the runner.
 - Agent: opus / medium. Risk-high: protected header surface. Independent review.
-- Depends on: 0.2
+- Depends on: — (merged 2026-12-13, PR #9)
 - Parallel with: 0.9
 
 **0.4 · `ci(web): preview deploys for pull requests`** (spec step 0.4)
@@ -174,7 +176,7 @@ Rows are in execution order: 0.2 is first, and 0.2b waits until after 1.2 becaus
 **0.9 · `build(web): token pipeline from tokens.dtcg.json`** (spec step 0.9)
 
 - Files: `scripts/tokens.mjs`, `styles/tokens.css`, `package.json`
-- Tests: `tokens`, `contrast` unit; site CSS unchanged.
+- Tests: `tokens`, `contrast` unit; site CSS unchanged; the contrast test reads the light block and fails when a theme has no values of its own.
 - Agent: sonnet / medium.
 - Depends on: 0.1
 - Parallel with: 0.2b, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.10, 0.11
@@ -199,8 +201,8 @@ Rows are in execution order: 0.2 is first, and 0.2b waits until after 1.2 becaus
 
 **1.1 · `feat(web): system theme and motion controls`** (spec step 1.1)
 
-- Files: `lib/{boot,theme,motion,seo}.ts`, `app/{en,pl}/layout.tsx`, `components/shell/`, `components/{Nav,ThemeToggle}.tsx`, `app/globals.css`, `app/global-not-found.tsx`, `CODE_REVIEW.md`, `AGENTS.md`, test pages `app/{en,pl}/fixtures/`, `scripts/{postbuild,serve}.mjs`, `playwright.config.ts`
-- Tests: `theme`, `postbuild` unit (no test page in `out/`), `layout.spec.ts`: three themes with and without JS, blocked storage, `color-scheme` and `theme-color` tags.
+- Files: `lib/{boot,theme,motion,seo}.ts`, `app/{en,pl}/layout.tsx`, `components/shell/`, `components/{Nav,ThemeToggle}.tsx`, `app/globals.css`, `app/demos.css`, `app/global-not-found.tsx`, `tests/unit/contrast.test.ts`, `CODE_REVIEW.md`, `AGENTS.md`, test pages `app/{en,pl}/fixtures/`, `scripts/{postbuild,serve}.mjs`, `playwright.config.ts`
+- Tests: `theme`, `postbuild` unit (no test page in `out/`), `layout.spec.ts`: three themes with and without JS, blocked storage, `color-scheme` and `theme-color` tags, also after a reload.
 - Agent: opus / medium. Inline head script, stored choices, no flash.
 - Depends on: 0.6, 0.9
 - Parallel with: 0.8, 0.10
@@ -239,8 +241,8 @@ Rows are in execution order: 0.2 is first, and 0.2b waits until after 1.2 becaus
 
 **1.6 · `feat(web): Hum mascot component`** (spec step 1.6)
 
-- Files: `components/hum/`, `styles/hum.css`
-- Tests: Geometry against `docs/brand/hum/assets/poses/`; no `style` in HTML; reduced motion.
+- Files: `components/hum/`, `styles/hum.css`, `tests/e2e/smoke.spec.ts`, BC §4
+- Tests: Geometry against `docs/brand/hum/assets/poses/`; no `style` in HTML; reduced motion; live DOM `style` only on Hum, the four properties of ADR 0008.
 - Agent: opus / high. SVG states and engine under the CSP (ADR 0008).
 - Depends on: 1.2
 - Parallel with: 0.2b, 0.7, 0.8, 0.10, 0.11
@@ -321,7 +323,7 @@ Rows are in execution order: 0.2 is first, and 0.2b waits until after 1.2 becaus
 
 **2.7b · `refactor(web): remove the old home page's code`** (spec step 2.7b)
 
-- Files: removal of `home-v5`, `components/sections/`, old demos, `content/demos.ts`, `app/demos.css`, unused `lib/` modules and their tests; `content/{claims,facts,messages,en,pl}.ts`, `deploy.yml`, claims-audit, cloudflare-setup, BC §3
+- Files: removal of `home-v5`, `components/sections/`, old demos, `content/demos.ts`, `app/demos.css`, unused `lib/` modules and their tests; `content/{claims,facts,messages,en,pl}.ts`, `deploy.yml`, claims-audit, cloudflare-setup, BC §3, `components/islands/LazyIsland.tsx`
 - Tests: Full gate; no import of a deleted file; the text of every page is unchanged.
 - Agent: opus / medium. Risk-high: BC §3 and the deploy workflow. Independent review.
 - Depends on: 2.7
@@ -455,7 +457,7 @@ Rows are in execution order: 0.2 is first, and 0.2b waits until after 1.2 becaus
 
 **5.2 · `feat(web): sharing images and icons`** (spec step 5.2)
 
-- Files: `scripts/assets.mjs`, `public/og/`, `lib/{seo,jsonld}.ts`
+- Files: `scripts/assets.mjs`, `public/og/`, `lib/{seo,jsonld}.ts`, `app/icon.svg`, `app/apple-icon.png`, `public/icons/`, `app/manifest.ts`, `tests/unit/assets.test.ts`
 - Tests: `assets.test.ts`: size and existence per page.
 - Agent: sonnet / medium.
 - Depends on: 2.1–4.6 (all)
@@ -587,7 +589,7 @@ The calendar critical path is outside this repository: 5.4 needs the app's relea
 
 | Action                                                                                                                                                                                                                                                                                                     | Blocks                                   | If missing                                                                                                                                                                                                                              |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **URGENT.** Set `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and variable `RELEASE_REPO=mjozefiak/lintel` (not checked whether already set), then have 0.2 reviewed and merged as the first PR. If its Lighthouse run fails only on mobile blocking time (fixed by 0.3), decide whether to merge anyway | 0.2, and with it every other step        | The published beta keeps getting a 404 from `/appcast.xml`, so its users cannot update to the next beta in the app. Without secrets the deploy is green but uploads nothing; with secrets and no variable every production deploy fails |
+| **URGENT.** Set `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and variable `RELEASE_REPO=mjozefiak/lintel` (not checked whether already set), then have 0.2 reviewed and merged next (0.3 is already merged, PR #9)                                                                                      | 0.2, and with it every other step        | The published beta keeps getting a 404 from `/appcast.xml`, so its users cannot update to the next beta in the app. Without secrets the deploy is green but uploads nothing; with secrets and no variable every production deploy fails |
 | Check the token may create preview deploys                                                                                                                                                                                                                                                                 | 0.4 (and the exit tests of 0.5 and 0.10) | 0.5 and 0.10 cannot merge                                                                                                                                                                                                               |
 | Set `NOTARIZED=1` now: the live page wrongly says the app is not notarized                                                                                                                                                                                                                                 | Nothing; do it now                       | Wrong sentence stays until 2.7                                                                                                                                                                                                          |
 | App repository: add `LINTEL_WEB_DISPATCH_TOKEN` (`docs/launch/cloudflare-setup.md:10`; the older deploy-hook path at `:46` is for a Git-integrated project only)                                                                                                                                           | No step; release-triggered rebuilds      | A release does not rebuild the site                                                                                                                                                                                                     |

@@ -32,5 +32,5 @@ Planned in step 0.11, for mobile and desktop, on the median run. Today's values 
 ## Consequences
 
 - `CODE_REVIEW.md` still points to the old spec and to `docs/prototype/`. Steps 0.11 and 1.1 update it.
-- Where Hum appears on comparison, privacy and legal pages (Q6) and whether the site icon becomes Hum (Q12) are open. Defaults: only the back-to-top button, and the Lintel mark stays.
+- Where Hum appears on comparison, privacy and legal pages (Q6) is open. Default: only the back-to-top button. The site icon becomes Hum on a dark tile (Q12, owner, 2026-12-13).
 - A page shows one Hum at a time. Pages that have Hum in their content give it a fourth seat there, beside v7's hero, band and corner; it is the same Hum, not a second one. This is a default the owner can change (spec open question Q16, needed by step 1.6).
