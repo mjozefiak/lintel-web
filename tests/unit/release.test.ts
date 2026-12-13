@@ -1,4 +1,9 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
+import { Install } from '@/components/sections/Install';
+import { en } from '@/content/en';
+import { pl } from '@/content/pl';
 import { fromSnapshot, loadRelease, megabytes, parseChecksum } from '@/lib/release';
 
 const sha = 'a'.repeat(64);
@@ -6,6 +11,7 @@ const sha = 'a'.repeat(64);
 function release(overrides: Record<string, unknown> = {}) {
   return {
     tag_name: 'v1.2.3',
+    html_url: 'https://github.com/o/r/releases/tag/v1.2.3',
     draft: false,
     prerelease: false,
     published_at: '2026-12-01T10:00:00Z',
@@ -41,7 +47,7 @@ const api = 'https://api.github.com/repos/o/r/releases?per_page=100';
 const env = { GITHUB_REPO: 'o/r' };
 
 describe('loadRelease', () => {
-  it('reads version, size and checksum from the latest release', async () => {
+  it('reads version, notes URL, size and checksum from the latest stable release', async () => {
     const warn = vi.fn();
     const info = await loadRelease(
       env,
@@ -54,6 +60,8 @@ describe('loadRelease', () => {
     expect(info).toMatchObject({
       repo: 'o/r',
       version: '1.2.3',
+      prerelease: false,
+      notesUrl: 'https://github.com/o/r/releases/tag/v1.2.3',
       dmgSizeBytes: 9_437_184,
       sha256: sha,
       source: 'github',
@@ -131,9 +139,10 @@ describe('loadRelease', () => {
     expect(info.source).toBe('snapshot');
   });
 
-  it('offers the newest published release, a pre-release included, without any label', async () => {
+  it('offers the newest published pre-release with the flag used for the Beta label', async () => {
     const beta = release({
       tag_name: 'v0.1.0-beta.1',
+      html_url: 'https://github.com/o/r/releases/tag/v0.1.0-beta.1',
       prerelease: true,
       published_at: '2026-12-02T10:00:00Z',
     });
@@ -146,7 +155,11 @@ describe('loadRelease', () => {
       vi.fn(),
     );
     expect(info.source).toBe('github');
-    expect(info.version).toBe('0.1.0-beta.1');
+    expect(info).toMatchObject({
+      version: '0.1.0-beta.1',
+      prerelease: true,
+      notesUrl: 'https://github.com/o/r/releases/tag/v0.1.0-beta.1',
+    });
   });
 
   it('skips a draft even when it is the newest', async () => {
@@ -295,6 +308,22 @@ describe('strict mode (RELEASE_STRICT=1)', () => {
   });
 });
 
+describe('install release label', () => {
+  it.each([en, pl])('renders Beta for a beta and omits it for a stable download', (messages) => {
+    const render = (prerelease: boolean) =>
+      renderToStaticMarkup(
+        createElement(Install, {
+          messages,
+          release: { ...fromSnapshot(), version: '1.2.3', prerelease },
+          notarized: true,
+        }),
+      );
+    expect(render(true)).toContain(`${messages.install.download} · Beta`);
+    expect(render(true)).toContain('>1.2.3</a> · Beta');
+    expect(render(false)).not.toContain('Beta');
+  });
+});
+
 describe('hardening', () => {
   it('rejects a repository value that is not owner/name, without any request', async () => {
     for (const bad of [
@@ -353,8 +382,17 @@ describe('helpers', () => {
     expect(megabytes(100)).toBe(1);
   });
 
-  it('marks the committed snapshot as placeholder data', async () => {
-    const raw = (await import('../../release.snapshot.json')).default as { placeholder?: boolean };
-    expect(raw.placeholder).toBe(true);
+  it('uses the verified beta for offline download data', () => {
+    expect(fromSnapshot()).toEqual({
+      repo: 'mjozefiak/lintel',
+      version: '0.1.0-beta.1',
+      publishedAt: '2026-11-23T06:02:21Z',
+      dmgUrl: 'https://github.com/mjozefiak/lintel/releases/download/v0.1.0-beta.1/Lintel.dmg',
+      dmgSizeBytes: 18_791_971,
+      sha256: 'fbb8b96da352dc7f31f2752a849175a24c28cafb882b3ea910c2a673e67d6097',
+      prerelease: true,
+      notesUrl: 'https://github.com/mjozefiak/lintel/releases/tag/v0.1.0-beta.1',
+      source: 'snapshot',
+    });
   });
 });
