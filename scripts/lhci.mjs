@@ -1,61 +1,89 @@
-// Builds a live (indexable) export, runs Lighthouse CI for mobile and desktop and prints the medians.
+// Builds an indexable export, runs Lighthouse CI, and prints the representative runs.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import { measure } from './size.mjs';
 
-const root = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+const root = fileURLToPath(new URL('../', import.meta.url));
+const require = createRequire(import.meta.url);
+const { values } = parseArgs({
+  options: { profile: { type: 'string' }, 'keep-live': { type: 'boolean' } },
+});
+const profiles = ['mobile', 'desktop'];
+if (values.profile && !profiles.includes(values.profile)) {
+  throw new Error('Expected --profile=mobile or --profile=desktop');
+}
+
 const mac = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const env = { ...process.env, SITE_LIVE: '1' };
-if (!env.CHROME_PATH && existsSync(mac)) env.CHROME_PATH = mac;
+const liveEnv = { ...process.env, SITE_LIVE: '1' };
+if (!liveEnv.CHROME_PATH && existsSync(mac)) liveEnv.CHROME_PATH = mac;
 
-function run(command, args) {
-  const result = spawnSync(command, args, { cwd: root, env, stdio: 'inherit' });
-  return result.status ?? 1;
+function run(args, env = liveEnv) {
+  const result = spawnSync('pnpm', args, { cwd: root, env, stdio: 'inherit' });
+  if (result.error) throw result.error;
+  return result.status === 0;
 }
 
-if (run('pnpm', ['build']) !== 0) process.exit(1);
-
-let failed = false;
-for (const profile of ['mobile', 'desktop']) {
-  const status = run('pnpm', ['exec', 'lhci', 'autorun', `--config=lighthouserc.${profile}.cjs`]);
-  if (status !== 0) failed = true;
-}
-
-// Leave out/ as a normal (noindex) export so a following `pnpm test:e2e` still sees the preview build.
-const clean = { ...process.env };
-delete clean.SITE_LIVE;
-spawnSync('pnpm', ['build'], { cwd: root, env: clean, stdio: 'ignore' });
-
-function median(values) {
-  const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.floor(sorted.length / 2)];
-}
-
-console.log('\n=== Lighthouse medians (5 runs) ===');
-for (const profile of ['mobile', 'desktop']) {
-  const dir = join(root, '.lighthouseci', profile);
-  if (!existsSync(join(dir, 'manifest.json'))) continue;
-  const manifest = JSON.parse(readFileSync(join(dir, 'manifest.json'), 'utf8'));
-  const byUrl = new Map();
-  for (const entry of manifest) {
-    const lhr = JSON.parse(readFileSync(entry.jsonPath, 'utf8'));
-    const list = byUrl.get(entry.url) ?? [];
-    list.push(lhr);
-    byUrl.set(entry.url, list);
-  }
-  for (const [url, runs] of byUrl) {
-    const cat = (id) => Math.round(median(runs.map((r) => r.categories[id].score * 100)));
-    const aud = (id) => median(runs.map((r) => r.audits[id].numericValue));
+function report(profile, outputDir) {
+  const manifest = JSON.parse(readFileSync(join(root, outputDir, 'manifest.json'), 'utf8'));
+  const runsByUrl = new Map();
+  console.log(`\n=== Lighthouse median runs (${profile}) ===`);
+  for (const { url } of manifest) runsByUrl.set(url, (runsByUrl.get(url) ?? 0) + 1);
+  for (const { url, jsonPath, isRepresentativeRun } of manifest) {
+    if (!isRepresentativeRun) continue;
+    const { categories, audits } = JSON.parse(readFileSync(jsonPath, 'utf8'));
+    const cat = (id) => Math.round(categories[id].score * 100);
+    const aud = (id) => audits[id].numericValue;
     console.log(
-      `${profile.padEnd(7)} ${new URL(url).pathname} perf ${cat('performance')} a11y ${cat('accessibility')} bp ${cat('best-practices')} seo ${cat('seo')} | LCP ${Math.round(aud('largest-contentful-paint'))} ms TBT ${Math.round(aud('total-blocking-time'))} ms CLS ${aud('cumulative-layout-shift').toFixed(3)} (${runs.length} runs)`,
+      `${new URL(url).pathname} perf ${cat('performance')} a11y ${cat('accessibility')} bp ${cat('best-practices')} seo ${cat('seo')} | LCP ${Math.round(aud('largest-contentful-paint'))} ms TBT ${Math.round(aud('total-blocking-time'))} ms CLS ${aud('cumulative-layout-shift').toFixed(3)} (${runsByUrl.get(url)} runs)`,
     );
   }
 }
-const size = await measure('en');
-const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
-console.log(
-  `size /en/: html ${kb(size.html)} gz, eager JS ${kb(size.eagerJs)} gz, eager CSS ${kb(size.eagerCss)} gz, lazy JS ${kb(size.lazyJs)} gz`,
-);
-process.exit(failed ? 1 : 0);
+
+function audit(profile) {
+  const config = `lighthouserc.${profile}.cjs`;
+  const { collectionGroups, ci } = require(join(root, config));
+  const lhci = (command, ...args) => run(['exec', 'lhci', command, `--config=${config}`, ...args]);
+
+  if (!lhci('healthcheck', '--fatal')) return false;
+  for (const [index, { url, numberOfRuns }] of collectionGroups.entries()) {
+    const flags = [`--numberOfRuns=${numberOfRuns}`, ...url.map((value) => `--url=${value}`)];
+    if (index > 0) flags.push('--additive');
+    if (!lhci('collect', ...flags)) return false;
+  }
+
+  const passed = lhci('assert');
+  const uploaded = lhci('upload');
+  if (uploaded) report(profile, ci.upload.outputDir);
+  return passed && uploaded;
+}
+
+let failed = false;
+try {
+  if (run(['build'])) {
+    for (const profile of values.profile ? [values.profile] : profiles) {
+      if (!audit(profile)) failed = true;
+    }
+  } else {
+    failed = true;
+  }
+} finally {
+  // Restore the preview export for local Playwright runs. CI uses disposable runners.
+  if (!values['keep-live']) {
+    const previewEnv = { ...process.env };
+    delete previewEnv.SITE_LIVE;
+    if (!run(['build'], previewEnv)) failed = true;
+  }
+}
+
+if (!failed) {
+  const size = await measure('en');
+  const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
+  console.log(
+    `size /en/: html ${kb(size.html)} gz, eager JS ${kb(size.eagerJs)} gz, eager CSS ${kb(size.eagerCss)} gz, lazy JS ${kb(size.lazyJs)} gz`,
+  );
+}
+process.exitCode = failed ? 1 : 0;
