@@ -12,6 +12,14 @@ function step(workflow: string, name: string): string {
   return workflow.slice(from, to === -1 ? undefined : to);
 }
 
+/** The job with this id, from its key to the next job or the end of the file. */
+function job(workflow: string, id: string): string {
+  const [, jobs = ''] = workflow.split('\njobs:\n');
+  const block = jobs.split(/^(?=  [\w-]+:$)/m).find((part) => part.startsWith(`  ${id}:\n`));
+  expect(block, `job ${id}`).toBeDefined();
+  return block ?? '';
+}
+
 /** The text of every `run:` script: its own line and each deeper indented line after it. */
 function scripts(workflow: string): string[] {
   const lines = workflow.split('\n');
@@ -38,7 +46,7 @@ describe.each([
 
   it('keeps the token permissions read-only', () => {
     expect(workflow).toMatch(/^permissions:\n {2}contents: read\n/m);
-    expect(workflow).not.toMatch(/write/);
+    expect(workflow).not.toMatch(/\bwrite\b/);
   });
 
   it('never expands a secret inside a run script', () => {
@@ -100,10 +108,40 @@ describe('preview workflow invariants', () => {
     expect(preview).not.toContain('pull_request_target');
   });
 
-  it('skips pull requests from forks', () => {
-    expect(preview).toMatch(
-      /^ {4}if: github\.event\.pull_request\.head\.repo\.full_name == github\.repository &&/m,
-    );
+  it('skips pull requests from forks and a head branch called main, in both jobs', () => {
+    for (const id of ['build', 'upload']) {
+      expect(job(preview, id), id).toContain(
+        "\n    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref != 'main'\n",
+      );
+    }
+  });
+
+  it('runs the code of the pull request in a job that has no Cloudflare secret', () => {
+    const build = job(preview, 'build');
+    expect(build).toContain('run: pnpm build');
+    expect(build).not.toMatch(/CLOUDFLARE|CF_TOKEN/);
+  });
+
+  // Steps of one job share a runner, so nothing from the repository may run next to the token.
+  it('runs no repository code in the job that has the token', () => {
+    const upload = job(preview, 'upload');
+    expect(upload).toContain('\n    needs: build\n');
+    const uses = [...upload.matchAll(/uses:\s*([^@\s]+)@/g)].map((m) => m[1]);
+    expect(uses).toEqual(['actions/setup-node', 'actions/download-artifact']);
+    expect(scripts(upload).join()).not.toMatch(/\b(pnpm|yarn|corepack|node|npm)\b/);
+    expect(upload.match(/\bnpx\b.*/g)).toEqual([
+      'npx --yes wrangler@4.158.0 pages deploy out --project-name lintel-web --branch="$BRANCH" --commit-dirty=true',
+    ]);
+  });
+
+  it('passes the whole export from one job to the other', () => {
+    const pass = step(preview, 'Pass the static export to the upload job');
+    expect(pass).toContain('path: out\n');
+    // out/.well-known is a hidden directory, which the action leaves out by default.
+    expect(pass).toContain('include-hidden-files: true');
+    expect(pass).toContain('if-no-files-found: error');
+    const [, name] = pass.match(/\n {10}name: (\S+)/) ?? [];
+    expect(job(preview, 'upload')).toContain(`name: ${name}\n          path: out\n`);
   });
 
   it('never receives SITE_LIVE, so a preview stays noindex', () => {
@@ -115,7 +153,6 @@ describe('preview workflow invariants', () => {
   });
 
   it('never uploads to main, the production branch', () => {
-    expect(preview).toContain("&& github.head_ref != 'main'");
     expect(preview).toContain('[ "$BRANCH" = "main" ]');
     const deploys = preview.split('\n').filter((line) => line.includes('pages deploy'));
     expect(deploys).toHaveLength(1);
