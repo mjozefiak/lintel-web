@@ -1,18 +1,11 @@
+import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import {
-  direct,
-  footer,
-  links,
-  menu,
-  navItem,
-  visibleDirect,
-  visibleFooter,
-  visibleMenu,
-} from '@/content/nav';
+import { direct, footer, links, menu } from '@/content/nav';
 import { pages, publishedPages, type PageId } from '@/content/pages';
 import { locales, type Locale } from '@/lib/i18n';
+import { navItem, visibleDirect, visibleFooter, visibleMenu } from '@/lib/nav';
 import { pathFor } from '@/lib/seo';
 import { SIZE_PAGES } from '../../scripts/size.mjs';
 
@@ -54,6 +47,19 @@ describe('page registry', () => {
 
   it('publishes only the two pages that exist', () => {
     expect(publishedPages.map((p) => p.id)).toEqual(['home', 'legal']);
+  });
+
+  it('loads the page and navigation registries in plain Node', () => {
+    const result = spawnSync(
+      process.execPath,
+      [
+        '--input-type=module',
+        '-e',
+        "await import('./content/pages.ts'); await import('./content/nav.ts');",
+      ],
+      { cwd: root, encoding: 'utf8' },
+    );
+    expect(result.status, result.stderr).toBe(0);
   });
 });
 
