@@ -3,6 +3,7 @@
 Date: 2026-12-11. Reviewer: Claude (read-only; nothing committed).
 
 **Method and limits.**
+
 - Opened the fold screenshots (desktop and mobile, light and dark) for all three prototypes, plus both mascot sheets.
 - Did not open every full-page shot, and did not diff pixels against the app goldens.
 - Fidelity to the goldens is judged by eye and from the NOTES tables.
@@ -18,15 +19,15 @@ Date: 2026-12-11. Reviewer: Claude (read-only; nothing committed).
 - **Focus and motion:** `:focus-visible` rules and a `prefers-reduced-motion` block are present in all three. The mascot sheet has a Reduced motion control.
 - **Contrast (computed from tokens):**
 
-| Pair | Ratio |
-| --- | --- |
-| `accent-text-light` #036152 on `surface-light` | 6.69 |
-| white on `accent-light` (button) | 5.02 |
-| `onAccentDark` on `accent-dark` | 8.37 |
-| secondary dark on surface | 6.73 |
-| secondary light on surface | 5.27 |
-| accent dark on card | 7.14 |
-| secondary light on sidebar | 4.60 |
+| Pair                                           | Ratio |
+| ---------------------------------------------- | ----- |
+| `accent-text-light` #036152 on `surface-light` | 6.69  |
+| white on `accent-light` (button)               | 5.02  |
+| `onAccentDark` on `accent-dark`                | 8.37  |
+| secondary dark on surface                      | 6.73  |
+| secondary light on surface                     | 5.27  |
+| accent dark on card                            | 7.14  |
+| secondary light on sidebar                     | 4.60  |
 
 - **Mascot:** all 24 SVGs use only token hexes. `#D70015` and `#FF6961` are the error pair; `#6B645A` is secondary-light. The CONCEPTS table reports every pose under 20 shapes and 4 KB gzip.
 - **Mobile 390:** no clipping or overflow is visible in the folds. The v6a card title truncates deliberately ("sup…").

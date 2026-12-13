@@ -6,11 +6,11 @@ Gałąź `feat/redesign-prep`, lokalnie, bez pushu i bez PR. Data: 2026-12-11. W
 
 Ta sama paleta, tokeny i copy; różni się kompozycja. Lighthouse mobile (lokalny serwer, mediana 5 uruchomień, przy dużym obciążeniu maszyny bywały odchyły), CLS 0 we wszystkich, axe bez naruszeń.
 
-| Wariant | Plik | Kluczowe ekrany | Perf / A11y / BP / SEO | LCP |
-| --- | --- | --- | --- | --- |
-| **v6a** okno aplikacji jako hero | /Users/mikolaj/Projects/lintel/lintel-web/docs/redesign/prototypes/v6a/index.html | /Users/mikolaj/Projects/lintel/lintel-web/docs/redesign/prototypes/v6a/screens/desktop-light-fold.png, desktop-dark-full.png, mobile-light-full.png | 100 / 100 / 100 / 100 | 1,07 s |
-| **v6b** oś czasu spotkania | /Users/mikolaj/Projects/lintel/lintel-web/docs/redesign/prototypes/v6b/index.html | /Users/mikolaj/Projects/lintel/lintel-web/docs/redesign/prototypes/v6b/screens/desktop-light-fold.png, desktop-light-full.png, mobile-dark-fold.png | 100 / 100 / 100 / 100 | 0,87 s |
-| **v6c** kolejne okna produktu | /Users/mikolaj/Projects/lintel/lintel-web/docs/redesign/prototypes/v6c/index.html | /Users/mikolaj/Projects/lintel/lintel-web/docs/redesign/prototypes/v6c/screens/desktop-light-fold.png, desktop-dark-full.png, mobile-light-full.png | 100 / 100 / 100 / 100 | ok. 1,0 s |
+| Wariant                          | Plik                                                                              | Kluczowe ekrany                                                                                                                                     | Perf / A11y / BP / SEO | LCP       |
+| -------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | --------- |
+| **v6a** okno aplikacji jako hero | /Users/mikolaj/Projects/lintel/lintel-web/docs/redesign/prototypes/v6a/index.html | /Users/mikolaj/Projects/lintel/lintel-web/docs/redesign/prototypes/v6a/screens/desktop-light-fold.png, desktop-dark-full.png, mobile-light-full.png | 100 / 100 / 100 / 100  | 1,07 s    |
+| **v6b** oś czasu spotkania       | /Users/mikolaj/Projects/lintel/lintel-web/docs/redesign/prototypes/v6b/index.html | /Users/mikolaj/Projects/lintel/lintel-web/docs/redesign/prototypes/v6b/screens/desktop-light-fold.png, desktop-light-full.png, mobile-dark-fold.png | 100 / 100 / 100 / 100  | 0,87 s    |
+| **v6c** kolejne okna produktu    | /Users/mikolaj/Projects/lintel/lintel-web/docs/redesign/prototypes/v6c/index.html | /Users/mikolaj/Projects/lintel/lintel-web/docs/redesign/prototypes/v6c/screens/desktop-light-fold.png, desktop-dark-full.png, mobile-light-full.png | 100 / 100 / 100 / 100  | ok. 1,0 s |
 
 Notatki i uzasadnienia: `NOTES.md` w każdym folderze. Recenzja: REVIEW-phase3.md (5 blokad dotyczących copy; w v6a i v6b poprawiłem teksty ręcznie, zrzuty sprzed zmian tekstu; w v6c poprawione przez agenta; fixture akcji w hero zostaje decyzją produktową).
 
