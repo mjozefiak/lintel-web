@@ -209,6 +209,7 @@ describe('redirects and security.txt', () => {
       { from: '/', to: '/en/', status: 302 },
       { from: '/pl/legal', to: pathFor('pl', 'legal'), status: 301 },
       { from: '/pl/legal/', to: pathFor('pl', 'legal'), status: 301 },
+      { from: '/pl/legal/index', to: pathFor('pl', 'legal'), status: 301 },
       { from: '/pl/legal/index.html', to: pathFor('pl', 'legal'), status: 301 },
     ]);
   });

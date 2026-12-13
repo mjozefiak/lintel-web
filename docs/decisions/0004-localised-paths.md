@@ -19,12 +19,12 @@ Polish search queries get a keyword in the URL. The spec's scratch build (2026-1
 
 ## Consequences
 
-- `/pl/legal/` is the only published URL that moves. It answers with a 301 to `/pl/informacje-prawne/`, with and without the final slash (`buildRedirects` in `scripts/lib/headers.mjs`, `BACKWARD_COMPATIBILITY.md` §1). Cloudflare matches the two forms separately, so each has its own line.
+- `/pl/legal/` is the only published URL that moves. It answers with a 301 to `/pl/informacje-prawne/`, with and without the final slash, and in the two `index` forms (`/pl/legal/index` and `/pl/legal/index.html`) (`buildRedirects` in `scripts/lib/headers.mjs`, `BACKWARD_COMPATIBILITY.md` §1). Cloudflare matches each form separately, so each has its own line.
 - `/en/`, `/pl/`, `/en/legal/` and the `/` redirect stay.
 - A path of the other language (`/pl/vs/`, `/en/porownania/`) answers 404.
 - Slugs can still change until `SITE_LIVE`. After that, each is protected by `BACKWARD_COMPATIBILITY.md` §1.
 - **Exception:** `/en/`, `/pl/`, `/en/privacy/` and `/pl/prywatnosc/` are fixed from the first vendor submission. Google checks the home page and the privacy policy before launch (`docs/redesign/APP-LAUNCH-SCOPE.md` §9), so changing one of them during or after the review could invalidate it.
 
-## To check on the deployed preview
+## Checked on the deployed preview (2026-12-13)
 
 - Cloudflare Pages keeps the query string on `_redirects` redirects (confirmed on the preview 2026-12-13 with `/pl/legal/?theme=light`); `scripts/serve.mjs` matches this behavior.

@@ -10,6 +10,7 @@ import { APPCAST_CACHE, readAppcast } from '../../scripts/lib/appcast.mjs';
 import { probeFeed } from '../../scripts/lib/feed-probe.mjs';
 import { buildHeaders, headersFor, parseHeaders } from '../../scripts/lib/headers.mjs';
 import { lookup, selectionFile } from './helpers/selection';
+import { sitePaths } from '@/content/pages';
 
 const run = promisify(execFile);
 const script = new URL('../../scripts/postbuild.mjs', import.meta.url).pathname;
@@ -249,8 +250,11 @@ describe('scripts/postbuild.mjs feed', () => {
   function outDir() {
     const dir = mkdtempSync(join(tmpdir(), 'lintel-feed-'));
     dirs.push(dir);
-    mkdirSync(join(dir, 'en'), { recursive: true });
-    writeFileSync(join(dir, 'en', 'index.html'), '<html><script>a()</script></html>');
+    for (const path of sitePaths) {
+      mkdirSync(join(dir, path), { recursive: true });
+      writeFileSync(join(dir, path, 'index.html'), '<html><script>a()</script></html>');
+    }
+    writeFileSync(join(dir, '404.html'), '<html></html>');
     return dir;
   }
 
