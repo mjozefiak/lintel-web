@@ -2,15 +2,14 @@
 // by the app's release process, so it is copied byte for byte: fetched as bytes by `lookup.mjs`,
 // never decoded, parsed or re-encoded.
 import { renderedMismatch } from './rendered.mjs';
-import { readSelection } from './selection.mjs';
+import { MAX_FEED_BYTES, readSelection } from './selection.mjs';
 
 export const APPCAST_ASSET = 'appcast.xml';
 export const APPCAST_PATH = '/appcast.xml';
 /** Five minutes: a new release reaches users quickly, and the feed is tiny. */
 export const APPCAST_CACHE = 'public, max-age=300';
 export const APPCAST_CONTENT_TYPE = 'application/xml';
-/** A real feed is a few KB; anything above this is not a feed. */
-export const MAX_FEED_BYTES = 1024 * 1024;
+export { MAX_FEED_BYTES };
 
 /**
  * The feed of this build's lookup, which starts at the download release: `{ tag, bytes }`, `null`

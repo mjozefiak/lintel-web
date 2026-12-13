@@ -100,7 +100,13 @@ async function downloadFeed(candidates, fetchImpl) {
       continue;
     }
     const bytes = await download(release, asset, fetchImpl);
-    return { tag: release.tag_name, skipped, bytes: bytes.toString('base64') };
+    return {
+      tag: release.tag_name,
+      skipped,
+      bytes: bytes.toString('base64'),
+      size: bytes.length,
+      sha256: createHash('sha256').update(bytes).digest('hex'),
+    };
   }
   return null;
 }

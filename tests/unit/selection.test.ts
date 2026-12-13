@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { inspect, promisify } from 'node:util';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -12,6 +13,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 const sha = 'a'.repeat(64);
 const FEED = Buffer.from([0xef, 0xbb, 0xbf, 0x3c, 0x72, 0xff]);
+const emptySha = createHash('sha256').digest('hex');
 const asset = (name: string, url: string, size = 90) => ({
   name,
   size,
@@ -359,7 +361,7 @@ describe('secrets and request errors', () => {
   });
 });
 
-describe('missing selection file', () => {
+describe('missing or invalid selection file', () => {
   const missing = () => ({ ...env, RELEASE_SELECTION_FILE: selectionFile() });
   const broken: [string, () => Promise<Record<string, string | undefined>>][] = [
     ['is absent', async () => missing()],
@@ -375,6 +377,46 @@ describe('missing selection file', () => {
       'belongs to another repository',
       async () => ({ ...(await lookup(env, movingGitHub())), GITHUB_REPO: 'o/other' }),
     ],
+    ...(
+      [
+        ['holds only the repository', () => ({ repo: 'o/r' })],
+        ['is not an object', () => null],
+        ['has no build id', (r) => ({ ...r, buildId: undefined })],
+        ['has neither a selection nor an error', (r) => ({ ...r, selection: undefined })],
+        ['has both a selection and an error', (r) => ({ ...r, error: 'request-failed (Error)' })],
+        ['has no release', (r) => void (r.selection.release = undefined)],
+        ['has release assets that are no list', (r) => void (r.selection.release.assets = {})],
+        ['has a DMG size that is no number', (r) => void (r.selection.dmg.size = '1024')],
+        ['has no notes URL', (r) => void delete r.selection.release.html_url],
+        ['has an empty checksum entry', (r) => void (r.selection.checksum = {})],
+        ['has no feed entry', (r) => void delete r.selection.feed],
+        ['has no feed tag', (r) => void delete r.selection.feed.tag],
+        [
+          'has an empty feed',
+          (r) => void Object.assign(r.selection.feed, { bytes: '', size: 0, sha256: emptySha }),
+        ],
+        ['has a feed of another size', (r) => void r.selection.feed.size++],
+        [
+          'has other feed bytes of the same size',
+          (r) => void (r.selection.feed.bytes = Buffer.alloc(FEED.length).toString('base64')),
+        ],
+      ] as [string, (record: ReturnType<typeof JSON.parse>) => unknown][]
+    ).map(
+      ([what, change]) =>
+        [
+          what,
+          async () => {
+            const built = await lookup(env, movingGitHub());
+            const record = JSON.parse(readFileSync(built.RELEASE_SELECTION_FILE!, 'utf8'));
+            const changed = change(record);
+            writeFileSync(
+              built.RELEASE_SELECTION_FILE!,
+              JSON.stringify(changed === undefined ? record : changed),
+            );
+            return built;
+          },
+        ] as (typeof broken)[number],
+    ),
   ];
 
   it.each(broken)('fails a strict build when the file %s', async (_what, make) => {
