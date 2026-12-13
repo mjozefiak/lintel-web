@@ -157,14 +157,14 @@ The one hard rule of this process: **a PR carrying `needs-qa` must not merge unt
 
 An agent may squash-merge a PR, also into `main`, without the `automerge` label when all three hold on the **same final head SHA**:
 
-1. **CI is green.** Every check on the head finished green and the PR has no conflict. `main` has no branch protection in this repository, so GitHub does not stop a merge with a red check; the merging agent checks it.
+1. **CI is green.** Every check on the head finished green and the PR has no conflict. A check that the workflow skips on purpose counts as green; a pending, cancelled or failed one does not. `main` has no branch protection in this repository, so GitHub does not stop a merge with a red check; the merging agent checks it.
 2. **An independent review approves.** An agent that did not write the change reviewed it in a fresh context and its verdict is "merge" / APPROVED. "Merge after fixes" is not an approval. A `risk-high` PR also needs the second review by Codex (next section).
 3. **A QA agent approves.** A QA agent that did not write the change approves it on the PR, with evidence and the line `QA head: <sha>`. Self-QA by the author is not enough for this path. On a `skip-qa` PR the QA agent confirms in one line, which names the head SHA, that the lane is right and that nothing user-visible changed.
 
 Rules for this path:
 
-- **A push makes the approvals stale.** After a new commit all three must hold again on the new head.
-- **Hard stops, unchanged.** No agent merges a PR with `do-not-merge`, `blocked`, `qa-failed`, `changes-requested`, an active `qa` label or a live `in-progress` claim. The app repository also stops on `state:needs-decision` and on `needs-human-qa` without the owner's `qa-approved`. These two labels do not exist here today; if they are added, the same stops apply.
+- **A push makes the approvals stale.** After a new commit, or a change of the PR's target branch, all three must hold again.
+- **Hard stops, unchanged.** No agent merges a PR with `do-not-merge`, `blocked`, `qa-failed`, `changes-requested`, an active `qa` label (a tester is on the PR) or a live `in-progress` claim of another run. The stops that `om-auto-merge-buddy` already respects hold here too: an open human QA NO-GO and `automerge-blocked` (parked until a human clears it). The app repository also stops on `state:needs-decision` and on `needs-human-qa` without the owner's `qa-approved`. These two labels do not exist here today; if they are added, the same stops apply.
 - **`risk-high`.** The rule that a `risk-high` PR needs a QA reviewer is met by a QA agent separate from the author. Self-QA by the author stays forbidden.
 - **Merge with a head guard:** `gh pr merge <number> --squash --match-head-commit <sha>`, with the SHA the three approvals name. Stacked PRs merge in stack order, base first.
 - **Check the deploy after a merge to `main`.** Every push to `main`, docs-only changes included, starts `.github/workflows/deploy.yml`. It runs lint, typecheck and unit tests, builds the site, checks the byte budgets and the update feed, and uploads the result to Cloudflare Pages, which serves lintelapp.com. It does not run e2e or Lighthouse, and nobody has to approve it. The merging agent waits for the run of the merge commit and reports the result on the PR. A green run is not enough: without the Cloudflare secrets the job is green and deploys nothing, so check that the step "Upload to Cloudflare Pages" ran. A run that waits in the queue is cancelled when a newer one arrives; then report the newer run.
@@ -200,7 +200,7 @@ The claim is released when the work finishes — on success and on failure alike
 
 ### Reporting is decoupled from CI
 
-Agents apply labels, submit reviews, and post comments **as soon as their work is done**, without waiting for CI to go green. A review submitted while checks are still running says so in its body: branch protection plus the QA-approval gate hold the actual merge, and the approval covers the code, not a green run. The CI outcome arrives afterwards as a follow-up comment, which also corrects the pipeline label if the result changes the verdict.
+Agents apply labels, submit reviews, and post comments **as soon as their work is done**, without waiting for CI to go green. A review submitted while checks are still running says so in its body: the merge rules and the QA-approval gate hold the actual merge (`main` has no branch protection here), and the approval covers the code, not a green run. The CI outcome arrives afterwards as a follow-up comment, which also corrects the pipeline label if the result changes the verdict.
 
 The wait for that outcome is bounded by `ci.maxWaitMinutes` (default 40). When it expires with checks still running, the agent stops waiting, runs the local validation gate as its own evidence, posts that together with the still-pending check names and an explicit statement that no further follow-up is coming, drops `ci-monitoring`, and finishes.
 
