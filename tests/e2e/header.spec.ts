@@ -238,6 +238,9 @@ test.describe('the panels on a wide screen', () => {
     await expect(link(panel(page, compare), 'All comparisons')).toBeInViewport();
     await page.setViewportSize({ width: 800, height: 300 });
     await expect(page.locator('.dnav')).toBeHidden();
+    // Closed by the script, not only hidden with the bar. It hears of the new width in the next frame, so
+    // a window that gets wide again before that keeps its panel.
+    await expect(panel(page, compare)).toHaveAttribute('hidden');
     await page.setViewportSize({ width: 1000, height: 300 });
     await expect(panel(page, compare)).toBeHidden();
   });
