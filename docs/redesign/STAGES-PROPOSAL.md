@@ -9,7 +9,7 @@ Skróty używane w cytatach:
 - **BL** = `docs/redesign/BACKLOG.md`
 - **ADR10** = `docs/decisions/0010-shown-as-available-and-launch-gate.md`
 - **EN / PL** = `docs/redesign/copy/home.en.md` / `docs/redesign/copy/home.pl.md`
-- **AS** = spec akcji aplikacji `/Users/mjozefiak/DeveloperTools/lintel/lintel/.ai/specs/2026-12-09-post-meeting-actions.md`
+- **AS** = spec akcji aplikacji `.ai/specs/2026-12-09-post-meeting-actions.md` (repozytorium `lintel`)
 
 ## Podsumowanie
 
