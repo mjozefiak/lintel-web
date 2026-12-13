@@ -35,8 +35,9 @@ function onSystemChange(event: MediaQueryListEvent): void {
 /** Every control, demo and loop that depends on motion listens here. */
 export function subscribeMotion(listener: () => void): () => void {
   if (listeners.size === 0) {
-    system = window.matchMedia(REDUCED);
-    system.addEventListener('change', onSystemChange);
+    // Without `matchMedia` there is no system setting to follow; `data-motion` is then absent too.
+    system = typeof window.matchMedia === 'function' ? window.matchMedia(REDUCED) : undefined;
+    system?.addEventListener('change', onSystemChange);
   }
   listeners.add(listener);
   return () => {

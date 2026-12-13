@@ -12,7 +12,10 @@ import { THEME_KEY } from '@/lib/theme';
  * - `data-sb="calm"` while motion is on: the prerendered sound band shows its calm frame until the band
  *   starts and removes it (step 1.7).
  *
+ * Without `matchMedia` the system setting cannot be read, so there is no `data-motion` and the page stays
+ * still, as the stylesheets have it by default.
+ *
  * Blocked storage means no stored choice. Kept as one constant string, because `scripts/postbuild.mjs`
  * hashes exactly this text into the CSP of each page.
  */
-export const BOOT_SCRIPT = `(function(){var h=document.documentElement,q=new URLSearchParams(location.search).get('theme');function g(k){try{return localStorage.getItem(k)}catch(e){return null}}var t=q==='light'||q==='dark'?q:g('${THEME_KEY}');if(t==='light'||t==='dark')h.dataset.theme=t;var m=matchMedia('(prefers-reduced-motion: reduce)').matches?'off':g('${MOTION_KEY}')==='paused'?'paused':'on';h.dataset.motion=m;if(m==='on')h.dataset.sb='calm'})()`;
+export const BOOT_SCRIPT = `(function(){var h=document.documentElement,q=new URLSearchParams(location.search).get('theme');function g(k){try{return localStorage.getItem(k)}catch(e){return null}}var t=q==='light'||q==='dark'?q:g('${THEME_KEY}');if(t==='light'||t==='dark')h.dataset.theme=t;if(typeof matchMedia==='function'){var m=matchMedia('(prefers-reduced-motion: reduce)').matches?'off':g('${MOTION_KEY}')==='paused'?'paused':'on';h.dataset.motion=m;if(m==='on')h.dataset.sb='calm'}})()`;

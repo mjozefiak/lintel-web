@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BOOT_SCRIPT } from '@/lib/boot';
-import { MOTION_KEY } from '@/lib/motion';
+import { currentMotion, MOTION_KEY, subscribeMotion } from '@/lib/motion';
 import { THEME_KEY, themes } from '@/lib/theme';
 
 type Options = {
@@ -8,10 +8,17 @@ type Options = {
   stored?: Record<string, string>;
   reduced?: boolean;
   blocked?: boolean;
+  noMatchMedia?: boolean;
 };
 
 /** Runs the head script against a fake page and returns the attributes it set on <html>. */
-function run({ search = '', stored = {}, reduced = false, blocked = false }: Options) {
+function run({
+  search = '',
+  stored = {},
+  reduced = false,
+  blocked = false,
+  noMatchMedia = false,
+}: Options) {
   const dataset: Record<string, string> = {};
   const storage = {
     getItem(key: string) {
@@ -23,7 +30,9 @@ function run({ search = '', stored = {}, reduced = false, blocked = false }: Opt
     { search },
     storage,
     { documentElement: { dataset } },
-    (query: string) => ({ matches: reduced && query === '(prefers-reduced-motion: reduce)' }),
+    noMatchMedia
+      ? undefined
+      : (query: string) => ({ matches: reduced && query === '(prefers-reduced-motion: reduce)' }),
   );
   return dataset;
 }
@@ -86,5 +95,23 @@ describe('head script: motion', () => {
 
   it('is on when storage is blocked', () => {
     expect(run({ blocked: true }).motion).toBe('on');
+  });
+});
+
+describe('without matchMedia', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('the head script does not throw, applies the theme and leaves motion to the CSS default', () => {
+    expect(run({ noMatchMedia: true, stored: { [THEME_KEY]: 'light' } })).toEqual({
+      theme: 'light',
+    });
+  });
+
+  it('the motion store can be subscribed to and says nothing moves', () => {
+    vi.stubGlobal('window', {});
+    vi.stubGlobal('document', { documentElement: { dataset: {} } });
+    const unsubscribe = subscribeMotion(() => {});
+    expect(currentMotion()).toBe('off');
+    unsubscribe();
   });
 });
