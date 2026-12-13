@@ -11,17 +11,27 @@ on:
   repository_dispatch:
     types: [release-published]
   workflow_dispatch:
+    inputs:
+      allow_feed_removal:
+        description: Let this deploy proceed even though https://lintelapp.com/appcast.xml is live and this build has no feed (only when the feed must disappear)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: deploy
+  # A manual run from a branch other than main gets its own group, so it cannot take the pending
+  # slot of `deploy` and cancel a waiting release rebuild (the job below skips it anyway).
+  group: ${{ github.ref == 'refs/heads/main' && 'deploy' || format('deploy-skip-{0}', github.run_id) }}
   cancel-in-progress: false
 
 jobs:
   deploy:
     name: Build and deploy to Cloudflare Pages
+    # A manual run from another branch must not reach production (repository_dispatch and push
+    # always run on main).
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -54,6 +64,15 @@ jobs:
           pnpm typecheck
           pnpm test
       - if: env.CF_TOKEN_PRESENT == 'true'
+        name: Require the release repository (download button and update feed)
+        env:
+          RELEASE_REPO: ${{ vars.RELEASE_REPO }}
+        run: |
+          if [ -z "$RELEASE_REPO" ]; then
+            echo "::error title=RELEASE_REPO is empty::Set the repository variable RELEASE_REPO (owner/name of the app repository). Without it the build has no update feed (/appcast.xml) and a placeholder download. See docs/decisions/0002-hosting.md."
+            exit 1
+          fi
+      - if: env.CF_TOKEN_PRESENT == 'true'
         name: Build
         run: pnpm build
         env:
@@ -61,12 +80,23 @@ jobs:
           # Repository variables cannot start with GITHUB_, hence RELEASE_REPO.
           GITHUB_REPO: ${{ vars.RELEASE_REPO }}
           NOTARIZED: ${{ vars.NOTARIZED }}
+          # Production never ships the placeholder download next to a newer feed (BACKWARD_COMPATIBILITY.md).
+          RELEASE_STRICT: '1'
           # Unset until the launch cutover (docs/launch/cloudflare-setup.md): unset means noindex.
           SITE_LIVE: ${{ vars.SITE_LIVE }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - if: env.CF_TOKEN_PRESENT == 'true'
         name: Byte budgets
         run: pnpm size
+      # Never drop a live feed (scripts/lib/feed-probe.mjs): with no out/appcast.xml in this build,
+      # the deploy stops when production answers 200 with XML, and also when the probe cannot tell
+      # (network error, timeout, any status other than 200 or 404), unless allow_feed_removal is set.
+      # With a feed in the build, an inconclusive probe only warns.
+      - if: env.CF_TOKEN_PRESENT == 'true'
+        name: Keep a live update feed
+        run: node scripts/check-feed.mjs
+        env:
+          ALLOW_FEED_REMOVAL: ${{ inputs.allow_feed_removal }}
       - if: env.CF_TOKEN_PRESENT == 'true'
         name: Upload to Cloudflare Pages
         run: npx --yes wrangler@4.158.0 pages deploy out --project-name lintel-web --branch main --commit-dirty=true
