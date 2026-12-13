@@ -1,0 +1,127 @@
+import { readFileSync } from 'node:fs';
+import { createElement as h } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { Header } from '@/components/shell/Header';
+import { LanguageLink } from '@/components/shell/LanguageLink';
+import { claims } from '@/content/claims';
+import { descriptions, direct, links, menu, type NavId } from '@/content/nav';
+import { pages, publishedPages, type PageId } from '@/content/pages';
+import { locales, otherLocale, type Locale } from '@/lib/i18n';
+import { isVisible, navItem } from '@/lib/nav';
+import { pathFor } from '@/lib/seo';
+
+const download = { href: '/Lintel.dmg', beta: 'Beta' };
+const header = (locale: Locale, page: PageId, more: object = {}) =>
+  renderToStaticMarkup(h(Header, { locale, page, download, ...more }));
+const whole = { groups: menu, direct };
+const text = (html: string) => html.replace(/<[^>]+>/g, '');
+const anchors = (html: string) => html.match(/<a\b[^>]*>/g) ?? [];
+const href = (tag: string) => tag.match(/href="([^"]*)"/)?.[1] ?? '';
+const entries = Object.keys(descriptions) as NavId[];
+
+describe.each(locales)('the header in %s', (locale) => {
+  it('links to published pages only', () => {
+    const allowed = [
+      '#main',
+      download.href,
+      links.security.href,
+      ...locales.flatMap((l) => publishedPages.map((page) => pathFor(l, page.id))),
+    ];
+    const found = anchors(header(locale, 'home')).map(href);
+    expect(found.filter((address) => !allowed.includes(address))).toEqual([]);
+    expect(found).toContain(pathFor(locale, 'legal'));
+  });
+
+  it('hides a group with no published page, its columns too, on both menus', () => {
+    const shown = text(header(locale, 'home'));
+    for (const group of menu) {
+      const visible = [...(group.hub ? [group.hub] : []), ...group.columns.flatMap((c) => c.items)];
+      // Once in the panels and once in the phone menu, or nowhere.
+      expect(shown.split(group.label[locale]).length - 1, group.id).toBe(
+        visible.some(isVisible) ? 2 : 0,
+      );
+      for (const column of group.columns)
+        if (!column.items.some(isVisible)) expect(shown).not.toContain(column.title[locale]);
+    }
+  });
+
+  it('has no menu at all when nothing is published, and still has the controls', () => {
+    const html = header(locale, 'home', { groups: [], direct: [] });
+    expect(html).not.toContain('aria-expanded');
+    expect(html).not.toContain('<ul');
+    expect(html).toContain('theme-btn');
+    expect(html).toContain(`href="${pathFor(otherLocale(locale), 'home')}"`);
+  });
+
+  it('gives every entry a real link in the panels and in the phone menu', () => {
+    const html = header(locale, 'home', whole);
+    const found = anchors(html).map(href);
+    const ids: NavId[] = [...pages.map((page) => page.id), ...(Object.keys(links) as NavId[])];
+    for (const id of ids) {
+      const { href: address, label } = navItem(locale, id);
+      const times = found.filter((other) => other === address).length;
+      if (id !== 'home') expect(times, address).toBe(id === 'privacy' ? 4 : 2);
+      // v7 printed the target under each link; the site does not.
+      expect(text(html)).not.toContain(address);
+      if (id !== 'home') expect(text(html)).toContain(label);
+    }
+    expect(found.filter((address) => address === '' || address === '#')).toEqual([]);
+  });
+
+  it('marks the links to the page itself', () => {
+    const current = anchors(header(locale, 'legal', whole)).filter((tag) =>
+      tag.includes('aria-current="page"'),
+    );
+    expect(current.map(href)).toEqual([pathFor(locale, 'legal'), pathFor(locale, 'legal')]);
+  });
+
+  it('shows the Beta label of a pre-release on both download buttons, and none otherwise (R10)', () => {
+    const count = (beta: string | null) =>
+      header(locale, 'home', { download: { ...download, beta } }).split('chip-beta').length - 1;
+    expect(count('Beta')).toBe(2);
+    expect(count(null)).toBe(0);
+  });
+
+  it('uses each id once, and every reference leads to one', () => {
+    const html = header(locale, 'home', whole);
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const [, target] of html.matchAll(/ aria-(?:controls|labelledby)="([^"]+)"/g))
+      expect(ids).toContain(target);
+    expect(html).not.toMatch(/ style=/);
+  });
+});
+
+describe('the language link', () => {
+  it.each(pages.map((page) => page.id))('leads from %s to the same page', (page) => {
+    for (const locale of locales) {
+      const other = otherLocale(locale);
+      const html = renderToStaticMarkup(h(LanguageLink, { locale, page }));
+      expect(anchors(html).map(href)).toEqual([pathFor(other, page)]);
+      expect(anchors(html)[0]).toContain(`hrefLang="${other}"`);
+      expect(anchors(html)[0]).toContain(` lang="${other}"`);
+    }
+  });
+});
+
+describe('menu descriptions', () => {
+  it.each(locales)('are the ones of the copy deck (%s)', (locale) => {
+    const deck = readFileSync(
+      new URL(`../../docs/redesign/copy/home.${locale}.md`, import.meta.url),
+      'utf8',
+    );
+    const rows = [...deck.matchAll(/^\| `nav\.page\.([\w-]+)\.desc`\s*\| (.+?)\s*\|/gm)];
+    expect(Object.fromEntries(rows.map(([, id, copy]) => [id, copy]))).toEqual(
+      Object.fromEntries(entries.map((id) => [id, descriptions[id]?.text[locale]])),
+    );
+  });
+
+  it('promise only what a claim covers as soon as they are shown', () => {
+    const known = claims
+      .filter(({ status }) => status === 'shipped' || status === 'unreleased')
+      .map(({ id }) => id);
+    for (const id of entries.filter(isVisible))
+      for (const claim of descriptions[id]?.claims ?? []) expect(known, id).toContain(claim);
+  });
+});
