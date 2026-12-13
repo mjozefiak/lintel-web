@@ -4,7 +4,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { basename, dirname, extname, join, normalize, relative, sep } from 'node:path';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { headersFor, parseHeaders, parseRedirects, redirectFor } from './lib/headers.mjs';
+import { headersFor, parseHeaders } from './lib/headers.mjs';
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'out');
 const port = Number(process.env.PORT ?? 4173);
@@ -68,18 +68,9 @@ async function deployedHeaders(pathname) {
   }
 }
 
-// The generated `_redirects`, which Cloudflare applies before it looks for a file.
-async function deployedRedirect(pathname) {
-  try {
-    const rules = parseRedirects(await readFile(join(root, '_redirects'), 'utf8'));
-    return redirectFor(rules, pathname);
-  } catch {
-    return null;
-  }
-}
-
 // Cloudflare Pages redirects `/en` and `/en/index.html` to `/en/` (ADR 0003), also when they are
-// percent-encoded, so the target comes from the file. It serves any URL that ends in a slash, encoded or not, as it is.
+// percent-encoded, so the target comes from the file. It serves any URL that ends in a slash, encoded
+// or not, as it is.
 function canonicalPath(pathname, file) {
   if (basename(file) !== 'index.html' || decodeURIComponent(pathname).endsWith('/')) return null;
   const directory = relative(root, dirname(file)).split(sep).join('/');
@@ -104,14 +95,10 @@ createServer(async (req, res) => {
   } catch {
     // a malformed request must never take the server down
   }
-  const redirect = await deployedRedirect(pathname);
-  if (redirect) {
-    // Cloudflare's asset server adds the matching `_headers` rules to a redirect as well (ADR 0003),
-    // so this one does too.
-    res.writeHead(redirect.status, {
-      ...(await deployedHeaders(pathname)),
-      location: redirect.location + search,
-    });
+  if (pathname === '/') {
+    // `_redirects`: `/ /en/ 302`. Cloudflare's asset server adds the matching
+    // `_headers` rules to a redirect as well (ADR 0003), so this one does too.
+    res.writeHead(302, { ...(await deployedHeaders(pathname)), location: '/en/' });
     res.end();
     return;
   }

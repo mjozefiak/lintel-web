@@ -137,7 +137,7 @@ describe('preview workflow invariants', () => {
 
   it('has CSP tests with the tag the job selects, and a config that uses its address', () => {
     const spec = readFileSync('tests/e2e/seo.spec.ts', 'utf8');
-    expect(spec.match(/\{ tag: '@deployed' \}/g)).toHaveLength(4);
+    expect(spec.match(/\{ tag: '@deployed' \}/g)).toHaveLength(3);
     const config = readFileSync('playwright.config.ts', 'utf8');
     expect(config).toContain('process.env.E2E_BASE_URL');
   });

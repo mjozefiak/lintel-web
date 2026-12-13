@@ -109,11 +109,7 @@ if (problems.length > 0)
   throw new Error(`_headers is not valid for Cloudflare Pages: ${problems.join('; ')}`);
 for (const warning of headerWarnings(headers)) console.warn(`postbuild: ${warning}`);
 await writeFile(join(out, '_headers'), headers);
-// PROBE, reverted in the next commit: which percent patterns does the deployed Cloudflare Pages apply?
-const probe = ['%*', '%:x', '%6C:x', '%6C*', ':x%6C', '%6c', '%6C', ':x/', '%25:x', ':x%*', '%6:x']
-  .map((pattern, i) => `/q${i + 1}/${pattern} /hit${i + 1} 302`)
-  .join('\n');
-await writeFile(join(out, '_redirects'), `${buildRedirects(sitePaths)}${probe}\n`);
+await writeFile(join(out, '_redirects'), buildRedirects());
 await mkdir(join(out, '.well-known'), { recursive: true });
 await writeFile(join(out, '.well-known', 'security.txt'), securityTxt({ site, repo }));
 if (!live) await rm(join(out, 'sitemap.xml'), { force: true });

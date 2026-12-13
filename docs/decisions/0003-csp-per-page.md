@@ -57,23 +57,24 @@ Found on the preview, worth recording:
 - Cloudflare adds `access-control-allow-origin: *`, `report-to` and `nel` on its own, also on production `lintelapp.com` today. They do not come from this decision.
 - `/en` and `/pl/legal` answer 308 to the slash form and `/en/index.html` answers 308 to `/en/`, as `scripts/serve.mjs` does.
 - Repeated slashes do not redirect. Cloudflare joins them first, so `//en/` and `/pl//legal/` answer 200 with the page's own policy, and `/pl//legal` answers 308 to `/pl/legal/`. Checked on the commit preview `71f8a797`; production `lintelapp.com` answers 200 as well. `scripts/serve.mjs` does the same.
-- Percent-encoded page URLs (`/%65n/`, `/pl%2Flegal/`, `/pl/legal%2F`) answered 200 with the 404 page's policy, so the browser blocked the page's scripts. See the update below.
+- Percent-encoded page URLs (`/%65n/`, `/pl%2Flegal/`, `/pl/legal%2F`) answered 200 with the 404 page's policy, so the browser blocked the page's scripts. See the known limit below.
 
 **Fallback if it fails:** after the build, move each page's payload script into a same-origin file. Every page then shares the same few hashes, and one `/*` rule is enough.
 
-## Update 2026-12-13: percent-encoded page URLs
+## Known limit: percent-encoded page URLs
 
-Cloudflare decodes a path to find the file (`decodeURIComponent` in `handler.ts`), but matches `_headers` and `_redirects` against the path as sent (`rules-engine.ts` in the same repository). One page has far too many encoded spellings for a header rule each, and a broader header rule would have to allow the scripts of several pages.
+A page URL with an encoded letter and a trailing slash, such as `/%65n/` or `/p%6C/legal/`, answers 200 with the 404 page's policy, so the browser blocks the page's inline scripts. Nothing on the site links to such a URL, and the policy there is too strict, never too loose. With one policy for the whole site, as before this decision, `/%65n/` worked.
 
-Its own redirects do decode: `/%65n` answers 308 to `/en/`. So `_redirects` has rules that only drop the trailing slash of an encoded path (`/%65n/` to `/%65n`, 302), or decode an encoded trailing slash (`/en%2F` to `/en/`), and Cloudflare does the rest. The page is then always read at its own URL with its own policy. No directive and no header rule changes.
+Cloudflare decodes a path to find the file, but matches `_headers` and `_redirects` against the path as sent. No `_redirects` pattern can match an encoded letter (probed on a preview, commit `f96ff35`, 2026-12-13):
 
-- `buildRedirects` generates the rules from the depth of the page registry: 10 for today's 2 levels, 18 for 3. The limit is 100 rules with placeholders.
-- The rules use placeholders, never `*`. With a splat, `//evil.com%65/` redirected to another host in `wrangler pages dev`. A placeholder matches at least one character and no slash.
-- An unknown encoded URL that ends in a slash now gets a 302 before its 404.
+- An encoded letter in a rule is decoded first: the rule `/q7/%6C` matched a request for `/q7/l` and not one for `/q7/%6C`.
+- A rule with a bare `%` before a placeholder or a splat matched nothing. `wrangler pages dev` does apply such rules, so it is no proof here.
+
+A broader header rule would have to allow the scripts of several pages, which loosens the CSP. What could work, each needing its own decision: the fallback above (no inline payload, so one policy fits all pages), or a Pages Function or a zone rule that redirects to the decoded URL.
 
 ## Deployed regression test
 
-The `csp` job of `preview.yml` repeats this check for every pull request. After the upload it runs the tests tagged `@deployed` in `tests/e2e/seo.spec.ts` against the preview of that commit (`E2E_BASE_URL`): every page of the registry in both locales, an unknown URL, redirects, repeated slashes and percent-encoded URLs. It compares each served policy with the hashes in the uploaded export and fails on any violation in the browser. It has no secrets. When nothing was uploaded (no Cloudflare secrets), it is skipped.
+The `csp` job of `preview.yml` repeats this check for every pull request. After the upload it runs the tests tagged `@deployed` in `tests/e2e/seo.spec.ts` against the preview of that commit (`E2E_BASE_URL`): every page of the registry in both locales, an unknown URL, the redirects and repeated slashes. It compares each served policy with the hashes in the uploaded export and fails on any violation in the browser. It has no secrets. When nothing was uploaded (no Cloudflare secrets), it is skipped.
 
 ## Consequences
 
