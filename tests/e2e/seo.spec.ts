@@ -11,7 +11,14 @@ import {
 import { sitemapEntries } from '../../lib/crawl';
 
 const out = join(process.cwd(), 'out');
-const pages = ['/en/', '/pl/', '/en/legal/', '/pl/legal/'];
+// The public URLs (BC §1), written out on purpose: a moved URL has to change this table.
+const home = { en: '/en/', pl: '/pl/' };
+const legal = { en: '/en/legal/', pl: '/pl/legal/' };
+const publicUrls = [home, legal].flatMap(({ en, pl }) => [
+  { locale: 'en' as const, url: en, other: pl, en, pl },
+  { locale: 'pl' as const, url: pl, other: en, en, pl },
+]);
+const pages: string[] = publicUrls.map((u) => u.url);
 const read = (path: string) => readFileSync(join(out, path, 'index.html'), 'utf8');
 
 // These read the built export, so one project is enough (the other would repeat them).
@@ -19,27 +26,38 @@ test.describe('built output', () => {
   test.skip(({ isMobile }) => isMobile, 'run once');
 
   test('every page names a self canonical and the same reciprocal hreflang set', () => {
-    for (const page of pages) {
-      const html = read(page);
-      const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
-      expect(canonical, page).toBe(`https://lintelapp.com${page}`);
+    for (const { url, other, en, pl } of publicUrls) {
+      const html = read(url);
+      expect(html.match(/<link rel="canonical"/g), url).toHaveLength(1);
+      expect(html.match(/<link rel="canonical" href="([^"]+)"/)?.[1], url).toBe(
+        `https://lintelapp.com${url}`,
+      );
+      expect(html.match(/<meta property="og:url" content="([^"]+)"/)?.[1], url).toBe(
+        `https://lintelapp.com${url}`,
+      );
       const alternates = [
         ...html.matchAll(/<link rel="alternate" hrefLang="([^"]+)" href="([^"]+)"/g),
       ].map((m) => `${m[1]} ${m[2]}`);
-      const slug = page.endsWith('legal/') ? 'legal/' : '';
-      expect(alternates.sort(), page).toEqual(
-        [
-          `en https://lintelapp.com/en/${slug}`,
-          `pl https://lintelapp.com/pl/${slug}`,
-          `x-default https://lintelapp.com/en/${slug}`,
-        ].sort(),
-      );
-      // every alternate points at a page that exists in the export and links back
-      for (const m of alternates) {
-        const target = new URL(m.split(' ')[1] ?? '').pathname;
-        expect(existsSync(join(out, target, 'index.html')), target).toBe(true);
-        expect(read(target)).toContain(`rel="alternate" hrefLang="${page.slice(1, 3)}"`);
-      }
+      expect(alternates.sort(), url).toEqual([
+        `en https://lintelapp.com${en}`,
+        `pl https://lintelapp.com${pl}`,
+        `x-default https://lintelapp.com${en}`,
+      ]);
+      // the alternate in the other language is a built page that links back
+      expect(read(other), other).toContain(`href="https://lintelapp.com${url}"`);
+    }
+  });
+
+  test('links the other language and the legal page at their public URLs', () => {
+    for (const { url, locale, other } of publicUrls) {
+      const html = read(url);
+      const otherLocale = locale === 'en' ? 'pl' : 'en';
+      const language = [...html.matchAll(/<a\b[^>]*\bhrefLang="([^"]+)"[^>]*>/g)];
+      expect(language, url).toHaveLength(1);
+      expect(language[0]?.[1], url).toBe(otherLocale);
+      expect(language[0]?.[0], url).toContain(`href="${other}"`);
+      const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
+      expect(footer, url).toContain(`href="${legal[locale]}"`);
     }
   });
 

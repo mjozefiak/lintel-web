@@ -8,6 +8,21 @@ const site = 'https://lintelapp.com';
 describe('sitemap', () => {
   const entries = sitemapEntries(site);
 
+  it('lists exactly the pinned public URLs with their alternates', () => {
+    const home = { en: `${site}/en/`, pl: `${site}/pl/`, 'x-default': `${site}/en/` };
+    const legal = {
+      en: `${site}/en/legal/`,
+      pl: `${site}/pl/legal/`,
+      'x-default': `${site}/en/legal/`,
+    };
+    expect(entries).toEqual([
+      { url: home.en, alternates: { languages: home } },
+      { url: home.pl, alternates: { languages: home } },
+      { url: legal.en, alternates: { languages: legal } },
+      { url: legal.pl, alternates: { languages: legal } },
+    ]);
+  });
+
   it('has one entry per page and locale, with unique absolute URLs', () => {
     expect(entries).toHaveLength(pagePaths.length * locales.length);
     expect(new Set(entries.map((e) => e.url)).size).toBe(entries.length);
