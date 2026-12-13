@@ -1,6 +1,4 @@
-import type { Locale } from '../lib/i18n';
-import { pathFor } from '../lib/seo';
-import { pageById, type PageId } from './pages';
+import type { PageId } from './pages';
 
 type Text = { en: string; pl: string };
 
@@ -18,8 +16,8 @@ export const links = {
 } as const;
 
 export type NavId = PageId | keyof typeof links;
-type Column = { title: Text; items: readonly NavId[] };
-type MenuGroup = { id: string; label: Text; hub?: PageId; columns: readonly Column[] };
+export type Column = { title: Text; items: readonly NavId[] };
+export type MenuGroup = { id: string; label: Text; hub?: PageId; columns: readonly Column[] };
 
 /** The menu panels on desktop and the accordions on a phone. Read it through `visibleMenu`. */
 export const menu: readonly MenuGroup[] = [
@@ -173,40 +171,3 @@ export const shellText = {
   themeLight: { en: 'Theme: light. Change theme', pl: 'Motyw: jasny. Zmień motyw' },
   themeDark: { en: 'Theme: dark. Change theme', pl: 'Motyw: ciemny. Zmień motyw' },
 } as const satisfies Record<string, Text>;
-
-const isLink = (id: NavId): id is keyof typeof links => id in links;
-
-/** Where an entry leads and what it says. */
-export function navItem(locale: Locale, id: NavId): { label: string; href: string } {
-  if (!isLink(id)) return { label: pageById(id).label[locale], href: pathFor(locale, id) };
-  const link = links[id];
-  const href = 'href' in link ? link.href : `${pathFor(locale, link.page)}#${link.anchor[locale]}`;
-  return { label: link.label[locale], href };
-}
-
-/** No link may lead to a page that does not exist yet; an anchor exists when its page does. */
-export function isVisible(id: NavId): boolean {
-  if (!isLink(id)) return pageById(id).published;
-  const link = links[id];
-  return !('page' in link) || pageById(link.page).published;
-}
-
-const visibleColumns = <C extends Column>(columns: readonly C[]): C[] =>
-  columns
-    .map((column) => ({ ...column, items: column.items.filter(isVisible) }))
-    .filter((column) => column.items.length > 0);
-
-/** The menu without unpublished entries. A column or a group with nothing left is dropped. */
-export function visibleMenu(): MenuGroup[] {
-  return menu
-    .map(({ hub, ...group }) => ({
-      ...group,
-      ...(hub && isVisible(hub) ? { hub } : {}),
-      columns: visibleColumns(group.columns),
-    }))
-    .filter((group) => group.columns.length > 0 || 'hub' in group);
-}
-
-export const visibleDirect = (): PageId[] => direct.filter(isVisible);
-
-export const visibleFooter = () => visibleColumns(footer);
