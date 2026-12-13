@@ -12,7 +12,7 @@ Decided 2026-12-11 for the lintel-web redesign:
 - Lighthouse: anything ≥95 is acceptable, target is 100.
 - Design must match the app's look, not the current site.
   **Why:** user wants the site to fit the app and to be recommended by AI agents.
-  **How to apply:** user wants me to only orchestrate via herdr `hc` agents (see [[herdr-orchestration]]), with a user decision gate after research, synthesis and mascot phases.
+  **How to apply:** user wants me to only orchestrate via herdr `hc` agents, with a user decision gate after research, synthesis and mascot phases.
 
 Phase-1 gate decisions (2026-12-11):
 
@@ -46,5 +46,5 @@ G2b picks (2026-12-11): mascot v2 concept A "Hum" (docs/redesign/mascot-v2/a-hum
   - Hum back-to-top stays always visible on mobile (owner accepts the slight overlap).
   - Next is Phase 4 (spec, ADRs, Hum brand sheet, backlog).
 - G4 gate (2026-12-12): v7 ACCEPTED and Phase 4 started. The owner chose to build ALL shown models/integrations NATIVELY in the app before launch, with no 'via Zapier/endpoint' shortcuts, and knows launch will be later. Logo risk accepted (mono strip, dark tints), with a trademark note on the legal page.
-- State 2026-12-13: Phases 0-4 done on lintel-web branch feat/redesign-prep. Work paused at gate G4 to move to another computer. Start from docs/redesign/HANDOFF.md. Four questions are still UNANSWERED (scope, appcast PR, icon, Phase 5 start).
+- State 2026-12-13: Phases 0-4 done on lintel-web branch feat/redesign-prep. Work paused at gate G4 to move to another computer. Start from docs/redesign/HANDOFF.md. Four questions are still UNANSWERED (scope, appcast PR, icon, Phase 5 start). **Superseded 2026-12-13: all four are answered below (G4 answers); work starts from `AGENTS.md` and the spec on `main`.**
 - G4 answers (2026-12-13): (1) App scope: launch in stages, plus Zapier and an OpenAI-compatible endpoint from day one; this replaces the 2026-12-12 'build everything natively' decision, and which items go into which stage is NOT decided yet. (2) Appcast: review and merge PR #9 (feat/mobile-tbt-coop, step 0.3) first, then PR #8 (feat/appcast-feed, step 0.2) after it is updated with main, because #8 fails only on the mobile Total Blocking Time that #9 removes; the Cloudflare secrets and RELEASE_REPO have been set since 2026-11-21. (3) Site icon Q12: option B, Hum on a dark tile. (4) Phase 5: push and open a PR per stage (a group of steps), not per step; the stage grouping is NOT decided yet and step numbers stay.

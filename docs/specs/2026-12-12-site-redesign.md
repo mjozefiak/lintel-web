@@ -1,6 +1,6 @@
 # Site redesign (v7): implementation spec
 
-> **Status: Ready** (2026-12-12, declared by the author of this spec; the design and the nine decisions in "Decisions in play" are the owner's). Five questions need the owner: Q2 before step 0.10, the other four before the launch steps 5.4 and 5.5. Every other step starts on defaults that can be changed. **Step 0.3 is merged (PR #9, 2026-12-13). Step 0.2, the update feed, merges next and is urgent.** See also "What the owner has to do, and when".
+> **Status: Ready** (2026-12-12, declared by the author of this spec; the design and the nine decisions in "Decisions in play" are the owner's). Five questions need the owner: Q2 before step 0.10, the other four before the launch steps 5.4 and 5.5. Every other step starts on defaults that can be changed. **Steps 0.3 (PR #9) and 0.2 (the update feed, PR #8) are merged, both on 2026-12-13. Step 0.1 is current, then 0.4, 0.7 and 0.9.** See also "What the owner has to do, and when".
 >
 > **Supersedes:** [`docs/specs/2026-11-06-landing-page.md`](2026-11-06-landing-page.md), partially: its design, sitemap, page structure, copy and phasing. Its claims and release rules still apply where this spec does not change them.
 >
@@ -43,19 +43,19 @@ Three things make this more than a reskin:
 
 ## Current state and target
 
-| Area           | Today on `main`                                                                                                                                           | Target                                                                        |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Pages          | Home and `legal` per language (`lib/seo.ts:8`)                                                                                                            | 33 per language, from one registry                                            |
-| Slugs          | Same in both languages (`lib/seo.ts:13`)                                                                                                                  | Per-locale path map                                                           |
-| Routes         | `app/[locale]/…`                                                                                                                                          | `app/en/…` and `app/pl/…`, thin files over shared templates                   |
-| Theme          | Dark unless the visitor picks light (`app/[locale]/layout.tsx:50`, `lib/theme.ts:14`)                                                                     | System by default, with a system, light and dark control                      |
-| CSP            | One `/*` rule with every page's hashes (`scripts/lib/headers.mjs:36`)                                                                                     | One rule per page with that page's hashes                                     |
-| Release data   | `releases/latest`; a pre-release falls back to the snapshot (`lib/release.ts:86`, `:92`)                                                                  | Newest published release, betas included, with a Beta label and a changelog   |
-| Claims         | 13 claims, 4 statuses (`content/claims.ts:9`); `launchBlockers()` is tested but stops nothing (`content/claims.ts:112`)                                   | One claim per named product, a fifth status, and a gate that stops the deploy |
-| Product names  | Forbidden in copy and demos (`tests/unit/demos-content.test.ts:73`)                                                                                       | Allowed when they come from the catalog                                       |
-| Lighthouse     | Performance 0.99, others 1.0, LCP 1200 ms, on 4 URLs (`lighthouserc.mobile.cjs`)                                                                          | See "Performance budgets"                                                     |
-| Update feed    | Not served on `main`: `/appcast.xml` answers 404 (checked 2026-12-12), while the published beta already asks for it. `origin/feat/appcast-feed` serves it | Merged next, in step 0.2                                                      |
-| Mobile TBT fix | Merged on 2026-12-13 (PR #9, step 0.3).                                                                                                                   | Done in step 0.3                                                              |
+| Area           | Today on `main`                                                                                                                                                       | Target                                                                        |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Pages          | Home and `legal` per language (`lib/seo.ts:8`)                                                                                                                        | 33 per language, from one registry                                            |
+| Slugs          | Same in both languages (`lib/seo.ts:13`)                                                                                                                              | Per-locale path map                                                           |
+| Routes         | `app/[locale]/…`                                                                                                                                                      | `app/en/…` and `app/pl/…`, thin files over shared templates                   |
+| Theme          | Dark unless the visitor picks light (`app/[locale]/layout.tsx:50`, `lib/theme.ts:14`)                                                                                 | System by default, with a system, light and dark control                      |
+| CSP            | One `/*` rule with every page's hashes (`scripts/lib/headers.mjs:36`)                                                                                                 | One rule per page with that page's hashes                                     |
+| Release data   | Newest published release, betas included, no label (`lib/release.ts:104-116`); a missing `.dmg.sha256` hides the SHA line                                             | A "Beta" label and a changelog (step 0.10)                                    |
+| Claims         | 13 claims, 4 statuses (`content/claims.ts:9`); `launchBlockers()` is tested but stops nothing (`content/claims.ts:112`)                                               | One claim per named product, a fifth status, and a gate that stops the deploy |
+| Product names  | Forbidden in copy and demos (`tests/unit/demos-content.test.ts:73`)                                                                                                   | Allowed when they come from the catalog                                       |
+| Lighthouse     | Performance 0.99, others 1.0, LCP 1200 ms, on 4 URLs (`lighthouserc.mobile.cjs`)                                                                                      | See "Performance budgets"                                                     |
+| Update feed    | Served on `main`: `/appcast.xml` is the newest published release's uploaded `appcast.xml`, copied byte for byte (`scripts/lib/appcast.mjs`, merged 2026-12-13, PR #8) | Done in step 0.2                                                              |
+| Mobile TBT fix | Merged on 2026-12-13 (PR #9, step 0.3).                                                                                                                               | Done in step 0.3                                                              |
 
 ### Prior spec drift
 
@@ -64,7 +64,7 @@ Differences between the old spec and reality that this spec settles:
 - The old spec is "local models only in v1", with the fact `uploads = 0` (`content/facts.ts:40`). Card actions and providers make that false, so the fact is retired in step 0.7.
 - `gatekeeper` says the app is not notarized. It is signed and notarized since beta.1 (app scope P10). The section that shows it goes in step 2.7 and the claim in step 2.7b. Until then the owner can hide the sentence by setting `NOTARIZED=1`.
 - `release.snapshot.json` still names the repository `mjozefiak/Pounce`. The releases are in `mjozefiak/lintel`. Step 0.10 fixes it.
-- BC §2 says "non-prerelease". Owner decision 4 changes that; step 0.2 carries the new text.
+- BC §2 says "non-prerelease". Owner decision 4 changes that; step 0.2 carried the new text.
 - `paths.specs` in `.ai/agentic.config.json` is `.ai/specs`, while this repository keeps specs in `docs/specs/`. This spec stays in `docs/specs/`; the config is corrected in step 0.1.
 
 ### Evidence from the scratch build
@@ -650,7 +650,7 @@ The site has no server API. These are the contracts it reads and the files it pr
 
 ### Release data
 
-Step 0.2 merges the branch with two small text corrections (see the step). Its `scripts/lib/releases.mjs` already picks the newest published release with pre-releases included, and the download and the update feed share that rule. Step 0.10 adds:
+Step 0.2 merged the branch with two small text corrections (see the step). Its `scripts/lib/releases.mjs` already picks the newest published release with pre-releases included, and the download and the update feed share that rule. Step 0.10 adds:
 
 ```ts
 export type ReleaseInfo = {
@@ -965,7 +965,7 @@ Lighthouse moves to its own CI job with separate mobile and desktop lanes, becau
 
 **What can run in parallel:**
 
-- **0.3 is merged. 0.2 is next, then 0.1.** The numbers are kept, so this is the one place where the order is not numeric. 0.2 does not need any document of the redesign.
+- **0.2 and 0.3 are merged. 0.1 is current, then 0.4, 0.7 and 0.9.** The numbers are kept, so this is the one place where the order is not numeric. 0.2 needed no document of the redesign.
 - After 0.1: 0.7 and 0.9 run beside the main chain of phase 0. 0.2b can be built any time after 0.1. 0.10 needs 0.2 and 0.4; 0.8 and 0.11 need 0.6.
 - After 1.2: 1.3, 1.4, 1.5, 1.6 and 1.7 run side by side. 1.8 needs 1.4, 1.6 and 1.7.
 - After phase 1: 2.1 goes first, because it creates the feature template. Then 2.2 to 2.6 run side by side, and so do 3.1 to 3.7 and 4.1. 2.7b follows 2.7, and 3.8 waits for 2.7b and 3.4.
@@ -978,15 +978,15 @@ Lighthouse moves to its own CI job with separate mobile and desktop lanes, becau
 
 ### What the owner has to do, and when
 
-| Before step     | Action                                                                                                                                                                                                                                       | If it is missing                                                                                                                                                                                                                                                   |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **0.2, urgent** | Set the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (`docs/launch/cloudflare-setup.md` still lists them as open) and the variable `RELEASE_REPO=mjozefiak/lintel`, then get 0.2 reviewed and merged as the first pull request | The published beta asks `/appcast.xml` for updates and gets a 404, so its users cannot receive the next beta through the app. Without the secrets the deploy ends green but uploads nothing. With the secrets but no `RELEASE_REPO`, every production deploy fails |
-| 0.4             | Check that the token may also create preview deploys                                                                                                                                                                                         | No previews, so 0.5 and 0.10 cannot pass their exit tests                                                                                                                                                                                                          |
-| 0.10            | Answer Q2                                                                                                                                                                                                                                    | The step ships its default, the "Beta" label                                                                                                                                                                                                                       |
-| 2.7             | Compare the new home with v7                                                                                                                                                                                                                 | The step does not merge                                                                                                                                                                                                                                            |
-| 4.1 to 4.6      | Read the tone of the comparison pages                                                                                                                                                                                                        | These steps do not merge                                                                                                                                                                                                                                           |
-| 5.4             | Answer Q9, Q10 and Q11                                                                                                                                                                                                                       | The launch audit stays open                                                                                                                                                                                                                                        |
-| 5.5             | Answer Q1; afterwards set `SITE_LIVE=1`                                                                                                                                                                                                      | The site stays `noindex`                                                                                                                                                                                                                                           |
+| Before step   | Action                                                                                                                                                                                                                     | If it is missing                                                    |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| **0.2, done** | The secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` and the variable `RELEASE_REPO=mjozefiak/lintel` were set on 2026-11-21 (`docs/redesign/GATE-G4.md:45`); 0.2 was reviewed and merged as PR #8 on 2026-12-13 | Nothing: the published beta receives updates through `/appcast.xml` |
+| 0.4           | Check that the token may also create preview deploys                                                                                                                                                                       | No previews, so 0.5 and 0.10 cannot pass their exit tests           |
+| 0.10          | Answer Q2                                                                                                                                                                                                                  | The step ships its default, the "Beta" label                        |
+| 2.7           | Compare the new home with v7                                                                                                                                                                                               | The step does not merge                                             |
+| 4.1 to 4.6    | Read the tone of the comparison pages                                                                                                                                                                                      | These steps do not merge                                            |
+| 5.4           | Answer Q9, Q10 and Q11                                                                                                                                                                                                     | The launch audit stays open                                         |
+| 5.5           | Answer Q1; afterwards set `SITE_LIVE=1`                                                                                                                                                                                    | The site stays `noindex`                                            |
 
 Today's live page still says that the app is not notarized, which is no longer true. Setting `NOTARIZED=1` hides that sentence now, without waiting for this plan.
 
@@ -1004,16 +1004,16 @@ Every step is one or more commits that cite its number. Steps are pushed as one 
 - **Tests:** the gate, with no change to the site.
 - **Depends on:** 0.2, 0.3. **Done when:** `pnpm lint` is green, `main` contains this spec and `out/` is unchanged.
 
-#### Step 0.2: Land the update feed branch (risk-high, urgent, next)
+#### Step 0.2: Land the update feed branch (risk-high, merged 2026-12-13, PR #8)
 
-- **Why first:** `v0.1.0-beta.1` is published and asks `https://lintelapp.com/appcast.xml` for updates, which answered 404 on 2026-12-12. This step needs nothing from the redesign and must not wait for its large documents branch. Its pull request links to this spec on `feat/redesign-prep`.
-- **Build:** review and merge `origin/feat/appcast-feed` into `main` without redesigning it: `/appcast.xml`, the shared release rule, `RELEASE_STRICT`, the deploy guards, the new BC §1 and §2. Two corrections to its text go into the same pull request:
+- **Why first:** `v0.1.0-beta.1` is published and asks `https://lintelapp.com/appcast.xml` for updates, which answered 404 on 2026-12-12. This step needed nothing from the redesign and did not wait for its large documents branch. Its pull request links to this spec on `feat/redesign-prep`.
+- **Build:** reviewed and merged `origin/feat/appcast-feed` into `main` without redesigning it: `/appcast.xml`, the shared release rule, `RELEASE_STRICT`, the deploy guards, the new BC §1 and §2. Two corrections to its text went into the same pull request:
   - BC §2 says the button has no "beta" label or notice. Take those words out, so that the protected text does not settle Q2.
   - BC §3 names the secret `LINTEL_WEB_DEPLOY_HOOK`. The app's release workflow uses `LINTEL_WEB_DISPATCH_TOKEN` (ADR 0002). Correct the name.
 - **Files:** as on the branch (15 files, among them `scripts/lib/appcast.mjs`, `scripts/lib/releases.mjs`, `lib/release.ts`, `.github/workflows/deploy.yml`).
-- **Tests:** the branch's own, including `tests/unit/appcast.test.ts`. Step 0.3, merged first, removes the mobile blocking-time failure. Do not change the limit.
-- **Depends on:** 0.3 (merged). The owner sets the two Cloudflare secrets and the variable `RELEASE_REPO=mjozefiak/lintel` first: without the secrets nothing is uploaded, and without the variable the deploy fails.
-- **Done when:** `https://lintelapp.com/appcast.xml` is identical to the newest release's asset, compared by SHA-256.
+- **Tests:** the branch's own, including `tests/unit/appcast.test.ts`. Step 0.3, merged first, removed the mobile blocking-time failure. Do not change the limit.
+- **Depends on:** 0.3 (merged). The owner set the two Cloudflare secrets and the variable `RELEASE_REPO=mjozefiak/lintel` first: without the secrets nothing is uploaded, and without the variable the deploy fails.
+- **Done when:** `https://lintelapp.com/appcast.xml` is identical to the newest release's asset, compared by SHA-256. **Met on 2026-12-13.**
 - **Covers:** R10 (selection), R12.
 
 #### Step 0.2b: Client ID Metadata Document (risk-high)
@@ -1407,6 +1407,7 @@ Each step that changes a surface updates `BACKWARD_COMPATIBILITY.md` in the same
 - [ ] Facts, platform numbers and competitor facts were checked in the last 30 days
 - [ ] Every Polish page was read by a native speaker
 - [ ] The trademark note and the llama.cpp credit are on the legal page
+- [ ] Review `docs/` for publication before the repository becomes public (scope, estimates, vendor and logo risk notes; git history included)
 - [ ] Lighthouse passes on the deployed preview for one page per template
 - [ ] The manual pass of step 5.3 has no open blocker
 
@@ -1496,3 +1497,4 @@ Made without asking, as this spec was written unattended. Any of them can be cha
 - 2026-12-12: first version.
 - 2026-12-12: corrected after the pre-implementation audit. The findings and fixes are in `docs/redesign/PRE-IMPLEMENT-spec.md`.
 - 2026-12-12: corrected after the independent review (F1 to F25): the update feed merges first, steps 0.2b and 2.7b are new, R25 is new, Q16 to Q18 are new. See the "Resolution" table in `docs/redesign/REVIEW-phase4.md`.
+- 2026-12-13: steps 0.2 (PR #8) and 0.3 (PR #9) merged; the status line, the "Today on `main`" rows and the order are updated.
