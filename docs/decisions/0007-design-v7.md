@@ -4,7 +4,7 @@ Status: accepted (owner decisions of 2026-12-12). **Not implemented yet:** the s
 
 ## Context
 
-The live site describes an older product: one long page plus a legal page, dark unless the visitor picks light (`app/[locale]/layout.tsx:50`, `lib/theme.ts:14`). The owner accepted the v7 prototype (`docs/redesign/prototypes/v7/index.html`, gate G4).
+The live site describes an older product: one long page plus a legal page, dark unless the visitor picks light (`app/locale-layout.tsx:20`, `lib/theme.ts:14`). The owner accepted the v7 prototype (`docs/redesign/prototypes/v7/index.html`, gate G4).
 
 ## Decision
 
