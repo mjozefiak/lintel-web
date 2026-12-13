@@ -19,7 +19,7 @@ const REVEALED = '.rv, .rv-l, .rv-s';
 /** Checks each block on its own, so a failure names it. Every answer is open, and nothing is hidden. */
 async function expectAccessible(page: Page) {
   await expect(page.locator('[data-block]')).toHaveCount(BLOCKS.length);
-  for (const summary of await page.locator('summary').all()) await summary.click();
+  for (const summary of await page.locator('[data-block] summary').all()) await summary.click();
   for (const block of BLOCKS) {
     const { violations, passes } = await new AxeBuilder({ page })
       .include(`[data-block="${block}"]`)
@@ -85,7 +85,7 @@ for (const locale of ['en', 'pl'] as const)
     await page.setViewportSize({ width: 320, height: 800 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(`/${locale}/fixtures/`);
-    for (const summary of await page.locator('summary').all()) await summary.click();
+    for (const summary of await page.locator('[data-block] summary').all()) await summary.click();
     const overflow = await page.evaluate(() => {
       const width = document.documentElement.clientWidth;
       return {

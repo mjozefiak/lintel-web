@@ -32,7 +32,7 @@ for (const locale of ['en', 'pl'] as const)
     );
 
     // Questions open, and links lead to a page.
-    const question = page.locator('details').first();
+    const question = page.locator('[data-block] details').first();
     await expect(question.locator('p')).toBeHidden();
     await question.locator('summary').click();
     await expect(question.locator('p')).toBeVisible();

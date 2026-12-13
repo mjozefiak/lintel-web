@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import '@/styles/base.css';
+import '@/styles/shell.css';
 import { SplitText } from '@/components/demos/SplitText';
 import { TypedFixture } from '@/components/demos/TypedFixture';
 import { Boot } from '@/components/islands/Boot';
+import { Header } from '@/components/shell/Header';
 import { MotionControl } from '@/components/shell/MotionControl';
 import { ThemeControl } from '@/components/shell/ThemeControl';
 import { ControlButton, DownloadButton, LinkButton, MoreLink } from '@/components/ui/Button';
@@ -13,6 +15,7 @@ import { GroupedRows } from '@/components/ui/GroupedRows';
 import * as icons from '@/components/ui/icons';
 import { ReleaseLine } from '@/components/ui/ReleaseLine';
 import { SectionHead } from '@/components/ui/SectionHead';
+import { direct, menu } from '@/content/nav';
 import { pages } from '@/content/pages';
 import type { Locale } from '@/lib/i18n';
 import { pathFor } from '@/lib/seo';
@@ -41,12 +44,14 @@ function FixturesPage({ locale }: { locale: Locale }) {
     .slice(0, 4);
   return (
     <>
-      <header>
-        <div className="wrap actions">
-          <MotionControl locale={locale} />
-          <ThemeControl locale={locale} />
-        </div>
-      </header>
+      {/* The whole menu, as if every page were published. `legal` has another path in each language. */}
+      <Header
+        locale={locale}
+        page="legal"
+        download={{ href: home, beta: 'Beta' }}
+        groups={menu}
+        direct={direct}
+      />
       <main id="main">
         <section className="band" data-block="page-head" aria-labelledby="h-page">
           <div className="wrap">

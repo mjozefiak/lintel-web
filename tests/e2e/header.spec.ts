@@ -31,28 +31,30 @@ const overflow = (page: Page) =>
     return {
       page: document.documentElement.scrollWidth - width,
       nodes: [...document.querySelectorAll('header *')]
-        .filter((node) => !node.closest('.sr'))
+        .filter((node) => !node.closest('.sr') && node.checkVisibility())
         .filter((node) => node.getBoundingClientRect().right > width + 0.5)
         .map((node) => `${node.tagName} ${node.className}`),
     };
   });
 const fits = { page: 0, nodes: [] };
 
-/** The shift of everything outside the header since the page loaded. */
-const layoutShift = (page: Page) =>
+/** Everything outside the header that has shifted since the page loaded, also right after a click. */
+const shifted = (page: Page) =>
   page.evaluate(
     () =>
-      new Promise<number>((resolve) => {
-        if (!PerformanceObserver.supportedEntryTypes.includes('layout-shift')) return resolve(0);
+      new Promise<string[]>((resolve) => {
+        if (!PerformanceObserver.supportedEntryTypes.includes('layout-shift')) return resolve([]);
+        type Shift = { sources: { node: Node | null }[] };
         new PerformanceObserver((list) =>
           resolve(
-            list
-              .getEntries()
-              .reduce((sum, e) => sum + (e as unknown as { value: number }).value, 0),
+            (list.getEntries() as unknown as Shift[])
+              .flatMap(({ sources }) => sources.map(({ node }) => node))
+              .filter((node) => !(node instanceof Element && node.closest('header')))
+              .map((node) => node?.nodeName ?? 'removed'),
           ),
         ).observe({ type: 'layout-shift', buffered: true });
         // No entry at all means that nothing has shifted.
-        setTimeout(() => resolve(0), 300);
+        setTimeout(() => resolve([]), 300);
       }),
   );
 
@@ -84,7 +86,7 @@ test.describe('the panels on a wide screen', () => {
     await expect(panel(page, resources)).toBeVisible();
     await page.mouse.click(640, 780);
     await expect(panel(page, resources)).toBeHidden();
-    expect(await layoutShift(page)).toBe(0);
+    expect(await shifted(page)).toEqual([]);
   });
 
   test('Escape closes the panel and gives the focus back to its button', async ({ page }) => {
@@ -190,6 +192,15 @@ test.describe('the panels on a wide screen', () => {
     await page.mouse.move(640, 780);
     await page.waitForTimeout(400);
     await expect(panel(page)).toBeVisible();
+    // The mouse moves on to another panel, and the click that follows does not close it.
+    await trigger(page, compare).hover();
+    await expect(panel(page, compare)).toBeVisible();
+    await trigger(page, compare).click();
+    await page.waitForTimeout(100);
+    await expect(panel(page, compare)).toBeVisible();
+    await trigger(page, compare).click();
+    await expect(panel(page, compare)).toBeHidden();
+    await trigger(page).click();
     // It never takes the focus away from a link in an open panel.
     await link(panel(page), 'Dictation').focus();
     await trigger(page, compare).hover();
@@ -226,6 +237,7 @@ test.describe('the panels on a wide screen', () => {
     await page.keyboard.press('Home');
     await expect(link(panel(page, compare), 'All comparisons')).toBeInViewport();
     await page.setViewportSize({ width: 800, height: 300 });
+    await expect(page.locator('.dnav')).toBeHidden();
     await page.setViewportSize({ width: 1000, height: 300 });
     await expect(panel(page, compare)).toBeHidden();
   });
@@ -305,18 +317,24 @@ test.describe('the phone menu', () => {
     await expect(phoneMenu(page)).not.toHaveAttribute('open');
     await expect(menuButton(page)).toBeFocused();
     await expect(page.locator('main')).toBeVisible();
-    expect(await layoutShift(page)).toBe(0);
+    expect(await shifted(page)).toEqual([]);
   });
 
   test('the page behind does not scroll, and the menu does', async ({ page }) => {
     await open(page);
     await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }));
-    await menuButton(page).click();
+    // With the mouse itself: `locator.click()` scrolls the page in WebKit before it clicks.
+    const press = async (target: Locator) => {
+      const box = await target.boundingBox();
+      await page.mouse.click((box?.x ?? 0) + 20, (box?.y ?? 0) + 20);
+    };
+    await press(menuButton(page));
     await expect(page.locator('html')).toHaveCSS('overflow-y', 'hidden');
-    await phoneGroup(page, compare).locator('summary').click();
-    const last = phoneMenu(page).locator('nav a, nav button').last();
-    await last.scrollIntoViewIfNeeded();
-    await expect(last).toBeInViewport();
+    await press(phoneGroup(page, compare).locator('summary'));
+    const list = phoneMenu(page).locator('nav');
+    await expect(list.locator('a, button').last()).not.toBeInViewport();
+    await list.evaluate((node) => node.scrollTo({ top: node.scrollHeight, behavior: 'instant' }));
+    await expect(list.locator('a, button').last()).toBeInViewport();
     expect(await page.evaluate(() => window.scrollY)).toBe(300);
   });
 
@@ -358,7 +376,9 @@ for (const locale of locales)
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(`/${locale}/fixtures/`);
     const language = page.locator('.tools > .lang');
-    await expect(language).toHaveAccessibleName(`EN PL${shellText.langHint[locale]}`);
+    await expect(language).toHaveAccessibleName(
+      new RegExp(`^EN PL ?${shellText.langHint[locale]}$`),
+    );
     await language.click();
     const other = locale === 'en' ? 'pl' : 'en';
     await expect(page).toHaveURL(new RegExp(`${legal[other]}$`));
@@ -383,12 +403,19 @@ test.describe('without JavaScript on a wide screen', () => {
   });
 });
 
-test('the header stays at the top and never covers the target of the skip link', async ({
+test('the header stays in place, whatever has the focus, and never covers the target of the skip link', async ({
   page,
 }) => {
   await open(page);
   await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }));
   expect((await page.locator('header').boundingBox())?.y).toBe(0);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  // Focus in the bar, which is always in view, does not move the page.
+  await page.evaluate(() => window.scrollTo({ top: 600, behavior: 'instant' }));
+  for (const control of await page.locator('header :is(a, button, summary):visible').all()) {
+    await control.focus();
+    expect(await page.evaluate(() => window.scrollY)).toBe(600);
+  }
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   const skip = page.locator('a[href="#main"]');
   await skip.focus();

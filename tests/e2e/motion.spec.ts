@@ -11,11 +11,11 @@ const loopState = (page: Page) => expect(page.getByTestId('loop'));
 const stored = (page: Page) => page.evaluate(() => localStorage.getItem('lintel-motion'));
 
 /** Uses a control of the header. On a phone it is in the menu, which hides the rest of the page. */
-async function inHeader(page: Page, use: () => Promise<void>) {
+async function inHeader(page: Page, act: () => Promise<void>) {
   const menu = page.locator('.mnav > summary');
   const phone = await menu.isVisible();
   if (phone) await menu.click();
-  await use();
+  await act();
   if (phone) await menu.click();
 }
 const press = (page: Page, name: string) =>
