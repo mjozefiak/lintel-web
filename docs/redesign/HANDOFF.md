@@ -1,5 +1,7 @@
 # Przekazanie pracy: redesign lintel-web (2026-12-13)
 
+> **Nota z 2026-12-13 (późniejsza):** to jest zapis historyczny z 2026-12-12/13. Cztery pytania z tego pliku są już odpowiedziane (poniżej), a praca startuje z `AGENTS.md` i specu (`docs/specs/2026-12-12-site-redesign.md`) na `main`, nie z tego pliku.
+
 Fazy 0-4 są skończone, implementacja (Faza 5) nie ruszyła. Wszystko jest na branchu `feat/redesign-prep`, bez PR-a. Żaden agent już nad tym nie pracuje.
 
 ## Od czego zacząć
@@ -34,7 +36,6 @@ Pozostałe pytania mają wartości domyślne: `BACKLOG.md`, sekcja „Questions�
 - Repo aplikacji sklonować obok jako `../lintel`. Goldeny wymagają `git-lfs`: `git lfs pull --include "Tests/**/Gallery/Goldens/**"`.
 - Dokumenty i stare briefy zawierają ścieżki bezwzględne `/Users/mikolaj/Projects/lintel/...`. Przy innym układzie katalogów trzeba je przeliczyć.
 - Pamięć Claude nie przenosi się sama. Pliki z `docs/redesign/handoff-memory/` skopiować do katalogu `memory/` projektu w konfiguracji Claude na nowym komputerze albo poprosić Claude o ich przeczytanie.
-- Praca idzie przez agentów herdr (`hc`). Każdy agent musi startować z `env CLAUDE_CONFIG_DIR=<prywatny katalog konfiguracji>`, inaczej zużywa limit konta firmowego. Wzór polecenia: `handoff-memory/herdr-orchestration.md`.
 
 ## Pierwsza wiadomość do Claude
 

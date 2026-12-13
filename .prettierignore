@@ -4,6 +4,7 @@ node_modules
 pnpm-lock.yaml
 next-env.d.ts
 .ai
+.claude
 docs/prototype
 docs/redesign/prototypes
 docs/redesign/mascot*
