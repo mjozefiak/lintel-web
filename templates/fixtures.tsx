@@ -1,7 +1,12 @@
 import type { Metadata } from 'next';
 import '@/styles/base.css';
+import '@/styles/hum.css';
 import { SplitText } from '@/components/demos/SplitText';
 import { TypedFixture } from '@/components/demos/TypedFixture';
+import { Hum } from '@/components/hum/Hum';
+import { HumFixture } from '@/components/hum/HumFixture';
+import { HumSmall, SMALL_STATES } from '@/components/hum/HumSmall';
+import { HUM_STATES, HumSvg } from '@/components/hum/HumSvg';
 import { Boot } from '@/components/islands/Boot';
 import { MotionControl } from '@/components/shell/MotionControl';
 import { ThemeControl } from '@/components/shell/ThemeControl';
@@ -263,6 +268,38 @@ function FixturesPage({ locale }: { locale: Locale }) {
               details={[t.date, 'macOS 26', 'Apple silicon', t.free]}
               sha256={SHA}
             />
+          </div>
+        </section>
+
+        <section className="band" data-block="hum" aria-label="Hum">
+          <div className="wrap stack">
+            <div className="hum-seat">
+              <Hum state="done" />
+            </div>
+            <HumFixture />
+            {/* Still drawings, only to compare them with the brand files. A page has one Hum. */}
+            <div className="actions">
+              {HUM_STATES.map((state) => (
+                <div key={state} data-pose={state}>
+                  <HumSvg state={state} />
+                </div>
+              ))}
+              <div data-pose="hop" className="is-air">
+                <HumSvg />
+              </div>
+            </div>
+            <div className="actions">
+              {SMALL_STATES.map((state) => (
+                <div key={state} data-small={`32-${state}`}>
+                  <HumSmall grid={32} state={state} />
+                </div>
+              ))}
+              {(['idle', 'done'] as const).map((state) => (
+                <div key={state} data-small={`16-${state}`}>
+                  <HumSmall grid={16} state={state} />
+                </div>
+              ))}
+            </div>
           </div>
         </section>
       </main>

@@ -9,7 +9,7 @@ for (const locale of ['en', 'pl'] as const)
   }) => {
     await page.goto(`/${locale}/fixtures/`);
     const blocks = page.locator('[data-block]');
-    await expect(blocks).toHaveCount(9);
+    await expect(blocks).toHaveCount(10);
 
     // Nothing waits for a script: no text is transparent, moved away or cut off.
     // A phone does without the hint of a linked row, as in v7.
@@ -19,6 +19,8 @@ for (const locale of ['en', 'pl'] as const)
       (nodes, phone) =>
         nodes
           .filter((node) => !node.closest('.sr') && !node.closest('details > :not(summary)'))
+          // Hum holds the parts of every state, and shows those of one.
+          .filter((node) => !node.closest('.mx-hum'))
           .filter((node) => {
             const style = getComputedStyle(node);
             const dropped = phone && node.matches('a.row .row-hint');
