@@ -1,5 +1,4 @@
-import { currentMotion, subscribeMotion } from '@/lib/motion';
-import { pageShown, watch, watchPage } from '@/lib/visible';
+import { mayMove, pageShown, watch, watchMayMove, watchPage } from '@/lib/visible';
 import type { HumState } from './HumSvg';
 
 /**
@@ -7,8 +6,8 @@ import type { HumState } from './HumSvg';
  * `styles/hum.css`; this file only sets attributes, classes and four custom properties on Hum's SVG:
  *
  * - `data-state`: the pose. `data-entered`: it was set while Hum was live, so its entry plays once.
- * - `data-live`: Hum may move. Absent while motion is paused or off, off screen and in a hidden tab;
- *   then nothing is scheduled and the SVG is the still pose of its state.
+ * - `data-live`: Hum may move. Absent while motion is paused or off, in forced colours, off screen and
+ *   in a hidden tab; then nothing is scheduled and the SVG is the still pose of its state.
  * - `--lx`, `--ly` (-1 to 1): where Hum looks. `--amp` (0 to 1): the voice. `--bd`: when it blinks.
  *   ADR 0008 allows these four, through `style.setProperty` only.
  */
@@ -45,7 +44,7 @@ function madeUpVoice(ms: number): number {
 
 let current: HumEngine | null = null;
 
-/** The live Hum of this page, or `null` before it starts and on pages without one. */
+/** The live Hum of this page. `null` before it starts, so always without motion, and on pages without one. */
 export const getHum = () => current;
 
 /** Brings the server-rendered Hum to life. `Hum.tsx` calls it; everything else uses `getHum`. */
@@ -151,12 +150,12 @@ export function mountHum(hum: HTMLElement): HumEngine {
     if (live) start();
     else rest();
   }
-  const sync = () => setLive(currentMotion() === 'on' && visible && pageShown());
+  const sync = () => setLive(mayMove() && visible && pageShown());
 
   // So that Hum does not blink in step with the page load.
   svg.style.setProperty('--bd', `${(-6 * Math.random()).toFixed(2)}s`);
   const stops = [
-    subscribeMotion(sync),
+    watchMayMove(sync),
     watchPage(sync),
     watch(
       svg,

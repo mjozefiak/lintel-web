@@ -213,8 +213,12 @@ describe('the engine', () => {
       expect(svg.attributes).not.toContain('data-live');
       expect(frames.size).toBe(0);
       expect([...svg.vars.keys()]).toEqual(['--bd']);
+      // Nothing listens any more either: a pointer leaves no class and no timer.
       point(1000, 150);
+      hum.dispatchEvent(new Event('click'));
+      expect(svg.classes).toEqual(new Set());
       expect(frames.size).toBe(0);
+      expect(vi.getTimerCount()).toBe(0);
     };
     const runs = () => {
       expect(svg.attributes).toContain('data-live');
@@ -232,6 +236,10 @@ describe('the engine', () => {
     page.setReducedMotion(true);
     stopped();
     page.setReducedMotion(false);
+    runs();
+    page.setForcedColors(true);
+    stopped();
+    page.setForcedColors(false);
     runs();
   });
 
@@ -261,6 +269,9 @@ describe('the engine', () => {
     observers.show(svg as unknown as Element, true);
     point(400, 400);
     expect(svg.attributes).not.toContain('data-live');
+    expect(svg.classes).toEqual(new Set());
     expect(frames.size).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
+    expect(page.colorListeners()).toBe(0);
   });
 });

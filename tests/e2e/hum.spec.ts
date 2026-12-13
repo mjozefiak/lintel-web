@@ -125,9 +125,7 @@ for (const locale of ['en', 'pl'] as const) {
 }
 
 for (const setting of ['reduced motion', 'a stored pause'] as const)
-  test(`${setting}: Hum is still, also when its state changes or the pointer moves`, async ({
-    page,
-  }) => {
+  test(`${setting}: Hum never starts, whatever the visitor does`, async ({ page }) => {
     if (setting === 'reduced motion') await page.emulateMedia({ reducedMotion: 'reduce' });
     else await page.addInitScript(() => localStorage.setItem('lintel-motion', 'paused'));
     await page.goto('/en/fixtures/');
@@ -161,6 +159,10 @@ test('Hum moves once the engine runs, looks at the pointer and stops on Pause', 
 
   await page.evaluate(() => document.querySelector<HTMLButtonElement>('.motion-btn')?.click());
   await expect(live(page)).not.toHaveAttribute('data-live');
+  // A demo can still change its state: then Hum is the still pose of the new one.
+  await state(page, 'thinking');
+  await expect(live(page)).toHaveAttribute('data-state', 'thinking');
+  await expect(live(page).locator('.ring')).toHaveCSS('opacity', '1');
   expect(await running(page)).toBe(0);
   expect(await eyes(page)).toEqual({ x: 0, y: 0 });
   await page.evaluate(() => document.querySelector<HTMLButtonElement>('.motion-btn')?.click());
@@ -182,6 +184,7 @@ test('forced colours alone keep Hum still', async ({ page }) => {
   await page.goto('/en/fixtures/');
   await live(page).scrollIntoViewIfNeeded();
   await page.waitForTimeout(2000);
+  await expect(live(page)).not.toHaveAttribute('data-live');
   expect(await running(page)).toBe(0);
 });
 
