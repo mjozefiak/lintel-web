@@ -75,6 +75,25 @@ test('the page height does not change while scrolling, even with a wider fallbac
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(before);
 });
 
+// Here and not in blocks.spec.ts, because the cross-engine pass runs this file: Firefox uses the fallback.
+test('the reveal of the new pages hides blocks below the screen and shows them all', async ({
+  page,
+}) => {
+  await page.goto('/en/fixtures/');
+  const opacities = () =>
+    page.$$eval('.rv, .rv-l, .rv-s', (nodes) =>
+      nodes.map((node) => Number(getComputedStyle(node).opacity)),
+    );
+  await expect.poll(async () => Math.min(...(await opacities()))).toBe(0);
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y <= height; y += 300) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
+    await page.waitForTimeout(40);
+  }
+  await expect.poll(async () => Math.min(...(await opacities()))).toBe(1);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
+});
+
 test('the two tiles are the same height', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/en/');
