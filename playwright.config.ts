@@ -16,7 +16,7 @@ export default defineConfig({
     command: 'node scripts/serve.mjs',
     url: `http://127.0.0.1:${port}/en/`,
     reuseExistingServer: !process.env.CI,
-    env: { PORT: String(port) },
+    env: { PORT: String(port), E2E_FIXTURES: '1' },
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },

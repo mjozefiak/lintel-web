@@ -1,7 +1,8 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { pageById, type PageId } from '@/content/pages';
 import { locales, otherLocale, type Locale } from '@/lib/i18n';
 import { robotsFor } from '@/lib/site';
+import { THEME_COLORS } from '@/lib/theme';
 
 type Env = Record<string, string | undefined>;
 
@@ -23,7 +24,17 @@ export function languageAlternates(page: PageId): Record<string, string> {
 
 export const ogImagePath = (locale: Locale) => `/og/${locale}.png`;
 
-export const THEME_COLORS = { dark: '#161310' } as const;
+/**
+ * The theme tags of every page. The page follows the system, so there is one `theme-color` per system
+ * theme; `ThemeControl` changes both when the visitor has picked a theme.
+ */
+export const siteViewport: Viewport = {
+  colorScheme: 'dark light',
+  themeColor: [
+    { media: '(prefers-color-scheme: dark)', color: THEME_COLORS.dark },
+    { media: '(prefers-color-scheme: light)', color: THEME_COLORS.light },
+  ],
+};
 
 /**
  * Metadata for one page. URLs are paths: `metadataBase` (set in the layout from `SITE_URL`) makes them

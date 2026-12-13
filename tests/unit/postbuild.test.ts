@@ -1,5 +1,13 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, existsSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  existsSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -18,8 +26,11 @@ afterEach(() => {
 });
 
 function fixture() {
-  const dir = mkdtempSync(join(tmpdir(), 'lintel-out-'));
-  dirs.push(dir);
+  // `out/` in a folder of its own: postbuild also writes `.next/fixtures/` next to it.
+  const parent = mkdtempSync(join(tmpdir(), 'lintel-out-'));
+  dirs.push(parent);
+  const dir = join(parent, 'out');
+  mkdirSync(dir);
   const page = (body: string) =>
     `<html><head><script>boot(1)</script></head><body>${body}<script type="application/ld+json">{}</script></body></html>`;
   mkdirSync(join(dir, 'en'), { recursive: true });
@@ -102,6 +113,36 @@ describe('scripts/postbuild.mjs', () => {
     expect(headersFor(rules, '/unknown/')['content-security-policy']).toBe(
       buildCsp(inlineScriptHashes(readFileSync(join(dir, '404.html'), 'utf8'))),
     );
+  });
+
+  it('moves the test pages out of out/, with the header rules they need', () => {
+    const dir = fixture();
+    const moved = join(dir, '..', '.next', 'fixtures');
+    mkdirSync(join(moved, 'en', 'stale'), { recursive: true });
+    for (const locale of ['en', 'pl']) {
+      mkdirSync(join(dir, locale, 'fixtures'), { recursive: true });
+      writeFileSync(
+        join(dir, locale, 'fixtures', 'index.html'),
+        `<script>boot(1)</script><script>payload("${locale} test")</script>`,
+      );
+      writeFileSync(join(dir, locale, 'fixtures', 'index.txt'), 'payload');
+    }
+    // Also in a live build: no build can deploy a test page.
+    run(dir, { SITE_LIVE: '1' });
+
+    const left = readdirSync(dir, { recursive: true, encoding: 'utf8' });
+    expect(left.filter((file) => file.includes('fixtures'))).toEqual([]);
+    expect(readFileSync(join(dir, '_headers'), 'utf8')).not.toContain('fixtures');
+
+    expect(existsSync(join(moved, 'en', 'stale'))).toBe(false);
+    const rules = parseHeaders(readFileSync(join(moved, '_headers'), 'utf8'));
+    for (const locale of ['en', 'pl']) {
+      const html = readFileSync(join(moved, locale, 'fixtures', 'index.html'), 'utf8');
+      expect(existsSync(join(moved, locale, 'fixtures', 'index.txt'))).toBe(true);
+      expect(headersFor(rules, `/${locale}/fixtures/`)['content-security-policy']).toBe(
+        buildCsp(inlineScriptHashes(html)),
+      );
+    }
   });
 
   it('warns from 90 header rules and fails above 100', () => {

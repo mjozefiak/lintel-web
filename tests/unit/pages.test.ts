@@ -69,7 +69,9 @@ describe('route folders', () => {
     readdirSync(new URL(`app/${locale}/`, root), { recursive: true, encoding: 'utf8' })
       .map((file) => file.replaceAll('\\', '/'))
       .filter((file) => /(^|\/)page\.tsx$/.test(file))
-      .map((file) => file.replace(/\/?page\.tsx$/, ''));
+      .map((file) => file.replace(/\/?page\.tsx$/, ''))
+      // the test page, which `scripts/postbuild.mjs` never leaves in `out/`
+      .filter((route) => route !== 'fixtures');
   const serves = (route: string, path: string) =>
     new RegExp(`^${route.replace(/\[\w+\]/g, '[^/]+')}$`).test(path);
 

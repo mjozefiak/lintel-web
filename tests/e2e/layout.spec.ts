@@ -83,25 +83,128 @@ test('the two tiles are the same height', async ({ page }) => {
   expect(tiles[0]?.h).toBe(tiles[1]?.h);
 });
 
-test('the theme toggle switches and remembers the theme', async ({ page }) => {
-  await page.goto('/en/');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.getByRole('button', { name: 'Toggle theme' }).click();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
-  await page.reload();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+const DARK = { background: 'rgb(22, 19, 16)', tag: '#161310' };
+const LIGHT = { background: 'rgb(246, 243, 237)', tag: '#F6F3ED' };
+const COLORS = { dark: DARK, light: LIGHT };
+const oldPages = ['/en/', '/pl/', '/en/legal/', '/pl/informacje-prawne/'];
+
+/** What the page shows: its colours, the CSS `color-scheme`, and the theme tags for both systems. */
+async function expectTheme(
+  page: Page,
+  shown: 'dark' | 'light',
+  tags: { dark: string; light: string },
+) {
+  await expect(page.locator('body')).toHaveCSS('background-color', COLORS[shown].background);
+  await expect(page.locator('html')).toHaveCSS('color-scheme', shown);
+  await expect(page.locator('meta[name="color-scheme"]')).toHaveCount(1);
+  await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'dark light');
+  await expect(page.locator('meta[name="theme-color"]')).toHaveCount(2);
+  for (const system of ['dark', 'light'] as const)
+    await expect(
+      page.locator(`meta[name="theme-color"][media="(prefers-color-scheme: ${system})"]`),
+    ).toHaveAttribute('content', tags[system]);
+}
+const systemTags = { dark: DARK.tag, light: LIGHT.tag };
+const themeButton = (page: Page) =>
+  page.locator('header').getByRole('button', { name: /theme|motyw/i });
+const storedTheme = (page: Page) => page.evaluate(() => localStorage.getItem('lintel-theme'));
+
+for (const colorScheme of ['dark', 'light'] as const) {
+  test(`a ${colorScheme} system gives a ${colorScheme} page until the visitor picks a theme`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    for (const path of oldPages) {
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      await expect(page.locator('html'), path).not.toHaveAttribute('data-theme');
+      await expectTheme(page, colorScheme, systemTags);
+    }
+    // it also follows a change while the page is open
+    const other = colorScheme === 'dark' ? 'light' : 'dark';
+    await page.emulateMedia({ colorScheme: other });
+    await expectTheme(page, other, systemTags);
+  });
+
+  test(`a ${colorScheme} system gives a ${colorScheme} page without JavaScript`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, colorScheme });
+    const page = await context.newPage();
+    for (const path of [...oldPages, '/missing/', '/en/fixtures/']) {
+      await page.goto(path);
+      await expectTheme(page, colorScheme, systemTags);
+    }
+    await context.close();
+  });
+
+  test(`the theme button goes through system, light and dark on a ${colorScheme} system`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('/en/');
+    const button = themeButton(page);
+    await expect(button).toHaveAccessibleName('Theme: system. Change theme');
+    for (const theme of ['light', 'dark'] as const) {
+      await button.click();
+      const tags = { dark: COLORS[theme].tag, light: COLORS[theme].tag };
+      await expectTheme(page, theme, tags);
+      expect(await storedTheme(page)).toBe(theme);
+      // kept after a reload and on another page
+      for (const path of ['/en/', '/en/legal/', '/en/']) {
+        await page.goto(path);
+        await expect(button).toHaveAccessibleName(`Theme: ${theme}. Change theme`);
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        await expectTheme(page, theme, tags);
+      }
+    }
+    await button.click();
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme');
+    await expectTheme(page, colorScheme, systemTags);
+    expect(await storedTheme(page)).toBeNull();
+  });
+}
+
+test('?theme= wins over the stored theme for one page view and is not stored', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/en/?theme=dark');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expectTheme(page, 'dark', { dark: DARK.tag, light: DARK.tag });
+  expect(await storedTheme(page)).toBeNull();
+  await page.evaluate(() => localStorage.setItem('lintel-theme', 'dark'));
+  await page.goto('/en/?theme=light');
+  await expectTheme(page, 'light', { dark: LIGHT.tag, light: LIGHT.tag });
+  expect(await storedTheme(page)).toBe('dark');
+  await page.goto('/en/');
+  await expectTheme(page, 'dark', { dark: DARK.tag, light: DARK.tag });
 });
 
-test('the theme toggle stores the choice under the key and values of the old site', async ({
+test('with blocked storage the page follows the system and the button still works', async ({
   page,
 }) => {
-  await page.goto('/en/?theme=dark');
-  const stored = () => page.evaluate(() => localStorage.getItem('lintel-theme'));
-  expect(await stored(), '?theme= is not stored').toBeNull();
-  await page.locator('header button').click();
-  expect(await stored()).toBe('light');
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.addInitScript(() =>
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('blocked', 'SecurityError');
+      },
+    }),
+  );
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/en/');
+  await expectTheme(page, 'dark', systemTags);
+  await themeButton(page).click();
+  await expectTheme(page, 'light', { dark: LIGHT.tag, light: LIGHT.tag });
+  await page.reload();
+  await expectTheme(page, 'dark', systemTags);
+  expect(errors).toEqual([]);
+});
+
+test('a stored theme also applies to the 404 page', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addInitScript(() => localStorage.setItem('lintel-theme', 'light'));
+  await page.goto('/missing/');
+  await expect(page.locator('body')).toHaveCSS('background-color', LIGHT.background);
 });
 
 for (const theme of ['light', 'dark'] as const) {
@@ -118,7 +221,7 @@ for (const theme of ['light', 'dark'] as const) {
           document.documentElement.dataset.theme;
       }).observe(document, { childList: true, subtree: true });
     }, theme);
-    for (const path of ['/en/', '/pl/', '/en/legal/', '/pl/informacje-prawne/']) {
+    for (const path of oldPages) {
       await page.goto(path);
       const first = await page.evaluate(() => (window as unknown as { __first?: string }).__first);
       expect(first, path).toBe(theme);

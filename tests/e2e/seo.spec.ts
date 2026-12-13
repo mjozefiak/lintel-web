@@ -6,9 +6,11 @@ import {
   headersFor,
   inlineScriptHashes,
   parseHeaders,
+  scriptHash,
 } from '../../scripts/lib/headers.mjs';
 
 import { publishedPages } from '../../content/pages';
+import { BOOT_SCRIPT } from '../../lib/boot';
 import { sitemapEntries } from '../../lib/crawl';
 import { locales } from '../../lib/i18n';
 import { pathFor } from '../../lib/seo';
@@ -309,6 +311,34 @@ for (const page of pages) {
       .getByRole('button', { name: /theme|motyw/i })
       .first()
       .click();
+    expect(violations).toEqual([]);
+  });
+}
+
+test('the head script is in every page and in its CSP, and no policy allows unsafe-inline', () => {
+  const rules = parseHeaders(readFileSync(join(out, '_headers'), 'utf8'));
+  for (const path of [...pages, '/unknown/']) {
+    const file = path === '/unknown/' ? '404.html' : `${path.slice(1)}index.html`;
+    expect(readFileSync(join(out, file), 'utf8'), file).toContain(
+      `<script>${BOOT_SCRIPT}</script>`,
+    );
+    const csp = headersFor(rules, path)['content-security-policy'] ?? '';
+    expect(csp, path).toContain(scriptHash(BOOT_SCRIPT));
+    expect(csp, path).not.toContain('unsafe-inline');
+  }
+});
+
+for (const page of ['/en/fixtures/', '/pl/fixtures/']) {
+  test(`the test page ${page} is served with its own CSP and breaks no rule`, async ({
+    page: tab,
+  }) => {
+    const violations = await watchViolations(tab);
+    const response = await tab.goto(page);
+    expect(response?.status()).toBe(200);
+    const html = (await response?.text()) ?? '';
+    expect(response?.headers()['content-security-policy']).toBe(buildCsp(inlineScriptHashes(html)));
+    await tab.waitForLoadState('networkidle');
+    for (const button of await tab.getByRole('button').all()) await button.click();
     expect(violations).toEqual([]);
   });
 }
