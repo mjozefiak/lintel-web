@@ -5,8 +5,8 @@ Date: 2026-12-12. **Drafts only: no GitHub issues were created.** Source of trut
 ## Rules for every PR
 
 - `feat/` branches based on `main`; commits and the PR body cite the step number. Step numbers never change; 0.2b and 2.7b were added after the independent review.
-  - **Owner, 2026-12-13:** push and open a PR per stage (a group of steps), not per step. The stage grouping is not decided yet. 0.3 was merged as PR #9 on 2026-12-13; 0.2 stays as PR #8.
-- **0.3 is merged; 0.2 is next and urgent**, then 0.1.
+  - **Owner, 2026-12-13:** push and open a PR per stage (a group of steps), not per step. The stage grouping is not decided yet. 0.3 was merged as PR #9 on 2026-12-13; 0.2 was merged as PR #8 on 2026-12-13.
+- **0.3 and 0.2 are merged; 0.1 is current**, then 0.4, 0.7 and 0.9.
   - **Owner, 2026-12-13:** PR #9 (0.3) merges before PR #8 (0.2), because #8 fails only on the mobile blocking time that #9 removes.
 - Full gate: `pnpm lint`, `typecheck`, `test`, `build`, `test:e2e`, `lhci`, plus `pnpm size`. Docs-only PRs say so. UI PRs carry `needs-qa`. No step sets `SITE_LIVE`.
 - **Risk-high** (spec's set: 0.2, 0.2b, 0.3, 0.5, 0.6, 0.8, 2.7b, 5.5): opus plus independent review by someone else, no self-QA.
@@ -36,7 +36,7 @@ Date: 2026-12-12. **Drafts only: no GitHub issues were created.** Source of trut
 
 ### Order
 
-Rows are in execution order: 0.3 is merged, 0.2 is next, and 0.2b waits until after 1.2 because it has time to spare (it can move up to any point after 0.1; the app needs it before its F5 is released). Every dependency points to an earlier row. "Wave" is the earliest slot under the strict shared-file rule.
+Rows are in execution order: 0.3 and 0.2 are merged, 0.1 is current, and 0.2b waits until after 1.2 because it has time to spare (it can move up to any point after 0.1; the app needs it before its F5 is released). Every dependency points to an earlier row. "Wave" is the earliest slot under the strict shared-file rule.
 
 | Step | PR title                                                     | Depends on                     | Agent (model / effort) | Wave |
 | ---- | ------------------------------------------------------------ | ------------------------------ | ---------------------- | ---: |
@@ -111,9 +111,9 @@ Waves and the critical path predate the owner's 2026-12-13 decisions (0.3 merged
 - Files: `scripts/lib/{appcast,releases,feed-probe,headers}.mjs`, `scripts/{postbuild,check-feed}.mjs`, `lib/release.ts`, `deploy.yml`, BC §1–3, `AGENTS.md`, ADR 0002, cloudflare-setup (15 files on `origin/feat/appcast-feed`)
 - Tests: `appcast`, `release`, `workflows` unit tests; SHA-256 of the live `/appcast.xml` against the release asset.
 - Same PR, two text corrections: no "no beta label" wording in BC §2; secret name `LINTEL_WEB_DISPATCH_TOKEN` in BC §3.
-- **Urgent:** the published beta asks for this feed and gets a 404. Based on `main`, not on `feat/redesign-prep`. 0.3, merged first, removes the mobile blocking-time failure.
+- The published beta asked for this feed and got a 404. Based on `main`, not on `feat/redesign-prep`. 0.3, merged first, removed the mobile blocking-time failure.
 - Agent: opus / medium. Risk-high: public feed compiled into every app build. Independent review.
-- Depends on: 0.3 (merged)
+- Depends on: 0.3 (merged). Merged 2026-12-13, PR #8.
 - Parallel with: nothing
 
 **0.2b · `feat(web): OAuth client metadata document for the app`** (spec step 0.2b)
@@ -587,18 +587,18 @@ The calendar critical path is outside this repository: 5.4 needs the app's relea
 
 ### Actions
 
-| Action                                                                                                                                                                                                                | Blocks                                   | If missing                                                                                                                                                                                                                              |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **URGENT.** Set `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and variable `RELEASE_REPO=mjozefiak/lintel` (not checked whether already set), then have 0.2 reviewed and merged next (0.3 is already merged, PR #9) | 0.2, and with it every other step        | The published beta keeps getting a 404 from `/appcast.xml`, so its users cannot update to the next beta in the app. Without secrets the deploy is green but uploads nothing; with secrets and no variable every production deploy fails |
-| Check the token may create preview deploys                                                                                                                                                                            | 0.4 (and the exit tests of 0.5 and 0.10) | 0.5 and 0.10 cannot merge                                                                                                                                                                                                               |
-| Set `NOTARIZED=1` now: the live page wrongly says the app is not notarized                                                                                                                                            | Nothing; do it now                       | Wrong sentence stays until 2.7                                                                                                                                                                                                          |
-| App repository: add `LINTEL_WEB_DISPATCH_TOKEN` (`docs/launch/cloudflare-setup.md:10`; the older deploy-hook path at `:46` is for a Git-integrated project only)                                                      | No step; release-triggered rebuilds      | A release does not rebuild the site                                                                                                                                                                                                     |
-| Compare the new home with v7                                                                                                                                                                                          | 2.7                                      | Does not merge                                                                                                                                                                                                                          |
-| Read the tone of comparison pages                                                                                                                                                                                     | 4.1–4.6                                  | Do not merge                                                                                                                                                                                                                            |
-| Run or delegate the device and VoiceOver checks; native read of Polish pages                                                                                                                                          | 5.3, 5.4                                 | Launch audit stays open                                                                                                                                                                                                                 |
-| Set `SITE_LIVE=1` after 5.5 merges, deploy, run the spec's "Launch gate checklist". Never set it to test the gate                                                                                                     | Launch                                   | Site stays `noindex`                                                                                                                                                                                                                    |
-| App side: vendor registrations and questions (app scope §9, app wave 0). Submit to Google only when the home and privacy addresses are final                                                                          | 5.5, through the app                     | Names cannot ship                                                                                                                                                                                                                       |
-| App side: give the redirect addresses for the client metadata document                                                                                                                                                | 0.2b                                     | The app's F5 has no document to point to                                                                                                                                                                                                |
+| Action                                                                                                                                                                 | Blocks                                   | If missing                                                       |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------- |
+| **Done 2026-12-13.** `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and the variable `RELEASE_REPO=mjozefiak/lintel` are set, and 0.2 was reviewed and merged (PR #8) | Nothing                                  | None: the published beta receives updates through `/appcast.xml` |
+| Check the token may create preview deploys                                                                                                                             | 0.4 (and the exit tests of 0.5 and 0.10) | 0.5 and 0.10 cannot merge                                        |
+| Set `NOTARIZED=1` now: the live page wrongly says the app is not notarized                                                                                             | Nothing; do it now                       | Wrong sentence stays until 2.7                                   |
+| App repository: add `LINTEL_WEB_DISPATCH_TOKEN` (`docs/launch/cloudflare-setup.md:10`; the older deploy-hook path at `:46` is for a Git-integrated project only)       | No step; release-triggered rebuilds      | A release does not rebuild the site                              |
+| Compare the new home with v7                                                                                                                                           | 2.7                                      | Does not merge                                                   |
+| Read the tone of comparison pages                                                                                                                                      | 4.1–4.6                                  | Do not merge                                                     |
+| Run or delegate the device and VoiceOver checks; native read of Polish pages                                                                                           | 5.3, 5.4                                 | Launch audit stays open                                          |
+| Set `SITE_LIVE=1` after 5.5 merges, deploy, run the spec's "Launch gate checklist". Never set it to test the gate                                                      | Launch                                   | Site stays `noindex`                                             |
+| App side: vendor registrations and questions (app scope §9, app wave 0). Submit to Google only when the home and privacy addresses are final                           | 5.5, through the app                     | Names cannot ship                                                |
+| App side: give the redirect addresses for the client metadata document                                                                                                 | 0.2b                                     | The app's F5 has no document to point to                         |
 
 ### Questions
 
@@ -650,7 +650,7 @@ The first version of this backlog listed 13 problems. The independent review con
 - **Problem 4, the rest.** **4.2 to 4.4** also edit `content/pages.ts`, which their file lists in the spec leave out (the spec says so for all page steps in "Phasing").
 - **Problem 6.** **Some surface changes are not marked risk-high:** 0.4 (new deploy workflow), 0.7 (BC §5), 0.10 (BC §2). Extra review is recommended above.
 - **Problem 7.** **0.6 and 0.7 are very large** for one PR; 4.3 (five pages, two languages) and 4.5 are large too; 5.3 and 5.4 are open-ended. Only 2.7 was split.
-- **Problem 8.** **0.1 is a very large diff** (research, prototypes, assets, installed skills), so review it by directory.
+- **Problem 8.** **0.1 is a very large diff** (research, prototypes, assets), so review it by directory.
 - **Problem 9.** **Docs (3.6) must name settings "exactly as in the app"**, but connecting apps and most models are not built. Recheck in 5.4.
 
 ## Part 2: app work (repository `lintel`)
@@ -700,7 +700,7 @@ These are the app scope's planning estimates in focused engineer-days (S = 1–3
 | Web                                                   | App                                                                                                           |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Home, privacy and legal (2.7, 3.1, 3.8) live and true | Before Google verification is submitted (app scope §9). From then on the home and privacy addresses are fixed |
-| 0.2 update feed                                       | Already needed: the published beta points to it                                                               |
+| 0.2 update feed                                       | Served since 2026-12-13 (PR #8); the published beta points to it                                              |
 | 0.2b client metadata document                         | Live before the app's F5 is released; F5 supplies the redirect addresses                                      |
 | 3.1 privacy wording                                   | App P7 matches it                                                                                             |
 | 2.2, 2.1 copy choices                                 | App P5, P9 (app Q5)                                                                                           |
