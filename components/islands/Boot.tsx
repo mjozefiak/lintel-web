@@ -126,12 +126,28 @@ export function revealOnScroll(): () => void {
 }
 
 /**
+ * A block that takes keyboard focus is complete from then on. The stylesheet does that while the focus is
+ * there; this keeps it, so the block does not move back under the pointer when the focus leaves.
+ */
+function completeOnFocus(): () => void {
+  const complete = ({ target }: FocusEvent) => {
+    if (!(target instanceof Element) || !target.matches(':focus-visible')) return;
+    const block = target.closest(REVEALED);
+    block?.removeAttribute('data-wait');
+    block?.setAttribute('data-shown', '');
+  };
+  document.addEventListener('focusin', complete);
+  return () => document.removeEventListener('focusin', complete);
+}
+
+/**
  * Starts everything that moves on a page, once per page. Without it, without JavaScript, with motion
  * paused or off and in forced colours, the page stands in its final state.
  */
 export function Boot() {
   useEffect(() => {
-    const stops = 'IntersectionObserver' in window ? [blinkEyebrows(), revealOnScroll()] : [];
+    const stops = [completeOnFocus()];
+    if ('IntersectionObserver' in window) stops.push(blinkEyebrows(), revealOnScroll());
     if (document.readyState === 'complete') openStart();
     else window.addEventListener('load', openStart, { once: true });
     return () => {
