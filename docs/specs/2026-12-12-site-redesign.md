@@ -1,6 +1,6 @@
 # Site redesign (v7): implementation spec
 
-> **Status: Ready** (2026-12-12, declared by the author of this spec; the design and the nine decisions in "Decisions in play" are the owner's). Five questions need the owner: Q2 before step 0.10, the other four before the launch steps 5.4 and 5.5. Every other step starts on defaults that can be changed. **Steps 0.3 (PR #9) and 0.2 (the update feed, PR #8) are merged, both on 2026-12-13. Step 0.1 is current, then 0.4, 0.7 and 0.9.** See also "What the owner has to do, and when".
+> **Status: Ready** (2026-12-12, declared by the author of this spec; the design and the nine decisions in "Decisions in play" are the owner's). Five questions need the owner: Q2 before step 0.10, the other four before the launch steps 5.4 and 5.5. Every other step starts on defaults that can be changed. **Steps 0.3 (PR #9), 0.2 (the update feed, PR #8) and 0.1 (the redesign documents, PR #10) are merged, all on 2026-12-13. Steps 0.4, 0.7 and 0.9 are current; 0.4 and 0.9 are in this pull request, 0.7 follows.** See also "What the owner has to do, and when".
 >
 > **Supersedes:** [`docs/specs/2026-11-06-landing-page.md`](2026-11-06-landing-page.md), partially: its design, sitemap, page structure, copy and phasing. Its claims and release rules still apply where this spec does not change them.
 >
@@ -965,7 +965,7 @@ Lighthouse moves to its own CI job with separate mobile and desktop lanes, becau
 
 **What can run in parallel:**
 
-- **0.2 and 0.3 are merged. 0.1 is current, then 0.4, 0.7 and 0.9.** The numbers are kept, so this is the one place where the order is not numeric. 0.2 needed no document of the redesign.
+- **0.2, 0.3 and 0.1 are merged. Steps 0.4, 0.7 and 0.9 are current; 0.4 and 0.9 are in this pull request, 0.7 follows.** The numbers are kept, so this is the one place where the order is not numeric. 0.2 needed no document of the redesign.
 - After 0.1: 0.7 and 0.9 run beside the main chain of phase 0. 0.2b can be built any time after 0.1. 0.10 needs 0.2 and 0.4; 0.8 and 0.11 need 0.6.
 - After 1.2: 1.3, 1.4, 1.5, 1.6 and 1.7 run side by side. 1.8 needs 1.4, 1.6 and 1.7.
 - After phase 1: 2.1 goes first, because it creates the feature template. Then 2.2 to 2.6 run side by side, and so do 3.1 to 3.7 and 4.1. 2.7b follows 2.7, and 3.8 waits for 2.7b and 3.4.
