@@ -2,11 +2,16 @@
 // (`lib/release.ts`), run once per build by `lookup.mjs`. Owner decision of 2026-11-21: both follow the same rule, the newest PUBLISHED
 // release with an uploaded DMG, including pre-releases and excluding drafts.
 
+import { ReleaseError } from './errors.mjs';
+
 export const DEFAULT_API_BASE = 'https://api.github.com';
 export const REQUEST_TIMEOUT_MS = 15_000;
 // The largest page the GitHub API allows.
 const PER_PAGE = 100;
 const MAX_PAGES = 5;
+// Printable ASCII without white space, far longer than any GitHub token. Anything else would make
+// Node quote the whole header value in an exception.
+const TOKEN_PATTERN = /^[!-~]{1,4096}$/;
 
 /** @typedef {{ name: string, size: number, browser_download_url: string, state: string, digest?: string }} GitHubAsset */
 /** @typedef {{ tag_name: string, html_url: string, draft: boolean, prerelease: boolean, published_at: string | null, assets: GitHubAsset[] }} GitHubRelease */
@@ -18,6 +23,22 @@ const REPO_PATTERN = /^(?!\.{1,2}\/)[A-Za-z0-9_.-]+\/(?!\.{1,2}$)[A-Za-z0-9_.-]+
 /** @param {unknown} value */
 export function isValidRepo(value) {
   return typeof value === 'string' && REPO_PATTERN.test(value);
+}
+
+/**
+ * The token without surrounding white space, or `undefined` when none is set. The message of the
+ * error for an unusable one never echoes it.
+ * @param {string | undefined} value
+ */
+function checkedToken(value) {
+  const token = value?.trim();
+  if (!token) return undefined;
+  if (!TOKEN_PATTERN.test(token))
+    throw new ReleaseError(
+      'bad-token',
+      'GITHUB_TOKEN has white space, control or non-ASCII characters, or is too long',
+    );
+  return token;
 }
 
 /**
@@ -83,15 +104,17 @@ export async function* releasePages({
   fetchImpl = fetch,
 }) {
   const headers = { 'user-agent': 'lintel-web-build', accept: 'application/vnd.github+json' };
+  const checked = checkedToken(token);
   // The token goes to the real GitHub API only (never to a test or override base, never to assets).
-  if (token && apiBase === DEFAULT_API_BASE) headers.authorization = `Bearer ${token}`;
+  if (checked && apiBase === DEFAULT_API_BASE) headers.authorization = `Bearer ${checked}`;
   let url = `${apiBase}/repos/${repo}/releases?per_page=${PER_PAGE}`;
   const signal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
   for (let page = 0; page < MAX_PAGES && url; page++) {
     const response = await fetchImpl(url, { headers, signal });
-    if (!response.ok) throw new Error(`${url} answered ${response.status}`);
+    if (!response.ok) throw new ReleaseError('http-status', `${url} answered ${response.status}`);
     const releases = await response.json();
-    if (!Array.isArray(releases)) throw new Error('the GitHub releases list is not an array');
+    if (!Array.isArray(releases))
+      throw new ReleaseError('bad-response', 'the GitHub releases list is not an array');
     yield releases;
     const next = nextLink(response.headers.get('link'));
     url = next && new URL(next).origin === new URL(apiBase).origin ? next : '';

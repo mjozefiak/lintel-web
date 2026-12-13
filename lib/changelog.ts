@@ -1,3 +1,4 @@
+import { ReleaseError, safeError } from '../scripts/lib/errors.mjs';
 import type { ReleaseFetch } from '../scripts/lib/releases.mjs';
 import { getReleaseData, loadReleaseData } from './release';
 
@@ -51,7 +52,7 @@ function parseInline(line: string): Inline[] {
 /** Parse the app's Keep a Changelog format into data for React text nodes and HTTPS anchors. */
 export function parseChangelog(markdown: string): ChangelogEntry[] {
   if (Buffer.byteLength(markdown, 'utf8') > MAX_CHANGELOG_BYTES)
-    throw new Error('CHANGELOG.md exceeds the size limit');
+    throw new ReleaseError('bad-response', 'CHANGELOG.md exceeds the size limit');
 
   const entries: ChangelogEntry[] = [];
   let current: ChangelogEntry | undefined;
@@ -134,7 +135,10 @@ export function parseChangelog(markdown: string): ChangelogEntry[] {
 
 async function readMarkdown(response: Response): Promise<string> {
   if (Number(response.headers.get('content-length')) > MAX_CHANGELOG_BYTES || !response.body)
-    throw new Error('CHANGELOG.md has no readable body within the size limit');
+    throw new ReleaseError(
+      'bad-response',
+      'CHANGELOG.md has no readable body within the size limit',
+    );
   const reader = response.body.getReader();
   const decoder = new TextDecoder('utf-8', { fatal: true });
   let bytes = 0;
@@ -144,7 +148,8 @@ async function readMarkdown(response: Response): Promise<string> {
       const { done, value } = await reader.read();
       if (done) return markdown + decoder.decode();
       bytes += value.byteLength;
-      if (bytes > MAX_CHANGELOG_BYTES) throw new Error('CHANGELOG.md exceeds the size limit');
+      if (bytes > MAX_CHANGELOG_BYTES)
+        throw new ReleaseError('bad-response', 'CHANGELOG.md exceeds the size limit');
       markdown += decoder.decode(value, { stream: true });
     }
   } catch (error) {
@@ -162,19 +167,22 @@ async function readChangelog(
 ): Promise<ChangelogEntry[]> {
   try {
     const { changelogAsset } = await releaseData;
-    if (!changelogAsset) throw new Error('the selected release has no uploaded CHANGELOG.md');
+    if (!changelogAsset)
+      throw new ReleaseError('bad-release', 'the selected release has no uploaded CHANGELOG.md');
     if (changelogAsset.size > MAX_CHANGELOG_BYTES)
-      throw new Error('CHANGELOG.md exceeds the size limit');
+      throw new ReleaseError('bad-response', 'CHANGELOG.md exceeds the size limit');
     const response = await fetchImpl(changelogAsset.browser_download_url, {
       headers: { 'user-agent': 'lintel-web-build' },
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
-    if (!response.ok) throw new Error(`CHANGELOG.md answered ${response.status}`);
+    if (!response.ok)
+      throw new ReleaseError('http-status', `CHANGELOG.md answered ${response.status}`);
     const entries = parseChangelog(await readMarkdown(response));
-    if (entries.length === 0) throw new Error('CHANGELOG.md has no published version headings');
+    if (entries.length === 0)
+      throw new ReleaseError('bad-response', 'CHANGELOG.md has no published version headings');
     return entries;
   } catch (error) {
-    warn(`[changelog] ${(error as Error).message}`);
+    warn(`[changelog] ${safeError(error).message}`);
     return [];
   }
 }

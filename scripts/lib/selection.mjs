@@ -2,6 +2,7 @@
 // download (`lib/release.ts`) and the update feed (`appcast.mjs`) only read it. No network here.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { ReleaseError } from './errors.mjs';
 
 export const SELECTION_FILE = '.release/selection.json';
 
@@ -60,10 +61,16 @@ function githubUrl(value) {
  */
 export function downloadLinks(release, dmg) {
   if (!release.tag_name || !release.html_url || typeof release.prerelease !== 'boolean')
-    throw new Error('the selected release is missing tag, notes URL or pre-release status');
+    throw new ReleaseError(
+      'bad-release',
+      'the selected release is missing tag, notes URL or pre-release status',
+    );
   const notesUrl = githubUrl(release.html_url);
   const dmgUrl = githubUrl(dmg.browser_download_url);
   if (!notesUrl || !dmgUrl)
-    throw new Error('the selected release notes and download URLs must use https://github.com');
+    throw new ReleaseError(
+      'bad-release',
+      'the selected release notes and download URLs must use https://github.com',
+    );
   return { notesUrl, dmgUrl };
 }

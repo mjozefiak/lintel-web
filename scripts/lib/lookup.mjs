@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { APPCAST_ASSET, MAX_FEED_BYTES } from './appcast.mjs';
+import { ReleaseError, safeError } from './errors.mjs';
 import {
   REQUEST_TIMEOUT_MS,
   isValidRepo,
@@ -19,7 +20,8 @@ const ASSET_HEADERS = { 'user-agent': 'lintel-web-build' };
  * Looks the releases of `env.GITHUB_REPO` up once and writes what the build needs to the selection
  * file, replacing any earlier one. Without a usable repository it makes no request and writes
  * nothing. With `RELEASE_STRICT=1` any failure throws; otherwise it is written to the file, and the
- * reader it concerns decides: the download uses the snapshot, the feed fails the build.
+ * reader it concerns decides: the download uses the snapshot, the feed fails the build. Only the
+ * message `safeError` makes of a failure is thrown, printed or written.
  * @param {Record<string, string | undefined>} env
  * @param {{ fetchImpl?: import('./releases.mjs').ReleaseFetch, log?: (m: string) => void }} [options]
  */
@@ -34,7 +36,8 @@ export async function writeSelection(env, { fetchImpl = fetch, log = console.log
   const attempt = async (work) => {
     try {
       return await work();
-    } catch (error) {
+    } catch (failure) {
+      const error = safeError(failure);
       if (env.RELEASE_STRICT === '1') throw error;
       log(`[release] ${error.message}`);
       return { error: error.message };
@@ -104,7 +107,8 @@ async function downloadFeed(candidates, fetchImpl) {
 
 async function download(release, asset, fetchImpl) {
   if (typeof asset.size === 'number' && asset.size > MAX_FEED_BYTES)
-    throw new Error(
+    throw new ReleaseError(
+      'bad-feed',
       `${APPCAST_ASSET} of ${release.tag_name} is ${asset.size} bytes (limit ${MAX_FEED_BYTES})`,
     );
   // No token: the asset URL is public.
@@ -112,20 +116,35 @@ async function download(release, asset, fetchImpl) {
     headers: { 'user-agent': 'lintel-web-build' },
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
-  if (!response.ok) throw new Error(`${asset.browser_download_url} answered ${response.status}`);
+  if (!response.ok)
+    throw new ReleaseError(
+      'http-status',
+      `${asset.browser_download_url} answered ${response.status}`,
+    );
   const bytes = Buffer.from(await response.arrayBuffer());
-  if (bytes.length === 0) throw new Error(`${APPCAST_ASSET} of ${release.tag_name} is empty`);
+  if (bytes.length === 0)
+    throw new ReleaseError('bad-feed', `${APPCAST_ASSET} of ${release.tag_name} is empty`);
   if (bytes.length > MAX_FEED_BYTES)
-    throw new Error(`${APPCAST_ASSET} of ${release.tag_name} is over ${MAX_FEED_BYTES} bytes`);
+    throw new ReleaseError(
+      'bad-feed',
+      `${APPCAST_ASSET} of ${release.tag_name} is over ${MAX_FEED_BYTES} bytes`,
+    );
   if (typeof asset.size === 'number' && bytes.length !== asset.size)
-    throw new Error(
+    throw new ReleaseError(
+      'bad-feed',
       `${APPCAST_ASSET} of ${release.tag_name} is ${bytes.length} bytes, GitHub reports ${asset.size}`,
     );
   const digest =
     typeof asset.digest === 'string' ? asset.digest.match(/^sha256:([0-9a-f]{64})$/i) : null;
   if (typeof asset.digest === 'string' && !digest)
-    throw new Error(`${APPCAST_ASSET} of ${release.tag_name} has an unsupported digest`);
+    throw new ReleaseError(
+      'bad-feed',
+      `${APPCAST_ASSET} of ${release.tag_name} has an unsupported digest`,
+    );
   if (digest && createHash('sha256').update(bytes).digest('hex') !== digest[1]?.toLowerCase())
-    throw new Error(`${APPCAST_ASSET} of ${release.tag_name} does not match its SHA-256 digest`);
+    throw new ReleaseError(
+      'bad-feed',
+      `${APPCAST_ASSET} of ${release.tag_name} does not match its SHA-256 digest`,
+    );
   return bytes;
 }

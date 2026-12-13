@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { promisify } from 'node:util';
+import { inspect, promisify } from 'node:util';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadChangelog } from '@/lib/changelog';
 import { fromSnapshot, loadRelease, type ReleaseFetch } from '@/lib/release';
@@ -121,7 +121,7 @@ describe('failed lookup', () => {
   ];
 
   it.each(failing)('stops a strict build when %s fails', async (_what, fetchImpl) => {
-    await expect(lookup(strict, fetchImpl)).rejects.toThrow('network down');
+    await expect(lookup(strict, fetchImpl)).rejects.toThrow('request-failed (Error)');
   });
 
   it('stops a strict build at the lookup on a release it cannot offer', async () => {
@@ -136,9 +136,9 @@ describe('failed lookup', () => {
     const warn = vi.fn();
     expect(await loadRelease(built, warn)).toEqual(fromSnapshot(env));
     expect(warn).toHaveBeenCalledExactlyOnceWith(
-      '[release] network down: using release.snapshot.json.',
+      '[release] request-failed (Error): using release.snapshot.json.',
     );
-    expect(() => readAppcast(built, warn)).toThrow('network down');
+    expect(() => readAppcast(built, warn)).toThrow('request-failed (Error)');
   });
 
   it('keeps a checksum failure to the download and a feed failure to the feed', async () => {
@@ -146,7 +146,117 @@ describe('failed lookup', () => {
     expect((await loadRelease(sums, vi.fn())).source).toBe('snapshot');
     const feed = await lookup(env, failing[2]![1]);
     expect((await loadRelease(feed, vi.fn())).source).toBe('github');
-    expect(() => readAppcast(feed, vi.fn())).toThrow('network down');
+    expect(() => readAppcast(feed, vi.fn())).toThrow('request-failed (Error)');
+  });
+});
+
+describe('secrets and request errors', () => {
+  // Synthetic. The newline makes Node quote the whole header value in its exception.
+  const token = 'ghp_SYNTHETIC0000\nSECRETTAIL1111';
+  const parts = ['SYNTHETIC0000', 'SECRETTAIL1111'];
+  const expectNoToken = (text: string) => {
+    for (const part of parts) expect(text).not.toContain(part);
+  };
+  it.each([
+    ['a newline', token],
+    ['a space', 'ghp_SYNTHETIC0000 SECRETTAIL1111'],
+    ['a control character', 'ghp_SYNTHETIC0000\u0001SECRETTAIL1111'],
+    ['a non-ASCII character', 'ghp_SYNTHETIC0000€SECRETTAIL1111'],
+    ['an absurd length', `ghp_SYNTHETIC0000${'x'.repeat(5000)}SECRETTAIL1111`],
+  ])('refuses a token with %s before any request, without echoing it', async (_what, bad) => {
+    const fetchImpl = vi.fn<ReleaseFetch>();
+    const output: string[] = [];
+    const log = (message: string) => output.push(message);
+    const built = { ...env, GITHUB_TOKEN: bad, RELEASE_SELECTION_FILE: selectionFile() };
+    await writeSelection(built, { fetchImpl, log });
+    await loadRelease(built, log);
+    expect(() => readAppcast(built, log)).toThrow('bad-token');
+    const thrown = await writeSelection(
+      { ...built, RELEASE_STRICT: '1' },
+      { fetchImpl, log },
+    ).catch((error: Error) => error);
+    expect(thrown).toMatchObject({ message: expect.stringContaining('bad-token') });
+    expectNoToken(inspect(thrown, { depth: 5 }));
+    await writeSelection(built, { fetchImpl, log });
+    expectNoToken(output.join('\n'));
+    expectNoToken(readFileSync(built.RELEASE_SELECTION_FILE, 'utf8'));
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('uses a token with surrounding white space, as a secret pasted with a newline has', async () => {
+    const fetchImpl = vi.fn<ReleaseFetch>(async () => Response.json([]));
+    await lookup({ ...env, GITHUB_TOKEN: ' ghp_padded\n' }, fetchImpl);
+    expect(fetchImpl.mock.calls[0]?.[1]?.headers?.authorization).toBe('Bearer ghp_padded');
+  });
+
+  it.each(['', '1'])(
+    'keeps the token out of the script output and file (RELEASE_STRICT=%j)',
+    async (mode) => {
+      const mock = `globalThis.fetch = async (url, init) => { new Request(url, init); return Response.json([]); };`;
+      const RELEASE_SELECTION_FILE = selectionFile();
+      const result = await promisify(execFile)(
+        'node',
+        [
+          '--import',
+          `data:text/javascript,${encodeURIComponent(mock)}`,
+          'scripts/lookup-release.mjs',
+        ],
+        {
+          env: {
+            ...process.env,
+            ...env,
+            GITHUB_TOKEN: token,
+            RELEASE_STRICT: mode,
+            RELEASE_SELECTION_FILE,
+          },
+        },
+      ).then(
+        ({ stdout, stderr }) => ({ code: 0, stdout, stderr }),
+        (error: { code: number; stdout: string; stderr: string }) => error,
+      );
+      expect(result.code).toBe(mode ? 1 : 0);
+      expect(result.stdout + result.stderr).toContain('bad-token');
+      expectNoToken(result.stdout + result.stderr);
+      if (!mode) expectNoToken(readFileSync(RELEASE_SELECTION_FILE, 'utf8'));
+    },
+  );
+
+  const quoting = () =>
+    Object.assign(new TypeError(`bad header Bearer ${parts.join(' ')}`), {
+      cause: Object.assign(new Error(parts.join(' ')), { code: 'ECONNRESET' }),
+    });
+  const answers: ReleaseFetch = async (url) =>
+    url === 'https://x.test/sha' ? new Response(sha) : Response.json([release('1.0.0')]);
+  const throwingAt = (target: string): ReleaseFetch => {
+    return async (url) => {
+      if (url.includes(target)) throw quoting();
+      return answers(url);
+    };
+  };
+  it.each([
+    ['the listing', throwingAt('api.github.com')],
+    ['the checksum download', throwingAt('x.test/sha')],
+    ['the feed download', throwingAt('x.test/appcast.xml')],
+    ['the listing body', (async () => new Response(`<${parts[0]}`)) as ReleaseFetch],
+  ])('never passes on the exception text of %s', async (_what, fetchImpl) => {
+    const output: string[] = [];
+    const built = { ...env, RELEASE_SELECTION_FILE: selectionFile() };
+    await writeSelection(built, { fetchImpl, log: (message) => output.push(message) });
+    const thrown = await writeSelection(
+      { ...built, RELEASE_STRICT: '1' },
+      { fetchImpl, log: () => {} },
+    ).catch((error: Error) => error);
+    await writeSelection(built, { fetchImpl, log: () => {} });
+    expect(thrown).toMatchObject({ message: expect.stringMatching(/^request-failed \(/) });
+    expectNoToken(inspect(thrown, { depth: 5 }));
+    expectNoToken(output.join('\n'));
+    expectNoToken(readFileSync(built.RELEASE_SELECTION_FILE, 'utf8'));
+  });
+
+  it('keeps the system error code of a failed request', async () => {
+    await expect(lookup(strict, throwingAt('api.github.com'))).rejects.toThrow(
+      'request-failed (TypeError, ECONNRESET)',
+    );
   });
 });
 

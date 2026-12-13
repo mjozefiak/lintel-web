@@ -191,7 +191,7 @@ describe('update feed', () => {
     const boom = vi.fn(async () => {
       throw new Error('offline');
     });
-    await expect(load([], { fetchImpl: boom })).rejects.toThrow(/offline/);
+    await expect(load([], { fetchImpl: boom })).rejects.toThrow(/request-failed/);
   });
 
   it('fails when the download does not match the size or digest GitHub reports', async () => {

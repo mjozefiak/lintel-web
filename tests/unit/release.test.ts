@@ -133,7 +133,7 @@ describe('loadRelease', () => {
     const info = await buildRelease(env, fakeFetch({ [api]: new Error('network down') }), warn);
     expect(info.source).toBe('snapshot');
     expect(info.repo).toBe('o/r');
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('network down'));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('request-failed (Error)'));
   });
 
   it('falls back when GitHub answers with an error status', async () => {
@@ -289,7 +289,7 @@ describe('strict mode (RELEASE_STRICT=1)', () => {
     await expect(buildRelease(strict, fakeFetch({}), vi.fn())).rejects.toThrow(/404|answered/);
     await expect(
       buildRelease(strict, fakeFetch({ [api]: new Error('network down') }), vi.fn()),
-    ).rejects.toThrow(/network down/);
+    ).rejects.toThrow(/request-failed/);
     await expect(
       buildRelease(strict, fakeFetch({ [api]: { not: 'an array' } }), vi.fn()),
     ).rejects.toThrow(/not an array/);
