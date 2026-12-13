@@ -1,6 +1,6 @@
 # Propozycja: start etapami i PR-y etapowe strony
 
-Data: 2026-12-13. Analiza tylko do odczytu. `lintel-web` czytałem na `feat/redesign-prep`. W trakcie analizy doszły trzy commity z dokumentami (`f28bdba`, `02c3282`, `667ffc9`, 10:03–10:09), więc wszystkie numery linii sprawdziłem ponownie na `667ffc9`. Repozytorium aplikacji czytałem na commicie `15c7768d`. Krok 0.3 jest już zmergowany jako PR #9 (`fcb3f2e` na `origin/main`, BL:8).
+Data: 2026-12-13. Analiza tylko do odczytu. `lintel-web` czytałem na `feat/redesign-prep`. **Nota z 2026-12-13:** PR #8 (krok 0.2, update feed) został zmergowany 2026-12-13; analiza poniżej opisuje stan przed tym merge'em. W trakcie analizy doszły trzy commity z dokumentami (`f28bdba`, `02c3282`, `667ffc9`, 10:03–10:09), więc wszystkie numery linii sprawdziłem ponownie na `667ffc9`. Repozytorium aplikacji czytałem na commicie `15c7768d`. Krok 0.3 jest już zmergowany jako PR #9 (`fcb3f2e` na `origin/main`, BL:8).
 
 Skróty używane w cytatach:
 
@@ -9,7 +9,7 @@ Skróty używane w cytatach:
 - **BL** = `docs/redesign/BACKLOG.md`
 - **ADR10** = `docs/decisions/0010-shown-as-available-and-launch-gate.md`
 - **EN / PL** = `docs/redesign/copy/home.en.md` / `docs/redesign/copy/home.pl.md`
-- **AS** = spec akcji aplikacji `/Users/mjozefiak/DeveloperTools/lintel/lintel/.ai/specs/2026-12-09-post-meeting-actions.md`
+- **AS** = spec akcji aplikacji `.ai/specs/2026-12-09-post-meeting-actions.md` (repozytorium `lintel`)
 
 ## Podsumowanie
 

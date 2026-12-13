@@ -12,18 +12,26 @@ for (const locale of ['en', 'pl'] as const)
     await expect(blocks).toHaveCount(10);
 
     // Nothing waits for a script: no text is transparent, moved away or cut off.
-    const hidden = await page.$$eval('[data-block] *', (nodes) =>
-      nodes
-        .filter((node) => !node.closest('.sr') && !node.closest('details > :not(summary)'))
-        // Hum holds the parts of every state, and shows those of one.
-        .filter((node) => !node.closest('.mx-hum'))
-        .filter((node) => {
-          const style = getComputedStyle(node);
-          return (
-            style.opacity !== '1' || style.visibility !== 'visible' || style.display === 'none'
-          );
-        })
-        .map((node) => `${node.tagName} ${node.className}`),
+    // A phone does without the hint of a linked row, as in v7.
+    const phone = (page.viewportSize()?.width ?? 0) < 640;
+    const hidden = await page.$$eval(
+      '[data-block] *',
+      (nodes, phone) =>
+        nodes
+          .filter((node) => !node.closest('.sr') && !node.closest('details > :not(summary)'))
+          // Hum holds the parts of every state, and shows those of one.
+          .filter((node) => !node.closest('.mx-hum'))
+          .filter((node) => {
+            const style = getComputedStyle(node);
+            const dropped = phone && node.matches('a.row .row-hint');
+            return (
+              style.opacity !== '1' ||
+              style.visibility !== 'visible' ||
+              (style.display === 'none' && !dropped)
+            );
+          })
+          .map((node) => `${node.tagName} ${node.className}`),
+      phone,
     );
     expect(hidden).toEqual([]);
     await expect(page.locator('.rv, .rv-l, .rv-s').first()).toHaveCSS('transform', 'none');

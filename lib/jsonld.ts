@@ -31,7 +31,7 @@ function breadcrumbs(
 /**
  * Home page graph: Organization, WebSite, SoftwareApplication, FAQPage, BreadcrumbList. Release facts
  * (`softwareVersion`, `downloadUrl`, `sameAs`) are only emitted when they came from a real GitHub
- * release; the committed snapshot is placeholder data and must never reach search engines.
+ * release fetched during the build.
  */
 export function homeGraph(args: {
   site: string;

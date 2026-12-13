@@ -41,7 +41,7 @@ Git integration needs the Cloudflare GitHub app authorized in the dashboard, whi
 
 - The build never gets `SITE_LIVE`, so a preview is always `noindex`. Previews are public to anyone who has the address.
 - `RELEASE_STRICT` is not set. Production sets it so that a deploy never replaces the live site with the placeholder download next to a newer update feed; a preview replaces nothing and no installed app reads its feed. When the download data cannot be read, the preview shows the snapshot and the build log says so (the update feed step still fails the build on a GitHub error).
-- The job uses the same two Cloudflare secrets as the deploy, and the token permission **Cloudflare Pages > Edit** covers both. The secrets reach only the upload step, but anyone who can push a branch here can change the workflow, so push access means access to the token. Dependabot runs get no secrets and end green without a preview.
+- The upload job uses the same two Cloudflare secrets as the deploy, and the token permission **Cloudflare Pages > Edit** covers both. The pull request's code is built in a separate job that has neither; the upload job takes the built `out/` as a run artifact and runs no repository code. The secrets reach only the upload step, but anyone who can push a branch here can change the workflow, so push access means access to the token. Dependabot runs get no secrets and end green without a preview.
 - Nothing deletes old previews; remove them in the Pages project, Deployments.
 
 ## Update feed and deploy guards

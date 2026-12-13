@@ -26,6 +26,13 @@ describe('design tokens', () => {
     expect(chosen).toContain('--text-primary: #191610;');
   });
 
+  // Dark and theme-independent tokens share `:root`, where the later one would win silently.
+  it('rejects a theme-independent token that has the name of a themed one', async () => {
+    const changed = source();
+    changed.border.hairline = { $type: 'border', ...changed.border.dark.hairline };
+    await expect(generate(changed)).rejects.toThrow('Duplicate name: --border-hairline');
+  });
+
   it('rejects a theme that lacks a token of the other one', async () => {
     const changed = source();
     delete changed.color.light.text.primary;
