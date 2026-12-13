@@ -7,7 +7,7 @@ import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadAppcast } from './lib/appcast.mjs';
 import { isValidRepo } from './lib/releases.mjs';
-import { sitePaths } from '../lib/pages.ts';
+import { sitePaths } from '../content/pages.ts';
 import {
   buildCsp,
   buildHeaders,

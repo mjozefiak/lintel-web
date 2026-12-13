@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { APPCAST_CACHE, loadAppcast, selectNewestRelease } from '../../scripts/lib/appcast.mjs';
 import { probeFeed } from '../../scripts/lib/feed-probe.mjs';
 import { buildHeaders, headersFor, parseHeaders } from '../../scripts/lib/headers.mjs';
-import { sitePaths } from '@/lib/pages';
+import { sitePaths } from '@/content/pages';
 
 const run = promisify(execFile);
 const script = new URL('../../scripts/postbuild.mjs', import.meta.url).pathname;

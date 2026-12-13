@@ -16,7 +16,7 @@ async function walk(dir) {
   return files.flat();
 }
 
-/** `page` is a directory below `out/` such as `en` or `pl/legal`. */
+/** `page` is a directory below `out/` such as `en` or `pl/informacje-prawne`. */
 export async function measure(page = 'en') {
   const html = await readFile(join(out, page, 'index.html'));
   const text = html.toString();
@@ -56,6 +56,9 @@ export async function measure(page = 'en') {
   };
 }
 
+/** The published pages (a unit test compares this list with `content/pages.ts`). */
+export const SIZE_PAGES = ['en', 'pl', 'en/legal', 'pl/informacje-prawne'];
+
 /** Byte budgets (ADR 0001): gzip sizes of what the browser must load for one page. */
 export const BUDGETS = {
   html: 80 * 1024,
@@ -74,7 +77,7 @@ export function budgetProblems(measured, budgets = BUDGETS) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const check = process.argv.includes('--check');
   let failed = false;
-  for (const page of ['en', 'pl', 'en/legal', 'pl/legal']) {
+  for (const page of SIZE_PAGES) {
     const m = await measure(page);
     console.log(
       `/${page}/  html ${kb(m.html)} gz | eager JS ${kb(m.eagerJs)} gz | eager CSS ${kb(m.eagerCss)} gz | lazy JS ${kb(m.lazyJs)} gz (largest chunk ${kb(m.largestLazyChunk)})`,

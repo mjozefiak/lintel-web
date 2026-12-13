@@ -1,16 +1,12 @@
 import { en } from '@/content/en';
 import { pl } from '@/content/pl';
 import type { Messages } from '@/content/messages';
-import { locales, type Locale } from '@/lib/pages';
 
-export { locales, type Locale };
+export const locales = ['en', 'pl'] as const;
+export type Locale = (typeof locales)[number];
 export const defaultLocale: Locale = 'en';
 
 const catalog: Record<Locale, Messages> = { en, pl };
-
-export function isLocale(value: string): value is Locale {
-  return (locales as readonly string[]).includes(value);
-}
 
 export function getMessages(locale: Locale): Messages {
   return catalog[locale];

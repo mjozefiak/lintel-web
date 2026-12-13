@@ -8,13 +8,15 @@ import {
   parseHeaders,
 } from '../../scripts/lib/headers.mjs';
 
+import { publishedPages } from '../../content/pages';
 import { sitemapEntries } from '../../lib/crawl';
-import { sitePaths } from '../../lib/pages';
+import { locales } from '../../lib/i18n';
+import { pathFor } from '../../lib/seo';
 
 const out = join(process.cwd(), 'out');
 // The public URLs (BC §1), written out on purpose: a moved URL has to change this table.
 const home = { en: '/en/', pl: '/pl/' };
-const legal = { en: '/en/legal/', pl: '/pl/legal/' };
+const legal = { en: '/en/legal/', pl: '/pl/informacje-prawne/' };
 const publicUrls = [home, legal].flatMap(({ en, pl }) => [
   { locale: 'en' as const, url: en, other: pl, en, pl },
   { locale: 'pl' as const, url: pl, other: en, en, pl },
@@ -93,7 +95,7 @@ test.describe('built output', () => {
       const types = parsed
         .flatMap((d) => d['@graph'] ?? [d])
         .map((n: { '@type': string }) => n['@type']);
-      if (page.endsWith('legal/')) expect(types).toEqual(['BreadcrumbList']);
+      if (page === legal.en || page === legal.pl) expect(types).toEqual(['BreadcrumbList']);
       else
         expect(types).toEqual([
           'Organization',
@@ -121,6 +123,30 @@ test.describe('built output', () => {
     const urls = sitemapEntries('https://lintelapp.com').map((e) => new URL(e.url).pathname);
     expect(urls.sort()).toEqual([...pages].sort());
     for (const path of urls) expect(existsSync(join(out, path, 'index.html')), path).toBe(true);
+  });
+
+  test('builds exactly the published pages of the registry, plus / and the 404 page', () => {
+    const registry = publishedPages.flatMap((p) => locales.map((l) => pathFor(l, p.id)));
+    expect(registry.sort()).toEqual([...pages].sort());
+    const built = readdirSync(out, { recursive: true, encoding: 'utf8' })
+      .filter((f) => f.endsWith('.html'))
+      .map((f) => `/${f.replace(/index\.html$/, '')}`);
+    expect(built.sort()).toEqual([...pages, '/', '/404.html'].sort());
+  });
+
+  test("links no other template's stylesheet", () => {
+    // The stylesheets of the old pages, each with a rule that only it has.
+    const marker = { home: '.nw .lights', legal: '.legal .lead' };
+    const css = (page: string) =>
+      [...read(page).matchAll(/href="(\/_next\/static\/[^"]+\.css)"/g)]
+        .map((m) => readFileSync(join(out, m[1] ?? ''), 'utf8'))
+        .join('\n');
+    for (const locale of ['en', 'pl'] as const) {
+      expect(css(home[locale])).toContain(marker.home);
+      // both old pages share app/globals.css, which holds the legal rules; only home has the demos
+      expect(css(legal[locale])).toContain(marker.legal);
+      expect(css(legal[locale])).not.toContain(marker.home);
+    }
   });
 
   test('does not publish the 404 page under a URL that answers 200', () => {
@@ -383,21 +409,49 @@ test('serves a bilingual noindex 404 with a 404 status', async ({ page }) => {
   await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/);
 });
 
+for (const from of ['/pl/legal/', '/pl/legal']) {
+  test(`redirects ${from} to ${legal.pl} with a 301`, async ({ request, page }) => {
+    const response = await request.get(from, { maxRedirects: 0 });
+    expect(response.status()).toBe(301);
+    expect(response.headers().location).toBe(legal.pl);
+    const landed = await page.goto(from);
+    expect(landed?.status()).toBe(200);
+    await expect(page).toHaveURL(new RegExp(`${legal.pl}$`));
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Informacje prawne');
+  });
+}
+
+test('answers 404 for a path of the other language and for an unpublished page', async ({
+  request,
+}) => {
+  for (const path of [
+    '/pl/vs/',
+    '/en/porownania/',
+    '/en/informacje-prawne/',
+    '/en/vs/',
+    '/pl/porownania/',
+    '/en/privacy/',
+  ])
+    expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(404);
+});
+
 for (const locale of ['en', 'pl'] as const) {
-  test(`/${locale}/legal/ exists, is linked from the footer of /${locale}/ and links the third-party notices`, async ({
+  test(`${legal[locale]} exists, is linked from the footer of /${locale}/ and links the third-party notices`, async ({
     page,
   }) => {
     await page.goto(`/${locale}/`);
-    const link = page.locator('footer a[href$="/legal/"]');
-    await expect(link).toHaveAttribute('href', `/${locale}/legal/`);
+    const link = page
+      .locator('footer')
+      .getByRole('link', { name: locale === 'en' ? /^legal$/i : /^informacje prawne$/i });
+    await expect(link).toHaveAttribute('href', legal[locale]);
     await link.click();
-    await expect(page).toHaveURL(new RegExp(`/${locale}/legal/$`));
+    await expect(page).toHaveURL(new RegExp(`${legal[locale]}$`));
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.locator('main a[href$="THIRD_PARTY_NOTICES.txt"]')).toBeVisible();
     // the nav on this page links back to the home sections and to the same page in the other language
     await expect(page.locator(`header a[href="/${locale}/#faq"]`)).toHaveCount(1);
     const other = locale === 'en' ? 'pl' : 'en';
-    await expect(page.locator(`header a[href="/${other}/legal/"]`)).toBeVisible();
+    await expect(page.locator(`header a[href="${legal[other]}"]`)).toBeVisible();
   });
 }
 

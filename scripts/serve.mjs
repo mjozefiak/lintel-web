@@ -4,7 +4,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { basename, dirname, extname, join, normalize, relative, sep } from 'node:path';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { headersFor, parseHeaders } from './lib/headers.mjs';
+import { headersFor, parseHeaders, parseRedirects } from './lib/headers.mjs';
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'out');
 const port = Number(process.env.PORT ?? 4173);
@@ -85,6 +85,16 @@ function requestUrl(target) {
   return { pathname: pathname.replace(/\/{2,}/g, '/'), search };
 }
 
+// The generated `_redirects`. Like on Cloudflare Pages, a redirect wins over a file at the same path.
+async function redirectFor(pathname) {
+  try {
+    const rules = parseRedirects(await readFile(join(root, '_redirects'), 'utf8'));
+    return rules.find((rule) => rule.from === pathname);
+  } catch {
+    return undefined;
+  }
+}
+
 createServer(async (req, res) => {
   let file = null;
   let pathname = '/';
@@ -95,10 +105,14 @@ createServer(async (req, res) => {
   } catch {
     // a malformed request must never take the server down
   }
-  if (pathname === '/') {
-    // `_redirects`: `/ /en/ 302`. Cloudflare's asset server adds the matching
-    // `_headers` rules to a redirect as well (ADR 0003), so this one does too.
-    res.writeHead(302, { ...(await deployedHeaders(pathname)), location: '/en/' });
+  const redirect = await redirectFor(pathname);
+  if (redirect) {
+    // Cloudflare's asset server adds the matching `_headers` rules to a redirect as well (ADR 0003),
+    // so this one does too.
+    res.writeHead(redirect.status, {
+      ...(await deployedHeaders(pathname)),
+      location: redirect.to,
+    });
     res.end();
     return;
   }

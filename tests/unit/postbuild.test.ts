@@ -5,11 +5,12 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   buildCsp,
+  buildRedirects,
   headersFor,
   inlineScriptHashes,
   parseHeaders,
 } from '../../scripts/lib/headers.mjs';
-import { sitePaths } from '@/lib/pages';
+import { sitePaths } from '@/content/pages';
 
 const script = new URL('../../scripts/postbuild.mjs', import.meta.url).pathname;
 const dirs: string[] = [];
@@ -78,7 +79,7 @@ describe('scripts/postbuild.mjs', () => {
       expect(headersFor(rules, path)['content-security-policy'], path).toBe(buildCsp(hashes));
     }
     expect(headersFor(rules, '/en/')['cache-control']).toBe('public, max-age=0, must-revalidate');
-    expect(readFileSync(join(dir, '_redirects'), 'utf8')).toContain('/ /en/ 302');
+    expect(readFileSync(join(dir, '_redirects'), 'utf8')).toBe(buildRedirects());
     expect(readFileSync(join(dir, '.well-known', 'security.txt'), 'utf8')).toMatch(/^Contact: /m);
   });
 
