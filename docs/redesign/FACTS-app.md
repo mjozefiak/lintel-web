@@ -1,6 +1,6 @@
 # FACTS-app: what the macOS app really does (for SHAPE-v6 §11 Q1, Q3, Q10, Q11 and the privacy copy)
 
-Date: 2026-12-11. Read-only research in `/Users/mikolaj/Projects/lintel/lintel` (app repo, `main`, latest tag `v0.1.0-beta.2`). Nothing in the app repo was changed. Paths are relative to the app repo. Owner decisions at G1 are taken as final: beta counts as shipped; Claude may be named as an optional notes/actions model; OpenCode and ChatGPT are "next".
+Date: 2026-12-11. Read-only research in the app repository `lintel` (`main`, latest tag `v0.1.0-beta.2`). Nothing in the app repo was changed. Paths are relative to the app repo. Owner decisions at G1 are taken as final: beta counts as shipped; Claude may be named as an optional notes/actions model; OpenCode and ChatGPT are "next".
 
 ## Summary table
 
