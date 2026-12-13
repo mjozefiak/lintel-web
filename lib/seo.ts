@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import { pageById, type PageId } from '@/content/pages';
 import { locales, otherLocale, type Locale } from '@/lib/i18n';
 import { robotsFor } from '@/lib/site';
-import { THEME_COLORS } from '@/lib/theme';
 
 type Env = Record<string, string | undefined>;
 
@@ -25,15 +24,11 @@ export function languageAlternates(page: PageId): Record<string, string> {
 export const ogImagePath = (locale: Locale) => `/og/${locale}.png`;
 
 /**
- * The theme tags of every page. The page follows the system, so there is one `theme-color` per system
- * theme; `ThemeControl` changes both when the visitor has picked a theme.
+ * The page follows the system, so it offers both colour schemes. The `theme-color` tags are not here:
+ * see `components/shell/ThemeColorTags.tsx`.
  */
 export const siteViewport: Viewport = {
   colorScheme: 'dark light',
-  themeColor: [
-    { media: '(prefers-color-scheme: dark)', color: THEME_COLORS.dark },
-    { media: '(prefers-color-scheme: light)', color: THEME_COLORS.light },
-  ],
 };
 
 /**

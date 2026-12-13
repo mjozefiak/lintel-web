@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { ThemeColorTags } from '@/components/shell/ThemeColorTags';
 import { BOOT_SCRIPT } from '@/lib/boot';
 import type { Locale } from '@/lib/i18n';
 import { siteUrl } from '@/lib/site';
@@ -18,6 +19,7 @@ export function localeLayout(locale: Locale) {
       // The head script adds its attributes before React hydrates, so React must not compare them.
       <html lang={locale} suppressHydrationWarning>
         <head>
+          <ThemeColorTags />
           <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
         </head>
         <body>{children}</body>

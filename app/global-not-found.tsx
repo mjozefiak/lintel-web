@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import './globals.css';
+import { ThemeColorTags } from '@/components/shell/ThemeColorTags';
 import { en } from '@/content/en';
 import { pl } from '@/content/pl';
 import { BOOT_SCRIPT } from '@/lib/boot';
@@ -21,6 +22,7 @@ export default function GlobalNotFound() {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <ThemeColorTags />
         <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
       </head>
       <body>

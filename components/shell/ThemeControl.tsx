@@ -28,7 +28,9 @@ export function ThemeControl({
   variant?: 'button' | 'group';
 }) {
   const choice = useSyncExternalStore(subscribeTheme, currentTheme, () => 'system' as const);
-  useEffect(() => syncThemeColor(choice), [choice]);
+  // Reads the document, not `choice`: while hydrating `choice` is still `system`, which would undo what
+  // the head script set.
+  useEffect(() => syncThemeColor(currentTheme()), [choice]);
 
   if (variant === 'group')
     return (

@@ -322,6 +322,12 @@ test('the head script is in every page and in its CSP, and no policy allows unsa
     expect(readFileSync(join(out, file), 'utf8'), file).toContain(
       `<script>${BOOT_SCRIPT}</script>`,
     );
+    // The head script changes the `theme-color` tags, so they must be above it.
+    const html = readFileSync(join(out, file), 'utf8');
+    expect(html.match(/<meta name="theme-color"/g), file).toHaveLength(2);
+    expect(html.lastIndexOf('<meta name="theme-color"'), file).toBeLessThan(
+      html.indexOf(`<script>${BOOT_SCRIPT}`),
+    );
     const csp = headersFor(rules, path)['content-security-policy'] ?? '';
     expect(csp, path).toContain(scriptHash(BOOT_SCRIPT));
     expect(csp, path).not.toContain('unsafe-inline');

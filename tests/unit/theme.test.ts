@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BOOT_SCRIPT } from '@/lib/boot';
 import { currentMotion, MOTION_KEY, subscribeMotion } from '@/lib/motion';
-import { THEME_KEY, themes } from '@/lib/theme';
+import { THEME_COLORS, THEME_KEY, themes } from '@/lib/theme';
 
 type Options = {
   search?: string;
@@ -20,6 +20,7 @@ function run({
   noMatchMedia = false,
 }: Options) {
   const dataset: Record<string, string> = {};
+  const tags = [{ content: THEME_COLORS.dark }, { content: THEME_COLORS.light }];
   const storage = {
     getItem(key: string) {
       if (blocked) throw new Error('blocked');
@@ -29,15 +30,15 @@ function run({
   new Function('location', 'localStorage', 'document', 'matchMedia', BOOT_SCRIPT)(
     { search },
     storage,
-    { documentElement: { dataset } },
+    { documentElement: { dataset }, querySelectorAll: () => tags },
     noMatchMedia
       ? undefined
       : (query: string) => ({ matches: reduced && query === '(prefers-reduced-motion: reduce)' }),
   );
-  return dataset;
+  return { dataset, tags: tags.map((tag) => tag.content) };
 }
 const theme = (search: string, stored: string | null, blocked = false) =>
-  run({ search, stored: stored === null ? {} : { [THEME_KEY]: stored }, blocked }).theme;
+  run({ search, stored: stored === null ? {} : { [THEME_KEY]: stored }, blocked }).dataset.theme;
 
 describe('head script: theme', () => {
   it('reads the key and the values that visitors of the old site already have stored', () => {
@@ -75,26 +76,41 @@ describe('head script: theme', () => {
   });
 });
 
+describe('head script: theme-color', () => {
+  const both = (theme: 'dark' | 'light') => [THEME_COLORS[theme], THEME_COLORS[theme]];
+
+  it('gives both tags the colour of a stored or requested theme', () => {
+    expect(run({ stored: { [THEME_KEY]: 'light' } }).tags).toEqual(both('light'));
+    expect(run({ search: '?theme=dark', stored: { [THEME_KEY]: 'light' } }).tags).toEqual(
+      both('dark'),
+    );
+  });
+
+  it('leaves each tag its own colour when nothing is chosen', () => {
+    expect(run({}).tags).toEqual([THEME_COLORS.dark, THEME_COLORS.light]);
+  });
+});
+
 describe('head script: motion', () => {
   const paused = { [MOTION_KEY]: 'paused' };
 
   it('is on by default, with the calm sound band', () => {
-    expect(run({})).toEqual({ motion: 'on', sb: 'calm' });
-    expect(run({ stored: { [MOTION_KEY]: 'neon' } }).motion).toBe('on');
+    expect(run({}).dataset).toEqual({ motion: 'on', sb: 'calm' });
+    expect(run({ stored: { [MOTION_KEY]: 'neon' } }).dataset.motion).toBe('on');
   });
 
   it('keeps a stored pause', () => {
     expect(MOTION_KEY).toBe('lintel-motion');
-    expect(run({ stored: paused })).toEqual({ motion: 'paused' });
+    expect(run({ stored: paused }).dataset).toEqual({ motion: 'paused' });
   });
 
   it('is off when the system asks for less motion, whatever is stored', () => {
-    expect(run({ reduced: true })).toEqual({ motion: 'off' });
-    expect(run({ reduced: true, stored: paused })).toEqual({ motion: 'off' });
+    expect(run({ reduced: true }).dataset).toEqual({ motion: 'off' });
+    expect(run({ reduced: true, stored: paused }).dataset).toEqual({ motion: 'off' });
   });
 
   it('is on when storage is blocked', () => {
-    expect(run({ blocked: true }).motion).toBe('on');
+    expect(run({ blocked: true }).dataset.motion).toBe('on');
   });
 });
 
@@ -102,7 +118,7 @@ describe('without matchMedia', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('the head script does not throw, applies the theme and leaves motion to the CSS default', () => {
-    expect(run({ noMatchMedia: true, stored: { [THEME_KEY]: 'light' } })).toEqual({
+    expect(run({ noMatchMedia: true, stored: { [THEME_KEY]: 'light' } }).dataset).toEqual({
       theme: 'light',
     });
   });

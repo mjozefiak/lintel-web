@@ -200,36 +200,71 @@ test('with blocked storage the page follows the system and the button still work
   expect(errors).toEqual([]);
 });
 
-test('a stored theme also applies to the 404 page', async ({ page }) => {
+const tagsOf = (theme: 'dark' | 'light') => ({ dark: COLORS[theme].tag, light: COLORS[theme].tag });
+
+test('the 404 page takes a stored or requested theme, theme-color tags included', async ({
+  page,
+}) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.addInitScript(() => localStorage.setItem('lintel-theme', 'light'));
   await page.goto('/missing/');
-  await expect(page.locator('body')).toHaveCSS('background-color', LIGHT.background);
+  await page.waitForLoadState('networkidle');
+  await expectTheme(page, 'light', tagsOf('light'));
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/missing/?theme=dark');
+  await page.waitForLoadState('networkidle');
+  await expectTheme(page, 'dark', tagsOf('dark'));
 });
 
-for (const theme of ['light', 'dark'] as const) {
-  test(`a stored ${theme} theme is applied before the body exists, on every page`, async ({
-    page,
-  }) => {
-    await page.addInitScript((value) => {
-      localStorage.setItem('lintel-theme', value);
-      // The theme the document had at the moment its body was inserted, so before any paint.
-      new MutationObserver((_, observer) => {
-        if (!document.body) return;
-        observer.disconnect();
-        (window as unknown as { __first?: string }).__first =
-          document.documentElement.dataset.theme;
-      }).observe(document, { childList: true, subtree: true });
-    }, theme);
-    for (const path of oldPages) {
-      await page.goto(path);
-      const first = await page.evaluate(() => (window as unknown as { __first?: string }).__first);
-      expect(first, path).toBe(theme);
-      await page.waitForLoadState('networkidle');
-      await expect(page.locator('html'), path).toHaveAttribute('data-theme', theme);
-    }
-  });
-}
+test.describe('before hydration, under the real CSP', () => {
+  test.use({ bypassCSP: false });
+
+  // What the document held when its body was inserted and at its first frame, both before React.
+  type Shot = { theme?: string; background: string; tags: string[] };
+  type Shots = { __body?: Shot; __frame?: Shot };
+
+  for (const theme of ['light', 'dark'] as const) {
+    test(`a stored ${theme} theme is there from the start, on every page`, async ({ page }) => {
+      const other = theme === 'light' ? 'dark' : 'light';
+      await page.emulateMedia({ colorScheme: other });
+      // No script file ever arrives, so React never hydrates: only the head script has run.
+      await page.route('**/*.js', (route) => route.abort());
+      await page.addInitScript((value) => {
+        localStorage.setItem('lintel-theme', value);
+        const shot = () => ({
+          theme: document.documentElement.dataset.theme,
+          background: getComputedStyle(document.body).backgroundColor,
+          tags: [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')].map(
+            (tag) => tag.content,
+          ),
+        });
+        const shots = window as unknown as Shots;
+        new MutationObserver((_, observer) => {
+          if (!document.body) return;
+          observer.disconnect();
+          shots.__body = shot();
+        }).observe(document, { childList: true, subtree: true });
+        const frame = () => {
+          if (document.body) shots.__frame = shot();
+          else requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
+      }, theme);
+      const tags = [COLORS[theme].tag, COLORS[theme].tag];
+      for (const path of [...oldPages, '/missing/']) {
+        await page.goto(path);
+        await page.waitForFunction(() => (window as unknown as Shots).__frame);
+        const { __body, __frame } = await page.evaluate(() => {
+          const { __body, __frame } = window as unknown as Shots;
+          return { __body, __frame };
+        });
+        expect(__body, path).toMatchObject({ theme, tags });
+        expect(__frame, path).toEqual({ theme, background: COLORS[theme].background, tags });
+        await expectTheme(page, theme, tagsOf(theme));
+      }
+    });
+  }
+});
 
 test('the language link leads to the other locale', async ({ page }) => {
   await page.goto('/en/');
