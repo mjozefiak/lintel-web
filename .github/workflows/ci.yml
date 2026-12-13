@@ -59,7 +59,7 @@ jobs:
         run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - name: Cross-engine pass (WebKit and Firefox, layout and demos)
+      - name: Cross-engine pass (WebKit and Firefox, layout, header and demos)
         run: |
           pnpm exec playwright install --with-deps webkit firefox
           pnpm test:e2e:engines

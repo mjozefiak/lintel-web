@@ -279,6 +279,11 @@ test.describe('the phone menu', () => {
           await page.setViewportSize({ width: 320, height: 700 });
           await page.goto(`/${locale}/fixtures/`);
           expect(await overflow(page)).toEqual(fits);
+          // The bar keeps its side margin too.
+          const [bar, tools] = await Promise.all(
+            ['.nav-bar', '.tools'].map((selector) => page.locator(selector).boundingBox()),
+          );
+          expect((tools?.x ?? 0) + (tools?.width ?? 0)).toBeLessThanOrEqual((bar?.width ?? 0) - 20);
           await expect(menuButton(page)).toHaveText(shellText.menuOpen[locale], {
             useInnerText: true,
           });
