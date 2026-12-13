@@ -39,7 +39,9 @@ export function fakeObservers() {
   class FakeObserver {
     readonly elements = new Set<Element>();
     constructor(
-      readonly callback: (entries: { target: Element; isIntersecting: boolean }[]) => void,
+      readonly callback: (
+        entries: { target: Element; isIntersecting: boolean; intersectionRatio: number }[],
+      ) => void,
       readonly options?: IntersectionObserverInit,
     ) {
       all.push(this);
@@ -58,10 +60,10 @@ export function fakeObservers() {
   return {
     all,
     watching: (element: Element) => all.filter((o) => o.elements.has(element)).length,
-    show(element: Element, isIntersecting: boolean) {
+    show(element: Element, isIntersecting: boolean, intersectionRatio = isIntersecting ? 1 : 0) {
       for (const observer of all)
         if (observer.elements.has(element))
-          observer.callback([{ target: element, isIntersecting }]);
+          observer.callback([{ target: element, isIntersecting, intersectionRatio }]);
     },
   };
 }

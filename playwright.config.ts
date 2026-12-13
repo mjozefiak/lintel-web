@@ -1,9 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const port = 4173;
-// WebKit and Firefox run a focused subset (layout and the demos); `pnpm test:e2e:engines` turns them on.
+// WebKit and Firefox run a focused subset (layout, the demos and the sound band); `pnpm test:e2e:engines` turns them on.
 const engines = process.env.PW_ENGINES === 'all';
-const focused = /(layout|demos)\.spec\.ts/;
+const focused = /(layout|demos|band)\.spec\.ts/;
 
 export default defineConfig({
   testDir: 'tests/e2e',
