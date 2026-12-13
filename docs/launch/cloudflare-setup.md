@@ -30,28 +30,27 @@ Cloudflare steers new projects to Workers Static Assets; Pages is still supporte
 - Node version: 24 (build variable `NODE_VERSION=24`). pnpm is provided via corepack: add build variable `ENABLE_EXPERIMENTAL_COREPACK=1` or set the install command to `corepack enable && pnpm install --frozen-lockfile`.
 - Environment variables (Production and Preview):
 
-| Variable       | Value                                                                     | Note                                                                                             |
-| -------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `SITE_URL`     | `https://lintelapp.com`                                                   | Canonical origin, used for canonical, hreflang, sitemap, OG.                                     |
-| `GITHUB_REPO`  | `<owner>/<app repo>` (repository variable `RELEASE_REPO` in `deploy.yml`) | The app repository whose releases carry the DMG. Unset: the site uses placeholder snapshot data. |
-| `GITHUB_TOKEN` | read-only token (public repo: no scopes)                                  | Optional; raises the API rate limit. Secret, never in the repo.                                  |
-| `NOTARIZED`    | unset until the app is notarized, then `1`                                | Drops the Gatekeeper note.                                                                       |
-| `SITE_LIVE`    | **unset**                                                                 | Set to `1` only at the cutover. Unset means `noindex` everywhere and no `sitemap.xml`.           |
+| Variable       | Value                                                                     | Note                                                                                                                                                                                                                                                    |
+| -------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SITE_URL`     | `https://lintelapp.com`                                                   | Canonical origin, used for canonical, hreflang, sitemap, OG.                                                                                                                                                                                            |
+| `GITHUB_REPO`  | `<owner>/<app repo>` (repository variable `RELEASE_REPO` in `deploy.yml`) | The app repository whose releases carry the DMG and `appcast.xml` (`mjozefiak/lintel`). Unset: placeholder download data and no `/appcast.xml`; the deploy workflow refuses an empty `RELEASE_REPO`, and a manual deploy must set `GITHUB_REPO` itself. |
+| `GITHUB_TOKEN` | read-only token (public repo: no scopes)                                  | Optional; raises the API rate limit. Secret, never in the repo.                                                                                                                                                                                         |
+| `NOTARIZED`    | unset until the app is notarized, then `1`                                | Drops the Gatekeeper note.                                                                                                                                                                                                                              |
+| `SITE_LIVE`    | **unset**                                                                 | Set to `1` only at the cutover. Unset means `noindex` everywhere and no `sitemap.xml`.                                                                                                                                                                  |
 
 ## 3. Deploy trigger (companion change C1)
 
-Direct upload projects have no deploy hook. The app repository sends a `repository_dispatch` event `release-published` to this repository, which runs `deploy.yml`. The original hook instructions below are kept for a Git-integrated project only.
+Direct upload projects have no deploy hook. The app repository sends a `repository_dispatch` event `release-published` to this repository, which runs `deploy.yml`.
 
-1. Project settings, Builds, Deploy hooks: create `release` for branch `main`; copy the URL.
-2. In the app repository add it as secret `LINTEL_WEB_DEPLOY_HOOK`. The `release.yml` step that calls it is in the C1 PR there (a failing hook is logged, never fails the release).
-3. Manual path: run a deploy from the dashboard or push to `main`.
+1. In the app repository add secret `LINTEL_WEB_DISPATCH_TOKEN`, a fine-grained personal access token limited to `lintel-web` with Contents: read and write (needed for `repository_dispatch`). The `release.yml` step that uses it sends the `release-published` event (a missing token or a failed dispatch is a warning, never fails the release).
+2. Manual path: run a deploy from the dashboard or push to `main`.
 
 ## 4. Verify the preview (before any domain)
 
 Use the `*.pages.dev` URL.
 
 - Both languages: `/en/`, `/pl/`, `/en/legal/`, `/pl/legal/`; an unknown path shows the bilingual 404 with status 404.
-- `curl -sI https://<preview>/en/`: one `content-security-policy` header (not summed from several rules), `strict-transport-security`, `x-content-type-options`, `referrer-policy`, `permissions-policy`, `cross-origin-opener-policy`, `x-robots-tag: noindex, nofollow` (preview only), long `cache-control` on `/_next/static/*`, short on HTML.
+- `curl -sI https://<preview>/en/`: one `content-security-policy` header (not summed from several rules), `strict-transport-security`, `x-content-type-options`, `referrer-policy`, `permissions-policy` (no `cross-origin-opener-policy`, on purpose, ADR 0001), `x-robots-tag: noindex, nofollow` (preview only), long `cache-control` on `/_next/static/*`, short on HTML.
 - Browser console on every page: no CSP violations (the policy has no `unsafe-inline`; the inline scripts are allowed by hash). Locally the same check runs against `out/_headers` served by `node scripts/serve.mjs`; in CI `tests/e2e/seo.spec.ts` fails on any `securitypolicyviolation`.
 - Noindex: the `x-robots-tag` header above and every page has `<meta name="robots" content="noindex, nofollow">` and the response has no `sitemap.xml` (404); `robots.txt` disallows all. `curl -s https://<preview>/robots.txt`.
 - Release data: the Install section shows the real version, size and SHA-256 once `GITHUB_REPO` is set.

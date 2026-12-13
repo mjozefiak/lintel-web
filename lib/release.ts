@@ -1,9 +1,21 @@
 import snapshot from '../release.snapshot.json';
+import {
+  isValidRepo as validRepo,
+  publishedNewestFirst,
+  releasePages,
+} from '../scripts/lib/releases.mjs';
 
 /**
  * Release data for the install section, read at BUILD time (decision D9): the browser never calls
- * GitHub. When the API fails, or the latest release is a draft or prerelease, or the repository is
- * not configured, the committed snapshot is used and a warning is logged. A missing checksum asset
+ * GitHub. The release is the newest PUBLISHED one with an uploaded `.dmg` asset (asset `state`
+ * `uploaded`, as for the update feed's `appcast.xml`; an `open` upload is unfinished): drafts are
+ * excluded and pre-releases are included (owner decision of 2026-11-21, the first public builds are
+ * betas; the update feed follows the same rule, see `scripts/lib/releases.mjs`), and nothing on the
+ * page labels a pre-release. When the API fails, no release has a `.dmg`, or the repository is not configured,
+ * the committed snapshot is used and a warning is logged. Strict mode (`RELEASE_STRICT=1`, set by the
+ * deploy workflow) throws on an API, network or format error instead, so production never ships the
+ * placeholder button next to a newer update feed; "no published release has a .dmg yet" still uses
+ * the snapshot. A missing or not uploaded checksum asset
  * leaves `sha256` null, and the install section then hides the SHA line instead of printing a guess.
  */
 export type ReleaseInfo = {
@@ -26,14 +38,12 @@ type Fetch = (
 /** Network calls must not be able to stall a build: Next gives static generation 60 seconds. */
 export const REQUEST_TIMEOUT_MS = 10_000;
 
-// GitHub names never are "." or "..", and those would walk out of /repos/ in the API URL.
-const REPO_PATTERN = /^(?!\.{1,2}\/)[A-Za-z0-9_.-]+\/(?!\.{1,2}$)[A-Za-z0-9_.-]+$/;
-
 export function isValidRepo(value: string | undefined): value is string {
-  return typeof value === 'string' && REPO_PATTERN.test(value);
+  return validRepo(value);
 }
 
-type GitHubAsset = { name: string; size: number; browser_download_url: string };
+/** `state` is `uploaded` once GitHub has the whole file; `open` while an upload is unfinished. */
+type GitHubAsset = { name: string; size: number; browser_download_url: string; state: string };
 type GitHubRelease = {
   tag_name: string;
   draft: boolean;
@@ -41,6 +51,10 @@ type GitHubRelease = {
   published_at: string | null;
   assets: GitHubAsset[];
 };
+
+/** The release's uploaded asset whose name ends in `suffix`, or `undefined`. */
+const uploadedAsset = (release: GitHubRelease, suffix: string) =>
+  release.assets?.find((a) => a.name.endsWith(suffix) && a.state === 'uploaded');
 
 export function fromSnapshot(env: Env = {}): ReleaseInfo {
   return {
@@ -59,6 +73,9 @@ export function parseChecksum(text: string): string | null {
   const first = text.trim().split(/\s+/)[0] ?? '';
   return /^[0-9a-fA-F]{64}$/.test(first) ? first.toLowerCase() : null;
 }
+
+/** The legitimate "nothing to download yet" case: the snapshot is used even in strict mode. */
+class NoDmgError extends Error {}
 
 export async function loadRelease(
   env: Env,
@@ -83,17 +100,23 @@ export async function loadRelease(
   if (env.GITHUB_TOKEN) apiHeaders.authorization = `Bearer ${env.GITHUB_TOKEN}`;
   const signal = () => AbortSignal.timeout(REQUEST_TIMEOUT_MS);
   try {
-    const response = await fetchImpl(`https://api.github.com/repos/${repo}/releases/latest`, {
-      headers: apiHeaders,
-      signal: signal(),
-    });
-    if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
-    const release = (await response.json()) as GitHubRelease;
-    if (release.draft || release.prerelease)
-      throw new Error('the latest release is a draft or a prerelease');
-    const dmg = release.assets.find((a) => a.name.endsWith('.dmg'));
-    if (!dmg) throw new Error('the latest release has no .dmg asset');
-    const checksumAsset = release.assets.find((a) => a.name.endsWith('.dmg.sha256'));
+    // The same pages as the update feed (up to 5), so both rules see the same list.
+    let release: GitHubRelease | undefined;
+    for await (const page of releasePages({
+      repo,
+      token: env.GITHUB_TOKEN,
+      fetchImpl: fetchImpl as typeof fetch,
+      maxPages: 5,
+    })) {
+      release = (publishedNewestFirst(page) as GitHubRelease[]).find((r) =>
+        uploadedAsset(r, '.dmg'),
+      );
+      if (release) break;
+    }
+    if (!release) throw new NoDmgError('no published release has an uploaded .dmg asset');
+    const dmg = uploadedAsset(release, '.dmg');
+    if (!dmg) throw new NoDmgError('no published release has an uploaded .dmg asset');
+    const checksumAsset = uploadedAsset(release, '.dmg.sha256');
     let sha256: string | null = null;
     if (checksumAsset) {
       const checksum = await fetchImpl(checksumAsset.browser_download_url, {
@@ -114,6 +137,7 @@ export async function loadRelease(
       source: 'github',
     };
   } catch (error) {
+    if (env.RELEASE_STRICT === '1' && !(error instanceof NoDmgError)) throw error;
     warn(`[release] ${(error as Error).message}: using release.snapshot.json.`);
     return { ...fromSnapshot(env), repo };
   }

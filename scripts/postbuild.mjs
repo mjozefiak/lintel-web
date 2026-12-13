@@ -4,6 +4,8 @@
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadAppcast } from './lib/appcast.mjs';
+import { isValidRepo } from './lib/releases.mjs';
 import {
   buildCsp,
   buildHeaders,
@@ -26,9 +28,7 @@ const snapshot = JSON.parse(
     'utf8',
   ),
 );
-const repo = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(process.env.GITHUB_REPO ?? '')
-  ? process.env.GITHUB_REPO
-  : snapshot.repo;
+const repo = isValidRepo(process.env.GITHUB_REPO) ? process.env.GITHUB_REPO : snapshot.repo;
 
 async function walk(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -54,7 +54,35 @@ for (const file of htmlFiles) {
   htmlPaths.push(rel === 'index.html' ? '/' : `/${rel.replace(/index\.html$/, '')}`);
 }
 
-const headers = buildHeaders({ csp: buildCsp(hashes), live, htmlPaths });
+// The update feed (a release asset of the app repository), copied byte for byte. Guarantees:
+// without GITHUB_REPO (local and PR builds) no feed is written and a warning is printed; the deploy
+// workflow refuses an empty repository variable and checks that a live feed is not dropped. With
+// GITHUB_REPO set, a GitHub failure or a download that does not match its metadata fails the build.
+// No release carrying an `appcast.xml` asset means no feed and a 404.
+let appcast = false;
+await rm(join(out, 'appcast.xml'), { force: true });
+if (!process.env.GITHUB_REPO) {
+  console.warn('postbuild: GITHUB_REPO is not set, /appcast.xml is not written.');
+} else {
+  if (!isValidRepo(process.env.GITHUB_REPO))
+    throw new Error(
+      'GITHUB_REPO is not in the form owner/name, so the update feed cannot be read.',
+    );
+  const found = await loadAppcast({
+    repo: process.env.GITHUB_REPO,
+    token: process.env.GITHUB_TOKEN,
+    apiBase: process.env.APPCAST_API_BASE || undefined,
+  });
+  if (found) {
+    await writeFile(join(out, 'appcast.xml'), found.bytes);
+    appcast = true;
+    console.log(`postbuild: /appcast.xml from ${found.tag} (${found.bytes.length} bytes)`);
+  } else {
+    console.log('postbuild: no published release has an appcast.xml asset, no feed written.');
+  }
+}
+
+const headers = buildHeaders({ csp: buildCsp(hashes), live, htmlPaths, appcast });
 const problems = headerProblems(headers);
 if (problems.length > 0)
   throw new Error(`_headers is not valid for Cloudflare Pages: ${problems.join('; ')}`);

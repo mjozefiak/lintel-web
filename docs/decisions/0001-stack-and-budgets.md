@@ -124,3 +124,24 @@ Decisions and findings:
 6. **Heading outline.** Windows contain notes with their own headings, so the replica uses `div`s styled as headings; the page keeps one `h1` and the `h2`s of its sections.
 7. **Motion controls (WCAG 2.2.2).** Record and Dictate show Skip while they play and Replay afterwards; reduced motion runs every step at once. Files and clipboard tiles run for under five seconds and stop; the hero field draws one frame under reduced motion, stops scheduling frames when idle and stays under 150 ms of blocking time on a 4x throttled CPU (`field.spec.ts`).
 8. **Cross-engine.** WebKit (desktop and iPhone profile) passes the layout and demo specs locally; one real WebKit difference was fixed (Safari does not focus a button on click, so the popover remembers what was clicked instead of reading `document.activeElement`). Firefox cannot launch under this Mac's sandbox, so it runs in CI only (`pnpm test:e2e:engines`).
+
+## Update 2026-11-23 (mobile TBT on CI: Cross-Origin-Opener-Policy removed)
+
+CI had been red since Phase 1B (#4) on one assertion: mobile TBT above the 150 ms gate and mobile Performance 0.96 to 0.98, on every page including `/legal/`, while a developer Mac measured 4 ms. Eager JavaScript did not change (132.9 to 133.6 KB gzip), so the cause was not the bundle.
+
+Bisected on the GitHub runner itself (2 vCPU Xeon, Chrome 157, a temporary diagnostic workflow, 3 Lighthouse mobile runs per variant, TBT in ms):
+
+| Build and headers served by `scripts/serve.mjs` | `/en/`        | `/en/legal/`   |
+| ----------------------------------------------- | ------------- | -------------- |
+| Phase 1A (#3), before `_headers` were served    | 58, 50, 64    | (no page)      |
+| Phase 1B (#4), full `_headers`                  | 139, 136, 160 | (not measured) |
+| Phase 1B (#4), no `_headers`                    | 50, 51, 54    | (not measured) |
+| `main`, full `_headers`                         | 175, 44, 55   | 336, 153, 87   |
+| `main`, without the CSP                         | 34, 38, 101   | 108, 81, 137   |
+| `main`, without the cache rules                 | 71, 34, 83    | 69, 152, 105   |
+| `main`, without COOP                            | 26, 29, 29    | 47, 62, 43     |
+| `main`, without CSP and COOP                    | 34, 33, 69    | 55, 56, 60     |
+
+1. **`Cross-Origin-Opener-Policy: same-origin` was the cause.** Lighthouse (and PageSpeed Insights) load the page in a tab that starts at `about:blank`; a COOP page forces a browsing context group switch, so Chrome starts a new renderer process for it. On a slow CPU that start shows up as an early "Unattributable" long task of 100 to 200 ms, which the 4x mobile CPU multiplier turns into blocking time. The task disappears when COOP is not sent. On a fast Mac it is too short to count, which is why local runs never saw it. Phase 1B started serving the real `_headers` in the lab (so the CSP is tested), and that is when the number jumped.
+2. **Decision (owner, 2026-11-23): drop COOP** rather than strip it from the lab only (production PageSpeed Insights would still show 96 to 98) or loosen the gate. What COOP would protect here is small: the site is static, has no login, cookies or user data, opens no windows of its own, every external link already has `rel="noopener"`, and `frame-ancestors 'none'` in the CSP still blocks framing. Lighthouse's `origin-isolation` audit has weight 0, so Best Practices stays 100. The CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy` stay unchanged.
+3. **Gates unchanged:** Performance at least 0.99 and TBT at most 150 ms on CI. Adding COOP back needs a new measurement on the runner first (`tests/unit/headers.test.ts` asserts that the header is absent).
