@@ -8,11 +8,20 @@ export function watch(
   options: IntersectionObserverInit = { threshold: 0.25 },
 ): () => void {
   if (typeof IntersectionObserver === 'undefined') return () => {};
+  // The first report says `isIntersecting` for any part in view, so the ratio has to be checked too. The
+  // margin covers the rounding of a ratio reported right at the threshold.
+  const least = Math.min(...[options.threshold ?? 0].flat()) - 0.001;
+  let stopped = false;
   const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) onChange(entry.isIntersecting);
+    // Entries that were queued before `disconnect` still arrive.
+    for (const { isIntersecting, intersectionRatio } of entries)
+      if (!stopped) onChange(isIntersecting && intersectionRatio >= least);
   }, options);
   observer.observe(element);
-  return () => observer.disconnect();
+  return () => {
+    stopped = true;
+    observer.disconnect();
+  };
 }
 
 /** False while the tab is hidden. */

@@ -27,6 +27,7 @@ export class Sequence {
   private left = 0;
   private active = false;
   private held = false;
+  private finishing = false;
 
   constructor(private readonly clock: Clock = browserClock) {}
 
@@ -39,7 +40,9 @@ export class Sequence {
     return this.held;
   }
 
+  /** Does nothing while `finish` runs, so a story that starts itself again cannot go on. */
   start(beats: readonly Beat[]): void {
+    if (this.finishing) return;
     this.stop();
     const first = beats[0];
     if (!first) return;
@@ -69,11 +72,20 @@ export class Sequence {
     this.held = false;
   }
 
-  /** Runs the beats that are left right now, so the story stands in its final state. */
+  /**
+   * Runs the beats that are left right now, so the story stands in its final state. A beat may `stop` it,
+   * but cannot start it again: afterwards nothing is scheduled or paused.
+   */
   finish(): void {
+    if (this.finishing) return;
     this.disarm();
     this.held = false;
-    while (this.active) this.runNext();
+    this.finishing = true;
+    try {
+      while (this.active) this.runNext();
+    } finally {
+      this.finishing = false;
+    }
   }
 
   private arm(ms: number): void {
@@ -100,6 +112,8 @@ export class Sequence {
     beat?.[1]();
     if (!this.active || this.next < this.beats.length) return false;
     this.active = false;
+    // The last beat may have paused a story that has nothing left.
+    this.held = false;
     return true;
   }
 }
