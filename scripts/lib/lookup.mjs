@@ -60,7 +60,7 @@ export async function writeSelection(env, { fetchImpl = fetch, log = console.log
     const { release, dmg, feedCandidates } = listing.found;
     const checksum = await attempt(async () => {
       downloadLinks(release, dmg);
-      return downloadChecksum(release, fetchImpl);
+      return downloadChecksum(release, dmg, env, fetchImpl, log);
     });
     const feed = await attempt(() => downloadFeed(feedCandidates, fetchImpl));
     record.selection = { release, dmg, checksum, feed };
@@ -74,15 +74,47 @@ export async function writeSelection(env, { fetchImpl = fetch, log = console.log
   );
 }
 
-/** The text of the `.dmg.sha256` asset, or `null` when there is none to read. */
-async function downloadChecksum(release, fetchImpl) {
+/** The hex SHA-256 of a GitHub asset `digest`, or `null` when the asset has none. */
+function assetDigest(asset) {
+  const digest =
+    typeof asset.digest === 'string' ? asset.digest.match(/^sha256:([0-9a-f]{64})$/i) : null;
+  return digest?.[1]?.toLowerCase() ?? null;
+}
+
+/** The first SHA-256 in `shasum -a 256` output, lowercased, or `null`. */
+function publishedChecksum(text) {
+  const first = text.trim().split(/\s+/)[0] ?? '';
+  return /^[0-9a-fA-F]{64}$/.test(first) ? first.toLowerCase() : null;
+}
+
+/**
+ * The text of the `.dmg.sha256` asset, or `null` when the release has none to read. An HTTP error
+ * on the checksum file throws, so a strict build fails instead of publishing no SHA line. When the
+ * digest GitHub reports for the DMG is present and differs from the checksum, a strict build
+ * throws; otherwise the SHA line is hidden, with a warning, rather than shown as a mismatch.
+ */
+async function downloadChecksum(release, dmg, env, fetchImpl, log) {
   const asset = uploadedAsset(release, (name) => name.endsWith('.dmg.sha256'));
   if (!asset) return null;
   const response = await fetchImpl(asset.browser_download_url, {
     headers: ASSET_HEADERS,
     signal: AbortSignal.timeout(CHECKSUM_TIMEOUT_MS),
   });
-  return response.ok ? { text: await response.text() } : null;
+  if (!response.ok)
+    throw new ReleaseError(
+      'http-status',
+      `${asset.browser_download_url} answered ${response.status}`,
+    );
+  const text = await response.text();
+  const published = publishedChecksum(text);
+  const digest = assetDigest(dmg);
+  if (published && digest && published !== digest) {
+    const reason = `.dmg.sha256 of ${release.tag_name} does not match the DMG digest GitHub reports`;
+    if (env.RELEASE_STRICT === '1') throw new ReleaseError('bad-response', reason);
+    log(`[release] ${reason}: the install section will hide the SHA line.`);
+    return null;
+  }
+  return { text };
 }
 
 /**
@@ -140,14 +172,13 @@ async function download(release, asset, fetchImpl) {
       'bad-feed',
       `${APPCAST_ASSET} of ${release.tag_name} is ${bytes.length} bytes, GitHub reports ${asset.size}`,
     );
-  const digest =
-    typeof asset.digest === 'string' ? asset.digest.match(/^sha256:([0-9a-f]{64})$/i) : null;
+  const digest = assetDigest(asset);
   if (typeof asset.digest === 'string' && !digest)
     throw new ReleaseError(
       'bad-feed',
       `${APPCAST_ASSET} of ${release.tag_name} has an unsupported digest`,
     );
-  if (digest && createHash('sha256').update(bytes).digest('hex') !== digest[1]?.toLowerCase())
+  if (digest && createHash('sha256').update(bytes).digest('hex') !== digest)
     throw new ReleaseError(
       'bad-feed',
       `${APPCAST_ASSET} of ${release.tag_name} does not match its SHA-256 digest`,

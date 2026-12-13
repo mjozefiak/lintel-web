@@ -103,6 +103,19 @@ describe('one release lookup per build', () => {
   });
 });
 
+describe('checksum asset', () => {
+  const withoutChecksum = () => ({
+    ...release('1.0.0'),
+    assets: release('1.0.0').assets.filter((asset) => !asset.name.endsWith('.sha256')),
+  });
+
+  it('is recorded as null when the release has no checksum asset', async () => {
+    const built = await lookup(env, async () => Response.json([withoutChecksum()]));
+    const record = JSON.parse(readFileSync(built.RELEASE_SELECTION_FILE!, 'utf8'));
+    expect(record.selection.checksum).toBeNull();
+  });
+});
+
 describe('failed lookup', () => {
   const failing: [string, ReleaseFetch][] = [
     ['the listing', down],
