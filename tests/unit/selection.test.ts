@@ -395,6 +395,10 @@ describe('missing or invalid selection file', () => {
           'has an empty feed',
           (r) => void Object.assign(r.selection.feed, { bytes: '', size: 0, sha256: emptySha }),
         ],
+        [
+          'has feed text that decodes to no bytes',
+          (r) => void Object.assign(r.selection.feed, { bytes: '!!', size: 0, sha256: emptySha }),
+        ],
         ['has a feed of another size', (r) => void r.selection.feed.size++],
         [
           'has other feed bytes of the same size',
