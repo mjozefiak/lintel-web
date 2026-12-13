@@ -30,25 +30,57 @@ describe('inline script hashing', () => {
     expect(inlineScripts(html)).toEqual(['a()', 'b()', 'c()']);
     expect(inlineScriptHashes(html)).toHaveLength(3);
   });
+
+  // The "JavaScript MIME type" essences of the MIME Sniffing standard, which HTML runs as scripts.
+  it.each([
+    'application/ecmascript',
+    'application/javascript',
+    'application/x-ecmascript',
+    'application/x-javascript',
+    'text/ecmascript',
+    'text/javascript',
+    'text/javascript1.0',
+    'text/javascript1.1',
+    'text/javascript1.2',
+    'text/javascript1.3',
+    'text/javascript1.4',
+    'text/javascript1.5',
+    'text/jscript',
+    'text/livescript',
+    'text/x-ecmascript',
+    'text/x-javascript',
+  ])('treats type="%s" as executable, in any letter case', (type) => {
+    const html = `<script type="${type}">a()</script><script type="${type.toUpperCase()}">b()</script>`;
+    expect(inlineScripts(html)).toEqual(['a()', 'b()']);
+  });
+
+  it('leaves data blocks out', () => {
+    for (const type of ['application/ld+json', 'application/json', 'text/plain'])
+      expect(inlineScripts(`<script type="${type}">{}</script>`), type).toEqual([]);
+  });
 });
 
 describe('CSP', () => {
-  const csp = buildCsp(["'sha256-b'", "'sha256-a'", "'sha256-a'"]);
-
-  it('follows the spec policy and sorts and dedupes the hashes', () => {
-    expect(csp).toContain("script-src 'self' 'sha256-a' 'sha256-b';");
-    for (const part of [
+  // Written out by hand: the protected policy (BC §4) must not follow a change in `buildCsp`.
+  const policy = (scripts: string) =>
+    [
       "default-src 'self'",
+      `script-src 'self'${scripts}`,
       "style-src 'self'",
       "img-src 'self' data:",
+      "font-src 'self'",
+      "connect-src 'self'",
       "object-src 'none'",
       "base-uri 'none'",
       "form-action 'none'",
       "frame-ancestors 'none'",
-    ])
-      expect(csp, part).toContain(part);
-    expect(csp).not.toContain('unsafe-inline');
-    expect(csp).not.toContain('unsafe-eval');
+    ].join('; ');
+
+  it('is exactly the spec policy, with the hashes sorted and deduped', () => {
+    expect(buildCsp(["'sha256-b'", "'sha256-a'", "'sha256-a'"])).toBe(
+      policy(" 'sha256-a' 'sha256-b'"),
+    );
+    expect(buildCsp([])).toBe(policy(''));
   });
 });
 
