@@ -7,6 +7,7 @@ import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadAppcast } from './lib/appcast.mjs';
 import { isValidRepo } from './lib/releases.mjs';
+import { sitePaths } from '../content/pages.ts';
 import {
   buildCsp,
   buildHeaders,
@@ -47,6 +48,14 @@ await rm(join(out, '_not-found', 'index.html'), { force: true });
 await rm(join(out, '_not-found', 'index.txt'), { force: true });
 
 const htmlFiles = (await walk(out)).filter((f) => f.endsWith('.html'));
+// A missing page must not pass for one without scripts: without 404.html the `/*` policy would
+// silently allow no script hash at all.
+const exported = new Set(htmlFiles.map((file) => relative(out, file).split(sep).join('/')));
+const missing = ['404.html', ...sitePaths.map((path) => `${path.slice(1)}index.html`)].filter(
+  (file) => !exported.has(file),
+);
+if (missing.length > 0) throw new Error(`missing from the export: ${missing.join(', ')}`);
+
 const pages = [];
 let notFoundHashes = [];
 let scripts = 0;

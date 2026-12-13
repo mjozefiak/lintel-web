@@ -4,6 +4,34 @@ import { describe, expect, it } from 'vitest';
 const deploy = readFileSync('.github/workflows/deploy.yml', 'utf8');
 const preview = readFileSync('.github/workflows/preview.yml', 'utf8');
 
+/** The step with this `name:`, from its name to the next step or the end of the file. */
+function step(workflow: string, name: string): string {
+  const from = workflow.indexOf(`name: ${name}\n`);
+  expect(from, `step ${name}`).toBeGreaterThan(-1);
+  const to = workflow.indexOf('\n      - ', from);
+  return workflow.slice(from, to === -1 ? undefined : to);
+}
+
+/** The job with this id, from its key to the next job or the end of the file. */
+function job(workflow: string, id: string): string {
+  const [, jobs = ''] = workflow.split('\njobs:\n');
+  const block = jobs.split(/^(?=  [\w-]+:$)/m).find((part) => part.startsWith(`  ${id}:\n`));
+  expect(block, `job ${id}`).toBeDefined();
+  return block ?? '';
+}
+
+/** The text of every `run:` script: its own line and each deeper indented line after it. */
+function scripts(workflow: string): string[] {
+  const lines = workflow.split('\n');
+  return lines.flatMap((line, i) => {
+    const [, key, inline] = line.match(/^(\s*(?:- )?)run:(.*)$/) ?? [];
+    if (key === undefined) return [];
+    const rest = lines.slice(i + 1);
+    const end = rest.findIndex((next) => next.trim() && next.search(/\S/) <= key.length);
+    return [[inline, ...rest.slice(0, end === -1 ? undefined : end)].join('\n')];
+  });
+}
+
 describe.each([
   ['deploy', deploy],
   ['preview', preview],
@@ -18,7 +46,7 @@ describe.each([
 
   it('keeps the token permissions read-only', () => {
     expect(workflow).toMatch(/^permissions:\n {2}contents: read\n/m);
-    expect(workflow).not.toMatch(/write/);
+    expect(workflow).not.toMatch(/\bwrite\b/);
   });
 
   it('never expands a secret inside a run script', () => {
@@ -80,10 +108,66 @@ describe('preview workflow invariants', () => {
     expect(preview).not.toContain('pull_request_target');
   });
 
-  it('skips pull requests from forks', () => {
-    expect(preview).toMatch(
-      /^ {4}if: github\.event\.pull_request\.head\.repo\.full_name == github\.repository &&/m,
-    );
+  it('skips pull requests from forks and a head branch called main, in every job', () => {
+    const ids = [...preview.matchAll(/^ {2}([\w-]+):\n {4}name:/gm)].map((m) => m[1] ?? '');
+    expect(ids).toEqual(['build', 'upload', 'csp']);
+    for (const id of ids) {
+      expect(job(preview, id), id).toMatch(
+        /\n {4}if: github\.event\.pull_request\.head\.repo\.full_name == github\.repository && github\.head_ref != 'main'( && [^|\n]+)?\n/,
+      );
+    }
+  });
+
+  it('tests the CSP on the deployed address of this commit, in a job without any secret', () => {
+    const upload = job(preview, 'upload');
+    expect(upload).toContain('\n    outputs:\n      url: ${{ steps.address.outputs.url }}\n');
+    const address = step(preview, 'Print the preview address');
+    expect(address).toContain('id: address\n');
+    expect(address).toContain('echo "url=$url" >> "$GITHUB_OUTPUT"');
+
+    const csp = job(preview, 'csp');
+    expect(csp).toContain('\n    needs: upload\n');
+    // Without the Cloudflare secrets there is no address, and the job is skipped.
+    expect(csp).toContain(" && needs.upload.outputs.url != ''\n");
+    expect(csp).toContain('\n      E2E_BASE_URL: ${{ needs.upload.outputs.url }}\n');
+    expect(csp).toContain('run: pnpm test:e2e --grep @deployed');
+    expect(csp).toContain('name: preview-out\n          path: out\n');
+    expect(csp).not.toMatch(/secrets\.|CLOUDFLARE|CF_TOKEN|continue-on-error/);
+  });
+
+  it('has CSP tests with the tag the job selects, and a config that uses its address', () => {
+    const spec = readFileSync('tests/e2e/seo.spec.ts', 'utf8');
+    expect(spec.match(/\{ tag: '@deployed' \}/g)).toHaveLength(3);
+    const config = readFileSync('playwright.config.ts', 'utf8');
+    expect(config).toContain('process.env.E2E_BASE_URL');
+  });
+
+  it('runs the code of the pull request in a job that has no Cloudflare secret', () => {
+    const build = job(preview, 'build');
+    expect(build).toContain('run: pnpm build');
+    expect(build).not.toMatch(/CLOUDFLARE|CF_TOKEN/);
+  });
+
+  // Steps of one job share a runner, so nothing from the repository may run next to the token.
+  it('runs no repository code in the job that has the token', () => {
+    const upload = job(preview, 'upload');
+    expect(upload).toContain('\n    needs: build\n');
+    const uses = [...upload.matchAll(/uses:\s*([^@\s]+)@/g)].map((m) => m[1]);
+    expect(uses).toEqual(['actions/setup-node', 'actions/download-artifact']);
+    expect(scripts(upload).join()).not.toMatch(/\b(pnpm|yarn|corepack|node|npm)\b/);
+    expect(upload.match(/\bnpx\b.*/g)).toEqual([
+      'npx --yes wrangler@4.158.0 pages deploy out --project-name lintel-web --branch="$BRANCH" --commit-dirty=true',
+    ]);
+  });
+
+  it('passes the whole export from one job to the other', () => {
+    const pass = step(preview, 'Pass the static export to the upload job');
+    expect(pass).toContain('path: out\n');
+    // out/.well-known is a hidden directory, which the action leaves out by default.
+    expect(pass).toContain('include-hidden-files: true');
+    expect(pass).toContain('if-no-files-found: error');
+    const [, name] = pass.match(/\n {10}name: (\S+)/) ?? [];
+    expect(job(preview, 'upload')).toContain(`name: ${name}\n          path: out\n`);
   });
 
   it('never receives SITE_LIVE, so a preview stays noindex', () => {
@@ -95,11 +179,31 @@ describe('preview workflow invariants', () => {
   });
 
   it('never uploads to main, the production branch', () => {
-    expect(preview).toContain("&& github.head_ref != 'main'");
     expect(preview).toContain('[ "$BRANCH" = "main" ]');
     const deploys = preview.split('\n').filter((line) => line.includes('pages deploy'));
     expect(deploys).toHaveLength(1);
     expect(deploys[0]).toContain('pages deploy out --project-name lintel-web --branch="$BRANCH"');
+  });
+
+  it('hands each Cloudflare secret to the upload step alone', () => {
+    // The only other mention is the presence check, which yields true or false, never a value.
+    const rest = preview.replace(
+      "CF_TOKEN_PRESENT: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}",
+      '',
+    );
+    const [, env = ''] = step(preview, 'Upload to a Cloudflare Pages preview').split(
+      '\n        env:\n',
+    );
+    for (const name of ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID']) {
+      expect(rest.split(`secrets.${name}`), name).toHaveLength(2);
+      expect(env).toContain(`${name}: \${{ secrets.${name} }}`);
+    }
+  });
+
+  it('expands no expression inside a run script, so untrusted text stays data', () => {
+    const runs = scripts(preview);
+    expect(runs.length).toBeGreaterThan(0);
+    for (const run of runs) expect(run).not.toContain('${{');
   });
 
   it('passes the branch name through env, never into a script', () => {

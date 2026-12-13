@@ -166,7 +166,9 @@ test.describe('built output', () => {
 });
 
 // Step 0.5: the exact protected headers (BC §4) of every built page, `/` and an unknown URL, as served.
-test.describe('served headers', () => {
+// `@deployed` tests also run against the Cloudflare preview (the `csp` job of preview.yml), with `out/`
+// being the export that was uploaded.
+test.describe('served headers', { tag: '@deployed' }, () => {
   test.skip(({ isMobile }) => isMobile, 'run once');
 
   const protectedNames = [
@@ -242,6 +244,7 @@ test.describe('served headers', () => {
         '/pl/informacje-prawne/?ref=x',
         'pl/informacje-prawne/index.html',
       ],
+      ['/%65n', '/en/', 'en/index.html'],
       // then `/` redirects on to `/en/`
       ['/index.html', '/', 'en/index.html'],
     ] as const;
@@ -262,6 +265,39 @@ test.describe('served headers', () => {
         'content-security-policy': [cspOf(file)],
       });
     }
+  });
+
+  // Cloudflare joins repeated slashes before it looks up the file and the header rules (ADR 0003).
+  test('repeated slashes answer as the single-slash URL does', async ({ request, baseURL }) => {
+    // Absolute URLs: a relative `//en/` would name a host.
+    const get = (path: string) => request.get(`${baseURL}${path}`, { maxRedirects: 0 });
+    for (const [path, file] of [
+      ['//en/', 'en/index.html'],
+      ['/en//', 'en/index.html'],
+      ['/pl//informacje-prawne/', 'pl/informacje-prawne/index.html'],
+      ['//pl///informacje-prawne//?ref=x', 'pl/informacje-prawne/index.html'],
+    ] as const) {
+      const response = await get(path);
+      expect(response.status(), path).toBe(200);
+      expect(served(response), path).toEqual({
+        ...common,
+        ...htmlCache,
+        'content-security-policy': [cspOf(file)],
+      });
+    }
+    for (const [path, to] of [
+      ['//', '/en/'],
+      ['//en', '/en/'],
+      ['/pl//informacje-prawne?ref=x//y', '/pl/informacje-prawne/?ref=x//y'],
+      ['/en//index.html', '/en/'],
+    ] as const) {
+      const response = await get(path);
+      expect(response.status(), path).toBe(path === '//' ? 302 : 308);
+      expect(response.headers().location, path).toBe(to);
+    }
+    const unknown = await get('//not//here/');
+    expect(unknown.status()).toBe(404);
+    expect(served(unknown)['content-security-policy']).toEqual([cspOf('404.html')]);
   });
 
   test('the / redirect', async ({ request }) => {
@@ -292,39 +328,45 @@ async function watchViolations(tab: Page) {
 }
 
 for (const page of pages) {
-  test(`${page} is served with the security headers and breaks no CSP rule`, async ({
-    page: tab,
-  }) => {
-    const violations = await watchViolations(tab);
-    const response = await tab.goto(page);
-    const headers = response?.headers() ?? {};
-    expect(headers['content-security-policy']).toContain("script-src 'self' 'sha256-");
-    expect(headers['x-content-type-options']).toBe('nosniff');
-    expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
-    expect(headers['cache-control']).toBe('public, max-age=0, must-revalidate');
-    // Without SITE_LIVE the preview must also say noindex in the header.
-    expect(headers['x-robots-tag']).toBe('noindex, nofollow');
-    await tab.waitForLoadState('networkidle');
-    await tab
-      .getByRole('button', { name: /theme|motyw/i })
-      .first()
-      .click();
-    expect(violations).toEqual([]);
-  });
+  test(
+    `${page} is served with the security headers and breaks no CSP rule`,
+    { tag: '@deployed' },
+    async ({ page: tab }) => {
+      const violations = await watchViolations(tab);
+      const response = await tab.goto(page);
+      const headers = response?.headers() ?? {};
+      expect(headers['content-security-policy']).toContain("script-src 'self' 'sha256-");
+      expect(headers['x-content-type-options']).toBe('nosniff');
+      expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
+      expect(headers['cache-control']).toBe('public, max-age=0, must-revalidate');
+      // Without SITE_LIVE the preview must also say noindex in the header.
+      expect(headers['x-robots-tag']).toBe('noindex, nofollow');
+      await tab.waitForLoadState('networkidle');
+      await tab
+        .getByRole('button', { name: /theme|motyw/i })
+        .first()
+        .click();
+      expect(violations).toEqual([]);
+    },
+  );
 }
 
-test('an unknown URL breaks no CSP rule, nor does the page its link opens', async ({ page }) => {
-  const violations = await watchViolations(page);
-  const response = await page.goto('/definitely/not/here/');
-  expect(response?.status()).toBe(404);
-  await page.waitForLoadState('networkidle');
-  expect(violations).toEqual([]);
-  // Each page allows only its own scripts, so moving between pages must not need another page's.
-  await page.locator('a[href="/en/"]').click();
-  await expect(page).toHaveURL(/\/en\/$/);
-  await page.waitForLoadState('networkidle');
-  expect(violations).toEqual([]);
-});
+test(
+  'an unknown URL breaks no CSP rule, nor does the page its link opens',
+  { tag: '@deployed' },
+  async ({ page }) => {
+    const violations = await watchViolations(page);
+    const response = await page.goto('/definitely/not/here/');
+    expect(response?.status()).toBe(404);
+    await page.waitForLoadState('networkidle');
+    expect(violations).toEqual([]);
+    // Each page allows only its own scripts, so moving between pages must not need another page's.
+    await page.locator('a[href="/en/"]').click();
+    await expect(page).toHaveURL(/\/en\/$/);
+    await page.waitForLoadState('networkidle');
+    expect(violations).toEqual([]);
+  },
+);
 
 test('redirects / to /en/ with a 302', async ({ request }) => {
   const response = await request.get('/', { maxRedirects: 0 });
