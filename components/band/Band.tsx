@@ -2,12 +2,11 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import { startInOrder } from '@/components/islands/Boot';
-import { currentMotion, subscribeMotion } from '@/lib/motion';
-import { watch } from '@/lib/visible';
+import { mayMove, watch, watchMayMove } from '@/lib/visible';
 
 /**
  * The box of the sound band around its server-rendered still frame (`children`). In its turn after load
- * and idle (`Boot`) it waits until the band is near the screen and motion is on, and only then loads the
+ * and idle (`Boot`) it waits until the band is near the screen and may move, and only then loads the
  * engine. Until then, and if that fails, the frame on screen simply stays.
  */
 export function Band({ children }: { children: ReactNode }) {
@@ -25,7 +24,7 @@ export function Band({ children }: { children: ReactNode }) {
     let unmount: (() => void) | undefined;
 
     const load = () => {
-      if (!near || currentMotion() !== 'on') return;
+      if (!near || !mayMove()) return;
       stopWaiting();
       import('./engine')
         .then(({ mountBand }) => {
@@ -37,7 +36,7 @@ export function Band({ children }: { children: ReactNode }) {
     };
     const withdraw = startInOrder('band', () => {
       waits.push(
-        subscribeMotion(load),
+        watchMayMove(load),
         watch(
           band,
           (visible) => {

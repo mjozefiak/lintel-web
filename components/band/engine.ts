@@ -1,4 +1,5 @@
-import { currentMotion, subscribeMotion } from '@/lib/motion';
+import { currentMotion } from '@/lib/motion';
+import { mayMove, watchMayMove } from '@/lib/visible';
 import { createRunner } from './runner';
 
 /*
@@ -169,7 +170,7 @@ const field = (open: number): Field => ({
 });
 const stillLevel = (k: number) => spectrum(k, STILL_TIME) * 0.8;
 
-/** Hum singing: the server's markup, and what reduced motion shows. */
+/** Hum singing: the server's markup, and what a page without motion or in forced colours shows. */
 export const stillFrame = (): Frame => frameOf(field(1), stillLevel);
 
 /** Nobody sings: a row of dots and no path. `styles/band.css` draws the same before the script runs. */
@@ -269,7 +270,7 @@ export function mountBand(band: HTMLElement): () => void {
   };
   // Out of view with nobody singing: settle at once, so a half-faded sound never waits there frozen.
   const rest = () => {
-    if (want || quiet || runner.inView || currentMotion() !== 'on') return;
+    if (want || quiet || runner.inView || !mayMove()) return;
     mark = false;
     calm();
   };
@@ -282,11 +283,17 @@ export function mountBand(band: HTMLElement): () => void {
     rest();
   };
 
+  // Without motion and in forced colours the band stands in its final state; a pause only freezes it.
+  const settle = () => {
+    if (!mayMove() && currentMotion() !== 'paused') still();
+  };
+
   // While motion is on the page starts with the calm band (`lib/boot.ts`), else with the still frame.
   const root = document.documentElement;
-  if (root.dataset.sb === 'calm' && currentMotion() !== 'off') calm();
+  if (root.dataset.sb === 'calm') calm();
   else for (let k = 0; k < BARS; k++) level[k] = stillLevel(k);
   delete root.dataset.sb;
+  settle();
 
   const runner = createRunner(band, {
     frame: step,
@@ -295,9 +302,7 @@ export function mountBand(band: HTMLElement): () => void {
     // Until Hum's journey (step 1.8) says when it lands, Hum sings while the whole band is on screen.
     onView: sing,
   });
-  const unsubscribe = subscribeMotion(() => {
-    if (currentMotion() === 'off') still();
-  });
+  const unsubscribe = watchMayMove(settle);
 
   const onMove = (event: PointerEvent) => {
     const box = band.getBoundingClientRect();

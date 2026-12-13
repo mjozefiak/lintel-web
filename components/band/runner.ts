@@ -1,9 +1,9 @@
-import { currentMotion, subscribeMotion } from '@/lib/motion';
-import { pageShown, watchPage } from '@/lib/visible';
+import { mayMove, pageShown, watch, watchMayMove, watchPage } from '@/lib/visible';
 
 /*
  * The clock of the sound band, ported from docs/redesign/prototypes/v7/src/bands/shared.js. It ticks only
- * while the band is on screen, the tab is shown and motion is on. Otherwise nothing is scheduled.
+ * while the band is on screen, the tab is shown and it may move (`mayMove`). Otherwise nothing is
+ * scheduled.
  */
 
 export type Runner = {
@@ -63,7 +63,7 @@ export function createRunner(
     request = 0;
   };
   const sync = () => {
-    const run = inView && pageShown() && currentMotion() === 'on';
+    const run = inView && pageShown() && mayMove();
     if (run === running) return;
     running = run;
     if (run) wake();
@@ -71,18 +71,20 @@ export function createRunner(
     onRun?.(run);
   };
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const entry = entries.at(-1);
-      if (!entry) return;
-      inView = entry.isIntersecting;
-      onView?.(inView && entry.intersectionRatio >= 0.99);
-      sync();
-    },
-    { threshold: [0, 0.99] },
-  );
-  observer.observe(element);
-  const stops = [subscribeMotion(sync), watchPage(sync)];
+  // The whole box is told first, so it is known before the loop stops or starts.
+  const stops = [
+    watch(element, (whole) => onView?.(whole), { threshold: 0.99 }),
+    watch(
+      element,
+      (visible) => {
+        inView = visible;
+        sync();
+      },
+      { threshold: 0 },
+    ),
+    watchMayMove(sync),
+    watchPage(sync),
+  ];
 
   return {
     get inView() {
@@ -90,7 +92,6 @@ export function createRunner(
     },
     wake,
     destroy() {
-      observer.disconnect();
       for (const stop of stops) stop();
       running = false;
       cancel();

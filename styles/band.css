@@ -90,13 +90,16 @@
 }
 
 /* Before the script runs, while motion is on (lib/boot.ts sets data-sb="calm"): the calm row of dots, the
-   same geometry the script starts from, so the band never jumps from singing to calm. */
-:root[data-sb='calm']:not([data-motion='off']) .sb-bars rect {
-  y: 82px;
-  height: 4px;
-}
-:root[data-sb='calm']:not([data-motion='off']) .sb-path {
-  opacity: 0;
+   same geometry the script starts from, so the band never jumps from singing to calm. In forced colours
+   nothing starts, so there the still frame stays. */
+@media not (forced-colors: active) {
+  :root[data-sb='calm']:not([data-motion='off']) .sb-bars rect {
+    y: 82px;
+    height: 4px;
+  }
+  :root[data-sb='calm']:not([data-motion='off']) .sb-path {
+    opacity: 0;
+  }
 }
 
 @media (forced-colors: active) {
