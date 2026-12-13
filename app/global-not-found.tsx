@@ -3,6 +3,7 @@ import Link from 'next/link';
 import './globals.css';
 import { en } from '@/content/en';
 import { pl } from '@/content/pl';
+import { pathFor } from '@/lib/seo';
 
 export const metadata: Metadata = {
   title: 'Lintel',
@@ -21,13 +22,13 @@ export default function GlobalNotFound() {
           <h1 className="h-lg">{en.notFound.title}</h1>
           <p className="lead">
             {en.notFound.text}{' '}
-            <Link href="/en/" prefetch={false}>
+            <Link href={pathFor('en', 'home')} prefetch={false}>
               {en.notFound.home}
             </Link>
           </p>
           <p className="lead" lang="pl">
             {pl.notFound.title}. {pl.notFound.text}{' '}
-            <Link href="/pl/" prefetch={false}>
+            <Link href={pathFor('pl', 'home')} prefetch={false}>
               {pl.notFound.home}
             </Link>
           </p>

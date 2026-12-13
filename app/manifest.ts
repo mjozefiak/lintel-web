@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { pathFor } from '@/lib/seo';
 
 export const dynamic = 'force-static';
 
@@ -7,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Lintel',
     short_name: 'Lintel',
     description: 'Meeting notes that stay on your Mac.',
-    start_url: '/en/',
+    start_url: pathFor('en', 'home'),
     display: 'browser',
     background_color: '#161310',
     theme_color: '#161310',
