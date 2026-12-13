@@ -108,12 +108,38 @@ describe('preview workflow invariants', () => {
     expect(preview).not.toContain('pull_request_target');
   });
 
-  it('skips pull requests from forks and a head branch called main, in both jobs', () => {
-    for (const id of ['build', 'upload']) {
-      expect(job(preview, id), id).toContain(
-        "\n    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref != 'main'\n",
+  it('skips pull requests from forks and a head branch called main, in every job', () => {
+    const ids = [...preview.matchAll(/^ {2}([\w-]+):\n {4}name:/gm)].map((m) => m[1] ?? '');
+    expect(ids).toEqual(['build', 'upload', 'csp']);
+    for (const id of ids) {
+      expect(job(preview, id), id).toMatch(
+        /\n {4}if: github\.event\.pull_request\.head\.repo\.full_name == github\.repository && github\.head_ref != 'main'( && [^|\n]+)?\n/,
       );
     }
+  });
+
+  it('tests the CSP on the deployed address of this commit, in a job without any secret', () => {
+    const upload = job(preview, 'upload');
+    expect(upload).toContain('\n    outputs:\n      url: ${{ steps.address.outputs.url }}\n');
+    const address = step(preview, 'Print the preview address');
+    expect(address).toContain('id: address\n');
+    expect(address).toContain('echo "url=$url" >> "$GITHUB_OUTPUT"');
+
+    const csp = job(preview, 'csp');
+    expect(csp).toContain('\n    needs: upload\n');
+    // Without the Cloudflare secrets there is no address, and the job is skipped.
+    expect(csp).toContain(" && needs.upload.outputs.url != ''\n");
+    expect(csp).toContain('\n      E2E_BASE_URL: ${{ needs.upload.outputs.url }}\n');
+    expect(csp).toContain('run: pnpm test:e2e --grep @deployed');
+    expect(csp).toContain('name: preview-out\n          path: out\n');
+    expect(csp).not.toMatch(/secrets\.|CLOUDFLARE|CF_TOKEN|continue-on-error/);
+  });
+
+  it('has CSP tests with the tag the job selects, and a config that uses its address', () => {
+    const spec = readFileSync('tests/e2e/seo.spec.ts', 'utf8');
+    expect(spec.match(/\{ tag: '@deployed' \}/g)).toHaveLength(4);
+    const config = readFileSync('playwright.config.ts', 'utf8');
+    expect(config).toContain('process.env.E2E_BASE_URL');
   });
 
   it('runs the code of the pull request in a job that has no Cloudflare secret', () => {

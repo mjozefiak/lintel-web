@@ -59,6 +59,8 @@ Found on the preview, worth recording:
 - Repeated slashes do not redirect. Cloudflare joins them first, so `//en/` and `/pl//legal/` answer 200 with the page's own policy, and `/pl//legal` answers 308 to `/pl/legal/`. Checked on the commit preview `71f8a797`; production `lintelapp.com` answers 200 as well. `scripts/serve.mjs` does the same.
 - Percent-encoded page URLs (`/%65n/`, `/pl%2Flegal/`, `/pl/legal%2F`) answered 200 with the 404 page's policy, so the browser blocked the page's scripts. See the update below.
 
+**Fallback if it fails:** after the build, move each page's payload script into a same-origin file. Every page then shares the same few hashes, and one `/*` rule is enough.
+
 ## Update 2026-12-13: percent-encoded page URLs
 
 Cloudflare decodes a path to find the file (`decodeURIComponent` in `handler.ts`), but matches `_headers` and `_redirects` against the path as sent (`rules-engine.ts` in the same repository). One page has far too many encoded spellings for a header rule each, and a broader header rule would have to allow the scripts of several pages.
@@ -69,7 +71,9 @@ Its own redirects do decode: `/%65n` answers 308 to `/en/`. So `_redirects` has 
 - The rules use placeholders, never `*`. With a splat, `//evil.com%65/` redirected to another host in `wrangler pages dev`. A placeholder matches at least one character and no slash.
 - An unknown encoded URL that ends in a slash now gets a 302 before its 404.
 
-**Fallback if it fails:** after the build, move each page's payload script into a same-origin file. Every page then shares the same few hashes, and one `/*` rule is enough.
+## Deployed regression test
+
+The `csp` job of `preview.yml` repeats this check for every pull request. After the upload it runs the tests tagged `@deployed` in `tests/e2e/seo.spec.ts` against the preview of that commit (`E2E_BASE_URL`): every page of the registry in both locales, an unknown URL, redirects, repeated slashes and percent-encoded URLs. It compares each served policy with the hashes in the uploaded export and fails on any violation in the browser. It has no secrets. When nothing was uploaded (no Cloudflare secrets), it is skipped.
 
 ## Consequences
 
