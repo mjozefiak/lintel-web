@@ -29,7 +29,9 @@ const out = process.env.OUT_DIR
   ? resolve(process.env.OUT_DIR)
   : join(fileURLToPath(new URL('.', import.meta.url)), '..', 'out');
 const live = process.env.SITE_LIVE === '1';
-const site = new URL(process.env.SITE_URL || 'https://lintelapp.com').origin;
+// The canonical origin of the pages: a SITE_URL that is no http(s) origin means the default, here
+// as in every page (lib/site.ts). It feeds security.txt and the stub of the moved page.
+const site = siteUrl(process.env);
 // Same fallback as lib/release.ts: the repository named by the committed release snapshot.
 const snapshot = JSON.parse(
   await readFile(
@@ -145,12 +147,7 @@ await writeFile(join(out, '_redirects'), buildRedirects());
 // has no page rule, so it is served under the `/*` policy of the 404 page, which its markup needs.
 for (const moved of MOVED_PAGES) {
   await mkdir(dirname(join(out, movedStubFile(moved))), { recursive: true });
-  await writeFile(
-    join(out, movedStubFile(moved)),
-    // siteUrl, not `site`: the canonical of every page falls back to the default for a SITE_URL that is
-    // not an http(s) origin, and the canonical of the stub must say the same.
-    buildMovedStub({ to: moved.to, site: siteUrl(process.env) }),
-  );
+  await writeFile(join(out, movedStubFile(moved)), buildMovedStub({ to: moved.to, site }));
 }
 await mkdir(join(out, '.well-known'), { recursive: true });
 await writeFile(join(out, '.well-known', 'security.txt'), securityTxt({ site, repo }));

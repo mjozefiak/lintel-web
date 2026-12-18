@@ -195,6 +195,18 @@ describe('scripts/postbuild.mjs', () => {
     }
   });
 
+  it.each([
+    ['https://preview.example.dev/path/', 'https://preview.example.dev'],
+    ['ftp://x.test', 'https://lintelapp.com'],
+    ['javascript:alert(1)', 'https://lintelapp.com'],
+    ['bad origin', 'https://lintelapp.com'],
+  ])('gives security.txt the canonical origin of the pages for SITE_URL=%s', (value, origin) => {
+    const dir = fixture();
+    run(dir, { SITE_URL: value });
+    const text = readFileSync(join(dir, '.well-known', 'security.txt'), 'utf8');
+    expect(text).toContain(`Canonical: ${origin}/.well-known/security.txt\n`);
+  });
+
   it('is the same on a second run over the same export', () => {
     const dir = fixture();
     run(dir, {});
