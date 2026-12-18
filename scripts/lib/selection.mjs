@@ -11,7 +11,7 @@ export const MAX_FEED_BYTES = 1024 * 1024;
 
 /**
  * Exactly one of `error` (the releases could not be listed) and `selection` is set; `selection` is
- * `null` when no published release has a DMG, checksum or feed. `repo` says whose releases these are, `buildId` which
+ * `null` when no release is published. `repo` says whose releases these are, `buildId` which
  * lookup wrote the file.
  * @typedef {{
  *   repo: string,

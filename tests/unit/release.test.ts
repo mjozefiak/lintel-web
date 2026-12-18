@@ -298,7 +298,9 @@ describe('loadRelease', () => {
     expect(info.dmgUrl).toBe(fileUrl('v0.1.0-beta.2', 'Lintel.dmg'));
   });
 
-  it('prefers the newest release that has a .dmg when the newest has none', async () => {
+  // M3 of the review of bbca97f, was: "prefers the newest release that has a .dmg when the newest
+  // has none" (v1.2.3 was offered). The newest release is validated unconditionally now.
+  it('stops on the newest release when it has no .dmg, and offers no older one', async () => {
     const noDmg = release({
       tag_name: 'v2.0.0',
       published_at: '2026-12-09T00:00:00Z',
@@ -307,16 +309,15 @@ describe('loadRelease', () => {
           name: 'notes.txt',
           size: 1,
           state: 'uploaded',
-          browser_download_url: 'https://example.test/n',
+          browser_download_url: fileUrl('v2.0.0', 'notes.txt'),
         },
       ],
     });
-    const info = await buildRelease(
-      env,
-      fakeFetch({ [api]: [noDmg, release()], [shaUrl]: `${sha}  Lintel.dmg\n` }),
-      vi.fn(),
+    const fetchImpl = fakeFetch({ [api]: [noDmg, release()], [shaUrl]: `${sha}  Lintel.dmg\n` });
+    await expect(buildRelease({ ...env, RELEASE_STRICT: '1' }, fetchImpl, vi.fn())).rejects.toThrow(
+      /release v2\.0\.0: has no DMG asset/,
     );
-    expect(info.version).toBe('1.2.3');
+    expect(fetchImpl.mock.calls.map(([url]) => url)).toEqual([api]);
   });
 
   it('falls back to the snapshot when no release has a .dmg or none exists', async () => {

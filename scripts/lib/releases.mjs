@@ -238,15 +238,6 @@ const FILES = {
 };
 
 /**
- * Whether the release carries anything the build takes: a DMG, a checksum or a feed, in any state.
- * One without any (source only) is not an app release and is skipped. This is the one place to
- * change if such a release should count as the newest too.
- * @param {Record<string, any>} release
- */
-const isAppRelease = (release) =>
-  release.assets.some((asset) => Object.values(FILES).some((file) => file.matches(asset.name)));
-
-/**
  * The asset of `kind` of `release`, or a `ReleaseError` that names the release, the file and its
  * state (or says there is none). Every asset that matches must be `uploaded`: a file that is
  * missing or still uploading is a release that is not finished, never a reason to look at another
@@ -290,15 +281,15 @@ function assetsProblem(release) {
  * The release the build offers and takes the feed from: the newest published one, with its DMG,
  * checksum and feed (the L0 rule of 2026-12-18; BC §2).
  *
- * "Newest" is the latest `published_at` among the published (non-draft) records. A newest release
- * that has a DMG, checksum or feed but not all three `uploaded`, or whose tag, `prerelease`,
- * assets, URLs or notes page are not what GitHub would send, is an error that names the release,
- * the field and the state: the build never goes on to an older release, so the download and the
- * feed cannot come from different ones and a failed upload cannot roll them back unseen. A newer
- * record with none of the three files (source only) is skipped with a message. Releases older than
- * the one chosen are never read; one whose tag is not a version tag gets a message and is passed.
- * Only the fields needed to rank every record are checked for all of them (`checkRanking`).
- * Returns `undefined` when no published release carries any of the three files.
+ * "Newest" is the latest `published_at` among the published (non-draft) records. That release is
+ * validated unconditionally: one that lacks its DMG, checksum or feed, has one that is not
+ * `uploaded`, or whose tag, `prerelease`, assets, URLs or notes page are not what GitHub would send,
+ * is an error that names the release, the field and the state (an empty `assets` list or only a
+ * `CHANGELOG.md` is such a release too). The build never goes on to an older release, so the
+ * download and the feed cannot come from different ones and a failed or forgotten upload cannot
+ * roll them back unseen. Releases older than the one chosen are never read; one whose tag is not a
+ * version tag gets a message and is passed. Only the fields needed to rank every record are checked
+ * for all of them (`checkRanking`). Returns `undefined` only when no release is published.
  * @param {unknown[]} releases
  * @param {string} repo
  * @param {(message: string) => void} [log]
@@ -306,32 +297,28 @@ function assetsProblem(release) {
 export function chooseRelease(releases, repo, log = () => {}) {
   checkRanking(releases);
   const ranked = publishedNewestFirst(releases);
-  for (const [rank, { release, index }] of ranked.entries()) {
-    const label = releaseLabel(release, index);
-    const assets = assetsProblem(release);
-    if (assets) throw new ReleaseError('bad-response', `${label}: ${assets}`);
-    if (!isAppRelease(release)) {
-      log(`${label} has no DMG, checksum or feed asset: skipped.`);
-      continue;
-    }
-    const tag = tagProblem(release);
-    if (tag) throw new ReleaseError('bad-response', `${label}: ${tag}`);
-    if (typeof release.prerelease !== 'boolean')
-      throw new ReleaseError(
-        'bad-response',
-        `${label}: prerelease ${shown(release.prerelease)} is not true or false`,
-      );
-    const dmg = requiredFile(release, 'dmg');
-    const sum = requiredFile(release, 'sum');
-    const feed = requiredFile(release, 'feed');
-    checkSelected(release, dmg, repo);
-    for (const { release: older, index: at } of ranked.slice(rank + 1)) {
-      const problem = tagProblem(older);
-      if (problem) log(`${releaseLabel(older, at)}: ${problem}; not the newest, so passed over.`);
-    }
-    return { release, dmg, sum, feed };
+  const [newest] = ranked;
+  if (!newest) return undefined;
+  const { release, index } = newest;
+  const label = releaseLabel(release, index);
+  const assets = assetsProblem(release);
+  if (assets) throw new ReleaseError('bad-response', `${label}: ${assets}`);
+  const tag = tagProblem(release);
+  if (tag) throw new ReleaseError('bad-response', `${label}: ${tag}`);
+  if (typeof release.prerelease !== 'boolean')
+    throw new ReleaseError(
+      'bad-response',
+      `${label}: prerelease ${shown(release.prerelease)} is not true or false`,
+    );
+  const dmg = requiredFile(release, 'dmg');
+  const sum = requiredFile(release, 'sum');
+  const feed = requiredFile(release, 'feed');
+  checkSelected(release, dmg, repo);
+  for (const { release: older, index: at } of ranked.slice(1)) {
+    const problem = tagProblem(older);
+    if (problem) log(`${releaseLabel(older, at)}: ${problem}; not the newest, so passed over.`);
   }
-  return undefined;
+  return { release, dmg, sum, feed };
 }
 
 /**

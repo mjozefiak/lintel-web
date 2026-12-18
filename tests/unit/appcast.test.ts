@@ -263,15 +263,14 @@ describe('update feed', () => {
     const listCalls = fetchImpl.mock.calls.filter(([u]) => u.includes('/releases?'));
     expect(listCalls).toHaveLength(5);
   });
-  // L0 (2026-12-18), was: "returns null with no releases or when none has the asset". No
-  // release at all, or only source-only ones, still means no feed; a release with a DMG and no feed
-  // is an error.
-  it('returns null with no releases and with source-only releases', async () => {
+  // L0 (2026-12-18), was: "returns null with no releases or when none has the asset". M3 of the
+  // review of bbca97f: only an empty list of published releases means no feed; a newest release with
+  // no files at all (source only) is an error, like one with a DMG and no feed.
+  it('returns null with no published release, and fails on a source-only newest release', async () => {
     expect(await load([[]])).toBeNull();
+    expect(await load([[{ ...rel('v1.0.0'), draft: true, published_at: null }]])).toBeNull();
     const sourceOnly = { ...rel('v1.0.0'), assets: [] };
-    const log = vi.fn();
-    expect(await load([[sourceOnly]], { log })).toBeNull();
-    expect(log).toHaveBeenCalledWith(expect.stringContaining('v1.0.0 has no DMG'));
+    await expect(load([[sourceOnly]])).rejects.toThrow(/release v1\.0\.0: has no DMG asset/);
   });
 
   it('fails when the only release has a DMG and no feed', async () => {

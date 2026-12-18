@@ -183,8 +183,9 @@ describe('parseChangelog', () => {
 describe('loadChangelog', () => {
   it('loads the selected beta changelog and keeps API credentials off the asset request', async () => {
     const warn = vi.fn();
-    const newer = { ...beta, published_at: '2026-11-25T00:00:00Z', assets: [changelog] };
-    const fetchImpl = github(undefined, [newer, beta]);
+    // M3 (review of bbca97f), was: a newer release with only CHANGELOG.md was passed over and this
+    // beta served. The newest release is now validated unconditionally: see the test below.
+    const fetchImpl = github(undefined, [beta]);
     const built = await lookup(env, fetchImpl);
     expect(await loadChangelog(built, fetchImpl, warn)).toEqual(parseChangelog(fixture));
     expect(fetchImpl).toHaveBeenLastCalledWith(changelogUrl, {
@@ -192,6 +193,13 @@ describe('loadChangelog', () => {
       signal: expect.any(AbortSignal),
     });
     expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('does not pass over a newer release that has only a changelog: it stops a strict build', async () => {
+    const newer = { ...beta, published_at: '2026-11-25T00:00:00Z', assets: [changelog] };
+    await expect(lookup(env, github(undefined, [newer, beta]))).rejects.toThrow(
+      /release v0\.1\.0-beta\.1: has no DMG asset/,
+    );
   });
 
   it.each([

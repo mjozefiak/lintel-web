@@ -122,6 +122,9 @@ const api = (releases: unknown[], answers: Record<string, () => Response> = {}) 
 /** The `appcast.xml` URLs a fake GitHub was asked for. */
 const feedsAsked = (fetchImpl: ReturnType<typeof api>) =>
   fetchImpl.mock.calls.map(([url]) => url).filter((url) => url.endsWith('/appcast.xml'));
+/** Every URL asked for except the releases list. */
+const requestsForFiles = (fetchImpl: ReturnType<typeof api>) =>
+  fetchImpl.mock.calls.map(([url]) => url).filter((url) => !url.includes('/releases?'));
 /** What a build does: one lookup, then the download reader and the feed reader. */
 async function build(releases: unknown[], warn: (m: string) => void = quiet) {
   const fetchImpl = api(releases);
@@ -396,19 +399,42 @@ describe('an unfinished upload of the newest release', () => {
     });
   });
 
-  // A newest release with none of the three files at all (source only) is passed over with a
-  // message, as before: nothing of it can be offered, and the previous release stays.
-  it('passes over a newer release that has no DMG, checksum or feed at all, and says so', async () => {
-    const sourceOnly = { ...release('v0.1.0-beta.3'), assets: [] };
-    const log = vi.fn();
-    const built = await lookup(
-      { GITHUB_REPO: REPO, RELEASE_STRICT: '1' },
-      api([sourceOnly, release(BETA2), release(BETA1)]),
-      log,
-    );
-    expect((await loadRelease(built, quiet)).version).toBe('0.1.0-beta.2');
-    expect(readAppcast(built, quiet)?.tag).toBe(BETA2);
-    expect(log).toHaveBeenCalledWith(expect.stringMatching(/v0\.1\.0-beta\.3 has no DMG.*skipped/));
+  // M3 of the review of bbca97f, was: "passes over a newer release that has no DMG, checksum or
+  // feed at all, and says so" (beta.3 with `assets: []` was skipped and beta.2 stayed). The newest
+  // published release is validated unconditionally, so a release that lost its files, or never had
+  // them, stops the build instead of rolling the download and the feed back to beta.2. A draft is
+  // not published and is still passed over (`shapes GitHub sends`).
+  it.each([
+    ['no asset at all', () => []],
+    [
+      'only CHANGELOG.md',
+      () => release('v0.1.0-beta.3').assets.filter((a) => a.name === 'CHANGELOG.md'),
+    ],
+  ])(
+    'stops on a newer release with %s, strict or not, and asks for no file',
+    async (_title, assets) => {
+      const sourceOnly = { ...release('v0.1.0-beta.3'), assets: assets() };
+      const message = /release v0\.1\.0-beta\.3: has no DMG asset/;
+      const strict = api([sourceOnly, release(BETA2), release(BETA1)]);
+      await expect(lookup({ GITHUB_REPO: REPO, RELEASE_STRICT: '1' }, strict)).rejects.toThrow(
+        message,
+      );
+      expect(requestsForFiles(strict)).toEqual([]);
+      const lax = api([sourceOnly, release(BETA2), release(BETA1)]);
+      const built = await lookup({ GITHUB_REPO: REPO }, lax);
+      expect((await loadRelease(built, quiet)).source).toBe('snapshot');
+      expect(() => readAppcast(built, quiet)).toThrow(message);
+      expect(requestsForFiles(lax)).toEqual([]);
+    },
+  );
+
+  it('has no release, and no feed, only when nothing is published', async () => {
+    const draft = { ...release('v0.1.0-beta.3'), draft: true, published_at: null };
+    for (const list of [[], [draft]]) {
+      const built = await lookup({ GITHUB_REPO: REPO, RELEASE_STRICT: '1' }, api(list));
+      expect((await loadRelease(built, quiet)).source).toBe('snapshot');
+      expect(readAppcast(built, quiet)).toBeNull();
+    }
   });
 });
 

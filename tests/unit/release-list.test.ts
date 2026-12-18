@@ -12,8 +12,8 @@ import { sparkleFeed } from './helpers/sparkle';
 // `size`), the URLs of the DMG, checksum and feed, and the notes page. If it has a DMG, checksum or
 // feed it must have all three, `uploaded`; a record GitHub would not send, or an unfinished upload,
 // stops a strict build rather than let an older release win, which would roll the download and the
-// update feed back. A release with none of the three files (source only) and a draft are skipped,
-// and an older release is never read: a typo in its tag gets a message and nothing more.
+// update feed back. A draft is skipped (a release with none of the three files is not: it is the
+// newest release and an error), and an older release is never read: a typo in its tag gets a message and nothing more.
 
 const feedBytes = (tag: string) => sparkleFeed(tag, { length: 4096 });
 const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
@@ -268,18 +268,6 @@ const passing: [title: string, record: unknown, gives: Gives][] = [
     gives('v2.0.0'),
   ],
   [
-    'a release with no asset at all (source only)',
-    release('v3.0.0', '03', { assets: [] }),
-    gives('v2.0.0'),
-  ],
-  [
-    'a release with only a changelog (source only)',
-    release('v3.0.0', '03', {
-      assets: release('v3.0.0', '03').assets.filter((a) => a.name === 'CHANGELOG.md'),
-    }),
-    gives('v2.0.0'),
-  ],
-  [
     'digest null on every asset',
     release('v3.0.0', '03', {
       assets: release('v3.0.0', '03').assets.map((a) => ({ ...a, digest: null })),
@@ -367,6 +355,21 @@ const passing: [title: string, record: unknown, gives: Gives][] = [
  * build used to fall back to (L0 decision of 2026-12-18; was `legitimate`, "goes on past").
  */
 const unfinished: Case[] = [
+  // M3 of the review of bbca97f, was in `passing`: "a release with no asset at all (source only)" and
+  // "a release with only a changelog" were skipped and v2.0.0 was chosen. The newest published
+  // release is validated unconditionally now.
+  [
+    'a release with no asset at all (source only)',
+    release('v3.0.0', '03', { assets: [] }),
+    /release v3\.0\.0: has no DMG asset/,
+  ],
+  [
+    'a release with only a changelog (source only)',
+    release('v3.0.0', '03', {
+      assets: release('v3.0.0', '03').assets.filter((a) => a.name === 'CHANGELOG.md'),
+    }),
+    /release v3\.0\.0: has no DMG asset/,
+  ],
   [
     'a DMG that is still uploading',
     patch('v3.0.0', 'Lintel.dmg', (a) => ({ ...a, state: 'open' })),
