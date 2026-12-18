@@ -7,10 +7,12 @@ import { pl } from '@/content/pl';
 import { fromSnapshot, megabytes, parseChecksum } from '@/lib/release';
 import { releasePages } from '../../scripts/lib/releases.mjs';
 import { buildRelease } from './helpers/selection';
+import { sparkleFeed } from './helpers/sparkle';
 
 const sha = 'a'.repeat(64);
-/** The bytes of every `appcast.xml` the fake GitHub serves, and the size the release lists. */
-const FEED = '<rss><!-- feed --></rss>\n';
+/** The DMG size every release here lists, and the feed of a release: it names that DMG and size. */
+const DMG_SIZE = 9_437_184;
+const feedOf = (tag: string) => sparkleFeed(tag, { length: DMG_SIZE });
 
 /** The URL GitHub gives a file of the release `tag` of `o/r`. */
 const fileUrl = (tag: string, name: string) =>
@@ -27,7 +29,7 @@ function release(overrides: Record<string, unknown> = {}) {
     assets: [
       {
         name: 'Lintel.dmg',
-        size: 9_437_184,
+        size: DMG_SIZE,
         browser_download_url: fileUrl(tag, 'Lintel.dmg'),
         state: 'uploaded',
       },
@@ -39,7 +41,7 @@ function release(overrides: Record<string, unknown> = {}) {
       },
       {
         name: 'appcast.xml',
-        size: FEED.length,
+        size: feedOf(tag).length,
         browser_download_url: fileUrl(tag, 'appcast.xml'),
         state: 'uploaded',
       },
@@ -52,7 +54,8 @@ function fakeFetch(map: Record<string, unknown | Error>) {
   return vi.fn(async (url: string) => {
     const hit = map[url];
     if (hit instanceof Error) throw hit;
-    if (hit === undefined && url.endsWith('/appcast.xml')) return new Response(FEED);
+    if (hit === undefined && url.endsWith('/appcast.xml'))
+      return new Response(new Uint8Array(feedOf(/download\/([^/]+)\//.exec(url)![1]!)));
     if (hit === undefined) return new Response('not found', { status: 404 });
     if (typeof hit === 'string') return new Response(hit);
     return new Response(JSON.stringify(hit));

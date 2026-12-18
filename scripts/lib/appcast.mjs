@@ -1,6 +1,7 @@
 // The app's update feed (`/appcast.xml`). The feed is a release asset of the app repository, signed
 // by the app's release process, so it is copied byte for byte: fetched as bytes by `lookup.mjs`,
-// never decoded, parsed or re-encoded.
+// read once there to check it announces the release it comes from (`feed-check.mjs`, on a decoded
+// copy), and never changed or re-encoded.
 import { renderedMismatch } from './rendered.mjs';
 import { MAX_FEED_BYTES, readSelection } from './selection.mjs';
 

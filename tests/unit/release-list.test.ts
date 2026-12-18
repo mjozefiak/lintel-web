@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { loadRelease, type ReleaseFetch } from '@/lib/release';
 import { readAppcast } from '../../scripts/lib/appcast.mjs';
 import { lookup } from './helpers/selection';
+import { sparkleFeed } from './helpers/sparkle';
 
 // The list of releases is checked before any release is chosen (BC §2). Every non-draft record is
 // ranked (`published_at`) and must have a name (`tag_name`); the newest published release is the one
@@ -14,8 +15,16 @@ import { lookup } from './helpers/selection';
 // update feed back. A release with none of the three files (source only) and a draft are skipped,
 // and an older release is never read: a typo in its tag gets a message and nothing more.
 
-const feedBytes = (tag: string) => Buffer.from(`<rss><!-- feed of ${tag} --></rss>\n`);
-const feedSha = (tag: string) => createHash('sha256').update(feedBytes(tag)).digest('hex');
+const feedBytes = (tag: string) => sparkleFeed(tag, { length: 4096 });
+const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+const feedSha = (tag: string) => sha(feedBytes(tag));
+/** Feeds a test makes for itself (a DMG of another size or name), by digest, for the fake GitHub. */
+const ownFeeds = new Map<string, Buffer>();
+/** The appcast.xml asset of `tag` for these feed bytes. */
+const feedAssetOf = (tag: string, bytes: Buffer) => {
+  ownFeeds.set(sha(bytes), bytes);
+  return asset(tag, 'appcast.xml', { size: bytes.length, digest: `sha256:${sha(bytes)}` });
+};
 const dmgSha = 'c'.repeat(64);
 const url = (tag: string, name: string) =>
   `https://github.com/o/r/releases/download/${tag}/${name}`;
@@ -56,7 +65,17 @@ function github(pages: unknown[][]) {
     }
     const [, tag, escapedName] = target.match(/download\/([^/]+)\/(.+)$/) ?? [];
     const name = escapedName && decodeURIComponent(escapedName);
-    if (name === 'appcast.xml') return new Response(new Uint8Array(feedBytes(tag!)));
+    if (name === 'appcast.xml') {
+      const listed = pages
+        .flat()
+        .flatMap(
+          (r) =>
+            (r as { assets?: { browser_download_url?: string; digest?: unknown }[] })?.assets ?? [],
+        );
+      const digest = listed.find((a) => a.browser_download_url === target)?.digest;
+      const own = typeof digest === 'string' ? ownFeeds.get(digest.replace('sha256:', '')) : null;
+      return new Response(new Uint8Array(own ?? feedBytes(tag!)));
+    }
     if (name?.endsWith('.sha256'))
       return new Response(`${dmgSha}  ${name.replace(/\.sha256$/, '')}\n`);
     throw new Error(`Unexpected request: ${target}`);
@@ -277,7 +296,17 @@ const passing: [title: string, record: unknown, gives: Gives][] = [
     patch('v3.0.0', 'Lintel.dmg', (a) => ({ ...a, digest: `sha256:${'C'.repeat(64)}` })),
     gives('v3.0.0'),
   ],
-  ['a DMG size of 0', patch('v3.0.0', 'Lintel.dmg', (a) => ({ ...a, size: 0 })), gives('v3.0.0')],
+  [
+    'a DMG size of 0 (its feed says 0 too)',
+    release('v3.0.0', '03', {
+      assets: [
+        asset('v3.0.0', 'Lintel.dmg', { size: 0 }),
+        asset('v3.0.0', 'Lintel.dmg.sha256'),
+        feedAssetOf('v3.0.0', sparkleFeed('v3.0.0', { length: 0 })),
+      ],
+    }),
+    gives('v3.0.0'),
+  ],
   [
     'a changelog that is still uploading',
     patch('v3.0.0', 'CHANGELOG.md', (a) => ({ ...a, state: 'starter', size: 0 })),
@@ -465,7 +494,7 @@ describe('a strict build', () => {
       assets: [
         asset('v3.0.0', 'Lintel-3.dmg'),
         asset('v3.0.0', 'Lintel-3.dmg.sha256'),
-        asset('v3.0.0', 'appcast.xml'),
+        feedAssetOf('v3.0.0', sparkleFeed('v3.0.0', { dmg: 'Lintel-3.dmg' })),
       ],
     });
     const built = await lookup(env, github([[renamed, ...older]]).fetchImpl);

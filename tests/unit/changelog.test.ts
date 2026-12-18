@@ -3,12 +3,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { loadChangelog, MAX_CHANGELOG_BYTES, parseChangelog } from '@/lib/changelog';
 import { loadRelease, type ReleaseFetch } from '@/lib/release';
 import { lookup } from './helpers/selection';
+import { sparkleFeed } from './helpers/sparkle';
 
 const fixture = readFileSync(new URL('../fixtures/CHANGELOG-beta1.md', import.meta.url), 'utf8');
 const env = { GITHUB_REPO: 'o/r', GITHUB_TOKEN: 'test-token', RELEASE_STRICT: '1' };
 const changelogUrl = 'https://downloads.test/CHANGELOG.md';
 // The release has a feed too, as the newest release must (L0 decision of 2026-12-18); no test here reads it.
-const FEED = '<rss></rss>\n';
+const FEED = sparkleFeed('v0.1.0-beta.1', { repo: 'o/r', length: 1024 });
 const asset = (name: string, browser_download_url: string) => ({
   name,
   browser_download_url,
@@ -42,7 +43,7 @@ function github(notes: () => Response = () => new Response(fixture), releases = 
   return vi.fn<ReleaseFetch>(async (url) => {
     if (url.startsWith('https://api.github.com/')) return Response.json(releases);
     if (url === changelogUrl) return notes();
-    if (url.endsWith('/appcast.xml')) return new Response(FEED);
+    if (url.endsWith('/appcast.xml')) return new Response(new Uint8Array(FEED));
     if (url.endsWith('.sha256')) return new Response(`${'f'.repeat(64)}  Lintel.dmg\n`);
     throw new Error(`Unexpected request: ${url}`);
   });

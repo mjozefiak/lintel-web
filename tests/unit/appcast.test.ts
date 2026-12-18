@@ -16,17 +16,26 @@ const run = promisify(execFile);
 const script = new URL('../../scripts/postbuild.mjs', import.meta.url).pathname;
 const lookupScript = new URL('../../scripts/lookup-release.mjs', import.meta.url).pathname;
 
-// UTF-8 BOM, non-ASCII, a raw 0xFF byte (invalid UTF-8, so a decode/re-encode changes it), CRLF,
-// a trailing signature comment and no trailing newline.
-const FEED = Buffer.concat([
-  Buffer.from([0xef, 0xbb, 0xbf]),
-  Buffer.from(
-    '<?xml version="1.0" encoding="utf-8"?>\r\n<rss><item><title>Wersja 1.0 \u2013 za\u017c\u00f3\u0142\u0107 \u{1F680}</title>' +
-      '<enclosure sparkle:edSignature="abc+/=="/></item></rss>\r\n<!-- sparkle-signatures: edSignature: Zm9v+/== -->',
-    'utf8',
-  ),
-  Buffer.from([0xff]),
-]);
+// The feed of a release: a UTF-8 BOM, non-ASCII text, CRLF line ends, a trailing signature comment
+// and no trailing newline, so decoding and re-encoding it (which drops the BOM and rewrites the
+// line ends) would change it. It must also pass the feed check (BC §2): one Sparkle item that
+// names this release, its DMG and the DMG's length. (A raw 0xFF byte used to be here too; a feed
+// that is not UTF-8 is now refused, so the check can read it.)
+const feedFor = (tag: string) =>
+  Buffer.concat([
+    Buffer.from([0xef, 0xbb, 0xbf]),
+    Buffer.from(
+      '<?xml version="1.0" encoding="utf-8"?>\r\n' +
+        '<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle"><channel>' +
+        `<item><title>Wersja ${tag} \u2013 za\u017c\u00f3\u0142\u0107 \u{1F680}</title>` +
+        `<sparkle:version>7</sparkle:version><sparkle:shortVersionString>${tag.replace(/^v/, '')}</sparkle:shortVersionString>` +
+        `<enclosure url="https://github.com/o/r/releases/download/${tag}/Lintel.dmg" length="1024" sparkle:edSignature="abc+/=="/></item></channel></rss>\r\n` +
+        '<!-- sparkle-signatures: edSignature: Zm9v+/== -->',
+      'utf8',
+    ),
+  ]);
+/** The feed of v1.0.0; its length is the size a fixture gives its `appcast.xml`, made right per release by `withOwnUrls`. */
+const FEED = feedFor('v1.0.0');
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 
 type Asset = {
@@ -97,6 +106,9 @@ const withOwnUrls = (releases: unknown): unknown =>
                   ? {
                       ...a,
                       browser_download_url: `https://github.com/o/r/releases/download/${r.tag_name}/${a.name}`,
+                      ...(a.name === 'appcast.xml' && a.size === FEED.length
+                        ? { size: feedFor(r.tag_name).length }
+                        : {}),
                     }
                   : a,
               ),
@@ -108,7 +120,7 @@ const withOwnUrls = (releases: unknown): unknown =>
 describe('update feed', () => {
   const quiet = () => {};
   /** A fake GitHub: `pages` are answered in order through Link headers. */
-  const api = (pages: unknown[][], assetBody: Buffer = FEED) =>
+  const api = (pages: unknown[][], assetBody?: Buffer) =>
     vi.fn(async (url: string) => {
       if (url.includes('/releases?')) {
         const n = Number(new URL(url).searchParams.get('page') ?? '1');
@@ -121,7 +133,8 @@ describe('update feed', () => {
         return new Response(JSON.stringify(withOwnUrls(pages[n - 1])), { headers: next });
       }
       if (url.endsWith('.sha256')) return new Response(SUM_TEXT);
-      return new Response(new Uint8Array(assetBody));
+      const tag = /download\/([^/]+)\//.exec(url)?.[1] ?? 'v1.0.0';
+      return new Response(new Uint8Array(assetBody ?? feedFor(tag)));
     });
   /** One lookup, then the reader `postbuild.mjs` uses. */
   const load = async (
@@ -142,10 +155,10 @@ describe('update feed', () => {
       [rel('v2.0.0', { published_at: '2026-12-01T00:00:00Z', assets: [feedAsset()] })],
     ]);
     expect(found?.tag).toBe('v2.0.0');
-    expect(Buffer.compare(found!.bytes, FEED)).toBe(0);
-    expect(sha(found!.bytes)).toBe(sha(FEED));
+    expect(Buffer.compare(found!.bytes, feedFor('v2.0.0'))).toBe(0);
+    expect(sha(found!.bytes)).toBe(sha(feedFor('v2.0.0')));
     expect(found!.bytes.subarray(0, 3)).toEqual(Buffer.from([0xef, 0xbb, 0xbf]));
-    expect(found!.bytes.at(-1)).toBe(0xff);
+    expect(found!.bytes.includes(Buffer.from('\r\n'))).toBe(true);
   });
 
   // L0 (2026-12-18), was: "serves the feed of an older release when the newest has none, and
@@ -298,7 +311,7 @@ describe('update feed', () => {
     const fetchImpl = vi.fn(async (url: string, init?: { headers?: Record<string, string> }) => {
       seen.push({ url, authorization: init?.headers?.authorization });
       if (url.includes('/releases?')) return new Response(JSON.stringify(releases));
-      return new Response(url.endsWith('.sha256') ? SUM_TEXT : new Uint8Array(FEED));
+      return new Response(url.endsWith('.sha256') ? SUM_TEXT : new Uint8Array(feedFor('v2.0.0')));
     });
     const assetUrls = [
       'https://github.com/o/r/releases/download/v2.0.0/Lintel.dmg.sha256',
@@ -330,7 +343,7 @@ describe('update feed', () => {
 describe('update feed provenance and integrity', () => {
   const quiet = () => {};
   const feedUrl = (tag: string) => `https://github.com/o/r/releases/download/${tag}/appcast.xml`;
-  const feedBytes = (tag: string) => Buffer.from(`<rss><!-- the feed of ${tag} \u00e9 --></rss>\n`);
+  const feedBytes = feedFor;
   const goodFeed = (tag: string) =>
     feedAsset({
       browser_download_url: feedUrl(tag),
@@ -511,11 +524,19 @@ describe('scripts/postbuild.mjs feed', () => {
       env: { ...process.env, SITE_LIVE: '', SITE_URL: '', GITHUB_TOKEN: '', ...env },
     });
   const mockGitHub = (releases: unknown, status = 200) => `
+      const feeds = ${JSON.stringify(
+        Object.fromEntries(
+          (Array.isArray(releases) ? releases : []).map((r: Rel) => [
+            r.tag_name,
+            [...feedFor(r.tag_name)],
+          ]),
+        ),
+      )};
       globalThis.fetch = async (url) => {
         if (url.startsWith(${JSON.stringify(base + '/repos/o/r/releases')}))
           return new Response(${JSON.stringify(JSON.stringify(withOwnUrls(releases)))}, { status: ${status} });
         if (url.startsWith('https://github.com/o/r/releases/download/') && url.endsWith('/appcast.xml'))
-          return new Response(Uint8Array.from(${JSON.stringify([...FEED])}));
+          return new Response(Uint8Array.from(feeds[/download\\/([^/]+)\\//.exec(url)[1]]));
         if (url.startsWith('https://github.com/o/r/releases/download/') && url.endsWith('.sha256'))
           return new Response(${JSON.stringify(SUM_TEXT)});
         throw new Error('Unexpected request: ' + url);
@@ -549,7 +570,7 @@ describe('scripts/postbuild.mjs feed', () => {
     ];
     const dir = outDir();
     await build(dir, { GITHUB_REPO: 'o/r', APPCAST_API_BASE: base }, releases);
-    expect(sha(readFileSync(join(dir, 'appcast.xml')))).toBe(sha(FEED));
+    expect(sha(readFileSync(join(dir, 'appcast.xml')))).toBe(sha(feedFor('v1.0.0-beta.1')));
     const h = headersFor(parseHeaders(readFileSync(join(dir, '_headers'), 'utf8')), '/appcast.xml');
     expect(h['content-type']).toBe('application/xml');
     expect(h['cache-control']).toBe('public, max-age=300');

@@ -144,7 +144,7 @@ function assetProblem(asset) {
  * @param {string} tag
  * @param {string} [name]
  */
-function isReleaseUrl(url, repo, kind, tag, name) {
+export function isReleaseUrl(url, repo, kind, tag, name) {
   if (typeof url !== 'string') return false;
   try {
     const parsed = new URL(url);
@@ -165,6 +165,29 @@ function isReleaseUrl(url, repo, kind, tag, name) {
 }
 
 /**
+ * Throws when the release has more than one DMG or more than one `.dmg.sha256`, in any state: a
+ * release carries exactly one of each (BC §2, and the app's release workflow enforces it), so a
+ * forgotten `Lintel-old.dmg` must stop the build instead of winning or losing by file order. (None
+ * at all is not decided here: a release without a DMG is not offered, and a missing checksum is the
+ * business of whoever reads it.)
+ * @param {Record<string, any>} release
+ * @param {string} label
+ */
+function checkOneOfEach(release, label) {
+  for (const [kind, matches] of [
+    ['DMG', (name) => name.endsWith('.dmg')],
+    ['.dmg.sha256', (name) => name.endsWith('.dmg.sha256')],
+  ]) {
+    const names = release.assets.filter((asset) => matches(asset.name)).map((a) => a.name);
+    if (names.length > 1)
+      throw new ReleaseError(
+        'bad-response',
+        `${label}: has ${names.length} ${kind} assets (${names.map(shown).join(', ')}), but a release carries exactly one`,
+      );
+  }
+}
+
+/**
  * Throws unless the notes page of the chosen release and the download URL of its DMG belong to
  * `repo` and to this release's tag, and the DMG's `digest`, when GitHub sends one, has the form
  * `sha256:<64 hex>`. Without this a release could point at another release's file and the page
@@ -175,6 +198,7 @@ function isReleaseUrl(url, repo, kind, tag, name) {
  */
 export function checkSelected(release, dmg, repo) {
   const label = `release ${release.tag_name}`;
+  checkOneOfEach(release, label);
   if (!isReleaseUrl(release.html_url, repo, 'tag', release.tag_name))
     throw new ReleaseError(
       'bad-response',

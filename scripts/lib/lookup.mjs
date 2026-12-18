@@ -5,6 +5,7 @@ import { dirname } from 'node:path';
 import { APPCAST_ASSET, MAX_FEED_BYTES } from './appcast.mjs';
 import { readChecksum } from './checksum.mjs';
 import { ReleaseError, safeError } from './errors.mjs';
+import { checkFeedContent } from './feed-check.mjs';
 import {
   REQUEST_TIMEOUT_MS,
   checkAssetUrl,
@@ -129,6 +130,7 @@ async function downloadChecksum(release, dmg, asset, repo, env, fetchImpl, log) 
 async function downloadFeed(release, asset, repo, fetchImpl) {
   checkAssetUrl(release, asset, repo);
   const bytes = await download(release, asset, fetchImpl);
+  checkFeedContent(bytes, release, repo);
   return {
     tag: release.tag_name,
     bytes: bytes.toString('base64'),

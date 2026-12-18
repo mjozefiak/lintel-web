@@ -9,11 +9,20 @@ import { fromSnapshot, loadRelease, type ReleaseFetch } from '@/lib/release';
 import { readAppcast } from '../../scripts/lib/appcast.mjs';
 import { writeSelection } from '../../scripts/lib/lookup.mjs';
 import { lookup, selectionFile } from './helpers/selection';
+import { sparkleFeed } from './helpers/sparkle';
 
 afterEach(() => vi.unstubAllGlobals());
 
 const sha = 'a'.repeat(64);
-const FEED = Buffer.from([0xef, 0xbb, 0xbf, 0x3c, 0x72, 0xff]);
+/** The feed of a release: a byte order mark and a non-ASCII character make the bytes worth keeping as they are. */
+const feedOf = (version: string) =>
+  Buffer.concat([
+    Buffer.from([0xef, 0xbb, 0xbf]),
+    sparkleFeed(`v${version}`, { repo: 'o/r', length: 1024, note: ' \u00e9' }),
+  ]);
+/** The feed the fake GitHub serves for an asset URL. */
+const feedAt = (url: string) =>
+  new Response(new Uint8Array(feedOf(/download\/v([^/]+)\//.exec(url)![1]!)));
 const emptySha = createHash('sha256').digest('hex');
 const asset = (name: string, url: string, size = 90) => ({
   name,
@@ -36,7 +45,7 @@ const release = (version: string) => ({
     asset(
       'appcast.xml',
       `https://github.com/o/r/releases/download/v${version}/appcast.xml`,
-      FEED.length,
+      feedOf(version).length,
     ),
   ],
 });
@@ -48,7 +57,7 @@ function movingGitHub() {
     if (url.startsWith('https://api.github.com/'))
       return Response.json([release(listings++ === 0 ? '1.0.0' : '2.0.0')]);
     if (url.endsWith('/Lintel.dmg.sha256')) return new Response(`${sha}  Lintel.dmg\n`);
-    return new Response(new Uint8Array(FEED));
+    return feedAt(url);
   });
 }
 const down: ReleaseFetch = async () => {
@@ -73,7 +82,7 @@ describe('one release lookup per build', () => {
       });
       const feed = readAppcast(built, warn);
       expect(feed?.tag).toBe('v1.0.0');
-      expect(Buffer.compare(feed!.bytes, FEED)).toBe(0);
+      expect(Buffer.compare(feed!.bytes, feedOf('1.0.0'))).toBe(0);
     }
     expect(none).not.toHaveBeenCalled();
     expect(warn).not.toHaveBeenCalled();
@@ -181,7 +190,7 @@ describe('the feed matches the download the pages rendered', () => {
   const only = (version: string): ReleaseFetch => {
     return async (url) => {
       if (url.endsWith('/Lintel.dmg.sha256')) return new Response(`${sha}  Lintel.dmg\n`);
-      if (url.endsWith('/appcast.xml')) return new Response(new Uint8Array(FEED));
+      if (url.endsWith('/appcast.xml')) return feedAt(url);
       return Response.json([release(version)]);
     };
   };
@@ -236,7 +245,7 @@ describe('the feed matches the download the pages rendered', () => {
       'the checksum download fails',
       (async (url) => {
         if (url.endsWith('/Lintel.dmg.sha256')) throw new Error('network down');
-        if (url.endsWith('/appcast.xml')) return new Response(new Uint8Array(FEED));
+        if (url.endsWith('/appcast.xml')) return feedAt(url);
         return Response.json([release('1.0.0')]);
       }) as ReleaseFetch,
     ],
@@ -431,7 +440,8 @@ describe('missing or invalid selection file', () => {
         ['has a feed of another size', (r) => void r.selection.feed.size++],
         [
           'has other feed bytes of the same size',
-          (r) => void (r.selection.feed.bytes = Buffer.alloc(FEED.length).toString('base64')),
+          (r) =>
+            void (r.selection.feed.bytes = Buffer.alloc(feedOf('1.0.0').length).toString('base64')),
         ],
       ] as [string, (record: ReturnType<typeof JSON.parse>) => unknown][]
     ).map(

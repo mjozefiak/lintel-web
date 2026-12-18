@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sitePaths } from '@/content/pages';
 import { loadRelease, parseChecksum } from '@/lib/release';
 import { readAppcast } from '../../scripts/lib/appcast.mjs';
+import { checkSelected } from '../../scripts/lib/releases.mjs';
 import { lookup, selectionFile } from './helpers/selection';
 
 // The update feed of the releases that exist today, with their real metadata from the GitHub API
@@ -508,5 +509,185 @@ describe('scripts/postbuild.mjs writes the feed of the releases that exist today
     const written = readFileSync(join(dir, 'appcast.xml'));
     expect(written.length).toBe(FEED[BETA2].size);
     expect(sha(written)).toBe(FEED[BETA2].sha256);
+  });
+});
+
+// M4 and M5 of the review of bbca97f (BC §2). Neither depends on which release the build chooses:
+// the feed must announce the release it was downloaded from and carry that release's own DMG, and a
+// release carries exactly one DMG and one checksum, whatever else is true of the list.
+describe("a feed that is not the release's own (M4)", () => {
+  const strict = { GITHUB_REPO: REPO, RELEASE_STRICT: '1' };
+  /** `tag` with the feed asset listed as `bytes` (size, and the digest when `digest` is true). */
+  function feedAs(tag: string, bytes: Buffer, digest = true) {
+    const base = release(tag);
+    return {
+      ...base,
+      assets: base.assets.map((asset) =>
+        asset.name === 'appcast.xml'
+          ? { ...asset, size: bytes.length, digest: digest ? `sha256:${sha(bytes)}` : null }
+          : asset,
+      ),
+    };
+  }
+  const served = (tag: string, bytes: Buffer) => ({
+    [feedUrl(tag)]: () => new Response(new Uint8Array(bytes)),
+  });
+  const text = (tag: string) => bytesOf(tag, 'appcast.xml').toString('utf8');
+
+  it.each([
+    ['with the digest GitHub reports', true],
+    ['with no digest, and the size matching', false],
+  ])('stops on the feed of beta.1 uploaded to beta.2 (%s)', async (_title, digest) => {
+    const bytes = bytesOf(BETA1, 'appcast.xml');
+    const releases = [feedAs(BETA2, bytes, digest), release(BETA1)];
+    const message =
+      /appcast\.xml of v0\.1\.0-beta\.2 has 0 items for 0\.1\.0-beta\.2, not 1 \(the feed has: 0\.1\.0-beta\.1\)/;
+    await expect(lookup(strict, api(releases, served(BETA2, bytes)))).rejects.toThrow(message);
+    // Not strict: the page uses the snapshot and the build stops where the feed is read.
+    const built = await lookup({ GITHUB_REPO: REPO }, api(releases, served(BETA2, bytes)));
+    expect((await loadRelease(built, quiet)).version).toBe('0.1.0-beta.2');
+    expect(() => readAppcast(built, quiet)).toThrow(message);
+  });
+
+  it('stops on the feed of beta.2 uploaded to beta.1', async () => {
+    const bytes = bytesOf(BETA2, 'appcast.xml');
+    const releases = [release(BETA1)].map((r) => ({
+      ...feedAs(BETA1, bytes),
+      published_at: r.published_at,
+    }));
+    await expect(lookup(strict, api(releases, served(BETA1, bytes)))).rejects.toThrow(
+      /appcast\.xml of v0\.1\.0-beta\.1 has 0 items for 0\.1\.0-beta\.1/,
+    );
+  });
+
+  it.each([
+    [
+      'enclosure url of the other release',
+      (t: string) =>
+        t.replace('download/v0.1.0-beta.2/Lintel.dmg', 'download/v0.1.0-beta.1/Lintel.dmg'),
+      /enclosure url ".*v0\.1\.0-beta\.1\/Lintel\.dmg" is not the DMG of v0\.1\.0-beta\.2/,
+    ],
+    [
+      'length of the other release',
+      (t: string) => t.replace('length="19046100"', 'length="18791971"'),
+      /length "18791971", but Lintel\.dmg is 19046100 bytes/,
+    ],
+    [
+      'version string of the other release',
+      (t: string) =>
+        t.replace(
+          '<sparkle:shortVersionString>0.1.0-beta.2<',
+          '<sparkle:shortVersionString>0.1.0-beta.1<',
+        ),
+      /has 0 items for 0\.1\.0-beta\.2/,
+    ],
+  ])('stops on a beta.2 feed with the %s', async (_title, change, message) => {
+    const bytes = Buffer.from(change(text(BETA2)));
+    expect(bytes.equals(bytesOf(BETA2, 'appcast.xml'))).toBe(false);
+    const releases = [feedAs(BETA2, bytes), release(BETA1)];
+    await expect(lookup(strict, api(releases, served(BETA2, bytes)))).rejects.toThrow(message);
+  });
+
+  it('stops on a feed that is not a feed, even with a matching size and digest', async () => {
+    const bytes = Buffer.from('<html>not a feed</html>');
+    const releases = [feedAs(BETA2, bytes), release(BETA1)];
+    await expect(lookup(strict, api(releases, served(BETA2, bytes)))).rejects.toThrow(
+      /appcast\.xml of v0\.1\.0-beta\.2 cannot be read: it is not an <rss> feed/,
+    );
+  });
+
+  it('serves the real feeds untouched: the check reads a copy and the stored bytes are the downloaded ones', async () => {
+    for (const tag of [BETA1, BETA2] as const) {
+      const built = await lookup(strict, api([release(tag)]));
+      await loadRelease(built, quiet);
+      const stored = readAppcast(built, quiet);
+      expect(Buffer.compare(stored!.bytes, bytesOf(tag, 'appcast.xml')), tag).toBe(0);
+      expect(sha(stored!.bytes), tag).toBe(FEED[tag].sha256);
+    }
+  });
+});
+
+describe('more than one DMG or checksum in the chosen release (M5)', () => {
+  const strict = { GITHUB_REPO: REPO, RELEASE_STRICT: '1' };
+  const extra = (tag: string, name: string, state = 'uploaded') => ({
+    name,
+    size: 18791971,
+    state,
+    digest: null,
+    browser_download_url: `https://github.com/${REPO}/releases/download/${tag}/${name}`,
+  });
+  const withExtra = (tag: string, ...names: [string, string?][]) => {
+    const base = release(tag);
+    return { ...base, assets: [...base.assets, ...names.map(([n, s]) => extra(tag, n, s))] };
+  };
+
+  it.each([
+    [
+      'a forgotten second DMG',
+      [['Lintel-old.dmg']],
+      /release v0\.1\.0-beta\.2: has 2 DMG assets \("Lintel\.dmg", "Lintel-old\.dmg"\), but a release carries exactly one/,
+    ],
+    [
+      'a second checksum',
+      [['Lintel-old.dmg.sha256']],
+      /release v0\.1\.0-beta\.2: has 2 \.dmg\.sha256 assets \("Lintel\.dmg\.sha256", "Lintel-old\.dmg\.sha256"\), but a release carries exactly one/,
+    ],
+    [
+      'a second DMG with its checksum',
+      [['Lintel-old.dmg'], ['Lintel-old.dmg.sha256']],
+      /has 2 DMG assets/,
+    ],
+  ] as [string, [string, string?][], RegExp][])(
+    'stops on %s, with no request for any file',
+    async (_title, names, message) => {
+      const fetchImpl = api([withExtra(BETA2, ...names), release(BETA1)]);
+      await expect(lookup(strict, fetchImpl)).rejects.toThrow(message);
+      expect(
+        fetchImpl.mock.calls.map(([url]) => url).filter((url) => !url.includes('/releases?')),
+      ).toEqual([]);
+      // Not strict: the page uses the snapshot, and the feed step fails the build.
+      const built = await lookup(
+        { GITHUB_REPO: REPO },
+        api([withExtra(BETA2, ...names), release(BETA1)]),
+      );
+      expect((await loadRelease(built, quiet)).source).toBe('snapshot');
+      expect(() => readAppcast(built, quiet)).toThrow(message);
+    },
+  );
+
+  it('counts a second DMG in any state, in the check of the selected release itself', () => {
+    for (const state of ['uploaded', 'open', 'starter']) {
+      const chosen = withExtra(BETA2, ['Lintel-old.dmg', state]);
+      const dmg = chosen.assets.find((asset) => asset.name === 'Lintel.dmg')!;
+      expect(() => checkSelected(chosen, dmg, REPO), state).toThrow(
+        /release v0\.1\.0-beta\.2: has 2 DMG assets \("Lintel\.dmg", "Lintel-old\.dmg"\)/,
+      );
+    }
+    const one = release(BETA2);
+    expect(() =>
+      checkSelected(
+        one,
+        one.assets.find((asset) => asset.name === 'Lintel.dmg')!,
+        REPO,
+      ),
+    ).not.toThrow();
+  });
+
+  it('lets an older release have more files: only the chosen release is read', async () => {
+    const fetchImpl = api([
+      release(BETA2),
+      withExtra(BETA1, ['Lintel-old.dmg'], ['Lintel-old.dmg.sha256']),
+    ]);
+    const built = await lookup(strict, fetchImpl);
+    expect((await loadRelease(built, quiet)).version).toBe('0.1.0-beta.2');
+  });
+
+  it('counts by name: a file that merely mentions .dmg is not a second DMG', async () => {
+    const fetchImpl = api([
+      withExtra(BETA2, ['Lintel.dmg.blockmap'], ['notes-dmg.txt']),
+      release(BETA1),
+    ]);
+    const built = await lookup(strict, fetchImpl);
+    expect((await loadRelease(built, quiet)).version).toBe('0.1.0-beta.2');
   });
 });
