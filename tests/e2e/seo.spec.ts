@@ -2,13 +2,14 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { type APIResponse, type Page, expect, test } from '@playwright/test';
 import {
+  MOVED_PAGES,
   buildCsp,
   headersFor,
   inlineScriptHashes,
   parseHeaders,
 } from '../../scripts/lib/headers.mjs';
 
-import { publishedPages } from '../../content/pages';
+import { pages as registry, publishedPages } from '../../content/pages';
 import { sitemapEntries } from '../../lib/crawl';
 import { locales } from '../../lib/i18n';
 import { pathFor } from '../../lib/seo';
@@ -22,6 +23,9 @@ const publicUrls = [home, legal].flatMap(({ en, pl }) => [
   { locale: 'pl' as const, url: pl, other: en, en, pl },
 ]);
 const pages: string[] = publicUrls.map((u) => u.url);
+// Old addresses that still answer: postbuild writes a stub file at each (ADR 0004), so they are built
+// output without being pages.
+const stubs: string[] = MOVED_PAGES.map(({ from }) => from);
 const read = (path: string) => readFileSync(join(out, path, 'index.html'), 'utf8');
 
 // These read the built export, so one project is enough (the other would repeat them).
@@ -59,8 +63,26 @@ test.describe('built output', () => {
       expect(language, url).toHaveLength(1);
       expect(language[0]?.[1], url).toBe(otherLocale);
       expect(language[0]?.[0], url).toContain(`href="${other}"`);
+      // the link names the language of the page it opens, for a screen reader
+      expect(language[0]?.[0], url).toContain(`lang="${otherLocale}"`);
       const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
       expect(footer, url).toContain(`href="${legal[locale]}"`);
+    }
+  });
+
+  test('sets the document language of every page and links no unpublished page', () => {
+    const unpublished = registry
+      .filter((page) => !page.published)
+      .flatMap((page) => locales.map((locale) => pathFor(locale, page.id)));
+    expect(unpublished.length).toBeGreaterThan(0);
+    for (const { url, locale } of publicUrls) {
+      const html = read(url);
+      expect(html.match(/<html\b[^>]*>/)?.[0], url).toContain(`lang="${locale}"`);
+      // Navigation, footer, the language link and every URL in the structured data (JSON-LD).
+      for (const path of unpublished) {
+        expect(html, `${url} names ${path}`).not.toContain(`"${path}"`);
+        expect(html, `${url} names ${path}`).not.toContain(`https://lintelapp.com${path}`);
+      }
     }
   });
 
@@ -109,7 +131,11 @@ test.describe('built output', () => {
 
   test('covers every inline script with a CSP hash and has no inline style attributes', () => {
     const rules = parseHeaders(readFileSync(join(out, '_headers'), 'utf8'));
-    const files = ['index.html', '404.html', ...pages.map((p) => `${p.slice(1)}index.html`)];
+    const files = [
+      'index.html',
+      '404.html',
+      ...[...pages, ...stubs].map((p) => `${p.slice(1)}index.html`),
+    ];
     for (const file of files) {
       const html = readFileSync(join(out, file), 'utf8');
       const path = file === '404.html' ? '/unknown/' : `/${file.replace('index.html', '')}`;
@@ -125,13 +151,13 @@ test.describe('built output', () => {
     for (const path of urls) expect(existsSync(join(out, path, 'index.html')), path).toBe(true);
   });
 
-  test('builds exactly the published pages of the registry, plus / and the 404 page', () => {
+  test('builds exactly the published pages of the registry, plus /, the 404 page and the moved-page stubs', () => {
     const registry = publishedPages.flatMap((p) => locales.map((l) => pathFor(l, p.id)));
     expect(registry.sort()).toEqual([...pages].sort());
     const built = readdirSync(out, { recursive: true, encoding: 'utf8' })
       .filter((f) => f.endsWith('.html'))
       .map((f) => `/${f.replace(/index\.html$/, '')}`);
-    expect(built.sort()).toEqual([...pages, '/', '/404.html'].sort());
+    expect(built.sort()).toEqual([...pages, ...stubs, '/', '/404.html'].sort());
   });
 
   test("links no other template's stylesheet", () => {
@@ -207,7 +233,12 @@ test.describe('served headers', { tag: '@deployed' }, () => {
     buildCsp(inlineScriptHashes(readFileSync(join(out, file), 'utf8')));
 
   test('every built page', async ({ request }) => {
-    const built = htmlFiles().filter((f) => f !== '404.html' && f !== 'index.html');
+    const built = htmlFiles().filter(
+      (f) =>
+        f !== '404.html' &&
+        f !== 'index.html' &&
+        !stubs.includes(`/${f.replace(/index\.html$/, '')}`),
+    );
     expect(built.map((f) => `/${f.replace(/index\.html$/, '')}`).sort()).toEqual([...pages].sort());
     for (const file of built) {
       const response = await request.get(`/${file.replace(/index\.html$/, '')}`);
@@ -409,37 +440,75 @@ test('serves a bilingual noindex 404 with a 404 status', async ({ page }) => {
   await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/);
 });
 
-for (const from of ['/pl/legal/', '/pl/legal', '/pl/legal/index', '/pl/legal/index.html']) {
-  test(`redirects ${from} to ${legal.pl} with a 301`, async ({ request, page }) => {
-    const response = await request.get(from, { maxRedirects: 0 });
-    expect(response.status()).toBe(301);
-    expect(response.headers().location).toBe(legal.pl);
-    const landed = await page.goto(from);
-    expect(landed?.status()).toBe(200);
-    await expect(page).toHaveURL(new RegExp(`${legal.pl}$`));
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Informacje prawne');
-  });
-}
+// The old address of the Polish legal page (BC §1, ADR 0004). All of this is `@deployed`: Cloudflare, not
+// our own redirect parser, decides which forms match a `_redirects` rule and which only find a file.
+test.describe('the moved Polish legal page', { tag: '@deployed' }, () => {
+  test.skip(({ isMobile }) => isMobile, 'run once');
 
-test('keeps the query string on the moved Polish legal redirect', async ({ request }) => {
-  const response = await request.get('/pl/legal/?theme=light', { maxRedirects: 0 });
-  expect(response.status()).toBe(301);
-  expect(response.headers().location).toBe(`${legal.pl}?theme=light`);
+  const queries = ['', '?ref=x'];
+  // Every form a `_redirects` rule matches: Cloudflare compares the path as sent.
+  const plain = ['/pl/legal/', '/pl/legal', '/pl/legal/index', '/pl/legal/index.html'];
+  // Encoded forms: Cloudflare decodes them to find a file, but no rule matches them, so they are
+  // answered by the stub postbuild writes at /pl/legal/ (a 404 here was the case this guards).
+  const encoded = ['/p%6C/legal/', '/pl%2Flegal/', '/pl/legal%2F'];
+
+  for (const from of plain)
+    for (const query of queries)
+      test(`${from}${query} answers 301 to ${legal.pl}${query}, which answers 200`, async ({
+        request,
+      }) => {
+        const response = await request.get(`${from}${query}`, { maxRedirects: 0 });
+        expect(response.status()).toBe(301);
+        expect(response.headers().location).toBe(`${legal.pl}${query}`);
+        // The target itself answers at once, with no second hop.
+        const target = await request.get(response.headers().location ?? '', { maxRedirects: 0 });
+        expect(target.status()).toBe(200);
+      });
+
+  for (const from of encoded)
+    for (const query of queries)
+      test(`${from}${query} is not a 404: it answers 200 with a stub that moves on to ${legal.pl}`, async ({
+        request,
+      }) => {
+        const response = await request.get(`${from}${query}`, { maxRedirects: 0 });
+        expect(response.status()).toBe(200);
+        const html = await response.text();
+        expect(html).toContain(`<meta http-equiv="refresh" content="0; url=${legal.pl}">`);
+        expect(html).toContain(`<link rel="canonical" href="https://lintelapp.com${legal.pl}">`);
+        // No page rule matches an encoded address: it is served under the policy of the 404 page.
+        expect(response.headers()['content-security-policy']).toBe(
+          buildCsp(inlineScriptHashes(readFileSync(join(out, '404.html'), 'utf8'))),
+        );
+        const target = await request.get(legal.pl, { maxRedirects: 0 });
+        expect(target.status()).toBe(200);
+      });
+
+  for (const from of [...plain, ...encoded])
+    test(`a visitor of ${from} lands on ${legal.pl}`, async ({ page }) => {
+      const landed = await page.goto(from);
+      expect(landed?.status()).toBeLessThan(400);
+      await expect(page).toHaveURL(new RegExp(`${legal.pl}$`));
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Informacje prawne');
+    });
 });
 
-test('answers 404 for a path of the other language and for an unpublished page', async ({
-  request,
-}) => {
-  for (const path of [
-    '/pl/vs/',
-    '/en/porownania/',
-    '/en/informacje-prawne/',
-    '/en/vs/',
-    '/pl/porownania/',
-    '/en/privacy/',
-  ])
-    expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(404);
-});
+test(
+  'answers 404 for a path of the other language and for an unpublished page',
+  { tag: '@deployed' },
+  async ({ request }) => {
+    for (const path of [
+      '/pl/vs/',
+      '/en/porownania/',
+      '/en/informacje-prawne/',
+      '/en/vs/',
+      '/pl/porownania/',
+      '/en/privacy/',
+      '/en/privacy/index.html',
+      '/pl/prywatnosc/',
+    ])
+      expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(404);
+  },
+);
 
 for (const locale of ['en', 'pl'] as const) {
   test(`${legal[locale]} exists, is linked from the footer of /${locale}/ and links the third-party notices`, async ({

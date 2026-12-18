@@ -137,7 +137,12 @@ describe('preview workflow invariants', () => {
 
   it('has CSP tests with the tag the job selects, and a config that uses its address', () => {
     const spec = readFileSync('tests/e2e/seo.spec.ts', 'utf8');
-    expect(spec.match(/\{ tag: '@deployed' \}/g)).toHaveLength(3);
+    expect(spec.match(/\{ tag: '@deployed' \}/g)).toHaveLength(5);
+    // The tests that Cloudflare, not our own redirect parser, has to pass (step 0.6, PR #14 review).
+    expect(spec).toContain("test.describe('the moved Polish legal page', { tag: '@deployed' }");
+    expect(spec).toMatch(
+      /'answers 404 for a path of the other language and for an unpublished page',\s+\{ tag: '@deployed' \}/,
+    );
     const config = readFileSync('playwright.config.ts', 'utf8');
     expect(config).toContain('process.env.E2E_BASE_URL');
   });
