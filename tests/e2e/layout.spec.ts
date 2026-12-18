@@ -417,6 +417,58 @@ for (const locale of ['en', 'pl'] as const) {
   }
 }
 
+// The footer's tools are four things: the motion group, the line that says why it is off, the theme group and
+// the language link. At no width may a group break (its buttons on one row, each label on one line), the line
+// part from its group, the language link leave the theme group for a row of its own, or the page scroll sideways.
+for (const locale of ['en', 'pl'] as const) {
+  for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+    test(`/${locale}/fixtures/: the footer tools stay whole from 320 to 1280px (${reducedMotion})`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion });
+      await page.goto(`/${locale}/fixtures/`);
+      await page.waitForLoadState('networkidle');
+      const widths = [320, 390, 768, 1024, 1440];
+      for (let width = 320; width <= 1280; width += 16) widths.push(width);
+
+      const broken: string[] = [];
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: 900 });
+        const found = await page.evaluate(() => {
+          const rect = (element: Element) => element.getBoundingClientRect();
+          const tools = document.querySelector('.foot-tools');
+          const [motion, theme] = [...(tools?.querySelectorAll('.pick') ?? [])];
+          const note = tools?.querySelector('.pick-note');
+          const lang = tools?.querySelector('.lang');
+          if (!tools || !motion || !theme || !note || !lang) return ['missing parts'];
+          const problems: string[] = [];
+          const root = document.documentElement;
+          if (root.scrollWidth > root.clientWidth) problems.push('page scrolls sideways');
+          for (const group of [motion, theme]) {
+            const buttons = [...group.querySelectorAll('button')].map(rect);
+            if (new Set(buttons.map((box) => Math.round(box.top))).size !== 1)
+              problems.push('a group is on two rows');
+            if (buttons.some((box) => box.height > 40)) problems.push('a label is on two lines');
+          }
+          const shown = getComputedStyle(note).display !== 'none';
+          if (shown) {
+            const [group, line] = [rect(motion), rect(note)];
+            const beside = line.top < group.bottom && line.bottom > group.top;
+            const under = Math.abs(line.left - group.left) < 2 && line.top - group.bottom < 20;
+            if (!beside && !under) problems.push('the line is apart from its group');
+          }
+          const [group, link] = [rect(theme), rect(lang)];
+          if (!(link.top < group.bottom && link.bottom > group.top))
+            problems.push('the language link is on its own row');
+          return problems;
+        });
+        for (const problem of found) broken.push(`${width}px: ${problem}`);
+      }
+      expect(broken).toEqual([]);
+    });
+  }
+}
+
 test('the language link leads to the other locale', async ({ page }) => {
   await page.goto('/en/');
   await page.getByRole('link', { name: 'PL, Polski' }).click();

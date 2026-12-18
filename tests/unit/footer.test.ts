@@ -81,6 +81,16 @@ describe.each(locales)('the footer in %s', (locale) => {
     for (const key of ['motionPause', 'motionPlay']) expect(shellText).not.toHaveProperty(key);
   });
 
+  it('puts the motion group with its line, and the theme group with the language link, in one unit each', () => {
+    const html = footer(locale, 'home');
+    expect(html).toMatch(
+      /<div class="foot-motion"><div class="pick pick-motion"[\s\S]*?<p class="pick-note"[^>]*>[^<]*<\/p><\/div>/,
+    );
+    expect(html).toMatch(
+      /<div class="foot-theme"><div class="pick" role="group"[\s\S]*?<a [^>]*class="lang"/,
+    );
+  });
+
   it('leaves llms.txt out until the file exists (step 5.1)', () => {
     expect(footer(locale, 'home', whole)).not.toContain('llms.txt');
   });
