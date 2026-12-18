@@ -68,23 +68,6 @@ async function deployedHeaders(pathname) {
   }
 }
 
-// Cloudflare Pages redirects `/en` and `/en/index.html` to `/en/` (ADR 0003), also when they are
-// percent-encoded, so the target comes from the file. It serves any URL that ends in a slash, encoded
-// or not, as it is.
-function canonicalPath(pathname, file) {
-  if (basename(file) !== 'index.html' || decodeURIComponent(pathname).endsWith('/')) return null;
-  const directory = relative(root, dirname(file)).split(sep).join('/');
-  return directory ? `/${directory}/` : '/';
-}
-
-// Cloudflare joins repeated slashes before it looks up the file and the header rules (checked on a
-// preview and on production, ADR 0003), so `/pl//legal/` is the page with its own policy, not a
-// redirect. The origin is prepended, not passed as a base, because `//en/` would name a host.
-function requestUrl(target) {
-  const { pathname, search } = new URL(`http://localhost${target}`);
-  return { pathname: pathname.replace(/\/{2,}/g, '/'), search };
-}
-
 // The generated `_redirects`. Like on Cloudflare Pages, a redirect wins over a file at the same path.
 async function redirectFor(pathname) {
   try {
@@ -93,6 +76,24 @@ async function redirectFor(pathname) {
   } catch {
     return undefined;
   }
+}
+
+// Cloudflare Pages serves a page at one URL only, so `/en` and `/en/index.html` redirect to `/en/`
+// (ADR 0003), also when they are percent-encoded, so the target comes from the file. It serves any
+// URL that ends in a slash, encoded or not, as it is. Null when already there.
+function canonicalPath(pathname, file) {
+  if (basename(file) !== 'index.html' || decodeURIComponent(pathname).endsWith('/')) return null;
+  const directory = relative(root, dirname(file)).split(sep).join('/');
+  return directory ? `/${directory}/` : '/';
+}
+
+// Cloudflare joins repeated slashes before it looks up the file and the header rules (checked on a
+// preview and on production, ADR 0003), so `/pl//informacje-prawne/` is the page with its own
+// policy, not a redirect. The origin is prepended, not passed as a base, because `//en/` would name
+// a host.
+function requestUrl(target) {
+  const { pathname, search } = new URL(`http://localhost${target}`);
+  return { pathname: pathname.replace(/\/{2,}/g, '/'), search };
 }
 
 createServer(async (req, res) => {

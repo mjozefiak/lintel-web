@@ -268,9 +268,13 @@ test.describe('served headers', { tag: '@deployed' }, () => {
   test('the other forms of a page URL redirect to it', async ({ request }) => {
     const forms = [
       ['/en', '/en/', 'en/index.html'],
-      ['/pl/legal', '/pl/legal/', 'pl/legal/index.html'],
+      ['/pl/informacje-prawne', '/pl/informacje-prawne/', 'pl/informacje-prawne/index.html'],
       ['/en/index.html', '/en/', 'en/index.html'],
-      ['/pl/legal/index.html?ref=x', '/pl/legal/?ref=x', 'pl/legal/index.html'],
+      [
+        '/pl/informacje-prawne/index.html?ref=x',
+        '/pl/informacje-prawne/?ref=x',
+        'pl/informacje-prawne/index.html',
+      ],
       ['/%65n', '/en/', 'en/index.html'],
       // then `/` redirects on to `/en/`
       ['/index.html', '/', 'en/index.html'],
@@ -301,8 +305,8 @@ test.describe('served headers', { tag: '@deployed' }, () => {
     for (const [path, file] of [
       ['//en/', 'en/index.html'],
       ['/en//', 'en/index.html'],
-      ['/pl//legal/', 'pl/legal/index.html'],
-      ['//pl///legal//?ref=x', 'pl/legal/index.html'],
+      ['/pl//informacje-prawne/', 'pl/informacje-prawne/index.html'],
+      ['//pl///informacje-prawne//?ref=x', 'pl/informacje-prawne/index.html'],
     ] as const) {
       const response = await get(path);
       expect(response.status(), path).toBe(200);
@@ -315,7 +319,7 @@ test.describe('served headers', { tag: '@deployed' }, () => {
     for (const [path, to] of [
       ['//', '/en/'],
       ['//en', '/en/'],
-      ['/pl//legal?ref=x//y', '/pl/legal/?ref=x//y'],
+      ['/pl//informacje-prawne?ref=x//y', '/pl/informacje-prawne/?ref=x//y'],
       ['/en//index.html', '/en/'],
     ] as const) {
       const response = await get(path);

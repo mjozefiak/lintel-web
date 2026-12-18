@@ -1,9 +1,9 @@
 import { en } from '@/content/en';
 import { pl } from '@/content/pl';
 import type { Messages } from '@/content/messages';
+import { locales, type Locale } from '@/content/pages';
 
-export const locales = ['en', 'pl'] as const;
-export type Locale = (typeof locales)[number];
+export { locales, type Locale };
 export const defaultLocale: Locale = 'en';
 
 const catalog: Record<Locale, Messages> = { en, pl };
