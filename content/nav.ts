@@ -1,3 +1,5 @@
+// @ts-expect-error TS5097: Plain Node loads this registry (pages.test.ts) and resolves the file by extension.
+import { controlText } from './controls.ts';
 import type { PageId } from './pages';
 
 type Text = { en: string; pl: string };
@@ -133,6 +135,7 @@ export const footer: readonly (Column & { id: string })[] = [
 
 /** Other text of the header, the menus and the footer. */
 export const shellText = {
+  ...controlText,
   download: { en: 'Download', pl: 'Pobierz' },
   allCmp: { en: 'All comparisons', pl: 'Wszystkie porównania' },
   menu: { en: 'Menu', pl: 'Menu' },
@@ -155,19 +158,7 @@ export const shellText = {
     en: 'The ChatGPT logo is a mark of OpenAI. All other names and logos belong to their owners, who do not sponsor or endorse Lintel.',
     pl: 'Logo ChatGPT to znak OpenAI. Pozostałe nazwy i loga należą do ich właścicieli, którzy nie sponsorują ani nie wspierają Lintela.',
   },
-  motion: { en: 'Motion', pl: 'Ruch' },
-  mOn: { en: 'Motion on', pl: 'Ruch włączony' },
-  mPaused: { en: 'Paused', pl: 'Wstrzymany' },
-  theme: { en: 'Theme', pl: 'Motyw' },
-  tSys: { en: 'System', pl: 'Systemowy' },
-  tLight: { en: 'Light', pl: 'Jasny' },
-  tDark: { en: 'Dark', pl: 'Ciemny' },
   footNav: { en: 'Sitemap', pl: 'Mapa strony' },
   home: { en: 'Lintel, home', pl: 'Lintel, strona główna' },
   mainNav: { en: 'Main', pl: 'Menu główne' },
-  motionPause: { en: 'Pause motion', pl: 'Wstrzymaj ruch' },
-  motionPlay: { en: 'Play motion', pl: 'Wznów ruch' },
-  themeSys: { en: 'Theme: system. Change theme', pl: 'Motyw: systemowy. Zmień motyw' },
-  themeLight: { en: 'Theme: light. Change theme', pl: 'Motyw: jasny. Zmień motyw' },
-  themeDark: { en: 'Theme: dark. Change theme', pl: 'Motyw: ciemny. Zmień motyw' },
 } as const satisfies Record<string, Text>;

@@ -1,7 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { shellText } from '@/content/nav';
+import { controlText } from '@/content/controls';
 import type { Locale } from '@/lib/i18n';
 import { chooseMotion, currentMotion, subscribeMotion } from '@/lib/motion';
 import { ShellIcon } from './ShellIcon';
@@ -22,7 +22,7 @@ export function MotionControl({
 
   if (variant === 'group')
     return (
-      <div className="pick" role="group" aria-label={shellText.motion[locale]}>
+      <div className="pick" role="group" aria-label={controlText.motion[locale]}>
         {(['on', 'paused'] as const).map((value) => (
           <button
             key={value}
@@ -31,7 +31,7 @@ export function MotionControl({
             aria-pressed={motion === value}
             onClick={() => chooseMotion(value)}
           >
-            {(value === 'on' ? shellText.mOn : shellText.mPaused)[locale]}
+            {(value === 'on' ? controlText.mOn : controlText.mPaused)[locale]}
           </button>
         ))}
       </div>
@@ -42,7 +42,7 @@ export function MotionControl({
       className="ibtn motion-btn"
       type="button"
       disabled={disabled}
-      aria-label={(paused ? shellText.motionPlay : shellText.motionPause)[locale]}
+      aria-label={(paused ? controlText.motionPlay : controlText.motionPause)[locale]}
       onClick={() => chooseMotion(paused ? 'on' : 'paused')}
     >
       <ShellIcon name="pause" />

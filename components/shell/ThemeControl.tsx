@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useSyncExternalStore } from 'react';
-import { shellText } from '@/content/nav';
+import { controlText } from '@/content/controls';
 import type { Locale } from '@/lib/i18n';
 import {
   chooseTheme,
@@ -13,8 +13,12 @@ import {
 import { ShellIcon } from './ShellIcon';
 
 const CHOICES: readonly ThemeChoice[] = ['system', 'light', 'dark'];
-const SHORT = { system: shellText.tSys, light: shellText.tLight, dark: shellText.tDark };
-const LONG = { system: shellText.themeSys, light: shellText.themeLight, dark: shellText.themeDark };
+const SHORT = { system: controlText.tSys, light: controlText.tLight, dark: controlText.tDark };
+const LONG = {
+  system: controlText.themeSys,
+  light: controlText.themeLight,
+  dark: controlText.themeDark,
+};
 
 /**
  * System, light or dark. `button` is the header form, one icon that steps through the three; `group` is
@@ -34,7 +38,7 @@ export function ThemeControl({
 
   if (variant === 'group')
     return (
-      <div className="pick" role="group" aria-label={shellText.theme[locale]}>
+      <div className="pick" role="group" aria-label={controlText.theme[locale]}>
         {CHOICES.map((value) => (
           <button
             key={value}
