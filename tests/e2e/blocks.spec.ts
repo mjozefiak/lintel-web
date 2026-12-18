@@ -187,7 +187,9 @@ const faded = (page: Page, selector: string) =>
 
 /**
  * Scrolls until this share of the block has come in from below, and stays there. The place is taken from
- * the layout, as the scroll timeline takes it, so the offset of the reveal does not count.
+ * the layout, as the scroll timeline takes it, so the offset of the reveal does not count. The timeline
+ * measures against the scrollport, which is the window less its `scroll-padding` (the strip that the
+ * back-to-top button of the footer keeps clear, step 1.4), so the bottom edge is that of the scrollport.
  */
 async function scrollIn(page: Page, selector: string, share: number) {
   await page.locator(selector).evaluate((node, share) => {
@@ -195,7 +197,8 @@ async function scrollIn(page: Page, selector: string, share: number) {
     for (let at = node as HTMLElement | null; at; at = at.offsetParent as HTMLElement | null)
       top += at.offsetTop;
     const height = (node as HTMLElement).offsetHeight;
-    window.scrollTo({ top: top - innerHeight + height * share, behavior: 'instant' });
+    const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0;
+    window.scrollTo({ top: top - (innerHeight - padding) + height * share, behavior: 'instant' });
   }, share);
   // Two frames, so the scroll timeline has followed.
   await page.evaluate(
