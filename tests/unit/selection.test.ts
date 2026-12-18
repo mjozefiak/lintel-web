@@ -29,8 +29,15 @@ const release = (version: string) => ({
   published_at: '2026-12-01T10:00:00Z',
   assets: [
     asset('Lintel.dmg', `https://github.com/o/r/releases/download/v${version}/Lintel.dmg`, 1024),
-    asset('Lintel.dmg.sha256', 'https://x.test/sha'),
-    asset('appcast.xml', 'https://x.test/appcast.xml', FEED.length),
+    asset(
+      'Lintel.dmg.sha256',
+      `https://github.com/o/r/releases/download/v${version}/Lintel.dmg.sha256`,
+    ),
+    asset(
+      'appcast.xml',
+      `https://github.com/o/r/releases/download/v${version}/appcast.xml`,
+      FEED.length,
+    ),
   ],
 });
 
@@ -40,7 +47,7 @@ function movingGitHub() {
   return vi.fn<ReleaseFetch>(async (url) => {
     if (url.startsWith('https://api.github.com/'))
       return Response.json([release(listings++ === 0 ? '1.0.0' : '2.0.0')]);
-    if (url === 'https://x.test/sha') return new Response(`${sha}  Lintel.dmg\n`);
+    if (url.endsWith('/Lintel.dmg.sha256')) return new Response(`${sha}  Lintel.dmg\n`);
     return new Response(new Uint8Array(FEED));
   });
 }
@@ -122,15 +129,15 @@ describe('failed lookup', () => {
     [
       'the checksum download',
       async (url) => {
-        if (url === 'https://x.test/sha') throw new Error('network down');
+        if (url.endsWith('/Lintel.dmg.sha256')) throw new Error('network down');
         return Response.json([release('1.0.0')]);
       },
     ],
     [
       'the feed download',
       async (url) => {
-        if (url === 'https://x.test/appcast.xml') throw new Error('network down');
-        if (url === 'https://x.test/sha') return new Response(`${sha}  Lintel.dmg\n`);
+        if (url.endsWith('/appcast.xml')) throw new Error('network down');
+        if (url.endsWith('/Lintel.dmg.sha256')) return new Response(`${sha}  Lintel.dmg\n`);
         return Response.json([release('1.0.0')]);
       },
     ],
@@ -143,7 +150,7 @@ describe('failed lookup', () => {
   it('stops a strict build at the lookup on a release it cannot offer', async () => {
     const offGitHub = { ...release('1.0.0'), html_url: 'https://example.test/notes' };
     await expect(lookup(strict, async () => Response.json([offGitHub]))).rejects.toThrow(
-      'must use https://github.com',
+      /release v1\.0\.0: html_url .* is not the page of v1\.0\.0 in o\/r/,
     );
   });
 
@@ -167,8 +174,8 @@ describe('failed lookup', () => {
 describe('the feed matches the download the pages rendered', () => {
   const only = (version: string): ReleaseFetch => {
     return async (url) => {
-      if (url === 'https://x.test/sha') return new Response(`${sha}  Lintel.dmg\n`);
-      if (url === 'https://x.test/appcast.xml') return new Response(new Uint8Array(FEED));
+      if (url.endsWith('/Lintel.dmg.sha256')) return new Response(`${sha}  Lintel.dmg\n`);
+      if (url.endsWith('/appcast.xml')) return new Response(new Uint8Array(FEED));
       return Response.json([release(version)]);
     };
   };
@@ -222,21 +229,21 @@ describe('the feed matches the download the pages rendered', () => {
     [
       'the checksum download fails',
       (async (url) => {
-        if (url === 'https://x.test/sha') throw new Error('network down');
-        if (url === 'https://x.test/appcast.xml') return new Response(new Uint8Array(FEED));
+        if (url.endsWith('/Lintel.dmg.sha256')) throw new Error('network down');
+        if (url.endsWith('/appcast.xml')) return new Response(new Uint8Array(FEED));
         return Response.json([release('1.0.0')]);
-      }) as ReleaseFetch,
-    ],
-    [
-      'the release cannot be offered',
-      (async (url) => {
-        if (url === 'https://x.test/appcast.xml') return new Response(new Uint8Array(FEED));
-        return Response.json([{ ...release('1.0.0'), html_url: 'https://example.test/notes' }]);
       }) as ReleaseFetch,
     ],
   ])('is refused when %s and the download is on the snapshot', async (_what, fetchImpl) => {
     const built = await rendered(fetchImpl);
     expectRefused(built, /committed snapshot/);
+  });
+
+  it('is refused, in both modes, when the release cannot be offered: the list itself is refused', async () => {
+    const offGitHub = { ...release('1.0.0'), html_url: 'https://example.test/notes' };
+    const built = await rendered(async () => Response.json([offGitHub]));
+    expect(() => readAppcast(built, vi.fn())).toThrow(/html_url/);
+    expect(() => readAppcast({ ...built, RELEASE_STRICT: '1' }, vi.fn())).toThrow(/html_url/);
   });
 
   it.each([
@@ -341,7 +348,7 @@ describe('secrets and request errors', () => {
       cause: Object.assign(new Error(parts.join(' ')), { code: 'ECONNRESET' }),
     });
   const answers: ReleaseFetch = async (url) =>
-    url === 'https://x.test/sha'
+    url.endsWith('/Lintel.dmg.sha256')
       ? new Response(`${sha}  Lintel.dmg\n`)
       : Response.json([release('1.0.0')]);
   const throwingAt = (target: string): ReleaseFetch => {
@@ -352,8 +359,8 @@ describe('secrets and request errors', () => {
   };
   it.each([
     ['the listing', throwingAt('api.github.com')],
-    ['the checksum download', throwingAt('x.test/sha')],
-    ['the feed download', throwingAt('x.test/appcast.xml')],
+    ['the checksum download', throwingAt('/Lintel.dmg.sha256')],
+    ['the feed download', throwingAt('/appcast.xml')],
     ['the listing body', (async () => new Response(`<${parts[0]}`)) as ReleaseFetch],
   ])('never passes on the exception text of %s', async (_what, fetchImpl) => {
     const output: string[] = [];

@@ -10,10 +10,15 @@ import { buildRelease } from './helpers/selection';
 
 const sha = 'a'.repeat(64);
 
+/** The URL GitHub gives a file of the release `tag` of `o/r`. */
+const fileUrl = (tag: string, name: string) =>
+  `https://github.com/o/r/releases/download/${tag}/${name}`;
+
 function release(overrides: Record<string, unknown> = {}) {
+  const tag = typeof overrides.tag_name === 'string' ? overrides.tag_name : 'v1.2.3';
   return {
-    tag_name: 'v1.2.3',
-    html_url: 'https://github.com/o/r/releases/tag/v1.2.3',
+    tag_name: tag,
+    html_url: `https://github.com/o/r/releases/tag/${tag}`,
     draft: false,
     prerelease: false,
     published_at: '2026-12-01T10:00:00Z',
@@ -21,13 +26,13 @@ function release(overrides: Record<string, unknown> = {}) {
       {
         name: 'Lintel.dmg',
         size: 9_437_184,
-        browser_download_url: 'https://github.com/o/r/releases/download/v1.2.3/Lintel.dmg',
+        browser_download_url: fileUrl(tag, 'Lintel.dmg'),
         state: 'uploaded',
       },
       {
         name: 'Lintel.dmg.sha256',
         size: 90,
-        browser_download_url: 'https://example.test/Lintel.dmg.sha256',
+        browser_download_url: fileUrl(tag, 'Lintel.dmg.sha256'),
         state: 'uploaded',
       },
     ],
@@ -46,7 +51,7 @@ function fakeFetch(map: Record<string, unknown | Error>) {
 }
 
 const api = 'https://api.github.com/repos/o/r/releases?per_page=100';
-const shaUrl = 'https://example.test/Lintel.dmg.sha256';
+const shaUrl = fileUrl('v1.2.3', 'Lintel.dmg.sha256');
 const env = { GITHUB_REPO: 'o/r' };
 
 /** The selected release with the digest GitHub reports for its DMG. */
@@ -74,7 +79,7 @@ describe('loadRelease', () => {
       env,
       fakeFetch({
         [api]: [release()],
-        'https://example.test/Lintel.dmg.sha256': `${sha}  Lintel.dmg\n`,
+        [shaUrl]: `${sha}  Lintel.dmg\n`,
       }),
       warn,
     );
@@ -97,23 +102,26 @@ describe('loadRelease', () => {
         {
           name: 'Whatever-2.dmg',
           size: 1_048_576,
-          browser_download_url: 'https://github.com/o/r/releases/download/v1.2.3/x.dmg',
+          browser_download_url: fileUrl('v1.2.3', 'Whatever-2.dmg'),
           state: 'uploaded',
         },
         {
           name: 'Whatever-2.dmg.sha256',
           size: 90,
-          browser_download_url: 'https://example.test/x.sha',
+          browser_download_url: fileUrl('v1.2.3', 'Whatever-2.dmg.sha256'),
           state: 'uploaded',
         },
       ],
     });
     const info = await buildRelease(
       env,
-      fakeFetch({ [api]: [odd], 'https://example.test/x.sha': `${sha}  Whatever-2.dmg\n` }),
+      fakeFetch({
+        [api]: [odd],
+        [fileUrl('v1.2.3', 'Whatever-2.dmg.sha256')]: `${sha}  Whatever-2.dmg\n`,
+      }),
       vi.fn(),
     );
-    expect(info.dmgUrl).toBe('https://github.com/o/r/releases/download/v1.2.3/x.dmg');
+    expect(info.dmgUrl).toBe(fileUrl('v1.2.3', 'Whatever-2.dmg'));
     expect(info.sha256).toBe(sha);
   });
 
@@ -140,7 +148,7 @@ describe('loadRelease', () => {
       env,
       fakeFetch({
         [api]: [release()],
-        'https://example.test/Lintel.dmg.sha256': '<html>error</html>',
+        [shaUrl]: '<html>error</html>',
       }),
       vi.fn(),
     );
@@ -289,7 +297,7 @@ describe('loadRelease', () => {
       env,
       fakeFetch({
         [api]: [release(), beta],
-        'https://example.test/Lintel.dmg.sha256': `${sha}  Lintel.dmg\n`,
+        [fileUrl('v0.1.0-beta.1', 'Lintel.dmg.sha256')]: `${sha}  Lintel.dmg\n`,
       }),
       vi.fn(),
     );
@@ -305,7 +313,7 @@ describe('loadRelease', () => {
     const draft = release({ tag_name: 'v9.0.0', draft: true, published_at: null });
     const info = await buildRelease(
       env,
-      fakeFetch({ [api]: [draft, release()], 'https://example.test/Lintel.dmg.sha256': sha }),
+      fakeFetch({ [api]: [draft, release()], [shaUrl]: sha }),
       vi.fn(),
     );
     expect(info.version).toBe('1.2.3');
@@ -315,11 +323,14 @@ describe('loadRelease', () => {
     const only = release({ tag_name: 'v0.1.0-beta.2', prerelease: true });
     const info = await buildRelease(
       env,
-      fakeFetch({ [api]: [only], [shaUrl]: `${sha}  Lintel.dmg\n` }),
+      fakeFetch({
+        [api]: [only],
+        [fileUrl('v0.1.0-beta.2', 'Lintel.dmg.sha256')]: `${sha}  Lintel.dmg\n`,
+      }),
       vi.fn(),
     );
     expect(info.source).toBe('github');
-    expect(info.dmgUrl).toBe('https://github.com/o/r/releases/download/v1.2.3/Lintel.dmg');
+    expect(info.dmgUrl).toBe(fileUrl('v0.1.0-beta.2', 'Lintel.dmg'));
   });
 
   it('prefers the newest release that has a .dmg when the newest has none', async () => {
@@ -367,7 +378,7 @@ describe('loadRelease', () => {
       fakeFetch({
         [api]: [pending, release()],
         'https://example.test/pending.dmg.sha256': `${'b'.repeat(64)}  Lintel.dmg\n`,
-        'https://example.test/Lintel.dmg.sha256': `${sha}  Lintel.dmg\n`,
+        [shaUrl]: `${sha}  Lintel.dmg\n`,
       }),
       vi.fn(),
     );
@@ -393,14 +404,14 @@ describe('loadRelease', () => {
         {
           name: 'Lintel.dmg.sha256',
           size: 90,
-          browser_download_url: 'https://example.test/Lintel.dmg.sha256',
+          browser_download_url: shaUrl,
           state: 'open',
         },
       ],
     });
     const spy = fakeFetch({
       [api]: [openSum],
-      'https://example.test/Lintel.dmg.sha256': `${sha}  Lintel.dmg\n`,
+      [shaUrl]: `${sha}  Lintel.dmg\n`,
     });
     const info = await buildRelease(env, spy, warn);
     expect(info).toMatchObject({ source: 'github', sha256: null });
@@ -450,7 +461,7 @@ describe('strict mode (RELEASE_STRICT=1)', () => {
   it('throws when the selected release has no html_url', async () => {
     const fetchImpl = fakeFetch({ [api]: [release({ html_url: undefined })] });
     await expect(buildRelease(strict, fetchImpl, vi.fn())).rejects.toThrow(
-      'missing tag, notes URL',
+      'release v1.2.3: html_url missing is not the page of v1.2.3 in o/r',
     );
   });
 
@@ -539,9 +550,9 @@ describe('hardening', () => {
             ),
           });
     const fetchImpl = fakeFetch({ [api]: [candidate] });
-    const error = 'notes and download URLs must use https://github.com';
+    const error = field === 'html_url' ? 'html_url' : 'browser_download_url';
     await expect(buildRelease({ ...env, RELEASE_STRICT: '1' }, fetchImpl, vi.fn())).rejects.toThrow(
-      error,
+      `release v1.2.3: ${field === 'html_url' ? '' : 'assets ("Lintel.dmg") '}${error}`,
     );
     const warn = vi.fn();
     await expect(buildRelease(env, fetchImpl, warn)).resolves.toEqual(fromSnapshot(env));
@@ -588,7 +599,7 @@ describe('hardening', () => {
   it('never sends the token to the asset download', async () => {
     const spy = fakeFetch({
       [api]: [release()],
-      'https://example.test/Lintel.dmg.sha256': `${sha}  Lintel.dmg\n`,
+      [shaUrl]: `${sha}  Lintel.dmg\n`,
     });
     await buildRelease({ ...env, GITHUB_TOKEN: 'secret-token' }, spy, vi.fn());
     const calls = spy.mock.calls as unknown as Array<[string, { headers: Record<string, string> }]>;
@@ -600,7 +611,7 @@ describe('hardening', () => {
   it('gives every request a timeout so a hung GitHub cannot stall the build', async () => {
     const spy = fakeFetch({
       [api]: [release()],
-      'https://example.test/Lintel.dmg.sha256': `${sha}  Lintel.dmg\n`,
+      [shaUrl]: `${sha}  Lintel.dmg\n`,
     });
     await buildRelease(env, spy, vi.fn());
     const calls = spy.mock.calls as unknown as Array<[string, { signal?: AbortSignal }]>;

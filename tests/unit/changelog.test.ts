@@ -21,7 +21,10 @@ const beta = {
   published_at: '2026-11-23T06:02:21Z',
   assets: [
     asset('Lintel.dmg', 'https://github.com/o/r/releases/download/v0.1.0-beta.1/Lintel.dmg'),
-    asset('Lintel.dmg.sha256', 'https://downloads.test/Lintel.dmg.sha256'),
+    asset(
+      'Lintel.dmg.sha256',
+      'https://github.com/o/r/releases/download/v0.1.0-beta.1/Lintel.dmg.sha256',
+    ),
     { ...asset('CHANGELOG.md', changelogUrl), size: Buffer.byteLength(fixture) },
   ],
 };

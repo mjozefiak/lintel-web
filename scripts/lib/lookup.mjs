@@ -7,6 +7,8 @@ import { readChecksum } from './checksum.mjs';
 import { ReleaseError, safeError } from './errors.mjs';
 import {
   REQUEST_TIMEOUT_MS,
+  checkAssetUrl,
+  checkRelease,
   isValidRepo,
   loadDownloadSelection,
   uploadedAsset,
@@ -61,9 +63,9 @@ export async function writeSelection(env, { fetchImpl = fetch, log = console.log
     const { release, dmg, feedCandidates } = listing.found;
     const checksum = await attempt(async () => {
       downloadLinks(release, dmg);
-      return downloadChecksum(release, dmg, env, fetchImpl, log);
+      return downloadChecksum(release, dmg, repo, env, fetchImpl, log);
     });
-    const feed = await attempt(() => downloadFeed(feedCandidates, fetchImpl));
+    const feed = await attempt(() => downloadFeed(feedCandidates, repo, fetchImpl));
     record.selection = { release, dmg, checksum, feed };
   }
 
@@ -88,9 +90,10 @@ function assetDigest(asset) {
  * digest GitHub reports for the DMG is present and differs from the checksum, a strict build
  * throws; otherwise the SHA line is hidden, with a warning, rather than shown as a mismatch.
  */
-async function downloadChecksum(release, dmg, env, fetchImpl, log) {
+async function downloadChecksum(release, dmg, repo, env, fetchImpl, log) {
   const asset = uploadedAsset(release, (name) => name.endsWith('.dmg.sha256'));
   if (!asset) return null;
+  checkAssetUrl(release, asset, repo);
   const response = await fetchImpl(asset.browser_download_url, {
     headers: ASSET_HEADERS,
     signal: AbortSignal.timeout(CHECKSUM_TIMEOUT_MS),
@@ -127,14 +130,17 @@ async function downloadChecksum(release, dmg, env, fetchImpl, log) {
  * installed app. Throws when the download is not the size or SHA-256 GitHub reports, or is over
  * 1 MB: the build fails instead of deploying a site that silently drops or corrupts the feed.
  */
-async function downloadFeed(candidates, fetchImpl) {
+async function downloadFeed(candidates, repo, fetchImpl) {
   const skipped = [];
   for (const release of candidates) {
+    // Older releases the feed passes on its way are read too, so they must be well formed.
+    checkRelease(release);
     const asset = uploadedAsset(release, (name) => name === APPCAST_ASSET);
     if (!asset) {
       skipped.push(release.tag_name);
       continue;
     }
+    checkAssetUrl(release, asset, repo);
     const bytes = await download(release, asset, fetchImpl);
     return {
       tag: release.tag_name,

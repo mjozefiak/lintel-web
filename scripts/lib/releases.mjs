@@ -41,53 +41,181 @@ function checkedToken(value) {
   return token;
 }
 
+// What the build reads from the GitHub releases list (BC §2). Fields it does not read are ignored,
+// and `digest` is compared only when GitHub sends one. The shapes are those of GitHub's API: an
+// asset `state` is `uploaded`, `open` or, after a failed upload, `starter` (the REST docs), and
+// `published_at` is `YYYY-MM-DDTHH:MM:SSZ`.
+const TAG_PATTERN = /^v?\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?$/;
+const TIMESTAMP_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+const ASSET_STATES = ['uploaded', 'open', 'starter'];
+const DIGEST_PATTERN = /^sha256:[0-9a-fA-F]{64}$/;
+// The names the build looks for: the DMG, its checksum, the feed and the changelog.
+const isUsedAsset = (name) =>
+  name.endsWith('.dmg') ||
+  name.endsWith('.dmg.sha256') ||
+  name === 'appcast.xml' ||
+  name === 'CHANGELOG.md';
+
 const isObject = (value) => typeof value === 'object' && value !== null;
+/** A short, escaped form of a value for an error message, never a whole record. */
+const shown = (value) => JSON.stringify(value)?.slice(0, 60) ?? 'missing';
 
 /**
- * What is wrong with one record of the GitHub releases list, or `null`. A draft is only read for
- * `draft`, because GitHub gives drafts no date and perhaps no files. Everything else must have what
- * the selection and the readers use: a tag, `prerelease`, a date that parses, and a list of assets
- * that each have a name, a state, a URL and a size. A release with no DMG, or one still uploading,
- * is not malformed; `digest` is optional (GitHub sends `null` for older assets).
+ * @param {unknown} release
+ * @param {number} index
+ */
+function releaseLabel(release, index) {
+  const tag = isObject(release) ? release.tag_name : undefined;
+  return typeof tag === 'string' && TAG_PATTERN.test(tag)
+    ? `release ${tag}`
+    : `release ${index + 1} of the list`;
+}
+
+/**
+ * What stops a record from being ranked, or `null`: the fields that decide whether it is a draft
+ * and where it stands among the others. A record that cannot be ranked could be the newest one, so
+ * it is an error wherever it is in the list.
  * @param {unknown} release
  */
-function recordProblem(release) {
+function rankProblem(release) {
   if (!isObject(release)) return 'is not an object';
-  if (typeof release.draft !== 'boolean') return 'has no draft flag';
+  if (typeof release.draft !== 'boolean')
+    return `draft ${shown(release.draft)} is not true or false`;
   if (release.draft) return null;
-  if (typeof release.tag_name !== 'string' || release.tag_name === '') return 'has no tag';
-  if (typeof release.prerelease !== 'boolean') return 'has no prerelease flag';
-  if (typeof release.published_at !== 'string' || Number.isNaN(Date.parse(release.published_at)))
-    return 'has no valid publication date';
-  if (!Array.isArray(release.assets)) return 'has no list of assets';
-  for (const asset of release.assets) {
-    if (
-      !isObject(asset) ||
-      typeof asset.name !== 'string' ||
-      typeof asset.state !== 'string' ||
-      typeof asset.browser_download_url !== 'string' ||
-      typeof asset.size !== 'number' ||
-      !(asset.size >= 0)
-    )
-      return 'has an asset without a name, state, URL or size';
-  }
+  if (typeof release.tag_name !== 'string' || !TAG_PATTERN.test(release.tag_name))
+    return `tag_name ${shown(release.tag_name)} is not a version tag such as v1.2.3`;
+  const at = release.published_at;
+  if (typeof at !== 'string' || !TIMESTAMP_PATTERN.test(at) || Number.isNaN(Date.parse(at)))
+    return `published_at ${shown(at)} is not a time like 2026-12-13T16:52:09Z`;
   return null;
 }
 
 /**
- * Throws on the first record of the list that GitHub would not send, so no older release is chosen
- * in its place: the build fails and the previous site stays. Every mode fails here; a build that is
- * not strict records the error and its download falls back to the snapshot, as for any other
- * unreadable list. The message names the position and a tag that is safe to print, nothing else.
+ * Throws on the first record that cannot be ranked, so no older release is chosen in its place.
  * @param {unknown[]} releases
  */
-export function checkReleases(releases) {
+export function checkRanking(releases) {
   for (const [index, release] of releases.entries()) {
-    const problem = recordProblem(release);
-    if (!problem) continue;
-    const tag = isObject(release) ? release.tag_name : undefined;
-    const label = typeof tag === 'string' && /^[\w.+-]{1,64}$/.test(tag) ? ` (${tag})` : '';
-    throw new ReleaseError('bad-response', `release ${index + 1} of the list${label} ${problem}`);
+    const problem = rankProblem(release);
+    if (problem)
+      throw new ReleaseError('bad-response', `${releaseLabel(release, index)}: ${problem}`);
+  }
+}
+
+/**
+ * What is wrong with an asset the build reads, or `null`. Every asset needs a plain name, because
+ * the build finds files by name; the ones it uses also need a state GitHub documents and a size.
+ * Only an asset the build picks (its URL, see `checkAssetUrl`) must also be `uploaded`.
+ * @param {unknown} asset
+ */
+function assetProblem(asset) {
+  if (!isObject(asset)) return 'is not an object';
+  const { name } = asset;
+  if (typeof name !== 'string' || name === '' || name !== name.trim() || /[/\\]/.test(name))
+    return `name ${shown(name)} is not a plain file name`;
+  if (!isUsedAsset(name)) return null;
+  if (!ASSET_STATES.includes(asset.state))
+    return `state ${shown(asset.state)} is not "uploaded", "open" or "starter"`;
+  if (!Number.isInteger(asset.size) || asset.size < 0)
+    return `size ${shown(asset.size)} is not a whole number of bytes`;
+  return null;
+}
+
+/**
+ * Whether `url` is `https://github.com/<repo>/releases/<kind>/<tag>[/<name>]`, after decoding the
+ * percent escapes, with the repository compared without regard to case (GitHub answers to any
+ * case and writes the real one into URLs) and the tag and the name exactly.
+ * @param {unknown} url
+ * @param {string} repo
+ * @param {string} kind `download` or `tag`
+ * @param {string} tag
+ * @param {string} [name]
+ */
+function isReleaseUrl(url, repo, kind, tag, name) {
+  if (typeof url !== 'string') return false;
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== 'https:' || parsed.host !== 'github.com') return false;
+    if (parsed.search !== '' || parsed.hash !== '') return false;
+    const parts = parsed.pathname.split('/').slice(1).map(decodeURIComponent);
+    const expected = name === undefined ? [tag] : [tag, name];
+    return (
+      parts.length === 4 + expected.length &&
+      `${parts[0]}/${parts[1]}`.toLowerCase() === repo.toLowerCase() &&
+      parts[2] === 'releases' &&
+      parts[3] === kind &&
+      expected.every((part, i) => parts[4 + i] === part)
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Throws unless the notes page of the chosen release and the download URL of its DMG belong to
+ * `repo` and to this release's tag, and the DMG's `digest`, when GitHub sends one, has the form
+ * `sha256:<64 hex>`. Without this a release could point at another release's file and the page
+ * would show that file with this release's name and checksum.
+ * @param {Record<string, any>} release
+ * @param {Record<string, any>} dmg
+ * @param {string} repo
+ */
+export function checkSelected(release, dmg, repo) {
+  const label = `release ${release.tag_name}`;
+  if (!isReleaseUrl(release.html_url, repo, 'tag', release.tag_name))
+    throw new ReleaseError(
+      'bad-response',
+      `${label}: html_url ${shown(release.html_url)} is not the page of ${release.tag_name} in ${repo}`,
+    );
+  checkAssetUrl(release, dmg, repo);
+  if (dmg.digest != null && !(typeof dmg.digest === 'string' && DIGEST_PATTERN.test(dmg.digest)))
+    throw new ReleaseError(
+      'bad-response',
+      `${label}: assets (${shown(dmg.name)}) digest ${shown(dmg.digest)} is not sha256:<64 hex>`,
+    );
+}
+
+/**
+ * Throws unless the asset the build is about to download (the DMG, its checksum or the feed) has
+ * the URL of that file in this release of `repo`.
+ * @param {Record<string, any>} release
+ * @param {Record<string, any>} asset
+ * @param {string} repo
+ */
+export function checkAssetUrl(release, asset, repo) {
+  if (!isReleaseUrl(asset.browser_download_url, repo, 'download', release.tag_name, asset.name))
+    throw new ReleaseError(
+      'bad-response',
+      `release ${release.tag_name}: assets (${shown(asset.name)}) browser_download_url ${shown(asset.browser_download_url)} is not the ${asset.name} of ${release.tag_name} in ${repo}`,
+    );
+}
+
+/**
+ * Throws when a release the build is about to read has a field it uses that GitHub would not send:
+ * the releases newer than the download, the download itself, and each older one the feed passes
+ * on the way to a feed. An older release the build never reads cannot block a deploy. Run after
+ * `checkRanking`, so the record is an object with a tag.
+ * @param {Record<string, any>} release
+ */
+export function checkRelease(release) {
+  const label = `release ${release.tag_name}`;
+  if (typeof release.prerelease !== 'boolean')
+    throw new ReleaseError(
+      'bad-response',
+      `${label}: prerelease ${shown(release.prerelease)} is not true or false`,
+    );
+  if (!Array.isArray(release.assets))
+    throw new ReleaseError(
+      'bad-response',
+      `${label}: assets ${shown(release.assets)} is not a list`,
+    );
+  for (const [index, asset] of release.assets.entries()) {
+    const problem = assetProblem(asset);
+    if (problem) {
+      const name =
+        isObject(asset) && typeof asset.name === 'string' ? ` (${shown(asset.name)})` : '';
+      throw new ReleaseError('bad-response', `${label}: assets[${index}]${name} ${problem}`);
+    }
   }
 }
 
@@ -124,11 +252,15 @@ export function uploadedAsset(release, matches) {
 export async function loadDownloadSelection(options) {
   const releases = [];
   for await (const page of releasePages(options)) releases.push(...page);
-  checkReleases(releases);
+  checkRanking(releases);
   const published = publishedNewestFirst(releases);
   for (const [index, release] of published.entries()) {
+    checkRelease(release);
     const dmg = uploadedAsset(release, (name) => name.endsWith('.dmg'));
-    if (dmg) return { release, dmg, feedCandidates: published.slice(index) };
+    if (dmg) {
+      checkSelected(release, dmg, options.repo);
+      return { release, dmg, feedCandidates: published.slice(index) };
+    }
   }
   return undefined;
 }

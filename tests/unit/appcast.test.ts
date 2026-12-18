@@ -67,12 +67,41 @@ const rel = (tag: string, over: Partial<Rel> = {}): Rel => ({
   assets: [dmgAsset, ...(over.assets ?? [])],
 });
 
+/**
+ * The fixtures below give an asset a placeholder URL (`https://x.test/appcast.xml`, the DMG of
+ * v1, a mock host). GitHub's URL of a file is always that release's own, which the lookup checks,
+ * so the fake GitHub replaces a placeholder with it on the way out.
+ */
+const PLACEHOLDER = (url: unknown) =>
+  typeof url === 'string' &&
+  (url === 'https://x.test/appcast.xml' ||
+    url === dmgAsset.browser_download_url ||
+    url.startsWith('https://mock-github.test/asset/'));
+const withOwnUrls = (releases: unknown): unknown =>
+  Array.isArray(releases)
+    ? releases.map((r) =>
+        r && Array.isArray(r.assets)
+          ? {
+              ...r,
+              assets: r.assets.map((a: Asset) =>
+                PLACEHOLDER(a.browser_download_url)
+                  ? {
+                      ...a,
+                      browser_download_url: `https://github.com/o/r/releases/download/${r.tag_name}/${a.name}`,
+                    }
+                  : a,
+              ),
+            }
+          : r,
+      )
+    : releases;
+
 describe('update feed', () => {
   const quiet = () => {};
   /** A fake GitHub: `pages` are answered in order through Link headers. */
   const api = (pages: unknown[][], assetBody: Buffer = FEED) =>
     vi.fn(async (url: string) => {
-      if (url.includes('/releases')) {
+      if (url.includes('/releases?')) {
         const n = Number(new URL(url).searchParams.get('page') ?? '1');
         const next =
           n < pages.length
@@ -80,7 +109,7 @@ describe('update feed', () => {
                 link: `<https://api.github.com/repos/o/r/releases?per_page=100&page=${n + 1}>; rel="next"`,
               }
             : undefined;
-        return new Response(JSON.stringify(pages[n - 1]), { headers: next });
+        return new Response(JSON.stringify(withOwnUrls(pages[n - 1])), { headers: next });
       }
       return new Response(new Uint8Array(assetBody));
     });
@@ -96,9 +125,9 @@ describe('update feed', () => {
 
   it('returns the exact bytes of the newest release asset', async () => {
     const found = await load([
-      [rel('v2', { published_at: '2026-12-01T00:00:00Z', assets: [feedAsset()] })],
+      [rel('v2.0.0', { published_at: '2026-12-01T00:00:00Z', assets: [feedAsset()] })],
     ]);
-    expect(found?.tag).toBe('v2');
+    expect(found?.tag).toBe('v2.0.0');
     expect(Buffer.compare(found!.bytes, FEED)).toBe(0);
     expect(sha(found!.bytes)).toBe(sha(FEED));
     expect(found!.bytes.subarray(0, 3)).toEqual(Buffer.from([0xef, 0xbb, 0xbf]));
@@ -107,32 +136,32 @@ describe('update feed', () => {
 
   it('serves the feed of an older release when the newest has none, and warns', async () => {
     const warn = vi.fn();
-    const older = rel('v1', { published_at: '2026-01-01T00:00:00Z', assets: [feedAsset()] });
-    const newest = rel('v2', { published_at: '2026-02-01T00:00:00Z' });
+    const older = rel('v1.0.0', { published_at: '2026-01-01T00:00:00Z', assets: [feedAsset()] });
+    const newest = rel('v2.0.0', { published_at: '2026-02-01T00:00:00Z' });
     const found = await load([[older, newest]], { warn });
-    expect(found?.tag).toBe('v1');
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('v2'));
+    expect(found?.tag).toBe('v1.0.0');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('v2.0.0'));
   });
 
   it('ignores an appcast.xml that is not uploaded yet', async () => {
-    const pending = rel('v2', {
+    const pending = rel('v2.0.0', {
       published_at: '2026-02-01T00:00:00Z',
       assets: [feedAsset({ state: 'starter' })],
     });
-    const older = rel('v1', { published_at: '2026-01-01T00:00:00Z', assets: [feedAsset()] });
-    expect((await load([[pending, older]]))?.tag).toBe('v1');
+    const older = rel('v1.0.0', { published_at: '2026-01-01T00:00:00Z', assets: [feedAsset()] });
+    expect((await load([[pending, older]]))?.tag).toBe('v1.0.0');
   });
 
   it('skips drafts and includes pre-releases', async () => {
-    const draft = rel('v3', { draft: true, published_at: null, assets: [feedAsset()] });
-    const beta = rel('v2-beta', { prerelease: true, assets: [feedAsset()] });
-    expect((await load([[draft, beta]]))?.tag).toBe('v2-beta');
+    const draft = rel('v3.0.0', { draft: true, published_at: null, assets: [feedAsset()] });
+    const beta = rel('v2.0.0-beta', { prerelease: true, assets: [feedAsset()] });
+    expect((await load([[draft, beta]]))?.tag).toBe('v2.0.0-beta');
   });
 
   it('finds an older feed on another API page', async () => {
-    const empty = rel('v3', { published_at: '2026-03-01T00:00:00Z' });
-    const withFeed = rel('v1', { published_at: '2026-01-01T00:00:00Z', assets: [feedAsset()] });
-    expect((await load([[empty], [withFeed]]))?.tag).toBe('v1');
+    const empty = rel('v3.0.0', { published_at: '2026-03-01T00:00:00Z' });
+    const withFeed = rel('v1.0.0', { published_at: '2026-01-01T00:00:00Z', assets: [feedAsset()] });
+    expect((await load([[empty], [withFeed]]))?.tag).toBe('v1.0.0');
   });
 
   it('never serves a feed newer than the download when a release has no uploaded DMG', async () => {
@@ -140,27 +169,27 @@ describe('update feed', () => {
       ...rel(tag, { published_at: '2026-03-01T00:00:00Z' }),
       assets,
     });
-    const download = rel('v2', { published_at: '2026-02-01T00:00:00Z' });
+    const download = rel('v2.0.0', { published_at: '2026-02-01T00:00:00Z' });
     const old = {
-      ...rel('v1', { published_at: '2026-01-01T00:00:00Z' }),
+      ...rel('v1.0.0', { published_at: '2026-01-01T00:00:00Z' }),
       assets: [feedAsset()],
     };
     for (const newer of [
-      feedOnly('v3'),
-      feedOnly('v3', [feedAsset(), { ...dmgAsset, state: 'open' }]),
+      feedOnly('v3.0.0'),
+      feedOnly('v3.0.0', [feedAsset(), { ...dmgAsset, state: 'open' }]),
     ]) {
       const pages = [[newer, download], [old]];
       const built = await lookup({ GITHUB_REPO: 'o/r' }, api(pages));
-      expect((await loadRelease(built, quiet)).version).toBe('2');
-      expect(readAppcast(built, quiet)?.tag).toBe('v1');
+      expect((await loadRelease(built, quiet)).version).toBe('2.0.0');
+      expect(readAppcast(built, quiet)?.tag).toBe('v1.0.0');
       expect(await load([[newer, download]])).toBeNull();
       expect(await load([[newer]])).toBeNull();
     }
   });
 
   it('orders all fetched API pages by publication date before picking download and feed', async () => {
-    const older = rel('v1', { published_at: '2026-01-01T00:00:00Z', assets: [feedAsset()] });
-    const newest = rel('v2-beta', {
+    const older = rel('v1.0.0', { published_at: '2026-01-01T00:00:00Z', assets: [feedAsset()] });
+    const newest = rel('v2.0.0-beta', {
       prerelease: true,
       published_at: '2026-02-01T00:00:00Z',
       assets: [feedAsset()],
@@ -168,14 +197,14 @@ describe('update feed', () => {
     const pages = [[older], [newest]];
     const built = await lookup({ GITHUB_REPO: 'o/r' }, api(pages));
     expect(await loadRelease(built, quiet)).toMatchObject({
-      version: '2-beta',
+      version: '2.0.0-beta',
       prerelease: true,
     });
-    expect(readAppcast(built, quiet)?.tag).toBe('v2-beta');
+    expect(readAppcast(built, quiet)?.tag).toBe('v2.0.0-beta');
   });
 
   it('stops after five pages', async () => {
-    const pages = Array.from({ length: 8 }, (_, i) => [rel(`v${i}`)]);
+    const pages = Array.from({ length: 8 }, (_, i) => [rel(`v${i}.0.0`)]);
     const fetchImpl = api(pages);
     expect(await load(pages, { fetchImpl })).toBeNull();
     const listCalls = fetchImpl.mock.calls.filter(([u]) => u.includes('/releases'));
@@ -184,7 +213,7 @@ describe('update feed', () => {
 
   it('returns null with no releases or when none has the asset', async () => {
     expect(await load([[]])).toBeNull();
-    expect(await load([[rel('v1')]])).toBeNull();
+    expect(await load([[rel('v1.0.0')]])).toBeNull();
   });
 
   it('throws naming the status when GitHub fails, so the build fails', async () => {
@@ -197,18 +226,20 @@ describe('update feed', () => {
   });
 
   it('fails when the download does not match the size or digest GitHub reports', async () => {
-    const wrongSize = rel('v1', { assets: [feedAsset({ size: FEED.length + 1 })] });
+    const wrongSize = rel('v1.0.0', { assets: [feedAsset({ size: FEED.length + 1 })] });
     await expect(load([[wrongSize]])).rejects.toThrow(/bytes, GitHub reports/);
-    const wrongDigest = rel('v1', { assets: [feedAsset({ digest: `sha256:${'0'.repeat(64)}` })] });
+    const wrongDigest = rel('v1.0.0', {
+      assets: [feedAsset({ digest: `sha256:${'0'.repeat(64)}` })],
+    });
     await expect(load([[wrongDigest]])).rejects.toThrow(/SHA-256/);
-    const rightDigest = rel('v1', { assets: [feedAsset({ digest: `sha256:${sha(FEED)}` })] });
-    expect((await load([[rightDigest]]))?.tag).toBe('v1');
-    const oversize = rel('v1', { assets: [feedAsset({ size: 2 * 1024 * 1024 })] });
+    const rightDigest = rel('v1.0.0', { assets: [feedAsset({ digest: `sha256:${sha(FEED)}` })] });
+    expect((await load([[rightDigest]]))?.tag).toBe('v1.0.0');
+    const oversize = rel('v1.0.0', { assets: [feedAsset({ size: 2 * 1024 * 1024 })] });
     await expect(load([[oversize]])).rejects.toThrow(/limit/);
   });
 
   it('sends the token to the API only, not to the asset download or an overridden base', async () => {
-    const releases = [rel('v2', { assets: [feedAsset()] })];
+    const releases = [rel('v2.0.0', { assets: [feedAsset()] })];
     const seen: Record<string, string | undefined> = {};
     const fetchImpl = vi.fn(async (url: string, init?: { headers?: Record<string, string> }) => {
       seen[url.includes('/releases') ? 'api' : 'asset'] = init?.headers?.authorization;
@@ -248,7 +279,7 @@ describe('update feed provenance and integrity', () => {
     const asked: string[] = [];
     const fetchImpl: ReleaseFetch = async (url: string) => {
       asked.push(url);
-      if (url.includes('/releases?')) return new Response(JSON.stringify(releases));
+      if (url.includes('/releases?')) return new Response(JSON.stringify(withOwnUrls(releases)));
       if (answers[url]) return answers[url]!();
       const tag = url.match(/download\/([^/]+)\/appcast\.xml$/)?.[1];
       if (!tag) throw new Error(`Unexpected request: ${url}`);
@@ -264,45 +295,45 @@ describe('update feed provenance and integrity', () => {
   };
   // v4 is newer than the download but has no uploaded DMG; v3 is the download; v2 and v1 are older.
   const v4 = (): unknown => ({
-    ...dated('v4', '04'),
-    assets: [{ ...dmgAsset, state: 'open' }, goodFeed('v4')],
+    ...dated('v4.0.0', '04'),
+    assets: [{ ...dmgAsset, state: 'open' }, goodFeed('v4.0.0')],
   });
 
   it('serves the nearest older feed, from its own URL, when the download release has none', async () => {
     const warn = vi.fn();
     const { download, feed, feedsAsked } = await build(
-      [v4(), dated('v3', '03', []), dated('v2', '02'), dated('v1', '01')],
+      [v4(), dated('v3.0.0', '03', []), dated('v2.0.0', '02'), dated('v1.0.0', '01')],
       warn,
     );
-    expect(download.version).toBe('3');
-    expect(feed?.tag).toBe('v2');
-    expect(Buffer.compare(feed!.bytes, feedBytes('v2'))).toBe(0);
-    expect(feedsAsked()).toEqual([feedUrl('v2')]);
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('v3'));
+    expect(download.version).toBe('3.0.0');
+    expect(feed?.tag).toBe('v2.0.0');
+    expect(Buffer.compare(feed!.bytes, feedBytes('v2.0.0'))).toBe(0);
+    expect(feedsAsked()).toEqual([feedUrl('v2.0.0')]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('v3.0.0'));
   });
 
   it('serves the feed of the download release itself, not a newer or an older one', async () => {
     const { feed, feedsAsked } = await build([
       v4(),
-      dated('v3', '03'),
-      dated('v2', '02'),
-      dated('v1', '01'),
+      dated('v3.0.0', '03'),
+      dated('v2.0.0', '02'),
+      dated('v1.0.0', '01'),
     ]);
-    expect(feed?.tag).toBe('v3');
-    expect(Buffer.compare(feed!.bytes, feedBytes('v3'))).toBe(0);
-    expect(feedsAsked()).toEqual([feedUrl('v3')]);
+    expect(feed?.tag).toBe('v3.0.0');
+    expect(Buffer.compare(feed!.bytes, feedBytes('v3.0.0'))).toBe(0);
+    expect(feedsAsked()).toEqual([feedUrl('v3.0.0')]);
   });
 
   it('goes on to the oldest release only while the nearer ones have no feed', async () => {
     const { feed, feedsAsked } = await build([
       v4(),
-      dated('v3', '03', []),
-      dated('v2', '02', []),
-      dated('v1', '01'),
+      dated('v3.0.0', '03', []),
+      dated('v2.0.0', '02', []),
+      dated('v1.0.0', '01'),
     ]);
-    expect(feed?.tag).toBe('v1');
-    expect(Buffer.compare(feed!.bytes, feedBytes('v1'))).toBe(0);
-    expect(feedsAsked()).toEqual([feedUrl('v1')]);
+    expect(feed?.tag).toBe('v1.0.0');
+    expect(Buffer.compare(feed!.bytes, feedBytes('v1.0.0'))).toBe(0);
+    expect(feedsAsked()).toEqual([feedUrl('v1.0.0')]);
   });
 
   describe('a damaged feed on the download release', () => {
@@ -310,32 +341,32 @@ describe('update feed provenance and integrity', () => {
     const damaged: [string, Asset, Record<string, () => Response>, RegExp][] = [
       [
         'a digest of other bytes',
-        { ...goodFeed('v3'), digest: `sha256:${sha(wrongBytes)}` },
+        { ...goodFeed('v3.0.0'), digest: `sha256:${sha(wrongBytes)}` },
         {},
         /does not match its SHA-256 digest/,
       ],
       [
         'a size other than GitHub reports',
-        { ...goodFeed('v3'), size: feedBytes('v3').length + 1 },
+        { ...goodFeed('v3.0.0'), size: feedBytes('v3.0.0').length + 1 },
         {},
         /bytes, GitHub reports/,
       ],
       [
         'a digest that is not sha256',
-        { ...goodFeed('v3'), digest: `md5:${'0'.repeat(32)}` },
+        { ...goodFeed('v3.0.0'), digest: `md5:${'0'.repeat(32)}` },
         {},
         /unsupported digest/,
       ],
       [
         'a download that answers 500',
-        goodFeed('v3'),
-        { [feedUrl('v3')]: () => new Response('no', { status: 500 }) },
+        goodFeed('v3.0.0'),
+        { [feedUrl('v3.0.0')]: () => new Response('no', { status: 500 }) },
         /answered 500/,
       ],
       [
         'an empty download',
-        { ...goodFeed('v3'), size: 0 },
-        { [feedUrl('v3')]: () => new Response('') },
+        { ...goodFeed('v3.0.0'), size: 0 },
+        { [feedUrl('v3.0.0')]: () => new Response('') },
         /is empty/,
       ],
     ];
@@ -343,19 +374,19 @@ describe('update feed provenance and integrity', () => {
     it.each(damaged)(
       'with %s fails the build in both modes and never asks for the valid older feed',
       async (_title, asset, answers, message) => {
-        const releases = [dated('v3', '03', [asset]), dated('v2', '02')];
+        const releases = [dated('v3.0.0', '03', [asset]), dated('v2.0.0', '02')];
         // Strict: the lookup itself stops.
         const strict = github(releases, answers);
         await expect(
           lookup({ GITHUB_REPO: 'o/r', RELEASE_STRICT: '1' }, strict.fetchImpl),
         ).rejects.toThrow(message);
-        expect(strict.feedsAsked()).not.toContain(feedUrl('v2'));
+        expect(strict.feedsAsked()).not.toContain(feedUrl('v2.0.0'));
         // Not strict: the lookup records the failure and postbuild fails when it reads the feed.
         const lax = github(releases, answers);
         const built = await lookup({ GITHUB_REPO: 'o/r' }, lax.fetchImpl);
-        expect((await loadRelease(built, quiet)).version).toBe('3');
+        expect((await loadRelease(built, quiet)).version).toBe('3.0.0');
         expect(() => readAppcast(built, quiet)).toThrow(message);
-        expect(lax.feedsAsked()).not.toContain(feedUrl('v2'));
+        expect(lax.feedsAsked()).not.toContain(feedUrl('v2.0.0'));
       },
     );
   });
@@ -401,8 +432,8 @@ describe('scripts/postbuild.mjs feed', () => {
   const mockGitHub = (releases: unknown, status = 200) => `
       globalThis.fetch = async (url) => {
         if (url.startsWith(${JSON.stringify(base + '/repos/o/r/releases')}))
-          return new Response(${JSON.stringify(JSON.stringify(releases))}, { status: ${status} });
-        if (url === ${JSON.stringify(base + '/asset/appcast.xml')})
+          return new Response(${JSON.stringify(JSON.stringify(withOwnUrls(releases)))}, { status: ${status} });
+        if (url.startsWith('https://github.com/o/r/releases/download/') && url.endsWith('/appcast.xml'))
           return new Response(Uint8Array.from(${JSON.stringify([...FEED])}));
         throw new Error('Unexpected request: ' + url);
       };
@@ -452,8 +483,8 @@ describe('scripts/postbuild.mjs feed', () => {
     ];
     const env = { GITHUB_REPO: 'o/r', APPCAST_API_BASE: base, RELEASE_STRICT: strict };
     const dir = outDir();
-    const run = build(dir, env, published('v1'), 200, (built) =>
-      node(mockGitHub(published('v2')), lookupScript, built),
+    const run = build(dir, env, published('v1.0.0'), 200, (built) =>
+      node(mockGitHub(published('v2.0.0')), lookupScript, built),
     );
     if (strict) await expect(run).rejects.toThrow(/another release lookup/);
     else {
@@ -464,7 +495,7 @@ describe('scripts/postbuild.mjs feed', () => {
   });
 
   it('builds without a feed when no release has one, or none exists', async () => {
-    for (const releases of [[] as unknown[], [rel('v1')]]) {
+    for (const releases of [[] as unknown[], [rel('v1.0.0')]]) {
       const dir = outDir();
       await build(dir, { GITHUB_REPO: 'o/r', APPCAST_API_BASE: base }, releases);
       expect(existsSync(join(dir, 'appcast.xml'))).toBe(false);

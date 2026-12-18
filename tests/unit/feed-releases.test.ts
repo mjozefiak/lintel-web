@@ -235,6 +235,64 @@ describe('the real checksum files in a strict build', () => {
   });
 });
 
+// Shapes GitHub sends that a strict schema must not refuse, next to the real releases: a draft (no
+// date), a release left half uploaded (`starter`, size 0), and assets without a digest (older
+// releases have `null`).
+describe('shapes GitHub sends, in a strict build', () => {
+  const strict = { GITHUB_REPO: REPO, RELEASE_STRICT: '1' };
+  const draft = { ...release('v0.1.0-beta.3'), draft: true, published_at: null, assets: [] };
+  const halfUploaded = {
+    ...release('v0.1.0-beta.3', { published_at: '2026-12-20T00:00:00Z' }),
+    assets: release(BETA2).assets.map((a) => ({
+      ...a,
+      state: 'starter',
+      size: 0,
+      digest: null,
+    })),
+  };
+  const noDigests = (r: ReturnType<typeof release>) => ({
+    ...r,
+    assets: r.assets.map((a) => ({ ...a, digest: null })),
+  });
+
+  it.each([
+    ['a draft', [draft, release(BETA2), release(BETA1)]],
+    ['a newer release GitHub left half uploaded', [halfUploaded, release(BETA2), release(BETA1)]],
+    ['no digest on any asset of beta.2', [noDigests(release(BETA2)), release(BETA1)]],
+  ])('still serves beta.2 and its feed with %s', async (_title, releases) => {
+    const built = await lookup(strict, api(releases));
+    expect(await loadRelease(built, quiet)).toMatchObject({
+      version: '0.1.0-beta.2',
+      source: 'github',
+      sha256: '1cf65f84b50c3476ae613bbbf63b6bfa152c855ffda417d20d9aabb943ef0ba2',
+    });
+    const feed = readAppcast(built, quiet)!;
+    expect(feed.tag).toBe(BETA2);
+    expect(sha(feed.bytes)).toBe(FEED[BETA2].sha256);
+  });
+
+  it('serves beta.1 and its feed when it is the only release, without digests', async () => {
+    const built = await lookup(strict, api([noDigests(release(BETA1))]));
+    expect((await loadRelease(built, quiet)).version).toBe('0.1.0-beta.1');
+    expect(sha(readAppcast(built, quiet)!.bytes)).toBe(FEED[BETA1].sha256);
+  });
+
+  it('refuses beta.2 handing out the feed of beta.1, even without digests', async () => {
+    const beta2 = noDigests(release(BETA2));
+    const ownedByBeta1 = {
+      ...beta2,
+      assets: beta2.assets.map((a) =>
+        a.name === 'appcast.xml'
+          ? { ...a, size: FEED[BETA1].size, browser_download_url: feedUrl(BETA1) }
+          : a,
+      ),
+    };
+    await expect(lookup(strict, api([ownedByBeta1, release(BETA1)]))).rejects.toThrow(
+      /v0\.1\.0-beta\.2.*appcast\.xml.*browser_download_url/,
+    );
+  });
+});
+
 describe('scripts/postbuild.mjs writes the feed of the releases that exist today', () => {
   const dirs: string[] = [];
   afterEach(() => {
