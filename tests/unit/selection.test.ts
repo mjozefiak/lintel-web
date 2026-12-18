@@ -116,10 +116,16 @@ describe('checksum asset', () => {
     assets: release('1.0.0').assets.filter((asset) => !asset.name.endsWith('.sha256')),
   });
 
-  it('is recorded as null when the release has no checksum asset', async () => {
+  // L0 (2026-12-18): the newest release must have its checksum, so this is an error of the lookup,
+  // not a `null` checksum (was: `record.selection.checksum` was `null` and the SHA line was hidden).
+  it('is an error of the lookup when the release has no checksum asset', async () => {
     const built = await lookup(env, async () => Response.json([withoutChecksum()]));
     const record = JSON.parse(readFileSync(built.RELEASE_SELECTION_FILE!, 'utf8'));
-    expect(record.selection.checksum).toBeNull();
+    expect(record.selection).toBeUndefined();
+    expect(record.error).toMatch(/v1\.0\.0.*has no \.dmg\.sha256 asset/);
+    await expect(lookup(strict, async () => Response.json([withoutChecksum()]))).rejects.toThrow(
+      /v1\.0\.0.*has no \.dmg\.sha256 asset/,
+    );
   });
 });
 

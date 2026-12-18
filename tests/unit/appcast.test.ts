@@ -57,6 +57,14 @@ const dmgAsset: Asset = {
   state: 'uploaded',
   browser_download_url: 'https://github.com/o/r/releases/download/v1/Lintel.dmg',
 };
+const sumAsset: Asset = {
+  name: 'Lintel.dmg.sha256',
+  size: 77,
+  state: 'uploaded',
+  browser_download_url: 'https://github.com/o/r/releases/download/v1/Lintel.dmg.sha256',
+};
+/** What every fake GitHub below answers for a `.dmg.sha256` URL: a good `shasum` line. */
+const SUM_TEXT = `${'a'.repeat(64)}  Lintel.dmg\n`;
 const rel = (tag: string, over: Partial<Rel> = {}): Rel => ({
   tag_name: tag,
   html_url: `https://github.com/o/r/releases/tag/${tag}`,
@@ -64,7 +72,7 @@ const rel = (tag: string, over: Partial<Rel> = {}): Rel => ({
   prerelease: false,
   published_at: '2026-11-01T00:00:00Z',
   ...over,
-  assets: [dmgAsset, ...(over.assets ?? [])],
+  assets: [dmgAsset, sumAsset, ...(over.assets ?? [])],
 });
 
 /**
@@ -76,6 +84,7 @@ const PLACEHOLDER = (url: unknown) =>
   typeof url === 'string' &&
   (url === 'https://x.test/appcast.xml' ||
     url === dmgAsset.browser_download_url ||
+    url === sumAsset.browser_download_url ||
     url.startsWith('https://mock-github.test/asset/'));
 const withOwnUrls = (releases: unknown): unknown =>
   Array.isArray(releases)
@@ -111,14 +120,19 @@ describe('update feed', () => {
             : undefined;
         return new Response(JSON.stringify(withOwnUrls(pages[n - 1])), { headers: next });
       }
+      if (url.endsWith('.sha256')) return new Response(SUM_TEXT);
       return new Response(new Uint8Array(assetBody));
     });
   /** One lookup, then the reader `postbuild.mjs` uses. */
   const load = async (
     pages: unknown[][],
-    over: { fetchImpl?: ReleaseFetch; warn?: (m: string) => void } = {},
+    over: {
+      fetchImpl?: ReleaseFetch;
+      warn?: (m: string) => void;
+      log?: (m: string) => void;
+    } = {},
   ) => {
-    const built = await lookup({ GITHUB_REPO: 'o/r' }, over.fetchImpl ?? api(pages));
+    const built = await lookup({ GITHUB_REPO: 'o/r' }, over.fetchImpl ?? api(pages), over.log);
     await loadRelease(built, quiet);
     return readAppcast(built, over.warn ?? quiet);
   };
@@ -134,59 +148,81 @@ describe('update feed', () => {
     expect(found!.bytes.at(-1)).toBe(0xff);
   });
 
-  it('serves the feed of an older release when the newest has none, and warns', async () => {
-    const warn = vi.fn();
+  // L0 (2026-12-18), was: "serves the feed of an older release when the newest has none, and
+  // warns" (the feed of v1.0.0 was served). The feed is the download release's own, never an older one.
+  it('fails when the newest release has no feed and never serves an older one', async () => {
     const older = rel('v1.0.0', { published_at: '2026-01-01T00:00:00Z', assets: [feedAsset()] });
     const newest = rel('v2.0.0', { published_at: '2026-02-01T00:00:00Z' });
-    const found = await load([[older, newest]], { warn });
-    expect(found?.tag).toBe('v1.0.0');
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('v2.0.0'));
+    const message = /release v2\.0\.0: has no appcast\.xml asset/;
+    const strict = api([[older, newest]]);
+    await expect(lookup({ GITHUB_REPO: 'o/r', RELEASE_STRICT: '1' }, strict)).rejects.toThrow(
+      message,
+    );
+    const lax = api([[older, newest]]);
+    await expect(load([[older, newest]], { fetchImpl: lax })).rejects.toThrow(message);
+    for (const fake of [strict, lax])
+      expect(
+        fake.mock.calls.map(([url]) => url).filter((url) => url.endsWith('/appcast.xml')),
+      ).toEqual([]);
   });
-
-  it('ignores an appcast.xml that is not uploaded yet', async () => {
-    const pending = rel('v2.0.0', {
-      published_at: '2026-02-01T00:00:00Z',
-      assets: [feedAsset({ state: 'starter' })],
-    });
-    const older = rel('v1.0.0', { published_at: '2026-01-01T00:00:00Z', assets: [feedAsset()] });
-    expect((await load([[pending, older]]))?.tag).toBe('v1.0.0');
-  });
-
+  // L0 (2026-12-18), was: "ignores an appcast.xml that is not uploaded yet" (v1.0.0's feed was
+  // served). An unfinished feed upload of the newest release is an error naming its state.
+  it.each(['starter', 'open'])(
+    'fails on an appcast.xml of the newest release in state %s, not serving an older one',
+    async (state) => {
+      const pending = rel('v2.0.0', {
+        published_at: '2026-02-01T00:00:00Z',
+        assets: [feedAsset({ state })],
+      });
+      const older = rel('v1.0.0', { published_at: '2026-01-01T00:00:00Z', assets: [feedAsset()] });
+      await expect(load([[pending, older]])).rejects.toThrow(
+        new RegExp(
+          `release v2\\.0\\.0: assets \\("appcast\\.xml"\\) is in state "${state}", not "uploaded"`,
+        ),
+      );
+    },
+  );
   it('skips drafts and includes pre-releases', async () => {
     const draft = rel('v3.0.0', { draft: true, published_at: null, assets: [feedAsset()] });
     const beta = rel('v2.0.0-beta', { prerelease: true, assets: [feedAsset()] });
     expect((await load([[draft, beta]]))?.tag).toBe('v2.0.0-beta');
   });
 
-  it('finds an older feed on another API page', async () => {
+  // L0 (2026-12-18), was: "finds an older feed on another API page" (a feed-less v3.0.0 on page 1
+  // fell through to the feed of v1.0.0 on page 2).
+  it('does not look for an older feed on another API page', async () => {
     const empty = rel('v3.0.0', { published_at: '2026-03-01T00:00:00Z' });
     const withFeed = rel('v1.0.0', { published_at: '2026-01-01T00:00:00Z', assets: [feedAsset()] });
-    expect((await load([[empty], [withFeed]]))?.tag).toBe('v1.0.0');
+    await expect(load([[empty], [withFeed]])).rejects.toThrow(
+      /release v3\.0\.0: has no appcast\.xml/,
+    );
   });
-
-  it('never serves a feed newer than the download when a release has no uploaded DMG', async () => {
-    const feedOnly = (tag: string, assets: Asset[] = [feedAsset()]) => ({
-      ...rel(tag, { published_at: '2026-03-01T00:00:00Z' }),
+  // L0 (2026-12-18), was: "never serves a feed newer than the download when a release has no
+  // uploaded DMG" (a newer feed-only v3.0.0 was passed over: download v2.0.0, feed v1.0.0). A newer
+  // release with a feed and no uploaded DMG is the newest one and is not finished: an error.
+  it('fails on a newer release with a feed and no uploaded DMG, serving no older feed', async () => {
+    const feedOnly = (assets: Asset[]) => ({
+      ...rel('v3.0.0', { published_at: '2026-03-01T00:00:00Z' }),
       assets,
     });
-    const download = rel('v2.0.0', { published_at: '2026-02-01T00:00:00Z' });
-    const old = {
-      ...rel('v1.0.0', { published_at: '2026-01-01T00:00:00Z' }),
-      assets: [feedAsset()],
-    };
-    for (const newer of [
-      feedOnly('v3.0.0'),
-      feedOnly('v3.0.0', [feedAsset(), { ...dmgAsset, state: 'open' }]),
-    ]) {
-      const pages = [[newer, download], [old]];
-      const built = await lookup({ GITHUB_REPO: 'o/r' }, api(pages));
-      expect((await loadRelease(built, quiet)).version).toBe('2.0.0');
-      expect(readAppcast(built, quiet)?.tag).toBe('v1.0.0');
-      expect(await load([[newer, download]])).toBeNull();
-      expect(await load([[newer]])).toBeNull();
+    const download = rel('v2.0.0', { published_at: '2026-02-01T00:00:00Z', assets: [feedAsset()] });
+    const old = rel('v1.0.0', { published_at: '2026-01-01T00:00:00Z', assets: [feedAsset()] });
+    for (const [newer, message] of [
+      [feedOnly([feedAsset()]), /release v3\.0\.0: has no DMG asset/],
+      [
+        feedOnly([feedAsset(), { ...dmgAsset, state: 'open' }]),
+        /release v3\.0\.0: assets \("Lintel\.dmg"\) is in state "open", not "uploaded"/,
+      ],
+    ] as const) {
+      const fake = api([[newer, download], [old]]);
+      await expect(lookup({ GITHUB_REPO: 'o/r', RELEASE_STRICT: '1' }, fake)).rejects.toThrow(
+        message,
+      );
+      expect(fake.mock.calls.map(([url]) => url).filter((u) => u.endsWith('/appcast.xml'))).toEqual(
+        [],
+      );
     }
   });
-
   it('orders all fetched API pages by publication date before picking download and feed', async () => {
     const older = rel('v1.0.0', { published_at: '2026-01-01T00:00:00Z', assets: [feedAsset()] });
     const newest = rel('v2.0.0-beta', {
@@ -203,19 +239,33 @@ describe('update feed', () => {
     expect(readAppcast(built, quiet)?.tag).toBe('v2.0.0-beta');
   });
 
+  // Fixture completed for L0: the releases carry a feed (was `null`, as none had one); the five
+  // requests for the list are what is asserted.
   it('stops after five pages', async () => {
-    const pages = Array.from({ length: 8 }, (_, i) => [rel(`v${i}.0.0`)]);
+    const pages = Array.from({ length: 8 }, (_, i) => [
+      rel(`v${i}.0.0`, { assets: [feedAsset()] }),
+    ]);
     const fetchImpl = api(pages);
-    expect(await load(pages, { fetchImpl })).toBeNull();
-    const listCalls = fetchImpl.mock.calls.filter(([u]) => u.includes('/releases'));
+    expect((await load(pages, { fetchImpl }))?.tag).toBe('v0.0.0');
+    const listCalls = fetchImpl.mock.calls.filter(([u]) => u.includes('/releases?'));
     expect(listCalls).toHaveLength(5);
   });
-
-  it('returns null with no releases or when none has the asset', async () => {
+  // L0 (2026-12-18), was: "returns null with no releases or when none has the asset". No
+  // release at all, or only source-only ones, still means no feed; a release with a DMG and no feed
+  // is an error.
+  it('returns null with no releases and with source-only releases', async () => {
     expect(await load([[]])).toBeNull();
-    expect(await load([[rel('v1.0.0')]])).toBeNull();
+    const sourceOnly = { ...rel('v1.0.0'), assets: [] };
+    const log = vi.fn();
+    expect(await load([[sourceOnly]], { log })).toBeNull();
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('v1.0.0 has no DMG'));
   });
 
+  it('fails when the only release has a DMG and no feed', async () => {
+    await expect(load([[rel('v1.0.0')]])).rejects.toThrow(
+      /release v1\.0\.0: has no appcast\.xml asset/,
+    );
+  });
   it('throws naming the status when GitHub fails, so the build fails', async () => {
     const down = vi.fn(async () => new Response('no', { status: 503 }));
     await expect(load([], { fetchImpl: down })).rejects.toThrow(/503/);
@@ -238,23 +288,40 @@ describe('update feed', () => {
     await expect(load([[oversize]])).rejects.toThrow(/limit/);
   });
 
+  // T2 of the review of d072c89: the old test gave the fake GitHub a release with placeholder URLs
+  // (no `withOwnUrls`), so the lookup refused it before any asset request and the assertion on the
+  // asset request held for nothing. Now every request is recorded, the release is complete with
+  // its own URLs, and the asset requests that must exist are asserted by URL.
   it('sends the token to the API only, not to the asset download or an overridden base', async () => {
-    const releases = [rel('v2.0.0', { assets: [feedAsset()] })];
-    const seen: Record<string, string | undefined> = {};
+    const releases = withOwnUrls([rel('v2.0.0', { assets: [feedAsset()] })]);
+    const seen: { url: string; authorization?: string }[] = [];
     const fetchImpl = vi.fn(async (url: string, init?: { headers?: Record<string, string> }) => {
-      seen[url.includes('/releases') ? 'api' : 'asset'] = init?.headers?.authorization;
-      return url.includes('/releases')
-        ? new Response(JSON.stringify(releases))
-        : new Response(new Uint8Array(FEED));
+      seen.push({ url, authorization: init?.headers?.authorization });
+      if (url.includes('/releases?')) return new Response(JSON.stringify(releases));
+      return new Response(url.endsWith('.sha256') ? SUM_TEXT : new Uint8Array(FEED));
     });
+    const assetUrls = [
+      'https://github.com/o/r/releases/download/v2.0.0/Lintel.dmg.sha256',
+      'https://github.com/o/r/releases/download/v2.0.0/appcast.xml',
+    ];
+
     await lookup({ GITHUB_REPO: 'o/r', GITHUB_TOKEN: 'T' }, fetchImpl);
-    expect(seen.api).toBe('Bearer T');
-    expect(seen.asset).toBeUndefined();
+    expect(seen.map((r) => r.url)).toEqual([
+      'https://api.github.com/repos/o/r/releases?per_page=100',
+      ...assetUrls,
+    ]);
+    expect(seen.map((r) => r.authorization)).toEqual(['Bearer T', undefined, undefined]);
+
+    seen.length = 0;
     await lookup(
       { GITHUB_REPO: 'o/r', GITHUB_TOKEN: 'T', APPCAST_API_BASE: 'http://127.0.0.1:1' },
       fetchImpl,
     );
-    expect(seen.api).toBeUndefined();
+    expect(seen.map((r) => r.url)).toEqual([
+      'http://127.0.0.1:1/repos/o/r/releases?per_page=100',
+      ...assetUrls,
+    ]);
+    expect(seen.map((r) => r.authorization)).toEqual([undefined, undefined, undefined]);
   });
 });
 
@@ -272,7 +339,7 @@ describe('update feed provenance and integrity', () => {
     });
   const dated = (tag: string, day: string, assets: Asset[] = [goodFeed(tag)]) => ({
     ...rel(tag, { published_at: `2026-02-${day}T00:00:00Z` }),
-    assets: [dmgAsset, ...assets],
+    assets: [dmgAsset, sumAsset, ...assets],
   });
   /** A fake GitHub; `answers` replaces what a URL gives. Records every URL asked for. */
   const github = (releases: unknown[], answers: Record<string, () => Response> = {}) => {
@@ -281,6 +348,7 @@ describe('update feed provenance and integrity', () => {
       asked.push(url);
       if (url.includes('/releases?')) return new Response(JSON.stringify(withOwnUrls(releases)));
       if (answers[url]) return answers[url]!();
+      if (url.endsWith('.sha256')) return new Response(SUM_TEXT);
       const tag = url.match(/download\/([^/]+)\/appcast\.xml$/)?.[1];
       if (!tag) throw new Error(`Unexpected request: ${url}`);
       return new Response(new Uint8Array(feedBytes(tag)));
@@ -299,22 +367,35 @@ describe('update feed provenance and integrity', () => {
     assets: [{ ...dmgAsset, state: 'open' }, goodFeed('v4.0.0')],
   });
 
-  it('serves the nearest older feed, from its own URL, when the download release has none', async () => {
-    const warn = vi.fn();
-    const { download, feed, feedsAsked } = await build(
-      [v4(), dated('v3.0.0', '03', []), dated('v2.0.0', '02'), dated('v1.0.0', '01')],
-      warn,
+  // L0 (2026-12-18), was: "serves the nearest older feed, from its own URL, when the download release
+  // has none" (v4 had a DMG still uploading, v3 had no feed: download v3, feed of v2). v4 is the newest
+  // release and is not finished, so the build fails and asks for no feed at all.
+  it('fails on an unfinished newest release instead of serving an older feed', async () => {
+    const fake = github([
+      v4(),
+      dated('v3.0.0', '03', []),
+      dated('v2.0.0', '02'),
+      dated('v1.0.0', '01'),
+    ]);
+    await expect(
+      lookup({ GITHUB_REPO: 'o/r', RELEASE_STRICT: '1' }, fake.fetchImpl),
+    ).rejects.toThrow(
+      /release v4\.0\.0: assets \("Lintel\.dmg"\) is in state "open", not "uploaded"/,
     );
-    expect(download.version).toBe('3.0.0');
-    expect(feed?.tag).toBe('v2.0.0');
-    expect(Buffer.compare(feed!.bytes, feedBytes('v2.0.0'))).toBe(0);
-    expect(feedsAsked()).toEqual([feedUrl('v2.0.0')]);
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('v3.0.0'));
+    expect(fake.feedsAsked()).toEqual([]);
   });
 
-  it('serves the feed of the download release itself, not a newer or an older one', async () => {
+  it('fails when the download release has no feed and does not ask for an older one', async () => {
+    const fake = github([dated('v3.0.0', '03', []), dated('v2.0.0', '02'), dated('v1.0.0', '01')]);
+    await expect(
+      lookup({ GITHUB_REPO: 'o/r', RELEASE_STRICT: '1' }, fake.fetchImpl),
+    ).rejects.toThrow(/release v3\.0\.0: has no appcast\.xml asset/);
+    expect(fake.feedsAsked()).toEqual([]);
+  });
+  // Fixture completed for L0 (v4, newer and unfinished, is no longer in the list: it would be the
+  // newest release and an error); the assertions are those of before.
+  it('serves the feed of the download release itself, not an older one', async () => {
     const { feed, feedsAsked } = await build([
-      v4(),
       dated('v3.0.0', '03'),
       dated('v2.0.0', '02'),
       dated('v1.0.0', '01'),
@@ -323,19 +404,19 @@ describe('update feed provenance and integrity', () => {
     expect(Buffer.compare(feed!.bytes, feedBytes('v3.0.0'))).toBe(0);
     expect(feedsAsked()).toEqual([feedUrl('v3.0.0')]);
   });
-
-  it('goes on to the oldest release only while the nearer ones have no feed', async () => {
-    const { feed, feedsAsked } = await build([
-      v4(),
+  // L0 (2026-12-18), was: "goes on to the oldest release only while the nearer ones have no feed"
+  // (the feed of v1.0.0 was served). It never goes on.
+  it('never goes on to an older release, however many have a feed', async () => {
+    const fake = github([
       dated('v3.0.0', '03', []),
       dated('v2.0.0', '02', []),
       dated('v1.0.0', '01'),
     ]);
-    expect(feed?.tag).toBe('v1.0.0');
-    expect(Buffer.compare(feed!.bytes, feedBytes('v1.0.0'))).toBe(0);
-    expect(feedsAsked()).toEqual([feedUrl('v1.0.0')]);
+    await expect(
+      lookup({ GITHUB_REPO: 'o/r' }, fake.fetchImpl).then((built) => readAppcast(built, quiet)),
+    ).rejects.toThrow(/release v3\.0\.0: has no appcast\.xml asset/);
+    expect(fake.feedsAsked()).toEqual([]);
   });
-
   describe('a damaged feed on the download release', () => {
     const wrongBytes = Buffer.from('<rss>something else</rss>');
     const damaged: [string, Asset, Record<string, () => Response>, RegExp][] = [
@@ -435,6 +516,8 @@ describe('scripts/postbuild.mjs feed', () => {
           return new Response(${JSON.stringify(JSON.stringify(withOwnUrls(releases)))}, { status: ${status} });
         if (url.startsWith('https://github.com/o/r/releases/download/') && url.endsWith('/appcast.xml'))
           return new Response(Uint8Array.from(${JSON.stringify([...FEED])}));
+        if (url.startsWith('https://github.com/o/r/releases/download/') && url.endsWith('.sha256'))
+          return new Response(${JSON.stringify(SUM_TEXT)});
         throw new Error('Unexpected request: ' + url);
       };
     `;
@@ -494,16 +577,23 @@ describe('scripts/postbuild.mjs feed', () => {
     expect(existsSync(join(dir, 'appcast.xml'))).toBe(false);
   });
 
-  it('builds without a feed when no release has one, or none exists', async () => {
-    for (const releases of [[] as unknown[], [rel('v1.0.0')]]) {
-      const dir = outDir();
-      await build(dir, { GITHUB_REPO: 'o/r', APPCAST_API_BASE: base }, releases);
-      expect(existsSync(join(dir, 'appcast.xml'))).toBe(false);
-      expect(existsSync(join(dir, '_headers'))).toBe(true);
-      expect(readFileSync(join(dir, '_headers'), 'utf8')).not.toContain('appcast.xml');
-    }
+  // L0 (2026-12-18), was: "builds without a feed when no release has one, or none exists". With no
+  // release there is still no feed; a release with a DMG and no feed stops the build.
+  it('builds without a feed when no release exists', async () => {
+    const dir = outDir();
+    await build(dir, { GITHUB_REPO: 'o/r', APPCAST_API_BASE: base }, []);
+    expect(existsSync(join(dir, 'appcast.xml'))).toBe(false);
+    expect(existsSync(join(dir, '_headers'))).toBe(true);
+    expect(readFileSync(join(dir, '_headers'), 'utf8')).not.toContain('appcast.xml');
   });
 
+  it('stops the build when the newest release has a DMG and no feed', async () => {
+    const dir = outDir();
+    await expect(
+      build(dir, { GITHUB_REPO: 'o/r', APPCAST_API_BASE: base }, [rel('v1.0.0')]),
+    ).rejects.toThrow(/release v1\.0\.0: has no appcast\.xml asset/);
+    expect(existsSync(join(dir, 'appcast.xml'))).toBe(false);
+  });
   it('builds without a feed when GITHUB_REPO is not set', async () => {
     const dir = outDir();
     await build(dir, { GITHUB_REPO: '' });

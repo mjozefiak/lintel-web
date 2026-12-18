@@ -11,7 +11,7 @@ export const MAX_FEED_BYTES = 1024 * 1024;
 
 /**
  * Exactly one of `error` (the releases could not be listed) and `selection` is set; `selection` is
- * `null` when no published release has a DMG. `repo` says whose releases these are, `buildId` which
+ * `null` when no published release has a DMG, checksum or feed. `repo` says whose releases these are, `buildId` which
  * lookup wrote the file.
  * @typedef {{
  *   repo: string,
@@ -21,7 +21,7 @@ export const MAX_FEED_BYTES = 1024 * 1024;
  *     release: import('./releases.mjs').GitHubRelease,
  *     dmg: import('./releases.mjs').GitHubAsset,
  *     checksum: null | { text?: string, error?: string },
- *     feed: null | { tag?: string, skipped?: string[], bytes?: string, size?: number, sha256?: string, error?: string },
+ *     feed: { tag?: string, bytes?: string, size?: number, sha256?: string, error?: string },
  *   },
  * }} Selection
  */
@@ -46,12 +46,10 @@ function validChecksum(checksum) {
 
 /** The feed bytes are published as they are, so they must still be the ones the lookup checked. */
 function validFeed(feed) {
-  if (feed === null) return true;
   if (!isObject(feed)) return false;
   if (feed.error !== undefined) return isText(feed.error) && feed.bytes === undefined;
-  const { tag, skipped, bytes, size, sha256 } = feed;
-  if (!isText(tag) || !isText(bytes) || !Array.isArray(skipped) || !skipped.every(isText))
-    return false;
+  const { tag, bytes, size, sha256 } = feed;
+  if (!isText(tag) || !isText(bytes)) return false;
   const decoded = Buffer.from(bytes, 'base64');
   return (
     decoded.length > 0 &&

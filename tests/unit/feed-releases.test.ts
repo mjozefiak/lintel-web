@@ -12,10 +12,12 @@ import { lookup, selectionFile } from './helpers/selection';
 
 // The update feed of the releases that exist today, with their real metadata from the GitHub API
 // (sizes, digests, dates) and their real `appcast.xml` and `.dmg.sha256` bytes in
-// `tests/fixtures/releases/`. The rule under test (owner decision of 2026-11-21, BC §2): the feed
-// starts at the release chosen for the download, never runs ahead of it, and when that release has
-// no feed an older signed one is served. Plain synthetic cases are in `appcast.test.ts`; this file
-// pins the bytes people's installed apps get.
+// `tests/fixtures/releases/`. The rule under test (L0 decision of 2026-12-18, BC §2, which made the
+// owner decision of 2026-11-21 stricter): the download and the feed come from the same release, the
+// newest published one, and that release must have its DMG, checksum and feed, all uploaded. One that
+// has some of them and not all is not finished and stops a strict build; no older release is ever
+// offered in its place. Plain synthetic cases are in `appcast.test.ts`; this file pins the bytes
+// people's installed apps get.
 
 const run = promisify(execFile);
 const fixtures = new URL('../fixtures/releases/', import.meta.url);
@@ -57,9 +59,18 @@ const REAL = {
   },
 } as const;
 
-type Over = { without?: string[]; published_at?: string; prerelease?: boolean };
+type Over = {
+  without?: string[];
+  /** The state of the named assets, such as `{ 'Lintel.dmg': 'starter' }` (a failed upload has size 0). */
+  state?: Record<string, string>;
+  published_at?: string;
+  prerelease?: boolean;
+};
 /** A release as the GitHub API returns it: the real one, or a made-up newer one (`tag` not real). */
-function release(tag: string, { without = [], published_at, prerelease = true }: Over = {}) {
+function release(
+  tag: string,
+  { without = [], state = {}, published_at, prerelease = true }: Over = {},
+) {
   const real = REAL[tag as keyof typeof REAL];
   const names = real
     ? real.assets
@@ -72,13 +83,23 @@ function release(tag: string, { without = [], published_at, prerelease = true }:
     published_at: published_at ?? real?.published_at ?? '2026-12-20T00:00:00Z',
     assets: names
       .filter(([name]) => !without.includes(name))
-      .map(([name, size, digest]) => ({
-        name,
-        size,
-        state: 'uploaded',
-        digest: `sha256:${digest}`,
-        browser_download_url: `https://github.com/${REPO}/releases/download/${tag}/${name}`,
-      })),
+      .map(([name, size, digest]) =>
+        state[name] && state[name] !== 'uploaded'
+          ? {
+              name,
+              size: state[name] === 'starter' ? 0 : size,
+              state: state[name],
+              digest: null,
+              browser_download_url: `https://github.com/${REPO}/releases/download/${tag}/${name}`,
+            }
+          : {
+              name,
+              size,
+              state: 'uploaded',
+              digest: `sha256:${digest}`,
+              browser_download_url: `https://github.com/${REPO}/releases/download/${tag}/${name}`,
+            },
+      ),
   };
 }
 
@@ -130,39 +151,37 @@ describe('the update feed of the releases that exist today', () => {
     expect(Buffer.compare(feed!.bytes, bytesOf(BETA2, 'appcast.xml'))).toBe(0);
   });
 
-  it('never runs ahead of the download: a newer release with only a feed changes nothing', async () => {
-    const feedOnly = (without: string[]) =>
-      release('v0.1.0-beta.3', { without, published_at: '2026-12-20T00:00:00Z' });
-    for (const newer of [
-      feedOnly(['Lintel.dmg', 'Lintel.dmg.sha256']),
-      {
-        ...feedOnly([]),
-        assets: feedOnly([]).assets.map((a) => ({
-          ...a,
-          state: a.name === 'Lintel.dmg' ? 'open' : a.state,
-        })),
-      },
-    ]) {
-      const { download, feed } = await build([newer, release(BETA2), release(BETA1)]);
-      expect(download.version).toBe('0.1.0-beta.2');
-      expect(feed?.tag).toBe(BETA2);
-      expect(sha(feed!.bytes)).toBe(FEED[BETA2].sha256);
+  // L0 (2026-12-18), was: "never runs ahead of the download: a newer release with only a feed
+  // changes nothing" (the build offered beta.2 and served its feed). A newer release that has a
+  // feed and no uploaded DMG is the newest release, not finished: the build fails.
+  it('fails on a newer release with a feed and no uploaded DMG, and asks for no feed', async () => {
+    const strict = { GITHUB_REPO: REPO, RELEASE_STRICT: '1' };
+    const feedOnly = (over: Over) =>
+      release('v0.1.0-beta.3', { ...over, published_at: '2026-12-20T00:00:00Z' });
+    for (const [newer, message] of [
+      [
+        feedOnly({ without: ['Lintel.dmg', 'Lintel.dmg.sha256'] }),
+        /release v0\.1\.0-beta\.3: has no DMG asset/,
+      ],
+      [
+        feedOnly({ state: { 'Lintel.dmg': 'open' } }),
+        /release v0\.1\.0-beta\.3: assets \("Lintel\.dmg"\) is in state "open", not "uploaded"/,
+      ],
+    ] as const) {
+      const fetchImpl = api([newer, release(BETA2), release(BETA1)]);
+      await expect(lookup(strict, fetchImpl)).rejects.toThrow(message);
+      expect(feedsAsked(fetchImpl)).toEqual([]);
     }
   });
-
-  it('serves the older signed feed when the download release has none, and says so', async () => {
-    const warn = vi.fn();
-    const { download, feed, asked } = await build(
-      [release(BETA2, { without: ['appcast.xml'] }), release(BETA1)],
-      warn,
+  // L0 (2026-12-18), was: "serves the older signed feed when the download release has none, and
+  // says so" (the feed of beta.1 was served next to the download of beta.2).
+  it('fails when the download release has no feed and never serves the older signed one', async () => {
+    const fetchImpl = api([release(BETA2, { without: ['appcast.xml'] }), release(BETA1)]);
+    await expect(lookup({ GITHUB_REPO: REPO, RELEASE_STRICT: '1' }, fetchImpl)).rejects.toThrow(
+      /release v0\.1\.0-beta\.2: has no appcast\.xml asset/,
     );
-    expect(download.version).toBe('0.1.0-beta.2');
-    expect(feed?.tag).toBe(BETA1);
-    expect(asked).toEqual([feedUrl(BETA1)]);
-    expect(sha(feed!.bytes)).toBe(FEED[BETA1].sha256);
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining(BETA2));
+    expect(feedsAsked(fetchImpl)).toEqual([]);
   });
-
   it.each([
     [
       'a truncated download',
@@ -189,21 +208,30 @@ describe('the update feed of the releases that exist today', () => {
     },
   );
 
-  it('serves the nearest older feed, beta.2 and not beta.1, when a future release has none', async () => {
+  // L0 (2026-12-18), was: "serves the nearest older feed, beta.2 and not beta.1, when a future
+  // release has none" (download beta.3 next to the feed of beta.2).
+  it('fails when a newer release has no feed and never serves the feed of beta.2', async () => {
     const future = release('v0.1.0-beta.3', { without: ['appcast.xml'] });
-    const { download, feed, asked } = await build([release(BETA1), future, release(BETA2)]);
-    expect(download.version).toBe('0.1.0-beta.3');
-    expect(feed?.tag).toBe(BETA2);
-    expect(sha(feed!.bytes)).toBe(FEED[BETA2].sha256);
-    expect(asked).toEqual([feedUrl(BETA2)]);
+    const fetchImpl = api([release(BETA1), future, release(BETA2)]);
+    await expect(lookup({ GITHUB_REPO: REPO, RELEASE_STRICT: '1' }, fetchImpl)).rejects.toThrow(
+      /release v0\.1\.0-beta\.3: has no appcast\.xml asset/,
+    );
+    expect(feedsAsked(fetchImpl)).toEqual([]);
   });
-
-  it('has no feed when no eligible release has one', async () => {
-    const { feed } = await build([
+  // L0 (2026-12-18), was: "has no feed when no eligible release has one" (the build went on with
+  // no feed at all). Now it stops, in a lax build too (the download is the snapshot).
+  it('fails when no release has a feed, in a strict and in a lax build', async () => {
+    const releases = [
       release(BETA2, { without: ['appcast.xml'] }),
       release(BETA1, { without: ['appcast.xml'] }),
-    ]);
-    expect(feed).toBeNull();
+    ];
+    const message = /release v0\.1\.0-beta\.2: has no appcast\.xml asset/;
+    await expect(lookup({ GITHUB_REPO: REPO, RELEASE_STRICT: '1' }, api(releases))).rejects.toThrow(
+      message,
+    );
+    const built = await lookup({ GITHUB_REPO: REPO }, api(releases));
+    expect((await loadRelease(built, quiet)).source).toBe('snapshot');
+    expect(() => readAppcast(built, quiet)).toThrow(message);
   });
 });
 
@@ -236,20 +264,10 @@ describe('the real checksum files in a strict build', () => {
 });
 
 // Shapes GitHub sends that a strict schema must not refuse, next to the real releases: a draft (no
-// date), a release left half uploaded (`starter`, size 0), and assets without a digest (older
-// releases have `null`).
+// date) and assets without a digest (older releases have `null`).
 describe('shapes GitHub sends, in a strict build', () => {
   const strict = { GITHUB_REPO: REPO, RELEASE_STRICT: '1' };
   const draft = { ...release('v0.1.0-beta.3'), draft: true, published_at: null, assets: [] };
-  const halfUploaded = {
-    ...release('v0.1.0-beta.3', { published_at: '2026-12-20T00:00:00Z' }),
-    assets: release(BETA2).assets.map((a) => ({
-      ...a,
-      state: 'starter',
-      size: 0,
-      digest: null,
-    })),
-  };
   const noDigests = (r: ReturnType<typeof release>) => ({
     ...r,
     assets: r.assets.map((a) => ({ ...a, digest: null })),
@@ -257,7 +275,6 @@ describe('shapes GitHub sends, in a strict build', () => {
 
   it.each([
     ['a draft', [draft, release(BETA2), release(BETA1)]],
-    ['a newer release GitHub left half uploaded', [halfUploaded, release(BETA2), release(BETA1)]],
     ['no digest on any asset of beta.2', [noDigests(release(BETA2)), release(BETA1)]],
   ])('still serves beta.2 and its feed with %s', async (_title, releases) => {
     const built = await lookup(strict, api(releases));
@@ -290,6 +307,152 @@ describe('shapes GitHub sends, in a strict build', () => {
     await expect(lookup(strict, api([ownedByBeta1, release(BETA1)]))).rejects.toThrow(
       /v0\.1\.0-beta\.2.*appcast\.xml.*browser_download_url/,
     );
+  });
+});
+
+// M1 of the review of d072c89, with the real files: a failed or unfinished upload of the newest
+// release must not roll the download and the feed back to beta.1 unseen. Each of the three files
+// missing, still open or left as a `starter` (size 0) stops a strict build with a message that
+// names the release, the file and the state, and beta.1's feed is never requested.
+describe('an unfinished upload of the newest release', () => {
+  const FILE_NAMES = ['Lintel.dmg', 'Lintel.dmg.sha256', 'appcast.xml'] as const;
+  /** How the message names each file when the release has none. */
+  const LABEL = {
+    'Lintel.dmg': 'DMG',
+    'Lintel.dmg.sha256': '\\.dmg\\.sha256',
+    'appcast.xml': 'appcast\\.xml',
+  } as const;
+  const escaped = (name: string) => name.replaceAll('.', '\\.');
+  const cases = FILE_NAMES.flatMap((name) =>
+    (['missing', 'starter', 'open'] as const).map(
+      (how) =>
+        [
+          `${name} ${how}`,
+          how === 'missing'
+            ? release(BETA2, { without: [name] })
+            : release(BETA2, { state: { [name]: how } }),
+          how === 'missing'
+            ? new RegExp(`release v0\\.1\\.0-beta\\.2: has no ${LABEL[name]} asset`)
+            : new RegExp(
+                `release v0\\.1\\.0-beta\\.2: assets \\("${escaped(name)}"\\) is in state "${how}", not "uploaded"`,
+              ),
+        ] as const,
+    ),
+  );
+
+  it.each(cases)(
+    'fails a strict build on %s, serving nothing of beta.1',
+    async (_t, beta2, message) => {
+      const fetchImpl = api([beta2, release(BETA1)]);
+      await expect(lookup({ GITHUB_REPO: REPO, RELEASE_STRICT: '1' }, fetchImpl)).rejects.toThrow(
+        message,
+      );
+      expect(feedsAsked(fetchImpl)).toEqual([]);
+      expect(fetchImpl.mock.calls.map(([url]) => url).filter((url) => url.includes(BETA1))).toEqual(
+        [],
+      );
+    },
+  );
+
+  it.each(cases)(
+    'keeps the snapshot in a lax build on %s and fails the feed',
+    async (_t, beta2, message) => {
+      const fetchImpl = api([beta2, release(BETA1)]);
+      const built = await lookup({ GITHUB_REPO: REPO }, fetchImpl);
+      expect((await loadRelease(built, quiet)).source).toBe('snapshot');
+      expect(() => readAppcast(built, quiet)).toThrow(message);
+      expect(feedsAsked(fetchImpl)).toEqual([]);
+    },
+  );
+
+  // The fixture of the test that used to sit in "shapes GitHub sends" ("still serves beta.2 and its
+  // feed with a newer release GitHub left half uploaded"): a newer release whose every asset is a
+  // `starter` of size 0 with no digest. The build served beta.2 and its feed; now it stops.
+  describe('a newer release GitHub left half uploaded', () => {
+    const halfUploaded = {
+      ...release('v0.1.0-beta.3', { published_at: '2026-12-20T00:00:00Z' }),
+      assets: release(BETA2).assets.map((a) => ({ ...a, state: 'starter', size: 0, digest: null })),
+    };
+    const asked = (fetchImpl: ReturnType<typeof api>) =>
+      fetchImpl.mock.calls.map(([url]) => url).filter((url) => !url.includes('/releases?'));
+    const message =
+      /release v0\.1\.0-beta\.3: assets \("Lintel\.dmg"\) is in state "starter", not "uploaded"/;
+
+    it('fails a strict build naming the release and the state, asking for no file of beta.2 or beta.1', async () => {
+      const fetchImpl = api([halfUploaded, release(BETA2), release(BETA1)]);
+      await expect(lookup({ GITHUB_REPO: REPO, RELEASE_STRICT: '1' }, fetchImpl)).rejects.toThrow(
+        message,
+      );
+      expect(asked(fetchImpl)).toEqual([]);
+    });
+
+    it('keeps the snapshot in a lax build and fails the feed with the same message', async () => {
+      const fetchImpl = api([halfUploaded, release(BETA2), release(BETA1)]);
+      const built = await lookup({ GITHUB_REPO: REPO }, fetchImpl);
+      expect((await loadRelease(built, quiet)).source).toBe('snapshot');
+      expect(() => readAppcast(built, quiet)).toThrow(message);
+      expect(asked(fetchImpl)).toEqual([]);
+    });
+  });
+
+  // A newest release with none of the three files at all (source only) is passed over with a
+  // message, as before: nothing of it can be offered, and the previous release stays.
+  it('passes over a newer release that has no DMG, checksum or feed at all, and says so', async () => {
+    const sourceOnly = { ...release('v0.1.0-beta.3'), assets: [] };
+    const log = vi.fn();
+    const built = await lookup(
+      { GITHUB_REPO: REPO, RELEASE_STRICT: '1' },
+      api([sourceOnly, release(BETA2), release(BETA1)]),
+      log,
+    );
+    expect((await loadRelease(built, quiet)).version).toBe('0.1.0-beta.2');
+    expect(readAppcast(built, quiet)?.tag).toBe(BETA2);
+    expect(log).toHaveBeenCalledWith(expect.stringMatching(/v0\.1\.0-beta\.3 has no DMG.*skipped/));
+  });
+});
+
+// M2 of the review of d072c89: a typo in the tag of an older release (`V0.1.0-beta.1`, with URLs that
+// agree with it) is not read by the build, so it only gets a message; in the newest release it stops
+// a strict build.
+describe('the tag of a release with a typo', () => {
+  const retag = (tag: string, real: string) => {
+    const r = release(real);
+    return {
+      ...r,
+      tag_name: tag,
+      html_url: r.html_url.replace(real, tag),
+      assets: r.assets.map((a) => ({
+        ...a,
+        browser_download_url: a.browser_download_url.replace(real, tag),
+      })),
+    };
+  };
+
+  it('is passed over, with a message, in an older release that is not chosen', async () => {
+    const log = vi.fn();
+    const built = await lookup(
+      { GITHUB_REPO: REPO, RELEASE_STRICT: '1' },
+      api([release(BETA2), retag('V0.1.0-beta.1', BETA1)]),
+      log,
+    );
+    expect((await loadRelease(built, quiet)).version).toBe('0.1.0-beta.2');
+    const feed = readAppcast(built, quiet)!;
+    expect(feed.tag).toBe(BETA2);
+    expect(sha(feed.bytes)).toBe(FEED[BETA2].sha256);
+    const messages = log.mock.calls.map(([m]) => m).filter((m) => m.includes('tag_name'));
+    expect(messages).toEqual([
+      expect.stringMatching(
+        /release 2 of the list: tag_name "V0\.1\.0-beta\.1" is not a version tag.*passed over/,
+      ),
+    ]);
+  });
+
+  it('stops a strict build in the newest release', async () => {
+    const fetchImpl = api([retag('V0.1.0-beta.2', BETA2), release(BETA1)]);
+    await expect(lookup({ GITHUB_REPO: REPO, RELEASE_STRICT: '1' }, fetchImpl)).rejects.toThrow(
+      /release 1 of the list: tag_name "V0\.1\.0-beta\.2" is not a version tag/,
+    );
+    expect(feedsAsked(fetchImpl)).toEqual([]);
   });
 });
 

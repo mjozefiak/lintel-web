@@ -9,6 +9,8 @@ import { releasePages } from '../../scripts/lib/releases.mjs';
 import { buildRelease } from './helpers/selection';
 
 const sha = 'a'.repeat(64);
+/** The bytes of every `appcast.xml` the fake GitHub serves, and the size the release lists. */
+const FEED = '<rss><!-- feed --></rss>\n';
 
 /** The URL GitHub gives a file of the release `tag` of `o/r`. */
 const fileUrl = (tag: string, name: string) =>
@@ -35,6 +37,12 @@ function release(overrides: Record<string, unknown> = {}) {
         browser_download_url: fileUrl(tag, 'Lintel.dmg.sha256'),
         state: 'uploaded',
       },
+      {
+        name: 'appcast.xml',
+        size: FEED.length,
+        browser_download_url: fileUrl(tag, 'appcast.xml'),
+        state: 'uploaded',
+      },
     ],
     ...overrides,
   };
@@ -44,6 +52,7 @@ function fakeFetch(map: Record<string, unknown | Error>) {
   return vi.fn(async (url: string) => {
     const hit = map[url];
     if (hit instanceof Error) throw hit;
+    if (hit === undefined && url.endsWith('/appcast.xml')) return new Response(FEED);
     if (hit === undefined) return new Response('not found', { status: 404 });
     if (typeof hit === 'string') return new Response(hit);
     return new Response(JSON.stringify(hit));
@@ -111,6 +120,7 @@ describe('loadRelease', () => {
           browser_download_url: fileUrl('v1.2.3', 'Whatever-2.dmg.sha256'),
           state: 'uploaded',
         },
+        release().assets[2]!,
       ],
     });
     const info = await buildRelease(
@@ -123,24 +133,6 @@ describe('loadRelease', () => {
     );
     expect(info.dmgUrl).toBe(fileUrl('v1.2.3', 'Whatever-2.dmg'));
     expect(info.sha256).toBe(sha);
-  });
-
-  it('hides the checksum and warns when the checksum asset is missing', async () => {
-    const warn = vi.fn();
-    const noSum = release({
-      assets: [
-        {
-          name: 'Lintel.dmg',
-          size: 1_048_576,
-          browser_download_url: 'https://github.com/o/r/releases/download/v1.2.3/Lintel.dmg',
-          state: 'uploaded',
-        },
-      ],
-    });
-    const info = await buildRelease(env, fakeFetch({ [api]: [noSum] }), warn);
-    expect(info.sha256).toBeNull();
-    expect(info.source).toBe('github');
-    expect(warn).toHaveBeenCalledOnce();
   });
 
   it('does not trust a malformed checksum file', async () => {
@@ -179,16 +171,6 @@ describe('loadRelease', () => {
       expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('hide the SHA line'));
     },
   );
-
-  it('still accepts a release with no checksum asset in strict mode', async () => {
-    const noSum = release({ assets: [release().assets[0]] });
-    const info = await buildRelease(
-      { ...env, RELEASE_STRICT: '1' },
-      fakeFetch({ [api]: [noSum] }),
-      vi.fn(),
-    );
-    expect(info).toMatchObject({ source: 'github', sha256: null });
-  });
 
   it('fails a strict build when the checksum file answers with an HTTP error', async () => {
     await expect(
@@ -251,26 +233,6 @@ describe('loadRelease', () => {
     );
     expect(info).toMatchObject({ source: 'github', sha256: sha });
     expect(warn).not.toHaveBeenCalled();
-  });
-
-  it('keeps the checksum null when the release has a digest but no checksum asset', async () => {
-    const noSum = release({
-      assets: [
-        {
-          name: 'Lintel.dmg',
-          size: 1_048_576,
-          browser_download_url: 'https://github.com/o/r/releases/download/v1.2.3/Lintel.dmg',
-          state: 'uploaded',
-          digest: `sha256:${sha}`,
-        },
-      ],
-    });
-    const warn = vi.fn();
-    const spy = fakeFetch({ [api]: [noSum] });
-    const info = await buildRelease(env, spy, warn);
-    expect(info).toMatchObject({ source: 'github', sha256: null });
-    expect(spy).toHaveBeenCalledOnce();
-    expect(warn).toHaveBeenCalledOnce();
   });
 
   it('falls back to the snapshot when the API fails', async () => {
@@ -352,72 +314,6 @@ describe('loadRelease', () => {
       vi.fn(),
     );
     expect(info.version).toBe('1.2.3');
-  });
-
-  it('skips a newer release whose .dmg is not uploaded yet', async () => {
-    const pending = release({
-      tag_name: 'v2.0.0',
-      published_at: '2026-12-09T00:00:00Z',
-      assets: [
-        {
-          name: 'Lintel.dmg',
-          size: 1,
-          browser_download_url: 'https://github.com/o/r/releases/download/v1.2.3/pending.dmg',
-          state: 'open',
-        },
-        {
-          name: 'Lintel.dmg.sha256',
-          size: 90,
-          browser_download_url: 'https://example.test/pending.dmg.sha256',
-          state: 'uploaded',
-        },
-      ],
-    });
-    const info = await buildRelease(
-      env,
-      fakeFetch({
-        [api]: [pending, release()],
-        'https://example.test/pending.dmg.sha256': `${'b'.repeat(64)}  Lintel.dmg\n`,
-        [shaUrl]: `${sha}  Lintel.dmg\n`,
-      }),
-      vi.fn(),
-    );
-    expect(info).toMatchObject({
-      version: '1.2.3',
-      dmgUrl: 'https://github.com/o/r/releases/download/v1.2.3/Lintel.dmg',
-      dmgSizeBytes: 9_437_184,
-      sha256: sha,
-      source: 'github',
-    });
-  });
-
-  it('leaves sha256 null when the checksum asset is not uploaded', async () => {
-    const warn = vi.fn();
-    const openSum = release({
-      assets: [
-        {
-          name: 'Lintel.dmg',
-          size: 1_048_576,
-          browser_download_url: 'https://github.com/o/r/releases/download/v1.2.3/Lintel.dmg',
-          state: 'uploaded',
-        },
-        {
-          name: 'Lintel.dmg.sha256',
-          size: 90,
-          browser_download_url: shaUrl,
-          state: 'open',
-        },
-      ],
-    });
-    const spy = fakeFetch({
-      [api]: [openSum],
-      [shaUrl]: `${sha}  Lintel.dmg\n`,
-    });
-    const info = await buildRelease(env, spy, warn);
-    expect(info).toMatchObject({ source: 'github', sha256: null });
-    // The unfinished checksum is never downloaded.
-    expect(spy).toHaveBeenCalledOnce();
-    expect(warn).toHaveBeenCalledOnce();
   });
 
   it('falls back to the snapshot when no release has a .dmg or none exists', async () => {
@@ -533,6 +429,68 @@ describe('install release label', () => {
   });
 });
 
+// The L0 rule of 2026-12-18 (BC §2): the newest published release must have its DMG, checksum and
+// feed, all `uploaded`. A release that has some of them but not all is not finished, so a strict
+// build fails naming the release, the file and its state, and no older release is offered in its
+// place. These replace the old tests that expected the checksum to be hidden or the release to be
+// skipped (see the table in the report of web-p16s).
+describe('a newest release that is not finished', () => {
+  const strict = { ...env, RELEASE_STRICT: '1' };
+  const FILE_NAMES = { dmg: 'Lintel.dmg', sum: 'Lintel.dmg.sha256', feed: 'appcast.xml' } as const;
+  const LABELS = { dmg: 'DMG', sum: '\\.dmg\\.sha256', feed: 'appcast\\.xml' } as const;
+  type Kind = keyof typeof FILE_NAMES;
+  const unfinished = (kind: Kind, how: 'missing' | 'starter' | 'open') =>
+    release({
+      assets: release().assets.flatMap((asset) =>
+        asset.name !== FILE_NAMES[kind]
+          ? [asset]
+          : how === 'missing'
+            ? []
+            : [{ ...asset, state: how, ...(how === 'starter' ? { size: 0 } : {}) }],
+      ),
+    });
+  const cases = (['dmg', 'sum', 'feed'] as const).flatMap((kind) =>
+    (['missing', 'starter', 'open'] as const).map(
+      (how) =>
+        [
+          `${FILE_NAMES[kind]} ${how}`,
+          kind,
+          how,
+          how === 'missing'
+            ? new RegExp(`v1\\.2\\.3.*has no ${LABELS[kind]} asset`)
+            : new RegExp(
+                `v1\\.2\\.3.*${FILE_NAMES[kind].replaceAll('.', '\\.')}.*"${how}".*not "uploaded"`,
+              ),
+        ] as const,
+    ),
+  );
+  const older = release({ tag_name: 'v1.0.0', published_at: '2026-11-01T00:00:00Z' });
+  const newest = (kind: Kind, how: 'missing' | 'starter' | 'open') => ({
+    ...unfinished(kind, how),
+    tag_name: 'v1.2.3',
+  });
+
+  it.each(cases)(
+    'fails a strict build on %s, never offering the older release',
+    async (_t, kind, how, message) => {
+      const spy = fakeFetch({ [api]: [newest(kind, how), older] });
+      await expect(buildRelease(strict, spy, vi.fn())).rejects.toThrow(message);
+      // Nothing but the list was asked for: no checksum, no feed, and no older release's file.
+      expect(spy.mock.calls.map(([url]) => url)).toEqual([api]);
+    },
+  );
+
+  it.each(cases)(
+    'keeps the snapshot download in a lax build on %s, not the older release',
+    async (_t, kind, how, message) => {
+      const warn = vi.fn();
+      const info = await buildRelease(env, fakeFetch({ [api]: [newest(kind, how), older] }), warn);
+      expect(info).toEqual(fromSnapshot(env));
+      expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(message));
+    },
+  );
+});
+
 describe('hardening', () => {
   it.each([
     ['notes URL over HTTP', 'html_url', 'http://github.com/o/r/releases/tag/v1.2.3'],
@@ -603,9 +561,11 @@ describe('hardening', () => {
     });
     await buildRelease({ ...env, GITHUB_TOKEN: 'secret-token' }, spy, vi.fn());
     const calls = spy.mock.calls as unknown as Array<[string, { headers: Record<string, string> }]>;
-    expect(calls).toHaveLength(2);
+    // The list, then the checksum and the feed of the chosen release.
+    expect(calls.map(([url]) => url)).toEqual([api, shaUrl, fileUrl('v1.2.3', 'appcast.xml')]);
     expect(calls[0]?.[1].headers.authorization).toBe('Bearer secret-token');
     expect(calls[1]?.[1].headers.authorization).toBeUndefined();
+    expect(calls[2]?.[1].headers.authorization).toBeUndefined();
   });
 
   it('gives every request a timeout so a hung GitHub cannot stall the build', async () => {
@@ -698,15 +658,6 @@ describe('the checksum file of the DMG', () => {
     expect(info.source).toBe('github');
     expect(info.sha256).toBeNull();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('.dmg.sha256'));
-  });
-
-  it('lets a strict build go on when there is no checksum file at all', async () => {
-    const strict = { ...env, RELEASE_STRICT: '1' };
-    const noChecksum = release({
-      assets: release().assets.filter((asset) => asset.name === 'Lintel.dmg'),
-    });
-    const info = await buildRelease(strict, fakeFetch({ [api]: [noChecksum] }), vi.fn());
-    expect(info.sha256).toBeNull();
   });
 });
 

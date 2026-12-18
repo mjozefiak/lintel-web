@@ -87,7 +87,8 @@ function fromSelection(
 ): ReleaseData {
   try {
     if (record.error !== undefined) throw new Error(record.error);
-    if (!record.selection) throw new NoDmgError('no published release has an uploaded .dmg asset');
+    if (!record.selection)
+      throw new NoDmgError('no published release has a DMG, checksum or feed asset');
     const { release, dmg, checksum } = record.selection;
     const { notesUrl, dmgUrl } = downloadLinks(release, dmg);
     if (checksum?.error !== undefined) throw new Error(checksum.error);

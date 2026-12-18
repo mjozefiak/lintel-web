@@ -7,6 +7,8 @@ import { lookup } from './helpers/selection';
 const fixture = readFileSync(new URL('../fixtures/CHANGELOG-beta1.md', import.meta.url), 'utf8');
 const env = { GITHUB_REPO: 'o/r', GITHUB_TOKEN: 'test-token', RELEASE_STRICT: '1' };
 const changelogUrl = 'https://downloads.test/CHANGELOG.md';
+// The release has a feed too, as the newest release must (L0 decision of 2026-12-18); no test here reads it.
+const FEED = '<rss></rss>\n';
 const asset = (name: string, browser_download_url: string) => ({
   name,
   browser_download_url,
@@ -25,14 +27,22 @@ const beta = {
       'Lintel.dmg.sha256',
       'https://github.com/o/r/releases/download/v0.1.0-beta.1/Lintel.dmg.sha256',
     ),
+    {
+      ...asset('appcast.xml', 'https://github.com/o/r/releases/download/v0.1.0-beta.1/appcast.xml'),
+      size: FEED.length,
+    },
     { ...asset('CHANGELOG.md', changelogUrl), size: Buffer.byteLength(fixture) },
   ],
 };
+
+const changelog = beta.assets.find((a) => a.name === 'CHANGELOG.md')!;
+const withoutChangelog = beta.assets.filter((a) => a.name !== 'CHANGELOG.md');
 
 function github(notes: () => Response = () => new Response(fixture), releases = [beta]) {
   return vi.fn<ReleaseFetch>(async (url) => {
     if (url.startsWith('https://api.github.com/')) return Response.json(releases);
     if (url === changelogUrl) return notes();
+    if (url.endsWith('/appcast.xml')) return new Response(FEED);
     if (url.endsWith('.sha256')) return new Response(`${'f'.repeat(64)}  Lintel.dmg\n`);
     throw new Error(`Unexpected request: ${url}`);
   });
@@ -172,7 +182,7 @@ describe('parseChangelog', () => {
 describe('loadChangelog', () => {
   it('loads the selected beta changelog and keeps API credentials off the asset request', async () => {
     const warn = vi.fn();
-    const newer = { ...beta, published_at: '2026-11-25T00:00:00Z', assets: [beta.assets[2]!] };
+    const newer = { ...beta, published_at: '2026-11-25T00:00:00Z', assets: [changelog] };
     const fetchImpl = github(undefined, [newer, beta]);
     const built = await lookup(env, fetchImpl);
     expect(await loadChangelog(built, fetchImpl, warn)).toEqual(parseChangelog(fixture));
@@ -203,8 +213,8 @@ describe('loadChangelog', () => {
   });
 
   it.each([
-    ['missing', beta.assets.slice(0, 2)],
-    ['unfinished', [...beta.assets.slice(0, 2), { ...beta.assets[2]!, state: 'open' }]],
+    ['missing', withoutChangelog],
+    ['unfinished', [...withoutChangelog, { ...changelog, state: 'open' }]],
   ] as const)('warns without requesting a %s changelog', async (_title, assets) => {
     const warn = vi.fn();
     const fetchImpl = github(undefined, [{ ...beta, assets: [...assets] }]);
@@ -216,10 +226,7 @@ describe('loadChangelog', () => {
 
   it('rejects a changelog whose declared asset size exceeds the limit before fetching it', async () => {
     const warn = vi.fn();
-    const assets = [
-      ...beta.assets.slice(0, 2),
-      { ...beta.assets[2]!, size: MAX_CHANGELOG_BYTES + 1 },
-    ];
+    const assets = [...withoutChangelog, { ...changelog, size: MAX_CHANGELOG_BYTES + 1 }];
     const fetchImpl = github(undefined, [{ ...beta, assets }]);
     const built = await lookup(env, fetchImpl);
     await expect(loadChangelog(built, fetchImpl, warn)).resolves.toEqual([]);

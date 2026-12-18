@@ -1,6 +1,8 @@
 // Release listing and selection shared by the update feed (`appcast.mjs`) and the download button
-// (`lib/release.ts`), run once per build by `lookup.mjs`. Owner decision of 2026-11-21: both follow the same rule, the newest PUBLISHED
-// release with an uploaded DMG, including pre-releases and excluding drafts.
+// (`lib/release.ts`), run once per build by `lookup.mjs`. Rule (owner decision of 2026-11-21, made
+// stricter by the L0 decision of 2026-12-18): both come from the SAME release, the newest PUBLISHED
+// one (by `published_at`, pre-releases included, drafts excluded), and that release must be
+// complete: see `chooseRelease`.
 
 import { ReleaseError } from './errors.mjs';
 
@@ -61,6 +63,16 @@ const isObject = (value) => typeof value === 'object' && value !== null;
 const shown = (value) => JSON.stringify(value)?.slice(0, 60) ?? 'missing';
 
 /**
+ * What is wrong with the tag of a release, or `null`.
+ * @param {Record<string, any>} release
+ */
+function tagProblem(release) {
+  return typeof release.tag_name === 'string' && TAG_PATTERN.test(release.tag_name)
+    ? null
+    : `tag_name ${shown(release.tag_name)} is not a version tag such as v1.2.3`;
+}
+
+/**
  * @param {unknown} release
  * @param {number} index
  */
@@ -72,9 +84,10 @@ function releaseLabel(release, index) {
 }
 
 /**
- * What stops a record from being ranked, or `null`: the fields that decide whether it is a draft
- * and where it stands among the others. A record that cannot be ranked could be the newest one, so
- * it is an error wherever it is in the list.
+ * What stops a record from being ranked and named, or `null`: whether it is a draft, when it was
+ * published, and that it has a tag at all. A record that cannot be ranked could be the newest one,
+ * so it is an error wherever it is in the list. Whether the tag is a version tag is not part of
+ * this: that matters only for the release the build chooses (`chooseRelease`).
  * @param {unknown} release
  */
 function rankProblem(release) {
@@ -82,8 +95,8 @@ function rankProblem(release) {
   if (typeof release.draft !== 'boolean')
     return `draft ${shown(release.draft)} is not true or false`;
   if (release.draft) return null;
-  if (typeof release.tag_name !== 'string' || !TAG_PATTERN.test(release.tag_name))
-    return `tag_name ${shown(release.tag_name)} is not a version tag such as v1.2.3`;
+  if (typeof release.tag_name !== 'string' || release.tag_name === '')
+    return `tag_name ${shown(release.tag_name)} is not a name`;
   const at = release.published_at;
   if (typeof at !== 'string' || !TIMESTAMP_PATTERN.test(at) || Number.isNaN(Date.parse(at)))
     return `published_at ${shown(at)} is not a time like 2026-12-13T16:52:09Z`;
@@ -191,49 +204,126 @@ export function checkAssetUrl(release, asset, repo) {
 }
 
 /**
- * Throws when a release the build is about to read has a field it uses that GitHub would not send:
- * the releases newer than the download, the download itself, and each older one the feed passes
- * on the way to a feed. An older release the build never reads cannot block a deploy. Run after
- * `checkRanking`, so the record is an object with a tag.
+ * The files the build takes from a release, found by name. All three must be `uploaded` in the
+ * release it chooses (L0 decision of 2026-12-18); `CHANGELOG.md` is optional and read elsewhere.
+ */
+const FILES = {
+  dmg: { label: 'DMG', matches: (name) => name.endsWith('.dmg') },
+  sum: { label: '.dmg.sha256', matches: (name) => name.endsWith('.dmg.sha256') },
+  feed: { label: 'appcast.xml', matches: (name) => name === 'appcast.xml' },
+};
+
+/**
+ * Whether the release carries anything the build takes: a DMG, a checksum or a feed, in any state.
+ * One without any (source only) is not an app release and is skipped. This is the one place to
+ * change if such a release should count as the newest too.
  * @param {Record<string, any>} release
  */
-export function checkRelease(release) {
-  const label = `release ${release.tag_name}`;
-  if (typeof release.prerelease !== 'boolean')
-    throw new ReleaseError(
-      'bad-response',
-      `${label}: prerelease ${shown(release.prerelease)} is not true or false`,
-    );
-  if (!Array.isArray(release.assets))
-    throw new ReleaseError(
-      'bad-response',
-      `${label}: assets ${shown(release.assets)} is not a list`,
-    );
+const isAppRelease = (release) =>
+  release.assets.some((asset) => Object.values(FILES).some((file) => file.matches(asset.name)));
+
+/**
+ * The asset of `kind` of `release`, or a `ReleaseError` that names the release, the file and its
+ * state (or says there is none). Every asset that matches must be `uploaded`: a file that is
+ * missing or still uploading is a release that is not finished, never a reason to look at another
+ * one. The first match is returned, which for the one-DMG contract of BC §2 is the only one.
+ * @param {Record<string, any>} release
+ * @param {keyof typeof FILES} kind
+ */
+export function requiredFile(release, kind) {
+  const { label, matches } = FILES[kind];
+  const found = release.assets.filter((asset) => matches(asset.name));
+  const unfinished = found.find((asset) => asset.state !== 'uploaded');
+  if (found[0] && !unfinished) return found[0];
+  throw new ReleaseError(
+    'bad-response',
+    unfinished
+      ? `release ${release.tag_name}: assets (${shown(unfinished.name)}) is in state ${shown(unfinished.state)}, not "uploaded": the ${label} is not finished uploading`
+      : `release ${release.tag_name}: has no ${label} asset`,
+  );
+}
+
+/**
+ * What is wrong with the asset list of a release, or `null`: the list itself, then each asset (see
+ * `assetProblem`). Run on every release newer than the one chosen, because that is how a source
+ * only release is told from one that is not finished.
+ * @param {Record<string, any>} release
+ */
+function assetsProblem(release) {
+  if (!Array.isArray(release.assets)) return `assets ${shown(release.assets)} is not a list`;
   for (const [index, asset] of release.assets.entries()) {
     const problem = assetProblem(asset);
     if (problem) {
       const name =
         isObject(asset) && typeof asset.name === 'string' ? ` (${shown(asset.name)})` : '';
-      throw new ReleaseError('bad-response', `${label}: assets[${index}]${name} ${problem}`);
+      return `assets[${index}]${name} ${problem}`;
     }
   }
+  return null;
 }
 
 /**
- * Published (non-draft, dated) releases, newest first by `published_at`. Equal or unparsable dates
- * keep the order GitHub returned.
+ * The release the build offers and takes the feed from: the newest published one, with its DMG,
+ * checksum and feed (the L0 rule of 2026-12-18; BC §2).
+ *
+ * "Newest" is the latest `published_at` among the published (non-draft) records. A newest release
+ * that has a DMG, checksum or feed but not all three `uploaded`, or whose tag, `prerelease`,
+ * assets, URLs or notes page are not what GitHub would send, is an error that names the release,
+ * the field and the state: the build never goes on to an older release, so the download and the
+ * feed cannot come from different ones and a failed upload cannot roll them back unseen. A newer
+ * record with none of the three files (source only) is skipped with a message. Releases older than
+ * the one chosen are never read; one whose tag is not a version tag gets a message and is passed.
+ * Only the fields needed to rank every record are checked for all of them (`checkRanking`).
+ * Returns `undefined` when no published release carries any of the three files.
+ * @param {unknown[]} releases
+ * @param {string} repo
+ * @param {(message: string) => void} [log]
+ */
+export function chooseRelease(releases, repo, log = () => {}) {
+  checkRanking(releases);
+  const ranked = publishedNewestFirst(releases);
+  for (const [rank, { release, index }] of ranked.entries()) {
+    const label = releaseLabel(release, index);
+    const assets = assetsProblem(release);
+    if (assets) throw new ReleaseError('bad-response', `${label}: ${assets}`);
+    if (!isAppRelease(release)) {
+      log(`${label} has no DMG, checksum or feed asset: skipped.`);
+      continue;
+    }
+    const tag = tagProblem(release);
+    if (tag) throw new ReleaseError('bad-response', `${label}: ${tag}`);
+    if (typeof release.prerelease !== 'boolean')
+      throw new ReleaseError(
+        'bad-response',
+        `${label}: prerelease ${shown(release.prerelease)} is not true or false`,
+      );
+    const dmg = requiredFile(release, 'dmg');
+    const sum = requiredFile(release, 'sum');
+    const feed = requiredFile(release, 'feed');
+    checkSelected(release, dmg, repo);
+    for (const { release: older, index: at } of ranked.slice(rank + 1)) {
+      const problem = tagProblem(older);
+      if (problem) log(`${releaseLabel(older, at)}: ${problem}; not the newest, so passed over.`);
+    }
+    return { release, dmg, sum, feed };
+  }
+  return undefined;
+}
+
+/**
+ * Published (non-draft, dated) records with their position in the list, newest first by
+ * `published_at`. Equal dates keep the order GitHub returned.
  * @param {GitHubRelease[]} releases
  */
 export function publishedNewestFirst(releases) {
-  const time = (r) => {
-    const t = Date.parse(r.published_at ?? '');
-    return Number.isNaN(t) ? -Infinity : t;
-  };
   return releases
     .map((release, index) => ({ release, index }))
-    .filter(({ release }) => release && release.draft !== true && release.published_at)
-    .sort((a, b) => time(b.release) - time(a.release) || a.index - b.index)
-    .map(({ release }) => release);
+    .filter(({ release }) => release.draft !== true)
+    .sort(
+      (a, b) =>
+        Date.parse(b.release.published_at) - Date.parse(a.release.published_at) ||
+        a.index - b.index,
+    );
 }
 
 /**
@@ -245,24 +335,13 @@ export function uploadedAsset(release, matches) {
 }
 
 /**
- * Select once across all fetched pages. The feed can use this release or fall back through the
- * older part of the same list, including releases that no longer have a DMG.
- * @param {Parameters<typeof releasePages>[0]} options
+ * Lists up to five pages of releases and chooses one (`chooseRelease`).
+ * @param {Parameters<typeof releasePages>[0] & { log?: (message: string) => void }} options
  */
 export async function loadDownloadSelection(options) {
   const releases = [];
   for await (const page of releasePages(options)) releases.push(...page);
-  checkRanking(releases);
-  const published = publishedNewestFirst(releases);
-  for (const [index, release] of published.entries()) {
-    checkRelease(release);
-    const dmg = uploadedAsset(release, (name) => name.endsWith('.dmg'));
-    if (dmg) {
-      checkSelected(release, dmg, options.repo);
-      return { release, dmg, feedCandidates: published.slice(index) };
-    }
-  }
-  return undefined;
+  return chooseRelease(releases, options.repo, options.log);
 }
 
 /** `rel="next"` target of a GitHub `Link` header, or `null`. */

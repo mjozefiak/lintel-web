@@ -4,14 +4,15 @@ import { loadRelease, type ReleaseFetch } from '@/lib/release';
 import { readAppcast } from '../../scripts/lib/appcast.mjs';
 import { lookup } from './helpers/selection';
 
-// The list of releases is checked before any release is chosen (BC §2). The build reads a few
-// fields of it: whether a record is a draft, its tag and `published_at` (to rank it), and for the
-// release it looks at: `prerelease`, the assets by name, their `state` and `size`, and, for the
-// files it takes (DMG, checksum, feed) and the notes page, where they live. A record GitHub would
-// not send stops a strict build rather than let an older release win, which would roll the
-// download and the update feed back. Fields the build does not read are not checked, a release
-// the build never looks at (older than the download, not on the way to a feed) cannot block a
-// deploy, and drafts and releases that have no DMG yet are skipped as before.
+// The list of releases is checked before any release is chosen (BC §2). Every non-draft record is
+// ranked (`published_at`) and must have a name (`tag_name`); the newest published release is the one
+// the build offers and takes its feed from (L0 decision of 2026-12-18), so everything the build
+// reads is checked on that release alone: tag syntax, `prerelease`, the assets (name, `state`,
+// `size`), the URLs of the DMG, checksum and feed, and the notes page. If it has a DMG, checksum or
+// feed it must have all three, `uploaded`; a record GitHub would not send, or an unfinished upload,
+// stops a strict build rather than let an older release win, which would roll the download and the
+// update feed back. A release with none of the three files (source only) and a draft are skipped,
+// and an older release is never read: a typo in its tag gets a message and nothing more.
 
 const feedBytes = (tag: string) => Buffer.from(`<rss><!-- feed of ${tag} --></rss>\n`);
 const feedSha = (tag: string) => createHash('sha256').update(feedBytes(tag)).digest('hex');
@@ -63,6 +64,7 @@ function github(pages: unknown[][]) {
   return {
     fetchImpl,
     feedsAsked: () => asked.filter((u) => decodeURIComponent(u).endsWith('/appcast.xml')),
+    sumsAsked: () => asked.filter((u) => u.endsWith('.sha256')),
   };
 }
 
@@ -88,13 +90,11 @@ const unrankable: Case[] = [
     without(release('v3.0.0', '03'), 'tag_name'),
     /release \d of the list.*tag_name/,
   ],
-  ...['', ' v3.0.0', 'v3.0.0 ', 'v3 .0.0', 'latest', 'V3.0.0', 'v3.0', 'v3.0.0/x'].map(
-    (tag): Case => [
-      `tag_name ${JSON.stringify(tag)}`,
-      release('v3.0.0', '03', { tag_name: tag }),
-      /tag_name/,
-    ],
-  ),
+  ...['', 5, null, {}].map((tag): Case => [
+    `tag_name ${JSON.stringify(tag)}`,
+    release('v3.0.0', '03', { tag_name: tag }),
+    /release \d of the list.*tag_name/,
+  ]),
   ['published_at missing', without(release('v3.0.0', '03'), 'published_at'), /v3.*published_at/],
   ['published_at null', release('v3.0.0', '03', { published_at: null }), /v3.*published_at/],
   [
@@ -119,8 +119,28 @@ const unrankable: Case[] = [
   ]),
 ];
 
+/**
+ * A name that is not a version tag. It only matters in the release the build chooses (M2 of the
+ * review of d072c89): in an older one it gets a message.
+ */
+const TAG_TYPOS = [
+  ' v3.0.0',
+  'v3.0.0 ',
+  'v3 .0.0',
+  'latest',
+  'V3.0.0',
+  'v3.0',
+  'v3.0.0/x',
+  '3.0.0.0',
+];
+
 /** Fields of a release the build looks at: wrong in the newest release, they stop a strict build. */
 const faulty: Case[] = [
+  ...TAG_TYPOS.map((tag): Case => [
+    `tag_name ${JSON.stringify(tag)}`,
+    release('v3.0.0', '03', { tag_name: tag }),
+    /release \d of the list: tag_name/,
+  ]),
   ['prerelease missing', without(release('v3.0.0', '03'), 'prerelease'), /v3.*prerelease/],
   ['assets missing', without(release('v3.0.0', '03'), 'assets'), /v3.*assets/],
   ['assets null', release('v3.0.0', '03', { assets: null }), /v3.*assets/],
@@ -209,42 +229,60 @@ const badSelected: Case[] = [
   ]),
 ];
 
-/** Shapes GitHub does send, and skipped releases: the build goes on. */
-const legitimate: [string, unknown][] = [
-  ['a draft', release('v3.0.0', '03', { draft: true, published_at: null })],
-  ['a draft with almost nothing in it', { draft: true, published_at: null, assets: null }],
-  ['a release with an empty asset list', release('v3.0.0', '03', { assets: [] })],
+/** What a good build gives: the release and the tag and URL of the feed it asked for. */
+type Gives = { version: string; feedTag: string; feedUrl?: string };
+const gives = (tag: string, feedUrl?: string): Gives => ({
+  version: tag.replace(/^v/, ''),
+  feedTag: tag,
+  feedUrl,
+});
+
+/**
+ * Shapes GitHub does send, with the exact release and feed each gives (T1 of the review of
+ * d072c89: one expected value per row, not "2.0.0 or 3.0.0").
+ */
+const passing: [title: string, record: unknown, gives: Gives][] = [
+  ['a draft', release('v3.0.0', '03', { draft: true, published_at: null }), gives('v2.0.0')],
   [
-    'a release whose DMG is still uploading',
-    patch('v3.0.0', 'Lintel.dmg', (a) => ({ ...a, state: 'open' })),
+    'a draft with almost nothing in it',
+    { draft: true, published_at: null, assets: null },
+    gives('v2.0.0'),
   ],
   [
-    'a DMG GitHub left as an empty starter',
-    patch('v3.0.0', 'Lintel.dmg', (a) => ({ ...a, state: 'starter', size: 0 })),
+    'a release with no asset at all (source only)',
+    release('v3.0.0', '03', { assets: [] }),
+    gives('v2.0.0'),
   ],
-  ['a feed that is still open', patch('v3.0.0', 'appcast.xml', (a) => ({ ...a, state: 'open' }))],
   [
-    'a release that has a feed and no DMG',
+    'a release with only a changelog (source only)',
     release('v3.0.0', '03', {
-      assets: release('v3.0.0', '03').assets.filter((a) => a.name === 'appcast.xml'),
+      assets: release('v3.0.0', '03').assets.filter((a) => a.name === 'CHANGELOG.md'),
     }),
-  ],
-  [
-    'a DMG name in another case, so no DMG',
-    patch('v3.0.0', 'Lintel.dmg', (a) => ({ ...a, name: 'Lintel.DMG' })),
+    gives('v2.0.0'),
   ],
   [
     'digest null on every asset',
     release('v3.0.0', '03', {
       assets: release('v3.0.0', '03').assets.map((a) => ({ ...a, digest: null })),
     }),
+    gives('v3.0.0'),
   ],
-  ['no digest on the DMG', patch('v3.0.0', 'Lintel.dmg', (a) => without(a, 'digest'))],
+  [
+    'no digest on the DMG',
+    patch('v3.0.0', 'Lintel.dmg', (a) => without(a, 'digest')),
+    gives('v3.0.0'),
+  ],
   [
     'an upper case digest',
     patch('v3.0.0', 'Lintel.dmg', (a) => ({ ...a, digest: `sha256:${'C'.repeat(64)}` })),
+    gives('v3.0.0'),
   ],
-  ['a DMG size of 0', patch('v3.0.0', 'Lintel.dmg', (a) => ({ ...a, size: 0 }))],
+  ['a DMG size of 0', patch('v3.0.0', 'Lintel.dmg', (a) => ({ ...a, size: 0 })), gives('v3.0.0')],
+  [
+    'a changelog that is still uploading',
+    patch('v3.0.0', 'CHANGELOG.md', (a) => ({ ...a, state: 'starter', size: 0 })),
+    gives('v3.0.0'),
+  ],
   [
     'the repository in another case in every URL',
     release('v3.0.0', '03', {
@@ -254,6 +292,7 @@ const legitimate: [string, unknown][] = [
         browser_download_url: `https://github.com/O/R/releases/download/v3.0.0/${a.name}`,
       })),
     }),
+    gives('v3.0.0', 'https://github.com/O/R/releases/download/v3.0.0/appcast.xml'),
   ],
   [
     'percent escapes in the URLs',
@@ -268,6 +307,7 @@ const legitimate: [string, unknown][] = [
               : a.browser_download_url,
       })),
     }),
+    gives('v3.0.0', url('v3.0.0', 'app%63ast.xml')),
   ],
   [
     'an unrelated asset with odd fields',
@@ -283,10 +323,80 @@ const legitimate: [string, unknown][] = [
         },
       ],
     }),
+    gives('v3.0.0'),
   ],
-  ['fields nobody uses', release('v3.0.0', '03', { body: 5, author: null, extra: [1], name: {} })],
+  [
+    'fields nobody uses',
+    release('v3.0.0', '03', { body: 5, author: null, extra: [1], name: {} }),
+    gives('v3.0.0'),
+  ],
+];
+
+/**
+ * A newest release that has some of the DMG, checksum and feed but not all `uploaded` is not
+ * finished: an error naming the release, the file and its state, in place of the older release the
+ * build used to fall back to (L0 decision of 2026-12-18; was `legitimate`, "goes on past").
+ */
+const unfinished: Case[] = [
+  [
+    'a DMG that is still uploading',
+    patch('v3.0.0', 'Lintel.dmg', (a) => ({ ...a, state: 'open' })),
+    /release v3\.0\.0: assets \("Lintel\.dmg"\) is in state "open", not "uploaded"/,
+  ],
+  [
+    'a DMG GitHub left as an empty starter',
+    patch('v3.0.0', 'Lintel.dmg', (a) => ({ ...a, state: 'starter', size: 0 })),
+    /release v3\.0\.0: assets \("Lintel\.dmg"\) is in state "starter", not "uploaded"/,
+  ],
+  [
+    'a checksum that is still uploading',
+    patch('v3.0.0', 'Lintel.dmg.sha256', (a) => ({ ...a, state: 'open' })),
+    /release v3\.0\.0: assets \("Lintel\.dmg\.sha256"\) is in state "open", not "uploaded"/,
+  ],
+  [
+    'a feed that is still open',
+    patch('v3.0.0', 'appcast.xml', (a) => ({ ...a, state: 'open' })),
+    /release v3\.0\.0: assets \("appcast\.xml"\) is in state "open", not "uploaded"/,
+  ],
+  [
+    'a release that has a feed and no DMG',
+    release('v3.0.0', '03', {
+      assets: release('v3.0.0', '03').assets.filter((a) => a.name === 'appcast.xml'),
+    }),
+    /release v3\.0\.0: has no DMG asset/,
+  ],
+  [
+    'a DMG name in another case, so no DMG',
+    patch('v3.0.0', 'Lintel.dmg', (a) => ({ ...a, name: 'Lintel.DMG' })),
+    /release v3\.0\.0: has no DMG asset/,
+  ],
+  [
+    'a second DMG that is still uploading next to an uploaded one',
+    release('v3.0.0', '03', {
+      assets: [
+        ...release('v3.0.0', '03').assets,
+        asset('v3.0.0', 'Lintel-2.dmg', { state: 'open' }),
+      ],
+    }),
+    /release v3\.0\.0: assets \("Lintel-2\.dmg"\) is in state "open", not "uploaded"/,
+  ],
+  [
+    'a DMG with no checksum',
+    release('v3.0.0', '03', {
+      assets: release('v3.0.0', '03').assets.filter((a) => a.name !== 'Lintel.dmg.sha256'),
+    }),
+    /release v3\.0\.0: has no \.dmg\.sha256 asset/,
+  ],
+  [
+    'a DMG with no feed',
+    release('v3.0.0', '03', {
+      assets: release('v3.0.0', '03').assets.filter((a) => a.name !== 'appcast.xml'),
+    }),
+    /release v3\.0\.0: has no appcast\.xml asset/,
+  ],
 ];
 const older = [release('v2.0.0', '02'), release('v1.0.0', '01')];
+const feedOf = (tag: string) => url(tag, 'appcast.xml');
 
 describe('a strict build', () => {
   const env = { GITHUB_REPO: 'o/r', RELEASE_STRICT: '1' };
@@ -302,7 +412,7 @@ describe('a strict build', () => {
     });
   });
 
-  it.each([...faulty, ...badSelected])(
+  it.each([...faulty, ...badSelected, ...unfinished])(
     'stops on %s in the newest release, naming the release and the field',
     async (_title, bad, message) => {
       const fake = github([[bad, ...older]]);
@@ -311,7 +421,7 @@ describe('a strict build', () => {
     },
   );
 
-  it.each([...faulty, ...badSelected])(
+  it.each([...faulty, ...badSelected, ...unfinished])(
     'lets %s go in an old release that is never chosen',
     async (_title, bad) => {
       const old = {
@@ -319,59 +429,28 @@ describe('a strict build', () => {
         tag_name: 'v0.5.0',
         published_at: '2026-03-01T00:00:00Z',
       };
-      const built = await lookup(
-        env,
-        github([[release('v2.0.0', '02'), old, release('v1.0.0', '01')]]).fetchImpl,
-      );
+      const fake = github([[release('v2.0.0', '02'), old, release('v1.0.0', '01')]]);
+      const built = await lookup(env, fake.fetchImpl);
       expect((await loadRelease(built, vi.fn())).version).toBe('2.0.0');
       expect(readAppcast(built, vi.fn())?.tag).toBe('v2.0.0');
+      expect(fake.feedsAsked()).toEqual([feedOf('v2.0.0')]);
     },
   );
 
-  it.each(legitimate)('goes on past %s', async (_title, skipped) => {
-    const fake = github([[skipped, ...older]]);
+  it.each(passing)('goes on with %s', async (_title, record, expected) => {
+    const fake = github([[record, ...older]]);
     const built = await lookup(env, fake.fetchImpl);
     const info = await loadRelease(built, vi.fn());
-    expect(['2.0.0', '3.0.0']).toContain(info.version);
-    expect(fake.feedsAsked()).toHaveLength(1);
+    expect(info.version).toBe(expected.version);
+    expect(readAppcast(built, vi.fn())?.tag).toBe(expected.feedTag);
+    expect(fake.feedsAsked()).toEqual([expected.feedUrl ?? feedOf(expected.feedTag)]);
   });
 
-  it('stops on a faulty release that the feed falls through to', async () => {
-    const noFeed = release('v3.0.0', '03', {
-      assets: release('v3.0.0', '03').assets.filter((a) => a.name !== 'appcast.xml'),
-    });
-    const badOld = {
-      ...patch('v2.0.0', 'appcast.xml', (a) => ({
-        ...a,
-        browser_download_url: url('v1.0.0', 'appcast.xml'),
-      })),
-      published_at: '2026-03-02T00:00:00Z',
-    };
-    const fake = github([[noFeed, badOld, release('v1.0.0', '01')]]);
-    await expect(lookup(env, fake.fetchImpl)).rejects.toThrow(
-      /v2.*appcast\.xml.*browser_download_url/,
-    );
-    expect(fake.feedsAsked()).toEqual([]);
-  });
-
-  it('stops on a faulty release between the newest and the download', async () => {
-    const feedOnly = (tag: string, day: string, state = 'uploaded') =>
-      release(tag, day, {
-        assets: [asset(tag, 'appcast.xml', { state })],
-      });
-    const fake = github([[feedOnly('v4.0.0', '04'), feedOnly('v3.0.0', '03', 'done'), ...older]]);
-    await expect(lookup(env, fake.fetchImpl)).rejects.toThrow(/v3.*appcast\.xml.*state/);
-    expect(fake.feedsAsked()).toEqual([]);
-  });
-
-  it('stops on a release with a bad field that the feed passes on its way to an older feed', async () => {
-    const noFeed = release('v3.0.0', '03', {
-      assets: release('v3.0.0', '03').assets.filter((a) => a.name !== 'appcast.xml'),
-    });
-    const badOld = patch('v2.0.0', 'CHANGELOG.md', (a) => ({ ...a, size: '4096' }));
-    const fake = github([[noFeed, badOld, release('v1.0.0', '01')]]);
-    await expect(lookup(env, fake.fetchImpl)).rejects.toThrow(/v2.*CHANGELOG\.md.*size/);
-    expect(fake.feedsAsked()).toEqual([]);
+  it('never reads a release below the newest: its files are not asked for', async () => {
+    const fake = github([[release('v3.0.0', '03'), ...older]]);
+    await lookup(env, fake.fetchImpl);
+    expect(fake.feedsAsked()).toEqual([feedOf('v3.0.0')]);
+    expect(fake.sumsAsked()).toEqual([url('v3.0.0', 'Lintel.dmg.sha256')]);
   });
 
   it('stops on a record on a later page of the list, and it never serves an older feed', async () => {
@@ -404,6 +483,47 @@ describe('a strict build', () => {
   });
 });
 
+// M2 of the review of d072c89: the syntax of a tag is checked in the release the build chooses and
+// not in an older one, which only gets a message, so a typo in an old tag (`V0.1.0-beta.1`, with
+// URLs that agree with it) cannot stop a deploy of a complete newest release.
+describe('a tag that is not a version tag', () => {
+  const typo = (tag: string) => ({
+    ...release('v1.0.0', '01'),
+    tag_name: tag,
+    html_url: `https://github.com/o/r/releases/tag/${tag}`,
+    assets: release('v1.0.0', '01').assets.map((a) => ({
+      ...a,
+      browser_download_url: url(tag, a.name),
+    })),
+  });
+
+  describe.each([
+    ['strict', { GITHUB_REPO: 'o/r', RELEASE_STRICT: '1' }],
+    ['lax', { GITHUB_REPO: 'o/r' }],
+  ])('in a %s build', (_mode, env) => {
+    it.each(TAG_TYPOS)('passes over %j in an older release, with a message', async (tag) => {
+      const log = vi.fn();
+      const fake = github([[release('v2.0.0', '02'), typo(tag)]]);
+      const built = await lookup(env, fake.fetchImpl, log);
+      expect((await loadRelease(built, vi.fn())).version).toBe('2.0.0');
+      expect(readAppcast(built, vi.fn())?.tag).toBe('v2.0.0');
+      expect(fake.feedsAsked()).toEqual([feedOf('v2.0.0')]);
+      const said = log.mock.calls.map(([m]) => m).filter((m) => m.includes('tag_name'));
+      expect(said).toEqual([
+        `[release] release 2 of the list: tag_name ${JSON.stringify(tag)} is not a version tag such as v1.2.3; not the newest, so passed over.`,
+      ]);
+    });
+  });
+
+  it.each(TAG_TYPOS)('stops a strict build on %j in the newest release', async (tag) => {
+    const fake = github([[typo(tag), release('v0.5.0', '01')]]);
+    await expect(
+      lookup({ GITHUB_REPO: 'o/r', RELEASE_STRICT: '1' }, fake.fetchImpl),
+    ).rejects.toThrow(/release 1 of the list: tag_name .* is not a version tag/);
+    expect(fake.feedsAsked()).toEqual([]);
+  });
+});
+
 describe('a build that is not strict', () => {
   const env = { GITHUB_REPO: 'o/r' };
 
@@ -429,20 +549,22 @@ describe('a build that is not strict', () => {
     },
   );
 
-  it.each([...unrankable, ...faulty, ...ofDmg])(
+  it.each([...unrankable, ...faulty, ...ofDmg, ...unfinished])(
     'keeps the snapshot download and fails the feed step on %s, never serving an older feed',
-    async (_title, bad) => {
+    async (_title, bad, message) => {
       const fake = github([[bad, ...older]]);
       const built = await lookup(env, fake.fetchImpl);
       expect((await loadRelease(built, vi.fn())).source).toBe('snapshot');
-      expect(() => readAppcast(built, vi.fn())).toThrow(/bad-response/);
+      expect(() => readAppcast(built, vi.fn())).toThrow(message);
       expect(fake.feedsAsked()).toEqual([]);
     },
   );
 
-  it.each(legitimate)('goes on past %s as before', async (_title, skipped) => {
-    const built = await lookup(env, github([[skipped, ...older]]).fetchImpl);
-    expect(['2.0.0', '3.0.0']).toContain((await loadRelease(built, vi.fn())).version);
+  it.each(passing)('goes on with %s as before', async (_title, record, expected) => {
+    const fake = github([[record, ...older]]);
+    const built = await lookup(env, fake.fetchImpl);
+    expect((await loadRelease(built, vi.fn())).version).toBe(expected.version);
+    expect(readAppcast(built, vi.fn())?.tag).toBe(expected.feedTag);
   });
 });
 

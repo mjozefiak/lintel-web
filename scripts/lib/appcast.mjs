@@ -12,8 +12,8 @@ export const APPCAST_CONTENT_TYPE = 'application/xml';
 export { MAX_FEED_BYTES };
 
 /**
- * The feed of this build's lookup, which starts at the download release: `{ tag, bytes }`, `null`
- * when no eligible release has a feed, `undefined` when there is no feed to trust: no lookup to
+ * The feed of this build's lookup, which is the download release's own: `{ tag, bytes }`, `null`
+ * when no release was chosen (none carries a DMG, checksum or feed), `undefined` when there is no feed to trust: no lookup to
  * read, or pages that show another download than the lookup names (`RELEASE_STRICT=1` throws for
  * both). Throws what made the lookup or the download of the feed fail, so the build fails.
  * @param {Record<string, string | undefined>} env
@@ -36,9 +36,5 @@ export function readAppcast(env, warn = (m) => console.warn(m)) {
     return undefined;
   }
   if (!feed) return null;
-  if (feed.skipped.length > 0)
-    warn(
-      `postbuild: newer release(s) ${feed.skipped.join(', ')} have no uploaded ${APPCAST_ASSET}; serving the feed of ${feed.tag}.`,
-    );
   return { tag: feed.tag, bytes: Buffer.from(feed.bytes, 'base64') };
 }

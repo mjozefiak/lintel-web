@@ -8,10 +8,8 @@ import { ReleaseError, safeError } from './errors.mjs';
 import {
   REQUEST_TIMEOUT_MS,
   checkAssetUrl,
-  checkRelease,
   isValidRepo,
   loadDownloadSelection,
-  uploadedAsset,
 } from './releases.mjs';
 import { downloadLinks, selectionPath } from './selection.mjs';
 
@@ -53,6 +51,7 @@ export async function writeSelection(env, { fetchImpl = fetch, log = console.log
       token: env.GITHUB_TOKEN,
       apiBase: env.APPCAST_API_BASE || undefined,
       fetchImpl,
+      log: (message) => log(`[release] ${message}`),
     }),
   }));
   /** @type {import('./selection.mjs').Selection} */
@@ -60,12 +59,12 @@ export async function writeSelection(env, { fetchImpl = fetch, log = console.log
   if (listing.error !== undefined) record.error = listing.error;
   else if (!listing.found) record.selection = null;
   else {
-    const { release, dmg, feedCandidates } = listing.found;
+    const { release, dmg, sum, feed: feedAsset } = listing.found;
     const checksum = await attempt(async () => {
       downloadLinks(release, dmg);
-      return downloadChecksum(release, dmg, repo, env, fetchImpl, log);
+      return downloadChecksum(release, dmg, sum, repo, env, fetchImpl, log);
     });
-    const feed = await attempt(() => downloadFeed(feedCandidates, repo, fetchImpl));
+    const feed = await attempt(() => downloadFeed(release, feedAsset, repo, fetchImpl));
     record.selection = { release, dmg, checksum, feed };
   }
 
@@ -85,14 +84,13 @@ function assetDigest(asset) {
 }
 
 /**
- * The text of the `.dmg.sha256` asset, or `null` when the release has none to read. An HTTP error
- * on the checksum file throws, so a strict build fails instead of publishing no SHA line. When the
- * digest GitHub reports for the DMG is present and differs from the checksum, a strict build
- * throws; otherwise the SHA line is hidden, with a warning, rather than shown as a mismatch.
+ * The text of the release's `.dmg.sha256` asset (the release is known to have one, uploaded). An
+ * HTTP error on the checksum file throws, so a strict build fails instead of publishing no SHA
+ * line. When the digest GitHub reports for the DMG is present and differs from the checksum, a
+ * strict build throws; otherwise the SHA line is hidden, with a warning, rather than shown as a
+ * mismatch.
  */
-async function downloadChecksum(release, dmg, repo, env, fetchImpl, log) {
-  const asset = uploadedAsset(release, (name) => name.endsWith('.dmg.sha256'));
-  if (!asset) return null;
+async function downloadChecksum(release, dmg, asset, repo, env, fetchImpl, log) {
   checkAssetUrl(release, asset, repo);
   const response = await fetchImpl(asset.browser_download_url, {
     headers: ASSET_HEADERS,
@@ -107,8 +105,7 @@ async function downloadChecksum(release, dmg, repo, env, fetchImpl, log) {
   const checked = readChecksum(text, dmg.name);
   const published = 'sha256' in checked ? checked.sha256 : null;
   // An uploaded file that gives no SHA-256 for the DMG is a format error (BC §2): strict builds
-  // stop, others keep going and the reader hides the SHA line with a warning. A missing asset is
-  // not an error and returned `null` above.
+  // stop, others keep going and the reader hides the SHA line with a warning.
   if ('problem' in checked && env.RELEASE_STRICT === '1')
     throw new ReleaseError(
       'bad-response',
@@ -125,32 +122,19 @@ async function downloadChecksum(release, dmg, repo, env, fetchImpl, log) {
 }
 
 /**
- * The first uploaded `appcast.xml` among the download release and the older ones, or `null`. An
- * older, still validly signed feed is safe to serve while a 404 would stop updates for every
- * installed app. Throws when the download is not the size or SHA-256 GitHub reports, or is over
- * 1 MB: the build fails instead of deploying a site that silently drops or corrupts the feed.
+ * The `appcast.xml` of the download release itself (never an older or a newer one), as bytes.
+ * Throws when the download is not the size or SHA-256 GitHub reports, or is over 1 MB: the build
+ * fails instead of deploying a site that silently drops or corrupts the feed.
  */
-async function downloadFeed(candidates, repo, fetchImpl) {
-  const skipped = [];
-  for (const release of candidates) {
-    // Older releases the feed passes on its way are read too, so they must be well formed.
-    checkRelease(release);
-    const asset = uploadedAsset(release, (name) => name === APPCAST_ASSET);
-    if (!asset) {
-      skipped.push(release.tag_name);
-      continue;
-    }
-    checkAssetUrl(release, asset, repo);
-    const bytes = await download(release, asset, fetchImpl);
-    return {
-      tag: release.tag_name,
-      skipped,
-      bytes: bytes.toString('base64'),
-      size: bytes.length,
-      sha256: createHash('sha256').update(bytes).digest('hex'),
-    };
-  }
-  return null;
+async function downloadFeed(release, asset, repo, fetchImpl) {
+  checkAssetUrl(release, asset, repo);
+  const bytes = await download(release, asset, fetchImpl);
+  return {
+    tag: release.tag_name,
+    bytes: bytes.toString('base64'),
+    size: bytes.length,
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+  };
 }
 
 async function download(release, asset, fetchImpl) {
