@@ -13,8 +13,6 @@ export const controlText = {
   tSys: { en: 'System', pl: 'Systemowy' },
   tLight: { en: 'Light', pl: 'Jasny' },
   tDark: { en: 'Dark', pl: 'Ciemny' },
-  motionPause: { en: 'Pause motion', pl: 'Wstrzymaj animacje' },
-  motionPlay: { en: 'Play motion', pl: 'Wznów animacje' },
   themeSys: { en: 'Theme: system. Change theme', pl: 'Motyw: systemowy. Zmień motyw' },
   themeLight: { en: 'Theme: light. Change theme', pl: 'Motyw: jasny. Zmień motyw' },
   themeDark: { en: 'Theme: dark. Change theme', pl: 'Motyw: ciemny. Zmień motyw' },

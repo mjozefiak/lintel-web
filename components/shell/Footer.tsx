@@ -57,7 +57,7 @@ export function Footer({
           <span>{shellText.fnote[locale]}</span>
           <TopLink>{shellText.toTop[locale]}</TopLink>
           <div className="foot-tools">
-            <MotionControl locale={locale} variant="group" />
+            <MotionControl locale={locale} />
             <ThemeControl locale={locale} variant="group" />
             <LanguageLink locale={locale} page={page} />
           </div>

@@ -71,6 +71,16 @@ describe.each(locales)('the footer in %s', (locale) => {
     expect(text(html)).toContain(`© ${new Date().getFullYear()} Lintel`);
   });
 
+  it('has the one motion control, as a group: no icon button, with nothing left of it', () => {
+    const html = footer(locale, 'home');
+    expect(html.match(/pick-motion/g)).toHaveLength(1);
+    expect(html).toContain(`<p class="pick-note"`);
+    expect(html).not.toContain('motion-btn');
+    for (const file of ['styles/base.css', 'styles/shell.css', 'app/globals.css'])
+      expect(read(file), file).not.toContain('motion-btn');
+    for (const key of ['motionPause', 'motionPlay']) expect(shellText).not.toHaveProperty(key);
+  });
+
   it('leaves llms.txt out until the file exists (step 5.1)', () => {
     expect(footer(locale, 'home', whole)).not.toContain('llms.txt');
   });

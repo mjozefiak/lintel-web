@@ -12,11 +12,9 @@ const PATHS = {
     </>
   ),
   dark: <path d="M15.5 12.5A6.5 6.5 0 0 1 7.5 4.5a6.5 6.5 0 1 0 8 8z" />,
-  pause: <path d="M7.5 5v10M12.5 5v10" />,
-  play: <path d="M7 4.8v10.4l8.2-5.2z" />,
 };
 
-/** The icons of the theme and motion controls, from the v7 prototype. The stylesheet picks the visible one. */
+/** The icons of the theme control, from the v7 prototype. The stylesheet picks the visible one. */
 export function ShellIcon({ name }: { name: keyof typeof PATHS }) {
   return (
     <svg

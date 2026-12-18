@@ -128,8 +128,6 @@ it.each(locales)(
     const compare = menu.find(({ id }) => id === 'compare');
     expect(links.security.label[locale]).toBe(copy('nav.page.security.label'));
     expect(compare?.columns[0]?.title[locale]).toBe(copy('nav.group.compare.notes'));
-    expect(shellText.motionPause[locale]).toBe(copy('nav.motion.pause.aria'));
-    expect(shellText.motionPlay[locale]).toBe(copy('nav.motion.play.aria'));
   },
 );
 
