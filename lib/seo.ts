@@ -1,18 +1,13 @@
 import type { Metadata } from 'next';
 import { locales, otherLocale, type Locale } from '@/lib/i18n';
+import { pagePaths, pathFor, type PagePath } from '@/lib/pages';
 import { robotsFor } from '@/lib/site';
 
 type Env = Record<string, string | undefined>;
 
-/** The pages of the site, as paths below the locale (`''` is the home page). */
-export const pagePaths = ['', 'legal'] as const;
-export type PagePath = (typeof pagePaths)[number];
+export { pagePaths, pathFor, type PagePath };
 
 const OG_LOCALE: Record<Locale, string> = { en: 'en_US', pl: 'pl_PL' };
-
-export function pathFor(locale: Locale, page: PagePath): string {
-  return page === '' ? `/${locale}/` : `/${locale}/${page}/`;
-}
 
 /** Reciprocal alternates for one page: every locale, plus `x-default` pointing at English. */
 export function languageAlternates(page: PagePath): Record<string, string> {

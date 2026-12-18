@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { APPCAST_CACHE, loadAppcast, selectNewestRelease } from '../../scripts/lib/appcast.mjs';
 import { probeFeed } from '../../scripts/lib/feed-probe.mjs';
 import { buildHeaders, headersFor, parseHeaders } from '../../scripts/lib/headers.mjs';
+import { sitePaths } from '@/lib/pages';
 
 const run = promisify(execFile);
 const script = new URL('../../scripts/postbuild.mjs', import.meta.url).pathname;
@@ -199,7 +200,7 @@ describe('loadAppcast', () => {
 
 describe('feed headers', () => {
   it('adds a short-cache XML rule only when the feed exists', () => {
-    const base = { csp: "default-src 'self'", live: false, htmlPaths: ['/en/'] };
+    const base = { csp: "default-src 'self'", live: false, pages: [] };
     const without = parseHeaders(buildHeaders(base));
     expect(headersFor(without, '/appcast.xml')['content-type']).toBeUndefined();
     const withFeed = parseHeaders(buildHeaders({ ...base, appcast: true }));
@@ -222,8 +223,12 @@ describe('scripts/postbuild.mjs feed', () => {
   function outDir() {
     const dir = mkdtempSync(join(tmpdir(), 'lintel-feed-'));
     dirs.push(dir);
-    mkdirSync(join(dir, 'en'), { recursive: true });
-    writeFileSync(join(dir, 'en', 'index.html'), '<html><script>a()</script></html>');
+    for (const path of sitePaths) {
+      mkdirSync(join(dir, path), { recursive: true });
+      writeFileSync(join(dir, path, 'index.html'), '<html><script>a()</script></html>');
+    }
+    writeFileSync(join(dir, 'index.html'), '<html></html>');
+    writeFileSync(join(dir, '404.html'), '<html></html>');
     return dir;
   }
 

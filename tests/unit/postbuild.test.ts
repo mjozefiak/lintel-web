@@ -1,9 +1,15 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, existsSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { headersFor, inlineScriptHashes, parseHeaders } from '../../scripts/lib/headers.mjs';
+import {
+  buildCsp,
+  headersFor,
+  inlineScriptHashes,
+  parseHeaders,
+} from '../../scripts/lib/headers.mjs';
+import { sitePaths } from '@/lib/pages';
 
 const script = new URL('../../scripts/postbuild.mjs', import.meta.url).pathname;
 const dirs: string[] = [];
@@ -16,11 +22,38 @@ function fixture() {
   dirs.push(dir);
   const page = (body: string) =>
     `<html><head><script>boot(1)</script></head><body>${body}<script type="application/ld+json">{}</script></body></html>`;
-  mkdirSync(join(dir, 'en'), { recursive: true });
-  writeFileSync(join(dir, 'en', 'index.html'), page('<script>payload("en")</script>'));
+  for (const path of sitePaths) {
+    mkdirSync(join(dir, path), { recursive: true });
+    writeFileSync(join(dir, path, 'index.html'), page(`<script>payload("${path}")</script>`));
+  }
+  writeFileSync(join(dir, 'index.html'), page('<script>payload("root")</script>'));
   writeFileSync(join(dir, '404.html'), page('<script>payload("404")</script>'));
   writeFileSync(join(dir, 'sitemap.xml'), '<urlset/>');
   return dir;
+}
+
+/** `count` pages (the site's own first), each with its own payload script, plus `/` and the 404 page. */
+function manyPages(count: number) {
+  const dir = fixture();
+  const extra = Array.from(
+    { length: count - sitePaths.length },
+    (_, i) => `/${i % 2 ? 'pl' : 'en'}/section/page-${i >> 1}/`,
+  );
+  const paths = [...sitePaths, ...extra];
+  for (const path of paths) {
+    mkdirSync(join(dir, path), { recursive: true });
+    writeFileSync(
+      join(dir, path, 'index.html'),
+      `<script>boot(1)</script><script>boot(2)</script><script>boot(3)</script><script>payload("${path}")</script>`,
+    );
+  }
+  return { dir, paths };
+}
+
+/** Like `run`, but returns the exit status and the output instead of throwing. */
+function tryRun(dir: string) {
+  const env = { ...process.env, SITE_LIVE: '', GITHUB_REPO: '', OUT_DIR: dir };
+  return spawnSync('node', [script], { env, encoding: 'utf8' });
 }
 
 function run(dir: string, env: Record<string, string>) {
@@ -31,18 +64,144 @@ function run(dir: string, env: Record<string, string>) {
 }
 
 describe('scripts/postbuild.mjs', () => {
-  it('hashes every inline script of every page into one CSP and skips JSON-LD', () => {
+  it('gives each page a CSP with its own inline scripts only and skips JSON-LD', () => {
     const dir = fixture();
     run(dir, {});
     const rules = parseHeaders(readFileSync(join(dir, '_headers'), 'utf8'));
-    const csp = headersFor(rules, '/en/')['content-security-policy'] ?? '';
-    for (const file of ['en/index.html', '404.html'])
-      for (const hash of inlineScriptHashes(readFileSync(join(dir, file), 'utf8')))
-        expect(csp, `${file} ${hash}`).toContain(hash);
-    expect(headersFor(rules, '/anything')['content-security-policy']).toBe(csp);
+    for (const [file, path] of [
+      ['en/index.html', '/en/'],
+      ['index.html', '/'],
+      ['404.html', '/anything'],
+    ] as const) {
+      const hashes = inlineScriptHashes(readFileSync(join(dir, file), 'utf8'));
+      expect(hashes, file).toHaveLength(2);
+      expect(headersFor(rules, path)['content-security-policy'], path).toBe(buildCsp(hashes));
+    }
     expect(headersFor(rules, '/en/')['cache-control']).toBe('public, max-age=0, must-revalidate');
     expect(readFileSync(join(dir, '_redirects'), 'utf8')).toContain('/ /en/ 302');
     expect(readFileSync(join(dir, '.well-known', 'security.txt'), 'utf8')).toMatch(/^Contact: /m);
+  });
+
+  it('fits 66 pages into the Cloudflare limits, one CSP each', () => {
+    const { dir, paths } = manyPages(66);
+    const result = tryRun(dir);
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stderr).not.toContain('header rules are used');
+    const text = readFileSync(join(dir, '_headers'), 'utf8');
+    const rules = parseHeaders(text);
+    // 66 pages, `/`, `/*` and three static folders
+    expect(rules).toHaveLength(71);
+    expect(Math.max(...text.split('\n').map((line) => line.length))).toBeLessThan(1000);
+    const policies = new Set<string | undefined>();
+    for (const path of paths) {
+      const own = inlineScriptHashes(readFileSync(join(dir, path, 'index.html'), 'utf8'));
+      expect(own).toHaveLength(4);
+      const csp = headersFor(rules, path)['content-security-policy'];
+      expect(csp, path).toBe(buildCsp(own));
+      policies.add(csp);
+    }
+    expect(policies.size).toBe(66);
+    expect(headersFor(rules, '/unknown/')['content-security-policy']).toBe(
+      buildCsp(inlineScriptHashes(readFileSync(join(dir, '404.html'), 'utf8'))),
+    );
+  });
+
+  it('warns from 90 header rules and fails above 100', () => {
+    // five rules are not pages: `/`, `/*` and three static folders
+    const ninety = tryRun(manyPages(85).dir);
+    expect(ninety.status).toBe(0);
+    expect(ninety.stderr).toContain('90 of 100 header rules are used');
+    expect(tryRun(manyPages(95).dir).status).toBe(0);
+
+    const { dir } = manyPages(96);
+    const tooMany = tryRun(dir);
+    expect(tooMany.status).not.toBe(0);
+    expect(tooMany.stderr).toContain('101 rules exceed the limit of 100');
+    expect(existsSync(join(dir, '_headers'))).toBe(false);
+  });
+
+  it('fails on an HTML file that no page rule would cover', () => {
+    const dir = fixture();
+    writeFileSync(join(dir, 'en', 'about.html'), '<script>a()</script>');
+    const result = tryRun(dir);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('en/about.html: expected index.html files');
+  });
+
+  it.each(['404.html', 'index.html', ...sitePaths.map((path) => `${path.slice(1)}index.html`)])(
+    'fails when the export has no %s',
+    (file) => {
+      const dir = fixture();
+      rmSync(join(dir, file));
+      const result = tryRun(dir);
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain(`missing from the export: ${file}`);
+      expect(existsSync(join(dir, '_headers'))).toBe(false);
+    },
+  );
+
+  it.each(['_next/static/chunks/page', 'icons/example', 'og/example'])(
+    'fails on a page below the static folder of /%s',
+    (folder) => {
+      const dir = fixture();
+      mkdirSync(join(dir, folder), { recursive: true });
+      writeFileSync(join(dir, folder, 'index.html'), '<script>a()</script>');
+      const result = tryRun(dir);
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain(`${folder}/index.html: lies in /`);
+      expect(existsSync(join(dir, '_headers'))).toBe(false);
+    },
+  );
+
+  it('accepts pages whose folder only starts like a static folder', () => {
+    const dir = fixture();
+    for (const folder of ['og-image', 'iconsets', 'en/og']) {
+      mkdirSync(join(dir, folder), { recursive: true });
+      writeFileSync(join(dir, folder, 'index.html'), '<script>a()</script>');
+    }
+    const result = tryRun(dir);
+    expect(result.status, result.stderr).toBe(0);
+  });
+
+  it('accepts pages without scripts, the 404 page included', () => {
+    const dir = fixture();
+    for (const file of ['404.html', 'en/index.html'])
+      writeFileSync(join(dir, file), '<html><body>No scripts</body></html>');
+    const result = tryRun(dir);
+    expect(result.status, result.stderr).toBe(0);
+    const rules = parseHeaders(readFileSync(join(dir, '_headers'), 'utf8'));
+    for (const path of ['/unknown/', '/en/'])
+      expect(headersFor(rules, path)['content-security-policy'], path).toBe(buildCsp([]));
+  });
+
+  it('pins the full set of headers for a page, / and an unknown URL', () => {
+    const dir = fixture();
+    run(dir, {});
+    const rules = parseHeaders(readFileSync(join(dir, '_headers'), 'utf8'));
+    const cspOf = (file: string) =>
+      buildCsp(inlineScriptHashes(readFileSync(join(dir, file), 'utf8')));
+    const common = {
+      'strict-transport-security': 'max-age=31536000; includeSubDomains',
+      'x-content-type-options': 'nosniff',
+      'referrer-policy': 'strict-origin-when-cross-origin',
+      'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+      'x-robots-tag': 'noindex, nofollow',
+    };
+    const html = { 'cache-control': 'public, max-age=0, must-revalidate' };
+    expect(headersFor(rules, '/en/')).toEqual({
+      ...common,
+      ...html,
+      'content-security-policy': cspOf('en/index.html'),
+    });
+    expect(headersFor(rules, '/')).toEqual({
+      ...common,
+      ...html,
+      'content-security-policy': cspOf('index.html'),
+    });
+    expect(headersFor(rules, '/unknown/')).toEqual({
+      ...common,
+      'content-security-policy': cspOf('404.html'),
+    });
   });
 
   it('is a noindex preview without a sitemap until SITE_LIVE=1', () => {

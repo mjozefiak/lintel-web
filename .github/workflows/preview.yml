@@ -4,9 +4,11 @@ name: Preview
 # a preview deployment of the Cloudflare Pages project `lintel-web`, under the pull request's branch
 # name (docs/decisions/0002-hosting.md). Never the `main` branch, which is production. The build does
 # not get the launch variable, so a preview is always `noindex`.
-# Two jobs, so that code from the pull request never shares a runner with the Cloudflare token:
-# `build` has no Cloudflare secret, and `upload` runs no code of the repository.
-# Without the two Cloudflare secrets (Dependabot runs have none) both jobs still go green.
+# Separate jobs, so that code from the pull request never shares a runner with the Cloudflare token:
+# `build` and `csp` have no Cloudflare secret, and `upload` runs no code of the repository.
+# `csp` then tests the security headers and the CSP of the deployed preview in a browser (ADR 0003).
+# Without the two Cloudflare secrets (Dependabot runs have none) nothing is uploaded, `csp` is
+# skipped and the workflow still goes green.
 
 on:
   pull_request:
@@ -64,6 +66,8 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref != 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      url: ${{ steps.address.outputs.url }}
     env:
       CF_TOKEN_PRESENT: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
     steps:
@@ -99,6 +103,7 @@ jobs:
           WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
       - if: env.CF_TOKEN_PRESENT == 'true'
         name: Print the preview address
+        id: address
         run: |
           output="$RUNNER_TEMP/wrangler-output.ndjson"
           url=$(jq -r 'select(.type == "pages-deploy-detailed") | .url // empty' "$output")
@@ -107,8 +112,43 @@ jobs:
             echo "::error title=No preview address::wrangler reported no deployment URL."
             exit 1
           fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "::notice title=Preview::${alias:-$url}"
           {
             echo "Preview of this commit: $url"
             echo "Latest preview of this branch: ${alias:-none}"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  csp:
+    name: Check the CSP of the deployed preview
+    needs: upload
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref != 'main' && needs.upload.outputs.url != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # The address of this commit, not the branch alias, which a later push would move.
+      E2E_BASE_URL: ${{ needs.upload.outputs.url }}
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      # actions/setup-node v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+      - name: Enable pnpm (version pinned by packageManager)
+        run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - name: Install the Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+      # The uploaded export itself: each served policy must hold the script hashes of its own file.
+      # actions/download-artifact v8.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: preview-out
+          path: out
+      - name: Wait until the preview answers
+        run: curl --fail --silent --show-error --output /dev/null --retry 12 --retry-delay 5 --retry-all-errors "$E2E_BASE_URL/en/"
+      - name: Test the deployed headers and CSP
+        run: pnpm test:e2e --grep @deployed

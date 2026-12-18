@@ -1,7 +1,7 @@
 // Minimal static server for the exported site (`out/`). No dependencies.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
+import { basename, dirname, extname, join, normalize, relative, sep } from 'node:path';
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { headersFor, parseHeaders } from './lib/headers.mjs';
@@ -68,18 +68,37 @@ async function deployedHeaders(pathname) {
   }
 }
 
+// Cloudflare Pages redirects `/en` and `/en/index.html` to `/en/` (ADR 0003), also when they are
+// percent-encoded, so the target comes from the file. It serves any URL that ends in a slash, encoded
+// or not, as it is.
+function canonicalPath(pathname, file) {
+  if (basename(file) !== 'index.html' || decodeURIComponent(pathname).endsWith('/')) return null;
+  const directory = relative(root, dirname(file)).split(sep).join('/');
+  return directory ? `/${directory}/` : '/';
+}
+
+// Cloudflare joins repeated slashes before it looks up the file and the header rules (checked on a
+// preview and on production, ADR 0003), so `/pl//legal/` is the page with its own policy, not a
+// redirect. The origin is prepended, not passed as a base, because `//en/` would name a host.
+function requestUrl(target) {
+  const { pathname, search } = new URL(`http://localhost${target}`);
+  return { pathname: pathname.replace(/\/{2,}/g, '/'), search };
+}
+
 createServer(async (req, res) => {
   let file = null;
   let pathname = '/';
+  let search = '';
   try {
-    pathname = new URL(req.url ?? '/', 'http://localhost').pathname;
+    ({ pathname, search } = requestUrl(req.url ?? '/'));
     file = await resolveFile(pathname);
   } catch {
     // a malformed request must never take the server down
   }
   if (pathname === '/') {
-    // `_redirects`: `/ /en/ 302`
-    res.writeHead(302, { location: '/en/' });
+    // `_redirects`: `/ /en/ 302`. Cloudflare's asset server adds the matching
+    // `_headers` rules to a redirect as well (ADR 0003), so this one does too.
+    res.writeHead(302, { ...(await deployedHeaders(pathname)), location: '/en/' });
     res.end();
     return;
   }
@@ -88,8 +107,16 @@ createServer(async (req, res) => {
     res.writeHead(404, {
       'content-type': 'text/html; charset=utf-8',
       ...(await deployedHeaders(pathname)),
+      // Cloudflare overrides whatever a matching rule says on a 404 (ADR 0003).
+      'cache-control': 'no-store',
     });
     res.end(notFound);
+    return;
+  }
+  const canonical = canonicalPath(pathname, file);
+  if (canonical) {
+    res.writeHead(308, { ...(await deployedHeaders(pathname)), location: canonical + search });
+    res.end();
     return;
   }
   const type = types[extname(file)] ?? 'application/octet-stream';
