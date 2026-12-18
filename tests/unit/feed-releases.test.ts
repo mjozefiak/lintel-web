@@ -1,0 +1,221 @@
+import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { sitePaths } from '@/content/pages';
+import { loadRelease, type ReleaseFetch } from '@/lib/release';
+import { readAppcast } from '../../scripts/lib/appcast.mjs';
+import { lookup, selectionFile } from './helpers/selection';
+
+// The update feed of the releases that exist today, with their real metadata from the GitHub API
+// (sizes, digests, dates) and their real `appcast.xml` and `.dmg.sha256` bytes in
+// `tests/fixtures/releases/`. The rule under test (owner decision of 2026-11-21, BC §2): the feed
+// starts at the release chosen for the download, never runs ahead of it, and when that release has
+// no feed an older signed one is served. Plain synthetic cases are in `appcast.test.ts`; this file
+// pins the bytes people's installed apps get.
+
+const run = promisify(execFile);
+const fixtures = new URL('../fixtures/releases/', import.meta.url);
+const bytesOf = (tag: string, name: string) => readFileSync(new URL(`${tag}/${name}`, fixtures));
+const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+
+const REPO = 'mjozefiak/lintel';
+const BETA1 = 'v0.1.0-beta.1';
+const BETA2 = 'v0.1.0-beta.2';
+/** SHA-256 and size of the `appcast.xml` assets of the two releases, as GitHub reports them. */
+const FEED = {
+  [BETA1]: {
+    sha256: '236c7d5f538ad83ba09507b92a17d07df0a1bed43aa64c01b9ebaa535b66ef8b',
+    size: 3994,
+  },
+  [BETA2]: {
+    sha256: '388df2326f6806d607c57912b8d5c7af09cdccd40ab96811b7c2588b9f462f35',
+    size: 10390,
+  },
+} as const;
+const REAL = {
+  [BETA1]: {
+    published_at: '2026-11-23T06:02:21Z',
+    assets: [
+      ['appcast.xml', 3994, FEED[BETA1].sha256],
+      ['CHANGELOG.md', 3070, '417b70100946a20e13e3d8f1e60564489746b53dac2975c848f407aac24d59cc'],
+      ['Lintel.dmg', 18791971, 'fbb8b96da352dc7f31f2752a849175a24c28cafb882b3ea910c2a673e67d6097'],
+      ['Lintel.dmg.sha256', 77, 'f68ff545b760cdecafb63cfef80a7898a2dd03e1b9c67ae85446e4552237ffd6'],
+    ],
+  },
+  [BETA2]: {
+    published_at: '2026-12-13T16:52:09Z',
+    assets: [
+      ['appcast.xml', 10390, FEED[BETA2].sha256],
+      ['CHANGELOG.md', 12064, '4f2aec28d8b561db9ec29e99ad14fc3a0997d998696d140526772be10b3fcb73'],
+      ['Lintel.dmg', 19046100, '1cf65f84b50c3476ae613bbbf63b6bfa152c855ffda417d20d9aabb943ef0ba2'],
+      ['Lintel.dmg.sha256', 77, '2f18b46a5ab3f6f5f9261def45d77916ea6705804287968f7334ae1b691875db'],
+    ],
+  },
+} as const;
+
+type Over = { without?: string[]; published_at?: string; prerelease?: boolean };
+/** A release as the GitHub API returns it: the real one, or a made-up newer one (`tag` not real). */
+function release(tag: string, { without = [], published_at, prerelease = true }: Over = {}) {
+  const real = REAL[tag as keyof typeof REAL];
+  const names = real
+    ? real.assets
+    : REAL[BETA2].assets.map(([name, size, digest]) => [name, size, digest] as const);
+  return {
+    tag_name: tag,
+    html_url: `https://github.com/${REPO}/releases/tag/${tag}`,
+    draft: false,
+    prerelease,
+    published_at: published_at ?? real?.published_at ?? '2026-12-20T00:00:00Z',
+    assets: names
+      .filter(([name]) => !without.includes(name))
+      .map(([name, size, digest]) => ({
+        name,
+        size,
+        state: 'uploaded',
+        digest: `sha256:${digest}`,
+        browser_download_url: `https://github.com/${REPO}/releases/download/${tag}/${name}`,
+      })),
+  };
+}
+
+/** The bytes behind an asset URL: the real file for a real tag, the beta.2 file for a made-up one. */
+function assetBytes(url: string): Buffer {
+  const [, tag, name] = url.match(/\/releases\/download\/([^/]+)\/([^/]+)$/) ?? [];
+  if (!tag || !name) throw new Error(`Unexpected request: ${url}`);
+  return bytesOf(tag in REAL ? tag : BETA2, name);
+}
+
+const quiet = () => {};
+const api = (releases: unknown[]): ReleaseFetch =>
+  vi.fn(async (url: string) =>
+    url.includes('/releases?')
+      ? new Response(JSON.stringify(releases))
+      : new Response(new Uint8Array(assetBytes(url))),
+  );
+/** What a build does: one lookup, then the download reader and the feed reader. */
+async function build(releases: unknown[], warn: (m: string) => void = quiet) {
+  const built = await lookup({ GITHUB_REPO: REPO }, api(releases));
+  const download = await loadRelease(built, quiet);
+  return { download, feed: readAppcast(built, warn) };
+}
+
+describe('the update feed of the releases that exist today', () => {
+  it('fixtures are the real files: sizes and SHA-256 equal what GitHub reports', () => {
+    for (const tag of [BETA1, BETA2] as const) {
+      const feed = bytesOf(tag, 'appcast.xml');
+      expect(feed.length, tag).toBe(FEED[tag].size);
+      expect(sha(feed), tag).toBe(FEED[tag].sha256);
+    }
+  });
+
+  it.each([
+    ['newest first, as GitHub lists them', [BETA2, BETA1]],
+    ['oldest first, so the build has to sort', [BETA1, BETA2]],
+  ])('offers v0.1.0-beta.2 and serves its appcast.xml byte for byte (%s)', async (_title, tags) => {
+    const { download, feed } = await build(tags.map((tag) => release(tag)));
+    expect(download).toMatchObject({ version: '0.1.0-beta.2', prerelease: true });
+    expect(feed?.tag).toBe(BETA2);
+    expect(feed?.bytes.length).toBe(FEED[BETA2].size);
+    expect(sha(feed!.bytes)).toBe(FEED[BETA2].sha256);
+    expect(Buffer.compare(feed!.bytes, bytesOf(BETA2, 'appcast.xml'))).toBe(0);
+  });
+
+  it('never runs ahead of the download: a newer release with only a feed changes nothing', async () => {
+    const feedOnly = (without: string[]) =>
+      release('v0.1.0-beta.3', { without, published_at: '2026-12-20T00:00:00Z' });
+    for (const newer of [
+      feedOnly(['Lintel.dmg', 'Lintel.dmg.sha256']),
+      {
+        ...feedOnly([]),
+        assets: feedOnly([]).assets.map((a) => ({
+          ...a,
+          state: a.name === 'Lintel.dmg' ? 'open' : a.state,
+        })),
+      },
+    ]) {
+      const { download, feed } = await build([newer, release(BETA2), release(BETA1)]);
+      expect(download.version).toBe('0.1.0-beta.2');
+      expect(feed?.tag).toBe(BETA2);
+      expect(sha(feed!.bytes)).toBe(FEED[BETA2].sha256);
+    }
+  });
+
+  it('serves the older signed feed when the download release has none, and says so', async () => {
+    const warn = vi.fn();
+    const { download, feed } = await build(
+      [release(BETA2, { without: ['appcast.xml'] }), release(BETA1)],
+      warn,
+    );
+    expect(download.version).toBe('0.1.0-beta.2');
+    expect(feed?.tag).toBe(BETA1);
+    expect(sha(feed!.bytes)).toBe(FEED[BETA1].sha256);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(BETA2));
+  });
+
+  it('has no feed when no eligible release has one', async () => {
+    const { feed } = await build([
+      release(BETA2, { without: ['appcast.xml'] }),
+      release(BETA1, { without: ['appcast.xml'] }),
+    ]);
+    expect(feed).toBeNull();
+  });
+});
+
+describe('scripts/postbuild.mjs writes the feed of the releases that exist today', () => {
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+  });
+  const script = new URL('../../scripts/postbuild.mjs', import.meta.url).pathname;
+  const lookupScript = new URL('../../scripts/lookup-release.mjs', import.meta.url).pathname;
+  const base = 'https://mock-github.test';
+
+  function outDir() {
+    const dir = mkdtempSync(join(tmpdir(), 'lintel-real-feed-'));
+    dirs.push(dir);
+    for (const path of sitePaths) {
+      mkdirSync(join(dir, path), { recursive: true });
+      writeFileSync(join(dir, path, 'index.html'), '<html><script>a()</script></html>');
+    }
+    writeFileSync(join(dir, 'index.html'), '<html></html>');
+    writeFileSync(join(dir, '404.html'), '<html></html>');
+    return dir;
+  }
+  const node = (mock: string, file: string, env: Record<string, string>) =>
+    run('node', ['--import', `data:text/javascript,${encodeURIComponent(mock)}`, file], {
+      env: { ...process.env, SITE_LIVE: '', SITE_URL: '', GITHUB_TOKEN: '', ...env },
+    });
+  // The same files the in-process tests use, read inside the child process from the fixtures.
+  const mockGitHub = (releases: unknown[]) => `
+    import { readFileSync } from 'node:fs';
+    const fixtures = ${JSON.stringify(fixtures.pathname)};
+    globalThis.fetch = async (url) => {
+      if (url.startsWith(${JSON.stringify(`${base}/repos/${REPO}/releases`)}))
+        return new Response(${JSON.stringify(JSON.stringify(releases))});
+      const hit = url.match(/\\/releases\\/download\\/([^/]+)\\/([^/]+)$/);
+      if (hit) return new Response(readFileSync(fixtures + hit[1] + '/' + hit[2]));
+      throw new Error('Unexpected request: ' + url);
+    };`;
+
+  it('copies the appcast.xml of v0.1.0-beta.2 without changing a byte', async () => {
+    const dir = outDir();
+    const built = {
+      OUT_DIR: dir,
+      RELEASE_SELECTION_FILE: selectionFile(),
+      GITHUB_REPO: REPO,
+      APPCAST_API_BASE: base,
+      RELEASE_STRICT: '1',
+    };
+    await node(mockGitHub([release(BETA2), release(BETA1)]), lookupScript, built);
+    await loadRelease(built, quiet);
+    const offline = `globalThis.fetch = async (url) => { throw new Error('postbuild fetched ' + url); };`;
+    await node(offline, script, built);
+    const written = readFileSync(join(dir, 'appcast.xml'));
+    expect(written.length).toBe(FEED[BETA2].size);
+    expect(sha(written)).toBe(FEED[BETA2].sha256);
+  });
+});
