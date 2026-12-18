@@ -13,7 +13,11 @@ type Seen = {
   air: number;
   /** Frames in which Hum, in the air, overlapped the element with the focus. */
   overAir: number;
-  /** Frames in which Hum, in a seat of the content, overlapped the element with the focus. */
+  /**
+   * Frames in which Hum, in a seat of the content that it came to since the last `reset` (or after a flight),
+   * overlapped the element with the focus. Not those in which it sat still in the seat it was in while the
+   * page scrolled past a control that does not scroll with it (`fixed`).
+   */
   overSeat: number;
   /** Where the centre of Hum was, frame by frame, while it was in the air. */
   trace: Array<[number, number]>;
@@ -27,6 +31,8 @@ type Seen = {
 const watch = (page: Page) =>
   page.addInitScript(() => {
     const w = window as unknown as { __r18: Seen & { reset(): void } };
+    let origin: string | null = null;
+    let moved = false;
     w.__r18 = {
       air: 0,
       overAir: 0,
@@ -34,6 +40,8 @@ const watch = (page: Page) =>
       trace: [],
       reset() {
         Object.assign(w.__r18, { air: 0, overAir: 0, overSeat: 0, trace: [] });
+        origin = document.querySelector('.hum')?.parentElement?.id ?? null;
+        moved = false;
       },
     };
     const frame = () => {
@@ -41,6 +49,9 @@ const watch = (page: Page) =>
       const sq = document.querySelector('.hum-sq');
       const focus = document.activeElement;
       const air = !!hum?.classList.contains('is-air');
+      const seat = hum?.parentElement?.id ?? null;
+      if (origin === null) origin = seat;
+      if (air || seat !== origin) moved = true;
       if (air && hum) {
         w.__r18.air++;
         const box = hum.getBoundingClientRect();
@@ -57,7 +68,7 @@ const watch = (page: Page) =>
           h.bottom > f.top;
         if (hit && !focus.closest('.corner')) {
           if (air) w.__r18.overAir++;
-          else if (!hum.closest('#corner-seat')) w.__r18.overSeat++;
+          else if (moved && !hum.closest('#corner-seat')) w.__r18.overSeat++;
         }
       }
       requestAnimationFrame(frame);
@@ -331,6 +342,7 @@ test.describe('Hum never covers a focused control (R18)', () => {
 test.describe('Hum on the page with Polish copy', () => {
   test('is in the right seat at every stop, covers no focused control, and shifts nothing', async ({
     page,
+    browserName,
   }) => {
     await watch(page);
     await page.addInitScript(() => {
@@ -380,9 +392,11 @@ test.describe('Hum on the page with Polish copy', () => {
     await jump(page, 0);
     await expectSeat(page, 'mascot-slot');
     await page.locator('#h-page').scrollIntoViewIfNeeded();
+    // WebKit, like Safari, tabs to form controls only; Option+Tab (Alt+Tab here) goes to links as well.
+    const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
     const reach = async (selector: string) => {
       for (let i = 0; i < 60; i++) {
-        await page.keyboard.press('Tab');
+        await page.keyboard.press(key);
         if (await page.evaluate((s) => document.activeElement?.matches(s) ?? false, selector))
           return;
       }
