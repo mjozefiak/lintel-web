@@ -458,11 +458,23 @@ test.describe('served headers', { tag: '@deployed' }, () => {
       // So the page is not interactive: the theme button does nothing.
       const root = tab.locator('html');
       const theme = await root.getAttribute('data-theme');
-      await tab.getByRole('button', { name: /Toggle theme|Przełącz motyw/ }).click();
-      await expect(root, `${path}: the theme button does nothing`).toHaveAttribute(
-        'data-theme',
-        theme!,
-      );
+      // The old look names its button "Toggle theme", v7 names it after the current choice (step 1.1).
+      await tab
+        .getByRole('button', {
+          name: /Toggle theme|Przełącz motyw|Theme: .*Change theme|Motyw: .*Zmień motyw/,
+        })
+        .click();
+      // v7 follows the system and has no `data-theme` until a choice is made: it must still have none.
+      if (theme === null)
+        await expect(root, `${path}: the theme button does nothing`).not.toHaveAttribute(
+          'data-theme',
+          /.*/,
+        );
+      else
+        await expect(root, `${path}: the theme button does nothing`).toHaveAttribute(
+          'data-theme',
+          theme,
+        );
       await tab.close();
     }
   });
