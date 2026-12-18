@@ -201,7 +201,7 @@ export const pl = {
       {
         question: 'Czy dźwięk ze spotkań gdzieś trafia?',
         answer:
-          'Nie. Nagrywanie, transkrypcja i rozdzielanie mówców działają na Twoim Macu, a notatki domyślnie też. Jeśli wybierzesz do notatek model w chmurze, trafi do niego transkrypt, nigdy dźwięk.',
+          'Nie. Nagrywanie, transkrypcja i rozdzielanie mówców działają na Twoim Macu, a notatki domyślnie też. Jeśli wybierzesz do notatek model w chmurze, trafi do niego tekst spotkania (transkrypt z imionami mówców), nigdy dźwięk.',
       },
       {
         question: 'Czy mogę edytować notatki, które pisze Lintel?',

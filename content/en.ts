@@ -201,7 +201,7 @@ export const en = {
       {
         question: 'Is my meeting audio uploaded anywhere?',
         answer:
-          'No. Recording, transcription and speaker separation run on your Mac, and so do the notes by default. If you choose a cloud model for the notes, the transcript goes to it, never the audio.',
+          'No. Recording, transcription and speaker separation run on your Mac, and so do the notes by default. If you choose a cloud model for the notes, the text of the meeting goes to it (the transcript with speaker names), never the audio.',
       },
       {
         question: 'Can I edit the notes Lintel writes?',
