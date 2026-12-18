@@ -42,7 +42,9 @@ export function fromSnapshot(env: Env = {}): ReleaseInfo {
     publishedAt: snapshot.publishedAt,
     dmgUrl: snapshot.dmgUrl,
     dmgSizeBytes: snapshot.dmgSizeBytes,
-    sha256: snapshot.sha256,
+    // Never the hash in the snapshot file: the snapshot is a fallback for a build that could not read
+    // GitHub, and BC §2 hides the SHA line then instead of showing a value that may be stale.
+    sha256: null,
     prerelease: snapshot.prerelease,
     notesUrl: snapshot.notesUrl,
     source: 'snapshot',

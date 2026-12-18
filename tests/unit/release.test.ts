@@ -466,6 +466,31 @@ describe('strict mode (RELEASE_STRICT=1)', () => {
   });
 });
 
+describe('the snapshot fallback shows no SHA line (BC §2)', () => {
+  it.each([
+    ['GITHUB_REPO unset', async () => buildRelease({}, fakeFetch({}), vi.fn())],
+    [
+      'no release has a DMG',
+      async () => buildRelease(env, fakeFetch({ [api]: [release({ draft: true })] }), vi.fn()),
+    ],
+    [
+      'the checksum download answers 503',
+      async () => buildRelease(env, checksumUnavailable(), vi.fn()),
+    ],
+  ])('%s', async (_title, load) => {
+    const info = await load();
+    expect(info.source).toBe('snapshot');
+    expect(info.sha256).toBeNull();
+    for (const messages of [en, pl]) {
+      const html = renderToStaticMarkup(
+        createElement(Install, { messages, release: info, notarized: true }),
+      );
+      expect(html).not.toContain('class="sha"');
+      expect(html).not.toMatch(/[0-9a-f]{64}/);
+    }
+  });
+});
+
 describe('install release label', () => {
   it.each([
     ['EN', en],
@@ -595,7 +620,7 @@ describe('helpers', () => {
       publishedAt: '2026-11-23T06:02:21Z',
       dmgUrl: 'https://github.com/mjozefiak/lintel/releases/download/v0.1.0-beta.1/Lintel.dmg',
       dmgSizeBytes: 18_791_971,
-      sha256: 'fbb8b96da352dc7f31f2752a849175a24c28cafb882b3ea910c2a673e67d6097',
+      sha256: null,
       prerelease: true,
       notesUrl: 'https://github.com/mjozefiak/lintel/releases/tag/v0.1.0-beta.1',
       source: 'snapshot',
