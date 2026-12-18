@@ -90,17 +90,22 @@ function assetBytes(url: string): Buffer {
 }
 
 const quiet = () => {};
-const api = (releases: unknown[]): ReleaseFetch =>
+const feedUrl = (tag: string) => `https://github.com/${REPO}/releases/download/${tag}/appcast.xml`;
+const api = (releases: unknown[], answers: Record<string, () => Response> = {}) =>
   vi.fn(async (url: string) =>
     url.includes('/releases?')
       ? new Response(JSON.stringify(releases))
-      : new Response(new Uint8Array(assetBytes(url))),
+      : (answers[url]?.() ?? new Response(new Uint8Array(assetBytes(url)))),
   );
+/** The `appcast.xml` URLs a fake GitHub was asked for. */
+const feedsAsked = (fetchImpl: ReturnType<typeof api>) =>
+  fetchImpl.mock.calls.map(([url]) => url).filter((url) => url.endsWith('/appcast.xml'));
 /** What a build does: one lookup, then the download reader and the feed reader. */
 async function build(releases: unknown[], warn: (m: string) => void = quiet) {
-  const built = await lookup({ GITHUB_REPO: REPO }, api(releases));
+  const fetchImpl = api(releases);
+  const built = await lookup({ GITHUB_REPO: REPO }, fetchImpl);
   const download = await loadRelease(built, quiet);
-  return { download, feed: readAppcast(built, warn) };
+  return { download, feed: readAppcast(built, warn), asked: feedsAsked(fetchImpl) };
 }
 
 describe('the update feed of the releases that exist today', () => {
@@ -116,8 +121,9 @@ describe('the update feed of the releases that exist today', () => {
     ['newest first, as GitHub lists them', [BETA2, BETA1]],
     ['oldest first, so the build has to sort', [BETA1, BETA2]],
   ])('offers v0.1.0-beta.2 and serves its appcast.xml byte for byte (%s)', async (_title, tags) => {
-    const { download, feed } = await build(tags.map((tag) => release(tag)));
+    const { download, feed, asked } = await build(tags.map((tag) => release(tag)));
     expect(download).toMatchObject({ version: '0.1.0-beta.2', prerelease: true });
+    expect(asked).toEqual([feedUrl(BETA2)]);
     expect(feed?.tag).toBe(BETA2);
     expect(feed?.bytes.length).toBe(FEED[BETA2].size);
     expect(sha(feed!.bytes)).toBe(FEED[BETA2].sha256);
@@ -146,14 +152,50 @@ describe('the update feed of the releases that exist today', () => {
 
   it('serves the older signed feed when the download release has none, and says so', async () => {
     const warn = vi.fn();
-    const { download, feed } = await build(
+    const { download, feed, asked } = await build(
       [release(BETA2, { without: ['appcast.xml'] }), release(BETA1)],
       warn,
     );
     expect(download.version).toBe('0.1.0-beta.2');
     expect(feed?.tag).toBe(BETA1);
+    expect(asked).toEqual([feedUrl(BETA1)]);
     expect(sha(feed!.bytes)).toBe(FEED[BETA1].sha256);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining(BETA2));
+  });
+
+  it.each([
+    [
+      'a truncated download',
+      () => new Response(new Uint8Array(bytesOf(BETA2, 'appcast.xml').subarray(1))),
+    ],
+    ['a download that answers 503', () => new Response('unavailable', { status: 503 })],
+  ])(
+    'stops the build on %s of the beta.2 feed and never asks for the valid beta.1 feed',
+    async (_title, answer) => {
+      const releases = [release(BETA2), release(BETA1)];
+      const answers = { [feedUrl(BETA2)]: answer };
+      // Strict: the lookup stops.
+      const strict = api(releases, answers);
+      await expect(lookup({ GITHUB_REPO: REPO, RELEASE_STRICT: '1' }, strict)).rejects.toThrow(
+        /bytes, GitHub reports|answered 503/,
+      );
+      expect(feedsAsked(strict)).toEqual([feedUrl(BETA2)]);
+      // Not strict: postbuild's read of the feed throws.
+      const lax = api(releases, answers);
+      const built = await lookup({ GITHUB_REPO: REPO }, lax);
+      expect((await loadRelease(built, quiet)).version).toBe('0.1.0-beta.2');
+      expect(() => readAppcast(built, quiet)).toThrow(/bytes, GitHub reports|answered 503/);
+      expect(feedsAsked(lax)).toEqual([feedUrl(BETA2)]);
+    },
+  );
+
+  it('serves the nearest older feed, beta.2 and not beta.1, when a future release has none', async () => {
+    const future = release('v0.1.0-beta.3', { without: ['appcast.xml'] });
+    const { download, feed, asked } = await build([release(BETA1), future, release(BETA2)]);
+    expect(download.version).toBe('0.1.0-beta.3');
+    expect(feed?.tag).toBe(BETA2);
+    expect(sha(feed!.bytes)).toBe(FEED[BETA2].sha256);
+    expect(asked).toEqual([feedUrl(BETA2)]);
   });
 
   it('has no feed when no eligible release has one', async () => {
