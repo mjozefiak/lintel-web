@@ -227,6 +227,140 @@ describe('update feed', () => {
   });
 });
 
+// Which feed is served, from where, and what happens when the chosen one is damaged. Every release
+// has its own feed URL and its own bytes here, so a feed taken from the wrong release shows.
+describe('update feed provenance and integrity', () => {
+  const quiet = () => {};
+  const feedUrl = (tag: string) => `https://github.com/o/r/releases/download/${tag}/appcast.xml`;
+  const feedBytes = (tag: string) => Buffer.from(`<rss><!-- the feed of ${tag} \u00e9 --></rss>\n`);
+  const goodFeed = (tag: string) =>
+    feedAsset({
+      browser_download_url: feedUrl(tag),
+      size: feedBytes(tag).length,
+      digest: `sha256:${sha(feedBytes(tag))}`,
+    });
+  const dated = (tag: string, day: string, assets: Asset[] = [goodFeed(tag)]) => ({
+    ...rel(tag, { published_at: `2026-02-${day}T00:00:00Z` }),
+    assets: [dmgAsset, ...assets],
+  });
+  /** A fake GitHub; `answers` replaces what a URL gives. Records every URL asked for. */
+  const github = (releases: unknown[], answers: Record<string, () => Response> = {}) => {
+    const asked: string[] = [];
+    const fetchImpl: ReleaseFetch = async (url: string) => {
+      asked.push(url);
+      if (url.includes('/releases?')) return new Response(JSON.stringify(releases));
+      if (answers[url]) return answers[url]!();
+      const tag = url.match(/download\/([^/]+)\/appcast\.xml$/)?.[1];
+      if (!tag) throw new Error(`Unexpected request: ${url}`);
+      return new Response(new Uint8Array(feedBytes(tag)));
+    };
+    return { fetchImpl, feedsAsked: () => asked.filter((url) => url.endsWith('/appcast.xml')) };
+  };
+  const build = async (releases: unknown[], warn: (m: string) => void = quiet) => {
+    const { fetchImpl, feedsAsked } = github(releases);
+    const built = await lookup({ GITHUB_REPO: 'o/r' }, fetchImpl);
+    const download = await loadRelease(built, quiet);
+    return { download, feed: readAppcast(built, warn), feedsAsked };
+  };
+  // v4 is newer than the download but has no uploaded DMG; v3 is the download; v2 and v1 are older.
+  const v4 = (): unknown => ({
+    ...dated('v4', '04'),
+    assets: [{ ...dmgAsset, state: 'open' }, goodFeed('v4')],
+  });
+
+  it('serves the nearest older feed, from its own URL, when the download release has none', async () => {
+    const warn = vi.fn();
+    const { download, feed, feedsAsked } = await build(
+      [v4(), dated('v3', '03', []), dated('v2', '02'), dated('v1', '01')],
+      warn,
+    );
+    expect(download.version).toBe('3');
+    expect(feed?.tag).toBe('v2');
+    expect(Buffer.compare(feed!.bytes, feedBytes('v2'))).toBe(0);
+    expect(feedsAsked()).toEqual([feedUrl('v2')]);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('v3'));
+  });
+
+  it('serves the feed of the download release itself, not a newer or an older one', async () => {
+    const { feed, feedsAsked } = await build([
+      v4(),
+      dated('v3', '03'),
+      dated('v2', '02'),
+      dated('v1', '01'),
+    ]);
+    expect(feed?.tag).toBe('v3');
+    expect(Buffer.compare(feed!.bytes, feedBytes('v3'))).toBe(0);
+    expect(feedsAsked()).toEqual([feedUrl('v3')]);
+  });
+
+  it('goes on to the oldest release only while the nearer ones have no feed', async () => {
+    const { feed, feedsAsked } = await build([
+      v4(),
+      dated('v3', '03', []),
+      dated('v2', '02', []),
+      dated('v1', '01'),
+    ]);
+    expect(feed?.tag).toBe('v1');
+    expect(Buffer.compare(feed!.bytes, feedBytes('v1'))).toBe(0);
+    expect(feedsAsked()).toEqual([feedUrl('v1')]);
+  });
+
+  describe('a damaged feed on the download release', () => {
+    const wrongBytes = Buffer.from('<rss>something else</rss>');
+    const damaged: [string, Asset, Record<string, () => Response>, RegExp][] = [
+      [
+        'a digest of other bytes',
+        { ...goodFeed('v3'), digest: `sha256:${sha(wrongBytes)}` },
+        {},
+        /does not match its SHA-256 digest/,
+      ],
+      [
+        'a size other than GitHub reports',
+        { ...goodFeed('v3'), size: feedBytes('v3').length + 1 },
+        {},
+        /bytes, GitHub reports/,
+      ],
+      [
+        'a digest that is not sha256',
+        { ...goodFeed('v3'), digest: `md5:${'0'.repeat(32)}` },
+        {},
+        /unsupported digest/,
+      ],
+      [
+        'a download that answers 500',
+        goodFeed('v3'),
+        { [feedUrl('v3')]: () => new Response('no', { status: 500 }) },
+        /answered 500/,
+      ],
+      [
+        'an empty download',
+        { ...goodFeed('v3'), size: 0 },
+        { [feedUrl('v3')]: () => new Response('') },
+        /is empty/,
+      ],
+    ];
+
+    it.each(damaged)(
+      'with %s fails the build in both modes and never asks for the valid older feed',
+      async (_title, asset, answers, message) => {
+        const releases = [dated('v3', '03', [asset]), dated('v2', '02')];
+        // Strict: the lookup itself stops.
+        const strict = github(releases, answers);
+        await expect(
+          lookup({ GITHUB_REPO: 'o/r', RELEASE_STRICT: '1' }, strict.fetchImpl),
+        ).rejects.toThrow(message);
+        expect(strict.feedsAsked()).not.toContain(feedUrl('v2'));
+        // Not strict: the lookup records the failure and postbuild fails when it reads the feed.
+        const lax = github(releases, answers);
+        const built = await lookup({ GITHUB_REPO: 'o/r' }, lax.fetchImpl);
+        expect((await loadRelease(built, quiet)).version).toBe('3');
+        expect(() => readAppcast(built, quiet)).toThrow(message);
+        expect(lax.feedsAsked()).not.toContain(feedUrl('v2'));
+      },
+    );
+  });
+});
+
 describe('feed headers', () => {
   it('adds a short-cache XML rule only when the feed exists', () => {
     const base = { csp: "default-src 'self'", live: false, pages: [] };
