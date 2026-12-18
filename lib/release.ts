@@ -4,6 +4,7 @@ import {
   uploadedAsset,
   type GitHubAsset,
 } from '../scripts/lib/releases.mjs';
+import { parseChecksum } from '../scripts/lib/checksum.mjs';
 import { recordRendered } from '../scripts/lib/rendered.mjs';
 import { downloadLinks, readSelection, type Selection } from '../scripts/lib/selection.mjs';
 
@@ -51,11 +52,7 @@ export function fromSnapshot(env: Env = {}): ReleaseInfo {
   };
 }
 
-/** `shasum -a 256 file` prints "<64 hex>  <name>"; anything else is not trusted. */
-export function parseChecksum(text: string): string | null {
-  const first = text.trim().split(/\s+/)[0] ?? '';
-  return /^[0-9a-fA-F]{64}$/.test(first) ? first.toLowerCase() : null;
-}
+export { parseChecksum };
 
 /** The legitimate "nothing to download yet" case: the snapshot is used even in strict mode. */
 class NoDmgError extends Error {}
@@ -94,7 +91,7 @@ function fromSelection(
     const { release, dmg, checksum } = record.selection;
     const { notesUrl, dmgUrl } = downloadLinks(release, dmg);
     if (checksum?.error !== undefined) throw new Error(checksum.error);
-    const sha256 = checksum?.text ? parseChecksum(checksum.text) : null;
+    const sha256 = checksum?.text ? parseChecksum(checksum.text, dmg.name) : null;
     if (!sha256)
       warn('[release] no usable .dmg.sha256 asset: the install section will hide the SHA line.');
     return {

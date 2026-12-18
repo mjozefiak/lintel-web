@@ -40,7 +40,7 @@ function movingGitHub() {
   return vi.fn<ReleaseFetch>(async (url) => {
     if (url.startsWith('https://api.github.com/'))
       return Response.json([release(listings++ === 0 ? '1.0.0' : '2.0.0')]);
-    if (url === 'https://x.test/sha') return new Response(sha);
+    if (url === 'https://x.test/sha') return new Response(`${sha}  Lintel.dmg\n`);
     return new Response(new Uint8Array(FEED));
   });
 }
@@ -130,7 +130,7 @@ describe('failed lookup', () => {
       'the feed download',
       async (url) => {
         if (url === 'https://x.test/appcast.xml') throw new Error('network down');
-        if (url === 'https://x.test/sha') return new Response(sha);
+        if (url === 'https://x.test/sha') return new Response(`${sha}  Lintel.dmg\n`);
         return Response.json([release('1.0.0')]);
       },
     ],
@@ -167,7 +167,7 @@ describe('failed lookup', () => {
 describe('the feed matches the download the pages rendered', () => {
   const only = (version: string): ReleaseFetch => {
     return async (url) => {
-      if (url === 'https://x.test/sha') return new Response(sha);
+      if (url === 'https://x.test/sha') return new Response(`${sha}  Lintel.dmg\n`);
       if (url === 'https://x.test/appcast.xml') return new Response(new Uint8Array(FEED));
       return Response.json([release(version)]);
     };
@@ -341,7 +341,9 @@ describe('secrets and request errors', () => {
       cause: Object.assign(new Error(parts.join(' ')), { code: 'ECONNRESET' }),
     });
   const answers: ReleaseFetch = async (url) =>
-    url === 'https://x.test/sha' ? new Response(sha) : Response.json([release('1.0.0')]);
+    url === 'https://x.test/sha'
+      ? new Response(`${sha}  Lintel.dmg\n`)
+      : Response.json([release('1.0.0')]);
   const throwingAt = (target: string): ReleaseFetch => {
     return async (url) => {
       if (url.includes(target)) throw quoting();

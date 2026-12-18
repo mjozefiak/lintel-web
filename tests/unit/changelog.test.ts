@@ -30,7 +30,7 @@ function github(notes: () => Response = () => new Response(fixture), releases = 
   return vi.fn<ReleaseFetch>(async (url) => {
     if (url.startsWith('https://api.github.com/')) return Response.json(releases);
     if (url === changelogUrl) return notes();
-    if (url.endsWith('.sha256')) return new Response('f'.repeat(64));
+    if (url.endsWith('.sha256')) return new Response(`${'f'.repeat(64)}  Lintel.dmg\n`);
     throw new Error(`Unexpected request: ${url}`);
   });
 }

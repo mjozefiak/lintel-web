@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sitePaths } from '@/content/pages';
-import { loadRelease, type ReleaseFetch } from '@/lib/release';
+import { loadRelease, parseChecksum, type ReleaseFetch } from '@/lib/release';
 import { readAppcast } from '../../scripts/lib/appcast.mjs';
 import { lookup, selectionFile } from './helpers/selection';
 
@@ -204,6 +204,34 @@ describe('the update feed of the releases that exist today', () => {
       release(BETA1, { without: ['appcast.xml'] }),
     ]);
     expect(feed).toBeNull();
+  });
+});
+
+// `deploy.yml` builds with RELEASE_STRICT=1, so a parser that refused the real checksum files would
+// block every deploy. They are `shasum -a 256 Lintel.dmg` output, exactly what the app's release
+// workflow writes.
+describe('the real checksum files in a strict build', () => {
+  const strict = { GITHUB_REPO: REPO, RELEASE_STRICT: '1' };
+  const HASH = {
+    [BETA1]: 'fbb8b96da352dc7f31f2752a849175a24c28cafb882b3ea910c2a673e67d6097',
+    [BETA2]: '1cf65f84b50c3476ae613bbbf63b6bfa152c855ffda417d20d9aabb943ef0ba2',
+  } as const;
+
+  it.each([BETA1, BETA2] as const)('%s: the parser reads %s', (tag) => {
+    const text = bytesOf(tag, 'Lintel.dmg.sha256').toString('utf8');
+    expect(text).toBe(`${HASH[tag]}  Lintel.dmg\n`);
+    expect(parseChecksum(text, 'Lintel.dmg')).toBe(HASH[tag]);
+  });
+
+  it.each([BETA1, BETA2] as const)('%s is the download and shows its hash', async (tag) => {
+    const built = await lookup(strict, api([release(tag)]));
+    const info = await loadRelease(built, quiet);
+    expect(info).toMatchObject({ source: 'github', sha256: HASH[tag] });
+  });
+
+  it('shows the hash of beta.2 when both releases are listed', async () => {
+    const built = await lookup(strict, api([release(BETA1), release(BETA2)]));
+    expect((await loadRelease(built, quiet)).sha256).toBe(HASH[BETA2]);
   });
 });
 

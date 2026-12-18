@@ -110,7 +110,7 @@ describe('loadRelease', () => {
     });
     const info = await buildRelease(
       env,
-      fakeFetch({ [api]: [odd], 'https://example.test/x.sha': `${sha} x.dmg` }),
+      fakeFetch({ [api]: [odd], 'https://example.test/x.sha': `${sha}  Whatever-2.dmg\n` }),
       vi.fn(),
     );
     expect(info.dmgUrl).toBe('https://github.com/o/r/releases/download/v1.2.3/x.dmg');
@@ -155,7 +155,7 @@ describe('loadRelease', () => {
   ])('fails a strict build when the uploaded checksum file is %s', async (_title, body) => {
     const fetchImpl = fakeFetch({ [api]: [release()], [shaUrl]: body });
     await expect(buildRelease({ ...env, RELEASE_STRICT: '1' }, fetchImpl, vi.fn())).rejects.toThrow(
-      /bad-response.*is not a SHA-256 checksum/,
+      /bad-response.*\.dmg\.sha256 of v1\.2\.3 is not usable/,
     );
   });
 
@@ -289,7 +289,7 @@ describe('loadRelease', () => {
       env,
       fakeFetch({
         [api]: [release(), beta],
-        'https://example.test/Lintel.dmg.sha256': `${sha} f`,
+        'https://example.test/Lintel.dmg.sha256': `${sha}  Lintel.dmg\n`,
       }),
       vi.fn(),
     );
@@ -315,7 +315,7 @@ describe('loadRelease', () => {
     const only = release({ tag_name: 'v0.1.0-beta.2', prerelease: true });
     const info = await buildRelease(
       env,
-      fakeFetch({ [api]: [only], [shaUrl]: `${sha} f` }),
+      fakeFetch({ [api]: [only], [shaUrl]: `${sha}  Lintel.dmg\n` }),
       vi.fn(),
     );
     expect(info.source).toBe('github');
@@ -330,7 +330,7 @@ describe('loadRelease', () => {
     });
     const info = await buildRelease(
       env,
-      fakeFetch({ [api]: [noDmg, release()], [shaUrl]: `${sha} f` }),
+      fakeFetch({ [api]: [noDmg, release()], [shaUrl]: `${sha}  Lintel.dmg\n` }),
       vi.fn(),
     );
     expect(info.version).toBe('1.2.3');
@@ -457,7 +457,7 @@ describe('strict mode (RELEASE_STRICT=1)', () => {
   it('still reads a real release, and non-strict mode is unchanged', async () => {
     const info = await buildRelease(
       strict,
-      fakeFetch({ [api]: [release()], [shaUrl]: `${sha} f` }),
+      fakeFetch({ [api]: [release()], [shaUrl]: `${sha}  Lintel.dmg\n` }),
       vi.fn(),
     );
     expect(info.source).toBe('github');
@@ -581,7 +581,7 @@ describe('hardening', () => {
   it('never sends the token to the asset download', async () => {
     const spy = fakeFetch({
       [api]: [release()],
-      'https://example.test/Lintel.dmg.sha256': `${sha} f`,
+      'https://example.test/Lintel.dmg.sha256': `${sha}  Lintel.dmg\n`,
     });
     await buildRelease({ ...env, GITHUB_TOKEN: 'secret-token' }, spy, vi.fn());
     const calls = spy.mock.calls as unknown as Array<[string, { headers: Record<string, string> }]>;
@@ -593,7 +593,7 @@ describe('hardening', () => {
   it('gives every request a timeout so a hung GitHub cannot stall the build', async () => {
     const spy = fakeFetch({
       [api]: [release()],
-      'https://example.test/Lintel.dmg.sha256': `${sha} f`,
+      'https://example.test/Lintel.dmg.sha256': `${sha}  Lintel.dmg\n`,
     });
     await buildRelease(env, spy, vi.fn());
     const calls = spy.mock.calls as unknown as Array<[string, { signal?: AbortSignal }]>;
@@ -601,13 +601,98 @@ describe('hardening', () => {
   });
 });
 
-describe('helpers', () => {
-  it('parses shasum output only', () => {
-    expect(parseChecksum(`${sha.toUpperCase()}  file`)).toBe(sha);
-    expect(parseChecksum('nope')).toBeNull();
-    expect(parseChecksum('')).toBeNull();
+// One parser reads the `.dmg.sha256` file for the lookup and for the install section (BC §2): the
+// SHA-256 of the DMG by its exact name, exactly one entry for that name, every line readable.
+describe('the checksum file of the DMG', () => {
+  const A = 'a'.repeat(64);
+  const B = 'b'.repeat(64);
+  const name = 'Lintel.dmg';
+  const cases: [string, string, string | null][] = [
+    ['one entry', `${A}  Lintel.dmg\n`, A],
+    ['one entry, no newline at the end', `${A}  Lintel.dmg`, A],
+    ['CRLF line ends', `${A}  Lintel.dmg\r\n`, A],
+    ['binary mode marker', `${A} *Lintel.dmg\n`, A],
+    ['upper case hex', `${A.toUpperCase()}  Lintel.dmg\n`, A],
+    ['blank lines around the entry', `\n\n${A}  Lintel.dmg\n\n`, A],
+    ['an entry for another file before the right one', `${B}  Other.zip\n${A}  Lintel.dmg\n`, A],
+    ['an entry for another file after the right one', `${A}  Lintel.dmg\n${B}  Other.zip\n`, A],
+    ['empty file', '', null],
+    ['white space only', ' \n\t\n', null],
+    ['HTML', '<html>error</html>', null],
+    ['no entry for the DMG', `${A}  Other.dmg\n`, null],
+    ['a bare hash without a name', `${A}\n`, null],
+    ['two entries for the DMG, different hashes', `${A}  Lintel.dmg\n${B}  Lintel.dmg\n`, null],
+    ['two entries for the DMG, the same hash', `${A}  Lintel.dmg\n${A}  Lintel.dmg\n`, null],
+    ['63 hex characters', `${A.slice(1)}  Lintel.dmg\n`, null],
+    ['65 hex characters', `${A}a  Lintel.dmg\n`, null],
+    ['a non-hex character', `${A.slice(1)}g  Lintel.dmg\n`, null],
+    ['one space between hash and name', `${A} Lintel.dmg\n`, null],
+    ['a tab between hash and name', `${A}\tLintel.dmg\n`, null],
+    ['a different case of the name', `${A}  lintel.dmg\n`, null],
+    ['a path in front of the name', `${A}  ./Lintel.dmg\n`, null],
+    ['a trailing space in the name', `${A}  Lintel.dmg \n`, null],
+    ['a good entry and then a line nobody can read', `${A}  Lintel.dmg\ngarbage\n`, null],
+    ['an unreadable line and then a good entry', `garbage\n${A}  Lintel.dmg\n`, null],
+  ];
+
+  it.each(cases)('parses %s', (_title, text, expected) => {
+    expect(parseChecksum(text, name)).toBe(expected);
   });
 
+  // `Response.text()` drops a byte order mark, so only a direct call can still meet one.
+  it('does not read past a byte order mark', () => {
+    expect(parseChecksum(`\uFEFF${A}  Lintel.dmg\n`, name)).toBeNull();
+  });
+
+  it('takes the name of the DMG asset, whatever it is', () => {
+    expect(parseChecksum(`${A}  Lintel-1.0.dmg\n`, 'Lintel-1.0.dmg')).toBe(A);
+    expect(parseChecksum(`${A}  Lintel-1.0.dmg\n`, 'Lintel.dmg')).toBeNull();
+  });
+
+  // Without a digest from GitHub the checksum file is the only source of the SHA line.
+  const failing = cases.filter(([, , expected]) => expected === null);
+  describe.each([
+    ['without a DMG digest', undefined],
+    ['with a DMG digest equal to the first hash', `sha256:${A}`],
+  ])('a strict build %s', (_title, digest) => {
+    const listing = () => [digest ? withDigest(digest) : release()];
+    const strict = { ...env, RELEASE_STRICT: '1' };
+
+    it.each(failing)('stops on %s', async (_t, text) => {
+      await expect(
+        buildRelease(strict, fakeFetch({ [api]: listing(), [shaUrl]: text }), vi.fn()),
+      ).rejects.toThrow(/\.dmg\.sha256 of v1\.2\.3/);
+    });
+
+    it('shows the hash of the DMG, not of the file before it', async () => {
+      const info = await buildRelease(
+        strict,
+        fakeFetch({ [api]: listing(), [shaUrl]: `${B}  Other.zip\n${A}  Lintel.dmg\n` }),
+        vi.fn(),
+      );
+      expect(info.sha256).toBe(A);
+    });
+  });
+
+  it.each(failing)('a build that is not strict hides the SHA line on %s', async (_t, text) => {
+    const warn = vi.fn();
+    const info = await buildRelease(env, fakeFetch({ [api]: [release()], [shaUrl]: text }), warn);
+    expect(info.source).toBe('github');
+    expect(info.sha256).toBeNull();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('.dmg.sha256'));
+  });
+
+  it('lets a strict build go on when there is no checksum file at all', async () => {
+    const strict = { ...env, RELEASE_STRICT: '1' };
+    const noChecksum = release({
+      assets: release().assets.filter((asset) => asset.name === 'Lintel.dmg'),
+    });
+    const info = await buildRelease(strict, fakeFetch({ [api]: [noChecksum] }), vi.fn());
+    expect(info.sha256).toBeNull();
+  });
+});
+
+describe('helpers', () => {
   it('rounds sizes to whole megabytes, never to zero', () => {
     expect(megabytes(8_388_608)).toBe(8);
     expect(megabytes(100)).toBe(1);

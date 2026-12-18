@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { APPCAST_ASSET, MAX_FEED_BYTES } from './appcast.mjs';
+import { readChecksum } from './checksum.mjs';
 import { ReleaseError, safeError } from './errors.mjs';
 import {
   REQUEST_TIMEOUT_MS,
@@ -81,12 +82,6 @@ function assetDigest(asset) {
   return digest?.[1]?.toLowerCase() ?? null;
 }
 
-/** The first SHA-256 in `shasum -a 256` output, lowercased, or `null`. */
-function publishedChecksum(text) {
-  const first = text.trim().split(/\s+/)[0] ?? '';
-  return /^[0-9a-fA-F]{64}$/.test(first) ? first.toLowerCase() : null;
-}
-
 /**
  * The text of the `.dmg.sha256` asset, or `null` when the release has none to read. An HTTP error
  * on the checksum file throws, so a strict build fails instead of publishing no SHA line. When the
@@ -106,14 +101,15 @@ async function downloadChecksum(release, dmg, env, fetchImpl, log) {
       `${asset.browser_download_url} answered ${response.status}`,
     );
   const text = await response.text();
-  const published = publishedChecksum(text);
-  // An uploaded file that is not `shasum -a 256` output is a format error (BC §2): strict builds
+  const checked = readChecksum(text, dmg.name);
+  const published = 'sha256' in checked ? checked.sha256 : null;
+  // An uploaded file that gives no SHA-256 for the DMG is a format error (BC §2): strict builds
   // stop, others keep going and the reader hides the SHA line with a warning. A missing asset is
   // not an error and returned `null` above.
-  if (!published && env.RELEASE_STRICT === '1')
+  if ('problem' in checked && env.RELEASE_STRICT === '1')
     throw new ReleaseError(
       'bad-response',
-      `.dmg.sha256 of ${release.tag_name} is not a SHA-256 checksum`,
+      `.dmg.sha256 of ${release.tag_name} is not usable: ${checked.problem}`,
     );
   const digest = assetDigest(dmg);
   if (published && digest && published !== digest) {
