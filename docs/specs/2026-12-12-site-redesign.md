@@ -1,6 +1,6 @@
 # Site redesign (v7): implementation spec
 
-> **Status: Ready** (2026-12-12, declared by the author of this spec; the design and the nine decisions in "Decisions in play" are the owner's). Five questions need the owner: Q2 before step 0.10, the other four before the launch steps 5.4 and 5.5. Every other step starts on defaults that can be changed. **Steps 0.3 (PR #9), 0.2 (the update feed, PR #8) and 0.1 (the redesign documents, PR #10) are merged, all on 2026-12-13. Steps 0.4, 0.7 and 0.9 are current; 0.4 and 0.9 are in this pull request, 0.7 follows.** See also "What the owner has to do, and when".
+> **Status: Ready** (2026-12-12, declared by the author of this spec; the design and the nine decisions in "Decisions in play" are the owner's). Five questions need the owner: Q2 before step 0.10, the other four before the launch steps 5.4 and 5.5. Every other step starts on defaults that can be changed. **Steps 0.3 (PR #9), 0.2 (the update feed, PR #8), 0.1 (the redesign documents, PR #10) and 0.4 and 0.9 (preview deploys and the token pipeline, PR #11) are merged, all on 2026-12-13. Step 0.5 is in PR #12; step 0.7 is current.** See also "What the owner has to do, and when".
 >
 > **Supersedes:** [`docs/specs/2026-11-06-landing-page.md`](2026-11-06-landing-page.md), partially: its design, sitemap, page structure, copy and phasing. Its claims and release rules still apply where this spec does not change them.
 >
@@ -149,6 +149,8 @@ Each page SHALL be served with one CSP that contains only that page's script has
 
 - WHEN any published page or an unknown URL is requested from the deployed site THEN the response has exactly one `content-security-policy` header and the browser reports no violation.
 - WHEN the generated file would exceed 100 rules or 2,000 characters in a line THEN the build fails.
+- WHEN the export lacks `404.html`, the root `index.html` or a registry page, or has a page below `/_next/static/`, `/icons/` or `/og/`, THEN the build fails.
+- **Exception, accepted by the orchestrator (technical decision, 2026-12-18; the owner can reverse it):** a page URL with a percent-encoded character and a trailing slash (`/%65n/`, `/pl%2Flegal/`) answers 200 under the 404 page's policy, which is stricter, so the browser blocks that page's scripts and reports violations. The page is shown but not interactive (theme control, hydration). Cloudflare matches `_headers` against the path as sent, and the fallback is not shipped for this. Measured by `tests/e2e/seo.spec.ts`; see "Known limit" in [ADR 0003](../decisions/0003-csp-per-page.md).
 
 Frozen by: `tests/unit/headers.test.ts`, `tests/unit/postbuild.test.ts`, `tests/e2e/seo.spec.ts`
 
@@ -1046,7 +1048,7 @@ Every step is one or more commits that cite its number. Steps are pushed as one 
 - **Files:** `scripts/postbuild.mjs`, `scripts/lib/headers.mjs`, `scripts/serve.mjs`, `docs/decisions/0003-csp-per-page.md`, BC §4.
 - **Tests:** `headers.test.ts`, `postbuild.test.ts` with a 66-page fixture, `seo.spec.ts` (no violation on any page).
 - **Depends on:** 0.3, 0.4.
-- **Done when:** on the **deployed preview**, a page and an unknown URL each answer with exactly one CSP and the browser reports no violation, and `/` answers 302 to `/en/`. If not, this step ships the fallback.
+- **Done when:** on the **deployed preview**, a page and an unknown URL each answer with exactly one CSP and the browser reports no violation, and `/` answers 302 to `/en/`. If not, this step ships the fallback. (It passed. The exception for percent-encoded page URLs in R5 was accepted instead of shipping the fallback.)
 - **Covers:** R5.
 
 #### Step 0.6: Page registry, Polish slugs, route folders (risk-high)

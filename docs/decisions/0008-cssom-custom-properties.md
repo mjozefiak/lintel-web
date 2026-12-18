@@ -8,9 +8,9 @@ The repository rule is "no inline `style` attributes anywhere". v7 moves Hum's e
 
 ## Decision
 
-This is an exception to the **repository rule**, not a change to the CSP. There is no `'unsafe-inline'`, no new source and no loosening under `BACKWARD_COMPATIBILITY.md` §4. As enforced today, the protected style rule is zero `style=` in served HTML (`tests/e2e/seo.spec.ts:97`), and that does not change. Style set through CSSOM at run time is already exempt for the route announcer; this extends that class of exemption to Hum.
+This is an exception to the **repository rule**, not a change to the CSP. There is no `'unsafe-inline'`, no new source and no loosening under `BACKWARD_COMPATIBILITY.md` §4. As enforced today, the protected style rule is zero `style=` in served HTML (the test "covers every inline script with a CSP hash and has no inline style attributes" in `tests/e2e/seo.spec.ts`), and that does not change. Style set through CSSOM at run time is already exempt for the route announcer; this extends that class of exemption to Hum.
 
-- **Served HTML stays at zero `style=` attributes.** `tests/e2e/seo.spec.ts:97` keeps checking it.
+- **Served HTML stays at zero `style=` attributes.** That test keeps checking it.
 - **The hydrated DOM may carry `style` only on Hum's SVG,** set through `style.setProperty` / `removeProperty`, and only for `--lx`, `--ly`, `--amp` and `--bd`. An empty `style` attribute left after removal is allowed. The browser test gets exactly this allow-list (step 1.6); the route announcer exception stays.
 - Still forbidden: `style=""` in markup or strings of HTML, `setAttribute('style', …)`, `cssText`, injected `<style>` elements, and setting ordinary properties (such as `transform` or `animation-play-state`) from script.
 

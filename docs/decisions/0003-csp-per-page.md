@@ -17,7 +17,8 @@ Cloudflare Pages sends the same root `404.html` for any unknown path, so its pol
 - The directives do not change, only the list of hashes. There is no `'unsafe-inline'`, no `'unsafe-eval'` and no new origin. This is a tightening under `BACKWARD_COMPATIBILITY.md` §4.
 - The build fails above 100 rules or above 2,000 characters in a line, and warns from 90 rules. Cloudflare itself skips what is over the limit without failing the deploy.
 - The build fails on an HTML file that is neither an `index.html` nor the root `404.html`. Cloudflare serves `x.html` at `/x`, where no page rule would match.
-- The build fails when the export lacks `404.html` or a page of the registry (`lib/pages.ts`). A page without inline scripts is still valid.
+- The build fails when the export lacks `404.html`, the root `index.html` or a page of the registry (`lib/pages.ts`). Without the root `index.html`, `/` would get the 404 policy and no cache rule. A page without inline scripts is still valid.
+- The build fails on a page below a static folder that has its own `Cache-Control` rule (`/_next/static/`, `/icons/`, `/og/`; the list is `STATIC_FOLDERS` in `scripts/lib/headers.mjs`). Such a page would match its page rule and the folder's rule, and Cloudflare would join two `max-age` values.
 
 `parseHeaders` and `headersFor` (`scripts/lib/headers.mjs`) model the `!` rule, so `scripts/serve.mjs` and the tests see the same headers.
 
@@ -71,11 +72,15 @@ Cloudflare decodes a path to find the file, but matches `_headers` and `_redirec
 - A rule with a bare `%` before a placeholder or a splat matched nothing. `wrangler pages dev` does apply such rules, so it is no proof here.
 - A whole-segment placeholder does match an encoded segment: the rule `/q8/:x/` answered a request for `/q8/%6C/` with a 302. It also matches the page's plain address, so it cannot be used without an exemption for every real page.
 
+**Consequence.** What the visitor loses is interactivity, not only the scripts: the theme control does not respond, a saved light theme is not applied (the page stays dark), and React cannot hydrate (error #412 in Chromium). The page text is shown. Measured on the deployed preview of `b7de44f` against production, which still had one policy: `/en/` had no violation and the theme switched, while `/%65n/` had 7 violations, `/pl%2Flegal/` and `/pl/legal%2F` 4 each, and the theme did not switch.
+
+**Decision (2026-12-18).** The limit is accepted by the orchestrator (technical decision, 2026-12-18; the owner can reverse it). It is a tightening, not a loosening: the policy is too strict there, never too loose. The two other ways, the fallback (option 2) and a Pages Function or a zone rule (option 3), are not done. The limit is measured, not hidden: `tests/e2e/seo.spec.ts` (`@deployed`) checks that these URLs answer 200 with exactly one policy, equal to the 404 page's and without `'unsafe-inline'`, show the page's `h1` and report violations. If someone lifts the limit, that test fails and is rewritten to "no violation". Reversing the decision means doing option 2 or 3 and writing a new ADR.
+
 A broader header rule would have to allow the scripts of several pages, which loosens the CSP. Considered and not tried: a `200` self-rewrite for each real page, then a redirect for every other slashed path; if an exemption did not apply, that page would redirect in a loop. What could work, each needing its own decision: the fallback above (no inline payload, so one policy fits all pages), or a Pages Function or a zone rule that redirects to the decoded URL.
 
 ## Deployed regression test
 
-The `csp` job of `preview.yml` repeats this check for every pull request. After the upload it runs the tests tagged `@deployed` in `tests/e2e/seo.spec.ts` against the preview of that commit (`E2E_BASE_URL`): every page of the registry in both locales, an unknown URL, the redirects and repeated slashes. It compares each served policy with the hashes in the uploaded export and fails on any violation in the browser. It has no secrets. When nothing was uploaded (no Cloudflare secrets), it is skipped.
+The `csp` job of `preview.yml` repeats this check for every pull request. After the upload it runs the tests tagged `@deployed` in `tests/e2e/seo.spec.ts` against the preview of that commit (`E2E_BASE_URL`): every page of the registry in both locales, an unknown URL, the redirects, repeated slashes and the percent-encoded page URLs of the known limit. It compares each served policy with the hashes in the uploaded export and fails on any violation in the browser. It has no secrets. When nothing was uploaded (no Cloudflare secrets), it is skipped.
 
 ## Consequences
 
