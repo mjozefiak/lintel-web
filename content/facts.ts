@@ -20,9 +20,10 @@ export const facts = [
     id: 'meeting-length',
     value: '3',
     unit: 'h',
-    source: 'app repo .ai/specs/2026-11-03-meeting-notes.md, assumptions (a meeting up to 3 hours)',
-    measuredOn: '2026-11-03',
-    note: 'Design assumption of the spec, not a measured limit.',
+    source:
+      'app v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701), Sources/MeetingsPlugin/Recording/MeetingSessionTypes.swift:118 (MeetingSessionLimits.maximumDuration, the recording ends by itself), Tests/MeetingsPluginTests/Recording/SessionTests.swift:401-415 (the limit, with a shortened value)',
+    measuredOn: '2026-12-18',
+    note: 'The recording limit in code, not a promise that every step works at that length: speaker separation is skipped above 90 minutes (Diarizer.swift:34) and nothing is measured at 3 h (docs/perf.md).',
   },
   {
     id: 'audio-sources',
@@ -39,9 +40,10 @@ export const facts = [
   {
     id: 'uploads',
     value: '0',
-    source: 'docs/specs/2026-11-06-landing-page.md, decision D4 (local models only in v1)',
-    measuredOn: '2026-11-06',
-    note: 'Holds by default; connecting other models is planned and will be opt-in.',
+    source:
+      'app v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701), Tests/MeetingsPluginTests/Notes/ProviderNotesTests.swift:27 and Tests/DictationPluginTests/ProviderSourceSettingsTests.swift:37 (no provider is chosen by default, so nothing is sent), CHANGELOG.md:16',
+    measuredOn: '2026-12-18',
+    note: "Holds by default. A cloud model for notes or dictation tidying is the user's choice in Settings and receives text, never audio.",
   },
   {
     id: 'panel-open',
