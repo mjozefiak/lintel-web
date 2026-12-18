@@ -63,6 +63,55 @@ describe('claims', () => {
   });
 });
 
+describe('copy about models and privacy', () => {
+  // Cloud models for notes and dictation tidying exist since v0.1.0-beta.2 (CHANGELOG.md:16, :33).
+  // The page may not go back to "only local models", "other models are planned" or "never".
+  const faqItem = (index: number) =>
+    claims.filter((c) => c.key === 'faq.items' && c.items?.includes(index));
+
+  it('covers the audio and model-choice FAQ answers with a shipped claim', () => {
+    for (const index of [0, 3]) {
+      const covering = faqItem(index);
+      expect(covering.length, `faq item ${index} has no claim`).toBeGreaterThan(0);
+      for (const claim of covering)
+        expect(claim.status, `${claim.id} on item ${index}`).toBe('shipped');
+    }
+  });
+
+  it('keeps the planned FAQ claim on the plugin catalog, not on models', () => {
+    const planned = claims.filter((c) => c.key === 'faq.items' && c.status === 'planned');
+    expect(planned.length).toBeGreaterThan(0);
+    for (const claim of planned) {
+      for (const index of claim.items ?? []) {
+        expect(en.faq.items[index]?.question, claim.id).toMatch(/plugin/i);
+      }
+    }
+  });
+
+  it('does not call cloud models planned or promise that nothing is ever sent or saved', () => {
+    const stale =
+      /planned|w planach|only local|tylko modeli lokalnych|today lintel uses|never saved|nigdy się nie zapisują|every dictation|każde dyktowanie|once the notes are done|gdy notatki są gotowe/i;
+    for (const [name, messages] of Object.entries(catalogs)) {
+      const faq = messages.faq.items.filter(
+        (_, index) => !faqItem(index).some((c) => c.status === 'planned'),
+      );
+      const text = JSON.stringify({ ...messages, faq: { items: faq } });
+      expect(text.match(stale), name).toBeNull();
+    }
+  });
+
+  it('says that a cloud model gets text and never the audio', () => {
+    expect(en.privacy.items[1]?.text).toMatch(
+      /cloud model[^.]*\. Then text goes to it, never audio/,
+    );
+    expect(pl.privacy.items[1]?.text).toMatch(
+      /model w chmurze[^.]*\. Wtedy trafia do niego tekst, nigdy dźwięk/,
+    );
+    expect(en.faq.items[0]?.answer).toMatch(/never the audio/);
+    expect(pl.faq.items[0]?.answer).toMatch(/nigdy dźwięk/);
+  });
+});
+
 describe('copy limits', () => {
   it('has a manifesto short enough for the generated per-word delays', () => {
     for (const [name, messages] of Object.entries(catalogs)) {
