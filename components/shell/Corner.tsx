@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type ComponentProps, type MouseEvent } from 'react';
+import { useEffect, useRef, type ComponentProps, type MouseEvent, type ReactNode } from 'react';
 import { UpIcon } from '@/components/ui/icons';
 import { mayMove } from '@/lib/visible';
 
@@ -27,11 +27,12 @@ const overlap = (a: DOMRect, b: DOMRect) =>
   a.bottom + RING > b.top;
 
 /**
- * The round back-to-top button in the corner of the screen, with the seat that Hum takes in step 1.8. Focus
- * scrolls clear of it (`scroll-padding-bottom` in `styles/shell.css`). When the page is then scrolled until
- * the button would cover the element with the focus, the button steps aside.
+ * The round back-to-top button in the corner of the screen, with the seat that Hum takes (`journey.ts`).
+ * The seat is empty unless the page puts Hum in it from the start (`seat`). Focus scrolls clear of the button
+ * (`scroll-padding-bottom` in `styles/shell.css`). When the page is then scrolled until the button would
+ * cover the element with the focus, the button steps aside.
  */
-export function Corner({ label }: { label: string }) {
+export function Corner({ label, seat }: { label: string; seat?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const corner = ref.current;
@@ -66,7 +67,9 @@ export function Corner({ label }: { label: string }) {
   return (
     <div className="corner" ref={ref}>
       <TopLink className="corner-button" aria-label={label} />
-      <div id="corner-seat" className="corner-seat" aria-hidden="true" />
+      <div id="corner-seat" className="corner-seat" aria-hidden="true">
+        {seat}
+      </div>
       <span className="corner-arrow" aria-hidden="true">
         <UpIcon />
       </span>

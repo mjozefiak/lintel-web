@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { footer, shellText } from '@/content/nav';
 import type { PageId } from '@/content/pages';
 import type { Locale } from '@/lib/i18n';
@@ -11,16 +12,19 @@ import { ThemeControl } from './ThemeControl';
 /**
  * The footer of every v7 page, the last element before `Boot`. Needs `styles/shell.css`. It links every
  * published page, so each can be reached without JavaScript (R16), and holds the only motion control of the
- * page. `columns` is for the test page, which shows them all.
+ * page. `columns` is for the test page, which shows them all. `cornerSeat` is Hum, for a page that has no
+ * other seat for it (`CornerHum` in `components/hum/Seat.tsx`).
  */
 export function Footer({
   locale,
   page,
   columns = visibleFooter(),
+  cornerSeat,
 }: {
   locale: Locale;
   page: PageId;
   columns?: typeof footer;
+  cornerSeat?: ReactNode;
 }) {
   return (
     <footer className="foot">
@@ -68,7 +72,7 @@ export function Footer({
           <p>{shellText.credMarks[locale]}</p>
         </div>
       </div>
-      <Corner label={shellText.toTop[locale]} />
+      <Corner label={shellText.toTop[locale]} seat={cornerSeat} />
     </footer>
   );
 }
