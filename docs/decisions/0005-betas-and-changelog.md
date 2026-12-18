@@ -1,25 +1,27 @@
 # ADR 0005: Beta releases are the release source; changelog from the release
 
-Status: accepted (owner decision of 2026-12-12: a beta pre-release counts as shipped). **Step 0.2 (PR #8, 2026-12-13) delivered the selection rule and the update feed:** `lib/release.ts:104-116` reads the newest published release, pre-releases included, and the feed follows the same rule (`scripts/lib/releases.mjs`). Still open: the "Beta" label and the changelog data (step 0.10 of the [redesign spec](../specs/2026-12-12-site-redesign.md)) and the changelog page (step 3.3).
+Status: accepted. Steps 0.2 and 0.10 of the [redesign spec](../specs/2026-12-12-site-redesign.md) implement release selection and changelog data. Step 3.3 builds the page.
 
 ## Context
 
-The public builds are betas. `BACKWARD_COMPATIBILITY.md` §2 says the site reads the latest "non-prerelease" release, and SHAPE and BRIEF left open whether a beta counts for claims (`docs/redesign/BRIEF.md:96`, `docs/redesign/SHAPE-v6.md:521`). Owner decision 4 settles both.
+The first public builds are betas. The owner confirmed on 2026-12-12 that a published beta counts as shipped.
 
 ## Decision
 
-- The download is the newest **published** GitHub release that has a `.dmg`: drafts excluded, pre-releases included. The update feed uses the same selection rule, so a download is never older than what the feed offers. The rule lives in `scripts/lib/releases.mjs`; step 0.2 (PR #8, 2026-12-13) merged it with the feed.
+- The download uses the newest published GitHub release with an uploaded `.dmg`, including pre-releases and excluding drafts. `scripts/lib/releases.mjs` orders the fetched pages together by publication date. The update feed starts its search at the download release and can fall back to an older release.
+- A build looks the releases up once: `scripts/lookup-release.mjs` runs before `next build`, makes every request the download and the feed need, and writes the git-ignored `.release/selection.json`, which `lib/release.ts` and `scripts/lib/appcast.mjs` only read, so both see the same release. The script loads `.env*` files as Next does; `postbuild` reads the shell environment only.
+- `postbuild` publishes the feed only next to the download the pages rendered. Each lookup writes a random build id; `lib/release.ts` appends the id, version and download URL it rendered to `.next/release-rendered.jsonl` (`next build` empties `.next` under a lock), and `postbuild` compares every line with the selection. A file replaced during the build (another build, `pnpm dev`), another version or URL, or a download on the snapshot while the selection names a release fails a strict build; without strict mode no `/appcast.xml` is written and a warning is printed.
+- Both readers check the selection file field by field, the feed bytes against their recorded size and SHA-256. An invalid file counts as missing.
 - A claim can be `shipped` when its feature is in a published release, betas included, **and** someone has checked it there (`verifiedIn`). Claims such as `no-bot` and `speakers` still need that check.
-- A pre-release is labelled "Beta" (step 0.10). This is a default, not an owner decision (spec open question Q2).
-- The changelog page is built from the release's `CHANGELOG.md` asset, without rendering raw HTML. A changelog that cannot be read gives an empty state and never fails a build (step 0.10 for the data, step 3.3 for the page).
+- A pre-release is labelled "Beta" in both locales. Step 0.10 ships the v7 default while Q2 remains open.
+- The changelog uses the selected download release’s uploaded `CHANGELOG.md` asset. The parser emits headings, lists, bold, code, HTTPS links and plain text. An unreadable changelog yields an empty state and a warning, including in strict mode.
 
 ## Consequences
 
-- `BACKWARD_COMPATIBILITY.md` §2 changes. The asset contract (one `*.dmg`, one `*.dmg.sha256`, matched by pattern; a missing checksum hides the SHA line) does not.
-- The site also reads `CHANGELOG.md`, which is additive.
+- `BACKWARD_COMPATIBILITY.md` §2 records the download and feed relationship and the changelog asset. The download expects one `*.dmg` and one `*.dmg.sha256`, matched by pattern. A missing checksum hides the SHA line.
 - This replaces the ADR number "0003" that `SHAPE-v6.md:489` gave this decision.
 
 ## Open questions
 
-- **Q2 (needed by step 0.10, which ships the label).** Show "Beta"? The `feat/appcast-feed` branch (merged in step 0.2, PR #8) recorded an owner decision of 2026-11-21 that pre-releases get **no** label; the spec labels them because v7, which shows "Beta", was accepted later. Step 0.10 starts with the label. Step 0.2 removed the branch's words about "no beta label" from `BACKWARD_COMPATIBILITY.md` §2, so that the protected text does not settle the question. Also open: once a stable release exists, offer the newest stable one or the newest of any kind (default: any kind, as the feed). The app's decision D17 wants the newest stable one. That would break the protected rule that the button and the feed choose releases the same way, so it needs an owner decision to change the rule or to let the two differ.
+- **Q2.** Confirm the Beta label and choose which release to offer once a stable version exists. The site currently offers the newest published release with an uploaded DMG. Offering stable downloads alongside a newer beta feed changes the protected rule in BC §2 and needs an owner decision.
 - **Q1** (does the "official release" of the launch have to be stable?) is in [ADR 0010](0010-shown-as-available-and-launch-gate.md).
