@@ -15,11 +15,11 @@ Skróty używane w cytatach:
 
 1. **Etap 1 (start):** 35 pozycji natywnie (rdzeń akcji P1–P4, fundamenty bez F7, Zapier, endpoint, Webhooks, llama.cpp, Ollama, LM Studio, Claude, Gmail, Google Calendar, Apple Calendar, Apple Mail, Apple Reminders, Linear, Jira, Zoom, Teams). To **154–290 dni** według progów S/M/L z ALS.
 2. Na starcie działa 39 z 49 nazw: 17 natywnie, 5 przez endpoint, 17 przez Zapier lub webhook. Pozostałe 10 ma plakietkę „W planach”. Etap 2 to 24 pozycje (60–132 dni), etap 3 to 10 pozycji (52–96 dni). Nie proponuję usuwania żadnej nazwy. Suma 266–518 się zgadza.
-3. Ścieżka krytyczna etapu 1 jest ta sama co w ALS: F2 → F3 → F5 → F6 → Zapier → F11, 49–83 dni robocze (ok. 10–17 tygodni przy 4 torach). Po drodze są cztery warunki zewnętrzne: właścicielska część kroku 0.3 aplikacji (Zapier), plik 0.2b na żywo przed wydaniem F5, weryfikacja Google (ok. 4 tygodnie, wymaga żywej strony głównej i strony prywatności) oraz odpowiedź Anthropic (zapasowo klucz API).
+3. Ścieżka krytyczna etapu 1 jest ta sama co w ALS: F2 → F3 → F5 → F6 → Zapier → F11, 49–83 dni robocze (ok. 10–17 tygodni przy 4 torach). Po drodze są cztery warunki zewnętrzne: właścicielska część kroku 0.3 aplikacji (Zapier), plik 0.2b na żywo przed wydaniem F5, weryfikacja Google (ok. 4 tygodnie, wymaga żywej strony głównej i strony prywatności) oraz odpowiedź Anthropic (zapasowo klucz API). **Zmiana (2026-12-15, 2026-12-18):** odpowiedź Anthropic nie jest już warunkiem, patrz Q7 niżej; strona prywatności wychodzi wcześniej, zaraz po ALT-03 (Q3).
 4. Z drogi etapu 1 schodzą weryfikacja Microsoftu, listing Slacka, Salesforce i odpowiedź OpenAI w sprawie konta.
 5. **Statusy na stronie: rekomenduję B1.** Każda nazwa ma swoją plakietkę: Natywnie, Przez Zapier, Przez webhook, Przez endpoint albo W planach. Potrzebny jest nowy status `coming`, który nie blokuje `SITE_LIVE`. To zmiana BC §5 i ADR 0010.
 6. Zdanie „nic nie wychodzi, dopóki nie klikniesz” nie jest prawdą dla połączenia „Zapier suggestions”: nazwy aplikacji i akcji trafiają do Zapiera przed kliknięciem (AS:344, :362). Dlatego w etapie 1 proponuję tylko tryb managed.
-7. **Strona: 24 PR-y etapowe zamiast 46.** Każdy krok risk-high (0.2b, 0.5, 0.6, 0.8, 2.7b, 5.5) dostaje własny PR. Wariant alternatywny ma 13 większych PR-ów.
+7. **Strona: 24 PR-y etapowe zamiast 46.** Każdy krok risk-high (0.2b, 0.5, 0.6, 0.8, 2.7b, 5.5) dostaje własny PR. Wariant alternatywny ma 13 większych PR-ów. **Zmiana (2026-12-15):** właściciel wybrał wariant z 13 PR-ami (ALT-01…ALT-13), patrz Q10.
 8. Na A/B nie czekają PR-01 do PR-05, PR-09 i PR-10, czyli faza 0 bez 0.7 i 0.8 oraz powłoka bez 1.5. Idą w kolejności zależności od mergu #8 (0.2). PR-06 (0.2b) rusza, gdy aplikacja poda adresy przekierowań. Decyzja A/B jest potrzebna przed PR-07 (krok 0.7), bo od 0.7 zależy 2.1, a od 2.1 wszystkie strony.
 9. Zależności między repozytoriami: PR-14 (2.7) i PR-16 (3.1) muszą być na żywo przed zgłoszeniem do Google, a PR-06 (0.2b) przed wydaniem aplikacji z F5.
 
@@ -111,6 +111,13 @@ Kolumna „Natywnie w” podaje etap, w którym liczony jest nakład.
 | 69  | P10 Kontrola wydania              | S       | Etap 1 natywnie                      | 1          | ALS:483–487                                                                                                                                                   |
 
 P8 nie jest jedną z 69 pozycji i nie jest liczony (ALS:471, ALS:608).
+
+**Zmiany po odpowiedziach właściciela (2026-12-15, 2026-12-18), do pozycji w tabeli powyżej:**
+
+- **12 llama.cpp:** strona mówi „48 GB”, nie „32 GB”, dopóki nie ma udanego testu na Macu z 32 GB (2026-12-18). Zdanie „Mac poniżej 32 GB nie dostaje akcji lokalnie” opisuje próg w kodzie (`LLMModelCatalog.swift`) i się nie zmienia; zmienia się to, co obiecuje strona.
+- **16 Claude:** bez pytania do Anthropic. Trasa przez `claude` CLI użytkownika (jego własne konto) i trasa klucza API wychodzą razem; „czeka na odpowiedź Anthropic” nie obowiązuje (Q7).
+- **30 Google Meet:** podpowiedź nagrywania (#264) wchodzi do etapu 1, nie do etapu 2 (Q8). Tekst na stronie nie musi być zawężony.
+- **38 Jira:** tylko Jira Cloud. Data Center jest w etapie 2 (Q4).
 
 **Liczba nazw na stronie w dniu startu (49):** 17 natywnie, w tym Google Meet jako przechwytywanie, 5 przez endpoint, 17 przez Zapier lub webhook, 10 z plakietką „W planach”. Te 10 to MLX, OpenCode, Mistral, xAI Grok, DeepSeek, Perplexity, Azure OpenAI, Things, Obsidian i MCP.
 
@@ -317,6 +324,8 @@ Przy starcie etapami zdanie „wszystkie nazwy są dostępne” przestaje być p
 
 ### C.2 Wariant rekomendowany: 24 PR-y
 
+> **Zmiana (2026-12-15):** właściciel wybrał wariant alternatywny z C.4 (13 PR-ów, ALT-01…ALT-13). Ta lista zostaje jako opis kroków. Strona prywatności (krok 3.1) wychodzi zaraz po ALT-03 (2026-12-18).
+
 | PR    | Nazwa                                     | Kroki                   | Zależy od                                       | Ryzyko                                                          | Rozmiar (pliki)                                             | Blokada A/B                                          | Równolegle z                                                                   |
 | ----- | ----------------------------------------- | ----------------------- | ----------------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------ |
 | PR-01 | Dokumenty v7                              | 0.1                     | #8 (0.2)                                        | Niskie, ale ogromny diff (przegląd po katalogach, BL:653)       | 1730 plików, +104 082 / −19 linii (`origin/main...667ffc9`) | Nie                                                  | Brak                                                                           |
@@ -357,6 +366,8 @@ Przy starcie etapami zdanie „wszystkie nazwy są dostępne” przestaje być p
 
 ### C.4 Wariant alternatywny: 13 większych PR-ów
 
+> **Wybrany przez właściciela (2026-12-15, Q10).** Zmiana z 2026-12-18: strona prywatności (krok 3.1, w tabeli w ALT-09) wychodzi wcześniej, zaraz po ALT-03, jako osobny PR, bo weryfikacja Google potrzebuje jej adresu.
+
 Tu kroki risk-high są w środku większych PR-ów, każdy jako osobny commit z osobnym niezależnym przeglądem. Wyjątek to 0.2b, które zostaje osobno ze względu na czas zależny od aplikacji.
 
 | PR     | Nazwa                                     | Kroki                             | Zależy od                                | Ryzyko                                                                                                 | Rozmiar (pliki)             | Blokada A/B | Równolegle z   |
@@ -391,6 +402,26 @@ Tu kroki risk-high są w środku większych PR-ów, każdy jako osobny commit z 
 8. **Google Meet:** w etapie 1 zawężamy tekst o podpowiedzi nagrywania, a jej budowę przesuwamy do etapu 2? To zmienia domyślną odpowiedź na Q6 (ALS:543). _Domyślnie: tak._
 9. **Dowody dla tras.** Czy dla nazwy „Przez Zapier” wystarczy źródłowy fakt (strona aplikacji w katalogu Zapiera, data sprawdzenia) i jeden nagrany przebieg samego Zapiera, bez kont testowych u 15 dostawców? Czy dla „Przez endpoint” wystarczy jeden nagrany przebieg na dostawcę (5 kluczy API)? _Domyślnie: tak i tak._
 10. **PR-y strony:** wariant rekomendowany (24 PR-y) czy alternatywny (13)? _Domyślnie: rekomendowany._
+
+### Odpowiedzi właściciela (2026-12-15, ze zmianami do 2026-12-18)
+
+„Domyślnie” w pytaniach wyżej to była propozycja. Decyzje są takie:
+
+1. **Q1:** tak, podział A.
+2. **Q2:** tak, model plakietek B1 i nowy status `coming`.
+3. **Q3:** tak, nie wstrzymujemy startu: jeśli weryfikacja Google się spóźni, Gmail i Google Calendar idą z plakietką „Przez Zapier”. Do Google nic jeszcze nie wysłano. Instrukcję zgłoszenia przygotowuje agent, a wysyła właściciel, gdy strona działa. Strona prywatności wychodzi wcześniej, zaraz po ALT-03 (2026-12-18); jej treść właściciel zobaczy przed publikacją.
+4. **Q4:** tak, Jira natywnie w etapie 1, **tylko Jira Cloud**; Jira Data Center w etapie 2.
+5. **Q5:** tak, Slack natywnie dopiero w etapie 2.
+6. **Q6:** tak, w etapie 1 Zapier tylko w trybie managed.
+7. **Q7:** **inaczej niż w pytaniu.** Claude działa przez `claude` CLI użytkownika (jego własne konto) oraz przez klucz API; trasa klucza API powstaje i tak. Nie zadajemy pytania do Anthropic i nie czekamy na odpowiedź, więc tekst „Through your own Claude account” zostaje.
+8. **Q8:** **inaczej niż w pytaniu.** Podpowiedź nagrywania dla Google Meet (#264) jest w etapie 1, nie przesuwamy jej do etapu 2. Domyślna odpowiedź na Q6 w ALS (ALS:543) zostaje.
+9. **Q9:** tak, minimalne dowody dla tras (jeden nagrany przebieg Zapiera i po jednym na dostawcę endpointu).
+10. **Q10:** **inaczej niż w domyślnej odpowiedzi.** Wariant z 13 PR-ami (ALT-01…ALT-13), nie 24.
+
+Inne decyzje z 2026-12-18, które dotyczą tego dokumentu:
+
+- **Model na Macu:** strona mówi „48 GB”, nie „32 GB”, dopóki nie ma udanego testu na Macu z 32 GB. Poprawione w `APP-LAUNCH-SCOPE.md` (zdania o tym, co obiecuje strona); opis działania kodu (`LLMModelCatalog.swift`) bez zmian. W `docs/specs/2026-12-12-site-redesign.md` (linie 599 i 1191) i `docs/redesign/BACKLOG.md` (linia 636) nadal stoi „32 GB”; nie zmieniałem ich w tym PR-ze.
+- **Kolejność:** strona prywatności zaraz po ALT-03 (Q3).
 
 ## Czego nie sprawdziłem
 
