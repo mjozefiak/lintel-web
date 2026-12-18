@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { publishedPages } from '@/content/pages';
+import { locales } from '@/lib/i18n';
+import { pathFor } from '@/lib/seo';
 import {
   HEADERS_LIMITS,
   buildCsp,
@@ -10,6 +13,7 @@ import {
   inlineScriptHashes,
   inlineScripts,
   parseHeaders,
+  parseRedirects,
   scriptHash,
   securityTxt,
 } from '../../scripts/lib/headers.mjs';
@@ -197,6 +201,30 @@ describe('_headers', () => {
 describe('redirects and security.txt', () => {
   it('redirects the root to English with a 302', () => {
     expect(buildRedirects()).toContain('/ /en/ 302');
+  });
+
+  it('sends every old Polish legal address to its new address with a 301', () => {
+    expect(pathFor('pl', 'legal')).toBe('/pl/informacje-prawne/');
+    expect(parseRedirects(buildRedirects())).toEqual([
+      { from: '/', to: '/en/', status: 302 },
+      { from: '/pl/legal', to: pathFor('pl', 'legal'), status: 301 },
+      { from: '/pl/legal/', to: pathFor('pl', 'legal'), status: 301 },
+      { from: '/pl/legal/index', to: pathFor('pl', 'legal'), status: 301 },
+      { from: '/pl/legal/index.html', to: pathFor('pl', 'legal'), status: 301 },
+    ]);
+  });
+
+  it('never redirects a published page, and always to one', () => {
+    const published = publishedPages.flatMap((p) => locales.map((l) => pathFor(l, p.id)));
+    for (const { from, to } of parseRedirects(buildRedirects())) {
+      expect(published, from).not.toContain(from);
+      expect(published, to).toContain(to);
+    }
+  });
+
+  it('refuses redirect syntax that the local server does not follow', () => {
+    for (const line of ['/a/* /b/ 301', '/a/:id /b/ 301', '/a /b/', '/a /b/ 200', 'a /b/ 301'])
+      expect(() => parseRedirects(`${line}\n`), line).toThrow('line 1');
   });
 
   it('writes an RFC 9116 file with Contact, an Expires under a year and a canonical URL', () => {

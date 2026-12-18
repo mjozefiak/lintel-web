@@ -1,5 +1,6 @@
-import { notFound } from 'next/navigation';
-import '../demos.css';
+import type { Metadata } from 'next';
+import '@/app/globals.css';
+import '@/app/demos.css';
 import { JsonLd } from '@/components/JsonLd';
 import { Footer } from '@/components/Footer';
 import { Nav } from '@/components/Nav';
@@ -11,14 +12,34 @@ import { Install } from '@/components/sections/Install';
 import { Manifesto } from '@/components/sections/Manifesto';
 import { Privacy } from '@/components/sections/Privacy';
 import { Stats } from '@/components/sections/Stats';
-import { getMessages, isLocale } from '@/lib/i18n';
+import { getMessages, type Locale } from '@/lib/i18n';
 import { homeGraph } from '@/lib/jsonld';
 import { getRelease } from '@/lib/release';
+import { pageMetadata } from '@/lib/seo';
 import { siteUrl } from '@/lib/site';
 
-export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
-  if (!isLocale(locale)) notFound();
+/** The old home page (design v5). Step 2.7 replaces it. */
+export function homeRoute(locale: Locale) {
+  return {
+    generateMetadata: () => homeMetadata(locale),
+    Page: () => <HomePage locale={locale} />,
+  };
+}
+
+function homeMetadata(locale: Locale): Metadata {
+  const messages = getMessages(locale);
+  return pageMetadata({
+    locale,
+    page: 'home',
+    title: messages.meta.title,
+    description: messages.meta.description,
+    siteName: messages.nav.brand,
+    imageAlt: messages.meta.title,
+    env: process.env,
+  });
+}
+
+async function HomePage({ locale }: { locale: Locale }) {
   const messages = getMessages(locale);
   const release = await getRelease();
   const repoUrl = `https://github.com/${release.repo}`;

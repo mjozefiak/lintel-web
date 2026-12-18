@@ -1,16 +1,18 @@
 import type { Metadata } from 'next';
 import { locales, otherLocale, type Locale } from '@/lib/i18n';
-import { pagePaths, pathFor, type PagePath } from '@/lib/pages';
+import { pathFor, type PageId } from '@/content/pages';
 import { robotsFor } from '@/lib/site';
 
 type Env = Record<string, string | undefined>;
 
-export { pagePaths, pathFor, type PagePath };
+// `pathFor` is defined once, in the page registry, so plain Node can read it too (ADR 0004); the
+// rest of the site imports it from here.
+export { pathFor };
 
 const OG_LOCALE: Record<Locale, string> = { en: 'en_US', pl: 'pl_PL' };
 
 /** Reciprocal alternates for one page: every locale, plus `x-default` pointing at English. */
-export function languageAlternates(page: PagePath): Record<string, string> {
+export function languageAlternates(page: PageId): Record<string, string> {
   return {
     ...Object.fromEntries(locales.map((l) => [l, pathFor(l, page)])),
     'x-default': pathFor('en', page),
@@ -27,7 +29,7 @@ export const THEME_COLORS = { dark: '#161310' } as const;
  */
 export function pageMetadata(args: {
   locale: Locale;
-  page: PagePath;
+  page: PageId;
   title: string;
   description: string;
   siteName: string;

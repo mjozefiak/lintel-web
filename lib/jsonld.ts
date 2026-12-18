@@ -41,7 +41,7 @@ export function homeGraph(args: {
 }): Graph {
   const { site, locale, messages, release } = args;
   const real = release.source === 'github';
-  const url = `${site}${pathFor(locale, '')}`;
+  const url = `${site}${pathFor(locale, 'home')}`;
   const org = `${site}/#organization`;
   const faq = messages.faq.items.filter((_, i) => allowedInStructuredData('faq.items', i));
   return {
@@ -107,7 +107,7 @@ export function legalBreadcrumbs(args: {
 }): WithContext<BreadcrumbList> {
   const { site, locale, home, legal } = args;
   return breadcrumbs(site, [
-    { name: home, path: pathFor(locale, '') },
+    { name: home, path: pathFor(locale, 'home') },
     { name: legal, path: pathFor(locale, 'legal') },
   ]);
 }

@@ -51,7 +51,8 @@ Direct upload projects have no deploy hook. The app repository sends a `reposito
 
 Use the `*.pages.dev` URL.
 
-- Both languages: `/en/`, `/pl/`, `/en/legal/`, `/pl/legal/`; an unknown path shows the bilingual 404 with status 404.
+- Both languages: `/en/`, `/pl/`, `/en/legal/`, `/pl/informacje-prawne/`; an unknown path shows the bilingual 404 with status 404.
+- Redirects: `curl -sI https://<preview>/pl/legal/` and the same without the final slash answer 301 with `location: /pl/informacje-prawne/`; `/` answers 302 with `location: /en/`; `/pl/vs/` is a 404.
 - `curl -sI https://<preview>/en/`: one `content-security-policy` header (not summed from several rules), `strict-transport-security`, `x-content-type-options`, `referrer-policy`, `permissions-policy` (no `cross-origin-opener-policy`, on purpose, ADR 0001), `x-robots-tag: noindex, nofollow` (preview only), long `cache-control` on `/_next/static/*`, short on HTML.
 - Browser console on every page: no CSP violations (the policy has no `unsafe-inline`; the inline scripts are allowed by hash). Locally the same check runs against `out/_headers` served by `node scripts/serve.mjs`; in CI `tests/e2e/seo.spec.ts` fails on any `securitypolicyviolation`.
 - Noindex: the `x-robots-tag` header above and every page has `<meta name="robots" content="noindex, nofollow">` and the response has no `sitemap.xml` (404); `robots.txt` disallows all. `curl -s https://<preview>/robots.txt`.

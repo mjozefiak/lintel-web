@@ -2,17 +2,30 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { type APIResponse, type Page, expect, test } from '@playwright/test';
 import {
+  MOVED_PAGES,
   buildCsp,
   headersFor,
   inlineScriptHashes,
   parseHeaders,
 } from '../../scripts/lib/headers.mjs';
 
+import { pages as registry, publishedPages } from '../../content/pages';
 import { sitemapEntries } from '../../lib/crawl';
-import { sitePaths } from '../../lib/pages';
+import { locales } from '../../lib/i18n';
+import { pathFor } from '../../lib/seo';
 
 const out = join(process.cwd(), 'out');
-const pages = sitePaths;
+// The public URLs (BC §1), written out on purpose: a moved URL has to change this table.
+const home = { en: '/en/', pl: '/pl/' };
+const legal = { en: '/en/legal/', pl: '/pl/informacje-prawne/' };
+const publicUrls = [home, legal].flatMap(({ en, pl }) => [
+  { locale: 'en' as const, url: en, other: pl, en, pl },
+  { locale: 'pl' as const, url: pl, other: en, en, pl },
+]);
+const pages: string[] = publicUrls.map((u) => u.url);
+// Old addresses that still answer: postbuild writes a stub file at each (ADR 0004), so they are built
+// output without being pages.
+const stubs: string[] = MOVED_PAGES.map(({ from }) => from);
 const read = (path: string) => readFileSync(join(out, path, 'index.html'), 'utf8');
 
 // These read the built export, so one project is enough (the other would repeat them).
@@ -20,26 +33,55 @@ test.describe('built output', () => {
   test.skip(({ isMobile }) => isMobile, 'run once');
 
   test('every page names a self canonical and the same reciprocal hreflang set', () => {
-    for (const page of pages) {
-      const html = read(page);
-      const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
-      expect(canonical, page).toBe(`https://lintelapp.com${page}`);
+    for (const { url, other, en, pl } of publicUrls) {
+      const html = read(url);
+      expect(html.match(/<link rel="canonical"/g), url).toHaveLength(1);
+      expect(html.match(/<link rel="canonical" href="([^"]+)"/)?.[1], url).toBe(
+        `https://lintelapp.com${url}`,
+      );
+      expect(html.match(/<meta property="og:url" content="([^"]+)"/)?.[1], url).toBe(
+        `https://lintelapp.com${url}`,
+      );
       const alternates = [
         ...html.matchAll(/<link rel="alternate" hrefLang="([^"]+)" href="([^"]+)"/g),
       ].map((m) => `${m[1]} ${m[2]}`);
-      const slug = page.endsWith('legal/') ? 'legal/' : '';
-      expect(alternates.sort(), page).toEqual(
-        [
-          `en https://lintelapp.com/en/${slug}`,
-          `pl https://lintelapp.com/pl/${slug}`,
-          `x-default https://lintelapp.com/en/${slug}`,
-        ].sort(),
-      );
-      // every alternate points at a page that exists in the export and links back
-      for (const m of alternates) {
-        const target = new URL(m.split(' ')[1] ?? '').pathname;
-        expect(existsSync(join(out, target, 'index.html')), target).toBe(true);
-        expect(read(target)).toContain(`rel="alternate" hrefLang="${page.slice(1, 3)}"`);
+      expect(alternates.sort(), url).toEqual([
+        `en https://lintelapp.com${en}`,
+        `pl https://lintelapp.com${pl}`,
+        `x-default https://lintelapp.com${en}`,
+      ]);
+      // the alternate in the other language is a built page that links back
+      expect(read(other), other).toContain(`href="https://lintelapp.com${url}"`);
+    }
+  });
+
+  test('links the other language and the legal page at their public URLs', () => {
+    for (const { url, locale, other } of publicUrls) {
+      const html = read(url);
+      const otherLocale = locale === 'en' ? 'pl' : 'en';
+      const language = [...html.matchAll(/<a\b[^>]*\bhrefLang="([^"]+)"[^>]*>/g)];
+      expect(language, url).toHaveLength(1);
+      expect(language[0]?.[1], url).toBe(otherLocale);
+      expect(language[0]?.[0], url).toContain(`href="${other}"`);
+      // the link names the language of the page it opens, for a screen reader
+      expect(language[0]?.[0], url).toContain(`lang="${otherLocale}"`);
+      const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
+      expect(footer, url).toContain(`href="${legal[locale]}"`);
+    }
+  });
+
+  test('sets the document language of every page and links no unpublished page', () => {
+    const unpublished = registry
+      .filter((page) => !page.published)
+      .flatMap((page) => locales.map((locale) => pathFor(locale, page.id)));
+    expect(unpublished.length).toBeGreaterThan(0);
+    for (const { url, locale } of publicUrls) {
+      const html = read(url);
+      expect(html.match(/<html\b[^>]*>/)?.[0], url).toContain(`lang="${locale}"`);
+      // Navigation, footer, the language link and every URL in the structured data (JSON-LD).
+      for (const path of unpublished) {
+        expect(html, `${url} names ${path}`).not.toContain(`"${path}"`);
+        expect(html, `${url} names ${path}`).not.toContain(`https://lintelapp.com${path}`);
       }
     }
   });
@@ -75,7 +117,7 @@ test.describe('built output', () => {
       const types = parsed
         .flatMap((d) => d['@graph'] ?? [d])
         .map((n: { '@type': string }) => n['@type']);
-      if (page.endsWith('legal/')) expect(types).toEqual(['BreadcrumbList']);
+      if (page === legal.en || page === legal.pl) expect(types).toEqual(['BreadcrumbList']);
       else
         expect(types).toEqual([
           'Organization',
@@ -89,7 +131,11 @@ test.describe('built output', () => {
 
   test('covers every inline script with a CSP hash and has no inline style attributes', () => {
     const rules = parseHeaders(readFileSync(join(out, '_headers'), 'utf8'));
-    const files = ['index.html', '404.html', ...pages.map((p) => `${p.slice(1)}index.html`)];
+    const files = [
+      'index.html',
+      '404.html',
+      ...[...pages, ...stubs].map((p) => `${p.slice(1)}index.html`),
+    ];
     for (const file of files) {
       const html = readFileSync(join(out, file), 'utf8');
       const path = file === '404.html' ? '/unknown/' : `/${file.replace('index.html', '')}`;
@@ -103,6 +149,30 @@ test.describe('built output', () => {
     const urls = sitemapEntries('https://lintelapp.com').map((e) => new URL(e.url).pathname);
     expect(urls.sort()).toEqual([...pages].sort());
     for (const path of urls) expect(existsSync(join(out, path, 'index.html')), path).toBe(true);
+  });
+
+  test('builds exactly the published pages of the registry, plus /, the 404 page and the moved-page stubs', () => {
+    const registry = publishedPages.flatMap((p) => locales.map((l) => pathFor(l, p.id)));
+    expect(registry.sort()).toEqual([...pages].sort());
+    const built = readdirSync(out, { recursive: true, encoding: 'utf8' })
+      .filter((f) => f.endsWith('.html'))
+      .map((f) => `/${f.replace(/index\.html$/, '')}`);
+    expect(built.sort()).toEqual([...pages, ...stubs, '/', '/404.html'].sort());
+  });
+
+  test("links no other template's stylesheet", () => {
+    // The stylesheets of the old pages, each with a rule that only it has.
+    const marker = { home: '.nw .lights', legal: '.legal .lead' };
+    const css = (page: string) =>
+      [...read(page).matchAll(/href="(\/_next\/static\/[^"]+\.css)"/g)]
+        .map((m) => readFileSync(join(out, m[1] ?? ''), 'utf8'))
+        .join('\n');
+    for (const locale of ['en', 'pl'] as const) {
+      expect(css(home[locale])).toContain(marker.home);
+      // both old pages share app/globals.css, which holds the legal rules; only home has the demos
+      expect(css(legal[locale])).toContain(marker.legal);
+      expect(css(legal[locale])).not.toContain(marker.home);
+    }
   });
 
   test('does not publish the 404 page under a URL that answers 200', () => {
@@ -163,10 +233,18 @@ test.describe('served headers', { tag: '@deployed' }, () => {
     buildCsp(inlineScriptHashes(readFileSync(join(out, file), 'utf8')));
 
   test('every built page', async ({ request }) => {
-    const built = htmlFiles().filter((f) => f !== '404.html' && f !== 'index.html');
+    const built = htmlFiles().filter(
+      (f) =>
+        f !== '404.html' &&
+        f !== 'index.html' &&
+        !stubs.includes(`/${f.replace(/index\.html$/, '')}`),
+    );
     expect(built.map((f) => `/${f.replace(/index\.html$/, '')}`).sort()).toEqual([...pages].sort());
     for (const file of built) {
-      const response = await request.get(`/${file.replace(/index\.html$/, '')}`);
+      // Directly, with no redirect to follow: a page that only answers after a hop is not at its URL.
+      const response = await request.get(`/${file.replace(/index\.html$/, '')}`, {
+        maxRedirects: 0,
+      });
       expect(response.status(), file).toBe(200);
       expect(served(response), file).toEqual({
         ...common,
@@ -193,9 +271,13 @@ test.describe('served headers', { tag: '@deployed' }, () => {
   test('the other forms of a page URL redirect to it', async ({ request }) => {
     const forms = [
       ['/en', '/en/', 'en/index.html'],
-      ['/pl/legal', '/pl/legal/', 'pl/legal/index.html'],
+      ['/pl/informacje-prawne', '/pl/informacje-prawne/', 'pl/informacje-prawne/index.html'],
       ['/en/index.html', '/en/', 'en/index.html'],
-      ['/pl/legal/index.html?ref=x', '/pl/legal/?ref=x', 'pl/legal/index.html'],
+      [
+        '/pl/informacje-prawne/index.html?ref=x',
+        '/pl/informacje-prawne/?ref=x',
+        'pl/informacje-prawne/index.html',
+      ],
       ['/%65n', '/en/', 'en/index.html'],
       // then `/` redirects on to `/en/`
       ['/index.html', '/', 'en/index.html'],
@@ -209,9 +291,11 @@ test.describe('served headers', { tag: '@deployed' }, () => {
         ...common,
         'content-security-policy': [cspOf('404.html')],
       });
-      const response = await request.get(from);
-      expect(response.status(), from).toBe(200);
-      expect(served(response), from).toEqual({
+      // The target answers at once. `/` is the exception: it redirects on to `/en/` (next test).
+      if (to === '/') continue;
+      const response = await request.get(to, { maxRedirects: 0 });
+      expect(response.status(), to).toBe(200);
+      expect(served(response), to).toEqual({
         ...common,
         ...htmlCache,
         'content-security-policy': [cspOf(file)],
@@ -226,8 +310,8 @@ test.describe('served headers', { tag: '@deployed' }, () => {
     for (const [path, file] of [
       ['//en/', 'en/index.html'],
       ['/en//', 'en/index.html'],
-      ['/pl//legal/', 'pl/legal/index.html'],
-      ['//pl///legal//?ref=x', 'pl/legal/index.html'],
+      ['/pl//informacje-prawne/', 'pl/informacje-prawne/index.html'],
+      ['//pl///informacje-prawne//?ref=x', 'pl/informacje-prawne/index.html'],
     ] as const) {
       const response = await get(path);
       expect(response.status(), path).toBe(200);
@@ -240,7 +324,7 @@ test.describe('served headers', { tag: '@deployed' }, () => {
     for (const [path, to] of [
       ['//', '/en/'],
       ['//en', '/en/'],
-      ['/pl//legal?ref=x//y', '/pl/legal/?ref=x//y'],
+      ['/pl//informacje-prawne?ref=x//y', '/pl/informacje-prawne/?ref=x//y'],
       ['/en//index.html', '/en/'],
     ] as const) {
       const response = await get(path);
@@ -270,26 +354,97 @@ test.describe('served headers', { tag: '@deployed' }, () => {
   // and a trailing slash is served in full under the policy of the 404 page: exactly one policy, as
   // strict as ever, and the page's own scripts are blocked. Nothing links to these URLs. When the limit
   // is lifted (the fallback in ADR 0003), this test fails and must be turned into "no violation".
+  //
+  // Each address must show the page it decodes to, not merely some page: the canonical and the h1 are
+  // those of that page's built file. The old `/pl/legal/` is not a page any more, so its encoded forms
+  // reach the stub (ADR 0004), which has no script to block.
+  const encodedPages = [
+    { path: '/%65n/', page: '/en/' },
+    { path: '/%65n/?ref=x', page: '/en/' },
+    { path: '/%65n/legal/', page: '/en/legal/' },
+    { path: '/p%6C/', page: '/pl/' },
+    { path: '/p%6C/informacje-prawne/', page: '/pl/informacje-prawne/' },
+  ];
+  const encodedStubs = ['/p%6C/legal/', '/pl%2Flegal/', '/pl/legal%2F'];
+
   test('percent-encoded page URLs show the page, blocked from running its scripts', async ({
     request,
     context,
   }) => {
     const notFoundPolicy = cspOf('404.html');
-    for (const path of ['/%65n/', '/%65n/?ref=x', '/p%6C/legal/', '/pl%2Flegal/', '/pl/legal%2F']) {
+    const h1Of = (html: string) =>
+      (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '')
+        .replace(/<[^>]*>/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const canonicalOf = (html: string) => html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+
+    for (const { path, page: target } of encodedPages) {
+      const built = read(target);
+      const canonical = canonicalOf(built);
+      // The expected values come from the built page, and the table pins which page that is.
+      expect(canonical, `${path}: the built page names its own canonical`).toMatch(
+        new RegExp(`${target}$`),
+      );
+      expect(h1Of(built), `${path}: the built page has an h1`).toBeTruthy();
+
+      // Served at once (no redirect to follow), as the page, under the policy of the 404 page.
       const response = await request.get(path, { maxRedirects: 0 });
       expect(response.status(), path).toBe(200);
       const policy = served(response)['content-security-policy'];
       expect(policy, path).toEqual([notFoundPolicy]);
       expect(policy?.[0], path).not.toContain('unsafe-inline');
+      const html = await response.text();
+      expect(canonicalOf(html), `${path} is the page ${target}`).toBe(canonical);
+      expect(h1Of(html), `${path} is the page ${target}`).toBe(h1Of(built));
 
       // A new tab each time: `watchViolations` registers its function once per tab.
-      const page = await context.newPage();
-      const violations = await watchViolations(page);
-      await page.goto(path);
-      await expect(page.getByRole('heading', { level: 1 }).first(), path).toBeVisible();
-      await page.waitForLoadState('networkidle');
-      expect(violations.length, `${path} runs its scripts under the 404 policy`).toBeGreaterThan(0);
-      await page.close();
+      const tab = await context.newPage();
+      const violations = await watchViolations(tab);
+      await tab.goto(path);
+      expect(new URL(tab.url()).pathname, `${path} stays at its address`).toBe(path.split('?')[0]);
+      await expect(tab.getByRole('heading', { level: 1 }).first(), path).toHaveText(h1Of(built));
+      await expect(tab.locator('link[rel="canonical"]'), path).toHaveAttribute('href', canonical!);
+      await tab.waitForLoadState('networkidle');
+      // The page's own inline scripts are the ones refused, not just anything.
+      expect(violations, `${path} runs its scripts under the 404 policy`).toContain(
+        'script-src-elem inline',
+      );
+      // So the page is not interactive: the theme button does nothing.
+      const root = tab.locator('html');
+      const theme = await root.getAttribute('data-theme');
+      await tab.getByRole('button', { name: /Toggle theme|Przełącz motyw/ }).click();
+      await expect(root, `${path}: the theme button does nothing`).toHaveAttribute(
+        'data-theme',
+        theme!,
+      );
+      await tab.close();
+    }
+  });
+
+  test('percent-encoded forms of the moved page answer with its stub, which has no script', async ({
+    request,
+    context,
+  }) => {
+    const notFoundPolicy = cspOf('404.html');
+    for (const path of encodedStubs) {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status(), path).toBe(200);
+      expect(served(response)['content-security-policy'], path).toEqual([notFoundPolicy]);
+      const html = await response.text();
+      expect(html, path).toContain(
+        `<link rel="canonical" href="https://lintelapp.com${legal.pl}">`,
+      );
+      expect(html, path).toContain(`<meta http-equiv="refresh" content="0; url=${legal.pl}">`);
+      expect(html, path).not.toMatch(/<script/i);
+
+      const tab = await context.newPage();
+      const violations = await watchViolations(tab);
+      await tab.goto(path);
+      await expect(tab, path).toHaveURL(new RegExp(`${legal.pl}$`));
+      await tab.waitForLoadState('networkidle');
+      expect(violations, `${path} and the page it moves to break no rule`).toEqual([]);
+      await tab.close();
     }
   });
 });
@@ -365,21 +520,93 @@ test('serves a bilingual noindex 404 with a 404 status', async ({ page }) => {
   await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', /noindex/);
 });
 
+// The old address of the Polish legal page (BC §1, ADR 0004). All of this is `@deployed`: Cloudflare, not
+// our own redirect parser, decides which forms match a `_redirects` rule and which only find a file.
+test.describe('the moved Polish legal page', { tag: '@deployed' }, () => {
+  test.skip(({ isMobile }) => isMobile, 'run once');
+
+  const queries = ['', '?ref=x'];
+  // Every form a `_redirects` rule matches: Cloudflare compares the path as sent.
+  const plain = ['/pl/legal/', '/pl/legal', '/pl/legal/index', '/pl/legal/index.html'];
+  // Encoded forms: Cloudflare decodes them to find a file, but no rule matches them, so they are
+  // answered by the stub postbuild writes at /pl/legal/ (a 404 here was the case this guards).
+  const encoded = ['/p%6C/legal/', '/pl%2Flegal/', '/pl/legal%2F'];
+
+  for (const from of plain)
+    for (const query of queries)
+      test(`${from}${query} answers 301 to ${legal.pl}${query}, which answers 200`, async ({
+        request,
+      }) => {
+        const response = await request.get(`${from}${query}`, { maxRedirects: 0 });
+        expect(response.status()).toBe(301);
+        expect(response.headers().location).toBe(`${legal.pl}${query}`);
+        // The target itself answers at once, with no second hop.
+        const target = await request.get(response.headers().location ?? '', { maxRedirects: 0 });
+        expect(target.status()).toBe(200);
+      });
+
+  for (const from of encoded)
+    for (const query of queries)
+      test(`${from}${query} is not a 404: it answers 200 with a stub that moves on to ${legal.pl}`, async ({
+        request,
+      }) => {
+        const response = await request.get(`${from}${query}`, { maxRedirects: 0 });
+        expect(response.status()).toBe(200);
+        const html = await response.text();
+        expect(html).toContain(`<meta http-equiv="refresh" content="0; url=${legal.pl}">`);
+        expect(html).toContain(`<link rel="canonical" href="https://lintelapp.com${legal.pl}">`);
+        // No page rule matches an encoded address: it is served under the policy of the 404 page.
+        expect(response.headers()['content-security-policy']).toBe(
+          buildCsp(inlineScriptHashes(readFileSync(join(out, '404.html'), 'utf8'))),
+        );
+        const target = await request.get(legal.pl, { maxRedirects: 0 });
+        expect(target.status()).toBe(200);
+      });
+
+  for (const from of [...plain, ...encoded])
+    test(`a visitor of ${from} lands on ${legal.pl}`, async ({ page }) => {
+      const landed = await page.goto(from);
+      expect(landed?.status()).toBeLessThan(400);
+      await expect(page).toHaveURL(new RegExp(`${legal.pl}$`));
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Informacje prawne');
+    });
+});
+
+test(
+  'answers 404 for a path of the other language and for an unpublished page',
+  { tag: '@deployed' },
+  async ({ request }) => {
+    for (const path of [
+      '/pl/vs/',
+      '/en/porownania/',
+      '/en/informacje-prawne/',
+      '/en/vs/',
+      '/pl/porownania/',
+      '/en/privacy/',
+      '/en/privacy/index.html',
+      '/pl/prywatnosc/',
+    ])
+      expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(404);
+  },
+);
+
 for (const locale of ['en', 'pl'] as const) {
-  test(`/${locale}/legal/ exists, is linked from the footer of /${locale}/ and links the third-party notices`, async ({
+  test(`${legal[locale]} exists, is linked from the footer of /${locale}/ and links the third-party notices`, async ({
     page,
   }) => {
     await page.goto(`/${locale}/`);
-    const link = page.locator('footer a[href$="/legal/"]');
-    await expect(link).toHaveAttribute('href', `/${locale}/legal/`);
+    const link = page
+      .locator('footer')
+      .getByRole('link', { name: locale === 'en' ? /^legal$/i : /^informacje prawne$/i });
+    await expect(link).toHaveAttribute('href', legal[locale]);
     await link.click();
-    await expect(page).toHaveURL(new RegExp(`/${locale}/legal/$`));
+    await expect(page).toHaveURL(new RegExp(`${legal[locale]}$`));
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.locator('main a[href$="THIRD_PARTY_NOTICES.txt"]')).toBeVisible();
     // the nav on this page links back to the home sections and to the same page in the other language
     await expect(page.locator(`header a[href="/${locale}/#faq"]`)).toHaveCount(1);
     const other = locale === 'en' ? 'pl' : 'en';
-    await expect(page.locator(`header a[href="/${other}/legal/"]`)).toBeVisible();
+    await expect(page.locator(`header a[href="${legal[other]}"]`)).toBeVisible();
   });
 }
 

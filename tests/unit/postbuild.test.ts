@@ -1,15 +1,18 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, existsSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  MOVED_PAGES,
   buildCsp,
+  buildMovedStub,
+  buildRedirects,
   headersFor,
   inlineScriptHashes,
   parseHeaders,
 } from '../../scripts/lib/headers.mjs';
-import { sitePaths } from '@/lib/pages';
+import { sitePaths } from '@/content/pages';
 
 const script = new URL('../../scripts/postbuild.mjs', import.meta.url).pathname;
 const dirs: string[] = [];
@@ -32,7 +35,11 @@ function fixture() {
   return dir;
 }
 
-/** `count` pages (the site's own first), each with its own payload script, plus `/` and the 404 page. */
+/**
+ * `count` pages (the site's own first), each with its own payload script, plus `/` and the 404 page.
+ * The extra ones are not in the registry, so `tryRun` names them to postbuild (`POSTBUILD_EXTRA_PAGES`,
+ * which it honours only with an OUT_DIR).
+ */
 function manyPages(count: number) {
   const dir = fixture();
   const extra = Array.from(
@@ -47,12 +54,18 @@ function manyPages(count: number) {
       `<script>boot(1)</script><script>boot(2)</script><script>boot(3)</script><script>payload("${path}")</script>`,
     );
   }
-  return { dir, paths };
+  return { dir, paths, extra };
 }
 
 /** Like `run`, but returns the exit status and the output instead of throwing. */
-function tryRun(dir: string) {
-  const env = { ...process.env, SITE_LIVE: '', GITHUB_REPO: '', OUT_DIR: dir };
+function tryRun(dir: string, extra: string[] = []) {
+  const env = {
+    ...process.env,
+    SITE_LIVE: '',
+    GITHUB_REPO: '',
+    OUT_DIR: dir,
+    POSTBUILD_EXTRA_PAGES: extra.join(','),
+  };
   return spawnSync('node', [script], { env, encoding: 'utf8' });
 }
 
@@ -78,13 +91,13 @@ describe('scripts/postbuild.mjs', () => {
       expect(headersFor(rules, path)['content-security-policy'], path).toBe(buildCsp(hashes));
     }
     expect(headersFor(rules, '/en/')['cache-control']).toBe('public, max-age=0, must-revalidate');
-    expect(readFileSync(join(dir, '_redirects'), 'utf8')).toContain('/ /en/ 302');
+    expect(readFileSync(join(dir, '_redirects'), 'utf8')).toBe(buildRedirects());
     expect(readFileSync(join(dir, '.well-known', 'security.txt'), 'utf8')).toMatch(/^Contact: /m);
   });
 
   it('fits 66 pages into the Cloudflare limits, one CSP each', () => {
-    const { dir, paths } = manyPages(66);
-    const result = tryRun(dir);
+    const { dir, paths, extra } = manyPages(66);
+    const result = tryRun(dir, extra);
     expect(result.status, result.stderr).toBe(0);
     expect(result.stderr).not.toContain('header rules are used');
     const text = readFileSync(join(dir, '_headers'), 'utf8');
@@ -108,13 +121,15 @@ describe('scripts/postbuild.mjs', () => {
 
   it('warns from 90 header rules and fails above 100', () => {
     // five rules are not pages: `/`, `/*` and three static folders
-    const ninety = tryRun(manyPages(85).dir);
+    const eightyFive = manyPages(85);
+    const ninety = tryRun(eightyFive.dir, eightyFive.extra);
     expect(ninety.status).toBe(0);
     expect(ninety.stderr).toContain('90 of 100 header rules are used');
-    expect(tryRun(manyPages(95).dir).status).toBe(0);
+    const ninetyFive = manyPages(95);
+    expect(tryRun(ninetyFive.dir, ninetyFive.extra).status).toBe(0);
 
-    const { dir } = manyPages(96);
-    const tooMany = tryRun(dir);
+    const { dir, extra } = manyPages(96);
+    const tooMany = tryRun(dir, extra);
     expect(tooMany.status).not.toBe(0);
     expect(tooMany.stderr).toContain('101 rules exceed the limit of 100');
     expect(existsSync(join(dir, '_headers'))).toBe(false);
@@ -126,6 +141,57 @@ describe('scripts/postbuild.mjs', () => {
     const result = tryRun(dir);
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain('en/about.html: expected index.html files');
+  });
+
+  it.each(['en/privacy/index.html', 'pl/prywatnosc/index.html', 'en/vs/index.html'])(
+    'fails on %s, a page of the registry that is not published',
+    (file) => {
+      const dir = fixture();
+      mkdirSync(join(dir, dirname(file)), { recursive: true });
+      writeFileSync(join(dir, file), '<script>payload()</script>');
+      const result = tryRun(dir);
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain(`must not be deployed: ${file}`);
+      expect(existsSync(join(dir, '_headers'))).toBe(false);
+    },
+  );
+
+  it('fails on an HTML file of a path that is not in the registry at all', () => {
+    const dir = fixture();
+    mkdirSync(join(dir, 'en', 'no-such-page'), { recursive: true });
+    writeFileSync(join(dir, 'en', 'no-such-page', 'index.html'), '<html></html>');
+    const result = tryRun(dir);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain('must not be deployed: en/no-such-page/index.html');
+  });
+
+  it('writes a stub at the old address of each moved page, with no rule of its own', () => {
+    const dir = fixture();
+    run(dir, {});
+    for (const { from, to } of MOVED_PAGES) {
+      const html = readFileSync(join(dir, from.slice(1), 'index.html'), 'utf8');
+      expect(html).toBe(buildMovedStub({ to, site: 'https://lintelapp.com' }));
+      expect(html).toContain(`<meta http-equiv="refresh" content="0; url=${to}">`);
+      expect(html).toContain(`<link rel="canonical" href="https://lintelapp.com${to}">`);
+      expect(html).not.toMatch(/<script|\sstyle=|\son\w+=/i);
+      // No page rule: an encoded request for it gets the 404 page's policy, which the stub fits.
+      const rules = parseHeaders(readFileSync(join(dir, '_headers'), 'utf8'));
+      expect(rules.map((rule) => rule.pattern)).not.toContain(from);
+    }
+  });
+
+  it('is the same on a second run over the same export', () => {
+    const dir = fixture();
+    run(dir, {});
+    const first = ['_headers', '_redirects', 'pl/legal/index.html'].map((file) =>
+      readFileSync(join(dir, file), 'utf8'),
+    );
+    run(dir, {});
+    expect(
+      ['_headers', '_redirects', 'pl/legal/index.html'].map((file) =>
+        readFileSync(join(dir, file), 'utf8'),
+      ),
+    ).toEqual(first);
   });
 
   it.each(['404.html', 'index.html', ...sitePaths.map((path) => `${path.slice(1)}index.html`)])(
@@ -155,11 +221,16 @@ describe('scripts/postbuild.mjs', () => {
 
   it('accepts pages whose folder only starts like a static folder', () => {
     const dir = fixture();
-    for (const folder of ['og-image', 'iconsets', 'en/og']) {
+    const folders = ['og-image', 'iconsets', 'en/og'];
+    for (const folder of folders) {
       mkdirSync(join(dir, folder), { recursive: true });
       writeFileSync(join(dir, folder, 'index.html'), '<script>a()</script>');
     }
-    const result = tryRun(dir);
+    // not pages of the registry, so the fixture names them (`POSTBUILD_EXTRA_PAGES`)
+    const result = tryRun(
+      dir,
+      folders.map((folder) => `/${folder}/`),
+    );
     expect(result.status, result.stderr).toBe(0);
   });
 

@@ -30,7 +30,7 @@ export function Footer({
           <a href={`${base}/blob/main/THIRD_PARTY_NOTICES.txt`} rel="noopener">
             {footer.notices}
           </a>
-          <a href={`${pathFor(locale, '')}#privacy`}>{footer.privacy}</a>
+          <a href={`${pathFor(locale, 'home')}#privacy`}>{footer.privacy}</a>
           <a href={pathFor(locale, 'legal')}>{footer.legal}</a>
         </nav>
       </div>

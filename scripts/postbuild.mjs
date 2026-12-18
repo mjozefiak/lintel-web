@@ -3,18 +3,21 @@
 // `_redirects` and `.well-known/security.txt`, and removes `sitemap.xml` unless the build is live
 // (SITE_LIVE=1).
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { join, relative, resolve, sep } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadAppcast } from './lib/appcast.mjs';
 import { isValidRepo } from './lib/releases.mjs';
-import { sitePaths } from '../lib/pages.ts';
+import { sitePaths } from '../content/pages.ts';
 import {
+  MOVED_PAGES,
   buildCsp,
   buildHeaders,
+  buildMovedStub,
   buildRedirects,
   headerProblems,
   headerWarnings,
   inlineScriptHashes,
+  movedStubFile,
   parseHeaders,
   securityTxt,
   staticFolderOf,
@@ -48,17 +51,45 @@ await rm(join(out, '404'), { recursive: true, force: true });
 await rm(join(out, '_not-found', 'index.html'), { force: true });
 await rm(join(out, '_not-found', 'index.txt'), { force: true });
 
+// The stubs of moved pages are written below, after the export is checked; clear last build's.
+for (const moved of MOVED_PAGES) await rm(join(out, movedStubFile(moved)), { force: true });
+
 const htmlFiles = (await walk(out)).filter((f) => f.endsWith('.html'));
-// A missing page must not pass for one without scripts: without 404.html the `/*` policy would
-// silently allow no script hash at all, and without the root index.html `/` would get that policy and
-// no cache rule.
 const exported = new Set(htmlFiles.map((file) => relative(out, file).split(sep).join('/')));
-const missing = [
+// Exactly these HTML files may exist: `/`, the 404 page and the published pages of the registry. A
+// page that is not published yet must not reach production by an accident of the export, and a
+// missing one must not pass for a page without scripts (without 404.html the `/*` policy would
+// silently allow no script hash at all, and without the root index.html `/` would get that policy
+// and no cache rule). The unit tests of the header limits name more pages, which is only possible
+// against a fixture (OUT_DIR).
+const extra = process.env.OUT_DIR ? (process.env.POSTBUILD_EXTRA_PAGES ?? '').split(',') : [];
+const required = [
   '404.html',
   'index.html',
-  ...sitePaths.map((path) => `${path.slice(1)}index.html`),
-].filter((file) => !exported.has(file));
+  ...[...sitePaths, ...extra].filter(Boolean).map((path) => `${path.slice(1)}index.html`),
+];
+const expected = new Set(required);
+const missing = required.filter((file) => !exported.has(file));
 if (missing.length > 0) throw new Error(`missing from the export: ${missing.join(', ')}`);
+// Cloudflare serves `x.html` at `/x`, where no page rule would match and the browser would block
+// the page's scripts. The export only writes index.html files (`trailingSlash`).
+for (const rel of exported)
+  if (rel !== '404.html' && !/(^|\/)index\.html$/.test(rel))
+    throw new Error(`${rel}: expected index.html files and one 404.html, so no CSP rule fits it.`);
+// A page below a static folder would get that folder's cache rule as well as its own.
+for (const rel of exported) {
+  const folder =
+    rel === '404.html' ? undefined : staticFolderOf(`/${rel.replace(/index\.html$/, '')}`);
+  if (folder)
+    throw new Error(
+      `${rel}: lies in ${folder}, which has its own Cache-Control rule, so it cannot be a page.`,
+    );
+}
+const unexpected = [...exported].filter((file) => !expected.has(file));
+if (unexpected.length > 0)
+  throw new Error(
+    `not a published page of content/pages.ts, so it must not be deployed: ${unexpected.join(', ')}`,
+  );
 
 const pages = [];
 let notFoundHashes = [];
@@ -72,18 +103,7 @@ for (const file of htmlFiles) {
     notFoundHashes = hashes;
     continue;
   }
-  // Cloudflare serves `x.html` at `/x`, where no page rule would match and the browser would block
-  // the page's scripts. The export only writes index.html files (`trailingSlash`).
-  if (!/(^|\/)index\.html$/.test(rel))
-    throw new Error(`${rel}: expected index.html files and one 404.html, so no CSP rule fits it.`);
-  const path = `/${rel.replace(/index\.html$/, '')}`;
-  // A page below a static folder would get that folder's cache rule as well as its own.
-  const folder = staticFolderOf(path);
-  if (folder)
-    throw new Error(
-      `${rel}: lies in ${folder}, which has its own Cache-Control rule, so it cannot be a page.`,
-    );
-  pages.push({ path, csp: buildCsp(hashes) });
+  pages.push({ path: `/${rel.replace(/index\.html$/, '')}`, csp: buildCsp(hashes) });
 }
 
 // The update feed (a release asset of the app repository), copied byte for byte. Guarantees:
@@ -121,6 +141,12 @@ if (problems.length > 0)
 for (const warning of headerWarnings(headers)) console.warn(`postbuild: ${warning}`);
 await writeFile(join(out, '_headers'), headers);
 await writeFile(join(out, '_redirects'), buildRedirects());
+// The file behind each moved page's old address, for the encoded forms no redirect rule matches. It
+// has no page rule, so it is served under the `/*` policy of the 404 page, which its markup needs.
+for (const moved of MOVED_PAGES) {
+  await mkdir(dirname(join(out, movedStubFile(moved))), { recursive: true });
+  await writeFile(join(out, movedStubFile(moved)), buildMovedStub({ to: moved.to, site }));
+}
 await mkdir(join(out, '.well-known'), { recursive: true });
 await writeFile(join(out, '.well-known', 'security.txt'), securityTxt({ site, repo }));
 if (!live) await rm(join(out, 'sitemap.xml'), { force: true });

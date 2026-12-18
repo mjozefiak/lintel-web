@@ -1,10 +1,11 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { en } from '@/content/en';
+import { pages, publishedPages, type PageId } from '@/content/pages';
 import { locales } from '@/lib/i18n';
-import { languageAlternates, ogImagePath, pageMetadata, pagePaths, pathFor } from '@/lib/seo';
+import { languageAlternates, ogImagePath, pageMetadata, pathFor } from '@/lib/seo';
 
-function meta(locale: (typeof locales)[number], page: (typeof pagePaths)[number], env = {}) {
+function meta(locale: (typeof locales)[number], page: PageId, env = {}) {
   return pageMetadata({
     locale,
     page,
@@ -16,9 +17,35 @@ function meta(locale: (typeof locales)[number], page: (typeof pagePaths)[number]
   });
 }
 
+// The public URLs (BC §1), written out on purpose: a test that only compares `pathFor` with itself
+// would not notice that a published URL moved.
+const published = [
+  { page: 'home', en: '/en/', pl: '/pl/' },
+  { page: 'legal', en: '/en/legal/', pl: '/pl/informacje-prawne/' },
+] as const;
+
+describe('public URLs', () => {
+  it('are exactly the pinned ones, as paths, canonicals, og:url and alternates', () => {
+    expect(publishedPages.map((p) => p.id)).toEqual(published.map((p) => p.page));
+    for (const { page, en, pl } of published)
+      for (const [locale, url] of [
+        ['en', en],
+        ['pl', pl],
+      ] as const) {
+        expect(pathFor(locale, page)).toBe(url);
+        const m = meta(locale, page);
+        expect(m.alternates).toEqual({
+          canonical: url,
+          languages: { en, pl, 'x-default': en },
+        });
+        expect((m.openGraph as { url?: string }).url).toBe(url);
+      }
+  });
+});
+
 describe('page metadata', () => {
   it('has a self-referencing canonical on every page and locale', () => {
-    for (const page of pagePaths)
+    for (const { id: page } of pages)
       for (const locale of locales)
         expect(meta(locale, page).alternates?.canonical, `${locale}/${page}`).toBe(
           pathFor(locale, page),
@@ -26,7 +53,7 @@ describe('page metadata', () => {
   });
 
   it('lists the same reciprocal hreflang set on every locale of a page, with x-default on English', () => {
-    for (const page of pagePaths) {
+    for (const { id: page } of pages) {
       const sets = locales.map((l) => meta(l, page).alternates?.languages);
       for (const set of sets) expect(set).toEqual(languageAlternates(page));
       const languages = languageAlternates(page);
@@ -38,13 +65,13 @@ describe('page metadata', () => {
   });
 
   it('is noindex unless SITE_LIVE=1', () => {
-    expect(meta('en', '').robots).toEqual({ index: false, follow: false });
-    expect(meta('en', '', { SITE_LIVE: '1' }).robots).toEqual({ index: true, follow: true });
+    expect(meta('en', 'home').robots).toEqual({ index: false, follow: false });
+    expect(meta('en', 'home', { SITE_LIVE: '1' }).robots).toEqual({ index: true, follow: true });
   });
 
   it('describes Open Graph and Twitter cards per locale with the committed image', () => {
     for (const locale of locales) {
-      const m = meta(locale, '');
+      const m = meta(locale, 'home');
       const og = m.openGraph as { locale?: string; alternateLocale?: string[]; images?: unknown[] };
       expect(og.locale).toBe(locale === 'en' ? 'en_US' : 'pl_PL');
       expect(og.alternateLocale).toEqual([locale === 'en' ? 'pl_PL' : 'en_US']);

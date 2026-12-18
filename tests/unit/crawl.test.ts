@@ -1,15 +1,31 @@
 import { describe, expect, it } from 'vitest';
+import { publishedPages } from '@/content/pages';
 import { robotsConfig, sitemapEntries } from '@/lib/crawl';
 import { locales } from '@/lib/i18n';
-import { pagePaths, pathFor } from '@/lib/seo';
+import { pathFor } from '@/lib/seo';
 
 const site = 'https://lintelapp.com';
 
 describe('sitemap', () => {
   const entries = sitemapEntries(site);
 
-  it('has one entry per page and locale, with unique absolute URLs', () => {
-    expect(entries).toHaveLength(pagePaths.length * locales.length);
+  it('lists exactly the pinned public URLs with their alternates', () => {
+    const home = { en: `${site}/en/`, pl: `${site}/pl/`, 'x-default': `${site}/en/` };
+    const legal = {
+      en: `${site}/en/legal/`,
+      pl: `${site}/pl/informacje-prawne/`,
+      'x-default': `${site}/en/legal/`,
+    };
+    expect(entries).toEqual([
+      { url: home.en, alternates: { languages: home } },
+      { url: home.pl, alternates: { languages: home } },
+      { url: legal.en, alternates: { languages: legal } },
+      { url: legal.pl, alternates: { languages: legal } },
+    ]);
+  });
+
+  it('has one entry per published page and locale, with unique absolute URLs', () => {
+    expect(entries).toHaveLength(publishedPages.length * locales.length);
     expect(new Set(entries.map((e) => e.url)).size).toBe(entries.length);
     for (const entry of entries) expect(entry.url.startsWith(`${site}/`)).toBe(true);
   });
