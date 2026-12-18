@@ -227,6 +227,7 @@ describe('scripts/postbuild.mjs feed', () => {
       mkdirSync(join(dir, path), { recursive: true });
       writeFileSync(join(dir, path, 'index.html'), '<html><script>a()</script></html>');
     }
+    writeFileSync(join(dir, 'index.html'), '<html></html>');
     writeFileSync(join(dir, '404.html'), '<html></html>');
     return dir;
   }

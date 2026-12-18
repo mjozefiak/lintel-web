@@ -73,6 +73,22 @@ export function buildCsp(hashes) {
 export const HTML_CACHE = 'public, max-age=0, must-revalidate';
 
 /**
+ * The static folders that carry their own `Cache-Control` rule, with that value. A page below one of
+ * them would match its rule and a page rule, and Cloudflare would join two `max-age` values, so the
+ * build refuses such pages (see `staticFolderOf`).
+ */
+export const STATIC_FOLDERS = [
+  { path: '/_next/static/', cache: 'public, max-age=31536000, immutable' },
+  { path: '/icons/', cache: 'public, max-age=86400' },
+  { path: '/og/', cache: 'public, max-age=86400' },
+];
+
+/** The static folder a URL path lies in (`/og/x/` gives `/og/`), or undefined when it lies in none. */
+export function staticFolderOf(path) {
+  return STATIC_FOLDERS.find((folder) => path.startsWith(folder.path))?.path;
+}
+
+/**
  * One CSP per page (ADR 0003). `csp` is the policy of 404.html and goes into `/*`, because Cloudflare
  * sends that file for any unknown path. `pages` are `{ path, csp }` with URL paths such as `/en/`; each
  * gets a rule that removes the `/*` policy with `!` and sets its own. Without the `!` Cloudflare would
@@ -111,9 +127,8 @@ export function buildHeaders({ csp, live, pages, appcast = false }) {
       `  Content-Type: ${APPCAST_CONTENT_TYPE}`,
       `  Cache-Control: ${APPCAST_CACHE}`,
     );
-  lines.push('', '/_next/static/*', '  Cache-Control: public, max-age=31536000, immutable');
-  lines.push('', '/icons/*', '  Cache-Control: public, max-age=86400');
-  lines.push('', '/og/*', '  Cache-Control: public, max-age=86400');
+  for (const folder of STATIC_FOLDERS)
+    lines.push('', `${folder.path}*`, `  Cache-Control: ${folder.cache}`);
   return `${lines.join('\n')}\n`;
 }
 

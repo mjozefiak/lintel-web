@@ -17,6 +17,7 @@ import {
   inlineScriptHashes,
   parseHeaders,
   securityTxt,
+  staticFolderOf,
 } from './lib/headers.mjs';
 
 // OUT_DIR lets the unit tests run this against a small fixture instead of the real export.
@@ -49,11 +50,14 @@ await rm(join(out, '_not-found', 'index.txt'), { force: true });
 
 const htmlFiles = (await walk(out)).filter((f) => f.endsWith('.html'));
 // A missing page must not pass for one without scripts: without 404.html the `/*` policy would
-// silently allow no script hash at all.
+// silently allow no script hash at all, and without the root index.html `/` would get that policy and
+// no cache rule.
 const exported = new Set(htmlFiles.map((file) => relative(out, file).split(sep).join('/')));
-const missing = ['404.html', ...sitePaths.map((path) => `${path.slice(1)}index.html`)].filter(
-  (file) => !exported.has(file),
-);
+const missing = [
+  '404.html',
+  'index.html',
+  ...sitePaths.map((path) => `${path.slice(1)}index.html`),
+].filter((file) => !exported.has(file));
 if (missing.length > 0) throw new Error(`missing from the export: ${missing.join(', ')}`);
 
 const pages = [];
@@ -72,7 +76,14 @@ for (const file of htmlFiles) {
   // the page's scripts. The export only writes index.html files (`trailingSlash`).
   if (!/(^|\/)index\.html$/.test(rel))
     throw new Error(`${rel}: expected index.html files and one 404.html, so no CSP rule fits it.`);
-  pages.push({ path: `/${rel.replace(/index\.html$/, '')}`, csp: buildCsp(hashes) });
+  const path = `/${rel.replace(/index\.html$/, '')}`;
+  // A page below a static folder would get that folder's cache rule as well as its own.
+  const folder = staticFolderOf(path);
+  if (folder)
+    throw new Error(
+      `${rel}: lies in ${folder}, which has its own Cache-Control rule, so it cannot be a page.`,
+    );
+  pages.push({ path, csp: buildCsp(hashes) });
 }
 
 // The update feed (a release asset of the app repository), copied byte for byte. Guarantees:

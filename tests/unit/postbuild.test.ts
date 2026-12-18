@@ -128,7 +128,7 @@ describe('scripts/postbuild.mjs', () => {
     expect(result.stderr).toContain('en/about.html: expected index.html files');
   });
 
-  it.each(['404.html', ...sitePaths.map((path) => `${path.slice(1)}index.html`)])(
+  it.each(['404.html', 'index.html', ...sitePaths.map((path) => `${path.slice(1)}index.html`)])(
     'fails when the export has no %s',
     (file) => {
       const dir = fixture();
@@ -139,6 +139,29 @@ describe('scripts/postbuild.mjs', () => {
       expect(existsSync(join(dir, '_headers'))).toBe(false);
     },
   );
+
+  it.each(['_next/static/chunks/page', 'icons/example', 'og/example'])(
+    'fails on a page below the static folder of /%s',
+    (folder) => {
+      const dir = fixture();
+      mkdirSync(join(dir, folder), { recursive: true });
+      writeFileSync(join(dir, folder, 'index.html'), '<script>a()</script>');
+      const result = tryRun(dir);
+      expect(result.status).not.toBe(0);
+      expect(result.stderr).toContain(`${folder}/index.html: lies in /`);
+      expect(existsSync(join(dir, '_headers'))).toBe(false);
+    },
+  );
+
+  it('accepts pages whose folder only starts like a static folder', () => {
+    const dir = fixture();
+    for (const folder of ['og-image', 'iconsets', 'en/og']) {
+      mkdirSync(join(dir, folder), { recursive: true });
+      writeFileSync(join(dir, folder, 'index.html'), '<script>a()</script>');
+    }
+    const result = tryRun(dir);
+    expect(result.status, result.stderr).toBe(0);
+  });
 
   it('accepts pages without scripts, the 404 page included', () => {
     const dir = fixture();
