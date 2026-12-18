@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ComponentProps, type MouseEvent, type ReactNode } from 'react';
 import { UpIcon } from '@/components/ui/icons';
+import { overlaps } from '@/lib/overlap';
 import { mayMove } from '@/lib/visible';
 
 /** Goes to the top and gives the focus to the logo, so the next Tab starts there. */
@@ -16,15 +17,6 @@ function toTop(event: MouseEvent) {
 export function TopLink(link: Omit<ComponentProps<'a'>, 'href' | 'onClick'>) {
   return <a href="#top" onClick={toTop} {...link} />;
 }
-
-/** The room of a focus ring around an element. */
-const RING = 4;
-
-const overlap = (a: DOMRect, b: DOMRect) =>
-  a.left - RING < b.right &&
-  a.right + RING > b.left &&
-  a.top - RING < b.bottom &&
-  a.bottom + RING > b.top;
 
 /**
  * The round back-to-top button in the corner of the screen, with the seat that Hum takes (`journey.ts`).
@@ -45,7 +37,7 @@ export function Corner({ label, seat }: { label: string; seat?: ReactNode }) {
         !!focused &&
         focused !== document.body &&
         !corner.contains(focused) &&
-        overlap(focused.getBoundingClientRect(), corner.getBoundingClientRect());
+        overlaps(focused.getBoundingClientRect(), corner.getBoundingClientRect());
       corner.toggleAttribute('data-away', covers);
     };
     const book = () => {

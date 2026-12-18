@@ -1,3 +1,4 @@
+import { overlaps, type Box } from '@/lib/overlap';
 import { mayMove, watchMayMove } from '@/lib/visible';
 import { getHum } from './engine';
 import type { HumState } from './HumSvg';
@@ -16,6 +17,11 @@ import type { HumState } from './HumSvg';
  * The seat is a place, not a movement, so it follows the scroll whatever the motion setting: without motion
  * (reduced, paused, forced colours) Hum just changes seats, and Pause in the middle of a hop ends the hop at
  * once, in the seat it was going to. Without this script Hum stays in the seat it was rendered in.
+ *
+ * Hum never covers the element that has the focus (requirement R18, `flightFor`): a hop whose path, or whose
+ * landing, would pass over the focused element is not flown, Hum changes seats like it does without motion;
+ * a content seat that would lie on the focused element is not taken, Hum stays where it is until the focus
+ * moves; and a focus that arrives in the middle of a hop ends the hop.
  */
 export type Place = 'hero' | 'band' | 'page' | 'corner';
 type Content = Exclude<Place, 'corner'>;
@@ -85,9 +91,14 @@ export function chooseSeat(
   return seats[at]!.place;
 }
 
+/** A point of the path of a hop: the offset of Hum from its seat, in px, and its size relative to the seat. */
+export type Step = { x: number; y: number; s: number };
+
 export type Hop = {
   /** The travel of `.hum`: translate and scale from where it was to where it is. */
   move: Keyframe[];
+  /** The same travel as numbers, from the start to the seat. The animation goes straight between them. */
+  path: Step[];
   /** The squash, stretch and tilt of `.hum-sq`. */
   body: Keyframe[];
   /** Milliseconds. */
@@ -127,12 +138,12 @@ export function hopKeyframes(
   const total = T0 + T1 + T2;
   const steps = 16;
   const move: Keyframe[] = [{ transform: at(-dx, -dy, s0), offset: 0 }];
+  const path: Step[] = [{ x: -dx, y: -dy, s: s0 }];
   for (let i = ground ? 0 : 1; i <= steps; i++) {
     const p = i / steps;
-    move.push({
-      transform: at(dx * (p - 1), a * p * p + b * p - dy, s0 + (1 - s0) * p),
-      offset: (T0 + T1 * p) / total,
-    });
+    const step = { x: dx * (p - 1), y: a * p * p + b * p - dy, s: s0 + (1 - s0) * p };
+    path.push(step);
+    move.push({ transform: at(step.x, step.y, step.s), offset: (T0 + T1 * p) / total });
   }
   move.push({ transform: 'none', offset: 1 });
   const o = (ms: number) => ms / total;
@@ -170,7 +181,75 @@ export function hopKeyframes(
     { transform: 'scale(1.06,.94)', offset: o(T0 + T1 + 290), easing: 'ease-in-out' },
     { transform: 'none', offset: 1 },
   );
-  return { move, body, total, land: T0 + T1 };
+  return { move, path, body, total, land: T0 + T1 };
+}
+
+/** What a squash and a tilt add to the size of Hum in the air, as a factor (the widest pose is 1.26). */
+const SQUASH = 1.3;
+
+/**
+ * Where Hum is on screen along a hop: its rectangle at each point of `path`, for a Hum that ends in `to`.
+ * A little bigger than Hum, for the squash and stretch of the jump.
+ */
+export function humBoxes(to: Box, path: readonly Step[]): Box[] {
+  const cx = (to.left + to.right) / 2;
+  const cy = (to.top + to.bottom) / 2;
+  const w = ((to.right - to.left) * SQUASH) / 2;
+  const h = ((to.bottom - to.top) * SQUASH) / 2;
+  return path.map(({ x, y, s }) => ({
+    left: cx + x - w * s,
+    right: cx + x + w * s,
+    top: cy + y - h * s,
+    bottom: cy + y + h * s,
+  }));
+}
+
+const union = (a: Box, b: Box): Box => ({
+  left: Math.min(a.left, b.left),
+  top: Math.min(a.top, b.top),
+  right: Math.max(a.right, b.right),
+  bottom: Math.max(a.bottom, b.bottom),
+});
+
+/** The element that has the focus, and whether it is the back-to-top button that Hum is the face of. */
+export type Focus = { box: Box; own: boolean };
+
+/** How Hum gets to a seat (requirement R18, "never covering a focused control"). */
+export type Flight =
+  /** Hop: nothing that has the focus lies under the path or the landing. */
+  | 'hop'
+  /** Change seats at once, without the flight, as with reduced motion: the path or the landing is under the focus. */
+  | 'jump'
+  /** Do not take the seat: it would lie on the element with the focus, so Hum stays where it is. */
+  | 'stay';
+
+/**
+ * How Hum gets from where it is to `seat`, which is the box `to` on screen, along `path` (`hopKeyframes`),
+ * given the element with the focus (`null`: none). Pure, so the cases can be tested:
+ *
+ * - No focus: hop.
+ * - The focus is on the back-to-top button itself: hop. Hum is the face of that button, so it leaves from it
+ *   and comes back to it, and it covers nothing else.
+ * - The seat lies on the focused element (with the room of its focus ring): the corner steps aside by itself
+ *   when it would cover the focus (`Corner`, `data-away`), so Hum goes there without a flight, and keeps out
+ *   of sight with the button; a content seat is not taken, and Hum stays.
+ * - The path of the hop, with Hum drawn a little larger for its squash, crosses the focused element: no flight.
+ * - Otherwise: hop.
+ *
+ * With an empty `path` only the landing is judged, which is what decides before Hum has moved at all.
+ */
+export function flightFor(
+  focus: Focus | null,
+  seat: Place,
+  to: Box,
+  path: readonly Step[],
+): Flight {
+  if (!focus || focus.own) return 'hop';
+  if (overlaps(focus.box, to)) return seat === 'corner' ? 'jump' : 'stay';
+  const boxes = humBoxes(to, path);
+  for (const [i, box] of boxes.entries())
+    if (overlaps(focus.box, i ? union(boxes[i - 1]!, box) : box)) return 'jump';
+  return 'hop';
 }
 
 export type Journey = {
@@ -230,6 +309,8 @@ export function startJourney(hum: HTMLElement): Journey | null {
   let frame = 0;
   let goingTimer = 0;
   let animations: Animation[] = [];
+  /** The path of the hop that is going on, relative to its seat: what a focus that arrives in the air is judged by. */
+  let flight: Step[] | null = null;
 
   const tell = () => {
     for (const listener of listeners) listener();
@@ -275,9 +356,20 @@ export function startJourney(hum: HTMLElement): Journey | null {
     kick();
   }
 
+  /** The element with the focus, if there is one that Hum could cover. */
+  function focused(): Focus | null {
+    const element = document.activeElement;
+    if (!element || element === document.body || element === root || hum.contains(element))
+      return null;
+    const box = element.getBoundingClientRect();
+    if (!box.width && !box.height) return null;
+    return { box, own: !!element.closest('.corner') };
+  }
+
   /** The hop is over, or cancelled: Hum is in its seat. */
   function settle() {
     hopping = false;
+    flight = null;
     hum.classList.remove('is-air');
     root.classList.remove('hum-over');
     for (const animation of animations) {
@@ -301,6 +393,9 @@ export function startJourney(hum: HTMLElement): Journey | null {
     const wasHopping = hopping;
     const target = find(next);
     if (!target) return;
+    // R18: a content seat that lies on the element with the focus is not taken. Hum stays where it is, and
+    // the next look (the focus moves, the page scrolls) tries again.
+    if (flightFor(focused(), next, target.getBoundingClientRect(), []) === 'stay') return;
     if (place === 'band') getHum()?.setLevel(null);
     if (place === 'corner') endGoing();
     settle();
@@ -320,12 +415,10 @@ export function startJourney(hum: HTMLElement): Journey | null {
       arrive();
       return;
     }
+    const focus = focused();
     const seen = from.top > NAV - from.height * 0.6 && from.top < height;
     // A start out of sight comes in from the edge: from under the header, or from below.
     const startY = Math.max(NAV - from.height, Math.min(height, from.top));
-    // A hop that starts in view passes over the header; one that starts under it falls out from under it.
-    if (seen && !document.querySelector('.nav [aria-expanded="true"], .mnav[open]'))
-      root.classList.add('hum-over');
     const hop = hopKeyframes(
       to.left + to.width / 2 - from.left - from.width / 2,
       to.top + to.height / 2 - (seen ? from.top : startY) - from.height / 2,
@@ -334,6 +427,15 @@ export function startJourney(hum: HTMLElement): Journey | null {
       Math.min(seen ? from.top : startY, to.top) - 6,
       !seen && from.top < NAV && to.top > startY,
     );
+    // R18: the hop would pass over the element with the focus, or end on it: no flight, Hum is just there.
+    if (flightFor(focus, next, to, hop.path) !== 'hop') {
+      arrive();
+      return;
+    }
+    // A hop that starts in view passes over the header; one that starts under it falls out from under it.
+    if (seen && !document.querySelector('.nav [aria-expanded="true"], .mnav[open]'))
+      root.classList.add('hum-over');
+    flight = hop.path;
     hopping = true;
     hum.classList.add('is-air');
     const travel = hum.animate(hop.move, { duration: hop.total });
@@ -365,6 +467,24 @@ export function startJourney(hum: HTMLElement): Journey | null {
   };
   listen('scroll', kick, options);
   listen('resize', kick);
+  // R18: the focus moves. A seat that Hum could not take (it lay on the focus) may be free now; and a focus that
+  // arrives in the middle of a hop, under Hum's path or its landing, ends the hop: Hum is in its seat at once.
+  const onFocus = () => {
+    const seat = find(place);
+    if (
+      hopping &&
+      flight &&
+      seat &&
+      flightFor(focused(), place, seat.getBoundingClientRect(), flight) !== 'hop'
+    ) {
+      const landed = !hum.classList.contains('is-air');
+      settle();
+      if (!landed) arrive();
+    }
+    kick();
+  };
+  listen('focusin', onFocus);
+  listen('focusout', kick);
   // The visitor took the scroll over from the button.
   listen('wheel', stopGoing, options);
   listen('touchmove', stopGoing, options);

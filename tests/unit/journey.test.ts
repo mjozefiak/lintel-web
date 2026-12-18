@@ -4,13 +4,17 @@ import { describe, expect, it } from 'vitest';
 import { CornerHum, PageSeat } from '@/components/hum/Seat';
 import {
   chooseSeat,
+  flightFor,
   hopKeyframes,
+  humBoxes,
   SEAT_IDS,
+  type Focus,
   type Place,
   type SeatBox,
 } from '@/components/hum/journey';
 import { Footer } from '@/components/shell/Footer';
 import { footer } from '@/content/nav';
+import { RING, overlaps, type Box } from '@/lib/overlap';
 
 // Where Hum belongs (spec step 1.8): the same hysteresis as the v7 prototype, for two content seats (hero and
 // band), one (the page), or none. Numbers are px in a viewport 800 px high, with a 64 px header.
@@ -172,6 +176,138 @@ describe('hopKeyframes', () => {
     expect(peak(0)).toBeLessThanOrEqual(15);
     expect(peak(1000)).toBeLessThanOrEqual(96 + 1);
     expect(peak(1000)).toBeGreaterThan(40);
+  });
+});
+
+describe('hopKeyframes: the path as numbers', () => {
+  it('is the travel of the animation, point by point, and ends in the seat', () => {
+    for (const ground of [true, false]) {
+      const hop = hopKeyframes(300, -400, 0.5, ground, 200, false);
+      const parsed = hop.move
+        .filter((k) => k.transform !== 'none')
+        .map((k) =>
+          /translate\((-?[\d.]+)px,(-?[\d.]+)px\) scale\(([\d.]+)\)/.exec(String(k.transform)),
+        )
+        .map((m) => ({ x: Number(m![1]), y: Number(m![2]), s: Number(m![3]) }));
+      expect(hop.path).toHaveLength(parsed.length);
+      for (const [i, step] of hop.path.entries()) {
+        expect(step.x).toBeCloseTo(parsed[i]!.x, 0);
+        expect(step.y).toBeCloseTo(parsed[i]!.y, 0);
+        expect(step.s).toBeCloseTo(parsed[i]!.s, 2);
+      }
+      expect(hop.path[0]).toEqual({ x: -300, y: 400, s: 0.5 });
+      expect(hop.path.at(-1)!.x).toBeCloseTo(0, 6);
+      expect(hop.path.at(-1)!.y).toBeCloseTo(0, 6);
+      expect(hop.path.at(-1)!.s).toBeCloseTo(1, 6);
+    }
+  });
+});
+
+// Hum never covers a focused control (requirement R18, spec step 1.8). Numbers are px on a screen 1200 wide:
+// the seat is 96 px square, Hum flew in from up and to the right.
+describe('flightFor', () => {
+  const to: Box = { left: 600, top: 400, right: 696, bottom: 496 };
+  const hop = hopKeyframes(-400, 250, 1, true, 200, false);
+  const boxes = humBoxes(to, hop.path);
+  /** A box of `size` px around the point (x, y). */
+  const at = (x: number, y: number, size = 40): Box => ({
+    left: x - size / 2,
+    top: y - size / 2,
+    right: x + size / 2,
+    bottom: y + size / 2,
+  });
+  const centre = (box: Box) => at((box.left + box.right) / 2, (box.top + box.bottom) / 2);
+  const focus = (box: Box, own = false): Focus => ({ box, own });
+  const fly = (f: Focus | null, seat: Place = 'band') => flightFor(f, seat, to, hop.path);
+
+  it('hops when nothing has the focus', () => {
+    expect(fly(null)).toBe('hop');
+    expect(fly(null, 'corner')).toBe('hop');
+  });
+  it('hops when the focus is away from the path and from the seat', () => {
+    for (const box of [at(100, 700), at(1100, 700), at(300, 60), at(648, 700)])
+      expect(fly(focus(box))).toBe('hop');
+  });
+
+  describe('under the path', () => {
+    it('does not fly over a focused element: it changes seats at once, whatever the seat', () => {
+      // The middle of the flight, and each point of it.
+      for (const box of boxes.slice(1, -2)) {
+        expect(fly(focus(centre(box)))).toBe('jump');
+        expect(fly(focus(centre(box)), 'corner')).toBe('jump');
+        expect(fly(focus(centre(box)), 'hero')).toBe('jump');
+      }
+    });
+    it('also under the start, where Hum was', () => {
+      expect(fly(focus(centre(boxes[0]!)))).toBe('jump');
+    });
+    it('notices a small element between two points of the path', () => {
+      // A long, fast hop: the steps are far apart, and the element is in none of the boxes of the points.
+      const far = [
+        { x: -600, y: 0, s: 1 },
+        { x: 0, y: 0, s: 1 },
+      ];
+      const middle = at(648 - 300, 448, 10);
+      expect(overlaps(middle, humBoxes(to, far)[0]!)).toBe(false);
+      expect(overlaps(middle, humBoxes(to, far)[1]!)).toBe(false);
+      expect(flightFor(focus(middle), 'band', to, far)).toBe('jump');
+    });
+    it('allows for the squash and stretch of the jump: Hum is judged 30% larger than its seat', () => {
+      const end = humBoxes(to, [{ x: 0, y: 0, s: 1 }])[0]!;
+      const grow = (end.right - end.left - 96) / 2;
+      expect(grow).toBeCloseTo(14.4, 6);
+      // An element `distance` px above the seat: on it (a landing on it is `stay`), within the ring of its
+      // focus (`stay`), within the stretch of Hum (the landing is without a flight), and clear of all that.
+      const above = (distance: number) =>
+        flightFor(
+          focus({ left: 620, right: 680, top: to.top - distance - 10, bottom: to.top - distance }),
+          'band',
+          to,
+          [{ x: 0, y: 0, s: 1 }],
+        );
+      expect(above(-20)).toBe('stay');
+      expect(above(RING - 1)).toBe('stay');
+      expect(above(RING + 1)).toBe('jump');
+      expect(above(grow + RING - 1)).toBe('jump');
+      expect(above(grow + RING + 1)).toBe('hop');
+    });
+    it('with no path only the landing is judged', () => {
+      expect(flightFor(focus(centre(boxes[8]!)), 'band', to, [])).toBe('hop');
+    });
+  });
+
+  describe('under the landing', () => {
+    it('does not take a content seat that lies on the focused element', () => {
+      for (const seat of ['hero', 'band', 'page'] as const)
+        expect(fly(focus(at(648, 448)), seat)).toBe('stay');
+      // Also when it only touches the seat: the focus ring is in the way.
+      expect(fly(focus({ ...at(0, 0), left: 696, right: 740, top: 420, bottom: 460 }))).toBe(
+        'stay',
+      );
+    });
+    it('keeps the room of the focus ring', () => {
+      const beside = (gap: number): Box => ({
+        left: to.left - gap - 40,
+        right: to.left - gap,
+        top: 430,
+        bottom: 470,
+      });
+      expect(fly(focus(beside(RING - 1)), 'page')).toBe('stay');
+      // Past the ring it is the squash of the landing that would reach it: no flight, but Hum lands.
+      expect(fly(focus(beside(RING + 1)), 'page')).toBe('jump');
+      expect(fly(focus(beside(40)), 'page')).toBe('hop');
+    });
+    it('goes to the corner without a flight: the button steps aside when it would cover the focus', () => {
+      expect(fly(focus(at(648, 448)), 'corner')).toBe('jump');
+    });
+  });
+
+  describe('the back-to-top button itself', () => {
+    it('hops from it and back to it: Hum is the face of that button', () => {
+      expect(fly(focus(at(648, 448), true), 'corner')).toBe('hop');
+      expect(fly(focus(centre(boxes[0]!), true), 'band')).toBe('hop');
+      expect(fly(focus(centre(boxes[8]!), true), 'hero')).toBe('hop');
+    });
   });
 });
 
