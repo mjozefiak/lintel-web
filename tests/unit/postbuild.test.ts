@@ -62,6 +62,7 @@ function tryRun(dir: string, extra: string[] = []) {
   const env = {
     ...process.env,
     SITE_LIVE: '',
+    SITE_URL: '',
     GITHUB_REPO: '',
     OUT_DIR: dir,
     POSTBUILD_EXTRA_PAGES: extra.join(','),
@@ -71,7 +72,7 @@ function tryRun(dir: string, extra: string[] = []) {
 
 function run(dir: string, env: Record<string, string>) {
   execFileSync('node', [script], {
-    env: { ...process.env, SITE_LIVE: '', OUT_DIR: dir, ...env },
+    env: { ...process.env, SITE_LIVE: '', SITE_URL: '', OUT_DIR: dir, ...env },
     stdio: 'pipe',
   });
 }
