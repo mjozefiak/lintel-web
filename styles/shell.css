@@ -591,23 +591,40 @@ a.nav-top {
   display: grid;
   place-items: center;
   color: var(--text-primary);
-  transition: transform var(--motion-duration-base) var(--motion-easing-spring-approx);
+  transform-origin: top right;
+  transition:
+    transform var(--motion-duration-base) var(--motion-easing-spring-approx),
+    translate var(--motion-duration-base) var(--motion-easing-spring-approx),
+    scale var(--motion-duration-base) var(--motion-easing-spring-approx);
 }
 .corner-button:hover ~ .corner-arrow {
   transform: translateY(calc(-1 * var(--spacing-0-5)));
 }
-/* With somebody on the seat, the arrow is a badge at the edge. */
+/* With somebody on the seat, the arrow is a badge (`--spacing-5` across) at the edge. Hum lands on the seat
+   while the page is on screen, so the badge is made by `translate` and `scale` of the whole-button box, which
+   shift nothing; a change of its size and place would count as a layout shift. The icon (16 px) is
+   counter-scaled to 12 px (`--spacing-3`). `--badge-scale` is 20 over `--corner-size`, which calc cannot
+   divide. */
+.corner {
+  --badge-scale: calc(20 / 56);
+}
+@media (max-width: 639px) {
+  .corner {
+    --badge-scale: calc(20 / 48);
+  }
+}
 .corner-seat:not(:empty) ~ .corner-arrow {
-  inset: calc(-1 * var(--spacing-1)) calc(-1 * var(--spacing-1)) auto auto;
-  width: var(--spacing-5);
-  height: var(--spacing-5);
+  translate: var(--spacing-1) calc(-1 * var(--spacing-1));
+  scale: var(--badge-scale);
   border-radius: 50%;
   background: var(--text-primary);
   color: var(--surface-page);
 }
+.corner-arrow .ic {
+  transition: scale var(--motion-duration-base) var(--motion-easing-spring-approx);
+}
 .corner-seat:not(:empty) ~ .corner-arrow .ic {
-  width: var(--spacing-3);
-  height: var(--spacing-3);
+  scale: calc(12 / 16 / var(--badge-scale));
 }
 @media print {
   .corner {
