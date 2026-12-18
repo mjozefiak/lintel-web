@@ -165,8 +165,9 @@ export function buildRedirects() {
  * `_redirects` rule matches: a percent-encoded form such as `/p%6C/legal/`, `/pl%2Flegal/` or
  * `/pl/legal%2F`, which Cloudflare decodes to find the file but not to match a rule (ADR 0003). It
  * answers 200 and sends the visitor on with a meta refresh. It has no page rule, so it is served
- * under the policy of the 404 page, which allows scripts from the page's own origin and the hashes
- * of `404.html`, but nothing inline and no `style` attribute. The stub has no script and no inline
+ * under the policy of the 404 page, which allows scripts from the page's own origin and the inline
+ * scripts that match the hashes of `404.html`. Any other inline script is blocked, and so is any
+ * inline style (a `<style>` element or a `style` attribute). The stub has no script and no inline
  * style, so that policy fits it. `site` is the origin for the canonical URL.
  */
 export function buildMovedStub({ to, site }) {
