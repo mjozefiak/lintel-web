@@ -85,7 +85,7 @@ jobs:
 
   # The build that production gets: no NEXT_PUBLIC_SITE_DESIGN, so the look of today (lib/design.ts). It must
   # not change until the redesign launches. `legacy.spec.ts` pins the document, the theme button and the 404
-  # page; the other specs of that build are the ones that do not depend on the theme (playwright.config.ts).
+  # page; the other specs of that build are the ones that do not depend on the theme: smoke, a11y, demos, seo, nojs (playwright.config.ts).
   legacy:
     name: Production look (build without the design flag)
     runs-on: ubuntu-latest

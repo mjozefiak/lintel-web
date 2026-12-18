@@ -357,17 +357,23 @@ test('the head script is in every page and in its CSP, and no policy allows unsa
   const rules = parseHeaders(readFileSync(join(out, '_headers'), 'utf8'));
   for (const path of [...pages, '/unknown/']) {
     const file = path === '/unknown/' ? '404.html' : `${path.slice(1)}index.html`;
-    expect(readFileSync(join(out, file), 'utf8'), file).toContain(
-      `<script>${BOOT_SCRIPT}</script>`,
-    );
-    // The head script changes the `theme-color` tags, so they must be above it.
     const html = readFileSync(join(out, file), 'utf8');
-    expect(html.match(/<meta name="theme-color"/g), file).toHaveLength(2);
-    expect(html.lastIndexOf('<meta name="theme-color"'), file).toBeLessThan(
-      html.indexOf(`<script>${BOOT_SCRIPT}`),
-    );
     const csp = headersFor(rules, path)['content-security-policy'] ?? '';
-    expect(csp, path).toContain(scriptHash(BOOT_SCRIPT));
+    // The legacy look (lib/design.ts) is dark from the server on, has one `theme-color` tag, and its 404
+    // page has neither tag nor head script, as production has today.
+    const legacy = /<html\b[^>]*\sdata-theme="dark"/.test(html);
+    if (legacy && file === '404.html') {
+      expect(html, file).not.toContain('lintel-theme');
+      expect(html.match(/<meta name="theme-color"/g), file).toBeNull();
+    } else {
+      expect(html, file).toContain(`<script>${BOOT_SCRIPT}</script>`);
+      // The head script changes the `theme-color` tags, so they must be above it.
+      expect(html.match(/<meta name="theme-color"/g), file).toHaveLength(legacy ? 1 : 2);
+      expect(html.lastIndexOf('<meta name="theme-color"'), file).toBeLessThan(
+        html.indexOf(`<script>${BOOT_SCRIPT}`),
+      );
+      expect(csp, path).toContain(scriptHash(BOOT_SCRIPT));
+    }
     expect(csp, path).not.toContain('unsafe-inline');
   }
 });
