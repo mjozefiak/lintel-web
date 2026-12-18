@@ -13,6 +13,7 @@ const focused = /(layout|demos)\.spec\.ts/;
 export default defineConfig({
   testDir: e2eTestDir,
   testMatch: e2eTestMatch,
+  globalSetup: './tests/e2e/global-setup.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
@@ -30,7 +31,7 @@ export default defineConfig({
         command: 'node scripts/serve.mjs',
         url: `${baseURL}/en/`,
         reuseExistingServer: !process.env.CI,
-        env: { PORT: String(port) },
+        env: { PORT: String(port), E2E_FIXTURES: '1' },
       },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },

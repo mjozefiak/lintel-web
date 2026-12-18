@@ -1,11 +1,10 @@
-import type { Metadata, Viewport } from 'next';
+import type { Metadata } from 'next';
+import { ThemeColorTags } from '@/components/shell/ThemeColorTags';
+import { BOOT_SCRIPT } from '@/lib/boot';
 import type { Locale } from '@/lib/i18n';
-import { THEME_COLORS } from '@/lib/seo';
 import { siteUrl } from '@/lib/site';
-import { THEME_BOOTSTRAP } from '@/lib/theme';
 
-// The site is dark unless the visitor picks light (no prefers-color-scheme switch), so one theme color.
-export const viewport: Viewport = { themeColor: THEME_COLORS.dark, colorScheme: 'dark' };
+export { siteViewport as viewport } from '@/lib/seo';
 
 /** Only what is the same on every page: each template builds its own title, canonical and alternates. */
 export const metadata: Metadata = { metadataBase: new URL(siteUrl(process.env)) };
@@ -17,9 +16,11 @@ export const metadata: Metadata = { metadataBase: new URL(siteUrl(process.env)) 
 export function localeLayout(locale: Locale) {
   return function LocaleLayout({ children }: { children: React.ReactNode }) {
     return (
-      <html lang={locale} data-theme="dark">
+      // The head script adds its attributes before React hydrates, so React must not compare them.
+      <html lang={locale} suppressHydrationWarning>
         <head>
-          <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+          <ThemeColorTags />
+          <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
         </head>
         <body>{children}</body>
       </html>

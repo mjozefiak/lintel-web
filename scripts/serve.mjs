@@ -1,4 +1,5 @@
-// Minimal static server for the exported site (`out/`). No dependencies.
+// Minimal static server for the exported site (`out/`). No dependencies. With `E2E_FIXTURES=1` it also
+// serves the test pages that `scripts/postbuild.mjs` moved to `.next/fixtures/`.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { basename, dirname, extname, join, normalize, relative, sep } from 'node:path';
@@ -7,6 +8,10 @@ import { fileURLToPath } from 'node:url';
 import { headersFor, parseHeaders, parseRedirects } from './lib/headers.mjs';
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'out');
+const fixtures = join(root, '..', '.next', 'fixtures');
+// Only the test pages themselves come from the second folder, never its `_headers`.
+const rootFor = (pathname) =>
+  process.env.E2E_FIXTURES === '1' && /^\/(en|pl)\/fixtures(\/|$)/.test(pathname) ? fixtures : root;
 const port = Number(process.env.PORT ?? 4173);
 const host = process.env.HOST ?? '127.0.0.1';
 // Cloudflare Pages serves Brotli or gzip; so does this server, so Lighthouse measures the bytes a
@@ -48,7 +53,7 @@ async function resolveFile(pathname) {
   let file;
   try {
     const safe = normalize(decodeURIComponent(pathname)).replace(/^(\.\.[/\\])+/, '');
-    file = join(root, safe);
+    file = join(rootFor(safe), safe);
     const info = await stat(file);
     if (info.isDirectory()) file = join(file, 'index.html');
     await stat(file);
@@ -62,7 +67,10 @@ async function resolveFile(pathname) {
 // see the real CSP and cache policy (a script the policy forbids fails them, not just production).
 async function deployedHeaders(pathname) {
   try {
-    return headersFor(parseHeaders(await readFile(join(root, '_headers'), 'utf8')), pathname);
+    return headersFor(
+      parseHeaders(await readFile(join(rootFor(pathname), '_headers'), 'utf8')),
+      pathname,
+    );
   } catch {
     return {};
   }

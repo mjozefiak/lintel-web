@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { locales, otherLocale, type Locale } from '@/lib/i18n';
 import { pathFor, type PageId } from '@/content/pages';
 import { robotsFor } from '@/lib/site';
@@ -21,7 +21,13 @@ export function languageAlternates(page: PageId): Record<string, string> {
 
 export const ogImagePath = (locale: Locale) => `/og/${locale}.png`;
 
-export const THEME_COLORS = { dark: '#161310' } as const;
+/**
+ * The page follows the system, so it offers both colour schemes. The `theme-color` tags are not here:
+ * see `components/shell/ThemeColorTags.tsx`.
+ */
+export const siteViewport: Viewport = {
+  colorScheme: 'dark light',
+};
 
 /**
  * Metadata for one page. URLs are paths: `metadataBase` (set in the layout from `SITE_URL`) makes them

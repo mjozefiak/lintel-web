@@ -1405,6 +1405,24 @@
   --er: #ff6961;
   --fill: rgba(255, 255, 255, 0.08);
 }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .nw {
+    --win: #f6f4f0;
+    --side: #e7e4de;
+    --card: #fff;
+    --ink: #191610;
+    --sec: #6b645a;
+    --hair: rgba(25, 22, 16, 0.11);
+    --accent: #267c6c;
+    --atext: #036152;
+    --tint: rgba(38, 124, 108, 0.14);
+    --onacc: #fff;
+    --ok: #1e8e3e;
+    --att: #b25e00;
+    --er: #d70015;
+    --fill: rgba(25, 22, 16, 0.06);
+  }
+}
 :root[data-theme='light'] .nw {
   --win: #f6f4f0;
   --side: #e7e4de;
@@ -2424,6 +2442,10 @@
 .c-fo {
   background: #75633d;
 }
+/* Loops run only while motion is on, so also not without JavaScript (lib/boot.ts). */
+:root:not([data-motion='on']) :is(.nw .bars i, .rdot.rec, .gen i) {
+  animation-play-state: paused;
+}
 @media (prefers-reduced-motion: reduce) {
   .nwv .blk {
     transition: none;
@@ -2475,6 +2497,11 @@
 /* contrast on the selected row and for the interrupted note, light theme (axe: 4.5:1) */
 .nw .tr2.on .b {
   color: color-mix(in srgb, var(--ink) 78%, var(--win));
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .nw .tr2 .c.att {
+    color: #8f4b00;
+  }
 }
 :root[data-theme='light'] .nw .tr2 .c.att {
   color: #8f4b00;

@@ -1,0 +1,626 @@
+/* The base of every v7 page: element defaults, building blocks (components/ui) and the reveal. Ported from
+   docs/redesign/prototypes/v7/src/style.css. Colours and sizes come from the tokens only. A page imports
+   this file and the file of its own template, never app/globals.css (the old pages). */
+@import './tokens.css';
+
+:root {
+  --gutter: var(--spacing-6);
+  --section: calc(var(--spacing-24) + var(--spacing-4));
+  color-scheme: dark;
+}
+@media (max-width: 639px) {
+  :root {
+    --gutter: var(--spacing-5);
+    --section: calc(var(--spacing-16) + var(--spacing-2));
+  }
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+  }
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+/* ---------- elements ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--spacing-16) + var(--spacing-4));
+}
+body {
+  margin: 0;
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font: var(--typography-style-body-font-weight) var(--typography-style-body-font-size) /
+    var(--typography-style-body-line-height) var(--typography-font-family-sans);
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+figure,
+dl,
+dd {
+  margin: 0;
+}
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+h1 {
+  font-size: var(--typography-style-display-font-size);
+  font-weight: var(--typography-style-display-font-weight);
+  line-height: var(--typography-style-display-line-height);
+  letter-spacing: var(--typography-style-display-letter-spacing);
+}
+h2 {
+  font-size: var(--typography-style-title1-font-size);
+  font-weight: var(--typography-style-title1-font-weight);
+  line-height: var(--typography-style-title1-line-height);
+  letter-spacing: var(--typography-style-title1-letter-spacing);
+}
+h3 {
+  font-size: var(--typography-style-title3-font-size);
+  font-weight: var(--typography-style-title3-font-weight);
+  line-height: var(--typography-style-title3-line-height);
+  letter-spacing: var(--typography-style-title3-letter-spacing);
+}
+a {
+  color: var(--accent-text);
+  text-underline-offset: var(--spacing-1);
+}
+a:hover {
+  text-decoration-thickness: var(--spacing-0-5);
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+svg {
+  flex: none;
+}
+kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--spacing-6);
+  min-height: var(--spacing-5);
+  padding: 0 var(--spacing-1);
+  border: var(--border-width-hairline) solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--fill-default);
+  color: var(--text-primary);
+  font: var(--typography-style-kbd-font-weight) var(--typography-style-kbd-font-size) / 1
+    var(--typography-font-family-sans);
+}
+:focus-visible {
+  outline: var(--border-focus);
+  outline-offset: var(--border-width-focus-offset);
+  border-radius: var(--spacing-1);
+}
+
+/* ---------- helpers ---------- */
+.wrap {
+  max-width: calc(var(--size-content-max) + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+.skip {
+  position: absolute;
+  left: var(--spacing-3);
+  top: calc(-1 * var(--spacing-16));
+  z-index: 40;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  color: var(--text-primary);
+}
+.skip:focus {
+  top: var(--spacing-3);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- sections and their headings ---------- */
+.band {
+  padding: var(--section) 0;
+}
+.band + .band {
+  border-top: var(--border-hairline);
+}
+.section-head {
+  max-width: var(--size-text-max);
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  color: var(--accent-text);
+  font: var(--typography-font-weight-medium) var(--typography-style-mono-font-size) / 1
+    var(--typography-font-family-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+/* A block cursor. `Boot` sets `data-in` while the label is on screen. */
+.eyebrow::after {
+  content: '';
+  width: 0.62em;
+  height: 1.05em;
+  background: currentColor;
+}
+:root[data-motion='on'] .eyebrow[data-in]::after {
+  animation: blink var(--motion-duration-caret) steps(1) 4;
+}
+.eyebrow + h1,
+.eyebrow + h2 {
+  margin-top: var(--spacing-4);
+}
+.lead {
+  margin-top: var(--spacing-4);
+  max-width: 54ch;
+  color: var(--text-secondary);
+  font-size: var(--typography-style-lead-font-size);
+  line-height: var(--typography-style-lead-line-height);
+}
+
+/* A heading and the blocks under it. */
+.stack > * + * {
+  margin-top: var(--spacing-12);
+}
+@media (max-width: 639px) {
+  .stack > * + * {
+    margin-top: var(--spacing-8);
+  }
+}
+
+/* ---------- buttons and controls ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  min-height: var(--size-hit-target);
+  padding: 0 var(--spacing-5);
+  border: var(--border-width-hairline) solid transparent;
+  border-radius: var(--radius-md);
+  font: var(--typography-style-button-font-weight) var(--typography-style-button-font-size) /
+    var(--typography-style-button-line-height) var(--typography-font-family-sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--motion-duration-fast) var(--motion-easing-spring-approx);
+}
+.btn:hover,
+.ctl:hover {
+  transform: translateY(-1px);
+}
+.btn:active,
+.ctl:active {
+  transform: scale(0.98);
+}
+.btn-primary {
+  background: var(--accent-fill);
+  color: var(--accent-on);
+}
+.btn-secondary {
+  background: var(--surface-card);
+  border-color: var(--line-hairline);
+  color: var(--text-primary);
+}
+.btn-small {
+  min-height: calc(var(--spacing-8) + var(--spacing-1));
+  padding: 0 var(--spacing-3);
+  font-size: var(--typography-style-callout-font-size);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3);
+}
+.ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing-1) + var(--spacing-0-5));
+  min-height: var(--spacing-8);
+  padding: 0 var(--spacing-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: var(--typography-font-weight-medium) var(--typography-style-label-font-size) / 1
+    var(--typography-font-family-sans);
+  cursor: pointer;
+  transition: transform var(--motion-duration-fast) var(--motion-easing-spring-approx);
+}
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing-1) + var(--spacing-0-5));
+  margin-top: var(--spacing-4);
+  font-size: var(--typography-style-callout-font-size);
+  font-weight: var(--typography-font-weight-semibold);
+}
+.more .ic,
+.rows .ic {
+  transition: transform var(--motion-duration-base) var(--motion-easing-spring-approx);
+}
+.more:hover .ic,
+a.row:hover .ic {
+  transform: translateX(var(--spacing-1));
+}
+
+/* The theme and motion controls (components/shell). The icon follows the attributes of the head script, so
+   it is right before React starts. Step 1.3 moves these rules to styles/shell.css. */
+.ibtn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--size-hit-target);
+  height: var(--size-hit-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.ibtn:hover:enabled {
+  background: var(--fill-default);
+  color: var(--text-primary);
+}
+.ibtn:disabled,
+.pick button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.theme-btn svg,
+:root[data-motion='paused'] .motion-btn .ic-pause,
+:root:not([data-motion='paused']) .motion-btn .ic-play {
+  display: none;
+}
+:root:not([data-theme]) .theme-btn .ic-system,
+:root[data-theme='light'] .theme-btn .ic-light,
+:root[data-theme='dark'] .theme-btn .ic-dark {
+  display: block;
+}
+.pick {
+  display: inline-flex;
+  gap: var(--spacing-0-5);
+  padding: var(--spacing-0-5);
+  border-radius: var(--radius-md);
+  background: var(--fill-default);
+}
+.pick button {
+  min-height: var(--size-icon-tile);
+  padding: var(--spacing-1) var(--spacing-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-size: var(--typography-style-label-font-size);
+  line-height: var(--typography-style-label-line-height);
+  cursor: pointer;
+}
+.pick button[aria-pressed='true'] {
+  background: var(--tint-window);
+  color: var(--accent-text);
+  font-weight: var(--typography-font-weight-semibold);
+}
+
+/* ---------- chips ----------
+   The transparent borders become visible in forced colours, where backgrounds disappear. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+}
+.chip,
+.chip-beta {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing-1) + var(--spacing-0-5));
+  min-height: var(--size-icon-tile);
+  padding: 0 var(--spacing-2);
+  border: var(--border-width-hairline) solid transparent;
+  border-radius: calc(var(--size-icon-tile) / 2);
+  background: var(--fill-default);
+  color: var(--text-primary);
+  font: var(--typography-font-weight-medium) var(--typography-style-label-font-size) /
+    var(--typography-style-label-line-height) var(--typography-font-family-sans);
+}
+.chip .ic {
+  color: var(--accent-text);
+}
+.chip-beta {
+  min-height: var(--spacing-6);
+  border-radius: var(--radius-sm);
+  font-weight: var(--typography-font-weight-semibold);
+}
+/* On a primary button: the warm black of v7, which is another token in each theme. */
+.btn .chip-beta {
+  margin-right: calc(-1 * var(--spacing-2));
+  background: color-mix(in srgb, var(--accent-on) 16%, transparent);
+  color: inherit;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) .btn .chip-beta {
+    background: color-mix(in srgb, var(--text-primary) 16%, transparent);
+  }
+}
+:root[data-theme='light'] .btn .chip-beta {
+  background: color-mix(in srgb, var(--text-primary) 16%, transparent);
+}
+
+/* ---------- grouped rows and FAQ ---------- */
+.rows {
+  overflow: hidden;
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+}
+.rows > * + * {
+  border-top: var(--border-hairline);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  min-height: var(--size-launcher-field);
+  padding: var(--spacing-3) var(--spacing-4);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+a.row:hover,
+summary.row:hover {
+  background: var(--fill-default);
+}
+/* The card clips its corners, so the ring of a row goes inside. */
+.row:focus-visible {
+  outline-offset: calc(-1 * var(--border-width-focus));
+}
+/* The hint is at the right edge, or under the title when the row is too narrow. */
+.row-text {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--spacing-4);
+  min-width: 0;
+}
+.row-title,
+.faq summary {
+  font-weight: var(--typography-font-weight-semibold);
+}
+.row-hint {
+  color: var(--text-secondary);
+  font-size: var(--typography-style-callout-font-size);
+}
+.row .ic {
+  color: var(--text-secondary);
+}
+/* A link needs no explanation on a phone, as in v7: the hint is neither shown nor read out. */
+@media (max-width: 639px) {
+  a.row .row-hint {
+    display: none;
+  }
+}
+.faq summary {
+  justify-content: space-between;
+  list-style: none;
+  cursor: pointer;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq details[open] summary .ic {
+  transform: rotate(180deg);
+}
+.faq details p {
+  max-width: 64ch;
+  padding: 0 var(--spacing-4) var(--spacing-4);
+  color: var(--text-secondary);
+}
+
+/* ---------- tables ---------- */
+.table figcaption {
+  margin-bottom: var(--spacing-3);
+  color: var(--text-secondary);
+  font: var(--typography-style-label-font-weight) var(--typography-style-label-font-size) /
+    var(--typography-style-label-line-height) var(--typography-font-family-sans);
+}
+.table-box {
+  overflow-x: auto;
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+}
+.table-box:focus-visible {
+  border-radius: var(--radius-lg);
+}
+/* `separate`, because collapsed borders do not move with a fixed column. */
+.table table {
+  width: 100%;
+  border-spacing: 0;
+  font-size: var(--typography-style-callout-font-size);
+  line-height: var(--typography-style-callout-line-height);
+}
+.table th,
+.table td {
+  padding: var(--spacing-3) var(--spacing-4);
+  text-align: left;
+  vertical-align: top;
+}
+.table thead th {
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+}
+.table tbody th,
+.table tbody td {
+  border-top: var(--border-hairline);
+}
+.table th {
+  font-weight: var(--typography-font-weight-semibold);
+}
+@media (max-width: 639px) {
+  .table table {
+    width: max-content;
+    min-width: 100%;
+  }
+  .table td {
+    max-width: calc(var(--spacing-32) + var(--spacing-12));
+  }
+  .table th:first-child {
+    position: sticky;
+    left: 0;
+    width: var(--spacing-32);
+    max-width: var(--spacing-32);
+    border-right: var(--border-hairline);
+    background: var(--surface-card);
+    overflow-wrap: break-word;
+  }
+}
+
+/* ---------- release line ---------- */
+.release {
+  color: var(--text-secondary);
+  font: var(--typography-style-label-font-weight) var(--typography-style-label-font-size) /
+    var(--typography-style-callout-line-height) var(--typography-font-family-sans);
+}
+.sha {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: var(--spacing-2);
+  padding: var(--spacing-1) var(--spacing-2);
+  border: var(--border-width-hairline) solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--fill-default);
+  font: var(--typography-style-mono-font-weight) var(--typography-style-mono-font-size) / 1.4
+    var(--typography-font-family-mono);
+  overflow-wrap: anywhere;
+}
+
+/* ---------- typed text (SplitText) ---------- */
+.c {
+  transition: opacity 60ms linear;
+}
+.c.h {
+  opacity: 0;
+}
+.caret {
+  display: inline-block;
+  width: var(--spacing-0-5);
+  height: 1.15em;
+  margin-left: 1px;
+  vertical-align: -0.2em;
+  background: var(--accent-fill);
+}
+.typing .caret {
+  animation: blink var(--motion-duration-caret) steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------- reveal on scroll ----------
+   Opacity and transform only, so nothing shifts. As in v7 a block fades in as it moves, so its text has
+   low contrast while the page stands half-way (accepted by the owner). It exists only while motion is on:
+   without JavaScript, with reduced motion, when paused, in forced colours and in print a block is in its
+   final state. It ends when the block is completely in view, so the last block of a page cannot stay half
+   transparent. Keyboard focus inside a block completes it at once. Do not use it for anything in the first
+   screen. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :root[data-motion='on'] :is(.rv, .rv-l, .rv-s) {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+  /* Browsers without scroll timelines: `Boot` marks the blocks that are still below the screen. */
+  :root[data-motion='on'] :is(.rv, .rv-l, .rv-s):not([data-wait]) {
+    transition:
+      opacity 600ms var(--motion-easing-ease-out),
+      transform 700ms var(--motion-easing-spring-approx);
+  }
+  :root[data-motion='on'] [data-wait] {
+    opacity: 0;
+    transform: var(--reveal-from);
+  }
+  /* `Boot` sets `data-shown`, so the block stays complete when the focus has left. */
+  :root[data-motion='on']
+    :is(.rv, .rv-l, .rv-s):is([data-shown], :focus-visible, :has(:focus-visible)) {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+.rv {
+  --reveal-from: translateY(var(--spacing-8));
+}
+.rv-l {
+  --reveal-from: translateX(calc(-1 * var(--spacing-6)));
+}
+.rv-s {
+  --reveal-from: translateY(var(--spacing-6)) scale(0.96);
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: var(--reveal-from);
+  }
+}
+
+/* ---------- motion and forced colours ---------- */
+/* Loops run only under `data-motion="on"`. */
+:root:not([data-motion='on']) .typing .caret {
+  animation-play-state: paused;
+}
+/* Both stand in the final state: no reveal, no blinking, no typing. */
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  /* Should the colours be forced after `Boot` has moved a block aside. */
+  [data-wait] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .eyebrow::after,
+  .caret {
+    background: CanvasText;
+  }
+  /* A colour set on an SVG is not replaced, so take the one of the text next to it. */
+  .chip .ic,
+  .row .ic {
+    color: inherit;
+  }
+  .pick button[aria-pressed='true'] {
+    outline: var(--border-width-focus) solid Highlight;
+  }
+}

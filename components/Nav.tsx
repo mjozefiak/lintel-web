@@ -1,5 +1,5 @@
 import { LogoMark } from '@/components/icons';
-import { ThemeToggle } from '@/components/ThemeToggle';
+import { ThemeControl } from '@/components/shell/ThemeControl';
 import type { Messages } from '@/content/messages';
 import type { PageId } from '@/content/pages';
 import { otherLocale, type Locale } from '@/lib/i18n';
@@ -56,7 +56,7 @@ export function Nav({
           >
             {nav.switchTo}
           </a>
-          <ThemeToggle label={a11y.toggleTheme} />
+          <ThemeControl locale={locale} />
           <a className="btn nav-dl" href={`${home}#install`}>
             {nav.download}
           </a>

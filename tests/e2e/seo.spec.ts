@@ -7,12 +7,14 @@ import {
   headersFor,
   inlineScriptHashes,
   parseHeaders,
+  scriptHash,
 } from '../../scripts/lib/headers.mjs';
 
 import { catalog } from '../../content/catalog';
 import { catalogBadges as enBadges } from '../../content/en';
 import { pages as registry, publishedPages } from '../../content/pages';
 import { catalogBadges as plBadges } from '../../content/pl';
+import { BOOT_SCRIPT } from '../../lib/boot';
 import { sitemapEntries } from '../../lib/crawl';
 import { locales } from '../../lib/i18n';
 import { pathFor } from '../../lib/seo';
@@ -528,6 +530,40 @@ for (const page of pages) {
       expect(violations).toEqual([]);
     },
   );
+}
+
+test('the head script is in every page and in its CSP, and no policy allows unsafe-inline', () => {
+  const rules = parseHeaders(readFileSync(join(out, '_headers'), 'utf8'));
+  for (const path of [...pages, '/unknown/']) {
+    const file = path === '/unknown/' ? '404.html' : `${path.slice(1)}index.html`;
+    expect(readFileSync(join(out, file), 'utf8'), file).toContain(
+      `<script>${BOOT_SCRIPT}</script>`,
+    );
+    // The head script changes the `theme-color` tags, so they must be above it.
+    const html = readFileSync(join(out, file), 'utf8');
+    expect(html.match(/<meta name="theme-color"/g), file).toHaveLength(2);
+    expect(html.lastIndexOf('<meta name="theme-color"'), file).toBeLessThan(
+      html.indexOf(`<script>${BOOT_SCRIPT}`),
+    );
+    const csp = headersFor(rules, path)['content-security-policy'] ?? '';
+    expect(csp, path).toContain(scriptHash(BOOT_SCRIPT));
+    expect(csp, path).not.toContain('unsafe-inline');
+  }
+});
+
+for (const page of ['/en/fixtures/', '/pl/fixtures/']) {
+  test(`the test page ${page} is served with its own CSP and breaks no rule`, async ({
+    page: tab,
+  }) => {
+    const violations = await watchViolations(tab);
+    const response = await tab.goto(page);
+    expect(response?.status()).toBe(200);
+    const html = (await response?.text()) ?? '';
+    expect(response?.headers()['content-security-policy']).toBe(buildCsp(inlineScriptHashes(html)));
+    await tab.waitForLoadState('networkidle');
+    for (const button of await tab.getByRole('button').all()) await button.click();
+    expect(violations).toEqual([]);
+  });
 }
 
 test(
