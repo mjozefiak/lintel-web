@@ -18,4 +18,8 @@ export const controlText = {
   themeSys: { en: 'Theme: system. Change theme', pl: 'Motyw: systemowy. Zmień motyw' },
   themeLight: { en: 'Theme: light. Change theme', pl: 'Motyw: jasny. Zmień motyw' },
   themeDark: { en: 'Theme: dark. Change theme', pl: 'Motyw: ciemny. Zmień motyw' },
+  motionOff: {
+    en: 'Motion is off in your system settings.',
+    pl: 'Ruch jest wyłączony w ustawieniach systemu.',
+  },
 } as const satisfies Record<string, Text>;

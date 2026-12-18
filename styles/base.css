@@ -322,6 +322,16 @@ a.row:hover .ic {
   color: var(--accent-text);
   font-weight: var(--typography-font-weight-semibold);
 }
+.pick-note {
+  display: none;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+  line-height: var(--typography-style-label-line-height);
+}
+:root[data-motion='off'] .pick-note {
+  display: block;
+}
 
 /* ---------- chips ----------
    The transparent borders become visible in forced colours, where backgrounds disappear. */

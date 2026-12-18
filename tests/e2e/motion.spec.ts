@@ -1,9 +1,22 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
 // R15. The controls are on the test pages until the new header and footer use them (steps 1.3 and 1.4).
 const text = {
-  en: { pause: 'Pause motion', play: 'Play motion', group: 'Motion', paused: 'Paused' },
-  pl: { pause: 'Wstrzymaj ruch', play: 'Wznów ruch', group: 'Ruch', paused: 'Wstrzymany' },
+  en: {
+    pause: 'Pause motion',
+    play: 'Play motion',
+    group: 'Motion',
+    paused: 'Paused',
+    off: 'Motion is off in your system settings.',
+  },
+  pl: {
+    pause: 'Wstrzymaj ruch',
+    play: 'Wznów ruch',
+    group: 'Ruch',
+    paused: 'Wstrzymany',
+    off: 'Ruch jest wyłączony w ustawieniach systemu.',
+  },
 };
 const html = (page: Page) => page.locator('html');
 const loopState = (page: Page) => expect(page.getByTestId('loop'));
@@ -55,6 +68,58 @@ test('reduced motion turns motion off, disables the control and follows a change
   await expect(html(page)).toHaveAttribute('data-motion', 'off');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(html(page)).toHaveAttribute('data-motion', 'paused');
+});
+
+// The controls stay disabled when the system asks for less motion, and the footer one says why. The line
+// is in the HTML and the stylesheet shows it from `data-motion="off"`, which the head script sets before
+// the first paint, so it appears without a layout shift.
+for (const locale of ['en', 'pl'] as const) {
+  const { pause, group, off } = text[locale];
+
+  test(`/${locale}/fixtures/: with reduced motion the disabled control says why`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript(() => {
+      const shifts = window as unknown as { shifted: number };
+      shifts.shifted = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries())
+          shifts.shifted += (entry as unknown as { value: number }).value;
+      }).observe({ type: 'layout-shift', buffered: true });
+    });
+    await page.goto(`/${locale}/fixtures/`);
+    await page.waitForLoadState('networkidle');
+    const control = page.getByRole('group', { name: group });
+    const note = page.getByText(off, { exact: true });
+    await expect(html(page)).toHaveAttribute('data-motion', 'off');
+    await expect(note).toBeVisible();
+    await expect(control).toHaveAccessibleDescription(off);
+    for (const button of await control.getByRole('button').all())
+      await expect(button).toBeDisabled();
+    await expect(page.getByRole('button', { name: pause })).toHaveAttribute('title', off);
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(results.violations.map((v) => v.id)).toEqual([]);
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => (window as unknown as { shifted: number }).shifted)).toBe(0);
+
+    // The line goes away with the preference, and so does the description.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(html(page)).toHaveAttribute('data-motion', 'on');
+    await expect(note).toBeHidden();
+    await expect(control).toHaveAccessibleDescription('');
+    await expect(page.getByRole('button', { name: pause })).not.toHaveAttribute('title');
+  });
+}
+
+test('without JavaScript the line about reduced motion stays hidden', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, reducedMotion: 'reduce' });
+  const page = await context.newPage();
+  await page.goto('/en/fixtures/');
+  await expect(page.getByText(text.en.off, { exact: true })).toBeHidden();
+  await context.close();
 });
 
 test('without JavaScript nothing loops', async ({ browser }) => {
