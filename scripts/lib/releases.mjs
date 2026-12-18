@@ -41,6 +41,56 @@ function checkedToken(value) {
   return token;
 }
 
+const isObject = (value) => typeof value === 'object' && value !== null;
+
+/**
+ * What is wrong with one record of the GitHub releases list, or `null`. A draft is only read for
+ * `draft`, because GitHub gives drafts no date and perhaps no files. Everything else must have what
+ * the selection and the readers use: a tag, `prerelease`, a date that parses, and a list of assets
+ * that each have a name, a state, a URL and a size. A release with no DMG, or one still uploading,
+ * is not malformed; `digest` is optional (GitHub sends `null` for older assets).
+ * @param {unknown} release
+ */
+function recordProblem(release) {
+  if (!isObject(release)) return 'is not an object';
+  if (typeof release.draft !== 'boolean') return 'has no draft flag';
+  if (release.draft) return null;
+  if (typeof release.tag_name !== 'string' || release.tag_name === '') return 'has no tag';
+  if (typeof release.prerelease !== 'boolean') return 'has no prerelease flag';
+  if (typeof release.published_at !== 'string' || Number.isNaN(Date.parse(release.published_at)))
+    return 'has no valid publication date';
+  if (!Array.isArray(release.assets)) return 'has no list of assets';
+  for (const asset of release.assets) {
+    if (
+      !isObject(asset) ||
+      typeof asset.name !== 'string' ||
+      typeof asset.state !== 'string' ||
+      typeof asset.browser_download_url !== 'string' ||
+      typeof asset.size !== 'number' ||
+      !(asset.size >= 0)
+    )
+      return 'has an asset without a name, state, URL or size';
+  }
+  return null;
+}
+
+/**
+ * Throws on the first record of the list that GitHub would not send, so no older release is chosen
+ * in its place: the build fails and the previous site stays. Every mode fails here; a build that is
+ * not strict records the error and its download falls back to the snapshot, as for any other
+ * unreadable list. The message names the position and a tag that is safe to print, nothing else.
+ * @param {unknown[]} releases
+ */
+export function checkReleases(releases) {
+  for (const [index, release] of releases.entries()) {
+    const problem = recordProblem(release);
+    if (!problem) continue;
+    const tag = isObject(release) ? release.tag_name : undefined;
+    const label = typeof tag === 'string' && /^[\w.+-]{1,64}$/.test(tag) ? ` (${tag})` : '';
+    throw new ReleaseError('bad-response', `release ${index + 1} of the list${label} ${problem}`);
+  }
+}
+
 /**
  * Published (non-draft, dated) releases, newest first by `published_at`. Equal or unparsable dates
  * keep the order GitHub returned.
@@ -74,6 +124,7 @@ export function uploadedAsset(release, matches) {
 export async function loadDownloadSelection(options) {
   const releases = [];
   for await (const page of releasePages(options)) releases.push(...page);
+  checkReleases(releases);
   const published = publishedNewestFirst(releases);
   for (const [index, release] of published.entries()) {
     const dmg = uploadedAsset(release, (name) => name.endsWith('.dmg'));

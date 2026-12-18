@@ -326,7 +326,14 @@ describe('loadRelease', () => {
     const noDmg = release({
       tag_name: 'v2.0.0',
       published_at: '2026-12-09T00:00:00Z',
-      assets: [{ name: 'notes.txt', size: 1, browser_download_url: 'https://example.test/n' }],
+      assets: [
+        {
+          name: 'notes.txt',
+          size: 1,
+          state: 'uploaded',
+          browser_download_url: 'https://example.test/n',
+        },
+      ],
     });
     const info = await buildRelease(
       env,
