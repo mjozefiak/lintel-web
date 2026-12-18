@@ -141,6 +141,23 @@ for (const setting of ['reduced motion', 'a stored pause'] as const)
     }
   });
 
+/**
+ * Presses the footer motion control without scrolling to it, so what is on screen stays there: Pause, or
+ * Motion on when motion is paused. The icon button that these tests used to press is gone since step 1.4.
+ * The group is named in the language of the page.
+ */
+const pressMotion = (page: Page, locale: 'en' | 'pl' = 'en') =>
+  page.evaluate(
+    (group) => {
+      const paused = document.documentElement.dataset.motion === 'paused';
+      const buttons = document.querySelectorAll<HTMLButtonElement>(
+        `footer [role="group"][aria-label="${group}"] button`,
+      );
+      buttons[paused ? 0 : 1]?.click();
+    },
+    locale === 'en' ? 'Motion' : 'Animacje',
+  );
+
 test('Hum moves once the engine runs, looks at the pointer and stops on Pause', async ({
   page,
 }) => {
@@ -157,7 +174,7 @@ test('Hum moves once the engine runs, looks at the pointer and stops on Pause', 
   await page.mouse.move(x, y - 250);
   await expect.poll(async () => (await eyes(page)).y).toBeLessThan(-3);
 
-  await page.evaluate(() => document.querySelector<HTMLButtonElement>('.motion-btn')?.click());
+  await pressMotion(page);
   await expect(live(page)).not.toHaveAttribute('data-live');
   // A demo can still change its state: then Hum is the still pose of the new one.
   await state(page, 'thinking');
@@ -165,7 +182,7 @@ test('Hum moves once the engine runs, looks at the pointer and stops on Pause', 
   await expect(live(page).locator('.ring')).toHaveCSS('opacity', '1');
   expect(await running(page)).toBe(0);
   expect(await eyes(page)).toEqual({ x: 0, y: 0 });
-  await page.evaluate(() => document.querySelector<HTMLButtonElement>('.motion-btn')?.click());
+  await pressMotion(page);
   await expect(live(page)).toHaveAttribute('data-live');
 });
 
