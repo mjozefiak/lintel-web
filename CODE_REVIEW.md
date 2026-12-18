@@ -19,6 +19,7 @@ Review rules for `lintel-web`, applied automatically by `om-code-review` and `om
 - **Build output:** `output: 'export'`, no middleware, no API routes, no runtime image optimizer, no `next/image` loader that needs a server.
 - **Release data:** read at build time with a snapshot fallback; the build must warn and degrade (hide the SHA line) rather than print stale or invented values. `GITHUB_TOKEN` never reaches client code.
 - **Replica fidelity:** demo UI mirrors the accepted prototype and the app's design (`docs/prototype/`); the launcher ranking replica is visual only and must be described as such.
+- **Quality gates (redesign step 0.11):** `pnpm size` checks gzip budgets for every published page in both locales. Separate mobile and desktop Lighthouse lanes use the median run and cover both homes, one English URL per other published template, and Polish Granola once published. Check threshold changes against the redesign spec’s Performance budgets table.
 - **Dependencies:** a new dependency needs a reason in the PR body, an MIT/BSD/Apache-compatible license, and its effect on first-load JavaScript.
 
 ## Severity

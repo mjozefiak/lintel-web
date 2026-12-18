@@ -1,8 +1,9 @@
-// Prints gzip sizes of what the browser must load for /en/ (eager) and what is lazy.
+// Checks gzip sizes of eager assets and late JavaScript chunks for every published page.
 import { readFile, readdir } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { publishedPages } from '../content/pages.ts';
 
 const out = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'out');
 const gz = (buffer) => gzipSync(buffer, { level: 9 }).length;
@@ -56,10 +57,12 @@ export async function measure(page = 'en') {
   };
 }
 
-/** The published pages (a unit test compares this list with `content/pages.ts`). */
-export const SIZE_PAGES = ['en', 'pl', 'en/legal', 'pl/informacje-prawne'];
+/** Export directories for every published page in both locales. */
+export const SIZE_PAGES = publishedPages.flatMap(({ path }) =>
+  Object.entries(path).map(([locale, slug]) => (slug ? `${locale}/${slug}` : locale)),
+);
 
-/** Byte budgets (ADR 0001): gzip sizes of what the browser must load for one page. */
+/** Byte budgets (spec step 0.11, ADR 0001): gzip sizes of what the browser must load for one page. */
 export const BUDGETS = {
   html: 80 * 1024,
   eagerJs: 150 * 1024,
@@ -74,7 +77,7 @@ export function budgetProblems(measured, budgets = BUDGETS) {
     .map(([key, limit]) => `${key} ${kb(measured[key])} exceeds ${kb(limit)}`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const check = process.argv.includes('--check');
   let failed = false;
   for (const page of SIZE_PAGES) {
