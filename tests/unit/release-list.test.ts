@@ -46,10 +46,8 @@ function github(releases: unknown[]) {
   return { fetchImpl, feedsAsked: () => asked.filter((u) => u.endsWith('/appcast.xml')) };
 }
 
-const without = (record: Record<string, unknown>, key: string) => {
-  const { [key]: _gone, ...rest } = record;
-  return rest;
-};
+const without = (record: Record<string, unknown>, key: string) =>
+  Object.fromEntries(Object.entries(record).filter(([name]) => name !== key));
 const withAsset = (tag: string, change: (a: Record<string, unknown>) => Record<string, unknown>) =>
   release(tag, '03', {
     assets: release(tag, '03').assets.map((a) => (a.name === 'Lintel.dmg' ? change(a) : a)),

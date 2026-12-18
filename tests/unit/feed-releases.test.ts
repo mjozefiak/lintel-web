@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { sitePaths } from '@/content/pages';
-import { loadRelease, parseChecksum, type ReleaseFetch } from '@/lib/release';
+import { loadRelease, parseChecksum } from '@/lib/release';
 import { readAppcast } from '../../scripts/lib/appcast.mjs';
 import { lookup, selectionFile } from './helpers/selection';
 
