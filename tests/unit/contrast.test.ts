@@ -98,6 +98,31 @@ describe('app/globals.css', () => {
   check(read('../../app/globals.css'), pairs);
 });
 
+describe('the light system theme of the old pages', () => {
+  const rules = (css: string, selector: string) =>
+    [...css.matchAll(/(:root[^{}]*)\{([^{}]*)\}/g)]
+      .filter((m) => m[1]?.startsWith(selector))
+      .map(
+        (m) => `${m[1]?.slice(selector.length).trim()} { ${m[2]?.trim().split(/\s+/).join(' ')} }`,
+      );
+
+  for (const [file, count] of [
+    ['app/globals.css', 3],
+    ['app/demos.css', 2],
+  ] as const)
+    it(`${file}: every light rule also applies to a light system without a choice`, () => {
+      const css = read(`../../${file}`);
+      const system = [
+        ...css.matchAll(/@media \(prefers-color-scheme: light\) \{((?:[^{}]|\{[^{}]*\})*)\}/g),
+      ].map((m) => m[1] ?? '');
+      const chosen = rules(css, ":root[data-theme='light']").filter(
+        (r) => !r.startsWith('.theme-btn'),
+      );
+      expect(chosen).toHaveLength(count);
+      expect(rules(system.join('\n'), ':root:not([data-theme])')).toEqual(chosen);
+    });
+});
+
 describe('contrast helper', () => {
   it('matches known values', () => {
     expect(contrast('#000000', '#ffffff')).toBeCloseTo(21, 1);
