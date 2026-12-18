@@ -361,6 +361,62 @@ test.describe('before hydration, under the real CSP', () => {
   }
 });
 
+// L0 decision 2026-12-18: with reduced motion the footer's motion buttons are disabled and none is chosen
+// (the page says why next to them). The server renders them as if motion were on, and React corrects that
+// after it hydrates; the head script sets `data-motion` first, so the stylesheet must give the right look at
+// once, not only after hydration. Chunks are blocked in the first case, so only that look is tested there.
+for (const locale of ['en', 'pl'] as const) {
+  for (const colorScheme of ['light', 'dark'] as const) {
+    for (const hydrated of [false, true]) {
+      test(`/${locale}/fixtures/: with reduced motion no motion button looks chosen, ${colorScheme}, ${hydrated ? 'after' : 'before'} hydration`, async ({
+        page,
+      }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce', colorScheme });
+        if (!hydrated) await page.route('**/*.js', (route) => route.abort());
+        await page.goto(`/${locale}/fixtures/`);
+        await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
+        if (hydrated) await page.waitForLoadState('networkidle');
+
+        const look = (selector: string) =>
+          page.locator(selector).evaluateAll((nodes) =>
+            nodes.map((node) => {
+              const style = getComputedStyle(node);
+              return {
+                background: style.backgroundColor,
+                color: style.color,
+                weight: style.fontWeight,
+                opacity: style.opacity,
+                outline: style.outlineStyle,
+              };
+            }),
+          );
+        const motion = await look('footer .pick-motion button');
+        expect(motion).toHaveLength(2);
+        const [first, second] = motion;
+        // Neither is filled, bold or accent coloured, and both are dimmed like a `:disabled` button.
+        expect(first).toEqual(second);
+        expect(first?.background).toBe('rgba(0, 0, 0, 0)');
+        expect(first?.weight).toBe('400');
+        expect(first?.opacity).toBe('0.5');
+        expect(first?.outline).toBe('none');
+        // The same check does tell a chosen button apart: the footer's theme control has one.
+        const chosen = await look('footer .pick:not(.pick-motion) [aria-pressed="true"]');
+        expect(chosen).toHaveLength(1);
+        expect(chosen[0]?.background).not.toBe('rgba(0, 0, 0, 0)');
+        expect(chosen[0]?.color).not.toBe(first?.color);
+        expect(chosen[0]?.weight).toBe('600');
+
+        if (hydrated) {
+          for (const button of await page.locator('footer .pick-motion button').all()) {
+            await expect(button).toBeDisabled();
+            await expect(button).toHaveAttribute('aria-pressed', 'false');
+          }
+        }
+      });
+    }
+  }
+}
+
 test('the language link leads to the other locale', async ({ page }) => {
   await page.goto('/en/');
   await page.getByRole('link', { name: 'PL, Polski' }).click();

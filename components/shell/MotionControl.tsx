@@ -25,7 +25,7 @@ export function MotionControl({
     return (
       <>
         <div
-          className="pick"
+          className="pick pick-motion"
           role="group"
           aria-label={controlText.motion[locale]}
           aria-describedby={disabled ? noteId : undefined}

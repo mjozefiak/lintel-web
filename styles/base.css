@@ -332,6 +332,17 @@ a.row:hover .ic {
 :root[data-motion='off'] .pick-note {
   display: block;
 }
+/* While the system asks for less motion neither motion button is chosen and both are dimmed. The server
+   renders the group as if motion were on (its button pressed, none disabled) and React corrects that only
+   once it has hydrated; `data-motion` is set by the head script before the first paint, so the group looks
+   the same before and after it. */
+:root[data-motion='off'] .pick-motion button {
+  background: none;
+  color: inherit;
+  font-weight: var(--typography-font-weight-regular);
+  opacity: 0.5;
+  cursor: default;
+}
 
 /* ---------- chips ----------
    The transparent borders become visible in forced colours, where backgrounds disappear. */
@@ -632,5 +643,8 @@ summary.row:hover {
   }
   .pick button[aria-pressed='true'] {
     outline: var(--border-width-focus) solid Highlight;
+  }
+  :root[data-motion='off'] .pick-motion button {
+    outline: none;
   }
 }
