@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import '@/styles/base.css';
 import '@/styles/shell.css';
 import '@/styles/hum.css';
+import { BandSlot } from '@/components/band/BandSlot';
 import { SplitText } from '@/components/demos/SplitText';
 import { TypedFixture } from '@/components/demos/TypedFixture';
 import { Hum } from '@/components/hum/Hum';
@@ -308,6 +309,8 @@ function FixturesPage({ locale }: { locale: Locale }) {
             </div>
           </div>
         </section>
+        {/* Last on the page, so it starts below the screen. */}
+        <BandSlot locale={locale} />
       </main>
       <Footer locale={locale} page="legal" columns={footer} />
       <Boot />
