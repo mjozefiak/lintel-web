@@ -19,7 +19,7 @@ Polish search queries get a keyword in the URL. The spec's scratch build (2026-1
 
 ## Consequences
 
-- `/pl/legal/` is the only published URL that moves. It answers with a 301 to `/pl/informacje-prawne/`, with and without the final slash, and in the two `index` forms (`/pl/legal/index` and `/pl/legal/index.html`) (`buildRedirects` in `scripts/lib/headers.mjs`, `BACKWARD_COMPATIBILITY.md` §1). Cloudflare matches each form separately, so each has its own line.
+- `/pl/legal/` is the only published URL that moves. It answers with a 301 to `/pl/informacje-prawne/`, with and without the final slash, and in the two `index` forms (`/pl/legal/index` and `/pl/legal/index.html`) (`buildRedirects` in `scripts/lib/headers.mjs`, `BACKWARD_COMPATIBILITY.md` §1). Cloudflare matches each form separately, so each has its own line. An encoded form (`/p%6C/legal/`, `/pl%2Flegal/`, `/pl/legal%2F`) matches no rule, since Cloudflare decodes a path to find a file but not to match a rule (ADR 0003, "Known limit"). Without a file it answered 404, which the old page never did, so `scripts/postbuild.mjs` writes a stub at `pl/legal/index.html`: no script, no `style` attribute, a canonical and a `meta refresh` to the new address. It has no rule of its own and is served under the `/*` policy, which its markup fits. It is the only HTML file in the export that is not a page of the registry, and the build names it (`MOVED_PAGES`). The query string is lost on that hop; the four ordinary forms keep it.
 - `/en/`, `/pl/`, `/en/legal/` and the `/` redirect stay.
 - A path of the other language (`/pl/vs/`, `/en/porownania/`) answers 404.
 - Slugs can still change until `SITE_LIVE`. After that, each is protected by `BACKWARD_COMPATIBILITY.md` §1.

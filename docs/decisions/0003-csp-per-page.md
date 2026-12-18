@@ -17,7 +17,7 @@ Cloudflare Pages sends the same root `404.html` for any unknown path, so its pol
 - The directives do not change, only the list of hashes. There is no `'unsafe-inline'`, no `'unsafe-eval'` and no new origin. This is a tightening under `BACKWARD_COMPATIBILITY.md` §4.
 - The build fails above 100 rules or above 2,000 characters in a line, and warns from 90 rules. Cloudflare itself skips what is over the limit without failing the deploy.
 - The build fails on an HTML file that is neither an `index.html` nor the root `404.html`. Cloudflare serves `x.html` at `/x`, where no page rule would match.
-- The build fails when the export lacks `404.html`, the root `index.html` or a page of the registry (`lib/pages.ts`). Without the root `index.html`, `/` would get the 404 policy and no cache rule. A page without inline scripts is still valid.
+- The build fails when the export lacks `404.html`, the root `index.html` or a published page of the registry (`content/pages.ts`, read with plain Node), and when it holds any other HTML file than those and the stub of a moved page (ADR 0004). Without the root `index.html`, `/` would get the 404 policy and no cache rule. A page that is not published must not reach production by accident: it would otherwise get a CSP rule and go live. A page without inline scripts is still valid.
 - The build fails on a page below a static folder that has its own `Cache-Control` rule (`/_next/static/`, `/icons/`, `/og/`; the list is `STATIC_FOLDERS` in `scripts/lib/headers.mjs`). Such a page would match its page rule and the folder's rule, and Cloudflare would join two `max-age` values.
 
 `parseHeaders` and `headersFor` (`scripts/lib/headers.mjs`) model the `!` rule, so `scripts/serve.mjs` and the tests see the same headers.
@@ -64,7 +64,7 @@ Found on the preview, worth recording:
 
 ## Known limit: percent-encoded page URLs
 
-A page URL with an encoded letter and a trailing slash, such as `/%65n/` or `/p%6C/legal/`, answers 200 with the 404 page's policy, so the browser blocks the page's inline scripts. Nothing on the site links to such a URL, and the policy there is too strict, never too loose. With one policy for the whole site, as before this decision, `/%65n/` worked.
+A page URL with an encoded letter and a trailing slash, such as `/%65n/`, answers 200 with the 404 page's policy, so the browser blocks the page's inline scripts. The same holds for the encoded forms of the old `/pl/legal/` (`/p%6C/legal/`, `/pl%2Flegal/`, `/pl/legal%2F`), which would be 404s once the page moved; a stub file at `pl/legal/index.html` (ADR 0004) answers them, and it has no scripts to block. Nothing on the site links to such a URL, and the policy there is too strict, never too loose. With one policy for the whole site, as before this decision, `/%65n/` worked.
 
 Cloudflare decodes a path to find the file, but matches `_headers` and `_redirects` against the path as sent. No probed pattern matches only the encoded form of a letter (probed on a preview, commit `f96ff35`, 2026-12-13):
 
