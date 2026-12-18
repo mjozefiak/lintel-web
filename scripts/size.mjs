@@ -3,7 +3,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
-import { publishedPages } from '../content/pages.ts';
+import { sitePaths } from '../content/pages.ts';
 
 const out = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'out');
 const gz = (buffer) => gzipSync(buffer, { level: 9 }).length;
@@ -57,10 +57,8 @@ export async function measure(page = 'en') {
   };
 }
 
-/** Export directories for every published page in both locales. */
-export const SIZE_PAGES = publishedPages.flatMap(({ path }) =>
-  Object.entries(path).map(([locale, slug]) => (slug ? `${locale}/${slug}` : locale)),
-);
+/** Export directories (`en`, `pl/informacje-prawne`) for every published page in both locales. */
+export const SIZE_PAGES = sitePaths.map((path) => path.slice(1, -1));
 
 /** Byte budgets (spec step 0.11, ADR 0001): gzip sizes of what the browser must load for one page. */
 export const BUDGETS = {

@@ -1,14 +1,16 @@
 // Mobile uses Lighthouse's default simulated slow 4G and 4x CPU slowdown.
-const { publishedPages } = require('./content/pages.ts');
+const { pathFor, publishedPages } = require('./content/pages.ts');
 
 const origin = 'http://127.0.0.1:4173';
 const home = publishedPages.find(({ template }) => template === 'home');
 const granola = publishedPages.find(({ id }) => id === 'vs-granola');
-const pageUrl = (locale, slug) => `${origin}/${locale}/${slug ? `${slug}/` : ''}`;
+// `pathFor` is the only function that builds a page URL (ADR 0004).
+const pageUrl = (locale, page) => `${origin}${pathFor(locale, page.id)}`;
+// The first published page of every other template, once.
 const templates = new Map();
 for (const page of publishedPages) {
   if (page.template !== 'home' && !templates.has(page.template)) {
-    templates.set(page.template, page.path.en);
+    templates.set(page.template, page);
   }
 }
 
@@ -16,13 +18,13 @@ for (const page of publishedPages) {
 // before asserting, so median-run sees all the runs for each URL.
 const collectionGroups = [
   {
-    url: home ? ['en', 'pl'].map((locale) => pageUrl(locale, home.path[locale])) : [],
+    url: home ? ['en', 'pl'].map((locale) => pageUrl(locale, home)) : [],
     numberOfRuns: 5,
   },
   {
     url: [
-      ...Array.from(templates.values(), (slug) => pageUrl('en', slug)),
-      ...(granola ? [pageUrl('pl', granola.path.pl)] : []),
+      ...Array.from(templates.values(), (page) => pageUrl('en', page)),
+      ...(granola ? [pageUrl('pl', granola)] : []),
     ],
     numberOfRuns: 3,
   },
