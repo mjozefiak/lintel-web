@@ -147,6 +147,41 @@ describe('loadRelease', () => {
     expect(info.sha256).toBeNull();
   });
 
+  it.each([
+    ['empty', ''],
+    ['only white space', '  \n'],
+    ['an HTML error page', '<html>error</html>'],
+    ['a hex string that is too short', 'abc123  Lintel.dmg'],
+  ])('fails a strict build when the uploaded checksum file is %s', async (_title, body) => {
+    const fetchImpl = fakeFetch({ [api]: [release()], [shaUrl]: body });
+    await expect(buildRelease({ ...env, RELEASE_STRICT: '1' }, fetchImpl, vi.fn())).rejects.toThrow(
+      /bad-response.*is not a SHA-256 checksum/,
+    );
+  });
+
+  it.each([
+    ['empty', ''],
+    ['an HTML error page', '<html>error</html>'],
+  ])(
+    'still hides the SHA line and warns, without failing, when the checksum file is %s outside strict mode',
+    async (_title, body) => {
+      const warn = vi.fn();
+      const info = await buildRelease(env, fakeFetch({ [api]: [release()], [shaUrl]: body }), warn);
+      expect(info).toMatchObject({ source: 'github', sha256: null });
+      expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('hide the SHA line'));
+    },
+  );
+
+  it('still accepts a release with no checksum asset in strict mode', async () => {
+    const noSum = release({ assets: [release().assets[0]] });
+    const info = await buildRelease(
+      { ...env, RELEASE_STRICT: '1' },
+      fakeFetch({ [api]: [noSum] }),
+      vi.fn(),
+    );
+    expect(info).toMatchObject({ source: 'github', sha256: null });
+  });
+
   it('fails a strict build when the checksum file answers with an HTTP error', async () => {
     await expect(
       buildRelease({ ...env, RELEASE_STRICT: '1' }, checksumUnavailable(), vi.fn()),

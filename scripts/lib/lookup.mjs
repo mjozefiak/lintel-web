@@ -107,6 +107,14 @@ async function downloadChecksum(release, dmg, env, fetchImpl, log) {
     );
   const text = await response.text();
   const published = publishedChecksum(text);
+  // An uploaded file that is not `shasum -a 256` output is a format error (BC §2): strict builds
+  // stop, others keep going and the reader hides the SHA line with a warning. A missing asset is
+  // not an error and returned `null` above.
+  if (!published && env.RELEASE_STRICT === '1')
+    throw new ReleaseError(
+      'bad-response',
+      `.dmg.sha256 of ${release.tag_name} is not a SHA-256 checksum`,
+    );
   const digest = assetDigest(dmg);
   if (published && digest && published !== digest) {
     const reason = `.dmg.sha256 of ${release.tag_name} does not match the DMG digest GitHub reports`;
