@@ -57,13 +57,26 @@ function manyPages(count: number) {
   return { dir, paths, extra };
 }
 
+/**
+ * What the caller's shell must not leak into postbuild: the origin of the site and everything that
+ * makes it look a release up. With GITHUB_REPO and RELEASE_STRICT set, a fixture without a release
+ * selection fails (BC §3: variable names and meanings). A test that wants one passes it itself.
+ */
+const clean = {
+  SITE_LIVE: '',
+  SITE_URL: '',
+  GITHUB_REPO: '',
+  GITHUB_TOKEN: '',
+  RELEASE_STRICT: '',
+  RELEASE_SELECTION_FILE: '',
+  APPCAST_API_BASE: '',
+};
+
 /** Like `run`, but returns the exit status and the output instead of throwing. */
 function tryRun(dir: string, extra: string[] = []) {
   const env = {
     ...process.env,
-    SITE_LIVE: '',
-    SITE_URL: '',
-    GITHUB_REPO: '',
+    ...clean,
     OUT_DIR: dir,
     POSTBUILD_EXTRA_PAGES: extra.join(','),
   };
@@ -72,7 +85,7 @@ function tryRun(dir: string, extra: string[] = []) {
 
 function run(dir: string, env: Record<string, string>) {
   execFileSync('node', [script], {
-    env: { ...process.env, SITE_LIVE: '', SITE_URL: '', OUT_DIR: dir, ...env },
+    env: { ...process.env, ...clean, OUT_DIR: dir, ...env },
     stdio: 'pipe',
   });
 }
