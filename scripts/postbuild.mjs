@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { readAppcast } from './lib/appcast.mjs';
 import { isValidRepo } from './lib/releases.mjs';
 import { sitePaths } from '../content/pages.ts';
+import { siteUrl } from '../lib/site.ts';
 import {
   MOVED_PAGES,
   buildCsp,
@@ -144,7 +145,12 @@ await writeFile(join(out, '_redirects'), buildRedirects());
 // has no page rule, so it is served under the `/*` policy of the 404 page, which its markup needs.
 for (const moved of MOVED_PAGES) {
   await mkdir(dirname(join(out, movedStubFile(moved))), { recursive: true });
-  await writeFile(join(out, movedStubFile(moved)), buildMovedStub({ to: moved.to, site }));
+  await writeFile(
+    join(out, movedStubFile(moved)),
+    // siteUrl, not `site`: the canonical of every page falls back to the default for a SITE_URL that is
+    // not an http(s) origin, and the canonical of the stub must say the same.
+    buildMovedStub({ to: moved.to, site: siteUrl(process.env) }),
+  );
 }
 await mkdir(join(out, '.well-known'), { recursive: true });
 await writeFile(join(out, '.well-known', 'security.txt'), securityTxt({ site, repo }));

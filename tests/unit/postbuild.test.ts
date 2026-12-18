@@ -180,6 +180,20 @@ describe('scripts/postbuild.mjs', () => {
     }
   });
 
+  it.each([
+    ['https://preview.example.dev/path/', 'https://preview.example.dev'],
+    ['ftp://x.test', 'https://lintelapp.com'],
+    ['javascript:alert(1)', 'https://lintelapp.com'],
+  ])('gives the stub the canonical origin of the pages for SITE_URL=%s', (siteUrlValue, origin) => {
+    const dir = fixture();
+    run(dir, { SITE_URL: siteUrlValue });
+    for (const { from, to } of MOVED_PAGES) {
+      const html = readFileSync(join(dir, from.slice(1), 'index.html'), 'utf8');
+      expect(html).toBe(buildMovedStub({ to, site: origin }));
+      expect(html).toContain(`<link rel="canonical" href="${origin}${to}">`);
+    }
+  });
+
   it('is the same on a second run over the same export', () => {
     const dir = fixture();
     run(dir, {});
