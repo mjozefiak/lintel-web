@@ -12,11 +12,17 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# The redesign is built only with NEXT_PUBLIC_SITE_DESIGN=v7 (lib/design.ts). Production is built without
+# it, so every job that tests the new look sets it, and the `legacy` job tests the build that production
+# gets. E2E_DESIGN makes Playwright stop when an export has the other look than the job meant to build.
 jobs:
   verify:
     name: Lint, test, build, e2e
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      NEXT_PUBLIC_SITE_DESIGN: v7
+      E2E_DESIGN: v7
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -50,6 +56,9 @@ jobs:
     name: Cross-engine e2e (WebKit and Firefox)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SITE_DESIGN: v7
+      E2E_DESIGN: v7
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -74,10 +83,46 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # The build that production gets: no NEXT_PUBLIC_SITE_DESIGN, so the look of today (lib/design.ts). It must
+  # not change until the redesign launches. `legacy.spec.ts` pins the document, the theme button and the 404
+  # page; the other specs of that build are the ones that do not depend on the theme (playwright.config.ts).
+  legacy:
+    name: Production look (build without the design flag)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      E2E_DESIGN: legacy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+      - name: Enable pnpm (version pinned by packageManager)
+        run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Byte budgets (eager JS and CSS, HTML, lazy chunks)
+        run: pnpm size
+      - name: Install the Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports-legacy
+          path: |
+            playwright-report
+            test-results
+          if-no-files-found: ignore
+          retention-days: 14
+
   lighthouse:
     name: Lighthouse (${{ matrix.profile }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SITE_DESIGN: v7
     strategy:
       fail-fast: false
       matrix:
@@ -104,7 +149,7 @@ jobs:
 
   gate:
     name: Lint, test, build, e2e, Lighthouse
-    needs: [verify, engines, lighthouse]
+    needs: [verify, engines, legacy, lighthouse]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
