@@ -474,6 +474,7 @@ Waves and the critical path predate the owner's 2026-12-13 decisions (0.3 merged
 **5.4 · `chore(web): launch audit`** (spec step 5.4)
 
 - Files: `content/`, claims-audit, cloudflare-setup
+- [ ] List what the design flag still guards (`grep -rn "lib/design" .`, `legacy` in `ci.yml`), check that `deploy.yml` does not set `NEXT_PUBLIC_SITE_DESIGN` and that the `legacy` job is green, so that 5.5 removes all of it
 - [ ] Review `docs/` for publication before the repository becomes public (scope, estimates, vendor and logo risk notes; git history included)
 - Tests: Gate lists only what the app still has to ship.
 - Agent: opus / high. Every claim against the release candidate; needs a person for device checks and Polish review.
@@ -482,8 +483,9 @@ Waves and the critical path predate the owner's 2026-12-13 decisions (0.3 merged
 
 **5.5 · `feat(web): mark remaining claims shipped for launch`** (spec step 5.5)
 
-- Files: `content/`
-- Tests: Launch gate passes with no blockers.
+- Files: `content/`, and the removal of the design flag: `lib/design.ts`, `components/ThemeToggle.tsx`, `tests/e2e/legacy.spec.ts`, `playwright.config.ts` (the `E2E_DESIGN` check and the legacy suite), `.github/workflows/{ci,preview}.yml`, `AGENTS.md` (Build flags), `BACKWARD_COMPATIBILITY.md` §3
+- [ ] Remove the flag `NEXT_PUBLIC_SITE_DESIGN` (ALT-06a): v7 becomes the only look, so delete `lib/design.ts` and every `isV7` branch (`app/locale-layout.tsx`, `app/global-not-found.tsx`, `components/Nav.tsx`, `components/shell/ThemeColorTags.tsx`, `lib/seo.ts` `legacyViewport`), `components/ThemeToggle.tsx`, the `legacy` job of `ci.yml` (take it out of the `needs` of the gate and keep the gate's name), `tests/e2e/legacy.spec.ts`, `E2E_DESIGN` and the `v7` env of the jobs. Until this step production is built without the flag and keeps today's look
+- Tests: Launch gate passes with no blockers. The gate `Lint, test, build, e2e, Lighthouse` stays green without the `legacy` job.
 - Agent: opus / medium. Risk-high: opens the way to indexing. Independent review.
 - Depends on: 5.4; plus the app release (candidate for 5.4, published for 5.5)
 - Parallel with: nothing
