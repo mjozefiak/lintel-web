@@ -241,7 +241,10 @@ test.describe('served headers', { tag: '@deployed' }, () => {
     );
     expect(built.map((f) => `/${f.replace(/index\.html$/, '')}`).sort()).toEqual([...pages].sort());
     for (const file of built) {
-      const response = await request.get(`/${file.replace(/index\.html$/, '')}`);
+      // Directly, with no redirect to follow: a page that only answers after a hop is not at its URL.
+      const response = await request.get(`/${file.replace(/index\.html$/, '')}`, {
+        maxRedirects: 0,
+      });
       expect(response.status(), file).toBe(200);
       expect(served(response), file).toEqual({
         ...common,
@@ -288,9 +291,11 @@ test.describe('served headers', { tag: '@deployed' }, () => {
         ...common,
         'content-security-policy': [cspOf('404.html')],
       });
-      const response = await request.get(from);
-      expect(response.status(), from).toBe(200);
-      expect(served(response), from).toEqual({
+      // The target answers at once. `/` is the exception: it redirects on to `/en/` (next test).
+      if (to === '/') continue;
+      const response = await request.get(to, { maxRedirects: 0 });
+      expect(response.status(), to).toBe(200);
+      expect(served(response), to).toEqual({
         ...common,
         ...htmlCache,
         'content-security-policy': [cspOf(file)],
@@ -349,26 +354,97 @@ test.describe('served headers', { tag: '@deployed' }, () => {
   // and a trailing slash is served in full under the policy of the 404 page: exactly one policy, as
   // strict as ever, and the page's own scripts are blocked. Nothing links to these URLs. When the limit
   // is lifted (the fallback in ADR 0003), this test fails and must be turned into "no violation".
+  //
+  // Each address must show the page it decodes to, not merely some page: the canonical and the h1 are
+  // those of that page's built file. The old `/pl/legal/` is not a page any more, so its encoded forms
+  // reach the stub (ADR 0004), which has no script to block.
+  const encodedPages = [
+    { path: '/%65n/', page: '/en/' },
+    { path: '/%65n/?ref=x', page: '/en/' },
+    { path: '/%65n/legal/', page: '/en/legal/' },
+    { path: '/p%6C/', page: '/pl/' },
+    { path: '/p%6C/informacje-prawne/', page: '/pl/informacje-prawne/' },
+  ];
+  const encodedStubs = ['/p%6C/legal/', '/pl%2Flegal/', '/pl/legal%2F'];
+
   test('percent-encoded page URLs show the page, blocked from running its scripts', async ({
     request,
     context,
   }) => {
     const notFoundPolicy = cspOf('404.html');
-    for (const path of ['/%65n/', '/%65n/?ref=x', '/p%6C/legal/', '/pl%2Flegal/', '/pl/legal%2F']) {
+    const h1Of = (html: string) =>
+      (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '')
+        .replace(/<[^>]*>/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    const canonicalOf = (html: string) => html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+
+    for (const { path, page: target } of encodedPages) {
+      const built = read(target);
+      const canonical = canonicalOf(built);
+      // The expected values come from the built page, and the table pins which page that is.
+      expect(canonical, `${path}: the built page names its own canonical`).toMatch(
+        new RegExp(`${target}$`),
+      );
+      expect(h1Of(built), `${path}: the built page has an h1`).toBeTruthy();
+
+      // Served at once (no redirect to follow), as the page, under the policy of the 404 page.
       const response = await request.get(path, { maxRedirects: 0 });
       expect(response.status(), path).toBe(200);
       const policy = served(response)['content-security-policy'];
       expect(policy, path).toEqual([notFoundPolicy]);
       expect(policy?.[0], path).not.toContain('unsafe-inline');
+      const html = await response.text();
+      expect(canonicalOf(html), `${path} is the page ${target}`).toBe(canonical);
+      expect(h1Of(html), `${path} is the page ${target}`).toBe(h1Of(built));
 
       // A new tab each time: `watchViolations` registers its function once per tab.
-      const page = await context.newPage();
-      const violations = await watchViolations(page);
-      await page.goto(path);
-      await expect(page.getByRole('heading', { level: 1 }).first(), path).toBeVisible();
-      await page.waitForLoadState('networkidle');
-      expect(violations.length, `${path} runs its scripts under the 404 policy`).toBeGreaterThan(0);
-      await page.close();
+      const tab = await context.newPage();
+      const violations = await watchViolations(tab);
+      await tab.goto(path);
+      expect(new URL(tab.url()).pathname, `${path} stays at its address`).toBe(path.split('?')[0]);
+      await expect(tab.getByRole('heading', { level: 1 }).first(), path).toHaveText(h1Of(built));
+      await expect(tab.locator('link[rel="canonical"]'), path).toHaveAttribute('href', canonical!);
+      await tab.waitForLoadState('networkidle');
+      // The page's own inline scripts are the ones refused, not just anything.
+      expect(violations, `${path} runs its scripts under the 404 policy`).toContain(
+        'script-src-elem inline',
+      );
+      // So the page is not interactive: the theme button does nothing.
+      const root = tab.locator('html');
+      const theme = await root.getAttribute('data-theme');
+      await tab.getByRole('button', { name: /Toggle theme|Przełącz motyw/ }).click();
+      await expect(root, `${path}: the theme button does nothing`).toHaveAttribute(
+        'data-theme',
+        theme!,
+      );
+      await tab.close();
+    }
+  });
+
+  test('percent-encoded forms of the moved page answer with its stub, which has no script', async ({
+    request,
+    context,
+  }) => {
+    const notFoundPolicy = cspOf('404.html');
+    for (const path of encodedStubs) {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status(), path).toBe(200);
+      expect(served(response)['content-security-policy'], path).toEqual([notFoundPolicy]);
+      const html = await response.text();
+      expect(html, path).toContain(
+        `<link rel="canonical" href="https://lintelapp.com${legal.pl}">`,
+      );
+      expect(html, path).toContain(`<meta http-equiv="refresh" content="0; url=${legal.pl}">`);
+      expect(html, path).not.toMatch(/<script/i);
+
+      const tab = await context.newPage();
+      const violations = await watchViolations(tab);
+      await tab.goto(path);
+      await expect(tab, path).toHaveURL(new RegExp(`${legal.pl}$`));
+      await tab.waitForLoadState('networkidle');
+      expect(violations, `${path} and the page it moves to break no rule`).toEqual([]);
+      await tab.close();
     }
   });
 });
