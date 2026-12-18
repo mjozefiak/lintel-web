@@ -263,6 +263,35 @@ test.describe('served headers', { tag: '@deployed' }, () => {
       'content-security-policy': [cspOf('index.html')],
     });
   });
+
+  // A known limit, measured on purpose (ADR 0003, "Known limit"; accepted by the orchestrator as a
+  // technical decision on 2026-12-18, which the owner can reverse). Cloudflare decodes a path to find
+  // the file but matches `_headers` against the path as sent, so a page URL with an encoded character
+  // and a trailing slash is served in full under the policy of the 404 page: exactly one policy, as
+  // strict as ever, and the page's own scripts are blocked. Nothing links to these URLs. When the limit
+  // is lifted (the fallback in ADR 0003), this test fails and must be turned into "no violation".
+  test('percent-encoded page URLs show the page, blocked from running its scripts', async ({
+    request,
+    context,
+  }) => {
+    const notFoundPolicy = cspOf('404.html');
+    for (const path of ['/%65n/', '/%65n/?ref=x', '/p%6C/legal/', '/pl%2Flegal/', '/pl/legal%2F']) {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status(), path).toBe(200);
+      const policy = served(response)['content-security-policy'];
+      expect(policy, path).toEqual([notFoundPolicy]);
+      expect(policy?.[0], path).not.toContain('unsafe-inline');
+
+      // A new tab each time: `watchViolations` registers its function once per tab.
+      const page = await context.newPage();
+      const violations = await watchViolations(page);
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 }).first(), path).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      expect(violations.length, `${path} runs its scripts under the 404 policy`).toBeGreaterThan(0);
+      await page.close();
+    }
+  });
 });
 
 /** Collects every CSP violation the browser reports in this tab, across navigations. */
