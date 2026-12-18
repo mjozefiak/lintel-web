@@ -262,7 +262,7 @@ describe('scripts/postbuild.mjs feed', () => {
   const base = 'https://mock-github.test';
   const node = (mock: string, file: string, env: Record<string, string>) =>
     run('node', ['--import', `data:text/javascript,${encodeURIComponent(mock)}`, file], {
-      env: { ...process.env, SITE_LIVE: '', GITHUB_TOKEN: '', ...env },
+      env: { ...process.env, SITE_LIVE: '', SITE_URL: '', GITHUB_TOKEN: '', ...env },
     });
   const mockGitHub = (releases: unknown, status = 200) => `
       globalThis.fetch = async (url) => {
