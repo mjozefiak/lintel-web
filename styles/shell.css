@@ -65,7 +65,6 @@ html {
   background: none;
   font-size: var(--typography-style-label-font-size);
   line-height: var(--typography-style-label-line-height);
-  white-space: nowrap;
   cursor: pointer;
 }
 /* The pressed button is bolder. Each keeps room for its bold text, so nothing moves when it is pressed. */
@@ -441,7 +440,6 @@ a.nav-top {
 }
 @media (scripting: none) {
   .theme-btn,
-  .foot-motion,
   .pick {
     display: none;
   }
@@ -526,18 +524,6 @@ a.nav-top {
   gap: var(--spacing-3);
   margin-left: auto;
   color: var(--text-primary);
-}
-/* Two units that wrap as wholes: the motion group with its line, and the theme group with the language
-   link. The line goes under its group when there is no room beside it, and the language link never
-   ends up on a row of its own. */
-.foot-motion,
-.foot-theme {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-3);
-}
-.foot-motion {
-  flex-wrap: wrap;
 }
 /* Its text, not its padding, is in line with the edge. */
 .foot-tools .lang {

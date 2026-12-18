@@ -57,13 +57,9 @@ export function Footer({
           <span>{shellText.fnote[locale]}</span>
           <TopLink>{shellText.toTop[locale]}</TopLink>
           <div className="foot-tools">
-            <div className="foot-motion">
-              <MotionControl locale={locale} />
-            </div>
-            <div className="foot-theme">
-              <ThemeControl locale={locale} variant="group" />
-              <LanguageLink locale={locale} page={page} />
-            </div>
+            <MotionControl locale={locale} />
+            <ThemeControl locale={locale} variant="group" />
+            <LanguageLink locale={locale} page={page} />
           </div>
         </div>
         {/* Plain text: the attribution that the licence of the llama.cpp logo asks for, and the marks (R24). */}
