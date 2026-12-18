@@ -7,8 +7,9 @@ import { chooseMotion, currentMotion, subscribeMotion } from '@/lib/motion';
 import { ShellIcon } from './ShellIcon';
 
 /**
- * Pauses and resumes all motion (WCAG 2.2.2). `button` is the header form, `group` the footer form. When
- * the system asks for less motion nothing moves, so there is nothing to pause and it is disabled.
+ * Pauses and resumes all motion (WCAG 2.2.2). Pages have it in the footer, as a `group`; `button` is the
+ * compact form. When the system asks for less motion nothing moves, so there is nothing to pause and it is
+ * disabled.
  */
 export function MotionControl({
   locale,

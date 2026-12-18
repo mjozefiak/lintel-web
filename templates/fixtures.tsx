@@ -4,9 +4,8 @@ import '@/styles/shell.css';
 import { SplitText } from '@/components/demos/SplitText';
 import { TypedFixture } from '@/components/demos/TypedFixture';
 import { Boot } from '@/components/islands/Boot';
+import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
-import { MotionControl } from '@/components/shell/MotionControl';
-import { ThemeControl } from '@/components/shell/ThemeControl';
 import { ControlButton, DownloadButton, LinkButton, MoreLink } from '@/components/ui/Button';
 import { BetaChip, Chip } from '@/components/ui/Chip';
 import { DataTable } from '@/components/ui/DataTable';
@@ -15,7 +14,7 @@ import { GroupedRows } from '@/components/ui/GroupedRows';
 import * as icons from '@/components/ui/icons';
 import { ReleaseLine } from '@/components/ui/ReleaseLine';
 import { SectionHead } from '@/components/ui/SectionHead';
-import { direct, menu } from '@/content/nav';
+import { direct, footer, menu } from '@/content/nav';
 import { pages } from '@/content/pages';
 import { pl } from '@/content/pl';
 import { getMessages, type Locale } from '@/lib/i18n';
@@ -273,12 +272,7 @@ function FixturesPage({ locale }: { locale: Locale }) {
           </div>
         </section>
       </main>
-      <footer>
-        <div className="wrap actions">
-          <MotionControl locale={locale} variant="group" />
-          <ThemeControl locale={locale} variant="group" />
-        </div>
-      </footer>
+      <Footer locale={locale} page="legal" columns={footer} />
       <Boot />
     </>
   );

@@ -7,7 +7,7 @@ type Text = { en: string; pl: string };
 /** Menu and footer entries that are not pages. `page` is the page an anchor belongs to. */
 export const links = {
   security: {
-    label: { en: 'Security contact', pl: 'Zgłoś problem z bezpieczeństwem' },
+    label: { en: 'Security contact', pl: 'Bezpieczeństwo' },
     href: '/.well-known/security.txt',
   },
   source: {
@@ -234,6 +234,8 @@ export const shellText = {
     pl: 'Notatki ze spotkań, dalsze kroki, dyktowanie i launcher w jednej natywnej aplikacji na Maca.',
   },
   toTop: { en: 'Back to top', pl: 'Wróć na górę' },
+  /** `{year}` is the year of the build. */
+  copyright: { en: '© {year} Lintel', pl: '© {year} Lintel' },
   fnote: {
     en: 'No cookies. No trackers. No third-party requests.',
     pl: 'Bez ciasteczek. Bez śledzenia. Bez zapytań do innych serwisów.',
@@ -244,7 +246,7 @@ export const shellText = {
   },
   credMarks: {
     en: 'The ChatGPT logo is a mark of OpenAI. All other names and logos belong to their owners, who do not sponsor or endorse Lintel.',
-    pl: 'Logo ChatGPT to znak OpenAI. Pozostałe nazwy i loga należą do ich właścicieli, którzy nie sponsorują ani nie wspierają Lintela.',
+    pl: 'Logo ChatGPT to znak OpenAI. Pozostałe nazwy i loga należą do swoich właścicieli, którzy nie sponsorują ani nie rekomendują Lintela.',
   },
   footNav: { en: 'Sitemap', pl: 'Mapa strony' },
   home: { en: 'Lintel, home', pl: 'Lintel, strona główna' },
