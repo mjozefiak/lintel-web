@@ -69,7 +69,7 @@ export const en = {
     record: {
       number: '01 / 03',
       title: 'Record',
-      text: 'Start a recording from the menu bar. Lintel captures your microphone and the system audio, then tells the speakers apart once the meeting is over. In a very long meeting it only tells you from the others. Polish and English, even in one sentence.',
+      text: 'Start a recording from the menu bar. Lintel captures your microphone and the system audio, then tells the speakers apart once the meeting is over. In a meeting longer than 90 minutes it does not tell individual people apart. Polish and English, even in one sentence.',
       bullets: [
         'every point links to the moment it was said',
         'the audio is encrypted while it waits and deleted once the transcript is ready, unless you keep recordings',
@@ -100,7 +100,7 @@ export const en = {
     dictate: {
       number: '03 / 03',
       title: 'Dictate',
-      text: 'Hold a key, speak, let go, and the text lands where your cursor is. Lintel can also remove the “um”s and fix the sentence when you turn on tidying up. By default, dictations are saved as notes, so they are searchable next to your meetings. You choose how long they are kept, or switch it off.',
+      text: 'Hold a key, speak, let go, and the text lands where your cursor is. Lintel can also remove the “um”s and fix the sentence when you turn on tidying up. By default, dictations are saved as notes, so they are searchable next to your meetings. You choose how long they are kept, or switch saving off.',
       bullets: ['audio exists only in memory', 'the raw transcript is one shortcut away'],
       doc: 'Messages · Team',
       output: 'Your cleaned text appears here.',
@@ -276,7 +276,7 @@ export const en = {
       },
       {
         heading: 'The app and your data',
-        text: 'Lintel runs on your Mac. The recordings, transcripts and notes it creates stay on your Mac, unless you choose a cloud model for notes or dictation: then the text goes to it, never the audio. What the app stores, and where, is described in the privacy section of the home page and in the project repository.',
+        text: 'Lintel runs on your Mac. The recordings, transcripts and notes it creates stay on your Mac, unless you choose a cloud model for notes or for tidying up dictation: then the text goes to it, never the audio. What the app stores, and where, is described in the privacy section of the home page and in the project repository.',
       },
       {
         heading: 'License and warranty',

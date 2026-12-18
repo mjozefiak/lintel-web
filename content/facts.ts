@@ -26,6 +26,15 @@ export const facts = [
     note: 'The recording limit in code, not a promise that every step works at that length: speaker separation is skipped above 90 minutes (Diarizer.swift:34) and nothing is measured at 3 h (docs/perf.md).',
   },
   {
+    id: 'speaker-split-limit',
+    value: '90',
+    unit: 'min',
+    source:
+      'app v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701), Sources/MeetingsPlugin/Diarization/Diarizer.swift:29-34 (DiarizationBudget.unmeasuredMaximumDuration, per track) and :70-72 (the check), Sources/MeetingsPlugin/Recording/MeetingSession.swift:582-588 (a track holds the whole recording, silence included; 16 kHz mono: Sources/LintelSpeech/AudioPorts.swift:4-6, Sources/LintelSpeech/MicrophoneCapture.swift:121 and :277, Sources/MeetingsPlugin/Capture/SystemAudioSource.swift:21-26), Tests/MeetingsPluginTests/Diarization/DiarizerTests.swift:79 and Tests/MeetingsPluginTests/Recording/FinalizerTests.swift:283',
+    measuredOn: '2026-12-18',
+    note: 'An unmeasured, conservative cap in code ("UNMEASURED, tighten after the benchmark"), not a measured limit; it can change in any release. Re-read it before the launch. Used in the sentence about telling speakers apart (features.record.text).',
+  },
+  {
     id: 'audio-sources',
     value: '2',
     source: 'app repo .ai/specs/2026-11-03-meeting-notes.md, Q2 (microphone and system audio)',

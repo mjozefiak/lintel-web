@@ -69,12 +69,87 @@ describe('copy about models and privacy', () => {
   const faqItem = (index: number) =>
     claims.filter((c) => c.key === 'faq.items' && c.items?.includes(index));
 
-  it('covers the audio and model-choice FAQ answers with a shipped claim', () => {
+  it('covers the audio and model-choice FAQ answers with an unreleased claim until the app is checked', () => {
+    // ADR 0005: `shipped` needs someone to have checked the feature in the running app. The code and tests
+    // on the tag are not that check, so the sentences stay on the page and only the launch is blocked.
     for (const index of [0, 3]) {
       const covering = faqItem(index);
       expect(covering.length, `faq item ${index} has no claim`).toBeGreaterThan(0);
-      for (const claim of covering)
-        expect(claim.status, `${claim.id} on item ${index}`).toBe('shipped');
+      for (const claim of covering) {
+        expect(claim.id, `item ${index}`).toBe('cloud-models');
+        expect(claim.status, `${claim.id} on item ${index}`).toBe('unreleased');
+      }
+    }
+    expect(launchBlockers().map((c) => c.id)).toContain('cloud-models');
+  });
+
+  it('names the speaker-separation limit from its fact, in both languages', () => {
+    const limit = getFact('speaker-split-limit');
+    expect(`${limit.value} ${limit.unit}`).toBe('90 min');
+    expect(en.features.record.text).toContain(
+      `In a meeting longer than ${limit.value} minutes it does not tell individual people apart.`,
+    );
+    expect(pl.features.record.text).toContain(
+      `W spotkaniu dłuższym niż ${limit.value} minut nie rozróżnia poszczególnych osób.`,
+    );
+  });
+
+  it('does not say that a long meeting still tells you from the others (a room has one speaker label)', () => {
+    // SpeakerAssigner.channels: "Ja"/"Inni" only when the microphone and the system audio both have speech.
+    expect(en.features.record.text).not.toMatch(/very long|tells you from|only tells/i);
+    expect(pl.features.record.text).not.toMatch(
+      /bardzo długim|odróżnia tylko|Ciebie od pozostałych/i,
+    );
+  });
+
+  it('keeps the hero and the privacy card to "by default" for models on the Mac', () => {
+    expect(en.hero.lead).toContain('By default it runs on models on your Mac');
+    expect(pl.hero.lead).toContain('Domyślnie działa na modelach na Twoim Macu');
+    expect(en.privacy.items[1]?.title).toMatch(/^By default, models run/);
+    expect(pl.privacy.items[1]?.title).toMatch(/^Domyślnie modele działają/);
+  });
+
+  it('names the exception to "models only" on the legal page: a cloud model gets text, never audio', () => {
+    const text = (messages: Messages) => messages.legal.sections.map((s) => s.text).join(' ');
+    expect(text(en)).toMatch(
+      /unless you choose a cloud model for notes or for tidying up dictation: then the text goes to it, never the audio/,
+    );
+    expect(text(pl)).toMatch(
+      /chyba że wybierzesz model w chmurze do notatek lub do porządkowania dyktowania: wtedy trafia do niego tekst, nigdy dźwięk/,
+    );
+  });
+
+  it('says that the recording is deleted once the transcript is ready, unless you keep recordings', () => {
+    expect(en.features.record.bullets[1]).toMatch(
+      /deleted once the transcript is ready, unless you keep recordings/,
+    );
+    expect(pl.features.record.bullets[1]).toMatch(
+      /znika, gdy transkrypt jest gotowy, o ile nie zachowujesz nagrań/,
+    );
+  });
+
+  it('says that dictation tidying is optional and that saving dictations can be switched off', () => {
+    expect(en.features.dictate.text).not.toMatch(/a model on your mac removes/i);
+    expect(pl.features.dictate.text).not.toMatch(/model na Twoim Macu usuwa/i);
+    expect(en.features.dictate.text).toMatch(/when you turn on tidying up/);
+    expect(pl.features.dictate.text).toMatch(/gdy włączysz porządkowanie tekstu/);
+    expect(en.features.dictate.text).toMatch(/By default, dictations are saved as notes/);
+    expect(pl.features.dictate.text).toMatch(/Domyślnie dyktowania zapisują się jako notatki/);
+    expect(en.features.dictate.text).toMatch(/or switch saving off\.$/);
+    expect(pl.features.dictate.text).toMatch(/albo wyłączasz zapisywanie\.$/);
+  });
+
+  it('shows the recording limit as a limit, not as proof that every step works that long', () => {
+    expect(en.stats[0]?.fact).toBe('meeting-length');
+    expect(en.stats[0]?.caption).toBe('Then Lintel stops the recording by itself.');
+    expect(pl.stats[0]?.caption).toBe('Potem Lintel sam kończy nagranie.');
+    expect(JSON.stringify(en.stats)).not.toMatch(/written up/i);
+    expect(JSON.stringify(pl.stats)).not.toMatch(/opisane/i);
+  });
+
+  it('does not say that the dictionary is sent (neither beta.2 nor main of the app sends it)', () => {
+    for (const [name, messages] of Object.entries(catalogs)) {
+      expect(JSON.stringify(messages).match(/dictionar|vocabular|słownik/i), name).toBeNull();
     }
   });
 

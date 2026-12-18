@@ -69,7 +69,7 @@ export const pl = {
     record: {
       number: '01 / 03',
       title: 'Nagraj',
-      text: 'Zacznij nagranie z paska menu. Lintel zbiera dźwięk z mikrofonu i z systemu, a po spotkaniu rozróżnia mówców. W bardzo długim spotkaniu odróżnia tylko Ciebie od pozostałych. Polski i angielski, nawet w jednym zdaniu.',
+      text: 'Zacznij nagranie z paska menu. Lintel zbiera dźwięk z mikrofonu i z systemu, a po spotkaniu rozróżnia mówców. W spotkaniu dłuższym niż 90 minut nie rozróżnia poszczególnych osób. Polski i angielski, nawet w jednym zdaniu.',
       bullets: [
         'każdy punkt prowadzi do chwili, w której padł',
         'dźwięk czeka zaszyfrowany i znika, gdy transkrypt jest gotowy, o ile nie zachowujesz nagrań',
@@ -100,7 +100,7 @@ export const pl = {
     dictate: {
       number: '03 / 03',
       title: 'Dyktuj',
-      text: 'Przytrzymaj klawisz, mów, puść, a tekst ląduje tam, gdzie masz kursor. Lintel może też usuwać „yyy” i poprawiać zdanie, gdy włączysz porządkowanie tekstu. Domyślnie dyktowania zapisują się jako notatki, więc znajdziesz je obok spotkań. Sam wybierasz, jak długo je trzymać, albo to wyłączasz.',
+      text: 'Przytrzymaj klawisz, mów, puść, a tekst ląduje tam, gdzie masz kursor. Lintel może też usuwać „yyy” i poprawiać zdanie, gdy włączysz porządkowanie tekstu. Domyślnie dyktowania zapisują się jako notatki, więc znajdziesz je obok spotkań. Sam wybierasz, jak długo je trzymać, albo wyłączasz zapisywanie.',
       bullets: ['dźwięk istnieje tylko w pamięci', 'surowy zapis jednym skrótem'],
       doc: 'Wiadomości · Zespół',
       output: 'Tu pojawi się oczyszczony tekst.',
@@ -275,7 +275,7 @@ export const pl = {
       },
       {
         heading: 'Aplikacja i Twoje dane',
-        text: 'Lintel działa na Twoim Macu. Nagrania, transkrypty i notatki, które tworzy, zostają na Twoim Macu, chyba że wybierzesz model w chmurze do notatek lub dyktowania: wtedy trafia do niego tekst, nigdy dźwięk. Co aplikacja zapisuje i gdzie, opisuje sekcja o prywatności na stronie głównej oraz repozytorium projektu.',
+        text: 'Lintel działa na Twoim Macu. Nagrania, transkrypty i notatki, które tworzy, zostają na Twoim Macu, chyba że wybierzesz model w chmurze do notatek lub do porządkowania dyktowania: wtedy trafia do niego tekst, nigdy dźwięk. Co aplikacja zapisuje i gdzie, opisuje sekcja o prywatności na stronie głównej oraz repozytorium projektu.',
       },
       {
         heading: 'Licencja i gwarancja',
