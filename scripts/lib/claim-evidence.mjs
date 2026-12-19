@@ -68,7 +68,12 @@ async function siteReferences(root, env, references) {
       // Mark the exact excerpt to bind it to its claim even if the same words occur elsewhere.
       valid = typeof source === 'string' && source.includes(`<!-- claim: ${id} -->\n${fragment}`);
     } else {
-      valid = verifySiteTestReport(report(), { claimId: id, commit: head() });
+      valid = verifySiteTestReport(report(), {
+        claimId: id,
+        file: value,
+        title: fragment,
+        commit: head(),
+      });
     }
     results.set(JSON.stringify([kind, value, fragment, id]), valid);
   }

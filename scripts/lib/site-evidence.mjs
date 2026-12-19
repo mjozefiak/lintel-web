@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { e2eTestDir } from './site-test-paths.mjs';
 
 /** The single location of the Playwright JSON report read by the launch gate. */
 export const siteEvidenceReport = '.site-evidence/playwright-report.json';
@@ -45,7 +46,8 @@ function collectTests(report, claimId) {
       const fullTitle = [...path, spec.title].join(' › ');
       if (!fullTitle.includes(`[${claimId}]`)) continue;
       for (const test of Array.isArray(spec.tests) ? spec.tests : [])
-        if (test && typeof test === 'object') matches.push({ fullTitle, test });
+        if (test && typeof test === 'object')
+          matches.push({ fullTitle, file: `${e2eTestDir}/${spec.file}`, title: spec.title, test });
     }
     for (const child of Array.isArray(suite.suites) ? suite.suites : []) visit(child, path);
   };
@@ -56,11 +58,12 @@ function collectTests(report, claimId) {
 /**
  * Checks the Playwright JSON report for one site claim: the report must be for this commit
  * and every test whose full title carries `[claimId]` must have passed without skips or retries.
+ * The cited test (`file` and `title`) must be one of them: a claim that cites two tests needs both.
  * Returns true when the evidence holds, otherwise a message with the reason and the command.
  */
 export function verifySiteTestReport(
   raw,
-  { claimId, commit, path = siteEvidenceReport, command = siteEvidenceCommand } = {},
+  { claimId, file, title, commit, path = siteEvidenceReport, command = siteEvidenceCommand } = {},
 ) {
   const hint = `run \`${command}\` for the current commit to write ${path}`;
   if (raw === undefined) return `no test report at ${path} (${hint})`;
@@ -80,6 +83,8 @@ export function verifySiteTestReport(
     return `test report ${path} is for commit ${reportCommit}, not ${commit.trim()}; ${hint}`;
   const matches = collectTests(report, claimId);
   if (!matches.length) return `no test titled with [${claimId}] in ${path}; ${hint}`;
+  if (!matches.some((match) => match.file === file && match.title === title))
+    return `cited test "${title}" of ${file} is not in ${path} with [${claimId}]; ${hint}`;
   const failures = [];
   for (const { fullTitle, test } of matches) {
     const problem = testProblem(test);

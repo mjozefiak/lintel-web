@@ -265,7 +265,11 @@ describe('launch gate', () => {
 
   it('requires a passing site test report for the same commit as site evidence', async () => {
     const site = productClaims.find(({ id }) => id === 'site-no-trackers')!;
-    const checked = { ...site, status: 'shipped' } as const;
+    const checked = {
+      ...site,
+      status: 'shipped',
+      verifiedIn: 'site | test: tests/e2e/smoke.spec.ts :: "sets no cookies [site-no-trackers]"',
+    } as const;
     const commit = 'a'.repeat(40);
     const sample = (status: string, sha = commit) =>
       JSON.stringify({
@@ -276,6 +280,7 @@ describe('launch gate', () => {
             specs: [
               {
                 title: 'sets no cookies [site-no-trackers]',
+                file: 'smoke.spec.ts',
                 tests: [
                   {
                     projectName: 'desktop',

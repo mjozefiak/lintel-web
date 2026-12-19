@@ -296,7 +296,12 @@ const passing = (overrides: SampleTest = {}) => ({
   results: [{ status: 'passed' }],
   ...overrides,
 });
-const sampleSpec = (title: string, tests: unknown[] = [passing()]) => ({ title, ok: true, tests });
+const sampleSpec = (title: string, tests: unknown[] = [passing()]) => ({
+  title,
+  file: 'smoke.spec.ts',
+  ok: true,
+  tests,
+});
 const sampleReport = (specs: unknown[], commit: string | null = siteCommit) =>
   JSON.stringify({
     config: { rootDir: '/repo', metadata: commit === null ? {} : { commit } },
@@ -362,6 +367,16 @@ it.each([
     'test tagged for another claim',
     sampleReport([sampleSpec('sets no cookies [other-claim]')]),
     'no test titled with [site-no-trackers]',
+  ],
+  [
+    'cited test gone, another test of the claim passes',
+    sampleReport([sampleSpec('makes no third-party requests [site-no-trackers]')]),
+    'cited test "sets no cookies [site-no-trackers]"',
+  ],
+  [
+    'cited test in another file',
+    sampleReport([{ ...sampleSpec('sets no cookies [site-no-trackers]'), file: 'other.spec.ts' }]),
+    'of tests/e2e/smoke.spec.ts is not in',
   ],
   [
     'skipped test',
