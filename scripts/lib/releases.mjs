@@ -1,6 +1,6 @@
 // Release listing and selection shared by the update feed (`appcast.mjs`) and the download button
-// (`lib/release.ts`), run once per build by `lookup.mjs`. Rule (owner decision of 2026-11-21, made
-// stricter by a rule proposed, awaiting the owner (by the orchestrating agent, L0, on 2026-12-18)): both come from the SAME release, the newest PUBLISHED
+// (`lib/release.ts`), run once per build by `lookup.mjs`. Rule (owner decision of <DATE>, which replaced
+// that of 2026-11-21): both come from the SAME release, the newest PUBLISHED
 // one (by `published_at`, pre-releases included, drafts excluded), and that release must be
 // complete: see `chooseRelease`.
 
@@ -229,7 +229,7 @@ export function checkAssetUrl(release, asset, repo) {
 
 /**
  * The files the build takes from a release, found by name. All three must be `uploaded` in the
- * release it chooses (the rule proposed, awaiting the owner (by the orchestrating agent, L0, on 2026-12-18)); `CHANGELOG.md` is optional and read elsewhere.
+ * release it chooses (owner decision of <DATE>); `CHANGELOG.md` is optional and read elsewhere.
  */
 const FILES = {
   dmg: { label: 'DMG', matches: (name) => name.endsWith('.dmg') },
@@ -279,7 +279,7 @@ function assetsProblem(release) {
 
 /**
  * The release the build offers and takes the feed from: the newest published one, with its DMG,
- * checksum and feed (the rule proposed, awaiting the owner (by the orchestrating agent, L0, on 2026-12-18); BC §2).
+ * checksum and feed (owner decision of <DATE>; BC §2).
  *
  * "Newest" is the latest `published_at` among the published (non-draft) records. That release is
  * validated unconditionally: one that lacks its DMG, checksum or feed, has one that is not
