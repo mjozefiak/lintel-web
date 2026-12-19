@@ -142,7 +142,7 @@ export const productClaims: readonly Claim[] = [
     keys: ['demos.record.done'],
     source: 'content/demos.ts, Record demo (Notes ready)',
     status: 'unreleased',
-    note: 'Missing: a check that every note point is checked against the recording, that is, that each point matches what was said and links to its moment. The Record demo shows this sentence when the fictional notes are ready.',
+    note: 'Missing: a check that every note point is checked against the recording, that is, that each point matches what was said and links to its moment. The Record demo shows this sentence when the fictional notes are ready. Hint, not proof: on v0.1.0-beta.2 (15c7768d) the second, model verifier has a 120 s limit (Sources/MeetingsPlugin/Notes/NotesPipeline.swift:109) and leaves the remaining points as the guard left them when it runs out (NotesPipeline.swift:292-295); per the comment in NotesComposer.swift:8 each point is checked earlier against its quote, so the sentence may be true.',
   },
   {
     id: 'correct',
