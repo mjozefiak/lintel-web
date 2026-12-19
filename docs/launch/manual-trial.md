@@ -28,7 +28,7 @@ Przy każdym pytaniu wpisz **TAK** albo **NIE**. Przy NIE dopisz jedno zdanie, c
 
 ### Krok 1 (3 min): czysty start. Pozycje 1 i 9, początek
 
-**Zrób:** monitor sieci już działa. Włącz stoper, otwórz DMG, przeciągnij Lintela do Programów, uruchom i zatrzymaj stoper na ekranie powitalnym. Na ekranie powitalnym sprawdź wybór skrótu: Lintel ma własny indeks, a ⌘Spacja jest opcjonalnym zastąpieniem Spotlight; gdy Spotlight zajmuje ⌘Spację, ekran powitalny proponuje ⌃⌥Spację. Przejdź ekran powitalny. Gdy aplikacja zapyta o sprawdzanie aktualizacji, odpowiedz **Nie**. Potem pobierz modele, o które poprosi aplikacja (do rozpoznawania mowy i do notatek; kroki 4 i 5 ich potrzebują), z włączonym monitorem. **Pobieranie trwa poza tymi 3 minutami i poza 40 minutami próby** (to gigabajty, czas zależy od łącza), więc zacznij je i poczekaj na koniec, zanim pójdziesz dalej. **Nie wybieraj żadnego modelu chmurowego ani Claude** (do kroku 8).
+**Zrób:** monitor sieci już działa. Włącz stoper, otwórz DMG, przeciągnij Lintela do Programów, uruchom i zatrzymaj stoper na ekranie powitalnym. Na ekranie powitalnym sprawdź wybór skrótu: Lintel ma własny indeks, a ⌘Spacja jest opcjonalnym zastąpieniem Spotlight; gdy Spotlight zajmuje ⌘Spację, ekran powitalny proponuje ⌃⌥Spację. Po wyborze ⌘Spacja sprawdź, że skrót otwiera Lintela, a potem wybierz ⌃⌥Spacja i sprawdź, że ten skrót też otwiera Lintela. Przejdź ekran powitalny. Gdy aplikacja zapyta o sprawdzanie aktualizacji, odpowiedz **Nie**. Potem pobierz modele, o które poprosi aplikacja (do rozpoznawania mowy i do notatek; kroki 4 i 5 ich potrzebują), z włączonym monitorem. **Pobieranie trwa poza tymi 3 minutami i poza 40 minutami próby** (to gigabajty, czas zależy od łącza), więc zacznij je i poczekaj na koniec, zanim pójdziesz dalej. **Nie wybieraj żadnego modelu chmurowego ani Claude** (do kroku 8).
 
 **Zobacz i wpisz:**
 
@@ -42,6 +42,7 @@ Przy każdym pytaniu wpisz **TAK** albo **NIE**. Przy NIE dopisz jedno zdanie, c
 - 1h. Ekran powitalny pozwala wybrać ⌘Spacja albo ⌃⌥Spacja: TAK / NIE
 - 1i. Lintel ma własny indeks, a ⌘Spacja zastępuje Spotlight tylko po Twoim wyborze (bez oddania skrótu Spotlight działa dalej): TAK / NIE
 - 1j. Gdy Spotlight zajmuje ⌘Spację, ekran powitalny proponuje ⌃⌥Spację: TAK / NIE
+- 1k. Po wyborze ⌘Spacja, a potem ⌃⌥Spacja, każdy skrót otwiera Lintela: TAK / NIE
 
 Zapisz wersję i build z okna „About” aplikacji. Architekturę i minimum macOS potwierdzają osobne claimy `requirements-processor` i `requirements-system`. Uzasadnienie w FAQ (panel i modele) wymaga osobnego dowodu w LIN-121.
 
@@ -228,7 +229,7 @@ Pozycje to wiersze 1 do 15 z [manual-checks-before-launch.md](manual-checks-befo
 
 | Pozycja (plik wymagań)                                 | Claimy / nazwy                                                                                        | Krok próby i pytania                                                                                                          |
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| 1 Czysty start                                         | `no-account`, `free-mit`, `download-price`, `requirements`, `install-duration`, `spotlight-shortcuts` | Krok 1 (1a, 1b, 1f do 1j). Fakty systemu i procesora potwierdzają pliki na tagu. FAQ o panelu i modelach nadal wymaga dowodu. |
+| 1 Czysty start                                         | `no-account`, `free-mit`, `download-price`, `requirements`, `install-duration`, `spotlight-shortcuts` | Krok 1 (1a, 1b, 1f do 1k). Fakty systemu i procesora potwierdzają pliki na tagu. FAQ o panelu i modelach nadal wymaga dowodu. |
 | 2 Bez bota na spotkaniu                                | `no-bot`, `record`                                                                                    | Kroki 5 (5b), 9 (9a), 11 (11a); nagranie: 6a                                                                                  |
 | 3 Przypomnienie o zgodzie                              | `consent-reminder`                                                                                    | Krok 5 (5a)                                                                                                                   |
 | 4 Rozmówcy                                             | `speakers`                                                                                            | Krok 6 (6b); spotkanie dłuższe niż 90 minut: sekcja „Osobno”                                                                  |
@@ -261,7 +262,7 @@ Pozycje to wiersze 1 do 15 z [manual-checks-before-launch.md](manual-checks-befo
 | `no-account`                          | 1a, 1b                                                                                  |
 | `free-mit`, `download-price`          | 1b i 1f. Osobny claim `license-mit` potwierdza licencję.                                |
 | `install-duration`                    | 1g                                                                                      |
-| `spotlight-shortcuts`                 | 1h, 1i, 1j                                                                              |
+| `spotlight-shortcuts`                 | 1h, 1i, 1j, 1k                                                                          |
 | `consent-reminder`                    | 5a                                                                                      |
 | `no-bot`                              | 5b, 9a, 11a                                                                             |
 | `record`                              | 6a                                                                                      |
