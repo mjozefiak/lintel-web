@@ -446,12 +446,6 @@ a.nav-top {
     display: none;
   }
 }
-/* The name of the link stays; only the word next to the logo makes room for the download button. */
-@media (max-width: 389px) {
-  .nav .brand-name {
-    display: none;
-  }
-}
 
 /* ---------- the footer ---------- */
 .foot {

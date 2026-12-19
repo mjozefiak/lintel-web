@@ -11,7 +11,7 @@ import { locales, otherLocale, type Locale } from '@/lib/i18n';
 import { isVisible, navItem } from '@/lib/nav';
 import { pathFor } from '@/lib/seo';
 
-const download = { href: '/Lintel.dmg', beta: 'Beta' };
+const download = { href: '/Lintel.dmg' };
 const header = (locale: Locale, page: PageId, more: object = {}) =>
   renderToStaticMarkup(h(Header, { locale, page, download, ...more }));
 const whole = { groups: menu, direct };
@@ -83,11 +83,15 @@ describe.each(locales)('the header in %s', (locale) => {
     expect(current.map(href)).toEqual([pathFor(locale, 'legal'), pathFor(locale, 'legal')]);
   });
 
-  it('shows the Beta label of a pre-release on both download buttons, and none otherwise (R10)', () => {
-    const count = (beta: string | null) =>
-      header(locale, 'home', { download: { ...download, beta } }).split('chip-beta').length - 1;
-    expect(count('Beta')).toBe(2);
-    expect(count(null)).toBe(0);
+  it('has no Beta label on the download buttons of the bar and of the phone menu, as in v7', () => {
+    // L0 2026-12-19: the label is for the main download button of the page (`ui.test.ts`), not the header.
+    const html = header(locale, 'home');
+    const buttons = anchors(html).filter((tag) => href(tag) === download.href);
+    expect(buttons).toHaveLength(2);
+    expect(html).not.toContain('chip-beta');
+    // Not even when the caller passes the label of a pre-release along.
+    const given = header(locale, 'home', { download: { ...download, beta: 'Beta' } });
+    expect(given).not.toContain('chip-beta');
   });
 
   it('uses each id once, and every reference leads to one', () => {

@@ -162,7 +162,7 @@ function FixturesPage({ locale }: { locale: Locale }) {
       <Header
         locale={locale}
         page="legal"
-        download={{ href: home, beta: 'Beta' }}
+        download={{ href: home }}
         groups={menu}
         direct={direct}
       />

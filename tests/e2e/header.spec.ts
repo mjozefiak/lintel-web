@@ -433,3 +433,65 @@ test('the header stays in place, whatever has the focus, and never covers the ta
   const main = await page.locator('main').boundingBox();
   expect(main?.y).toBeGreaterThanOrEqual((bar?.y ?? 0) + (bar?.height ?? 0));
 });
+
+// L0 2026-12-19 (look sign-off, P5 and P6): as in the v7 prototype the Beta label is on the main download
+// button of the page and not in the bar or the phone menu, and with it gone the word "Lintel" has room
+// next to the logo on the narrowest phones as well.
+for (const locale of locales) {
+  test(`/${locale}/fixtures/: the Beta label is on the main download button and not in the header`, async ({
+    page,
+  }) => {
+    for (const width of [320, 390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/${locale}/fixtures/`);
+      // The bar and the phone menu, which is in the page whether it is open or not.
+      await expect(page.locator('header .chip-beta')).toHaveCount(0);
+      const downloads = page.locator('header a.btn');
+      expect(await downloads.count(), `${width}px`).toBe(2);
+      await expect(page.locator('[data-block="buttons"] .chip-beta')).toHaveCount(1);
+    }
+  });
+
+  test(`/${locale}/fixtures/: the word next to the logo stays from 320 to 1440px, and the bar fits`, async ({
+    page,
+  }) => {
+    for (const width of [320, 360, 389, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/${locale}/fixtures/`);
+      const found = await page.evaluate(() => {
+        const box = (selector: string) => {
+          const node = document.querySelector(selector);
+          return node && node.checkVisibility() ? node.getBoundingClientRect() : null;
+        };
+        const root = document.documentElement;
+        return {
+          sideways: root.scrollWidth - root.clientWidth,
+          width: root.clientWidth,
+          name: box('.nav .brand-name'),
+          brand: box('.nav .brand'),
+          download: box('.nav .tools a.btn'),
+          menu: box('.nav .mnav > summary'),
+        };
+      });
+      const where = `${width}px`;
+      expect(found.sideways, where).toBeLessThanOrEqual(0);
+      expect(found.name, `${where}: the word is shown`).not.toBeNull();
+      expect(found.name!.right, `${where}: the word is inside the link`).toBeLessThanOrEqual(
+        found.brand!.right + 0.5,
+      );
+      expect(found.download, `${where}: download button`).not.toBeNull();
+      // From the logo to the right edge nothing overlaps and nothing sticks out.
+      expect(found.brand!.right, `${where}: logo before the button`).toBeLessThanOrEqual(
+        found.download!.left,
+      );
+      if (found.menu)
+        expect(found.download!.right, `${where}: button before the menu`).toBeLessThanOrEqual(
+          found.menu.left + 0.5,
+        );
+      expect(
+        (found.menu ?? found.download!).right,
+        `${where}: inside the screen`,
+      ).toBeLessThanOrEqual(found.width);
+    }
+  });
+}

@@ -102,7 +102,10 @@ function Columns({
 /**
  * The header of every v7 page, with the skip link before it; the page has a `<main id="main">`. Needs
  * `styles/shell.css`. The menus show published pages only: `groups` and `direct` are for the test page,
- * which shows them all. The motion control is in the footer only (owner decision of 2026-12-13).
+ * which shows them all. The motion control is in the footer only (owner decision of 2026-12-13). The
+ * download buttons of the bar and of the phone menu have no Beta label, as in the v7 prototype: it stays on
+ * the main download button of the page and on the release line (L0 2026-12-19; R10 asks for the label on
+ * every button, and this one is the exception).
  */
 export function Header({
   locale,
@@ -111,8 +114,8 @@ export function Header({
   groups = visibleMenu(),
   direct = visibleDirect(),
 }: Place & {
-  /** `beta` is the label of a pre-release and `null` for a stable one (R10). */
-  download: { href: string; beta: string | null };
+  /** Where the download button goes. It carries no Beta label (see `Header`). */
+  download: { href: string };
   groups?: readonly MenuGroup[];
   direct?: readonly PageId[];
 }) {
@@ -159,7 +162,7 @@ export function Header({
           <div className="tools">
             <LanguageLink {...place} />
             <ThemeControl locale={locale} />
-            <DownloadButton {...download} label={downloadLabel} small />
+            <DownloadButton {...download} beta={null} label={downloadLabel} small />
             <MobileMenu
               button={
                 <>
@@ -196,7 +199,7 @@ export function Header({
                   <MenuLink key={id} {...place} id={id} className="mnav-row" />
                 ))}
                 <div className="mnav-download">
-                  <DownloadButton {...download} label={downloadLabel} />
+                  <DownloadButton {...download} beta={null} label={downloadLabel} />
                 </div>
                 <div className="mnav-tools">
                   <LanguageLink {...place} />
