@@ -10,7 +10,7 @@ The redesign grows the site to 33 pages per language. Every slug becomes a prote
 
 - Polish pages use Polish slugs, for example `/pl/porownania/dyktowanie-macos/` for `/en/vs/apple-dictation/`.
 - The canonical list of pages and both slugs is `docs/redesign/prototypes/v7/tools/sitemap-table.md` (source: `prototypes/v7/src/sitemap.mjs`). `tests/unit/pages.test.ts` compares the registry `content/pages.ts` with it, and the route folders with the registry.
-- A page is identified by its id, not its path. `pathFor(locale, pageId)` (`lib/seo.ts`) is the only function that builds a page URL; canonical, `hreflang`, sitemap, breadcrumbs and the language link use it, and `llms.txt` will (step 5.1).
+- A page is identified by its id, not its path. `pathFor(locale, pageId)` (`content/pages.ts`, re-exported by `lib/seo.ts`) is the only function that builds a page URL; canonical, `hreflang`, sitemap, breadcrumbs and the language link use it, and `llms.txt` will (step 5.1).
 - Routes are thin files in `app/en/` and `app/pl/` over shared templates, in place of `app/[locale]/`.
 
 ## Why

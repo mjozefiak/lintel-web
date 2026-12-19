@@ -174,6 +174,7 @@ export const en = {
     eyebrow: 'install',
     title: 'Under a minute.',
     download: 'Download for Mac',
+    beta: 'Beta',
     allReleases: 'all releases',
     steps: [
       {

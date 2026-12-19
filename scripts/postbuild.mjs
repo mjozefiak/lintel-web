@@ -5,9 +5,10 @@
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadAppcast } from './lib/appcast.mjs';
+import { readAppcast } from './lib/appcast.mjs';
 import { isValidRepo } from './lib/releases.mjs';
 import { sitePaths } from '../content/pages.ts';
+import { siteUrl } from '../lib/site.ts';
 import {
   MOVED_PAGES,
   buildCsp,
@@ -28,7 +29,9 @@ const out = process.env.OUT_DIR
   ? resolve(process.env.OUT_DIR)
   : join(fileURLToPath(new URL('.', import.meta.url)), '..', 'out');
 const live = process.env.SITE_LIVE === '1';
-const site = new URL(process.env.SITE_URL || 'https://lintelapp.com').origin;
+// The canonical origin of the pages: a SITE_URL that is no http(s) origin means the default, here
+// as in every page (lib/site.ts). It feeds security.txt and the stub of the moved page.
+const site = siteUrl(process.env);
 // Same fallback as lib/release.ts: the repository named by the committed release snapshot.
 const snapshot = JSON.parse(
   await readFile(
@@ -110,7 +113,8 @@ for (const file of htmlFiles) {
 // without GITHUB_REPO (local and PR builds) no feed is written and a warning is printed; the deploy
 // workflow refuses an empty repository variable and checks that a live feed is not dropped. With
 // GITHUB_REPO set, a GitHub failure or a download that does not match its metadata fails the build.
-// No release carrying an `appcast.xml` asset means no feed and a 404.
+// The feed starts at the selected DMG release. With no eligible feed, the URL is a 404. Nothing is
+// fetched here: `lookup-release.mjs` did that before `next build`.
 let appcast = false;
 await rm(join(out, 'appcast.xml'), { force: true });
 if (!process.env.GITHUB_REPO) {
@@ -120,17 +124,15 @@ if (!process.env.GITHUB_REPO) {
     throw new Error(
       'GITHUB_REPO is not in the form owner/name, so the update feed cannot be read.',
     );
-  const found = await loadAppcast({
-    repo: process.env.GITHUB_REPO,
-    token: process.env.GITHUB_TOKEN,
-    apiBase: process.env.APPCAST_API_BASE || undefined,
-  });
+  const found = readAppcast(process.env);
   if (found) {
     await writeFile(join(out, 'appcast.xml'), found.bytes);
     appcast = true;
     console.log(`postbuild: /appcast.xml from ${found.tag} (${found.bytes.length} bytes)`);
-  } else {
-    console.log('postbuild: no published release has an appcast.xml asset, no feed written.');
+  } else if (found === null) {
+    console.log(
+      'postbuild: no eligible release has an uploaded appcast.xml asset, no feed written.',
+    );
   }
 }
 

@@ -174,6 +174,7 @@ export const pl = {
     eyebrow: 'instalacja',
     title: 'Mniej niż minuta.',
     download: 'Pobierz na Maca',
+    beta: 'Beta',
     allReleases: 'wszystkie wydania',
     steps: [
       {

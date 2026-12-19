@@ -7,7 +7,6 @@ import { pages, publishedPages, type PageId } from '@/content/pages';
 import { locales, type Locale } from '@/lib/i18n';
 import { navItem, visibleDirect, visibleFooter, visibleMenu } from '@/lib/nav';
 import { pathFor } from '@/lib/seo';
-import { SIZE_PAGES } from '../../scripts/size.mjs';
 
 const root = new URL('../../', import.meta.url);
 
@@ -97,17 +96,55 @@ describe('route folders', () => {
   });
 });
 
-describe('lists of published URLs outside the registry', () => {
-  const urls = publishedPages.flatMap((p) => locales.map((l) => pathFor(l, p.id))).sort();
+describe.each(['mobile', 'desktop'])('Lighthouse %s', (profile) => {
+  const { collectionGroups, ci } = createRequire(import.meta.url)(
+    `../../lighthouserc.${profile}.cjs`,
+  );
 
-  it('checks the byte budgets of every published page', () => {
-    expect(SIZE_PAGES.map((page: string) => `/${page}/`).sort()).toEqual(urls);
+  it('audits both homes, one English URL per other published template, and published Polish Granola', () => {
+    const home = publishedPages.find(({ template }) => template === 'home');
+    const granola = publishedPages.find(({ id }) => id === 'vs-granola');
+    const scope = publishedPages.filter(({ template }) => template !== 'home');
+    const templates = new Set(scope.map(({ template }) => template));
+    const expected = [
+      ...(home ? locales.map((locale) => [pathFor(locale, home.id), 5]) : []),
+      ...Array.from(templates, (template) => [
+        pathFor('en', scope.find((page) => page.template === template)!.id),
+        3,
+      ]),
+      ...(granola ? [[pathFor('pl', granola.id), 3]] : []),
+    ];
+    const actual = collectionGroups.flatMap(
+      ({ url, numberOfRuns }: { url: string[]; numberOfRuns: number }) =>
+        url.map((address) => [new URL(address).pathname, numberOfRuns]),
+    );
+    expect(actual).toEqual(expected);
   });
 
-  it('runs Lighthouse on every published page', () => {
-    const config = createRequire(import.meta.url)('../../lighthouserc.mobile.cjs');
-    const tested = config.ci.collect.url.map((url: string) => new URL(url).pathname);
-    expect(tested.sort()).toEqual(urls);
+  it('uses the step 0.11 Lighthouse thresholds on the median run', () => {
+    expect(ci.assert).toEqual({
+      assertMatrix: [
+        {
+          aggregationMethod: 'median-run',
+          assertions: {
+            'categories:performance': ['error', { minScore: 0.95 }],
+            'categories:accessibility': ['error', { minScore: 1 }],
+            'categories:best-practices': ['error', { minScore: 1 }],
+            'categories:seo': ['error', { minScore: 1 }],
+            'cumulative-layout-shift': ['error', { maxNumericValue: 0 }],
+            'total-blocking-time': ['error', { maxNumericValue: 150 }],
+            'largest-contentful-paint': ['error', { maxNumericValue: 1800 }],
+          },
+        },
+        {
+          aggregationMethod: 'median-run',
+          assertions: {
+            'categories:performance': ['warn', { minScore: 0.99 }],
+            'largest-contentful-paint': ['warn', { maxNumericValue: 1500 }],
+          },
+        },
+      ],
+    });
   });
 });
 
