@@ -14,7 +14,7 @@ The first public builds are betas. The owner confirmed on 2026-12-12 that a publ
 - `postbuild` publishes the feed only next to the download the pages rendered. Each lookup writes a random build id; `lib/release.ts` appends the id, version and download URL it rendered to `.next/release-rendered.jsonl` (`next build` empties `.next` under a lock), and `postbuild` compares every line with the selection. A file replaced during the build (another build, `pnpm dev`), another version or URL, or a download on the snapshot while the selection names a release fails a strict build; without strict mode no `/appcast.xml` is written and a warning is printed.
 - Both readers check the selection file field by field, the feed bytes against their recorded size and SHA-256. An invalid file counts as missing.
 - A claim can be `shipped` when its feature is in a published release, betas included, **and** someone has checked it there (`verifiedIn`). Claims such as `no-bot` and `speakers` still need that check.
-- A pre-release is labelled "Beta" in both locales. Step 0.10 ships the v7 default while Q2 remains open.
+- A pre-release is shown like any release: no "Beta" label in either locale (owner answer to Q2). The release version still links to its GitHub notes.
 - The changelog uses the selected download release’s uploaded `CHANGELOG.md` asset. The parser emits headings, lists, bold, code, HTTPS links and plain text. An unreadable changelog yields an empty state and a warning, including in strict mode.
 
 ## Consequences
@@ -24,5 +24,5 @@ The first public builds are betas. The owner confirmed on 2026-12-12 that a publ
 
 ## Open questions
 
-- **Q2.** Confirm the Beta label and choose which release to offer once a stable version exists. The site currently offers the newest published release with an uploaded DMG. Offering stable downloads alongside a newer beta feed changes the protected rule in BC §2 and needs an owner decision.
+- **Q2.** The Beta label is settled (none). Still open: which release to offer once a stable version exists. The site currently offers the newest published release with an uploaded DMG. Offering stable downloads alongside a newer beta feed changes the protected rule in BC §2 and needs an owner decision.
 - **Q1** (does the "official release" of the launch have to be stable?) is in [ADR 0010](0010-shown-as-available-and-launch-gate.md).

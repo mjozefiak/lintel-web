@@ -413,7 +413,7 @@ describe('install release label', () => {
   it.each([
     ['EN', en],
     ['PL', pl],
-  ] as const)('renders the release notes link and labels only betas in %s', (_locale, messages) => {
+  ] as const)('renders the release notes link and no Beta label in %s', (_locale, messages) => {
     const notesUrl = 'https://github.com/o/r/releases/tag/v1.2.3';
     const render = (prerelease: boolean) =>
       renderToStaticMarkup(
@@ -426,10 +426,11 @@ describe('install release label', () => {
     const beta = render(true);
     const stable = render(false);
     const notesLink = `<a href="${notesUrl}" rel="noopener">1.2.3</a>`;
-    expect(beta).toContain(`${messages.install.download} · Beta`);
-    expect(beta).toContain(`${notesLink} · Beta`);
-    expect(stable).toContain(notesLink);
-    expect(stable).not.toContain('Beta');
+    // A pre-release looks like any release: same download label, same notes link, no "Beta".
+    expect(beta).toBe(stable);
+    expect(beta).toContain(`<span>${messages.install.download}</span>`);
+    expect(beta).toContain(notesLink);
+    expect(beta).not.toContain('Beta');
   });
 });
 

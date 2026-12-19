@@ -13,7 +13,7 @@ export type { ReleaseFetch } from '../scripts/lib/releases.mjs';
 /**
  * Build-time download data, read from the build's one release lookup (`lookup-release.mjs`): no
  * request is made here. The shared selector includes published betas, and the install section
- * labels them. The snapshot covers offline builds and repositories with no uploaded
+ * shows them like any release (no label). The snapshot covers offline builds and repositories with no uploaded
  * DMG. Strict mode propagates API, network and format errors. A missing checksum hides the SHA line.
  */
 export type ReleaseInfo = {
