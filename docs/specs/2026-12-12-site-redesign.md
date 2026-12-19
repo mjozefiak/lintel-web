@@ -555,7 +555,7 @@ Statuses of step 0.7, as set by the claims verification on the tag `v0.1.0-beta.
 
 ### Catalog: 49 names, 49 claims
 
-Routes and stages follow [STAGES-PROPOSAL.md, section A and Q1–Q10](../redesign/STAGES-PROPOSAL.md). The stage column is the target for native support. Zapier, webhook and endpoint routes cover names from stage 1. The capture claims for Zoom, Google Meet and Microsoft Teams start as shipped. The separate Meet recording suggestion remains a stage 1 blocker.
+Routes and stages follow [STAGES-PROPOSAL.md, section A and Q1–Q10](../redesign/STAGES-PROPOSAL.md). The stage column is the target for native support. Zapier, webhook and endpoint routes cover names from stage 1. The capture claims for Zoom, Google Meet and Microsoft Teams start as `shipped-at-launch` until each has a recorded check in a published release. The separate Meet recording suggestion remains a stage 1 blocker.
 
 | Name                       | Claim id                            | Stage | Route      | Starting status         | App today or decision                                                                                |
 | -------------------------- | ----------------------------------- | ----- | ---------- | ----------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -576,9 +576,9 @@ Routes and stages follow [STAGES-PROPOSAL.md, section A and Q1–Q10](../redesig
 | Azure OpenAI               | `writer-azure-openai`               | 2     | `coming`   | coming                  | Not built                                                                                            |
 | AWS Bedrock                | `writer-aws-bedrock`                | 2     | `endpoint` | Derived (pending route) | Not built                                                                                            |
 | OpenAI-compatible endpoint | `writer-endpoint`                   | 1     | `native`   | shipped-at-launch       | Dictation only, servers on this Mac only                                                             |
-| Zoom                       | `capture-zoom`                      | 1     | `native`   | shipped                 | Capture works; release check left                                                                    |
-| Google Meet                | `capture-google-meet`               | 1     | `native`   | shipped                 | Capture works. The separate recording suggestion must ship in stage 1 (Q8).                          |
-| Microsoft Teams            | `capture-microsoft-teams`           | 1     | `native`   | shipped                 | Capture works; release check left                                                                    |
+| Zoom                       | `capture-zoom`                      | 1     | `native`   | shipped-at-launch       | Capture works; release check left                                                                    |
+| Google Meet                | `capture-google-meet`               | 1     | `native`   | shipped-at-launch       | Capture works. The separate recording suggestion must ship in stage 1 (Q8).                          |
+| Microsoft Teams            | `capture-microsoft-teams`           | 1     | `native`   | shipped-at-launch       | Capture works; release check left                                                                    |
 | Gmail                      | `actions-connector-gmail`           | 1     | `native`   | shipped-at-launch       | Not built                                                                                            |
 | Google Calendar            | `actions-connector-google-calendar` | 1     | `native`   | shipped-at-launch       | Not built                                                                                            |
 | Outlook                    | `actions-connector-microsoft`       | 2     | `zapier`   | Derived (pending route) | Not built                                                                                            |
