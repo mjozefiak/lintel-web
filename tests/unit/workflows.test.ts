@@ -60,11 +60,12 @@ describe('ci workflow, the check the main ruleset requires', () => {
   });
 });
 
-/** The step with this `name:`, from its name to the next step or the end of the file. */
+/** The full step with this `name:`, including properties above the name. */
 function step(workflow: string, name: string): string {
-  const from = workflow.indexOf(`name: ${name}\n`);
-  expect(from, `step ${name}`).toBeGreaterThan(-1);
-  const to = workflow.indexOf('\n      - ', from);
+  const named = workflow.indexOf(`name: ${name}\n`);
+  expect(named, `step ${name}`).toBeGreaterThan(-1);
+  const from = workflow.lastIndexOf('\n      - ', named);
+  const to = workflow.indexOf('\n      - ', named);
   return workflow.slice(from, to === -1 ? undefined : to);
 }
 
@@ -164,11 +165,12 @@ describe('launch and freshness workflows', () => {
     ['CI', ci],
   ])('checks launch before build in %s', (_name, workflow) => {
     const guard = step(workflow, 'Check launch readiness');
-    expect(workflow).toMatch(/if: [^\n]*vars\.SITE_LIVE == '1'\n +name: Check launch readiness/);
+    expect(guard).toMatch(/^ +(?:- +)?if: [^\n]*vars\.SITE_LIVE == '1'/m);
     expect(guard).toContain('run: node scripts/launch-gate.mjs');
     expect(guard).toContain('SITE_LIVE: ${{ vars.SITE_LIVE }}');
     expect(workflow.indexOf(guard)).toBeLessThan(workflow.indexOf('run: pnpm build'));
     if (workflow === deploy) {
+      expect(guard).not.toMatch(/^ +(?:- +)?continue-on-error\s*:/m);
       expect(workflow.indexOf('run: pnpm build')).toBeLessThan(workflow.indexOf('wrangler@'));
     }
   });

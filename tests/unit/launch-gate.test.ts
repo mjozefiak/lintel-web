@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 import { catalog, type CatalogProduct } from '@/content/catalog';
 import { productClaims } from '@/content/claims';
@@ -12,6 +13,26 @@ const legalCopy = {
 const ready = { ...empty, legalCopy };
 
 describe('launch gate', () => {
+  it('exits with a reported launch blocker when SITE_LIVE is 1', () => {
+    const result = spawnSync(process.execPath, ['scripts/launch-gate.mjs'], {
+      encoding: 'utf8',
+      env: { ...process.env, SITE_LIVE: '1' },
+    });
+    expect(result.status, result.stderr).toBe(1);
+    expect(result.stderr).toContain('Claim speakers: unreleased');
+  });
+
+  it('exits successfully and reports a skip when SITE_LIVE is unset', () => {
+    const env = { ...process.env };
+    delete env.SITE_LIVE;
+    const result = spawnSync(process.execPath, ['scripts/launch-gate.mjs'], {
+      encoding: 'utf8',
+      env,
+    });
+    expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain('Launch gate skipped');
+  });
+
   it('passes with a coming claim and catalogue name', () => {
     const product = catalog.find(({ route }) => route === 'coming')!;
     const claim = { ...productClaims[0]!, id: 'later', status: 'coming' } as const;
