@@ -1,6 +1,12 @@
 import type { Graph, WithContext, BreadcrumbList } from 'schema-dts';
 import type { CatalogProduct } from '@/content/catalog';
-import { allowedInStructuredData, shippedCatalogNames, type Claim } from '@/content/claims';
+import {
+  allowedInDiscovery,
+  allowedInStructuredData,
+  productClaims,
+  shippedCatalogNames,
+  type Claim,
+} from '@/content/claims';
 import type { EvidenceContext } from '@/content/evidence';
 import type { Messages } from '@/content/messages';
 import type { Locale } from '@/lib/i18n';
@@ -54,7 +60,17 @@ export function homeGraph(args: {
   /** Override the product claims used to filter FAQ answers. */
   claims?: readonly Claim[];
 }): Graph {
-  const { site, locale, messages, release, visibleProducts = [], verification, claims } = args;
+  const {
+    site,
+    locale,
+    messages,
+    release,
+    visibleProducts = [],
+    verification,
+    claims = productClaims,
+  } = args;
+  const verified = (id: string) =>
+    claims.some((claim) => claim.id === id && allowedInDiscovery(claim, verification));
   const real = release.source === 'github';
   const url = `${site}${pathFor(locale, 'home')}`;
   const org = `${site}/#organization`;
@@ -89,11 +105,22 @@ export function homeGraph(args: {
         description: messages.meta.description,
         ...(names.length ? { featureList: names } : {}),
         applicationCategory: 'BusinessApplication',
-        operatingSystem: messages.discovery.operatingSystem,
-        processorRequirements: messages.discovery.processorRequirements,
-        license: MIT,
+        ...(allowedInStructuredData('discovery.operatingSystem', undefined, verification, claims)
+          ? { operatingSystem: messages.discovery.operatingSystem }
+          : {}),
+        ...(allowedInStructuredData(
+          'discovery.processorRequirements',
+          undefined,
+          verification,
+          claims,
+        )
+          ? { processorRequirements: messages.discovery.processorRequirements }
+          : {}),
+        ...(verified('license-mit') ? { license: MIT } : {}),
         inLanguage: locale,
-        offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
+        ...(verified('download-price')
+          ? { offers: { '@type': 'Offer' as const, price: 0, priceCurrency: 'USD' } }
+          : {}),
         publisher: { '@id': org },
         ...(real ? { softwareVersion: release.version, downloadUrl: release.dmgUrl } : {}),
       },

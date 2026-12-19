@@ -1,8 +1,9 @@
 import { spawnSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
-import { catalog, type CatalogProduct } from '@/content/catalog';
+import { catalog, catalogClaim, type CatalogProduct } from '@/content/catalog';
 import { productClaims } from '@/content/claims';
 import { badEvidence, testProof, manualProof, verification } from './evidence-fixture';
+import { loadClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
 import { en } from '@/content/en';
 import { launchIssues, overdueFacts } from '../../scripts/launch-gate.mjs';
 
@@ -36,8 +37,29 @@ describe('launch gate', () => {
 
   it('passes with a coming claim and catalogue name', () => {
     const product = catalog.find(({ route }) => route === 'coming')!;
-    const claim = { ...productClaims[0]!, id: 'later', status: 'coming' } as const;
+    const claim = catalogClaim(product);
     expect(launchIssues({ ...ready, claims: [claim], products: [product] })).toEqual([]);
+  });
+
+  it('keeps a regular product claim blocking if its status is changed to coming', () => {
+    const pitch = productClaims.find(({ id }) => id === 'discovery-pitch')!;
+    const original = launchIssues({ ...ready, claims: [pitch] });
+    expect(original).toHaveLength(1);
+    expect(launchIssues({ ...ready, claims: [{ ...pitch, status: 'coming' }] })).toEqual([
+      'Claim discovery-pitch: coming',
+    ]);
+  });
+
+  it('blocks evidence verified against a different repository from the download', () => {
+    expect(
+      launchIssues({
+        ...ready,
+        repository: 'fixture/download',
+        verification: { ...verification, repository: 'fixture/evidence' },
+      }),
+    ).toEqual([
+      'Claim evidence repository fixture/evidence differs from download repository fixture/download',
+    ]);
   });
 
   it('lists a missing route on a catalogue name', () => {
@@ -112,29 +134,56 @@ describe('launch gate', () => {
     expect(launchIssues({ ...ready, claims: [claim] })).toEqual(['Claim x: unreleased']);
   });
 
+  it('keeps the approved product claim IDs on the launch checklist', () => {
+    expect(productClaims.map(({ id }) => id).sort()).toEqual([
+      'actions-approve',
+      'actions-evidence',
+      'actions-prepare',
+      'actions-undo',
+      'clipboard',
+      'cloud-models',
+      'competitor-registry',
+      'consent-reminder',
+      'correct',
+      'dictate',
+      'discovery-brand',
+      'discovery-legal',
+      'discovery-navigation',
+      'discovery-pitch',
+      'download-price',
+      'encrypted-at-rest',
+      'files',
+      'free-mit',
+      'gatekeeper',
+      'hero-notes',
+      'languages',
+      'legal-placeholder',
+      'license-mit',
+      'local-first',
+      'manifesto',
+      'network-housekeeping',
+      'no-account',
+      'no-bot',
+      'no-telemetry',
+      'plugin-catalog',
+      'record',
+      'record-audio-deleted',
+      'requirements',
+      'requirements-processor',
+      'requirements-system',
+      'site-motion',
+      'site-no-trackers',
+      'speakers',
+      'spotlight-shortcuts',
+      'suggest-recording',
+      'tidy-up',
+      'writer-choice',
+    ]);
+  });
+
   it('has no shipped product claim without verifiedIn in the repository', () => {
     const issues = launchIssues();
     expect(issues.filter((line) => /^Claim .*: missing verifiedIn$/.test(line))).toEqual([]);
-    // tidy-up, network-housekeeping, files and consent-reminder moved here under the ADR 0005 reading of 2026-12-18.
-    // files came back to shipped on 2026-12-19 with FilenamesOnlyPrivacyTests (lintel#505) passing on v0.1.0-beta.2.
-    // requirements came back to shipped on 2026-12-18 with the released DMG read (lipo, Info.plist).
-    for (const id of [
-      'gatekeeper',
-      'local-first',
-      'dictate',
-      'clipboard',
-      'no-bot',
-      'tidy-up',
-      'network-housekeeping',
-      'consent-reminder',
-    ]) {
-      expect(issues).toContain(`Claim ${id}: unreleased`);
-    }
-    expect(issues).toContain('Claim site-no-trackers: unreleased');
-    expect(issues).toContain('Claim site-motion: unreleased');
-    for (const id of ['files', 'encrypted-at-rest', 'free-mit', 'requirements']) {
-      expect(issues).toContain(`Claim ${id}: unreleased`);
-    }
   });
 
   it('lists a shipped native catalogue name without verifiedIn and accepts one with it', () => {
@@ -192,7 +241,7 @@ describe('launch gate', () => {
     ).toEqual([expect.stringContaining('Groq (writer-groq): endpoint run:')]);
   });
 
-  it('accepts a recorded trial result and checks site test paths', () => {
+  it('accepts a recorded trial result', () => {
     const claim = {
       id: 'x',
       keys: [],
@@ -200,25 +249,38 @@ describe('launch gate', () => {
       status: 'shipped',
       verifiedIn: manualProof,
     } as const;
-    const site = {
-      ...claim,
-      subject: 'site',
-      verifiedIn: 'site | test: tests/e2e/smoke.spec.ts',
-    } as const;
-    expect(launchIssues({ ...ready, claims: [claim, site] })).toEqual([]);
-    expect(
-      launchIssues({
-        ...ready,
-        claims: [{ ...site, verifiedIn: 'site | test: tests/e2e/missing.spec.ts' }],
-      }),
-    ).toEqual(['Claim x: no site-test tests/e2e/missing.spec.ts for site']);
-    expect(launchIssues({ ...ready, verification: {}, claims: [claim, site] })).toEqual([
-      'Claim x: cannot verify published release tags',
-      'Claim x: cannot verify site-test tests/e2e/smoke.spec.ts (site)',
-    ]);
+    expect(launchIssues({ ...ready, claims: [claim] })).toEqual([]);
   });
 
-  it('fails the gate when one of the three call-capture names is shipped again without proof', () => {
+  it('requires site evidence to name the real test and bind it to the claim', async () => {
+    const site = productClaims.find(({ id }) => id === 'site-no-trackers')!;
+    const checked = { ...site, status: 'shipped' } as const;
+    const invalid = [
+      { ...checked, verifiedIn: 'site | test: tests/unit/ranker.test.ts :: "x"' },
+      {
+        ...checked,
+        verifiedIn: 'site | test: tests/unit/ranker.test.ts :: "folds diacritics and the Polish ł"',
+      },
+      {
+        ...checked,
+        verifiedIn: 'site | test: tests/fixtures/ranker.test.ts :: "example [site-no-trackers]"',
+      },
+      {
+        ...checked,
+        verifiedIn: 'site | test: tests/e2e/missing.spec.ts :: "example [site-no-trackers]"',
+      },
+    ];
+    const local = await loadClaimEvidence({}, { records: [checked, ...invalid] });
+    expect(launchIssues({ ...ready, claims: [checked], verification: local })).toEqual([]);
+    for (const claim of invalid) {
+      expect(
+        launchIssues({ ...ready, claims: [claim], verification: local }),
+        claim.verifiedIn,
+      ).toHaveLength(1);
+    }
+  });
+
+  it('fails the gate when one of the three call-capture names is marked shipped without proof', () => {
     for (const id of ['capture-zoom', 'capture-google-meet', 'capture-microsoft-teams']) {
       const mutated = catalog.map((entry) =>
         entry.id === id ? { ...entry, native: { status: 'shipped' as const } } : entry,

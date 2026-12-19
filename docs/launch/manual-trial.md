@@ -1,10 +1,10 @@
 # Próba ręczna przed startem
 
-Ta próba, jedna sesja na wydanym DMG, zastępuje osobne uruchamianie pozycji z [manual-checks-before-launch.md](manual-checks-before-launch.md), a jej wynik (TAK/NIE, wersja aplikacji, data) trafia do `verifiedIn` claimów w `content/claims.ts` (i do `native.verifiedIn` nazw w `content/catalog.ts`).
+Ta próba, jedna sesja na wydanym DMG, zastępuje osobne uruchamianie pozycji z [manual-checks-before-launch.md](manual-checks-before-launch.md), a `verifiedIn` wskazuje wiersz z wynikiem próby dla claimów w `content/claims.ts` (i do `native.verifiedIn` nazw w `content/catalog.ts`).
 
 Status: **otwarta**. Próba niczego nie dodaje do listy wymagań: każdy krok pochodzi z pozycji 1 do 15 tamtego pliku (tabela „pozycja → krok” jest niżej), a to, czego nie da się zrobić w tej sesji, jest w osobnych sekcjach na końcu. Wyjątek: sekcja „Aktualizacja i uprawnienia” pochodzi z warunku z lintel #408 (i #497), nie z tamtego pliku.
 
-**Kiedy: próba ma się odbyć RAZ, na NAJBLIŻSZEJ becie, która idzie na start strony, a NIE na `v0.1.0-beta.2`** (decyzja L0 z 2026-12-18). `verifiedIn` dostaje wtedy tag tej bety (`vX.Y.Z-beta.N | manual: <id-wyniku>`), nie `v0.1.0-beta.2`. Nie rób próby na beta.2 „na zapas”: wynik nie zadziała dla późniejszej bety. Dowód z testu aplikacji ma postać `vX.Y.Z-beta.N | test: Tests/<zestaw>/<plik>.swift`.
+**Kiedy: próba ma się odbyć RAZ, na NAJBLIŻSZEJ becie, która idzie na start strony, a NIE na `v0.1.0-beta.2`** (decyzja L0 z 2026-12-18). `verifiedIn` dostaje wtedy tag tej bety (`vX.Y.Z-beta.N | manual: <id-wyniku>`), nie `v0.1.0-beta.2`. Nie rób próby na beta.2 „na zapas”: wynik nie zadziała dla późniejszej bety. Dowód z testu aplikacji ma postać `v0.1.0-beta.2 | test: Tests/Zestaw/FeatureTests.swift`. Plik na tagu jest dowodem tylko faktu, który bezpośrednio stanowi, np. `v0.1.0-beta.2 | file: LICENSE :: "MIT License"` z `statedBy: 'file'`. Claim strony ma odwołanie `site | test: tests/e2e/smoke.spec.ts :: "sets no cookies [site-no-trackers]"` lub `site | content: docs/example.md :: "dokładny fragment"`; wdrożony commit i zielone CI wpisz do PR.
 
 ## Czas
 
@@ -38,11 +38,11 @@ Przy każdym pytaniu wpisz **TAK** albo **NIE**. Przy NIE dopisz jedno zdanie, c
 - 1d. W monitorze sieci Lintel nie połączył się z serwerem aktualizacji ani z niczym innym przed odpowiedzią i po odpowiedzi Nie (poza pobraniem modeli z 1e): TAK / NIE
 - 1e. Pobieranie modeli ruszyło dopiero po Twoim kliknięciu: TAK / NIE
 
-Zapisz wersję i build z okna „About” aplikacji. Architektura i minimalny macOS zostały już sprawdzone na samym DMG (claim `requirements`), więc tu ich nie sprawdzasz.
+Zapisz wersję i build z okna „About” aplikacji. Architekturę i minimum macOS potwierdzają osobne claimy `requirements-processor` i `requirements-system`. Uzasadnienie w FAQ (panel i modele) wymaga osobnego dowodu w LIN-121. Sprawdź też 1f: uzyskanie instalatora nic nie kosztuje, a pierwszy start nie wymaga subskrypcji (TAK / NIE).
 
-### Krok 2 (3 min): wyszukiwanie plików. Pozycja 15 (opcjonalny)
+### Krok 2 (3 min): wyszukiwanie plików. Pozycja 15 (do potwierdzenia na wydaniu)
 
-_Dla `files` trzeba potwierdzić cały tekst. Próba poniżej sprawdza widoczne zachowanie, a osobny test musi objąć także to, czy treść plików trafia do indeksu._
+_Dla `files` trzeba potwierdzić cały tekst: wyszukiwanie tylko po nazwach, świeżość indeksu i otwieranie folderów przez `~/`. Zapisz wynik wszystkich prób albo użyj kompletnego zestawu testów na opublikowanym tagu._
 
 **Zrób:** w Ustawieniach włącz dodatek Pliki (na nowej instalacji jest wyłączony). W `lintel-proba` zrób trzy pliki: `lantern-note.txt` ze słowem `zebrafinch` tylko w środku i dwa inne dowolne. Wyszukaj `zebrafinch`, potem `lantern`, potem wpisz `~/` i otwórz `lintel-proba`. Gdy aplikacja działa, dodaj w tym folderze czwarty plik `harbor-list.txt` i wyszukaj `harbor`.
 
@@ -205,7 +205,7 @@ Próbę da się podzielić na **dwie części**, żeby nie czekać na ludzi z ca
 | 12 Google Meet             | druga osoba       | 9 (9b)                                                                                                                      |
 | 13 Microsoft Teams         | druga osoba       | 11 (11b)                                                                                                                    |
 | 14 Model chmurowy          | sam               | 7 (7a), 8, 10 (10b); pytania 9c i 9d zadaj nagraniu solo po kroku 8 (pozycja 14 każe nagrać krótkie spotkanie, nie rozmowę) |
-| 15 Pliki (opcjonalna)      | sam               | 2 (2a do 2d)                                                                                                                |
+| 15 Pliki                   | sam               | 2 (2a do 2d)                                                                                                                |
 | Aktualizacja i uprawnienia | sam               | sekcja wyżej (U1 do U5)                                                                                                     |
 
 **Część A, sam (ok. 27 minut kroków, ok. 15 minut aktualizacji, pobieranie modeli osobno):** kroki 1, 2, 3, 4 i 12, sekcja „Aktualizacja i uprawnienia” oraz **nagranie solo** (ok. 5 minut): włącz nagrywanie z paska menu, powiedz po polsku 3 zdania, po angielsku 3 zdania i jedno zdanie mieszane, zatrzymaj, poczekaj na transkrypt i notatki i odpowiedz na 5a oraz 6c do 6h (6a i 6b potrzebują rozmówców). Zrób krok 7, a potem krok 8 (wybór modelu chmurowego). Po kroku 8 wygeneruj ponownie notatki z tego samego nagrania solo. Zrób krok 10, a na koniec odpowiedz na 9c i 9d na podstawie ponownie wygenerowanych notatek.
@@ -215,39 +215,40 @@ Warunki podziału: (1) w części A kolejność jest sztywna: nagranie solo, kro
 
 ## Pozycja → krok próby
 
-Pozycje to wiersze 1 do 15 z [manual-checks-before-launch.md](manual-checks-before-launch.md), sekcja o słowniku i dwa elementy z decyzji L0 z 2026-12-18 (`consent-reminder`, test `files`; ten drugi jest już napisany i przeszedł, patrz niżej). Żadna nie jest pominięta.
+Pozycje to wiersze 1 do 15 z [manual-checks-before-launch.md](manual-checks-before-launch.md), sekcja o słowniku i dwa elementy z decyzji L0 z 2026-12-18 (`consent-reminder`, test `files`; test przeszedł z kodem beta.2, ale nie ma go na wydanym tagu). Żadna nie jest pominięta.
 
-| Pozycja (plik wymagań)                                 | Claimy / nazwy                          | Krok próby i pytania                                                                 |
-| ------------------------------------------------------ | --------------------------------------- | ------------------------------------------------------------------------------------ |
-| 1 Czysty start                                         | `no-account`, `requirements`            | Krok 1 (1a, 1b). `requirements` (lipo, minimalny macOS) zrobione na DMG, poza próbą  |
-| 2 Bez bota na spotkaniu                                | `no-bot`, `record`                      | Kroki 5 (5b), 9 (9a), 11 (11a); nagranie: 6a                                         |
-| 3 Przypomnienie o zgodzie                              | `consent-reminder`                      | Krok 5 (5a)                                                                          |
-| 4 Rozmówcy                                             | `speakers`                              | Krok 6 (6b); spotkanie dłuższe niż 90 minut: sekcja „Osobno”                         |
-| 5 Języki                                               | `languages`                             | Kroki 4 (4g, 4h), 6 (6c, 6d, 6e)                                                     |
-| 6 Dyktowanie                                           | `dictate`, `tidy-up`                    | Kroki 4 (4a do 4f), 10 (10a)                                                         |
-| 7 Schowek                                              | `clipboard`                             | Krok 3 (3a, 3b)                                                                      |
-| 8 Nagranie i notatki                                   | `record-audio-deleted`, `hero-notes`    | Krok 6 (6f, 6g, 6h)                                                                  |
-| 9 Sieć                                                 | `network-housekeeping`, `local-first`   | Kroki 1 (1c, 1d, 1e), 7 (7a), 12 (12a, 12b, 12c); ruch w krokach 4 i 5 widzi monitor |
-| 10 Strona po wdrożeniu                                 | `site-no-trackers`                      | Poza próbą: sekcja „Czeka na wdrożenie strony”                                       |
-| 11 Zoom                                                | `capture-zoom`                          | Krok 5 i 6 (6a)                                                                      |
-| 12 Google Meet                                         | `capture-google-meet`                   | Krok 9 (9b)                                                                          |
-| 13 Microsoft Teams                                     | `capture-microsoft-teams`               | Krok 11 (11b)                                                                        |
-| 14 Prawdziwy model chmurowy                            | `cloud-models` (claim z PR #27)         | Kroki 7 (7a), 8, 9 (9c, 9d), 10 (10b)                                                |
-| 15 Wyszukiwanie plików                                 | `files` (już `shipped` na teście)       | Krok 2 (2a do 2d), opcjonalnie                                                       |
-| Aktualizacja i uprawnienia (warunek lintel #408, #497) | brak claimu, warunek bety               | Sekcja „Aktualizacja i uprawnienia” (U1 do U5)                                       |
-| Sekcja „Before the app sends the dictionary” (słownik) | brak (warunek wstępny, nie sprawdzenie) | Poza próbą: sekcja „Czeka na zmianę aplikacji”                                       |
-| Test: treść pliku nie trafia do indeksu (decyzja L0)   | `files`                                 | Napisany, przeszedł na tagu (lintel#505)                                             |
-| `site-motion`                                          | `site-motion`                           | Poza próbą: nie jest ręcznym sprawdzeniem; czeka na przycisk Pauza i krok 06c        |
+| Pozycja (plik wymagań)                                 | Claimy / nazwy                                             | Krok próby i pytania                                                                                                    |
+| ------------------------------------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| 1 Czysty start                                         | `no-account`, `free-mit`, `download-price`, `requirements` | Krok 1 (1a, 1b, 1f). Fakty systemu i procesora potwierdzają pliki na tagu. FAQ o panelu i modelach nadal wymaga dowodu. |
+| 2 Bez bota na spotkaniu                                | `no-bot`, `record`                                         | Kroki 5 (5b), 9 (9a), 11 (11a); nagranie: 6a                                                                            |
+| 3 Przypomnienie o zgodzie                              | `consent-reminder`                                         | Krok 5 (5a)                                                                                                             |
+| 4 Rozmówcy                                             | `speakers`                                                 | Krok 6 (6b); spotkanie dłuższe niż 90 minut: sekcja „Osobno”                                                            |
+| 5 Języki                                               | `languages`                                                | Kroki 4 (4g, 4h), 6 (6c, 6d, 6e)                                                                                        |
+| 6 Dyktowanie                                           | `dictate`, `tidy-up`                                       | Kroki 4 (4a do 4f), 10 (10a)                                                                                            |
+| 7 Schowek                                              | `clipboard`                                                | Krok 3 (3a, 3b)                                                                                                         |
+| 8 Nagranie i notatki                                   | `record-audio-deleted`, `hero-notes`                       | Krok 6 (6f, 6g, 6h)                                                                                                     |
+| 9 Sieć                                                 | `network-housekeeping`, `local-first`                      | Kroki 1 (1c, 1d, 1e), 7 (7a), 12 (12a, 12b, 12c); ruch w krokach 4 i 5 widzi monitor                                    |
+| 10 Strona po wdrożeniu                                 | `site-no-trackers`                                         | Poza próbą: sekcja „Czeka na wdrożenie strony”                                                                          |
+| 11 Zoom                                                | `capture-zoom`                                             | Krok 5 i 6 (6a)                                                                                                         |
+| 12 Google Meet                                         | `capture-google-meet`                                      | Krok 9 (9b)                                                                                                             |
+| 13 Microsoft Teams                                     | `capture-microsoft-teams`                                  | Krok 11 (11b)                                                                                                           |
+| 14 Prawdziwy model chmurowy                            | `cloud-models` (claim z PR #27)                            | Kroki 7 (7a), 8, 9 (9c, 9d), 10 (10b)                                                                                   |
+| 15 Wyszukiwanie plików                                 | `files` (`unreleased`)                                     | Krok 2 (2a do 2d), do czasu testu na wydanym tagu                                                                       |
+| Aktualizacja i uprawnienia (warunek lintel #408, #497) | brak claimu, warunek bety                                  | Sekcja „Aktualizacja i uprawnienia” (U1 do U5)                                                                          |
+| Sekcja „Before the app sends the dictionary” (słownik) | brak (warunek wstępny, nie sprawdzenie)                    | Poza próbą: sekcja „Czeka na zmianę aplikacji”                                                                          |
+| Test: treść pliku nie trafia do indeksu (decyzja L0)   | `files`                                                    | Napisany i uruchomiony z kodem tego tagu (lintel#505), pliku nie ma na tagu                                             |
+| `site-motion`                                          | `site-motion`                                              | Poza próbą: nie jest ręcznym sprawdzeniem; czeka na przycisk Pauza i krok 06c                                           |
 
 ## Po próbie: co wpisać do `verifiedIn`
 
-1. Wpisz do tabeli wyników: wersję aplikacji (tej najbliższej bety, nie `v0.1.0-beta.2`), datę i odpowiedzi TAK/NIE.
-2. Claim przechodzi na `shipped` (nazwa katalogowa: `native.status: 'shipped'`), gdy **wszystkie** jego pytania z tabeli niżej to TAK; `verifiedIn` zaczyna się od tagu tej bety, np. `vX.Y.Z-beta.N | manual: <id-wyniku>`. Wpis z tym samym tagiem w sekcji wyników podaje datę i opis sprawdzenia.
+1. Zbierz odpowiedzi TAK/NIE oraz datę i tag najbliższej bety. Do regionu wyników wpisz jeden wiersz PASS na każdy zestaw pytań, który przeszedł w całości.
+2. Claim przechodzi na `shipped` (nazwa katalogowa: `native.status: 'shipped'`), gdy **wszystkie** jego pytania z tabeli niżej to TAK; `verifiedIn` zaczyna się od tagu tej bety, np. `vX.Y.Z-beta.N | manual: <id-wyniku>`. Wiersz w regionie wyników podaje ten sam tag, datę i opis pełnego sprawdzenia. Otwarte dowody są w Linear LIN-121.
 3. Gdy tekst strony przeczy temu, co zobaczyłeś (np. „even in one sentence”, „every point links to the moment it was said”, „Skips passwords hidden by a password manager”, „Deleted after transcription by default”), najpierw zmienia się tekst (decyzja właściciela), dopiero potem claim idzie na `shipped`. Wynik próby jest dowodem do tej decyzji.
 
 | Claim / nazwa                         | Pytania, które muszą być TAK (inaczej: patrz uwaga)                                     |
 | ------------------------------------- | --------------------------------------------------------------------------------------- |
 | `no-account`                          | 1a, 1b                                                                                  |
+| `free-mit`, `download-price`          | 1b i 1f. Osobny claim `license-mit` potwierdza licencję.                                |
 | `consent-reminder`                    | 5a                                                                                      |
 | `no-bot`                              | 5b, 9a, 11a                                                                             |
 | `record`                              | 6a                                                                                      |
@@ -262,7 +263,7 @@ Pozycje to wiersze 1 do 15 z [manual-checks-before-launch.md](manual-checks-befo
 | `record-audio-deleted`, `hero-notes`  | 6f, 6g, 6h                                                                              |
 | `network-housekeeping`, `local-first` | 1c, 1d, 1e, 7a, 12a, 12b, 12c                                                           |
 | `cloud-models`                        | 7a, 9c, 9d, 10b                                                                         |
-| `files`                               | test lintel#505; 2a do 2d opcjonalnie                                                   |
+| `files`                               | 2a do 2d albo komplet testów na wydanym tagu (lintel#505 nie ma na beta.2)              |
 
 ## Osobno: spotkanie dłuższe niż 90 minut (pozycja 4)
 
@@ -281,7 +282,9 @@ Tych pozycji nie da się zamknąć tą próbą, bo wymagają kodu w aplikacji.
 
 ## Recorded trial results
 
-Dopisz osobny wiersz dla każdego wyniku powiązanego z claimem. Identyfikator jest unikalny i składa się z małych liter lub cyfr oddzielanych łącznikami. W cudzysłowie kodowym wpisz identyfikator i tag. Użyj `PASS` dopiero po uzyskaniu TAK dla wszystkich sprawdzeń przypisanych do wyniku.
+Dopisz do regionu wyników jeden wiersz na identyfikator w formacie `id | tag | RRRR-MM-DD | PASS | opis`. Użyj dokładnie jednej spacji z każdej strony separatora. Identyfikator składa się z małych liter lub cyfr oddzielanych łącznikami. Opis nie może zawierać pionowej kreski. Zapisz `PASS` dopiero po uzyskaniu TAK dla wszystkich sprawdzeń przypisanych do wyniku. Data musi być rzeczywista i nie późniejsza niż dzisiejsza. Zostaw oba znaczniki regionu i ochronę przed formatowaniem w osobnych liniach. Komentarze, przykłady i wpisy poza regionem nie są dowodem. Powtórzenie identyfikatora unieważnia jego wynik.
 
-| ID  | Tag | Data (RRRR-MM-DD) | Wynik | Co sprawdzono |
-| --- | --- | ----------------- | ----- | ------------- |
+<!-- prettier-ignore-start -->
+<!-- trial-results:begin -->
+<!-- trial-results:end -->
+<!-- prettier-ignore-end -->

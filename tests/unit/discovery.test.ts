@@ -1,162 +1,67 @@
 import { createElement, type ComponentType, type ReactNode } from 'react';
 import { renderToReadableStream } from 'react-dom/server';
-import type { Metadata } from 'next';
-import { expect, it } from 'vitest';
+import type { Metadata, Viewport } from 'next';
+import { afterEach, expect, it, vi } from 'vitest';
 import manifest from '@/app/manifest';
 import { catalog } from '@/content/catalog';
 import { allowedInDiscovery, claimsForKey, discoveryClaims } from '@/content/claims';
-import { ogCopy } from '@/content/og';
+import { ogCopyKeys } from '@/content/og';
 import { publishedPages } from '@/content/pages';
 import { llmsText } from '@/lib/crawl';
 import { getMessages, locales, type Locale } from '@/lib/i18n';
 import { faqCandidates } from '@/lib/jsonld';
 import { pathFor } from '@/lib/seo';
-import { unshippedCatalogNames } from '@/lib/discovery-names';
+import { catalogNameMatcher } from '@/lib/discovery-names';
+import { fromSnapshot, type ReleaseInfo } from '@/lib/release';
+import { renderOg } from '@/scripts/lib/asset-html.mjs';
+import { buildMovedStub, MOVED_PAGES } from '@/scripts/lib/headers.mjs';
+import {
+  copy,
+  copyKeys,
+  graphText,
+  htmlText,
+  jsonLdBlocks,
+  strings,
+  translatedCopy,
+  type Text,
+} from '../support/discovery-copy';
+import { isTechnical } from '../support/discovery-fields';
+import { taggedFileVerification } from './evidence-fixture';
 import { getClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
 
+const state = vi.hoisted(() => ({ release: undefined as ReleaseInfo | undefined, tagged: false }));
+const githubRelease: ReleaseInfo = {
+  repo: 'mjozefiak/lintel',
+  source: 'github',
+  version: '0.1.0-beta.2',
+  publishedAt: '2026-12-19T10:00:00Z',
+  notesUrl: 'https://github.com/mjozefiak/lintel/releases/tag/v0.1.0-beta.2',
+  dmgUrl: 'https://github.com/mjozefiak/lintel/releases/download/v0.1.0-beta.2/Lintel.dmg',
+  dmgSizeBytes: 18791971,
+  prerelease: true,
+  sha256: null,
+};
+
+vi.mock('@/lib/release', async (importOriginal) => {
+  const release = await importOriginal<typeof import('@/lib/release')>();
+  return { ...release, getRelease: async () => state.release ?? release.fromSnapshot() };
+});
+vi.mock('@/scripts/lib/claim-evidence.mjs', () => ({
+  getClaimEvidence: async () => (state.tagged ? taggedFileVerification : {}),
+}));
+afterEach(() => vi.unstubAllEnvs());
+
 const site = 'https://lintelapp.com';
-type Text = { value: string; path: string; locale: Locale; faqIndex?: number };
 type RouteModule = {
   default: ComponentType<{ children?: ReactNode }>;
   metadata?: Metadata;
   generateMetadata?: () => Metadata | Promise<Metadata>;
+  viewport?: Viewport;
+  generateViewport?: () => Viewport | Promise<Viewport>;
 };
 
-// Schema fields carrying URL, identifier, locale, date, type and other machine values.
-// A field with an unknown name is descriptive by default, even if its value looks like a URL.
-const machineFields: Record<string, readonly string[]> = {
-  Organization: ['url', 'logo', 'sameAs'],
-  WebSite: ['url', 'inLanguage'],
-  SoftwareApplication: [
-    'url',
-    'applicationCategory',
-    'license',
-    'softwareVersion',
-    'downloadUrl',
-    'inLanguage',
-  ],
-  FAQPage: ['inLanguage'], // mainEntity and its nested answers are audited as content.
-  ListItem: ['position', 'item'],
-  Offer: ['price', 'priceCurrency'],
-};
-const jsonLdKeywords = new Set(['@context', '@type', '@id', '@language']);
-const metadataFields = new Set([
-  'openGraph.type',
-  'openGraph.url',
-  'openGraph.locale',
-  'openGraph.alternateLocale',
-  'twitter.card',
-  'twitter.siteId',
-  'twitter.creatorId',
-  'manifest.start_url',
-  'manifest.display',
-  'manifest.background_color',
-  'manifest.theme_color',
-]);
-
-function strings(
-  value: unknown,
-  path: string,
-  locale: Locale,
-  structural: (
-    path: string,
-    key: string,
-    parent: Record<string, unknown>,
-    child: unknown,
-  ) => boolean,
-): Text[] {
-  if (typeof value === 'string') return [{ value, path, locale }];
-  if (Array.isArray(value))
-    return value.flatMap((item, index) => strings(item, `${path}.${index}`, locale, structural));
-  if (!value || typeof value !== 'object') return [];
-  const parent = value as Record<string, unknown>;
-  return Object.entries(parent).flatMap(([key, child]) => {
-    const childPath = path ? `${path}.${key}` : key;
-    return structural(childPath, key, parent, child)
-      ? []
-      : strings(child, childPath, locale, structural);
-  });
-}
-
-const copy = (value: unknown, locale: Locale) => strings(value, '', locale, () => false);
-const graphText = (data: unknown, origin: string, locale: Locale) =>
-  strings(
-    data,
-    origin,
-    locale,
-    (_, key, node, child) =>
-      jsonLdKeywords.has(key) ||
-      // Object-valued fields can embed another type whose labels also need auditing.
-      (typeof node['@type'] === 'string' &&
-        ![child].flat().some((part) => part && typeof part === 'object') &&
-        (machineFields[node['@type']]?.includes(key) ?? false)),
-  );
-
-function metadataText(metadata: Metadata, locale: Locale): Text[] {
-  const { title, description, openGraph, twitter, other } = metadata;
-  const custom = Object.fromEntries(
-    Object.entries(other ?? {}).filter(([key]) => /^(og:|twitter:)|^description$/.test(key)),
-  );
-  return strings(
-    { title, description, openGraph, twitter, ...custom },
-    '',
-    locale,
-    (path, _key, _parent, child) => {
-      const field = path.replace(/\.\d+(?=\.|$)/g, '');
-      return (
-        metadataFields.has(field) ||
-        /^(openGraph|twitter)\.(images|videos|audio)\.(url|secureUrl|width|height|type)$/.test(
-          field,
-        ) ||
-        (/^(openGraph|twitter)\.(images|videos|audio)$/.test(field) && typeof child === 'string') ||
-        /^(og:(url|type|locale(?::alternate)?|(?:image|video|audio)(?::(?:url|secure_url|width|height|type))?)|twitter:(card|site:id|creator:id|image))$/.test(
-          field,
-        )
-      );
-    },
-  );
-}
-
-const htmlEntities = new Map([
-  ['amp', '&'],
-  ['quot', '"'],
-  ['apos', "'"],
-  ['lt', '<'],
-  ['gt', '>'],
-]);
-function decodeHtml(value: string) {
-  return value.replace(/&(#x[\da-f]+|#\d+|amp|quot|apos|lt|gt);/gi, (original, entity: string) => {
-    if (!entity.startsWith('#')) return htmlEntities.get(entity) ?? original;
-    const hex = entity[1]?.toLowerCase() === 'x';
-    const point = Number.parseInt(entity.slice(hex ? 2 : 1), hex ? 16 : 10);
-    return point <= 0x10ffff ? String.fromCodePoint(point) : original;
-  });
-}
-
-function htmlMetadata(html: string, path: string, locale: Locale): Text[] {
-  const titles = [...html.matchAll(/<title(?:\s[^>]*)?>([\s\S]*?)<\/title>/gi)].map(
-    ([, value]) => ({
-      path: `${path}:<title>`,
-      locale,
-      value: decodeHtml(value!),
-    }),
-  );
-  const tags = [...html.matchAll(/<meta\s+([^>]+)>/gi)].flatMap(([, attributes]) => {
-    const values = Object.fromEntries(
-      [...attributes!.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [
-        key,
-        decodeHtml(value!),
-      ]),
-    );
-    const name = values.name ?? values.property;
-    if (!name || values.content === undefined) return [];
-    return metadataText({ other: { [name]: values.content } }, locale).map((text) => ({
-      ...text,
-      path: `${path}:meta.${text.path}`,
-    }));
-  });
-  return [...titles, ...tags];
-}
+const metadataText = (metadata: Metadata, locale: Locale) =>
+  strings(metadata, '', locale, 'metadata');
 
 function llmsCopy(markdown: string): Text[] {
   let locale: Locale = 'en';
@@ -169,7 +74,10 @@ function llmsCopy(markdown: string): Text[] {
       (lang) => line.startsWith('## ') && getMessages(lang).discovery.language === value,
     );
     if (language) locale = language;
-    const text = value.replace(/\[([^\]]+)\]\([^\s)]+\)/g, '$1');
+    const text = value.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label: string, url: string) => {
+      isTechnical('llms.link', url);
+      return label;
+    });
     return text ? [{ value: text, locale, path: `llms.txt:${index + 1}` }] : [];
   });
 }
@@ -188,19 +96,19 @@ async function collectDiscovery(): Promise<Text[]> {
       const locale = locales.find((lang) => path.startsWith(`/app/${lang}/`)) ?? 'en';
       const route = await load();
       const metadata = route.generateMetadata ? await route.generateMetadata() : route.metadata;
+      const viewport = route.generateViewport ? await route.generateViewport() : route.viewport;
       const texts = metadata
         ? metadataText(metadata, locale).map((text) => ({ ...text, path: `${path}:${text.path}` }))
         : [];
+      texts.push(...strings(viewport, `${path}:viewport`, locale, 'viewport'));
       if (route.default) {
         const stream = await renderToReadableStream(createElement(route.default));
         await stream.allReady;
         const html = await new Response(stream).text();
-        texts.push(...htmlMetadata(html, path, locale));
-        for (const [, json] of html.matchAll(
-          /<script\b(?=[^>]*\btype="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g,
-        )) {
-          const data = JSON.parse(json!);
-          for (const node of data['@graph'] ?? [data]) {
+        texts.push(...htmlText(html, path, locale));
+        for (const data of jsonLdBlocks(html)) {
+          const graph = data['@graph'];
+          for (const node of Array.isArray(graph) ? graph : [data]) {
             if (node['@type'] === 'FAQPage') {
               expect(Array.isArray(node.mainEntity) && node.mainEntity.length > 0, path).toBe(true);
             }
@@ -223,61 +131,121 @@ async function collectDiscovery(): Promise<Text[]> {
       ].map((text) => ({ ...text, faqIndex, path: `faq.items.${faqIndex}:${text.path}` })),
     );
   });
-  const images = locales.flatMap((locale) =>
-    strings(ogCopy[locale], 'OG image', locale, () => false),
+  const images = locales.flatMap((locale) => htmlText(renderOg(locale), 'OG image', locale, true));
+  const moved = MOVED_PAGES.flatMap(({ to, from }) =>
+    htmlText(buildMovedStub({ to, site }), `moved ${from}`, 'pl', true),
   );
-  const webManifest = strings(
-    manifest(),
-    'manifest',
-    'en',
-    (path) =>
-      metadataFields.has(path) || /^manifest\.icons\.\d+\.(src|sizes|type|purpose)$/.test(path),
-  );
+  const webManifest = strings(manifest(), 'manifest', 'en', 'manifest', '');
   return [
     ...routeCopy.flat(),
     ...candidates,
     ...images,
+    ...moved,
     ...webManifest,
     ...llmsCopy(llmsText(site, await getClaimEvidence())),
   ];
 }
 
-it('binds every discovery string to a locale claim and blocks every unverified catalogue name', async () => {
+const modes = [
+  { name: 'preview without a release', live: false, release: fromSnapshot() },
+  { name: 'preview with a GitHub release', live: false, release: githubRelease },
+  { name: 'live with a GitHub release', live: true, release: githubRelease },
+] as const;
+
+// Step 0.7 requires claim keys on copy for crawlers and sharing, while ordinary visible page and
+// demo text follows the name rule in the catalogue test.
+it.each(modes)('binds every discovery string in $name', async ({ live, release }) => {
+  vi.stubEnv('SITE_LIVE', live ? '1' : undefined);
+  state.release = release;
+  state.tagged = release.source === 'github';
   const verification = await getClaimEvidence();
   const claims = discoveryClaims(verification);
   const translations = Object.fromEntries(
-    locales.map((locale) => [locale, copy(getMessages(locale), locale)]),
+    locales.map((locale) => [locale, translatedCopy(locale)]),
+  );
+  for (const key of Object.values(ogCopyKeys))
+    expect(claimsForKey(claims, key), `OG copy key ${key}`).not.toHaveLength(0);
+
+  const names = catalogNameMatcher(catalog, (id) =>
+    claims.some((claim) => claim.catalogId === id && allowedInDiscovery(claim, verification)),
   );
   const reviewedCopy = new Set<string>();
   const missing: string[] = [];
   const unshipped: string[] = [];
-  for (const entry of await collectDiscovery()) {
+  const entries = await collectDiscovery();
+  for (const entry of entries) {
     const { value, locale, path, faqIndex } = entry;
-    const keys = translations[locale]!.flatMap<{ key: string; index?: number }>(
-      ({ value: candidate, path: key }) => {
-        if (value !== candidate) return [];
-        const faq = /^faq\.items\.(\d+)\./.exec(key);
-        if (faqIndex !== undefined && Number(faq?.[1]) !== faqIndex) return [];
-        return faq ? [{ key: 'faq.items', index: Number(faq[1]) }] : [{ key, index: undefined }];
-      },
-    );
-    const covered = keys.filter(({ key, index }) => claimsForKey(claims, key, index).length);
+    const { keys, covered } = copyKeys(entry, translations[locale]!, claims);
     if (!covered.length) {
       missing.push(
         `${locale} ${path}: ${JSON.stringify(value)}${keys.length ? ` (${keys.map(({ key }) => key).join(', ')})` : ' (no matching copy key)'}`,
       );
     }
+    if (entry.surface === 'graph' && faqIndex === undefined) {
+      // These destination-specific labels and the approved description also appear on the page.
+      // Every other descriptive graph field is limited to verified shipped claims.
+      const pinned =
+        (entry.field === 'SoftwareApplication.description' &&
+          value === getMessages(locale).meta.description) ||
+        (/^(?:Organization|WebSite|SoftwareApplication|ListItem)\.name$/.test(entry.field ?? '') &&
+          value === getMessages(locale).nav.brand) ||
+        (entry.field === 'ListItem.name' &&
+          [getMessages(locale).legal.title, getMessages(locale).discovery.homeLabel].includes(
+            value,
+          ));
+      if (
+        !pinned &&
+        !covered.some(({ key, index }) =>
+          claimsForKey(claims, key, index).every((claim) =>
+            allowedInDiscovery(claim, verification),
+          ),
+        )
+      )
+        unshipped.push(`${locale} ${path}: unverified copy ${JSON.stringify(value)}`);
+    }
     for (const { key, index } of covered) {
       const address = index === undefined ? key : `${key}.${index}`;
-      // Guard edits inside an already bound key. The snapshot is discovery output, generated
-      // from the same enumeration, so append-only edits also require an explicit review.
-      reviewedCopy.add(`${locale} ${address} ${value}`);
+      reviewedCopy.add(`${locale} ${path} ← ${address} ${value}`);
     }
-    for (const name of unshippedCatalogNames(value, catalog, (id) =>
-      claims.some((claim) => claim.catalogId === id && allowedInDiscovery(claim, verification)),
-    ))
-      unshipped.push(`${locale} ${path}: ${name}`);
+    for (const name of names(value)) unshipped.push(`${locale} ${path}: ${name}`);
   }
   expect({ missing, unshipped }).toEqual({ missing: [], unshipped: [] });
   expect([...reviewedCopy].sort()).toMatchSnapshot();
+});
+
+it('checks every registered form through each discovery collector', () => {
+  const match = catalogNameMatcher(catalog, () => false);
+  for (const product of catalog) {
+    for (const form of product.forms) {
+      for (const locale of locales) {
+        const value = form.toLowerCase().replaceAll(' ', '\u00a0\t');
+        const text = [
+          ...metadataText(
+            {
+              title: value,
+              openGraph: { description: value },
+              twitter: { description: value },
+              keywords: [value],
+              applicationName: value,
+              authors: [{ name: value, url: 'https://example.com/author' }],
+              category: value,
+              appleWebApp: { title: value },
+            },
+            locale,
+          ),
+          ...htmlText(`<meta NAME='Description' content="${value}">`, 'page HTML', locale),
+          ...htmlText(`<link rel="author" href="/author" title="${value}">`, 'page HTML', locale),
+          ...graphText({ '@type': 'SoftwareApplication', description: value }, 'graph', locale),
+          ...graphText({ '@type': 'Answer', text: value }, 'FAQ JSON-LD', locale),
+          ...htmlText(`<h1>${value}</h1>`, 'OG image', locale, true),
+          ...htmlText(`<title>${value}</title><p>${value}</p>`, 'moved page', locale, true),
+          ...strings({ name: value }, 'manifest', locale, 'manifest'),
+          ...llmsCopy(`- ${value}`),
+        ];
+        expect(text).toHaveLength(17);
+        for (const entry of text)
+          expect(match(entry.value), `${entry.path}: ${form}`).toContain(product.name);
+      }
+    }
+  }
 });

@@ -168,6 +168,14 @@ describe('launch and freshness workflows', () => {
     expect(guard).toMatch(/^ +(?:- +)?if: [^\n]*vars\.SITE_LIVE == '1'/m);
     expect(guard).toContain('run: node scripts/launch-gate.mjs');
     expect(guard).toContain('SITE_LIVE: ${{ vars.SITE_LIVE }}');
+    const repo = 'GITHUB_REPO: ${{ vars.RELEASE_REPO }}';
+    expect(guard).toContain(repo);
+    const build = workflow.slice(workflow.indexOf('run: pnpm build'));
+    const buildRepo =
+      workflow === deploy
+        ? repo
+        : "GITHUB_REPO: ${{ vars.SITE_LIVE == '1' && vars.RELEASE_REPO || '' }}";
+    expect(build.split(/\n {6}- /, 1)[0]).toContain(buildRepo);
     expect(workflow.indexOf(guard)).toBeLessThan(workflow.indexOf('run: pnpm build'));
     if (workflow === deploy) {
       expect(guard).not.toMatch(/^ +(?:- +)?continue-on-error\s*:/m);

@@ -14,6 +14,7 @@ import { pages } from '../content/pages.ts';
 import { pl, catalogBadges as plBadges } from '../content/pl.ts';
 
 import { verifyEvidence } from '../content/evidence.ts';
+import { appRepo, configuredAppRepo } from './lib/app-repo.mjs';
 import { loadClaimEvidence } from './lib/claim-evidence.mjs';
 
 const legal = { en: en.legal, pl: pl.legal };
@@ -21,7 +22,7 @@ const badges = { en: enBadges, pl: plBadges };
 
 function addVerificationIssues(issues, label, claim, verification) {
   if (claim.status !== 'shipped') return;
-  const problem = verifyEvidence(claim.verifiedIn, verification, claim.subject);
+  const problem = verifyEvidence(claim.verifiedIn, verification, claim);
   if (problem) issues.push(`${label}: ${problem}`);
 }
 
@@ -33,8 +34,15 @@ export function launchIssues({
   legalCopy = legal,
   badgeLabels = badges,
   verification = {},
+  repository = appRepo(process.env),
 } = {}) {
-  const issues = launchBlockers(claims).map((claim) => `Claim ${claim.id}: ${claim.status}`);
+  const issues = launchBlockers(claims, products).map(
+    (claim) => `Claim ${claim.id}: ${claim.status}`,
+  );
+  if (verification.repository && verification.repository !== repository)
+    issues.push(
+      `Claim evidence repository ${verification.repository} differs from download repository ${repository}`,
+    );
   for (const claim of claims) {
     addVerificationIssues(issues, `Claim ${claim.id}`, claim, verification);
   }
@@ -96,7 +104,7 @@ export function overdueFacts(today, numbers = [...facts, ...routeFacts]) {
 async function checkLaunch() {
   const env = process.env;
   const verification = await loadClaimEvidence(env, {
-    remote: Boolean(env.GITHUB_REPO || env.RELEASE_REPO || env.GITHUB_ACTIONS === 'true'),
+    remote: Boolean(configuredAppRepo(env) || env.GITHUB_ACTIONS === 'true'),
   });
   const issues = launchIssues({ verification });
   if (issues.length) {

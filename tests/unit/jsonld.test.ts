@@ -5,7 +5,13 @@ import { en } from '@/content/en';
 import { pl } from '@/content/pl';
 import { homeGraph, legalBreadcrumbs, serializeJsonLd } from '@/lib/jsonld';
 import type { ReleaseInfo } from '@/lib/release';
-import { appTest, releaseTag, testProof, verification } from './evidence-fixture';
+import {
+  appTest,
+  releaseTag,
+  taggedFileVerification,
+  testProof,
+  verification,
+} from './evidence-fixture';
 
 const site = 'https://lintelapp.com';
 const base: ReleaseInfo = {
@@ -53,15 +59,19 @@ describe('home JSON-LD', () => {
     expect(graph['@context']).toBe('https://schema.org');
   });
 
-  it('describes the app as free, MIT, macOS 26 on Apple silicon, without ratings', () => {
+  it('lists the verified OS, processor and license while omitting unverified price and ratings', () => {
+    const options = { site, locale: 'en', messages: en, release: base } as const;
     const app = byType(
-      homeGraph({ site, locale: 'en', messages: en, release: base }),
+      homeGraph({ ...options, verification: taggedFileVerification }),
       'SoftwareApplication',
     );
     expect(app.operatingSystem).toBe('macOS 26');
     expect(app.processorRequirements).toBe('Apple silicon');
-    expect(app.offers).toEqual({ '@type': 'Offer', price: 0, priceCurrency: 'USD' });
     expect(app.license).toBe('https://opensource.org/licenses/MIT');
+    expect(app).not.toHaveProperty('offers');
+    const unverified = byType(homeGraph(options), 'SoftwareApplication');
+    for (const field of ['operatingSystem', 'processorRequirements', 'license', 'offers'])
+      expect(unverified).not.toHaveProperty(field);
     expect(app).not.toHaveProperty('aggregateRating');
     expect(app).not.toHaveProperty('review');
   });

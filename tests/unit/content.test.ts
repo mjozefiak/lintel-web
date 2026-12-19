@@ -1,3 +1,5 @@
+import { evidenceReferences } from '@/content/evidence';
+import { movedPageCopy } from '@/content/moved-page';
 import { describe, expect, it } from 'vitest';
 import { claims, launchBlockers, productClaims, type Claim } from '@/content/claims';
 import { en } from '@/content/en';
@@ -50,7 +52,13 @@ describe('claims', () => {
     for (const claim of claims) {
       for (const [name, messages] of Object.entries(catalogs)) {
         for (const key of claim.keys) {
-          expect(resolve(messages, key), `${name}: ${key}`).toBeDefined();
+          expect(
+            resolve(
+              { ...messages, movedPage: movedPageCopy[name as keyof typeof movedPageCopy] },
+              key,
+            ),
+            `${name}: ${key}`,
+          ).toBeDefined();
         }
       }
     }
@@ -71,12 +79,12 @@ describe('claims', () => {
     }
   });
 
-  it('has no shipped product claim without verifiedIn', () => {
+  it('needs a correctly formatted evidence reference for every shipped product claim', () => {
     // L0 decision 2026-12-18 (PR #26), ADR 0005: shipped means in a published release and checked there.
     // Mutation: delete `verifiedIn` from any shipped claim in content/claims.ts and this test fails.
     // Catalogue claims follow the route and fact rules of the launch gate, so only product claims are listed.
     const missing = productClaims
-      .filter((claim) => claim.status === 'shipped' && !claim.verifiedIn?.trim())
+      .filter((claim) => claim.status === 'shipped' && !evidenceReferences(claim.verifiedIn, claim))
       .map((claim) => claim.id);
     expect(missing).toEqual([]);
   });
@@ -93,7 +101,7 @@ describe('claims', () => {
     ]);
   });
 
-  it('blocks unshipped claims other than coming', () => {
+  it('blocks unshipped ordinary claims including coming', () => {
     const base = { id: 'x', keys: [], source: 's' } satisfies Omit<Claim, 'status'>;
     const statuses: Claim['status'][] = [
       'shipped',
@@ -105,7 +113,7 @@ describe('claims', () => {
     ];
     expect(
       launchBlockers(statuses.map((status) => ({ ...base, status }))).map((c) => c.status),
-    ).toEqual(['unreleased', 'shipped-at-launch', 'planned', 'assumption']);
+    ).toEqual(['unreleased', 'shipped-at-launch', 'planned', 'assumption', 'coming']);
   });
 });
 

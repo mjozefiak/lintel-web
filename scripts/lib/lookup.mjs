@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { APPCAST_ASSET, MAX_FEED_BYTES } from './appcast.mjs';
+import { configuredAppRepo } from './app-repo.mjs';
 import { readChecksum } from './checksum.mjs';
 import { ReleaseError, safeError } from './errors.mjs';
 import { checkFeedContent } from './feed-check.mjs';
@@ -30,7 +31,7 @@ const ASSET_HEADERS = { 'user-agent': 'lintel-web-build' };
 export async function writeSelection(env, { fetchImpl = fetch, log = console.log } = {}) {
   const path = selectionPath(env);
   rmSync(path, { force: true });
-  const repo = env.GITHUB_REPO;
+  const repo = configuredAppRepo(env);
   if (!isValidRepo(repo)) {
     log('[release] GITHUB_REPO is not set to owner/name: no release lookup.');
     return;

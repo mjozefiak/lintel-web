@@ -9,7 +9,6 @@ export const verification: EvidenceContext = {
   publishedTags: new Set([releaseTag, otherTag]),
   pathExists: (tag, file) => tag === releaseTag && file === appTest,
   manualEntries: new Map([['meeting-notes', releaseTag]]),
-  sitePathExists: (file) => file === 'tests/e2e/smoke.spec.ts',
 };
 export const badEvidence = [
   'TODO',
@@ -27,3 +26,16 @@ export const badEvidence = [
   `${otherTag} | manual: meeting-notes`,
   `${releaseTag} | test: Tests/../Sources/Test.swift`,
 ];
+
+export const taggedFiles: Readonly<Record<string, string>> = {
+  'Package.swift': 'platforms: [.macOS(.v26)],',
+  'Resources/Info.plist': '<key>LSMinimumSystemVersion</key>\n\t<string>26.0</string>',
+  'scripts/make-app.sh': 'swift build -c "$CONFIGURATION" --arch arm64 --product "$APP_NAME"',
+  LICENSE: 'MIT License',
+};
+
+export const taggedFileVerification: EvidenceContext = {
+  ...verification,
+  fileContains: (tag, file, fragment) =>
+    tag === releaseTag && (taggedFiles[file]?.includes(fragment) ?? false),
+};

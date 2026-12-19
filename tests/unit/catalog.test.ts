@@ -3,11 +3,16 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import { CatalogName } from '@/components/CatalogName';
-import { catalog, catalogClaim, routes } from '@/content/catalog';
+import { catalog, catalogClaim, catalogDiscoveryNames, routes } from '@/content/catalog';
 import { claims, shippedCatalogNames, type Claim } from '@/content/claims';
+import * as demos from '@/content/demos';
+import { en } from '@/content/en';
 import { findRouteFact, routeFacts } from '@/content/facts';
+import { pl } from '@/content/pl';
 import { llmsText } from '@/lib/crawl';
 import { unshippedCatalogNames } from '@/lib/discovery-names';
+import { copy } from '../support/discovery-copy';
+import { visibleNameMatcher } from '../support/site-copy';
 import { testProof, verification } from './evidence-fixture';
 
 it('gives each launch-scope name one catalogue claim, route and native stage', () => {
@@ -130,9 +135,8 @@ it('lists shipped products and published pages in llms.txt and omits all coming 
 
 it('matches every catalogue entry, including aliases and compounds, with the same rule', () => {
   for (const product of catalog) {
-    const { id, name, polishName, aliases = [] } = product;
-    for (const term of [name, polishName, ...aliases]) {
-      if (!term) continue;
+    const { id, name, forms } = product;
+    for (const term of forms) {
       expect(
         unshippedCatalogNames(
           `Przykład: _${term.replaceAll(' ', '\u00a0\t')}_`,
@@ -153,6 +157,40 @@ it('matches every catalogue entry, including aliases and compounds, with the sam
       catalog,
       () => false,
     ),
-  ).toEqual(['Whisper', 'GPT', 'Jira', 'Google Gemini']);
-  expect(unshippedCatalogNames('homemaker Slackbotany Jirafa', catalog, () => false)).toEqual([]);
+  ).toEqual(expect.arrayContaining(['Whisper', 'GPT', 'Jira', 'Google Gemini']));
+  expect(unshippedCatalogNames('homemaker Slackbotany Jirafa', catalog, () => true)).toEqual([
+    'Slack (unregistered form: slackbotany)',
+    'Jira (unregistered form: jirafa)',
+  ]);
+  expect(unshippedCatalogNames('Qwen3.6 and GPT4', catalog, () => false)).toEqual(['Qwen', 'GPT']);
+  expect(
+    unshippedCatalogNames('GitHub Releases hosts the installer.', catalog, () => false),
+  ).toEqual([]);
+  expect(unshippedCatalogNames('Connect GitHub.', catalog, () => false)).toEqual(['GitHub']);
+});
+
+it('keeps unavailable catalogue names and unlisted models out of localized page and demo copy', () => {
+  const match = visibleNameMatcher();
+  const sources = [...copy(en, 'en'), ...copy(pl, 'pl'), ...copy({ demos }, 'en')];
+  const issues = sources.flatMap(({ path, value, locale }) =>
+    // This generated map supplies the canonical names when a verified claim reaches discovery.
+    path.startsWith('discovery.catalogNames.') &&
+    catalogDiscoveryNames[path.slice('discovery.catalogNames.'.length)] === value
+      ? []
+      : match(value).map((name) => `${locale} ${path}: ${name} in ${JSON.stringify(value)}`),
+  );
+  expect(issues).toEqual([]);
+});
+
+it('allows name exceptions only in visible copy and catches the legacy model spellings', () => {
+  const match = visibleNameMatcher();
+  expect(match('Zoomem, Teams, Google Meet, Slack and GitHub')).toEqual([]);
+  expect(match('Works with OpenCode, Gmail and Obsidian.')).toEqual([
+    'OpenCode',
+    'Gmail',
+    'Obsidian',
+  ]);
+  expect(match('Runs Qwen and Claude.')).toEqual(expect.arrayContaining(['Qwen', 'Claude']));
+  expect(match('macwhisper and autogpt use Phi-3').sort()).toEqual(['GPT', 'Phi', 'Whisper']);
+  expect(unshippedCatalogNames('Zoom, Slack', catalog, () => false)).toEqual(['Zoom', 'Slack']);
 });

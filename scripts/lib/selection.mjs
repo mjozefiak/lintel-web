@@ -3,6 +3,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { configuredAppRepo } from './app-repo.mjs';
 import { ReleaseError } from './errors.mjs';
 
 export const SELECTION_FILE = '.release/selection.json';
@@ -97,8 +98,9 @@ export function readSelection(env) {
   } catch {
     record = undefined;
   }
-  if (validRecord(record) && record.repo === env.GITHUB_REPO) return { record };
-  const problem = `${selectionPath(env)} has no valid release lookup for ${env.GITHUB_REPO} (run node scripts/lookup-release.mjs first)`;
+  const repo = configuredAppRepo(env);
+  if (validRecord(record) && record.repo === repo) return { record };
+  const problem = `${selectionPath(env)} has no valid release lookup for ${repo} (run node scripts/lookup-release.mjs first)`;
   if (env.RELEASE_STRICT === '1') throw new Error(problem);
   return { problem };
 }

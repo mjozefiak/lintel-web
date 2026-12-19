@@ -1,29 +1,110 @@
 import { spawnSync } from 'node:child_process';
-import { readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, realpathSync } from 'node:fs';
+import { join, sep, matchesGlob } from 'node:path';
 import { catalog } from '../../content/catalog.ts';
 import { productClaims } from '../../content/claims.ts';
-import { evidenceReferences, manualTrialEntries } from '../../content/evidence.ts';
+import { evidenceReferences, manualTrialEntries, validDate } from '../../content/evidence.ts';
 import { routeFacts } from '../../content/facts.ts';
-import snapshot from '../../release.snapshot.json' with { type: 'json' };
-import { isValidRepo } from './releases.mjs';
+import { appRepo, configuredAppRepo } from './app-repo.mjs';
+import { e2eTestDir, e2eTestMatch, unitTestInclude } from './site-test-paths.mjs';
 import { readSelection } from './selection.mjs';
 
 const fileKey = (tag, file) => `${tag}:${file}`;
 
-function checkoutFile(checkout, tag, file) {
-  const git = (args) => spawnSync('git', ['-C', checkout, ...args], { encoding: 'utf8' });
+function git(checkout, args) {
+  return spawnSync('git', ['-C', checkout, ...args], { encoding: 'utf8' });
+}
+
+function checkoutMatches(checkout, repo) {
+  const result = git(checkout, ['config', '--get', 'remote.origin.url']);
+  const origin = result.stdout
+    ?.trim()
+    .match(
+      /^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)(.+?)(?:\.git)?$/,
+    );
+  return origin?.[1]?.toLowerCase() === repo.toLowerCase();
+}
+
+function checkoutFile(checkout, tag, file, readContents) {
   const ref = `refs/tags/${tag}`;
-  if (git(['rev-parse', '--verify', `${ref}^{commit}`]).status !== 0) return undefined;
-  const result = git(['ls-tree', '-r', ref, '--', file]);
+  if (git(checkout, ['rev-parse', '--verify', `${ref}^{commit}`]).status !== 0) return undefined;
+  const result = git(checkout, ['ls-tree', '-r', ref, '--', file]);
   if (result.status !== 0) return undefined;
-  return /^100[0-7]{3} blob [0-9a-f]+\t/.test(result.stdout);
+  if (!/^100[0-7]{3} blob [0-9a-f]+\t/.test(result.stdout)) return false;
+  if (!readContents) return true;
+  const blob = git(checkout, ['show', `${ref}:${file}`]);
+  return blob.status === 0 ? blob.stdout : undefined;
+}
+
+function readSiteFile(root, file) {
+  try {
+    const path = realpathSync(join(root, file));
+    if (path.startsWith(`${root}${sep}`)) return readFileSync(path, 'utf8');
+  } catch (error) {
+    if (error.code !== 'ENOENT') return undefined;
+  }
+  return false;
+}
+
+async function siteReferences(root, references) {
+  const ts = references.some(({ ref }) => ref.kind === 'site-test')
+    ? await import('typescript')
+    : undefined;
+  const results = new Map();
+  for (const { ref, id } of references) {
+    const { kind, value, fragment } = ref;
+    const source = readSiteFile(root, value);
+    let valid = source;
+    if (typeof source === 'string') {
+      if (kind === 'site-content') {
+        // Mark the exact excerpt to bind it to its claim even if the same words occur elsewhere.
+        valid = source.includes(`<!-- claim: ${id} -->\n${fragment}`);
+      } else {
+        const included =
+          matchesGlob(value, unitTestInclude) ||
+          matchesGlob(value, `${e2eTestDir}/${e2eTestMatch}`);
+        valid =
+          included && fragment.endsWith(` [${id}]`) && hasTestTitle(ts, value, source, fragment);
+      }
+    }
+    results.set(JSON.stringify([kind, value, fragment, id]), valid);
+  }
+  return (ref, id) => results.get(JSON.stringify([ref.kind, ref.value, ref.fragment, id]));
+}
+
+function hasTestTitle(ts, filename, source, title) {
+  const ast = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true);
+  function visit(node) {
+    if (
+      ts.isCallExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      ['it', 'test', 'describe'].includes(node.expression.text) &&
+      node.arguments.length &&
+      ts.isStringLiteralLike(node.arguments[0]) &&
+      node.arguments[0].text === title
+    )
+      return true;
+    return ts.forEachChild(node, visit);
+  }
+  return visit(ast) === true;
+}
+
+function published(release, tag, now) {
+  const date = release?.published_at;
+  return (
+    release?.tag_name === tag &&
+    release.draft === false &&
+    typeof date === 'string' &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/.test(date) &&
+    validDate(date.slice(0, 10), now.toISOString().slice(0, 10)) &&
+    Date.parse(date) <= +now
+  );
 }
 
 /**
  * Load authoritative lookups once for the verifier. Offline checkout verifies paths, not publication.
  * @param {Record<string, string | undefined>} env
- * @param {{ remote?: boolean, useSelection?: boolean, fetchImpl?: typeof fetch, records?: readonly ({ verifiedIn?: string, subject?: 'site' } | undefined)[] }} [options]
+ * @param {{ remote?: boolean, useSelection?: boolean, fetchImpl?: typeof fetch, records?: readonly ((import('../../content/evidence.ts').EvidenceSubject & { verifiedIn?: string }) | undefined)[], now?: Date }} [options]
  */
 export async function loadClaimEvidence(
   env,
@@ -31,17 +112,30 @@ export async function loadClaimEvidence(
     remote = false,
     useSelection = false,
     fetchImpl = fetch,
+    now = new Date(),
     records = [...productClaims, ...catalog.map(({ native }) => native), ...routeFacts],
   } = {},
 ) {
-  const root = process.cwd();
-  const repo = env.GITHUB_REPO ?? env.RELEASE_REPO ?? snapshot.repo;
+  const root = realpathSync(process.cwd());
+  const repo = appRepo(env);
+  const local =
+    env.LINTEL_APP_CHECKOUT && checkoutMatches(env.LINTEL_APP_CHECKOUT, repo)
+      ? env.LINTEL_APP_CHECKOUT
+      : undefined;
   const byTag = new Map();
+  const site = [];
   for (const entry of records) {
-    const record = evidenceReferences(entry?.verifiedIn, entry?.subject);
-    if (!record || record.tag === 'site') continue;
-    const files = byTag.get(record.tag) ?? new Set();
-    for (const ref of record.references) if (ref.kind === 'test') files.add(ref.value);
+    const record = evidenceReferences(entry?.verifiedIn, entry);
+    if (!record) continue;
+    if (record.tag === 'site') {
+      if (entry?.id) for (const ref of record.references) site.push({ ref, id: entry.id });
+      continue;
+    }
+    const files = byTag.get(record.tag) ?? new Map();
+    for (const ref of record.references) {
+      if (ref.kind === 'test' || ref.kind === 'file')
+        files.set(ref.value, ref.kind === 'file' || files.get(ref.value) === true);
+    }
     byTag.set(record.tag, files);
   }
 
@@ -52,12 +146,13 @@ export async function loadClaimEvidence(
   try {
     manualEntries = manualTrialEntries(
       readFileSync(join(root, 'docs/launch/manual-trial.md'), 'utf8'),
+      now.toISOString().slice(0, 10),
     );
   } catch {
     // An unreadable record is reported as unavailable by verifyEvidence.
   }
   const get = async (path) => {
-    if (!remote || !isValidRepo(repo)) return undefined;
+    if (!remote) return undefined;
     try {
       return await fetchImpl(`https://api.github.com/repos/${repo}/${path}`, {
         headers: {
@@ -72,33 +167,23 @@ export async function loadClaimEvidence(
     }
   };
   const selected =
-    useSelection && env.GITHUB_REPO
+    useSelection && configuredAppRepo(env)
       ? readSelection({ ...env, RELEASE_STRICT: undefined }).record?.selection?.release
       : undefined;
   await Promise.all(
     [...byTag].map(async ([tag, files]) => {
-      if (selected?.tag_name === tag && selected.draft === false && selected.published_at) {
+      if (published(selected, tag, now)) {
         publishedTags.add(tag);
       } else {
         const response = await get(`releases/tags/${encodeURIComponent(tag)}`);
         const release = response?.ok ? await response.json().catch(() => undefined) : undefined;
-        if (
-          release?.tag_name === tag &&
-          release.draft === false &&
-          typeof release.published_at === 'string' &&
-          Number.isFinite(Date.parse(release.published_at))
-        ) {
-          publishedTags.add(tag);
-        } else if (response?.status !== 404) {
-          unknownTags.add(tag);
-        }
+        if (published(release, tag, now)) publishedTags.add(tag);
+        else if (response?.status !== 404) unknownTags.add(tag);
       }
       if (!publishedTags.has(tag)) return;
       await Promise.all(
-        [...files].map(async (file) => {
-          const found = env.LINTEL_APP_CHECKOUT
-            ? checkoutFile(env.LINTEL_APP_CHECKOUT, tag, file)
-            : undefined;
+        [...files].map(async ([file, readContents]) => {
+          const found = local ? checkoutFile(local, tag, file, readContents) : undefined;
           if (found !== undefined) {
             paths.set(fileKey(tag, file), found);
             return;
@@ -110,31 +195,41 @@ export async function loadClaimEvidence(
           if (response?.status === 404) paths.set(fileKey(tag, file), false);
           if (response?.ok) {
             const body = await response.json().catch(() => undefined);
-            if (body) paths.set(fileKey(tag, file), body.type === 'file' && body.path === file);
+            if (!body) return;
+            if (body.type !== 'file' || body.path !== file) paths.set(fileKey(tag, file), false);
+            else if (!readContents) paths.set(fileKey(tag, file), true);
+            else if (body.encoding === 'base64' && typeof body.content === 'string')
+              paths.set(fileKey(tag, file), Buffer.from(body.content, 'base64').toString('utf8'));
           }
         }),
       );
     }),
   );
   return {
+    repository: repo,
     publishedTags,
     unknownTags,
     manualEntries,
-    pathExists: (tag, file) => paths.get(fileKey(tag, file)),
-    sitePathExists(file) {
-      try {
-        return statSync(join(root, file), { throwIfNoEntry: false })?.isFile() ?? false;
-      } catch {
-        return undefined;
-      }
+    pathExists: (tag, file) => {
+      const result = paths.get(fileKey(tag, file));
+      return typeof result === 'string' ? true : result;
     },
+    fileContains: (tag, file, fragment) => {
+      const result = paths.get(fileKey(tag, file));
+      return typeof result === 'string'
+        ? result.includes(fragment)
+        : result === false
+          ? false
+          : undefined;
+    },
+    siteReferenceExists: await siteReferences(root, site),
   };
 }
 
 let evidence;
 export function getClaimEvidence() {
   evidence ??= loadClaimEvidence(process.env, {
-    remote: Boolean(process.env.GITHUB_REPO),
+    remote: Boolean(configuredAppRepo(process.env)),
     useSelection: true,
   });
   return evidence;

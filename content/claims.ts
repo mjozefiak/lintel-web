@@ -15,9 +15,13 @@ export type Claim = {
   scope?: string;
   /** What the claim is about; omitted means the app. A site claim is verified in the site's own tests. */
   subject?: 'site';
+  /** The claim is a fact directly stated by an artifact on the release tag. */
+  statedBy?: 'file';
   /**
    * App: `v1.2.3 | test: Tests/Suite/FeatureTests.swift` or `v1.2.3 | manual: result-id`.
-   * Site: `site | test: tests/unit/example.test.ts`. Additional references use the same separator.
+   * File fact: `v1.2.3 | file: LICENSE :: "MIT License"`.
+   * Site: `site | test: tests/unit/example.test.ts :: "title [claim-id]"`
+   * or `site | content: docs/example.md :: "exact excerpt"`. Additional references use the same separator.
    */
   verifiedIn?: string;
   source: string;
@@ -47,7 +51,12 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'discovery-navigation',
-    keys: ['discovery.homeLabel', 'discovery.language', 'discovery.supportedProducts'],
+    keys: [
+      'discovery.homeLabel',
+      'discovery.language',
+      'discovery.supportedProducts',
+      'movedPage.notice',
+    ],
     subject: 'site',
     source: 'content/pages.ts and lib/crawl.ts',
     status: 'unreleased',
@@ -243,15 +252,48 @@ export const productClaims: readonly Claim[] = [
     items: [5],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'unreleased',
-    note: 'The earlier LICENSE inspection records the license, but is neither a Tests/ file nor a recorded manual result. Covers the free/open-source MIT wording in FAQ item 5. Prior record: v0.1.0-beta.2: LICENSE:1 na tagu, repozytorium publiczne',
+    note: 'The separate license-mit claim covers the tagged license file. FAQ item 5 still needs evidence for the free download and account/subscription wording. Prior record: v0.1.0-beta.2: LICENSE:1 na tagu, repozytorium publiczne',
   },
   {
     id: 'requirements',
-    keys: ['faq.items', 'discovery.operatingSystem', 'discovery.processorRequirements'],
+    keys: ['faq.items'],
     items: [6],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10 and app README',
     status: 'unreleased',
     note: 'The earlier DMG inspection establishes the supported OS and architecture. There is no referenced test or manual result, and the FAQ also gives a rationale about the panel, speech models and on-device LLM and older systems. Prior record: v0.1.0-beta.2: odczyt wydanego pliku DMG, bez uruchamiania aplikacji. Lintel.dmg z GitHub Releases (gh release download v0.1.0-beta.2), shasum -a 256 = 1cf65f84b50c3476ae613bbbf63b6bfa152c855ffda417d20d9aabb943ef0ba2, zgodna z Lintel.dmg.sha256 i z digestem z API wydania; hdiutil attach -readonly. plutil -p Lintel.app/Contents/Info.plist: LSMinimumSystemVersion "26.0" (wersja 0.1.0-beta.2, build 338); lipo -archs Lintel.app/Contents/MacOS/Lintel: arm64 (plik tylko arm64, bez x86_64, więc na Macu z Intelem się nie uruchomi; dołączone Sparkle i SQLCipher są uniwersalne i tego nie zmieniają). Zdanie strony "macOS 26 · Apple silicon", "Intel Macs are not supported": zgodne co do znaku. Nie sprawdzano uruchomienia na Macu z macOS 26.',
+  },
+  {
+    id: 'requirements-system',
+    keys: ['discovery.operatingSystem'],
+    source: 'App release v0.1.0-beta.2, Package.swift and Resources/Info.plist',
+    status: 'shipped',
+    statedBy: 'file',
+    verifiedIn:
+      'v0.1.0-beta.2 | file: Package.swift :: ".macOS(.v26)" | file: Resources/Info.plist :: "LSMinimumSystemVersion</key>\\n\\t<string>26.0</string>"',
+  },
+  {
+    id: 'requirements-processor',
+    keys: ['discovery.processorRequirements'],
+    source: 'App release v0.1.0-beta.2, scripts/make-app.sh (packaging the release)',
+    status: 'shipped',
+    statedBy: 'file',
+    verifiedIn:
+      'v0.1.0-beta.2 | file: scripts/make-app.sh :: "swift build -c \\"$CONFIGURATION\\" --arch arm64 --product \\"$APP_NAME\\""',
+  },
+  {
+    id: 'license-mit',
+    keys: [],
+    source: 'App release v0.1.0-beta.2, LICENSE',
+    status: 'shipped',
+    statedBy: 'file',
+    verifiedIn: 'v0.1.0-beta.2 | file: LICENSE :: "MIT License"',
+  },
+  {
+    id: 'download-price',
+    keys: [],
+    source: 'The released download offer',
+    status: 'unreleased',
+    note: 'Need release evidence that obtaining the app costs zero. MIT grants permissions free of charge to recipients of a copy.',
   },
   {
     id: 'network-housekeeping',
@@ -266,7 +308,9 @@ export const productClaims: readonly Claim[] = [
     subject: 'site',
     source: 'docs/specs/2026-12-12-site-redesign.md, spec R5 and site tests',
     status: 'unreleased',
-    note: 'Unreleased 2026-12-18 (partial, subject: site). "No third-party requests" has tests (smoke.spec.ts, demos.spec.ts, headers.test.ts); "No cookies" had none until the cookie assertion in smoke.spec.ts added for #26. verifiedIn after #26 is deployed (commit + tests); the deployed commit is not known yet. Then the Network tab and cookie list on every published page, see manual check 10 in docs/launch/manual-checks-before-launch.md.',
+    verifiedIn:
+      'site | test: tests/e2e/smoke.spec.ts :: "sets no cookies [site-no-trackers]" | test: tests/e2e/smoke.spec.ts :: "makes no third-party requests and has no inline style attributes [site-no-trackers]"',
+    note: 'Unreleased 2026-12-18 (partial, subject: site). "No third-party requests" has tests (smoke.spec.ts, demos.spec.ts, headers.test.ts); "No cookies" had none until the cookie assertion in smoke.spec.ts added for #26. The cited tests cover the local preview. Record the deployed commit and passing CI before shipping. Then the Network tab and cookie list on every published page, see manual check 10 in docs/launch/manual-checks-before-launch.md.',
   },
   {
     id: 'site-motion',
@@ -274,7 +318,7 @@ export const productClaims: readonly Claim[] = [
     subject: 'site',
     source: 'docs/specs/2026-12-12-site-redesign.md, spec R15 and motion tests',
     status: 'unreleased',
-    note: 'Unreleased 2026-12-18 (partial, subject: site). Reduced motion is implemented and tested, but the Pause button and its memory across pages (R15) do not exist, and tests/e2e/motion.spec.ts is missing. Stays unreleased until step 06c; then verifiedIn is the deployed commit and motion.spec.ts. Manual check 10 in docs/launch/manual-checks-before-launch.md.',
+    note: 'Unreleased 2026-12-18 (partial, subject: site). Reduced motion is implemented and tested, but the Pause button and its memory across pages (R15) do not exist, and tests/e2e/motion.spec.ts is missing. Stays unreleased until step 06c; then cite the exact passing test title and record the deployed commit and passing CI. Manual check 10 in docs/launch/manual-checks-before-launch.md.',
   },
   {
     id: 'actions-prepare',
@@ -324,15 +368,18 @@ export const claims: readonly Claim[] = [
   ...catalog.map((entry) => catalogClaim(entry)),
 ];
 
-export function launchBlockers(list: readonly Claim[] = claims): Claim[] {
-  return list.filter((claim) => claim.status !== 'shipped' && claim.status !== 'coming');
+export function launchBlockers(list: readonly Claim[] = claims, products = catalog): Claim[] {
+  return list.filter((claim) => {
+    if (claim.status === 'shipped') return false;
+    const product = products.find(({ id }) => id === claim.catalogId);
+    return !(claim.status === 'coming' && product?.route === 'coming' && claim.id === product.id);
+  });
 }
 
 /** Filter generated discovery content using the same evidence check as the launch gate. */
 export function allowedInDiscovery(claim: Claim, verification: EvidenceContext = {}): boolean {
   return (
-    claim.status === 'shipped' &&
-    verifyEvidence(claim.verifiedIn, verification, claim.subject) === null
+    claim.status === 'shipped' && verifyEvidence(claim.verifiedIn, verification, claim) === null
   );
 }
 
@@ -364,7 +411,7 @@ export function claimsForKey(list: readonly Claim[], key: string, index?: number
 
 export function allowedInStructuredData(
   key: string,
-  index: number,
+  index: number | undefined,
   verification: EvidenceContext = {},
   list: readonly Claim[] = productClaims,
 ): boolean {
