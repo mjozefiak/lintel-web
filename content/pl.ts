@@ -100,7 +100,7 @@ export const pl = {
     dictate: {
       number: '03 / 03',
       title: 'Dyktuj',
-      text: 'Przytrzymaj klawisz, mów, puść. Tekst ląduje tam, gdzie kursor. Włącz porządkowanie, a „yyy” zniknie. Dyktowania domyślnie zapisują się też jako notatki.',
+      text: 'Przytrzymaj klawisz, mów, puść. Tekst ląduje tam, gdzie kursor. Włącz porządkowanie, a „yyy” zniknie.',
       bullets: ['dźwięk istnieje tylko w pamięci', 'surowy zapis jednym skrótem'],
       doc: 'Wiadomości · Zespół',
       output: 'Tu pojawi się oczyszczony tekst.',

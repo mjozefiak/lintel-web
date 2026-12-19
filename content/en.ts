@@ -100,7 +100,7 @@ export const en = {
     dictate: {
       number: '03 / 03',
       title: 'Dictate',
-      text: 'Hold a key, speak, let go. The text lands where your cursor is. Turn on tidying up and the “um”s disappear. Dictations are also saved as notes by default.',
+      text: 'Hold a key, speak, let go. The text lands where your cursor is. Turn on tidying up and the “um”s disappear.',
       bullets: ['audio exists only in memory', 'the raw transcript is one shortcut away'],
       doc: 'Messages · Team',
       output: 'Your cleaned text appears here.',

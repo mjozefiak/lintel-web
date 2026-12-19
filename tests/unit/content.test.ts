@@ -145,14 +145,19 @@ describe('copy about models and privacy', () => {
     expect(pl.features.record.bullets[1]).toBe('Zaszyfrowane. Domyślnie znika po transkrypcji.');
   });
 
-  it('says that dictation tidying is optional, and that dictations are saved as notes by default', () => {
+  it('says that dictation tidying is optional and makes no claim about saving dictations', () => {
     expect(en.features.dictate.text).not.toMatch(/a model on your mac removes/i);
     expect(pl.features.dictate.text).not.toMatch(/model na Twoim Macu usuwa/i);
-    expect(en.features.dictate.text).toMatch(/Turn on tidying up and the “um”s disappear\./);
-    expect(pl.features.dictate.text).toMatch(/Włącz porządkowanie, a „yyy” zniknie\./);
-    expect(en.features.dictate.text).toMatch(/Dictations are also saved as notes by default\.$/);
-    expect(pl.features.dictate.text).toMatch(
-      /Dyktowania domyślnie zapisują się też jako notatki\.$/,
+    expect(en.features.dictate.text).toBe(
+      'Hold a key, speak, let go. The text lands where your cursor is. Turn on tidying up and the “um”s disappear.',
+    );
+    expect(pl.features.dictate.text).toBe(
+      'Przytrzymaj klawisz, mów, puść. Tekst ląduje tam, gdzie kursor. Włącz porządkowanie, a „yyy” zniknie.',
+    );
+    // Neither the old false sentence nor the short one that replaced it (not on the owner's list) may return.
+    expect(en.features.dictate.text).not.toMatch(/saved as a note|saved as notes|also saved/i);
+    expect(pl.features.dictate.text).not.toMatch(
+      /zapisuje się też jako notatka|zapisują się też jako notatki|zapisują się/i,
     );
   });
 
