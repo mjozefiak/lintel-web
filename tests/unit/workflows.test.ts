@@ -158,6 +158,33 @@ describe('deploy workflow invariants', () => {
   });
 });
 
+describe('launch and freshness workflows', () => {
+  it.each([
+    ['deploy', deploy],
+    ['CI', ci],
+  ])('checks launch before build in %s', (_name, workflow) => {
+    const guard = step(workflow, 'Check launch readiness');
+    expect(workflow).toMatch(/if: [^\n]*vars\.SITE_LIVE == '1'\n +name: Check launch readiness/);
+    expect(guard).toContain('run: node scripts/launch-gate.mjs');
+    expect(guard).toContain('SITE_LIVE: ${{ vars.SITE_LIVE }}');
+    expect(workflow.indexOf(guard)).toBeLessThan(workflow.indexOf('run: pnpm build'));
+    if (workflow === deploy) {
+      expect(workflow.indexOf('run: pnpm build')).toBeLessThan(workflow.indexOf('wrangler@'));
+    }
+  });
+
+  it('keeps overdue facts out of the deploy and reports them in their own workflow', () => {
+    const freshness = readFileSync('.github/workflows/freshness.yml', 'utf8');
+    expect(deploy).not.toContain('--freshness');
+    expect(ci).not.toContain('--freshness');
+    expect(freshness).toContain('schedule:');
+    expect(freshness).toContain('pull_request:');
+    expect(freshness).toContain("continue-on-error: ${{ github.event_name == 'pull_request' }}");
+    expect(freshness).toContain('run: node scripts/launch-gate.mjs --freshness');
+    expect(freshness).not.toContain('SITE_LIVE');
+  });
+});
+
 describe('preview workflow invariants', () => {
   it('runs on pull_request only, never pull_request_target', () => {
     expect(preview).toMatch(/^on:\n {2}pull_request:\n\n/m);

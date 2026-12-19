@@ -420,7 +420,7 @@ Tu kroki risk-high są w środku większych PR-ów, każdy jako osobny commit z 
 
 Inne decyzje z 2026-12-18, które dotyczą tego dokumentu:
 
-- **Model na Macu:** strona mówi „48 GB”, nie „32 GB”, dopóki nie ma udanego testu na Macu z 32 GB. Poprawione w `APP-LAUNCH-SCOPE.md` (zdania o tym, co obiecuje strona); opis działania kodu (`LLMModelCatalog.swift`) bez zmian. W `docs/specs/2026-12-12-site-redesign.md` (linie 599 i 1191) i `docs/redesign/BACKLOG.md` (linia 636) nadal stoi „32 GB”; nie zmieniałem ich w tym PR-ze.
+- **Model na Macu:** strona mówi „48 GB”, nie „32 GB”, dopóki nie ma udanego testu na Macu z 32 GB. Poprawione w `APP-LAUNCH-SCOPE.md` (zdania o tym, co obiecuje strona); opis działania kodu (`LLMModelCatalog.swift`) bez zmian. Spec (`docs/specs/2026-12-12-site-redesign.md`, teraz linie 613 i 1207) już mówi „48 GB”; `docs/redesign/BACKLOG.md` (linia 636) poprawiono w PR #26.
 - **Kolejność:** strona prywatności zaraz po ALT-03 (Q3).
 
 ## Czego nie sprawdziłem

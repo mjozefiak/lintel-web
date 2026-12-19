@@ -33,7 +33,7 @@ Date: 2026-12-11. Read-only research in the app repository `lintel` (`main`, lat
 
 - Privacy / meeting-notes: "Lintel records the call on your Mac, turns it into a transcript, then deletes the recording. The audio is encrypted while it waits, and you can choose to keep it for 30 days."
 - Short: "Recordings are encrypted on your Mac and deleted after the transcript is ready, unless you choose to keep them."
-- Claim `record-audio-deleted`: keep, flip to `shipped` (beta counts), and **reword to the scoped sentence** above. Never "no audio is ever stored" (it is stored, encrypted, until processing ends) and never "recordings are saved" without the default.
+- Claim `record-audio-deleted`: keep, and **reword to the scoped sentence** above. Never "no audio is ever stored" (it is stored, encrypted, until processing ends) and never "recordings are saved" without the default.
 - **App-repo fix to raise:** onboarding line 1 should read "Notes and dictations are saved on this Mac, encrypted. Meeting audio is deleted once the transcript is ready." so site and app agree.
 
 ## (b) Proactive-action connectors
@@ -122,6 +122,8 @@ Date: 2026-12-11. Read-only research in the app repository `lintel` (`main`, lat
 - **App-repo fix to raise (already GATE-G1 item 7):** change onboarding point 2 to "Everything runs on this Mac by default. If you choose Claude for notes, your transcript goes to Claude through your own account." and drop "Lintel asks first" or add the real prompt.
 
 ## Registry actions this research supports (for the orchestrator)
+
+> **Superseded on status, 2026-12-18 (PR #26).** The "Suggested status" column below is the 2026-12-11 research view. A claim is `shipped` only with a `verifiedIn` check on a published release (ADR 0005); the verification on `v0.1.0-beta.2` found full evidence for seven claims and left the rest `unreleased`. The current statuses are in `content/claims.ts` and in the spec's "Product claims". The wording advice stays valid.
 
 | Claim id                  | Suggested status                      | Reason                                                      |
 | ------------------------- | ------------------------------------- | ----------------------------------------------------------- |

@@ -1,11 +1,35 @@
 import { describe, expect, it } from 'vitest';
-import { claims, launchBlockers, type Claim } from '@/content/claims';
+import { existsSync } from 'node:fs';
+import { claims, launchBlockers, productClaims, type Claim } from '@/content/claims';
 import { en } from '@/content/en';
 import { facts, getFact } from '@/content/facts';
 import { pl } from '@/content/pl';
 import type { Messages } from '@/content/messages';
 
 const catalogs: Record<string, Messages> = { en, pl };
+
+const repoRoot = new URL('../../', import.meta.url);
+
+/**
+ * What `verifiedIn` has to look like (ADR 0005). An app claim names the release tag it was checked on.
+ * A site claim names the deployed commit and at least one test file that exists in this repository.
+ */
+function verifiedInProblems(
+  claim: Pick<Claim, 'id' | 'subject' | 'verifiedIn'>,
+  exists: (file: string) => boolean = (file) =>
+    ['tests/e2e/', 'tests/unit/', ''].some((dir) => existsSync(new URL(dir + file, repoRoot))),
+): string[] {
+  const text = claim.verifiedIn?.trim() ?? '';
+  if (!text) return [`${claim.id}: verifiedIn is empty`];
+  if (claim.subject !== 'site') {
+    return /^v\d/.test(text)
+      ? []
+      : [`${claim.id}: an app claim's verifiedIn starts with the release tag`];
+  }
+  const files = text.match(/[\w./-]+\.(?:spec|test)\.ts/g) ?? [];
+  if (files.length === 0) return [`${claim.id}: a site claim's verifiedIn lists its test files`];
+  return files.filter((file) => !exists(file)).map((file) => `${claim.id}: ${file} does not exist`);
+}
 
 function resolve(root: unknown, path: string): unknown {
   return path.split('.').reduce<unknown>((node, part) => {
@@ -15,6 +39,13 @@ function resolve(root: unknown, path: string): unknown {
 }
 
 describe('facts', () => {
+  it('names 48 GB for local follow-ups, never the 32 GB threshold of the code', () => {
+    // L0 decision 2026-12-18 (PR #26), STAGES-PROPOSAL.md "Model na Macu": the page says 48 GB
+    // until a Mac with 32 GB passes a release test. 32 GB describes the app code only.
+    expect(getFact('local-follow-up-memory')).toMatchObject({ value: '48', unit: 'GB' });
+    expect(JSON.stringify([en, pl])).not.toMatch(/32[\s\u00A0\u202F]?GB/i);
+  });
+
   it('have an id, a value, a source and a measurement date', () => {
     for (const fact of facts) {
       expect(fact.id, 'id').not.toBe('');
@@ -42,7 +73,9 @@ describe('claims', () => {
   it('point at keys that exist in both locales', () => {
     for (const claim of claims) {
       for (const [name, messages] of Object.entries(catalogs)) {
-        expect(resolve(messages, claim.key), `${name}: ${claim.key}`).toBeDefined();
+        for (const key of claim.keys) {
+          expect(resolve(messages, key), `${name}: ${key}`).toBeDefined();
+        }
       }
     }
   });
@@ -50,16 +83,73 @@ describe('claims', () => {
   it('keep planned and assumption claims inside the FAQ or the privacy section', () => {
     const allowed = /^(faq|privacy)\./;
     for (const claim of claims.filter((c) => c.status === 'planned' || c.status === 'assumption')) {
-      expect(claim.key, `${claim.id} is ${claim.status}`).toMatch(allowed);
+      for (const key of claim.keys) expect(key, `${claim.id} is ${claim.status}`).toMatch(allowed);
     }
   });
 
-  it('lists what still blocks the launch (the Phase 3.1 gate must end empty)', () => {
-    const blockers: Claim[] = launchBlockers();
-    expect(blockers.every((c) => c.status !== 'shipped')).toBe(true);
-    expect(launchBlockers([{ id: 'x', key: 'hero.lead', source: 's', status: 'shipped' }])).toEqual(
-      [],
+  it('keeps the meeting claims unreleased until verifiedIn names a published app release', () => {
+    // L0 decision 2026-12-18 (PR #26): P10 in APP-LAUNCH-SCOPE.md is a pointer, not a verification.
+    for (const id of ['hero-notes', 'record', 'record-audio-deleted']) {
+      const claim = claims.find((c) => c.id === id)!;
+      expect(claim.status === 'unreleased' || Boolean(claim.verifiedIn?.trim()), id).toBe(true);
+    }
+  });
+
+  it('has no shipped product claim without verifiedIn', () => {
+    // L0 decision 2026-12-18 (PR #26), ADR 0005: shipped means in a published release and checked there.
+    // Mutation: delete `verifiedIn` from any shipped claim in content/claims.ts and this test fails.
+    // Catalogue claims follow the route and fact rules of the launch gate, so only product claims are listed.
+    const missing = productClaims
+      .filter((claim) => claim.status === 'shipped' && !claim.verifiedIn?.trim())
+      .map((claim) => claim.id);
+    expect(missing).toEqual([]);
+  });
+
+  it('writes verifiedIn as a release tag for the app and as test files for the site', () => {
+    for (const claim of productClaims.filter((c) => c.verifiedIn !== undefined)) {
+      expect(verifiedInProblems(claim), claim.id).toEqual([]);
+    }
+  });
+
+  it('marks only claims about the site with subject: site', () => {
+    expect(
+      productClaims.filter((claim) => claim.subject === 'site').map((claim) => claim.id),
+    ).toEqual(['site-no-trackers', 'site-motion']);
+  });
+
+  it('rejects verifiedIn that does not fit the claim subject', () => {
+    const exists = (file: string) => file === 'smoke.spec.ts';
+    const app = { id: 'a', subject: undefined };
+    const site = { id: 's', subject: 'site' } as const;
+    expect(
+      verifiedInProblems({ ...app, verifiedIn: 'v0.1.0-beta.2: kod i testy' }, exists),
+    ).toEqual([]);
+    expect(verifiedInProblems({ ...app, verifiedIn: 'beta 2: kod' }, exists)).toHaveLength(1);
+    expect(verifiedInProblems({ ...app, verifiedIn: ' ' }, exists)).toHaveLength(1);
+    expect(
+      verifiedInProblems({ ...site, verifiedIn: 'site abc1234: smoke.spec.ts' }, exists),
+    ).toEqual([]);
+    expect(
+      verifiedInProblems({ ...site, verifiedIn: 'site abc1234: missing.spec.ts' }, exists),
+    ).toEqual(['s: missing.spec.ts does not exist']);
+    expect(verifiedInProblems({ ...site, verifiedIn: 'v0.1.0-beta.2: kod' }, exists)).toHaveLength(
+      1,
     );
+  });
+
+  it('blocks unshipped claims other than coming', () => {
+    const base = { id: 'x', keys: [], source: 's' } satisfies Omit<Claim, 'status'>;
+    const statuses: Claim['status'][] = [
+      'shipped',
+      'unreleased',
+      'shipped-at-launch',
+      'planned',
+      'assumption',
+      'coming',
+    ];
+    expect(
+      launchBlockers(statuses.map((status) => ({ ...base, status }))).map((c) => c.status),
+    ).toEqual(['unreleased', 'shipped-at-launch', 'planned', 'assumption']);
   });
 });
 
@@ -67,7 +157,7 @@ describe('copy about models and privacy', () => {
   // Cloud models for notes and dictation tidying exist since v0.1.0-beta.2 (CHANGELOG.md:16, :33).
   // The page may not go back to "only local models", "other models are planned" or "never".
   const faqItem = (index: number) =>
-    claims.filter((c) => c.key === 'faq.items' && c.items?.includes(index));
+    claims.filter((c) => c.keys.includes('faq.items') && c.items?.includes(index));
 
   it('covers the audio and model-choice FAQ answers with an unreleased claim until the app is checked', () => {
     // ADR 0005: `shipped` needs someone to have checked the feature in the running app. The code and tests
@@ -186,7 +276,7 @@ describe('copy about models and privacy', () => {
   });
 
   it('keeps the planned FAQ claim on the plugin catalog, not on models', () => {
-    const planned = claims.filter((c) => c.key === 'faq.items' && c.status === 'planned');
+    const planned = claims.filter((c) => c.keys.includes('faq.items') && c.status === 'planned');
     expect(planned.length).toBeGreaterThan(0);
     for (const claim of planned) {
       for (const index of claim.items ?? []) {
@@ -209,6 +299,16 @@ describe('copy about models and privacy', () => {
 });
 
 describe('copy limits', () => {
+  it('shows three stats in both locales', () => {
+    for (const messages of Object.values(catalogs)) {
+      expect(messages.stats.map(({ fact }) => fact)).toEqual([
+        'meeting-length',
+        'audio-sources',
+        'retention-days',
+      ]);
+    }
+  });
+
   it('has a manifesto short enough for the generated per-word delays', () => {
     for (const [name, messages] of Object.entries(catalogs)) {
       expect(messages.manifesto.split(/\s+/).length, name).toBeLessThanOrEqual(90);

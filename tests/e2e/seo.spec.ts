@@ -9,7 +9,11 @@ import {
   parseHeaders,
 } from '../../scripts/lib/headers.mjs';
 
+import { catalog } from '../../content/catalog';
+import * as demos from '../../content/demos';
+import { en, catalogBadges as enBadges } from '../../content/en';
 import { pages as registry, publishedPages } from '../../content/pages';
+import { pl, catalogBadges as plBadges } from '../../content/pl';
 import { sitemapEntries } from '../../lib/crawl';
 import { locales } from '../../lib/i18n';
 import { pathFor } from '../../lib/seo';
@@ -173,6 +177,43 @@ test.describe('built output', () => {
       expect(css(legal[locale])).toContain(marker.legal);
       expect(css(legal[locale])).not.toContain(marker.home);
     }
+  });
+
+  // Steps 0.7 and 0.8 add the product catalogue, its route badges and the launch gate, but no page uses
+  // them yet (L0 decision 2026-12-18, PR #26). This test keeps them off every published page until the
+  // pages that show them (ALT-07, steps 2.5 and 2.6) land, and is replaced there. Step 5.1 publishes
+  // llms.txt for live exports only.
+  test('renders no catalogue name, route badge or catalogue text on any published page', () => {
+    const files = readdirSync(out, { recursive: true, encoding: 'utf8' }).filter((f) =>
+      /\.(html|txt|js|css|json|xml|webmanifest|svg)$/.test(f),
+    );
+    expect(files.filter((f) => f.endsWith('.html')).length).toBeGreaterThanOrEqual(6);
+    const legacy = JSON.stringify([demos, en, pl]);
+    const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const markers = [
+      ...['catalog-badge', 'data-route', 'data-catalog', 'featureList'],
+      ...Object.values(enBadges),
+      ...Object.values(plBadges),
+      ...catalog.flatMap(({ description }) => Object.values(description ?? {})),
+      ...catalog.flatMap(({ polishName }) => (polishName ? [polishName] : [])),
+    ];
+    // A catalogue name counts when the old pages do not use it themselves (Zoom and Slack are in the
+    // demos). Whole words only: Next.js ships a list of crawlers with "Discordbot" and "Slackbot".
+    const names = catalog
+      .map(({ name }) => name)
+      .filter((name) => !new RegExp(`(?<!\\w)${escape(name)}(?!\\w)`).test(legacy))
+      .map((name) => new RegExp(`(?<!\\w)${escape(name)}(?!\\w)`));
+    // The catalogue stylesheet rules ship with globals.css; they style nothing yet, so they are the one
+    // allowed trace.
+    const unusedRules = /\.catalog-badge(?:\[data-route=[a-z]+\])?\{[^}]*\}/g;
+    const found: string[] = [];
+    for (const file of files) {
+      const text = readFileSync(join(out, file), 'utf8').replace(unusedRules, '');
+      for (const marker of markers) if (text.includes(marker)) found.push(`${file}: ${marker}`);
+      for (const name of names) if (name.test(text)) found.push(`${file}: ${name.source}`);
+    }
+    expect(found).toEqual([]);
+    expect(existsSync(join(out, 'llms.txt'))).toBe(false);
   });
 
   test('does not publish the 404 page under a URL that answers 200', () => {

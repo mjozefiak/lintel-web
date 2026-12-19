@@ -28,6 +28,11 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - if: vars.SITE_LIVE == '1'
+        name: Check launch readiness
+        run: node scripts/launch-gate.mjs
+        env:
+          SITE_LIVE: ${{ vars.SITE_LIVE }}
       - run: pnpm build
       - name: Byte budgets (eager JS and CSS, HTML, lazy chunks)
         run: pnpm size

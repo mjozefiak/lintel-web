@@ -57,6 +57,46 @@ for (const locale of locales) {
   }
 }
 
+// L0 decision 2026-12-18: three stats are three columns from 600px and one column below, never two
+// and one. The grid is `.stats` in the land-stats screen; the "around" strip is `.stats.mini-stats`
+// (same class, its own rules) and is deliberately left out.
+for (const locale of locales) {
+  test(`the three home stats are one row of three or three rows of one at every width (${locale})`, async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    await page.goto(`/${locale}/`);
+    await page.waitForLoadState('networkidle');
+    await page.evaluate(() => document.fonts.ready);
+    const sweep = new Set<number>([
+      320, 359, 360, 390, 480, 481, 599, 600, 601, 768, 860, 861, 1440,
+    ]);
+    for (let w = 320; w <= 1440; w += 20) sweep.add(w);
+    for (const width of [...sweep].sort((a, b) => a - b)) {
+      await page.setViewportSize({ width, height: 900 });
+      const grid = await page.evaluate(() => {
+        const el = document.querySelector('[data-screen="land-stats"] .stats') as HTMLElement;
+        const cards = [...el.children] as HTMLElement[];
+        return {
+          columns: getComputedStyle(el).gridTemplateColumns.split(' ').length,
+          cards: cards.length,
+          rows: new Set(cards.map((c) => Math.round(c.getBoundingClientRect().top))).size,
+          clipped: cards.flatMap((c) =>
+            [c, ...c.querySelectorAll<HTMLElement>('*')]
+              .filter((n) => n.scrollWidth > n.clientWidth)
+              .map((n) => n.className || n.tagName),
+          ),
+        };
+      });
+      const wide = width >= 600;
+      expect(grid.cards, `${width}px cards`).toBe(3);
+      expect(grid.columns, `${width}px columns`).toBe(wide ? 3 : 1);
+      expect(grid.rows, `${width}px rows`).toBe(wide ? 1 : 3);
+      expect(grid.clipped, `${width}px clipped`).toEqual([]);
+    }
+  });
+}
+
 test('the page height does not change while scrolling, even with a wider fallback font', async ({
   page,
 }) => {

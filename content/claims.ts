@@ -1,16 +1,23 @@
-/**
- * Every sentence that promises product behavior is registered here with its source and status.
- * `key` is a dot path into `Messages`. Rules (checked by tests):
- *   - the key must exist in both locales;
- *   - a `planned` or `assumption` claim may only live in the FAQ or the privacy section;
- *   - `unreleased` (built, not in a shipped release yet) may live anywhere on a preview, but it blocks
- *     the launch: the Phase 3.1 audit (`launchBlockers`) must return an empty list.
- */
-export type ClaimStatus = 'shipped' | 'unreleased' | 'planned' | 'assumption';
+// @ts-expect-error TS5097: The plain Node launch gate resolves this TypeScript file by extension.
+import { catalog, catalogClaim, type CatalogRoute } from './catalog.ts';
+
+export type ClaimStatus =
+  'shipped' | 'unreleased' | 'shipped-at-launch' | 'planned' | 'assumption' | 'coming';
 
 export type Claim = {
   id: string;
-  key: string;
+  keys: readonly string[];
+  catalogId?: string;
+  route?: CatalogRoute;
+  scope?: string;
+  /** What the claim is about; omitted means the app. A site claim is verified in the site's own tests. */
+  subject?: 'site';
+  /**
+   * App claim: the release tag and how it was checked, starting with `v` (for example `v0.1.0-beta.2: ...`).
+   * Site claim: the deployed commit and the test files that passed in its CI (ADR 0005).
+   * Every `shipped` product claim needs it; the launch gate and `content.test.ts` enforce that.
+   */
+  verifiedIn?: string;
   source: string;
   status: ClaimStatus;
   note?: string;
@@ -18,84 +25,87 @@ export type Claim = {
   items?: readonly number[];
 };
 
-export const claims: readonly Claim[] = [
+export const productClaims: readonly Claim[] = [
   {
     id: 'hero-notes',
-    key: 'hero.lead',
+    keys: ['hero.lead'],
     source: 'PR #56 (Notes workspace), .ai/specs/2026-11-04-notes-workspace.md',
     status: 'unreleased',
-    note: 'Notes are hidden until the last PR #56 commits ship. The demo windows (content/demos.ts) name no models (owner decision 2026-11-06); a test forbids model names until a claim covers them.',
+    note: 'L0 decision 2026-12-18 (PR #26): stays unreleased until `verifiedIn` names a published app release that was checked against the notes window. Candidate evidence, not a verification: APP-LAUNCH-SCOPE.md P10 points at CHANGELOG.md beta.2.',
   },
   {
     id: 'manifesto',
-    key: 'manifesto',
+    keys: ['manifesto'],
     source: 'PR #56, .ai/specs/2026-11-04-notes-workspace.md (authorship: STT, AI, human)',
     status: 'unreleased',
   },
   {
     id: 'record',
-    key: 'features.record.text',
+    keys: ['features.record.text'],
     source:
       'app repo .ai/specs/2026-11-03-meeting-notes.md, steps 1.4 and 1.10 (Meetings not registered yet)',
     status: 'unreleased',
+    note: 'L0 decision 2026-12-18 (PR #26): stays unreleased until `verifiedIn` names a published app release. Candidate evidence, not a verification: APP-LAUNCH-SCOPE.md P10 (MeetingsSettings.swift:96, CHANGELOG.md beta.2).',
   },
   {
     id: 'record-audio-deleted',
-    key: 'features.record.bullets',
+    keys: ['features.record.bullets'],
     source:
       'app repo .ai/specs/2026-11-03-meeting-notes.md, Q7 (temporary audio deleted after processing)',
     status: 'unreleased',
-    note: 'The text says the audio is encrypted and, by default, deleted after transcription (the user can keep recordings). Candidate evidence on v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701), not yet a verification: Sources/MeetingsPlugin/Recording/MeetingSession.swift:1367-1390 (deleted after the status is ready), Sources/MeetingsPlugin/MeetingsSettings.swift:246 (keepAudio, off by default), Sources/LintelApp/Settings/PermissionsPane.swift:141 (the app says the same), Tests/MeetingsPluginTests/Recording/SessionTests.swift:58. Not covered: an interrupted meeting keeps its audio for 7 days (MeetingsSettings.swift:48), and the first bullet ("every point links to the moment it was said") has no evidence yet.',
+    note: 'L0 decision 2026-12-18 (PR #26): stays unreleased until `verifiedIn` names a published app release. The text says the audio is encrypted and, by default, deleted after transcription (the user can keep recordings). Candidate evidence on v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701), not yet a verification: Sources/MeetingsPlugin/Recording/MeetingSession.swift:1367-1390 (deleted after the status is ready), Sources/MeetingsPlugin/MeetingsSettings.swift:246 (keepAudio, off by default), Sources/LintelApp/Settings/PermissionsPane.swift:141 (the app says the same), Tests/MeetingsPluginTests/Recording/SessionTests.swift:58. Not covered: an interrupted meeting keeps its audio for 7 days (MeetingsSettings.swift:48), and the first bullet ("every point links to the moment it was said") has no evidence yet.',
   },
   {
     id: 'correct',
-    key: 'features.correct.text',
+    keys: ['features.correct.text'],
     source:
       'PR #56, spec decisions N4, N5, N10 (agent revises commented blocks only, never overwrites yours)',
     status: 'unreleased',
   },
   {
     id: 'dictate',
-    key: 'features.dictate.text',
+    keys: ['features.dictate.text'],
     source:
       'v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701): paste Sources/DictationPlugin/TextPaster.swift:99 and Tests/DictationPluginTests/ControllerTests.swift:189; tidying is off by default, Sources/DictationPlugin/DictationSettings.swift:139 with Tests/DictationPluginTests/FormattingSettingsTests.swift:24, and CHANGELOG.md:14 and :16; saved as notes by default, DictationSettings.swift:243 (switch, 30 days and 500 entries by default at :31-32) with Tests/DictationPluginTests/PluginAndSettingsTests.swift:324-332 and DictationNoteSourceTests.swift:86 (DictationPlugin.swift:538).',
-    status: 'shipped',
-    note: 'Evidence read from code, tests and CHANGELOG; pasting into other apps was not tried by hand.',
+    status: 'unreleased',
+    note: 'Unreleased 2026-12-18 (claims verification on v0.1.0-beta.2, partial). The code, the tests and CHANGELOG back the sentence (see `source`), and PR #27 reworded the page: tidying up is opt-in and the text no longer says that every dictation is saved. Missing: pasting into other apps was not tried by hand. See manual check 6 in docs/launch/manual-checks-before-launch.md.',
   },
   {
     id: 'files',
-    key: 'around.files.note',
+    keys: ['around.files.note'],
     source: 'app repo AGENTS.md, FilesPlugin (own index, FSEvents)',
     status: 'shipped',
+    verifiedIn:
+      "v0.1.0-beta.2: kod i testy na tagu. Zdanie „Filenames only, from its own index kept fresh by FSEvents. Type ~/ to browse a folder.”: (1) „Filenames only”: lintel#505 (merge commit 2ecd3345), Tests/FilesPluginTests/FilenamesOnlyPrivacyTests.swift (aWordOnlyInsideFilesIsNotInTheIndexOrTheSnapshot: słowo, które jest tylko w treści trzech plików, nie ma go w indeksie w pamięci (NameStore: pula nazw i pula złożonych), w migawce zapisanej na dysku (surowo i po dekompresji) ani w indeksie wczytanym z niej; wyszukanie słowa niczego nie znajduje, a wyszukanie nazwy pliku go znajduje; prawdziwy folder tymczasowy i prawdziwy przebieg indeksowania IndexController); (2) „kept fresh by FSEvents”: IndexControllerTests.swift:99 createRenameAndDeleteShowUpInTheIndex (prawdziwe FSEvents na katalogu tymczasowym: dodanie, zmiana nazwy i usunięcie widać w indeksie); (3) „~/ to browse”: PathSearchSourceTests.swift:19 i :36 (pastedPathThroughHiddenFoldersListsTheFolderAndItsContents, textAfterTheLastSlashFiltersAndAnExactNameComesFirst) i PathQueryTests.swift:27 (tildeAloneAndRoot). Czysty worktree tagu 15c7768d, plik FilenamesOnlyPrivacyTests.swift z merge commita 2ecd3345 (identyczny z head PR-a c33290d8, bez dopasowań). Polecenie: LIBDISPATCH_COOPERATIVE_POOL_STRICT=1 lintel-build-slot -- swift test --filter 'IndexControllerTests|PathSearchSourceTests|PathQueryTests|FilenamesOnlyPrivacyTests'. Wynik: exit 0, 40 testów w 8 zestawach przeszło (FilenamesOnlyPrivacyTests przeszedł też w większym przebiegu, 79 testów, exit 0). Nie sprawdzono w działającej aplikacji ani na prawdziwym katalogu domowym; to, że dodatek jest wyłączony na nowej instalacji, nie należy do zdania.",
   },
   {
     id: 'clipboard',
-    key: 'around.clipboard.note',
+    keys: ['around.clipboard.note'],
     source:
       'v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701): SQLCipher Sources/ClipboardPlugin/ClipStore.swift:47 with Tests/ClipboardPluginTests/ClipStoreTests.swift:82 and :175; entries with a marker type are skipped, Sources/ClipboardPlugin/CaptureFilter.swift:44 and Sources/LintelKit/Ports.swift:50, with Tests/ClipboardPluginTests/CaptureTests.swift:62-72; CHANGELOG.md [0.1.0-beta.1].',
-    status: 'shipped',
-    note: 'The text says what is skipped (passwords a password manager hides, that is entries it marks as concealed), not that a password is never saved: a secret copied without a marker is saved (a reading of the code, not a run). Six password-manager apps are also ignored by default (CaptureFilter.swift:20).',
+    status: 'unreleased',
+    note: 'Unreleased 2026-12-18 (partial). Encryption and the capture filter have evidence on v0.1.0-beta.2 (see `source`), and PR #27 softened the page: it says what is skipped (passwords a password manager hides, that is entries it marks as concealed), not that a password is never saved. A secret copied without a marker is saved (a reading of the code, not a run), and six password-manager apps are also ignored by default (CaptureFilter.swift:20). Missing: try a password copied from a manager and from its browser extension. See manual check 7 in docs/launch/manual-checks-before-launch.md.',
   },
   {
     id: 'local-first',
-    key: 'privacy.items',
+    keys: ['privacy.items'],
     source:
       "docs/specs/2026-11-06-landing-page.md, decision D4; v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701): nothing leaves the Mac by default, Sources/MeetingsPlugin/MeetingsSettings.swift:123 with Tests/MeetingsPluginTests/Notes/ProviderNotesTests.swift:27, Sources/DictationPlugin/DictationSettings.swift:177-191 with Tests/DictationPluginTests/ProviderSourceSettingsTests.swift:37, and CHANGELOG.md:16 and :36; the cloud model is the user's choice (see `cloud-models`).",
-    status: 'shipped',
-    note: 'Other models are connectable since v0.1.0-beta.2, so the card says so (L0 wording of 2026-12-18). Rewrite it again when the set of choices changes.',
+    status: 'unreleased',
+    note: 'Unreleased 2026-12-18 (partial). Nothing leaves the Mac until the user chooses a provider, and that part has tests (see `source`). PR #27 rewrote the card so that it no longer says other models are planned (L0 wording of 2026-12-18; rewrite it again when the set of choices changes). Missing: a network check without Claude chosen. See manual check 9 in docs/launch/manual-checks-before-launch.md.',
   },
   {
     id: 'cloud-models',
-    key: 'faq.items',
+    keys: ['faq.items'],
     items: [0, 3],
     source:
       "v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701): a cloud model is chosen only in Settings (Sources/MeetingsPlugin/MeetingsSettings.swift:123-133, Sources/DictationPlugin/DictationSettings.swift:91 and :177-191, CHANGELOG.md:16); it is the user's own Claude Code login (Sources/LintelProviders/ProviderDescriptor.swift:125, Sources/MeetingsPlugin/Notes/ProviderChoiceViews.swift:626); a request holds text only (Sources/LintelProviders/ProviderTypes.swift:95, Sources/LintelSpeech/LlamaRuntime.swift:18) for two features (ProviderTypes.swift:14-19: notes and dictation tidying), and the in-app notice says audio is not sent (ProviderChoiceViews.swift:592 and :604-614); by default nothing is sent (ProviderNotesTests.swift:27, ProviderSourceSettingsTests.swift:37); recording, transcription and speaker separation use models on the Mac (network-housekeeping: Sources/LintelSpeech/ModelCatalog.swift:391, Resources/Info.plist:92-96).",
     status: 'unreleased',
-    note: 'The code and tests on the tag exist, but nobody has checked this in the running app (ADR 0005: `shipped` needs that check). The sentences stay on the page; only the launch is blocked (`launchBlockers`). To flip it: the manual check "a real cloud model for notes and for dictation tidying" in the list of manual checks before launch (owner: add it in #26; docs/launch/manual-checks-before-launch.md does not exist on main yet). `verifiedIn` does not exist on main yet. The in-app notice lists "your approved dictionary terms", but nothing sends them yet (ProviderNotesGenerator.swift:16-18, ProviderFormatter.swift:24), so the page does not mention the dictionary. The cloud model needs the user\'s Claude Code installed and signed in.',
+    note: 'The code and tests on the tag exist, but nobody has checked this in the running app (ADR 0005: `shipped` needs that check). The sentences stay on the page; only the launch is blocked (`launchBlockers`). To flip it: manual check 14 (a real cloud model for notes and for dictation tidying) in docs/launch/manual-checks-before-launch.md, then set `verifiedIn`. The in-app notice lists "your approved dictionary terms", but nothing sends them yet (ProviderNotesGenerator.swift:16-18, ProviderFormatter.swift:24), so the page does not mention the dictionary. The cloud model needs the user\'s Claude Code installed and signed in.',
   },
   {
     id: 'plugin-catalog',
-    key: 'faq.items',
+    keys: ['faq.items'],
     items: [8],
     source: 'docs/specs/2026-11-06-landing-page.md, decision D4 (plugin catalog planned)',
     status: 'planned',
@@ -103,13 +113,13 @@ export const claims: readonly Claim[] = [
   },
   {
     id: 'no-telemetry',
-    key: 'privacy.telemetry',
+    keys: ['privacy.telemetry'],
     source: 'Owner confirmation pending (Phase 3.1 launch gate)',
     status: 'assumption',
   },
   {
     id: 'legal-placeholder',
-    key: 'legal.sections',
+    keys: ['legal.sections'],
     source:
       'docs/specs/2026-11-06-landing-page.md, step 1.9 (placeholder; real text is a Phase 3.1 gate item)',
     status: 'unreleased',
@@ -117,31 +127,169 @@ export const claims: readonly Claim[] = [
   },
   {
     id: 'gatekeeper',
-    key: 'install.gatekeeperText',
+    keys: ['install.gatekeeperText'],
     source: 'app repo docs/signing.md (self-signed, not notarized)',
-    status: 'shipped',
-    note: 'Remove when NOTARIZED is set.',
+    status: 'unreleased',
+    note: 'Unreleased 2026-12-18 (no evidence; the tag contradicts the claim). v0.1.0-beta.2 is signed with a Developer ID and notarized (CHANGELOG.md:66, Release run 48774214108), so the self-signed text is false. The sentence is hidden in production by NOTARIZED=1. Retire the claim and the copy in step 2.7b.',
   },
+  {
+    id: 'no-bot',
+    keys: [],
+    source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
+    status: 'unreleased',
+    note: 'Unreleased 2026-12-18 (needs a run). The code supports it (system audio from a local process tap, no meeting-join code), but no test or run shows the participant list stays unchanged. Missing: a test call in Zoom, Google Meet and Teams. See manual check 2 in docs/launch/manual-checks-before-launch.md.',
+  },
+  {
+    id: 'languages',
+    keys: [],
+    source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
+    status: 'unreleased',
+    note: 'Unreleased 2026-12-18 (needs a run). The UI is tested in EN and PL, but no CI test recognises speech with a real model, and "even in one sentence" has no evidence. Missing: recordings in PL, EN and mixed. See manual check 5 in docs/launch/manual-checks-before-launch.md.',
+  },
+  {
+    id: 'consent-reminder',
+    keys: [],
+    source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
+    status: 'unreleased',
+    note: 'Unreleased 2026-12-18 (L0 decision, ADR 0005 reading: the sentence promises something the user sees, and a test of a stand-in is not that). On v0.1.0-beta.2 the reminder is on by default and has tests (ControllerTests.swift:496, :524, ConsentCopyTests.swift:12; MeetingsSettings.swift:89), but the HUD in them is a stand-in (`rig.hud`): the tests end at the state of the window, not at what it shows, so nobody has seen the reminder in the app. Missing: a real recording that shows "Tell the participants you are recording" and "Copy message" at the start. See manual check 3 in docs/launch/manual-checks-before-launch.md (step 5 of docs/launch/manual-trial.md). The sentence on the page stays; only the launch is blocked.',
+  },
+  {
+    id: 'speakers',
+    keys: [],
+    source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P6, P10',
+    status: 'unreleased',
+    note: 'Unreleased 2026-12-18 (needs a run). The logic has tests, the quality does not. Default labels are Polish in the English UI, and tracks over 90 minutes are not split into people while the page says meetings up to 3 hours. Missing: a test meeting with 3 voices and one longer than 90 minutes. See manual check 4 in docs/launch/manual-checks-before-launch.md.',
+  },
+  {
+    id: 'tidy-up',
+    keys: [],
+    source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P9, P10',
+    status: 'unreleased',
+    note: 'Unreleased 2026-12-18 (ADR 0005 reading: a passing test must cover the whole sentence, anything that depends on a real model needs a manual check). The levels and Light have tests on v0.1.0-beta.2 (CleanupLevelTests.swift:122, LightCleanerTests.swift:12), but Light only removes fillers such as "yyy" and "um". "Take out the false starts" is Standard, which needs a model, a server or Claude, and the only tests of a real model removing a withdrawn part are off in CI (AutocorrectCorpusTests.swift:201 and BuiltInFormatterTests.swift:362 need LINTEL_LLAMA_MODEL). Missing: Off, Light and Standard on a sentence with "yyy" and a correction. See manual check 6 in docs/launch/manual-checks-before-launch.md.',
+  },
+  {
+    id: 'encrypted-at-rest',
+    keys: [],
+    source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
+    status: 'shipped',
+    verifiedIn: 'v0.1.0-beta.2: kod i testy, że pliki nie zawierają jawnej treści',
+  },
+  {
+    id: 'no-account',
+    keys: [],
+    source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
+    status: 'unreleased',
+    note: "Unreleased 2026-12-18 (partial). No account, login or payment code in Sources of v0.1.0-beta.2, but no test and no clean first run. Claude needs the user's own Anthropic account once chosen. Missing: a clean first run from the DMG. See manual check 1 in docs/launch/manual-checks-before-launch.md.",
+  },
+  {
+    id: 'free-mit',
+    keys: [],
+    source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
+    status: 'shipped',
+    verifiedIn: 'v0.1.0-beta.2: LICENSE:1 na tagu, repozytorium publiczne',
+  },
+  {
+    id: 'requirements',
+    keys: [],
+    source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10 and app README',
+    status: 'shipped',
+    verifiedIn:
+      'v0.1.0-beta.2: odczyt wydanego pliku DMG, bez uruchamiania aplikacji. Lintel.dmg z GitHub Releases (gh release download v0.1.0-beta.2), shasum -a 256 = 1cf65f84b50c3476ae613bbbf63b6bfa152c855ffda417d20d9aabb943ef0ba2, zgodna z Lintel.dmg.sha256 i z digestem z API wydania; hdiutil attach -readonly. plutil -p Lintel.app/Contents/Info.plist: LSMinimumSystemVersion "26.0" (wersja 0.1.0-beta.2, build 338); lipo -archs Lintel.app/Contents/MacOS/Lintel: arm64 (plik tylko arm64, bez x86_64, więc na Macu z Intelem się nie uruchomi; dołączone Sparkle i SQLCipher są uniwersalne i tego nie zmieniają). Zdanie strony "macOS 26 · Apple silicon", "Intel Macs are not supported": zgodne co do znaku. Nie sprawdzano uruchomienia na Macu z macOS 26.',
+  },
+  {
+    id: 'network-housekeeping',
+    keys: [],
+    source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10 and app CHANGELOG.md',
+    status: 'unreleased',
+    note: 'Unreleased 2026-12-18 (ADR 0005 reading: anything that depends on an external service or library needs a manual check). Download hosts have tests on v0.1.0-beta.2 (ModelManagerTests.swift:246, :278, with a stubbed network). "If you allow it, checks for updates" rests on Sparkle asking first: the tests read the Info.plist keys (UpdateTests.swift:451, SUPromptUserOnFirstLaunch true, SUEnableAutomaticChecks absent), not Sparkle\'s behaviour. Missing: a network monitor on a clean start, showing no update check before the user answers. See manual check 9 in docs/launch/manual-checks-before-launch.md.',
+  },
+  {
+    id: 'site-no-trackers',
+    keys: [],
+    subject: 'site',
+    source: 'docs/specs/2026-12-12-site-redesign.md, spec R5 and site tests',
+    status: 'unreleased',
+    note: 'Unreleased 2026-12-18 (partial, subject: site). "No third-party requests" has tests (smoke.spec.ts, demos.spec.ts, headers.test.ts); "No cookies" had none until the cookie assertion in smoke.spec.ts added for #26. verifiedIn after #26 is deployed (commit + tests); the deployed commit is not known yet. Then the Network tab and cookie list on every published page, see manual check 10 in docs/launch/manual-checks-before-launch.md.',
+  },
+  {
+    id: 'site-motion',
+    keys: [],
+    subject: 'site',
+    source: 'docs/specs/2026-12-12-site-redesign.md, spec R15 and motion tests',
+    status: 'unreleased',
+    note: 'Unreleased 2026-12-18 (partial, subject: site). Reduced motion is implemented and tested, but the Pause button and its memory across pages (R15) do not exist, and tests/e2e/motion.spec.ts is missing. Stays unreleased until step 06c; then verifiedIn is the deployed commit and motion.spec.ts. Manual check 10 in docs/launch/manual-checks-before-launch.md.',
+  },
+  {
+    id: 'actions-prepare',
+    keys: [],
+    source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P1 and P2',
+    status: 'shipped-at-launch',
+  },
+  {
+    id: 'actions-evidence',
+    keys: [],
+    source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P2',
+    status: 'shipped-at-launch',
+  },
+  {
+    id: 'actions-approve',
+    keys: [],
+    source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P3',
+    status: 'shipped-at-launch',
+  },
+  {
+    id: 'actions-undo',
+    keys: [],
+    source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P3',
+    status: 'shipped-at-launch',
+  },
+  {
+    id: 'writer-choice',
+    keys: [],
+    source: 'docs/redesign/APP-LAUNCH-SCOPE.md, F9',
+    status: 'shipped-at-launch',
+  },
+  {
+    id: 'suggest-recording',
+    keys: [],
+    source: 'docs/redesign/APP-LAUNCH-SCOPE.md, Google Meet and STAGES-PROPOSAL.md Q8',
+    status: 'shipped-at-launch',
+  },
+  {
+    id: 'competitor-registry',
+    keys: [],
+    source: 'docs/specs/2026-12-12-site-redesign.md, spec step 4.1',
+    status: 'unreleased',
+  },
+];
+export const claims: readonly Claim[] = [
+  ...productClaims,
+  ...catalog.map((entry) => catalogClaim(entry)),
 ];
 
 export function launchBlockers(list: readonly Claim[] = claims): Claim[] {
-  return list.filter((c) => c.status !== 'shipped');
+  return list.filter((claim) => claim.status !== 'shipped' && claim.status !== 'coming');
 }
 
-/**
- * Structured data publishes content to search engines, so it may only carry what is promised today:
- * a list entry covered by a `planned` or `assumption` claim stays on the page (FAQ, privacy) but is
- * left out of JSON-LD. `unreleased` content is fine on a preview and is cleared by `launchBlockers`.
- */
+/** JSON-LD and llms.txt describe shipped claims only. */
+export function allowedInDiscovery(claim: Claim): boolean {
+  return claim.status === 'shipped';
+}
+
+export function shippedCatalogNames(products = catalog, list: readonly Claim[] = claims): string[] {
+  const available = new Set(list.filter(allowedInDiscovery).map((claim) => claim.catalogId));
+  return products.filter((entry) => available.has(entry.id)).map((entry) => entry.name);
+}
+
 export function allowedInStructuredData(
   key: string,
   index: number,
   list: readonly Claim[] = claims,
 ): boolean {
   return !list.some(
-    (c) =>
-      c.key === key &&
-      (c.status === 'planned' || c.status === 'assumption') &&
-      (c.items === undefined || c.items.includes(index)),
+    (claim) =>
+      claim.keys.includes(key) &&
+      !allowedInDiscovery(claim) &&
+      (claim.items === undefined || claim.items.includes(index)),
   );
 }

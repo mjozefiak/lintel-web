@@ -1,5 +1,6 @@
 import type { Graph, WithContext, BreadcrumbList } from 'schema-dts';
-import { allowedInStructuredData } from '@/content/claims';
+import type { CatalogProduct } from '@/content/catalog';
+import { allowedInStructuredData, shippedCatalogNames } from '@/content/claims';
 import type { Messages } from '@/content/messages';
 import type { Locale } from '@/lib/i18n';
 import type { ReleaseInfo } from '@/lib/release';
@@ -38,11 +39,13 @@ export function homeGraph(args: {
   locale: Locale;
   messages: Messages;
   release: ReleaseInfo;
+  visibleProducts?: readonly CatalogProduct[];
 }): Graph {
-  const { site, locale, messages, release } = args;
+  const { site, locale, messages, release, visibleProducts = [] } = args;
   const real = release.source === 'github';
   const url = `${site}${pathFor(locale, 'home')}`;
   const org = `${site}/#organization`;
+  const names = shippedCatalogNames(visibleProducts);
   const faq = messages.faq.items.filter((_, i) => allowedInStructuredData('faq.items', i));
   return {
     '@context': 'https://schema.org',
@@ -69,6 +72,7 @@ export function homeGraph(args: {
         name: messages.nav.brand,
         url,
         description: messages.meta.description,
+        ...(names.length ? { featureList: names.join(', ') } : {}),
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'macOS 26',
         processorRequirements: 'Apple silicon',

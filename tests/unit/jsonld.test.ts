@@ -1,3 +1,4 @@
+import { catalog } from '@/content/catalog';
 import { describe, expect, it } from 'vitest';
 import { allowedInStructuredData, claims } from '@/content/claims';
 import { en } from '@/content/en';
@@ -85,6 +86,23 @@ describe('home JSON-LD', () => {
     }
   });
 
+  it('publishes shipped catalogue names and omits coming and unverified routes', () => {
+    const graph = serializeJsonLd(
+      homeGraph({ site, locale: 'en', messages: en, release: base, visibleProducts: catalog }),
+    );
+    // Zoom, Google Meet and Teams are not shipped without a real call (L0 decision 2026-12-18).
+    for (const name of ['Google Meet', 'Zoom', 'Microsoft Teams'])
+      expect(graph).not.toContain(name);
+    expect(graph).not.toContain('OpenCode');
+    expect(graph).not.toContain('MLX');
+    expect(graph).not.toContain('ChatGPT');
+  });
+
+  it('keeps the catalog out of the legacy home graph while the page has no product list', () => {
+    const graph = homeGraph({ site, locale: 'en', messages: en, release: base });
+    expect(byType(graph, 'SoftwareApplication')).not.toHaveProperty('featureList');
+  });
+
   it('uses the page locale and self URL', () => {
     const graph = homeGraph({ site, locale: 'pl', messages: pl, release: base });
     expect(byType(graph, 'SoftwareApplication').url).toBe(`${site}/pl/`);
@@ -112,7 +130,7 @@ describe('structured data hygiene', () => {
 
   it('keeps the claim list item indexes inside the FAQ', () => {
     for (const claim of claims.filter((c) => c.items)) {
-      expect(claim.key).toBe('faq.items');
+      expect(claim.keys).toEqual(['faq.items']);
       for (const i of claim.items ?? []) expect(en.faq.items[i], `item ${i}`).toBeDefined();
     }
   });

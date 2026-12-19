@@ -1,3 +1,4 @@
+import type { CatalogRoute } from './catalog.ts';
 import type { Messages } from './messages';
 
 export const pl = {
@@ -52,11 +53,6 @@ export const pl = {
       label: 'tyle domyślnie',
       caption: 'Sam wybierasz, jak długo. Edytowane notatki nigdy się nie kasują.',
       unit: 'dni',
-    },
-    {
-      fact: 'uploads',
-      label: 'wysyłek',
-      caption: 'Domyślnie. Modele działają na Twoim Macu, a wybór należy do Ciebie.',
     },
   ],
   manifesto:
@@ -295,3 +291,11 @@ export const pl = {
     home: 'Przejdź na stronę główną',
   },
 } satisfies Messages;
+
+export const catalogBadges = {
+  native: 'Natywnie',
+  zapier: 'Przez Zapier',
+  webhook: 'Przez webhook',
+  endpoint: 'Przez endpoint',
+  coming: 'W planach',
+} satisfies Record<CatalogRoute, string>;

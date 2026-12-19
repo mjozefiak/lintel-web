@@ -1,3 +1,4 @@
+import type { CatalogRoute } from './catalog.ts';
 import type { Messages } from './messages';
 
 export const en = {
@@ -52,11 +53,6 @@ export const en = {
       label: 'kept, by default',
       caption: 'You choose how long. Edited notes are never deleted.',
       unit: 'days',
-    },
-    {
-      fact: 'uploads',
-      label: 'uploads',
-      caption: 'By default. Models run on your Mac, and the choice is yours.',
     },
   ],
   manifesto:
@@ -296,3 +292,11 @@ export const en = {
     home: 'Go to the home page',
   },
 } satisfies Messages;
+
+export const catalogBadges = {
+  native: 'Native',
+  zapier: 'Via Zapier',
+  webhook: 'Via webhook',
+  endpoint: 'Via endpoint',
+  coming: 'Coming',
+} satisfies Record<CatalogRoute, string>;
