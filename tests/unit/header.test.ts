@@ -83,15 +83,13 @@ describe.each(locales)('the header in %s', (locale) => {
     expect(current.map(href)).toEqual([pathFor(locale, 'legal'), pathFor(locale, 'legal')]);
   });
 
-  it('has no Beta label on the download buttons of the bar and of the phone menu, as in v7', () => {
-    // L0 2026-12-19: the label is for the main download button of the page (`ui.test.ts`), not the header.
+  it('has no Beta label on the download buttons of the bar and of the phone menu', () => {
+    // Owner decision 2026-12-19: "Beta" appears nowhere in the v7 look.
     const html = header(locale, 'home');
     const buttons = anchors(html).filter((tag) => href(tag) === download.href);
     expect(buttons).toHaveLength(2);
+    expect(html).not.toContain('Beta');
     expect(html).not.toContain('chip-beta');
-    // Not even when the caller passes the label of a pre-release along.
-    const given = header(locale, 'home', { download: { ...download, beta: 'Beta' } });
-    expect(given).not.toContain('chip-beta');
   });
 
   it('uses each id once, and every reference leads to one', () => {

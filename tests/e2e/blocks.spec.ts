@@ -46,7 +46,8 @@ test('the Polish test page is in Polish, names included', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/pl/fixtures/');
   const main = page.getByRole('main');
-  await expect(main.getByRole('link', { name: 'Pobierz na Maca Beta' })).toBeVisible();
+  await expect(main.getByRole('link', { name: 'Pobierz na Maca Beta' })).toHaveCount(0);
+  await expect(main.getByRole('link', { name: 'Pobierz na Maca' })).toBeVisible();
   for (const name of ['Wstrzymaj', 'Odtwórz ponownie'])
     await expect(main.getByRole('button', { name, exact: true })).toBeVisible();
   for (const name of ['Przyciski', 'Plakietki', 'Ikony', 'Pisany tekst', 'Tabela', 'Wydanie'])
@@ -54,7 +55,8 @@ test('the Polish test page is in Polish, names included', async ({ page }) => {
   await expect(main.getByRole('table', { name: 'Co może opuścić Maca i kiedy' })).toBeVisible();
   await expect(main.locator('summary').first()).toHaveText('Czy Lintel jest darmowy?');
   await expect(main.locator('.chip').first()).toHaveText('Mikrofon i dźwięk rozmowy');
-  await expect(main.locator('.release')).toContainText('Wersja 0.3.0 Beta · 14 stycznia 2027');
+  await expect(main.locator('.release')).toContainText('Wersja 0.3.0 · 14 stycznia 2027');
+  expect(await main.innerText()).not.toContain('Beta');
   expect(await main.innerText()).not.toMatch(
     /\b(the|and|with|Download|Version|Test page|Questions|Compare|Approve)\b/i,
   );
@@ -65,7 +67,7 @@ test('forced colours: every block is accessible and keeps its edges', async ({ p
   await page.goto('/en/fixtures/');
   await expectAccessible(page);
   // Backgrounds are gone, so a border has to show where each of these ends.
-  for (const selector of ['.btn-primary', '.btn-secondary', '.ctl', '.chip', '.chip-beta', 'kbd'])
+  for (const selector of ['.btn-primary', '.btn-secondary', '.ctl', '.chip', 'kbd'])
     expect(await edge(page, selector), selector).toBe(true);
   for (const selector of ['.rows', '.table-box', '.sha'])
     expect(await edge(page, selector), selector).toBe(true);

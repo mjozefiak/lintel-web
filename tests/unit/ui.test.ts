@@ -7,27 +7,28 @@ import { ReleaseLine } from '@/components/ui/ReleaseLine';
 
 const text = (html: string) => html.replace(/<[^>]+>/g, '');
 
-describe('the Beta label (R10)', () => {
-  const button = (beta: string | null) =>
-    renderToStaticMarkup(h(DownloadButton, { href: '/x.dmg', label: 'Download for Mac', beta }));
-  const line = (beta: string | null, sha256: string | null) =>
-    renderToStaticMarkup(
-      h(ReleaseLine, { version: 'Version 0.3.0', beta, details: ['macOS 26', 'MIT'], sha256 }),
-    );
+describe('the download button and the release line', () => {
+  const button = renderToStaticMarkup(
+    h(DownloadButton, { href: '/x.dmg', label: 'Download for Mac' }),
+  );
+  const line = (sha256: string | null, version = 'Version 0.3.0') =>
+    renderToStaticMarkup(h(ReleaseLine, { version, details: ['macOS 26', 'MIT'], sha256 }));
 
-  it('is on the download button and the release line of a pre-release', () => {
-    expect(text(button('Beta'))).toBe('Download for Mac Beta');
-    expect(text(line('Beta', null))).toBe('Version 0.3.0 Beta · macOS 26 · MIT');
+  it('carry no Beta label (owner decision 2026-12-19)', () => {
+    expect(text(button)).toBe('Download for Mac');
+    expect(text(line(null))).toBe('Version 0.3.0 · macOS 26 · MIT');
+    expect(button).not.toContain('Beta');
+    expect(line(null)).not.toContain('Beta');
   });
 
-  it('is on neither for a stable release', () => {
-    expect(text(button(null))).toBe('Download for Mac');
-    expect(text(line(null, null))).toBe('Version 0.3.0 · macOS 26 · MIT');
+  it('keep the version in the release line, as the release gives it', () => {
+    expect(text(line(null, 'Version 0.1.0-beta.2'))).toBe('Version 0.1.0-beta.2 · macOS 26 · MIT');
+    expect(line(null, 'Version 0.1.0-beta.2')).not.toContain('Beta');
   });
 
   it('hides the checksum line when there is no checksum', () => {
-    expect(line(null, null)).not.toContain('SHA-256');
-    expect(text(line(null, 'ab12'))).toContain('SHA-256 ab12');
+    expect(line(null)).not.toContain('SHA-256');
+    expect(text(line('ab12'))).toContain('SHA-256 ab12');
   });
 });
 

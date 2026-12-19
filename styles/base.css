@@ -274,8 +274,7 @@ a.row:hover .ic {
   flex-wrap: wrap;
   gap: var(--spacing-2);
 }
-.chip,
-.chip-beta {
+.chip {
   display: inline-flex;
   align-items: center;
   gap: calc(var(--spacing-1) + var(--spacing-0-5));
@@ -290,25 +289,6 @@ a.row:hover .ic {
 }
 .chip .ic {
   color: var(--accent-text);
-}
-.chip-beta {
-  min-height: var(--spacing-6);
-  border-radius: var(--radius-sm);
-  font-weight: var(--typography-font-weight-semibold);
-}
-/* On a primary button: the warm black of v7, which is another token in each theme. */
-.btn .chip-beta {
-  margin-right: calc(-1 * var(--spacing-2));
-  background: color-mix(in srgb, var(--accent-on) 16%, transparent);
-  color: inherit;
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) .btn .chip-beta {
-    background: color-mix(in srgb, var(--text-primary) 16%, transparent);
-  }
-}
-:root[data-theme='light'] .btn .chip-beta {
-  background: color-mix(in srgb, var(--text-primary) 16%, transparent);
 }
 
 /* ---------- grouped rows and FAQ ---------- */
