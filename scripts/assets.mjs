@@ -11,11 +11,11 @@ const MARK_PATH = 'M99.01 19.82A112 112 0 1 1 19.82 99.01L64.25 110.92A66 66 0 1
 const FONT = `-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif`;
 
 const copy = {
-  en: { line1: 'Talk.', line2: 'Lintel remembers.', sub: 'Meeting notes that stay on your Mac.' },
+  en: { line1: 'Talk.', line2: 'Lintel remembers.', sub: 'Meeting notes. Local first.' },
   pl: {
     line1: 'Rozmawiaj.',
     line2: 'Lintel zapisze.',
-    sub: 'Notatki ze spotkań, które zostają na Twoim Macu.',
+    sub: 'Notatki ze spotkań. Najpierw lokalnie.',
   },
 };
 

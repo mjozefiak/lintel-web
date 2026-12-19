@@ -2,7 +2,7 @@ import type { Messages } from './messages';
 
 export const pl = {
   meta: {
-    title: 'Lintel: notatki ze spotkań, które zostają na Twoim Macu',
+    title: 'Lintel: Notatki ze spotkań. Najpierw lokalnie.',
     description:
       'Lintel nagrywa spotkania na Twoim Macu, rozróżnia mówców i pisze notatki, które możesz edytować, komentować i poprawiać. Do tego szybki launcher, historia schowka i dyktowanie. Najpierw lokalnie, decyzja jest Twoja.',
   },
@@ -24,10 +24,10 @@ export const pl = {
     switchLabel: 'English',
   },
   hero: {
-    eyebrow: 'notatki ze spotkań, które zostają na Twoim Macu',
+    eyebrow: 'Notatki ze spotkań. Najpierw lokalnie.',
     line1: 'Rozmawiaj.',
     line2: 'Lintel zapisze.',
-    lead: 'Lintel nagrywa spotkania, rozróżnia mówców i pisze notatki, które możesz edytować, komentować i poprawiać. Domyślnie działa na modelach na Twoim Macu, a Ty wybierasz, na których.',
+    lead: 'Nagrywa, rozróżnia mówców, pisze notatki. Domyślnie wszystko na Twoim Macu.',
     cta: 'Pobierz na Maca',
     requirements: 'macOS 26 · Apple silicon',
     demoLabel: 'Okno Notatek Lintela, interaktywne demo',
@@ -39,8 +39,8 @@ export const pl = {
   stats: [
     {
       fact: 'meeting-length',
-      label: 'najdłuższe nagranie',
-      caption: 'Potem Lintel sam kończy nagranie.',
+      label: 'limit',
+      caption: 'Tyle zmieści jedno nagranie.',
     },
     {
       fact: 'audio-sources',
@@ -69,10 +69,10 @@ export const pl = {
     record: {
       number: '01 / 03',
       title: 'Nagraj',
-      text: 'Zacznij nagranie z paska menu. Lintel zbiera dźwięk z mikrofonu i z systemu, a po spotkaniu rozróżnia mówców. W spotkaniu dłuższym niż 90 minut nie rozróżnia poszczególnych osób. Polski i angielski, nawet w jednym zdaniu.',
+      text: 'Zacznij nagranie z paska menu. Lintel zbiera dźwięk z mikrofonu i z systemu, a po spotkaniu rozróżnia mówców. Polski i angielski, nawet w jednym zdaniu.',
       bullets: [
         'każdy punkt prowadzi do chwili, w której padł',
-        'dźwięk czeka zaszyfrowany i znika, gdy transkrypt jest gotowy, o ile nie zachowujesz nagrań',
+        'Zaszyfrowane. Domyślnie znika po transkrypcji.',
       ],
       demoLabel: 'Demo nagrywania spotkania',
       note: 'symulacja z fikcyjnymi danymi.',
@@ -100,7 +100,7 @@ export const pl = {
     dictate: {
       number: '03 / 03',
       title: 'Dyktuj',
-      text: 'Przytrzymaj klawisz, mów, puść, a tekst ląduje tam, gdzie masz kursor. Lintel może też usuwać „yyy” i poprawiać zdanie, gdy włączysz porządkowanie tekstu. Domyślnie dyktowania zapisują się jako notatki, więc znajdziesz je obok spotkań. Sam wybierasz, jak długo je trzymać, albo wyłączasz zapisywanie.',
+      text: 'Przytrzymaj klawisz, mów, puść. Tekst ląduje tam, gdzie kursor. Włącz porządkowanie, a „yyy” zniknie. Dyktowania domyślnie zapisują się też jako notatki.',
       bullets: ['dźwięk istnieje tylko w pamięci', 'surowy zapis jednym skrótem'],
       doc: 'Wiadomości · Zespół',
       output: 'Tu pojawi się oczyszczony tekst.',
@@ -144,7 +144,7 @@ export const pl = {
       all: 'Wszystko',
       text: 'Tekst',
       links: 'Linki',
-      note: 'Zaszyfrowane w SQLCipher. Lintel pomija wpisy, które menedżery haseł oznaczają jako ukryte.',
+      note: 'Zaszyfrowany. Pomija hasła ukryte przez menedżer haseł.',
     },
   },
   privacy: {
@@ -158,8 +158,8 @@ export const pl = {
       },
       {
         label: 'Twoje modele',
-        title: 'Domyślnie modele działają na Twoim Apple silicon.',
-        text: 'Domyślnie mowę i notatki obsługują modele na Twoim Macu, a Ty wybierasz, które pobrać. Do notatek i porządkowania dyktowania możesz też wybrać model w chmurze. Wtedy trafia do niego tekst, nigdy dźwięk.',
+        title: 'Lokalnie, dopóki nie wybierzesz inaczej.',
+        text: 'Wolisz model w chmurze? Dostanie tekst, nigdy dźwięk.',
       },
       {
         label: 'szyfrowane',
@@ -201,7 +201,7 @@ export const pl = {
       {
         question: 'Czy dźwięk ze spotkań gdzieś trafia?',
         answer:
-          'Nie. Nagrywanie, transkrypcja i rozdzielanie mówców działają na Twoim Macu, a notatki domyślnie też. Jeśli wybierzesz do notatek model w chmurze, trafi do niego tekst spotkania (transkrypt z imionami mówców), nigdy dźwięk.',
+          'Domyślnie nie. Model w chmurze, jeśli go wybierzesz, dostanie transkrypt z imionami, nigdy dźwięk.',
       },
       {
         question: 'Czy mogę edytować notatki, które pisze Lintel?',
@@ -215,8 +215,7 @@ export const pl = {
       },
       {
         question: 'Czy mogę wybrać modele?',
-        answer:
-          'Tak. Możesz wybrać spośród modeli, które Lintel pobiera na Maca. Do notatek i porządkowania dyktowania możesz też wybrać model w chmurze, przez własne konto. Bez Twojego wyboru Lintel nie wysyła do niego żadnego tekstu.',
+        answer: 'Tak. Pobierz go na Maca albo podłącz chmurę przez własne konto.',
       },
       {
         question: 'Jakie języki rozumie?',
@@ -275,7 +274,7 @@ export const pl = {
       },
       {
         heading: 'Aplikacja i Twoje dane',
-        text: 'Lintel działa na Twoim Macu. Nagrania, transkrypty i notatki, które tworzy, zostają na Twoim Macu, chyba że wybierzesz model w chmurze do notatek lub do porządkowania dyktowania: wtedy trafia do niego tekst, nigdy dźwięk. Co aplikacja zapisuje i gdzie, opisuje sekcja o prywatności na stronie głównej oraz repozytorium projektu.',
+        text: 'Lintel działa na Twoim Macu. Nagrania, transkrypty i notatki, które tworzy, zostają na Twoim Macu. Model w chmurze, jeśli go wybierzesz, dostanie tekst, nigdy dźwięk. Co aplikacja zapisuje i gdzie, opisuje sekcja o prywatności na stronie głównej oraz repozytorium projektu.',
       },
       {
         heading: 'Licencja i gwarancja',

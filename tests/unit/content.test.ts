@@ -83,73 +83,100 @@ describe('copy about models and privacy', () => {
     expect(launchBlockers().map((c) => c.id)).toContain('cloud-models');
   });
 
-  it('names the speaker-separation limit from its fact, in both languages', () => {
-    const limit = getFact('speaker-split-limit');
-    expect(`${limit.value} ${limit.unit}`).toBe('90 min');
-    expect(en.features.record.text).toContain(
-      `In a meeting longer than ${limit.value} minutes it does not tell individual people apart.`,
+  it('uses the owner-approved short wording for the slogan, in both languages and everywhere it stands', () => {
+    // Owner, 2026-12-19: the eyebrow and the title of the home page, with the page title and the manifest.
+    expect(en.hero.eyebrow).toBe('Meeting notes. Local first.');
+    expect(pl.hero.eyebrow).toBe('Notatki ze spotkań. Najpierw lokalnie.');
+    expect(en.meta.title).toBe('Lintel: Meeting notes. Local first.');
+    expect(pl.meta.title).toBe('Lintel: Notatki ze spotkań. Najpierw lokalnie.');
+    for (const [name, messages] of Object.entries(catalogs)) {
+      expect(
+        JSON.stringify(messages).match(/notes that stay on your Mac|które zostają na Twoim Macu/i),
+        name,
+      ).toBeNull();
+    }
+  });
+
+  it('keeps the hero lead to one short statement that everything is on the Mac by default', () => {
+    expect(en.hero.lead).toBe(
+      'Records, tells speakers apart, writes notes. By default, everything stays on your Mac.',
     );
-    expect(pl.features.record.text).toContain(
-      `W spotkaniu dłuższym niż ${limit.value} minut nie rozróżnia poszczególnych osób.`,
+    expect(pl.hero.lead).toBe(
+      'Nagrywa, rozróżnia mówców, pisze notatki. Domyślnie wszystko na Twoim Macu.',
     );
   });
 
-  it('does not say that a long meeting still tells you from the others (a room has one speaker label)', () => {
-    // SpeakerAssigner.channels: "Ja"/"Inni" only when the microphone and the system audio both have speech.
-    expect(en.features.record.text).not.toMatch(/very long|tells you from|only tells/i);
-    expect(pl.features.record.text).not.toMatch(
-      /bardzo długim|odróżnia tylko|Ciebie od pozostałych/i,
+  it('says on the privacy card that models are local until you choose otherwise, and a cloud model gets text, never audio', () => {
+    expect(en.privacy.items[1]?.title).toBe('Local until you choose otherwise.');
+    expect(pl.privacy.items[1]?.title).toBe('Lokalnie, dopóki nie wybierzesz inaczej.');
+    expect(en.privacy.items[1]?.text).toBe(
+      'Prefer a cloud model? It gets the text, never the audio.',
+    );
+    expect(pl.privacy.items[1]?.text).toBe('Wolisz model w chmurze? Dostanie tekst, nigdy dźwięk.');
+  });
+
+  it('answers the audio and model-choice FAQ in one or two short sentences', () => {
+    expect(en.faq.items[0]?.answer).toBe(
+      'Not by default. A cloud model, if you choose one, gets the transcript with names, never the audio.',
+    );
+    expect(pl.faq.items[0]?.answer).toBe(
+      'Domyślnie nie. Model w chmurze, jeśli go wybierzesz, dostanie transkrypt z imionami, nigdy dźwięk.',
+    );
+    expect(en.faq.items[3]?.answer).toBe(
+      'Yes. Download one to your Mac, or connect a cloud model through your own account.',
+    );
+    expect(pl.faq.items[3]?.answer).toBe(
+      'Tak. Pobierz go na Maca albo podłącz chmurę przez własne konto.',
     );
   });
 
-  it('keeps the hero and the privacy card to "by default" for models on the Mac', () => {
-    expect(en.hero.lead).toContain('By default it runs on models on your Mac');
-    expect(pl.hero.lead).toContain('Domyślnie działa na modelach na Twoim Macu');
-    expect(en.privacy.items[1]?.title).toMatch(/^By default, models run/);
-    expect(pl.privacy.items[1]?.title).toMatch(/^Domyślnie modele działają/);
-  });
-
-  it('names the exception to "models only" on the legal page: a cloud model gets text, never audio', () => {
+  it('names the exception to "stays on your Mac" on the legal page in one sentence: a cloud model gets text, never audio', () => {
     const text = (messages: Messages) => messages.legal.sections.map((s) => s.text).join(' ');
-    expect(text(en)).toMatch(
-      /unless you choose a cloud model for notes or for tidying up dictation: then the text goes to it, never the audio/,
-    );
-    expect(text(pl)).toMatch(
-      /chyba że wybierzesz model w chmurze do notatek lub do porządkowania dyktowania: wtedy trafia do niego tekst, nigdy dźwięk/,
+    expect(text(en)).toContain('A cloud model, if you choose one, gets the text, never the audio.');
+    expect(text(pl)).toContain(
+      'Model w chmurze, jeśli go wybierzesz, dostanie tekst, nigdy dźwięk.',
     );
   });
 
-  it('says that the recording is deleted once the transcript is ready, unless you keep recordings', () => {
-    expect(en.features.record.bullets[1]).toMatch(
-      /deleted once the transcript is ready, unless you keep recordings/,
+  it('says that the recording is encrypted and, by default, deleted after transcription', () => {
+    expect(en.features.record.bullets[1]).toBe(
+      'Encrypted. Deleted after transcription by default.',
     );
-    expect(pl.features.record.bullets[1]).toMatch(
-      /znika, gdy transkrypt jest gotowy, o ile nie zachowujesz nagrań/,
-    );
+    expect(pl.features.record.bullets[1]).toBe('Zaszyfrowane. Domyślnie znika po transkrypcji.');
   });
 
-  it('says that dictation tidying is optional and that saving dictations can be switched off', () => {
+  it('says that dictation tidying is optional, and that dictations are saved as notes by default', () => {
     expect(en.features.dictate.text).not.toMatch(/a model on your mac removes/i);
     expect(pl.features.dictate.text).not.toMatch(/model na Twoim Macu usuwa/i);
-    expect(en.features.dictate.text).toMatch(/when you turn on tidying up/);
-    expect(pl.features.dictate.text).toMatch(/gdy włączysz porządkowanie tekstu/);
-    expect(en.features.dictate.text).toMatch(/By default, dictations are saved as notes/);
-    expect(pl.features.dictate.text).toMatch(/Domyślnie dyktowania zapisują się jako notatki/);
-    expect(en.features.dictate.text).toMatch(/or switch saving off\.$/);
-    expect(pl.features.dictate.text).toMatch(/albo wyłączasz zapisywanie\.$/);
+    expect(en.features.dictate.text).toMatch(/Turn on tidying up and the “um”s disappear\./);
+    expect(pl.features.dictate.text).toMatch(/Włącz porządkowanie, a „yyy” zniknie\./);
+    expect(en.features.dictate.text).toMatch(/Dictations are also saved as notes by default\.$/);
+    expect(pl.features.dictate.text).toMatch(
+      /Dyktowania domyślnie zapisują się też jako notatki\.$/,
+    );
   });
 
-  it('shows the recording limit as a limit, not as proof that every step works that long', () => {
+  it('says what the clipboard skips instead of promising that no password is ever saved', () => {
+    expect(en.around.clipboard.note).toBe(
+      'Encrypted. Skips passwords hidden by a password manager.',
+    );
+    expect(pl.around.clipboard.note).toBe(
+      'Zaszyfrowany. Pomija hasła ukryte przez menedżer haseł.',
+    );
+  });
+
+  it('shows the recording limit as a limit, with no claim about what happens at that length', () => {
     expect(en.stats[0]?.fact).toBe('meeting-length');
-    expect(en.stats[0]?.caption).toBe('Then Lintel stops the recording by itself.');
-    expect(pl.stats[0]?.caption).toBe('Potem Lintel sam kończy nagranie.');
+    expect(en.stats[0]?.caption).toBe('One recording can run this long.');
+    expect(pl.stats[0]?.caption).toBe('Tyle zmieści jedno nagranie.');
     expect(JSON.stringify(en.stats)).not.toMatch(/written up/i);
     expect(JSON.stringify(pl.stats)).not.toMatch(/opisane/i);
   });
 
-  it('does not say that the dictionary is sent (neither beta.2 nor main of the app sends it)', () => {
+  it('says nothing about a speaker limit by length, and does not mention the dictionary (the app does not send it)', () => {
     for (const [name, messages] of Object.entries(catalogs)) {
       expect(JSON.stringify(messages).match(/dictionar|vocabular|słownik/i), name).toBeNull();
+      expect(JSON.stringify(messages).match(/90 min|longer than|dłuższym niż/i), name).toBeNull();
     }
   });
 
@@ -173,17 +200,6 @@ describe('copy about models and privacy', () => {
       const text = JSON.stringify({ ...messages, faq: { items: faq } });
       expect(text.match(stale), name).toBeNull();
     }
-  });
-
-  it('says that a cloud model gets text and never the audio', () => {
-    expect(en.privacy.items[1]?.text).toMatch(
-      /cloud model[^.]*\. Then text goes to it, never audio/,
-    );
-    expect(pl.privacy.items[1]?.text).toMatch(
-      /model w chmurze[^.]*\. Wtedy trafia do niego tekst, nigdy dźwięk/,
-    );
-    expect(en.faq.items[0]?.answer).toMatch(/never the audio/);
-    expect(pl.faq.items[0]?.answer).toMatch(/nigdy dźwięk/);
   });
 });
 

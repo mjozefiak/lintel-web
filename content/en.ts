@@ -2,7 +2,7 @@ import type { Messages } from './messages';
 
 export const en = {
   meta: {
-    title: 'Lintel: meeting notes that stay on your Mac',
+    title: 'Lintel: Meeting notes. Local first.',
     description:
       'Lintel records your meetings on your Mac, tells the speakers apart and writes notes you can edit, comment on and correct. Plus a fast launcher, clipboard history and dictation. Local first, your call.',
   },
@@ -24,10 +24,10 @@ export const en = {
     switchLabel: 'Polski',
   },
   hero: {
-    eyebrow: 'meeting notes that stay on your Mac',
+    eyebrow: 'Meeting notes. Local first.',
     line1: 'Talk.',
     line2: 'Lintel remembers.',
-    lead: 'Lintel records your meetings, tells the speakers apart and writes notes you can edit, comment on and correct. By default it runs on models on your Mac, and you choose which ones.',
+    lead: 'Records, tells speakers apart, writes notes. By default, everything stays on your Mac.',
     cta: 'Download for Mac',
     requirements: 'macOS 26 · Apple silicon',
     demoLabel: 'Lintel Notes window, interactive demo',
@@ -39,8 +39,8 @@ export const en = {
   stats: [
     {
       fact: 'meeting-length',
-      label: 'longest recording',
-      caption: 'Then Lintel stops the recording by itself.',
+      label: 'limit',
+      caption: 'One recording can run this long.',
     },
     {
       fact: 'audio-sources',
@@ -69,10 +69,10 @@ export const en = {
     record: {
       number: '01 / 03',
       title: 'Record',
-      text: 'Start a recording from the menu bar. Lintel captures your microphone and the system audio, then tells the speakers apart once the meeting is over. In a meeting longer than 90 minutes it does not tell individual people apart. Polish and English, even in one sentence.',
+      text: 'Start a recording from the menu bar. Lintel captures your microphone and the system audio, then tells the speakers apart once the meeting is over. Polish and English, even in one sentence.',
       bullets: [
         'every point links to the moment it was said',
-        'the audio is encrypted while it waits and deleted once the transcript is ready, unless you keep recordings',
+        'Encrypted. Deleted after transcription by default.',
       ],
       demoLabel: 'Meeting recording demo',
       note: 'simulation with fictional data.',
@@ -100,7 +100,7 @@ export const en = {
     dictate: {
       number: '03 / 03',
       title: 'Dictate',
-      text: 'Hold a key, speak, let go, and the text lands where your cursor is. Lintel can also remove the “um”s and fix the sentence when you turn on tidying up. By default, dictations are saved as notes, so they are searchable next to your meetings. You choose how long they are kept, or switch saving off.',
+      text: 'Hold a key, speak, let go. The text lands where your cursor is. Turn on tidying up and the “um”s disappear. Dictations are also saved as notes by default.',
       bullets: ['audio exists only in memory', 'the raw transcript is one shortcut away'],
       doc: 'Messages · Team',
       output: 'Your cleaned text appears here.',
@@ -144,7 +144,7 @@ export const en = {
       all: 'All',
       text: 'Text',
       links: 'Links',
-      note: 'Encrypted with SQLCipher. Lintel skips entries that password managers mark as concealed.',
+      note: 'Encrypted. Skips passwords hidden by a password manager.',
     },
   },
   privacy: {
@@ -158,8 +158,8 @@ export const en = {
       },
       {
         label: 'your models',
-        title: 'By default, models run on your Apple silicon.',
-        text: 'By default, speech and notes run on models on your Mac, and you choose which ones to download. For notes and for tidying up dictation you can also choose a cloud model. Then text goes to it, never audio.',
+        title: 'Local until you choose otherwise.',
+        text: 'Prefer a cloud model? It gets the text, never the audio.',
       },
       {
         label: 'encrypted',
@@ -201,7 +201,7 @@ export const en = {
       {
         question: 'Is my meeting audio uploaded anywhere?',
         answer:
-          'No. Recording, transcription and speaker separation run on your Mac, and so do the notes by default. If you choose a cloud model for the notes, the text of the meeting goes to it (the transcript with speaker names), never the audio.',
+          'Not by default. A cloud model, if you choose one, gets the transcript with names, never the audio.',
       },
       {
         question: 'Can I edit the notes Lintel writes?',
@@ -215,8 +215,7 @@ export const en = {
       },
       {
         question: 'Can I choose the models?',
-        answer:
-          'Yes. You can choose among the models Lintel downloads to your Mac. For notes and for tidying up dictation you can also choose a cloud model, through your own account. Without your choice Lintel sends no text to it.',
+        answer: 'Yes. Download one to your Mac, or connect a cloud model through your own account.',
       },
       {
         question: 'Which languages does it understand?',
@@ -276,7 +275,7 @@ export const en = {
       },
       {
         heading: 'The app and your data',
-        text: 'Lintel runs on your Mac. The recordings, transcripts and notes it creates stay on your Mac, unless you choose a cloud model for notes or for tidying up dictation: then the text goes to it, never the audio. What the app stores, and where, is described in the privacy section of the home page and in the project repository.',
+        text: 'Lintel runs on your Mac. The recordings, transcripts and notes it creates stay on your Mac. A cloud model, if you choose one, gets the text, never the audio. What the app stores, and where, is described in the privacy section of the home page and in the project repository.',
       },
       {
         heading: 'License and warranty',

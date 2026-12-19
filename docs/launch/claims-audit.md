@@ -32,7 +32,7 @@ How a claim is flipped:
 
 ## Facts to re-measure or soften (not claims, but the audit covers them)
 
-Every fact in `content/facts.ts` has a source and a `measuredOn` date. The performance numbers come from one Mac (app repo `docs/perf.md`, 2026-11-02): panel open 16 ms, file search p95 7 ms, memory 36 MB. Before launch either re-measure on the release build (and update `measuredOn`) or soften the wording ("about", "on an M-series Mac"). Meeting-length (3 hours), the speaker-separation cap (`speaker-split-limit`, 90 minutes, an unmeasured cap in the app: re-read it against the release), audio sources and retention (90 days) must match the Meetings defaults in the release.
+Every fact in `content/facts.ts` has a source and a `measuredOn` date. The performance numbers come from one Mac (app repo `docs/perf.md`, 2026-11-02): panel open 16 ms, file search p95 7 ms, memory 36 MB. Before launch either re-measure on the release build (and update `measuredOn`) or soften the wording ("about", "on an M-series Mac"). Meeting-length (3 hours), audio sources and retention (90 days) must match the Meetings defaults in the release.
 
 ## Other items that must be true at launch
 

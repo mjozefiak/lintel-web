@@ -9,7 +9,7 @@ The public builds are betas. `BACKWARD_COMPATIBILITY.md` §2 says the site reads
 ## Decision
 
 - The download is the newest **published** GitHub release that has a `.dmg`: drafts excluded, pre-releases included. The update feed uses the same selection rule, so a download is never older than what the feed offers. The rule lives in `scripts/lib/releases.mjs`; step 0.2 (PR #8, 2026-12-13) merged it with the feed.
-- A claim can be `shipped` when its feature is in a published release, betas included, **and** someone has checked it there (`verifiedIn`). Claims such as `no-bot` and `speakers` still need that check. Until `content/claims.ts` has the `verifiedIn` field (it comes with the claims rework in PR #26), the claim's `source` starts with the release tag and commit and says whether the check was a reading of the code and tests or a run of the app.
+- A claim can be `shipped` when its feature is in a published release, betas included, **and** someone has checked it there (`verifiedIn`). Claims such as `no-bot` and `speakers` still need that check.
 - A pre-release is labelled "Beta" (step 0.10). This is a default, not an owner decision (spec open question Q2).
 - The changelog page is built from the release's `CHANGELOG.md` asset, without rendering raw HTML. A changelog that cannot be read gives an empty state and never fails a build (step 0.10 for the data, step 3.3 for the page).
 
