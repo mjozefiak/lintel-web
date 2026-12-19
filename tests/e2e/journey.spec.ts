@@ -229,13 +229,7 @@ test.describe('the journey of Hum', () => {
         attributeFilter: ['data-seat'],
       });
     });
-    // Past the band first, so that its engine has started: where it starts, in the middle of the way back,
-    // WebKit gives up the smooth scroll of the button (the band, not Hum).
-    await toBlock(page, '.sb');
-    await expectSeat(page, 'band-seat');
-    await expect
-      .poll(() => page.evaluate(() => document.documentElement.dataset.sb ?? 'gone'))
-      .toBe('gone');
+    // Straight to the end: the band has not started, and starts in the middle of the way back.
     await jump(page, await bottom(page));
     await expectSeat(page, 'corner-seat');
     await page.evaluate(() => ((window as unknown as { seats: string[] }).seats.length = 0));
@@ -246,6 +240,30 @@ test.describe('the journey of Hum', () => {
       'hero',
     ]);
     await expect.poll(() => hops(page)).toBe(0);
+  });
+
+  // WebKit ended the smooth scroll of the button where the band starts (`overflow-anchor` on the band, see
+  // `styles/band.css`), in about a third of the runs on a phone.
+  test('the back-to-top button gets to the top every time, over a band that has not started', async ({
+    page,
+    browserName,
+  }) => {
+    test.setTimeout(180_000);
+    for (let round = 0; round < (browserName === 'webkit' ? 30 : 3); round++) {
+      await page.goto(PAGES.home);
+      await started(page);
+      await expect(page.locator('html')).toHaveAttribute('data-sb', 'calm');
+      await jump(page, await bottom(page));
+      await expectSeat(page, 'corner-seat');
+      await page.locator('.corner a').click();
+      await expect
+        .poll(() => page.evaluate(() => Math.round(window.scrollY)), {
+          message: `round ${round}: the page goes all the way up`,
+          timeout: 8000,
+        })
+        .toBeLessThan(2);
+      await expectSeat(page, 'mascot-slot');
+    }
   });
 
   test('a hop is made of transforms and cancels itself: no style, no leftover animation', async ({
