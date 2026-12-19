@@ -2,16 +2,18 @@
 
 Ta próba, jedna sesja na wydanym DMG, zastępuje osobne uruchamianie pozycji z [manual-checks-before-launch.md](manual-checks-before-launch.md), a jej wynik (TAK/NIE, wersja aplikacji, data) trafia do `verifiedIn` claimów w `content/claims.ts` (i do `native.verifiedIn` nazw w `content/catalog.ts`).
 
-Status: **otwarta**. Próba niczego nie dodaje do listy wymagań: każdy krok pochodzi z pozycji 1 do 15 tamtego pliku (tabela „pozycja → krok” jest niżej), a to, czego nie da się zrobić w tej sesji, jest w osobnych sekcjach na końcu.
+Status: **otwarta**. Próba niczego nie dodaje do listy wymagań: każdy krok pochodzi z pozycji 1 do 15 tamtego pliku (tabela „pozycja → krok” jest niżej), a to, czego nie da się zrobić w tej sesji, jest w osobnych sekcjach na końcu. Wyjątek: sekcja „Aktualizacja i uprawnienia” pochodzi z warunku z lintel #408 (i #497), nie z tamtego pliku.
+
+**Kiedy: próba ma się odbyć RAZ, na NAJBLIŻSZEJ becie, która idzie na start strony, a NIE na `v0.1.0-beta.2`** (decyzja L0 z 2026-12-18). `verifiedIn` dostaje wtedy tag tej bety (`vX.Y.Z-beta.N: próba ręczna z <data>, …`), nie `v0.1.0-beta.2`. Nie rób próby na beta.2 „na zapas”: wynik nie zadziała dla późniejszej bety. Wyjątek: `files` zostaje `shipped` na `v0.1.0-beta.2` i teście z lintel#505.
 
 ## Czas
 
-Ok. **40 minut pracy rąk** (czasy przy krokach sumują się do 37, reszta to zapas na przełączanie się między programami) plus czekanie na transkrypty. Przy pierwszym podejściu licz godzinę. Przygotowanie (poniżej) jest poza tym czasem.
+Ok. **40 minut pracy rąk** (czasy przy krokach sumują się do 37, reszta to zapas na przełączanie się między programami) plus czekanie na transkrypty. Przy pierwszym podejściu licz godzinę. Przygotowanie (poniżej) jest poza tym czasem, tak samo sekcja „Aktualizacja i uprawnienia” (ok. 15 minut, osobno).
 
 ## Zanim zaczniesz (ok. 10 minut)
 
 - **Osobne konto macOS albo osobny Mac**, na którym nie ma niczego Twojego. Nie rób tego na swoim koncie ani ze swoimi spotkaniami, pocztą czy hasłami.
-- **DMG z wydania** (GitHub Releases, `mjozefiak/lintel`), nie z własnego buildu. Zapisz, którą wersję instalujesz (`v0.1.0-beta.2`, jeśli nie ma nowszej).
+- **DMG z wydania** (GitHub Releases, `mjozefiak/lintel`), nie z własnego buildu. Zapisz, którą wersję instalujesz: najbliższą betę, która idzie na start strony (nie `v0.1.0-beta.2`).
 - **Tylko fikcyjna treść**: zmyślone imiona, zmyślone hasło, zmyślone ustalenia. Dwie osoby, które zgodziły się na nagranie (druga i trzecia), jedna na drugim urządzeniu, trzecia obok Ciebie albo na trzecim urządzeniu: trzeba trzech różnych głosów.
 - **Drugie urządzenie** z Zoomem, Google Meet w przeglądarce i Microsoft Teams, zalogowane na kontach testowych; na tym Macu te same trzy programy.
 - **Monitor sieci**, który pokazuje, z jakimi adresami łączy się aplikacja (dowolny, z listą połączeń według programu). Włącz go **przed pierwszym uruchomieniem Lintela** i zostaw do końca próby.
@@ -160,6 +162,57 @@ _Claim `files` jest już `shipped` na teście z lintel#505, który przeszedł na
 
 Sumy czasów kroków: 3 + 3 + 2 + 5 + 5 + 4 + 1 + 2 + 3 + 2 + 3 + 4 = 37 minut, plus zapas na przełączanie się między aplikacjami ≈ 40.
 
+## Aktualizacja i uprawnienia (warunek z lintel #408)
+
+**Skąd:** właściciel zgodził się 2026-12-18 scalić lintel #408 bez sprawdzenia na dwóch podpisanych wersjach, pod warunkiem że to sprawdzenie przejdzie przed najbliższą betą: ten sam designated requirement w obu wersjach, a Dostępność i Pełny dostęp do dysku przeżywają aktualizację. Ten sam warunek, „że zgody Maca przetrwały aktualizację”, dotyczy lintel #497 (właściciel, 2026-12-19). To nie jest claim na stronie, tylko warunek bety, więc nie ma wiersza w `content/claims.ts`; wynik (TAK/NIE, wersje, data) zapisz tak jak resztę próby.
+
+**Zanim zaczniesz:** **czyste konto macOS albo Mac**, na którym Lintel nie miał jeszcze żadnych zgód (macOS trzyma część zgód dla konta, a część dla całego Maca, więc gdy Lintel już je miał, usuń go z trzech list w Ustawieniach systemowych przed krokiem 1; inaczej wynik nic nie znaczy). Dwa DMG z GitHub Releases: **poprzednia beta** (ostatnia opublikowana przed tą, którą próbujesz; dziś `v0.1.0-beta.2`) i **najbliższa beta**, ta sama co w krokach 1 do 12. Do tego sekcja nie potrzebuje monitora sieci ani drugiej osoby.
+
+**Zrób:**
+
+1. Zainstaluj **poprzednią betę** (przeciągnij do Programów), uruchom, przejdź ekran powitalny. Zapisz wersję i build z okna „About”.
+2. Nadaj jej trzy zgody: **Mikrofon**, **Dostępność** i **Pełny dostęp do dysku** (Ustawienia systemowe, Prywatność i ochrona; aplikacja prosi o część z nich sama, gdy użyjesz dyktowania albo nagrania). Upewnij się, że wszystkie trzy są włączone dla Lintela, i użyj dyktowania raz, żeby mikrofon i skrót globalny na pewno działały.
+3. W Terminalu: `codesign -d -r- /Applications/Lintel.app`. Zapisz linię z `designated =>` (dokładnie, bez zmian).
+4. Zamknij Lintela i **zaktualizuj do najbliższej bety**. Zrób to tak, jak zrobi użytkownik: z poziomu aplikacji (aktualizacja), jeśli feed `/appcast.xml` oferuje tę betę. Jeśli nie oferuje, przeciągnij nowy DMG do Programów nad starą wersją i zapisz, że tak było (to inna droga niż aktualizacja z aplikacji).
+5. Uruchom zaktualizowanego Lintela. Zapisz wersję i build z „About”. Powtórz `codesign -d -r- /Applications/Lintel.app` i porównaj linię `designated =>` z krokiem 3.
+
+**Zobacz i wpisz:**
+
+- U1. Linia `designated =>` jest **identyczna** przed i po aktualizacji: TAK / NIE
+- U2. Po aktualizacji macOS nie poprosił ponownie o **Mikrofon**, a dyktowanie nagrywa od razu: TAK / NIE
+- U3. **Dostępność** jest nadal włączona dla Lintela w Ustawieniach systemowych, a skrót globalny działa bez ponownego przyznawania zgody: TAK / NIE
+- U4. **Pełny dostęp do dysku** jest nadal włączony dla Lintela w Ustawieniach systemowych: TAK / NIE
+- U5. Aplikacja nie pokazuje braku uprawnień ani prośby o ich ponowne przyznanie (panel uprawnień w Ustawieniach aplikacji pokazuje wszystkie trzy jako przyznane): TAK / NIE
+
+Przy NIE zapisz, której zgody brakuje i czy macOS poprosił o nią ponownie. NIE w którymkolwiek z U1 do U5 oznacza, że warunek z #408 nie jest spełniony: zgłoś to, zanim beta pójdzie na start strony.
+
+## Minimum: co zrobisz sam, a co wymaga drugiej osoby
+
+Próbę da się podzielić na **dwie części**, żeby nie czekać na ludzi z całością. Poniżej, które pozycje (1 do 15 z [manual-checks-before-launch.md](manual-checks-before-launch.md)) i kroki robisz sam, a które wymagają drugiej osoby („druga osoba” to jedna osoba poza Tobą z drugim urządzeniem, „dwie osoby” to dwie poza Tobą, bo krok 5 i pozycja 4 potrzebują trzech głosów).
+
+| Pozycja (plik wymagań)     | Sam albo we dwoje | Krok próby                                                               |
+| -------------------------- | ----------------- | ------------------------------------------------------------------------ |
+| 1 Czysty start             | sam               | 1 (1a, 1b)                                                               |
+| 2 Bez bota                 | druga osoba       | 5 (5b), 9 (9a), 11 (11a): lista uczestników na drugim urządzeniu         |
+| 3 Zgoda na nagranie        | dwie osoby        | 5 (5a): przypomnienie jest w rozmowie z trzema głosami                   |
+| 4 Rozmówcy                 | dwie osoby        | 6 (6b) po kroku 5; spotkanie > 90 minut („Osobno”) też z kilkoma głosami |
+| 5 Języki                   | częściowo sam     | sam: 4 (4g, 4h); z drugą osobą: 6 (6c, 6d, 6e)                           |
+| 6 Dyktowanie               | sam               | 4 (4a do 4f), 10 (10a)                                                   |
+| 7 Schowek                  | sam               | 3 (3a, 3b)                                                               |
+| 8 Nagranie i notatki       | dwie osoby        | 6 (6f, 6g, 6h) na nagraniu z kroku 5                                     |
+| 9 Sieć                     | sam               | 1 (1c, 1d, 1e), 7 (7a), 12 (12a, 12b, 12c)                               |
+| 11 Zoom                    | dwie osoby        | 5 i 6 (6a)                                                               |
+| 12 Google Meet             | druga osoba       | 9 (9b)                                                                   |
+| 13 Microsoft Teams         | druga osoba       | 11 (11b)                                                                 |
+| 14 Model chmurowy          | częściowo sam     | sam: 7 (7a), 8, 10 (10b); z drugą osobą: 9 (9c, 9d)                      |
+| 15 Pliki (opcjonalna)      | sam               | 2 (2a do 2d)                                                             |
+| Aktualizacja i uprawnienia | sam               | sekcja wyżej (U1 do U5)                                                  |
+
+**Część A, sam (ok. 17 minut kroków plus ok. 15 minut aktualizacji i pobieranie modeli):** kroki 1, 2, 3, 4 i 12 oraz sekcja „Aktualizacja i uprawnienia”. Zamykają bez nikogo pozycje 1, 6 (poza 10a), 7, 15 i warunek z #408, a pozycję 9 do 7a.
+**Część B, z drugą osobą (ok. 20 minut, trzy głosy w kroku 5):** kroki 5, 6, 7, 8, 9, 10 i 11. Kolejność zostaje: 7 po 6 (to ono sprawdza, że rozmowa lokalna nie wysłała nic na zewnątrz), a 8 po 7.
+
+Dwa warunki podziału: (1) 7a mówi „od kroku 1”, więc gdy części są w różne dni, zostaw tę samą instalację i monitor sieci włączony w obu częściach i oceń 7a na ruchu z obu; (2) pozycji 9 nie zamkniesz wcześniej niż po 7a w części B. Krok 12 jest na drugim koncie i wchodzi do części A bez zmian.
+
 ## Pozycja → krok próby
 
 Pozycje to wiersze 1 do 15 z [manual-checks-before-launch.md](manual-checks-before-launch.md), sekcja o słowniku i dwa elementy z decyzji L0 z 2026-12-18 (`consent-reminder`, test `files`; ten drugi jest już napisany i przeszedł, patrz niżej). Żadna nie jest pominięta.
@@ -181,14 +234,15 @@ Pozycje to wiersze 1 do 15 z [manual-checks-before-launch.md](manual-checks-befo
 | 13 Microsoft Teams                                     | `capture-microsoft-teams`               | Krok 11 (11b)                                                                        |
 | 14 Prawdziwy model chmurowy                            | `cloud-models` (claim z PR #27)         | Kroki 7 (7a), 8, 9 (9c, 9d), 10 (10b)                                                |
 | 15 Wyszukiwanie plików                                 | `files` (już `shipped` na teście)       | Krok 2 (2a do 2d), opcjonalnie                                                       |
+| Aktualizacja i uprawnienia (warunek lintel #408, #497) | brak claimu, warunek bety               | Sekcja „Aktualizacja i uprawnienia” (U1 do U5)                                       |
 | Sekcja „Before the app sends the dictionary” (słownik) | brak (warunek wstępny, nie sprawdzenie) | Poza próbą: sekcja „Czeka na zmianę aplikacji”                                       |
 | Test: treść pliku nie trafia do indeksu (decyzja L0)   | `files`                                 | Napisany, przeszedł na tagu (lintel#505)                                             |
 | `site-motion`                                          | `site-motion`                           | Poza próbą: nie jest ręcznym sprawdzeniem; czeka na przycisk Pauza i krok 06c        |
 
 ## Po próbie: co wpisać do `verifiedIn`
 
-1. Wpisz do tabeli wyników: wersję aplikacji (`v0.1.0-beta.2`, jeśli to ta), datę i odpowiedzi TAK/NIE.
-2. Claim przechodzi na `shipped` (nazwa katalogowa: `native.status: 'shipped'`), gdy **wszystkie** jego pytania z tabeli niżej to TAK; `verifiedIn` zaczyna się od tagu, np. `v0.1.0-beta.2: próba ręczna z <data>, rozmowa Zoom z dwiema osobami, lista uczestników bez bota`, i mówi, co zrobiono.
+1. Wpisz do tabeli wyników: wersję aplikacji (tej najbliższej bety, nie `v0.1.0-beta.2`), datę i odpowiedzi TAK/NIE.
+2. Claim przechodzi na `shipped` (nazwa katalogowa: `native.status: 'shipped'`), gdy **wszystkie** jego pytania z tabeli niżej to TAK; `verifiedIn` zaczyna się od tagu tej bety, np. `vX.Y.Z-beta.N: próba ręczna z <data>, rozmowa Zoom z dwiema osobami, lista uczestników bez bota`, i mówi, co zrobiono.
 3. Gdy tekst strony przeczy temu, co zobaczyłeś (np. „Connecting other models is planned”, „never saved”, „every dictation”, „up to 3 hours”, „once the notes are done”, „even in one sentence”), najpierw zmienia się tekst (decyzja właściciela), dopiero potem claim idzie na `shipped`. Wynik próby jest dowodem do tej decyzji.
 
 | Claim / nazwa                         | Pytania, które muszą być TAK (inaczej: patrz uwaga)    |
