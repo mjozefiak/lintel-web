@@ -159,7 +159,7 @@ Waves and the critical path predate the owner's 2026-12-13 decisions (0.3 merged
 **0.7 · `feat(web): product catalog and per-name claims`** (spec step 0.7)
 
 - Files: `content/{catalog,claims,facts,en,pl}.ts`, `app/globals.css`, `docs/redesign/copy/home.{en,pl}.md`, `lib/jsonld.ts`, claims-audit, BC §5
-- Tests: `content`, `demos-content`, `jsonld`, `catalog` unit; 47 unshipped names listed. The old home shows three numbers.
+- Tests: `content`, `demos-content`, `jsonld`, `catalog` unit; 47 unshipped names listed. The old home keeps its four numbers; `uploads` stays until step 2.7 (L0, 2026-12-19).
 - Settles the Gemini text (API key), the group title (default of spec Q4) and the deck's claim tags.
 - Agent: opus / high. 49 claims with exact starting statuses; drives the launch gate. Recommend independent review (BC §5).
 - Depends on: 0.1
@@ -382,7 +382,7 @@ Waves and the critical path predate the owner's 2026-12-13 decisions (0.3 merged
 **3.7 · `feat(web): FAQ page with shared answers`** (spec step 3.7)
 
 - Files: `templates/faq.tsx`, `content/{en,pl}/{answers,faq}.ts`, routes, `content/pages.ts`. Builds the page only; the shared answers exist since 2.1
-- Tests: Shared page tests; visible questions match `FAQPage`; unshipped answers not in JSON-LD.
+- Tests: Shared page tests. `FAQPage` matches the visible questions backed by verified shipped claims and is omitted when none qualify.
 - Agent: sonnet / medium.
 - Depends on: 2.1
 - Parallel with: 0.2b, 0.8, 1.5, 3.4
@@ -633,7 +633,7 @@ Numbers collide across documents, so each is prefixed. Every one has a safe defa
 | Copy Q5: „Lintel vs Granola” wording                                                                                                                                                                        | 4.1                                 | Keep „vs”                                                                         |
 | Copy Q6: "Standard level" or "Standard and Full"                                                                                                                                                            | 2.1, 2.7                            | Standard until Full ships                                                         |
 | App Q1: decision 6 overrides D18, D22, D2, Z1, curated MCP                                                                                                                                                  | App F1                              | Yes, amend the app spec first                                                     |
-| App Q3: say local follow-ups need 32 GB                                                                                                                                                                     | 2.5                                 | Yes                                                                               |
+| App Q3: say local follow-ups need 48 GB (the page; 32 GB is the code threshold)                                                                                                                             | 2.5                                 | Yes                                                                               |
 | App Q4: token-exchange server allowed?                                                                                                                                                                      | App HubSpot, Asana, Pipedrive, Jira | No, pasted tokens                                                                 |
 | App Q5: fix copy or app for summary, Full, fn                                                                                                                                                               | 2.2, 2.1                            | Copy for all three; Full is not needed for launch                                 |
 | App Q6: suggest recording for Google Meet in a browser                                                                                                                                                      | App Google Meet                     | Yes                                                                               |

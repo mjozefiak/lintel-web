@@ -28,7 +28,16 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - if: vars.SITE_LIVE == '1'
+        name: Check launch readiness
+        run: node scripts/launch-gate.mjs
+        env:
+          SITE_LIVE: ${{ vars.SITE_LIVE }}
+          GITHUB_REPO: ${{ vars.RELEASE_REPO }}
+          GITHUB_TOKEN: ${{ github.token }}
       - run: pnpm build
+        env:
+          GITHUB_REPO: ${{ vars.SITE_LIVE == '1' && vars.RELEASE_REPO || '' }}
       - name: Byte budgets (eager JS and CSS, HTML, lazy chunks)
         run: pnpm size
       - name: Install the Playwright browser

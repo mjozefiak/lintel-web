@@ -6,6 +6,7 @@ import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readAppcast } from './lib/appcast.mjs';
+import { appRepo, configuredAppRepo } from './lib/app-repo.mjs';
 import { isValidRepo } from './lib/releases.mjs';
 import { sitePaths } from '../content/pages.ts';
 import { siteUrl } from '../lib/site.ts';
@@ -32,14 +33,8 @@ const live = process.env.SITE_LIVE === '1';
 // The canonical origin of the pages: a SITE_URL that is no http(s) origin means the default, here
 // as in every page (lib/site.ts). It feeds security.txt and the stub of the moved page.
 const site = siteUrl(process.env);
-// Same fallback as lib/release.ts: the repository named by the committed release snapshot.
-const snapshot = JSON.parse(
-  await readFile(
-    join(fileURLToPath(new URL('.', import.meta.url)), '..', 'release.snapshot.json'),
-    'utf8',
-  ),
-);
-const repo = isValidRepo(process.env.GITHUB_REPO) ? process.env.GITHUB_REPO : snapshot.repo;
+const configuredRepo = configuredAppRepo(process.env);
+const repo = appRepo(process.env);
 
 async function walk(dir) {
   const entries = await readdir(dir, { withFileTypes: true });
@@ -117,10 +112,10 @@ for (const file of htmlFiles) {
 // fetched here: `lookup-release.mjs` did that before `next build`.
 let appcast = false;
 await rm(join(out, 'appcast.xml'), { force: true });
-if (!process.env.GITHUB_REPO) {
+if (!configuredRepo) {
   console.warn('postbuild: GITHUB_REPO is not set, /appcast.xml is not written.');
 } else {
-  if (!isValidRepo(process.env.GITHUB_REPO))
+  if (!isValidRepo(configuredRepo))
     throw new Error(
       'GITHUB_REPO is not in the form owner/name, so the update feed cannot be read.',
     );

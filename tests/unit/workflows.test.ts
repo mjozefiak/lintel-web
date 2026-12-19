@@ -60,11 +60,12 @@ describe('ci workflow, the check the main ruleset requires', () => {
   });
 });
 
-/** The step with this `name:`, from its name to the next step or the end of the file. */
+/** The full step with this `name:`, including properties above the name. */
 function step(workflow: string, name: string): string {
-  const from = workflow.indexOf(`name: ${name}\n`);
-  expect(from, `step ${name}`).toBeGreaterThan(-1);
-  const to = workflow.indexOf('\n      - ', from);
+  const named = workflow.indexOf(`name: ${name}\n`);
+  expect(named, `step ${name}`).toBeGreaterThan(-1);
+  const from = workflow.lastIndexOf('\n      - ', named);
+  const to = workflow.indexOf('\n      - ', named);
   return workflow.slice(from, to === -1 ? undefined : to);
 }
 
@@ -155,6 +156,47 @@ describe('deploy workflow invariants', () => {
     expect(deploy).toContain(
       "group: ${{ github.ref == 'refs/heads/main' && 'deploy' || format('deploy-skip-{0}', github.run_id) }}",
     );
+  });
+});
+
+describe('launch and freshness workflows', () => {
+  it.each([
+    ['deploy', deploy],
+    ['CI', ci],
+  ])('checks launch before build in %s', (_name, workflow) => {
+    const guard = step(workflow, 'Check launch readiness');
+    const condition =
+      workflow === deploy
+        ? "env.CF_TOKEN_PRESENT == 'true' && vars.SITE_LIVE == '1'"
+        : "vars.SITE_LIVE == '1'";
+    expect(guard.split('\n')).toContain(`      - if: ${condition}`);
+    expect(guard.split('\n')).toContain('          GITHUB_TOKEN: ${{ github.token }}');
+    expect(guard).toContain('run: node scripts/launch-gate.mjs');
+    expect(guard).toContain('SITE_LIVE: ${{ vars.SITE_LIVE }}');
+    const repo = 'GITHUB_REPO: ${{ vars.RELEASE_REPO }}';
+    expect(guard).toContain(repo);
+    const build = workflow.slice(workflow.indexOf('run: pnpm build'));
+    const buildRepo =
+      workflow === deploy
+        ? repo
+        : "GITHUB_REPO: ${{ vars.SITE_LIVE == '1' && vars.RELEASE_REPO || '' }}";
+    expect(build.split(/\n {6}- /, 1)[0]).toContain(buildRepo);
+    expect(workflow.indexOf(guard)).toBeLessThan(workflow.indexOf('run: pnpm build'));
+    if (workflow === deploy) {
+      expect(guard).not.toMatch(/^ +(?:- +)?continue-on-error\s*:/m);
+      expect(workflow.indexOf('run: pnpm build')).toBeLessThan(workflow.indexOf('wrangler@'));
+    }
+  });
+
+  it('keeps overdue facts out of the deploy and reports them in their own workflow', () => {
+    const freshness = readFileSync('.github/workflows/freshness.yml', 'utf8');
+    expect(deploy).not.toContain('--freshness');
+    expect(ci).not.toContain('--freshness');
+    expect(freshness).toContain('schedule:');
+    expect(freshness).toContain('pull_request:');
+    expect(freshness).toContain("continue-on-error: ${{ github.event_name == 'pull_request' }}");
+    expect(freshness).toContain('run: node scripts/launch-gate.mjs --freshness');
+    expect(freshness).not.toContain('SITE_LIVE');
   });
 });
 

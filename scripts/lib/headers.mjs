@@ -1,5 +1,7 @@
 // Pure helpers for `scripts/postbuild.mjs` and `scripts/serve.mjs`: CSP hashing, the `_headers` and
 // `_redirects` text, a parser that follows Cloudflare Pages' merge rules, and the documented limits.
+import { movedPageCopy } from '../../content/moved-page.ts';
+import { pl } from '../../content/pl.ts';
 import { createHash } from 'node:crypto';
 import { APPCAST_CACHE, APPCAST_CONTENT_TYPE, APPCAST_PATH } from './appcast.mjs';
 
@@ -177,12 +179,12 @@ export function buildMovedStub({ to, site }) {
     '<head>',
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
-    '<title>Informacje prawne | Lintel</title>',
+    `<title>${pl.discovery.legalTitle}</title>`,
     `<link rel="canonical" href="${site}${to}">`,
     `<meta http-equiv="refresh" content="0; url=${to}">`,
     '</head>',
     '<body>',
-    `<p>Ta strona została przeniesiona: <a href="${to}">Informacje prawne</a>.</p>`,
+    `<p>${movedPageCopy.pl.notice} <a href="${to}">${pl.legal.title}</a>.</p>`,
     '</body>',
     '</html>',
     '',

@@ -72,6 +72,13 @@ jobs:
             echo "::error title=RELEASE_REPO is empty::Set the repository variable RELEASE_REPO (owner/name of the app repository). Without it the build has no update feed (/appcast.xml) and uses the committed snapshot. See docs/decisions/0002-hosting.md."
             exit 1
           fi
+      - if: env.CF_TOKEN_PRESENT == 'true' && vars.SITE_LIVE == '1'
+        name: Check launch readiness
+        run: node scripts/launch-gate.mjs
+        env:
+          SITE_LIVE: ${{ vars.SITE_LIVE }}
+          GITHUB_REPO: ${{ vars.RELEASE_REPO }}
+          GITHUB_TOKEN: ${{ github.token }}
       - if: env.CF_TOKEN_PRESENT == 'true'
         name: Build
         run: pnpm build

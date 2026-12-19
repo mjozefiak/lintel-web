@@ -34,7 +34,16 @@ for (const locale of ['en', 'pl'] as const) {
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     });
 
-    test('makes no third-party requests and has no inline style attributes', async ({
+    test('sets no cookies [site-no-trackers]', async ({ page }) => {
+      // "No cookies" in the footer is the claim `site-no-trackers` (subject: site, PR #26). This runs against the
+      // preview server; cookies a host adds in front of it are covered by the manual check before launch.
+      await page.goto(`/${locale}/`);
+      await page.waitForLoadState('networkidle');
+      expect(await page.context().cookies()).toEqual([]);
+      expect(await page.evaluate(() => document.cookie)).toBe('');
+    });
+
+    test('makes no third-party requests and has no inline style attributes [site-no-trackers]', async ({
       page,
       baseURL,
     }) => {

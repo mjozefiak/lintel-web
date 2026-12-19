@@ -1,5 +1,3 @@
-import { en } from '@/content/en';
-import { pl } from '@/content/pl';
 import { describe, expect, it } from 'vitest';
 import * as demos from '@/content/demos';
 
@@ -62,16 +60,5 @@ describe('demo copy', () => {
         expect(demos.badgeColors[icon]).toBeTruthy();
       }
     }
-  });
-
-  it('names no AI model or vendor in demos or page copy', () => {
-    // Owner decision 2026-11-06: demos say "local model". A model name is a product claim:
-    // add a claim to content/claims.ts and relax this test deliberately.
-    const text = JSON.stringify([demos, en, pl]);
-    expect(
-      text.match(
-        /Qwen|Parakeet|Whisper|Llama|GPT|Claude|Gemma|Mistral|Phi-?\d|Silero|Ollama|Anthropic|OpenAI/gi,
-      ),
-    ).toBeNull();
   });
 });

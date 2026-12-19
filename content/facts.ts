@@ -1,3 +1,5 @@
+import type { Routed } from './catalog.ts';
+
 /**
  * Every number the page shows. A fact without a source or a measurement date fails the unit test
  * and the launch audit: a number that nobody can trace is not allowed on the page.
@@ -7,10 +9,13 @@ export type Fact = {
   value: string;
   /** Latin unit shown after the value; a translated unit (such as "days") comes from the message catalog. */
   unit?: string;
+  /** Message leaves that state or label this measurement. */
+  keys?: readonly string[];
   /** Where the number comes from: a document path in this repo or the app repo, with the section. */
   source: string;
   /** ISO date the figure was measured or last confirmed. */
   measuredOn: string;
+  reviewOn?: string;
   /** What the measurement was taken on, so nobody reads a lab number as a promise. */
   note?: string;
 };
@@ -18,6 +23,7 @@ export type Fact = {
 export const facts = [
   {
     id: 'meeting-length',
+    keys: ['stats.0.label', 'stats.0.caption'],
     value: '3',
     unit: 'h',
     source:
@@ -27,12 +33,14 @@ export const facts = [
   },
   {
     id: 'audio-sources',
+    keys: ['stats.1.label', 'stats.1.caption'],
     value: '2',
     source: 'app repo .ai/specs/2026-11-03-meeting-notes.md, Q2 (microphone and system audio)',
     measuredOn: '2026-11-03',
   },
   {
     id: 'retention-days',
+    keys: ['stats.2.label', 'stats.2.unit', 'demos.ui.keptValue'],
     value: '90',
     source: 'app repo .ai/specs/2026-11-03-meeting-notes.md, Q12 (default retention 90 days)',
     measuredOn: '2026-11-03',
@@ -47,28 +55,60 @@ export const facts = [
   },
   {
     id: 'panel-open',
+    keys: ['around.performance.0.label', 'around.performance.0.caption'],
     value: '16',
     unit: 'ms',
     source:
       'app repo docs/perf.md, "Panel open after the shortcut" (12.1 to 16.5 ms, 5 cold launches)',
-    measuredOn: '2026-11-02',
+    measuredOn: '2026-10-31',
     note: 'One developer Mac, release build; budget 50 ms.',
   },
   {
     id: 'file-search',
+    keys: ['around.performance.1.label', 'around.performance.1.caption'],
     value: '7',
     unit: 'ms',
     source: 'app repo docs/perf.md, "File query, p95, 1 million entries" (p95 7.1 ms)',
-    measuredOn: '2026-11-02',
+    measuredOn: '2026-10-31',
     note: 'Synthetic names, one developer Mac.',
   },
   {
     id: 'memory',
+    keys: ['around.performance.2.label', 'around.performance.2.caption'],
     value: '36',
     unit: 'MB',
     source: 'app repo docs/perf.md, "Memory at rest with an index of ~500 k files" (36 to 39 MB)',
-    measuredOn: '2026-11-02',
+    measuredOn: '2026-10-31',
     note: '510,000 index entries, MallocLargeCache=0.',
+  },
+  {
+    id: 'local-follow-up-memory',
+    value: '48',
+    unit: 'GB',
+    source: 'docs/redesign/STAGES-PROPOSAL.md, owner decisions of 2026-12-18 (Model na Macu)',
+    measuredOn: '2026-12-18',
+    note: 'Owner-confirmed wording for local follow-ups, pending a successful release test on a Mac with 32 GB.',
+  },
+  {
+    id: 'zapier-apps',
+    value: '10,000+',
+    source: 'docs/redesign/FACTS-app.md, section f (Zapier platform count)',
+    measuredOn: '2026-12-12',
+    reviewOn: '2027-12-12',
+  },
+  {
+    id: 'make-apps',
+    value: '3,500+',
+    source: 'docs/redesign/FACTS-app.md, section f (Make platform count)',
+    measuredOn: '2026-12-12',
+    reviewOn: '2027-12-12',
+  },
+  {
+    id: 'n8n-integrations',
+    value: '2,000+',
+    source: 'docs/redesign/FACTS-app.md, section f (n8n platform count)',
+    measuredOn: '2026-12-12',
+    reviewOn: '2027-12-12',
   },
 ] as const satisfies readonly Fact[];
 
@@ -78,4 +118,93 @@ export function getFact(id: string): Fact {
   const fact = facts.find((f) => f.id === id);
   if (!fact) throw new Error(`Unknown fact: ${id}`);
   return fact;
+}
+
+// A dated vendor reference records the route's capability. Run evidence belongs to the release audit.
+export type RouteFact = Pick<Fact, 'source' | 'measuredOn' | 'reviewOn'> & {
+  catalogId: string;
+  route: Routed;
+  verifiedIn?: string;
+};
+
+function routeFact(catalogId: string, route: Routed, source: string): RouteFact {
+  return { catalogId, route, source, measuredOn: '2026-12-18', reviewOn: '2027-12-18' };
+}
+
+export const routeFacts: readonly RouteFact[] = [
+  routeFact('actions-connector-gmail', 'zapier', 'https://zapier.com/apps/gmail/integrations'),
+  routeFact(
+    'actions-connector-google-calendar',
+    'zapier',
+    'https://zapier.com/apps/google-calendar/integrations',
+  ),
+  routeFact(
+    'actions-connector-microsoft',
+    'zapier',
+    'https://zapier.com/apps/microsoft-outlook/integrations',
+  ),
+  routeFact('actions-connector-asana', 'zapier', 'https://zapier.com/apps/asana/integrations'),
+  routeFact('actions-connector-hubspot', 'zapier', 'https://zapier.com/apps/hubspot/integrations'),
+  routeFact(
+    'actions-connector-salesforce',
+    'zapier',
+    'https://zapier.com/apps/salesforce/integrations',
+  ),
+  routeFact('actions-connector-slack', 'zapier', 'https://zapier.com/apps/slack/integrations'),
+  routeFact('actions-connector-notion', 'zapier', 'https://zapier.com/apps/notion/integrations'),
+  routeFact('actions-connector-clickup', 'zapier', 'https://zapier.com/apps/clickup/integrations'),
+  routeFact(
+    'actions-connector-google-drive',
+    'zapier',
+    'https://zapier.com/apps/google-drive/integrations; https://zapier.com/apps/google-docs/integrations',
+  ),
+  routeFact('actions-connector-trello', 'zapier', 'https://zapier.com/apps/trello/integrations'),
+  routeFact('actions-connector-monday', 'zapier', 'https://zapier.com/apps/monday/integrations'),
+  routeFact('actions-connector-todoist', 'zapier', 'https://zapier.com/apps/todoist/integrations'),
+  routeFact('actions-connector-discord', 'zapier', 'https://zapier.com/apps/discord/integrations'),
+  routeFact(
+    'actions-connector-teams-chat',
+    'zapier',
+    'https://zapier.com/apps/microsoft-teams/integrations',
+  ),
+  routeFact(
+    'actions-connector-pipedrive',
+    'zapier',
+    'https://zapier.com/apps/pipedrive/integrations',
+  ),
+  routeFact('actions-connector-github', 'zapier', 'https://zapier.com/apps/github/integrations'),
+  routeFact(
+    'writer-chatgpt',
+    'endpoint',
+    'https://developers.openai.com/api/reference/resources/chat',
+  ),
+  routeFact('writer-gemini', 'endpoint', 'https://ai.google.dev/gemini-api/docs/openai'),
+  routeFact('writer-groq', 'endpoint', 'https://console.groq.com/docs/openai'),
+  routeFact(
+    'writer-openrouter',
+    'endpoint',
+    'https://openrouter.ai/docs/guides/features/compatibility',
+  ),
+  routeFact(
+    'writer-aws-bedrock',
+    'endpoint',
+    'https://docs.aws.amazon.com/bedrock/latest/userguide/inference-chat-completions.html',
+  ),
+
+  routeFact('actions-connector-make', 'webhook', 'https://help.make.com/webhooks'),
+  routeFact(
+    'actions-connector-n8n',
+    'webhook',
+    'https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/',
+  ),
+];
+
+export function findRouteFact(evidence: readonly RouteFact[], catalogId: string, route: Routed) {
+  return evidence.find(
+    (fact) =>
+      fact.catalogId === catalogId &&
+      fact.route === route &&
+      fact.source.trim() &&
+      /^\d{4}-\d{2}-\d{2}$/.test(fact.measuredOn),
+  );
 }

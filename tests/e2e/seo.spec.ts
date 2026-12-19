@@ -9,10 +9,15 @@ import {
   parseHeaders,
 } from '../../scripts/lib/headers.mjs';
 
+import { catalog } from '../../content/catalog';
+import { catalogBadges as enBadges } from '../../content/en';
 import { pages as registry, publishedPages } from '../../content/pages';
+import { catalogBadges as plBadges } from '../../content/pl';
 import { sitemapEntries } from '../../lib/crawl';
 import { locales } from '../../lib/i18n';
 import { pathFor } from '../../lib/seo';
+import { getClaimEvidence } from '../../scripts/lib/claim-evidence.mjs';
+import { exportCopyIssues } from '../support/site-copy';
 
 const out = join(process.cwd(), 'out');
 // The public URLs (BC §1), written out on purpose: a moved URL has to change this table.
@@ -119,13 +124,7 @@ test.describe('built output', () => {
         .map((n: { '@type': string }) => n['@type']);
       if (page === legal.en || page === legal.pl) expect(types).toEqual(['BreadcrumbList']);
       else
-        expect(types).toEqual([
-          'Organization',
-          'WebSite',
-          'SoftwareApplication',
-          'FAQPage',
-          'BreadcrumbList',
-        ]);
+        expect(types).toEqual(['Organization', 'WebSite', 'SoftwareApplication', 'BreadcrumbList']);
     }
   });
 
@@ -160,6 +159,20 @@ test.describe('built output', () => {
     expect(built.sort()).toEqual([...pages, ...stubs, '/', '/404.html'].sort());
   });
 
+  test('checks names in visible copy and claim keys in metadata and JSON-LD across the export', async () => {
+    const audit = exportCopyIssues(await getClaimEvidence());
+    const files = readdirSync(out, { recursive: true, encoding: 'utf8' }).filter((file) =>
+      file.endsWith('.html'),
+    );
+    expect(files).toContain('en/index.html');
+    expect(files).toContain('pl/index.html');
+    const issues = files.flatMap((file) => {
+      const locale = file.startsWith('pl/') ? 'pl' : 'en';
+      return audit(readFileSync(join(out, file), 'utf8'), file, locale);
+    });
+    expect(issues).toEqual([]);
+  });
+
   test("links no other template's stylesheet", () => {
     // The stylesheets of the old pages, each with a rule that only it has.
     const marker = { home: '.nw .lights', legal: '.legal .lead' };
@@ -173,6 +186,36 @@ test.describe('built output', () => {
       expect(css(legal[locale])).toContain(marker.legal);
       expect(css(legal[locale])).not.toContain(marker.home);
     }
+  });
+
+  // Steps 0.7 and 0.8 add the product catalogue, its route badges and the launch gate, but no page uses
+  // them yet (L0 decision 2026-12-18, PR #26). This test keeps them off every published page until the
+  // pages that show them (ALT-07, steps 2.5 and 2.6) land, and is replaced there. Step 5.1 publishes
+  // llms.txt for live exports only.
+  test('renders no catalogue markup, route badge or catalogue descriptions on any published page', () => {
+    const files = readdirSync(out, { recursive: true, encoding: 'utf8' }).filter((f) =>
+      /\.(html|txt|js|css|json|xml|webmanifest|svg)$/.test(f),
+    );
+    expect(files.filter((f) => f.endsWith('.html')).length).toBeGreaterThanOrEqual(6);
+    const markers = [
+      'catalog-badge',
+      'data-route',
+      'data-catalog',
+      ...Object.values(enBadges),
+      ...Object.values(plBadges),
+      ...catalog.flatMap(({ description }) => Object.values(description ?? {})),
+      ...catalog.flatMap(({ polishName }) => (polishName ? [polishName] : [])),
+    ];
+    // The catalogue stylesheet rules ship with globals.css; they style nothing yet, so they are the one
+    // allowed trace.
+    const unusedRules = /\.catalog-badge(?:\[data-route=[a-z]+\])?\{[^}]*\}/g;
+    const found: string[] = [];
+    for (const file of files) {
+      const text = readFileSync(join(out, file), 'utf8').replace(unusedRules, '');
+      for (const marker of markers) if (text.includes(marker)) found.push(`${file}: ${marker}`);
+    }
+    expect(found).toEqual([]);
+    expect(existsSync(join(out, 'llms.txt'))).toBe(false);
   });
 
   test('does not publish the 404 page under a URL that answers 200', () => {

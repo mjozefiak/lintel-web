@@ -1,3 +1,4 @@
+import { appRepo, configuredAppRepo } from '../scripts/lib/app-repo.mjs';
 import snapshot from '../release.snapshot.json';
 import {
   isValidRepo as validRepo,
@@ -37,17 +38,20 @@ export function isValidRepo(value: string | undefined): value is string {
 }
 
 export function fromSnapshot(env: Env = {}): ReleaseInfo {
+  const repo = appRepo(env);
+  const releases = `https://github.com/${repo}/releases`;
+  const tag = `v${snapshot.version}`;
   return {
-    repo: isValidRepo(env.GITHUB_REPO) ? env.GITHUB_REPO : snapshot.repo,
+    repo,
     version: snapshot.version,
     publishedAt: snapshot.publishedAt,
-    dmgUrl: snapshot.dmgUrl,
+    dmgUrl: `${releases}/download/${tag}/${snapshot.dmgAsset}`,
     dmgSizeBytes: snapshot.dmgSizeBytes,
     // Never the hash in the snapshot file: the snapshot is a fallback for a build that could not read
     // GitHub, and BC §2 hides the SHA line then instead of showing a value that may be stale.
     sha256: null,
     prerelease: snapshot.prerelease,
-    notesUrl: snapshot.notesUrl,
+    notesUrl: `${releases}/tag/${tag}`,
     source: 'snapshot',
   };
 }
@@ -61,7 +65,7 @@ export async function loadReleaseData(
   env: Env,
   warn: (message: string) => void = (m) => console.warn(m),
 ): Promise<ReleaseData> {
-  const repo = env.GITHUB_REPO;
+  const repo = configuredAppRepo(env);
   if (!repo) {
     warn('[release] GITHUB_REPO is not set: using release.snapshot.json.');
     return { info: fromSnapshot(env) };

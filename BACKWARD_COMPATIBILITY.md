@@ -21,6 +21,7 @@ Protected contract surfaces of `lintel-web`. A change to any of them is delibera
 ## 3. Build-time configuration
 
 - **Surface:** environment variable names and meanings: `SITE_URL`, `SITE_LIVE`, `GITHUB_REPO`, `GITHUB_TOKEN`, `NOTARIZED`, `RELEASE_STRICT`; the dispatch token secret name `LINTEL_WEB_DISPATCH_TOKEN` (stored in the app repo: a fine-grained personal access token limited to `lintel-web` that sends the `repository_dispatch` event `release-published`; direct upload projects have no deploy hook, [ADR 0002](docs/decisions/0002-hosting.md)).
+- **Launch gate (step 0.8, [ADR 0010](docs/decisions/0010-shown-as-available-and-launch-gate.md)):** CI and production check readiness before the build when the existing repository variable is `SITE_LIVE=1`. The gate covers stage 1 claims and routes, release evidence, published pages, badges and legal placeholders. Fact freshness runs separately. The owner controls the switch.
 - **Breaking:** renaming or changing the meaning of a variable; making `SITE_LIVE` default to on.
 - **Path:** document the change in the PR body and in `AGENTS.md`, keep reading the old name for one release cycle, update the Cloudflare project settings in the same rollout.
 
@@ -34,7 +35,9 @@ Protected contract surfaces of `lintel-web`. A change to any of them is delibera
 ## 5. Content facts and claims
 
 - **Surface:** `Fact` and `Claim` registries and the product statements they back (local first, encrypted at rest, what the agent does and does not change).
-- **Breaking:** a statement that becomes false after a product change; promoting a `planned` claim to a normal section before it ships.
+- **Catalog (step 0.7, B1):** each of the 49 names has its own claim, route badge and native stage. Native stage 1 and routed claims hold launch until they meet the evidence checks. The `coming` status may appear in any section with its localized badge. Discovery formats publish shipped claims. A valid `coming` claim passes the launch gate.
+- The home JSON-LD uses the owner-approved meta description, and the `speakers` claim in that description blocks launch until verified (step 0.8).
+- **Breaking:** a statement that becomes false after a product change, a `planned` claim in a normal section, a `coming` name without its badge or in JSON-LD or `llms.txt`, or a stage change without an owner decision.
 - **Path:** product changes that affect a claim update the registry in the same rollout; the launch audit must pass before launch (step 5.4 of the redesign spec; Phase 3.1 of the old spec).
 
 ## 6. Not protected
@@ -45,9 +48,9 @@ Internal component APIs, CSS class names, file layout under `components/` and `l
 
 From `docs/specs/2026-12-12-site-redesign.md`. Each step updates the section above that it changes, in the same pull request.
 
-| Section | Change                                                                                                                                                                     | Step      | Decision                                                              |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- | --------------------------------------------------------------------- |
-| §1      | `/client-metadata.json`, the app's OAuth Client ID Metadata Document, is added. Never moved or removed once an app release uses it (address: open question Q18)            | 0.2b      | Spec R25                                                              |
-| §3      | `NOTARIZED` is removed, and a launch gate runs when `SITE_LIVE` is on. `SITE_LIVE` keeps its meaning, stays off by default and is set only by the owner                    | 0.8, 2.7b | [ADR 0010](docs/decisions/0010-shown-as-available-and-launch-gate.md) |
-| §4      | Clarification of the "no inline `style` attributes" rule: a DOM-only exception for Hum's custom properties. Served HTML stays at zero `style=` and the CSP does not change | 1.6       | [ADR 0008](docs/decisions/0008-cssom-custom-properties.md)            |
-| §5      | Status `shipped-at-launch`, one claim per named product; the fact `uploads` and four old claims are retired                                                                | 0.7, 2.7b | [ADR 0010](docs/decisions/0010-shown-as-available-and-launch-gate.md) |
+| Section | Change                                                                                                                                                                     | Step | Decision                                                              |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | --------------------------------------------------------------------- |
+| §1      | `/client-metadata.json`, the app's OAuth Client ID Metadata Document, is added. Never moved or removed once an app release uses it (address: open question Q18)            | 0.2b | Spec R25                                                              |
+| §3      | `NOTARIZED` is removed                                                                                                                                                     | 2.7b | [ADR 0010](docs/decisions/0010-shown-as-available-and-launch-gate.md) |
+| §4      | Clarification of the "no inline `style` attributes" rule: a DOM-only exception for Hum's custom properties. Served HTML stays at zero `style=` and the CSP does not change | 1.6  | [ADR 0008](docs/decisions/0008-cssom-custom-properties.md)            |
+| §5      | Four old claims are retired                                                                                                                                                | 2.7b | [ADR 0010](docs/decisions/0010-shown-as-available-and-launch-gate.md) |
