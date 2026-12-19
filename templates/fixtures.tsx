@@ -15,7 +15,7 @@ import { ReleaseLine } from '@/components/ui/ReleaseLine';
 import { SectionHead } from '@/components/ui/SectionHead';
 import { pages } from '@/content/pages';
 import { pl } from '@/content/pl';
-import type { Locale } from '@/lib/i18n';
+import { getMessages, type Locale } from '@/lib/i18n';
 import { pathFor } from '@/lib/seo';
 
 /**
@@ -25,8 +25,10 @@ import { pathFor } from '@/lib/seo';
  * `content/pl.ts` where it has the string and a literal translation where it does not.
  */
 export function fixturesRoute(locale: Locale) {
+  // The tab title is the brand, which has a copy key: the discovery test (`tests/unit/discovery.test.ts`)
+  // walks every route module and binds each metadata string to a key, deployed or not.
   const metadata: Metadata = {
-    title: 'Test page',
+    title: getMessages(locale).nav.brand,
     robots: { index: false, follow: false },
   };
   return { metadata, Page: () => <FixturesPage locale={locale} /> };
