@@ -47,7 +47,9 @@ test('the Polish test page is in Polish, names included', async ({ page }) => {
   await page.goto('/pl/fixtures/');
   const main = page.getByRole('main');
   await expect(main.getByRole('link', { name: 'Pobierz na Maca Beta' })).toHaveCount(0);
-  await expect(main.getByRole('link', { name: 'Pobierz na Maca' })).toBeVisible();
+  const downloads = main.getByRole('link', { name: 'Pobierz na Maca', exact: true });
+  await expect(downloads).toHaveCount(2);
+  await expect(downloads.first()).toBeVisible();
   for (const name of ['Wstrzymaj', 'Odtwórz ponownie'])
     await expect(main.getByRole('button', { name, exact: true })).toBeVisible();
   for (const name of ['Przyciski', 'Plakietki', 'Ikony', 'Pisany tekst', 'Tabela', 'Wydanie'])
