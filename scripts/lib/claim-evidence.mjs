@@ -74,11 +74,11 @@ async function siteReferences(root, references) {
 }
 
 const unsupportedTestForm = (id) =>
-  `unsupported test form for ${id}: write it as test("title [${id}]", async () => {...}) directly in the file, in a for...of loop or inside a plain describe; skip, fixme, todo and only may not appear anywhere in the evidence file`;
-// Two rules: the file never names skip/fixme/todo/only/skipIf/runIf, and only statements, blocks, for...of and plain describe/test.describe sit between test/it('title', fn) and the file.
+  `unsupported test form for ${id}: write it as test("title [${id}]", async () => {...}) directly in the file, in a for...of loop or inside a plain describe; skip, fixme, todo, only and fail may not appear anywhere in the evidence file`;
+// Two rules: the file never names skip/fixme/todo/only/fail/skipIf/runIf, and only statements, blocks, for...of and plain describe/test.describe sit between test/it('title', fn) and the file.
 function siteTestForm(ts, filename, source, title) {
   const ast = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true);
-  const off = ['skip', 'fixme', 'todo', 'only', 'skipIf', 'runIf'];
+  const off = ['skip', 'fixme', 'todo', 'only', 'skipIf', 'runIf', 'fail', 'fails'];
   const literals = [];
   let switchedOff = false;
   const visit = (node) => {

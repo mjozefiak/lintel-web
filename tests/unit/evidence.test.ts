@@ -280,7 +280,7 @@ it('accepts a site test only in a file that never skips or conditionally registe
   const id = 'discovery-brand';
   const smoke = await readFile('tests/e2e/smoke.spec.ts', 'utf8');
   const unsupported = (claim: string) =>
-    `unsupported test form for ${claim}: write it as test("title [${claim}]", async () => {...}) directly in the file, in a for...of loop or inside a plain describe; skip, fixme, todo and only may not appear anywhere in the evidence file`;
+    `unsupported test form for ${claim}: write it as test("title [${claim}]", async () => {...}) directly in the file, in a for...of loop or inside a plain describe; skip, fixme, todo, only and fail may not appear anywhere in the evidence file`;
   const cases = [
     {
       name: 'real smoke.spec.ts',
@@ -354,6 +354,11 @@ it('accepts a site test only in a file that never skips or conditionally registe
       name: 'file test.fixme()',
       source: `test.fixme();
       test('file test.fixme() [${id}]', async () => {});`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'body test.fail',
+      source: `test('body test.fail [${id}]', async () => { test.fail(); });`,
       expected: 'unsupported',
     },
     {
