@@ -109,7 +109,7 @@ export const productClaims: readonly Claim[] = [
     items: [8],
     source: 'docs/specs/2026-11-06-landing-page.md, decision D4 (plugin catalog planned)',
     status: 'planned',
-    note: 'Was `other-models` with items [3, 8]. Item 3 (choosing models) is now the shipped claim `cloud-models`.',
+    note: 'Was `other-models` with items [3, 8]. Item 3 (choosing models) now belongs to the claim `cloud-models`, which is `unreleased` and holds the launch until its manual check passes, so this claim depends on a claim that has not shipped.',
   },
   {
     id: 'no-telemetry',
