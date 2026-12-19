@@ -1,13 +1,13 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, realpathSync } from 'node:fs';
-import { join, sep, matchesGlob } from 'node:path';
+import { join, sep } from 'node:path';
 import { catalog } from '../../content/catalog.ts';
 import { productClaims } from '../../content/claims.ts';
 import { evidenceReferences, manualTrialEntries, validDate } from '../../content/evidence.ts';
 import { routeFacts } from '../../content/facts.ts';
 import { appRepo, configuredAppRepo } from './app-repo.mjs';
-import { e2eTestDir, e2eTestMatch, unitTestInclude } from './site-test-paths.mjs';
 import { readSelection } from './selection.mjs';
+import { currentCommit, siteEvidenceReport, verifySiteTestReport } from './site-evidence.mjs';
 
 const fileKey = (tag, file) => `${tag}:${file}`;
 
@@ -46,70 +46,33 @@ function readSiteFile(root, file) {
   return false;
 }
 
-async function siteReferences(root, references) {
-  const ts = references.some(({ ref }) => ref.kind === 'site-test')
-    ? await import('typescript')
-    : undefined;
+async function siteReferences(root, env, references) {
   const results = new Map();
+  let reportRead = false;
+  let reportText;
+  const report = () => {
+    if (!reportRead) {
+      reportRead = true;
+      const source = readSiteFile(root, siteEvidenceReport);
+      reportText = typeof source === 'string' ? source : undefined;
+    }
+    return reportText;
+  };
+  let commit;
+  const head = () => (commit ??= currentCommit(env, root));
   for (const { ref, id } of references) {
     const { kind, value, fragment } = ref;
-    const source = readSiteFile(root, value);
-    let valid = source;
-    if (typeof source === 'string') {
-      if (kind === 'site-content') {
-        // Mark the exact excerpt to bind it to its claim even if the same words occur elsewhere.
-        valid = source.includes(`<!-- claim: ${id} -->\n${fragment}`);
-      } else {
-        const included =
-          matchesGlob(value, unitTestInclude) ||
-          matchesGlob(value, `${e2eTestDir}/${e2eTestMatch}`);
-        const form =
-          included && fragment.endsWith(` [${id}]`) && siteTestForm(ts, value, source, fragment);
-        valid = form === 'ok' ? true : form === 'unsupported' ? unsupportedTestForm(id) : false;
-      }
+    let valid;
+    if (kind === 'site-content') {
+      const source = readSiteFile(root, value);
+      // Mark the exact excerpt to bind it to its claim even if the same words occur elsewhere.
+      valid = typeof source === 'string' && source.includes(`<!-- claim: ${id} -->\n${fragment}`);
+    } else {
+      valid = verifySiteTestReport(report(), { claimId: id, commit: head() });
     }
     results.set(JSON.stringify([kind, value, fragment, id]), valid);
   }
   return (ref, id) => results.get(JSON.stringify([ref.kind, ref.value, ref.fragment, id]));
-}
-
-const unsupportedTestForm = (id) =>
-  `unsupported test form for ${id}: write it as test("title [${id}]", async () => {...}) directly in the file or inside a plain describe, not in a loop; skip, fixme, todo, only, fail and local imports may not appear anywhere in the evidence file`;
-// Three rules: the file never names skip/fixme/todo/only/fail/skipIf/runIf, it imports only packages (a local helper or hook could skip the test), and only statements, blocks and plain describe/test.describe sit between test/it('title', fn) and the file (a loop over an empty list registers nothing).
-function siteTestForm(ts, filename, source, title) {
-  const ast = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true);
-  const off = ['skip', 'fixme', 'todo', 'only', 'skipIf', 'runIf', 'fail', 'fails'];
-  const literals = [];
-  let switchedOff = ts
-    .preProcessFile(source)
-    .importedFiles.some(({ fileName }) => /^(\.|\/|@\/)/.test(fileName));
-  const visit = (node) => {
-    if (ts.isIdentifier(node) && off.includes(node.text)) switchedOff = true;
-    if (ts.isStringLiteralLike(node) && node.text === title) literals.push(node);
-    ts.forEachChild(node, visit);
-  };
-  visit(ast);
-  const plainCall = (node, names) =>
-    ts.isCallExpression(node) &&
-    names.includes(node.expression.getText(ast)) &&
-    node.arguments.length === 2 &&
-    (ts.isArrowFunction(node.arguments[1]) || ts.isFunctionExpression(node.arguments[1]));
-  const accepted = (literal) => {
-    const call = literal.parent;
-    if (!plainCall(call, ['test', 'it']) || call.arguments[0] !== literal) return false;
-    let node = call.parent;
-    while (
-      ts.isExpressionStatement(node) ||
-      ts.isBlock(node) ||
-      ts.isArrowFunction(node) ||
-      ts.isFunctionExpression(node) ||
-      plainCall(node, ['describe', 'test.describe'])
-    )
-      node = node.parent;
-    return ts.isSourceFile(node);
-  };
-  if (!literals.length) return 'missing';
-  return !switchedOff && literals.every(accepted) ? 'ok' : 'unsupported';
 }
 
 function published(release, tag, now) {
@@ -245,7 +208,7 @@ export async function loadClaimEvidence(
           ? false
           : undefined;
     },
-    siteReferenceExists: await siteReferences(root, site),
+    siteReferenceExists: await siteReferences(root, env, site),
   };
 }
 
