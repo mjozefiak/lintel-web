@@ -123,7 +123,7 @@ Date: 2026-12-11. Read-only research in the app repository `lintel` (`main`, lat
 
 ## Registry actions this research supports (for the orchestrator)
 
-> **Superseded on status, 2026-12-18 (PR #26).** The "Suggested status" column below is the 2026-12-11 research view. A claim is `shipped` only with a `verifiedIn` check on a published release (ADR 0005); the verification on `v0.1.0-beta.2` found full evidence for seven claims and left the rest `unreleased`. The current statuses are in `content/claims.ts` and in the spec's "Product claims". The wording advice stays valid.
+> **Superseded on status, 2026-12-18 (PR #26).** The "Suggested status" column below is the 2026-12-11 research view. A claim is `shipped` only with a `verifiedIn` check on a published release (ADR 0005); the final evidence review of `v0.1.0-beta.2` is recorded in the [claims audit](../launch/claims-audit.md). The current statuses are in `content/claims.ts` and in the spec's "Product claims". The wording advice stays valid.
 
 | Claim id                  | Suggested status                      | Reason                                                      |
 | ------------------------- | ------------------------------------- | ----------------------------------------------------------- |

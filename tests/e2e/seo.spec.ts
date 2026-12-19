@@ -16,6 +16,8 @@ import { catalogBadges as plBadges } from '../../content/pl';
 import { sitemapEntries } from '../../lib/crawl';
 import { locales } from '../../lib/i18n';
 import { pathFor } from '../../lib/seo';
+import { getClaimEvidence } from '../../scripts/lib/claim-evidence.mjs';
+import { exportCopyIssues } from '../support/site-copy';
 
 const out = join(process.cwd(), 'out');
 // The public URLs (BC §1), written out on purpose: a moved URL has to change this table.
@@ -155,6 +157,20 @@ test.describe('built output', () => {
       .filter((f) => f.endsWith('.html'))
       .map((f) => `/${f.replace(/index\.html$/, '')}`);
     expect(built.sort()).toEqual([...pages, ...stubs, '/', '/404.html'].sort());
+  });
+
+  test('checks names in visible copy and claim keys in metadata and JSON-LD across the export', async () => {
+    const audit = exportCopyIssues(await getClaimEvidence());
+    const files = readdirSync(out, { recursive: true, encoding: 'utf8' }).filter((file) =>
+      file.endsWith('.html'),
+    );
+    expect(files).toContain('en/index.html');
+    expect(files).toContain('pl/index.html');
+    const issues = files.flatMap((file) => {
+      const locale = file.startsWith('pl/') ? 'pl' : 'en';
+      return audit(readFileSync(join(out, file), 'utf8'), file, locale);
+    });
+    expect(issues).toEqual([]);
   });
 
   test("links no other template's stylesheet", () => {
