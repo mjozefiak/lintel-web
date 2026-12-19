@@ -9,12 +9,21 @@ import {
 } from '../content/catalog.ts';
 import { launchBlockers, productClaims } from '../content/claims.ts';
 import { en, catalogBadges as enBadges } from '../content/en.ts';
-import { facts, findRouteFact, routeFacts } from '../content/facts.ts';
+import { facts, findRouteFact, hasReleaseEvidence, routeFacts } from '../content/facts.ts';
 import { pages } from '../content/pages.ts';
 import { pl, catalogBadges as plBadges } from '../content/pl.ts';
 
 const legal = { en: en.legal, pl: pl.legal };
 const badges = { en: enBadges, pl: plBadges };
+
+function addVerificationIssues(issues, label, claim) {
+  if (claim.status !== 'shipped') return;
+  if (!claim.verifiedIn?.trim()) {
+    issues.push(`${label}: missing verifiedIn`);
+  } else if (claim.subject !== 'site' && !hasReleaseEvidence(claim.verifiedIn)) {
+    issues.push(`${label}: verifiedIn must start with a release tag and describe the check`);
+  }
+}
 
 export function launchIssues({
   products = catalog,
@@ -26,9 +35,7 @@ export function launchIssues({
 } = {}) {
   const issues = launchBlockers(claims).map((claim) => `Claim ${claim.id}: ${claim.status}`);
   for (const claim of claims) {
-    if (claim.status === 'shipped' && !claim.verifiedIn?.trim()) {
-      issues.push(`Claim ${claim.id}: missing verifiedIn`);
-    }
+    addVerificationIssues(issues, `Claim ${claim.id}`, claim);
   }
 
   for (const entry of products) {
@@ -52,14 +59,13 @@ export function launchIssues({
       }
       const fact = findRouteFact(evidence, entry.id, route);
       if (!fact) issues.push(`${label}: missing dated source for route ${route}`);
-      if (route === 'endpoint' && !fact?.verifiedIn?.trim()) {
+      if (route === 'endpoint' && !hasReleaseEvidence(fact?.verifiedIn)) {
         issues.push(`${label}: missing recorded endpoint run (verifiedIn)`);
       }
     } else if (claim.status !== 'shipped') {
       issues.push(`${label}: ${claim.status}`);
-    } else if (!claim.verifiedIn?.trim()) {
-      issues.push(`${label}: missing verifiedIn`);
     }
+    addVerificationIssues(issues, label, claim);
   }
 
   for (const page of registry) {

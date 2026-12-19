@@ -1,6 +1,6 @@
 import type { Claim, ClaimStatus } from './claims.ts';
 // @ts-expect-error TS5097: The plain Node launch gate resolves this TypeScript file by extension.
-import { findRouteFact, routeFacts, type RouteFact } from './facts.ts';
+import { findRouteFact, hasReleaseEvidence, routeFacts, type RouteFact } from './facts.ts';
 
 export const routes = ['native', 'zapier', 'webhook', 'endpoint', 'coming'] as const;
 export type CatalogRoute = (typeof routes)[number];
@@ -279,8 +279,11 @@ export function catalogClaim(
     const provider = products.find((candidate) => candidate.id === routeClaims[route]);
     const fact = findRouteFact(evidence, entry.id, route);
     if (provider?.route === 'native' && provider.native?.status === 'shipped' && fact) {
-      status = 'shipped';
-      verifiedIn = route === 'endpoint' ? fact.verifiedIn : provider.native.verifiedIn;
+      const run = route === 'endpoint' ? fact.verifiedIn : provider.native.verifiedIn;
+      if (route !== 'endpoint' || hasReleaseEvidence(run)) {
+        status = 'shipped';
+        verifiedIn = run;
+      }
     }
   }
 

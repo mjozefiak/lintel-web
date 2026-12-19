@@ -27,16 +27,18 @@ it('gives each launch-scope name one catalogue claim, route and native stage', (
     expect([1, 2, 3], product.name).toContain(product.stage);
     expect(claims.find(({ id }) => id === product.id)?.scope).toBe(product.name);
   }
-  const google = catalog.filter(({ name }) => ['Gmail', 'Google Calendar'].includes(name));
-  expect(google).toHaveLength(2);
-  expect(new Set(google.map(({ route }) => route))).toEqual(new Set([google[0]!.route]));
-  expect(['native', 'zapier']).toContain(google[0]!.route);
-  const rest = catalog.filter((entry) => !google.includes(entry));
-  expect(
-    Object.fromEntries(
-      routes.map((route) => [route, rest.filter((product) => product.route === route).length]),
-    ),
-  ).toEqual({ native: 15, zapier: 15, webhook: 2, endpoint: 5, coming: 10 });
+});
+
+it('matches the approved name, claim id, route and native stage of all 49 catalogue entries', () => {
+  const spec = readFileSync('docs/specs/2026-12-12-site-redesign.md', 'utf8');
+  const section = spec.split('### Catalog: 49 names, 49 claims\n')[1]!.split('\n###')[0]!;
+  const approved = [
+    ...section.matchAll(/^\| ([^|]+)\| `([\w-]+)`\s*\| ([123])\s*\| `(\w+)`/gm),
+  ].map(([, name, id, stage, route]) => ({ name: name!.trim(), id, stage: Number(stage), route }));
+  expect(approved).toHaveLength(49);
+  expect(catalog.map(({ name, id, stage, route }) => ({ name, id, stage, route }))).toEqual(
+    approved,
+  );
 });
 
 it('renders each coming name with a visible localized badge', () => {
@@ -57,7 +59,7 @@ it('labels and derives Gmail and Google Calendar claims from their active route'
   const zapier = catalog.find(({ name }) => name === 'Zapier')!;
   const provider = {
     ...zapier,
-    native: { status: 'shipped', verifiedIn: 'beta and managed run' },
+    native: { status: 'shipped', verifiedIn: 'v0.1.0-beta.2: recorded managed run' },
   } as const;
   for (const name of ['Gmail', 'Google Calendar']) {
     const native = catalog.find((entry) => entry.name === name)!;
@@ -68,10 +70,36 @@ it('labels and derives Gmail and Google Calendar claims from their active route'
     expect(catalogClaim(product, [provider])).toMatchObject({
       status: 'shipped',
       route: 'zapier',
-      verifiedIn: 'beta and managed run',
+      verifiedIn: 'v0.1.0-beta.2: recorded managed run',
     });
     const badge = renderToStaticMarkup(createElement(CatalogName, { product, locale: 'pl' }));
     expect(badge).toContain('data-route="zapier">Przez Zapier</span>');
+  }
+});
+
+it('ships each endpoint provider only with its own tagged run once the route ships', () => {
+  const shippedRoute = catalog.map((entry) =>
+    entry.id === 'writer-endpoint'
+      ? {
+          ...entry,
+          native: { status: 'shipped' as const, verifiedIn: 'v0.1.0-beta.2: generic endpoint run' },
+        }
+      : entry,
+  );
+  const providers = catalog.filter(({ route }) => route === 'endpoint');
+  for (const product of providers) {
+    const fact = findRouteFact(routeFacts, product.id, 'endpoint')!;
+    const verifiedIn = `v0.1.0-beta.2: recorded ${product.name} run`;
+    const evidence = [{ ...fact, verifiedIn }];
+    expect(catalogClaim(product, catalog, evidence).status, product.name).toBe('shipped-at-launch');
+    expect(catalogClaim(product, shippedRoute).status, product.name).toBe('shipped-at-launch');
+    expect(
+      catalogClaim(product, shippedRoute, [{ ...fact, verifiedIn: 'TODO' }]).status,
+      product.name,
+    ).toBe('shipped-at-launch');
+    const derived = providers.map((entry) => catalogClaim(entry, shippedRoute, evidence));
+    expect(shippedCatalogNames(providers, derived), product.name).toEqual([product.name]);
+    expect(derived.find(({ id }) => id === product.id)?.verifiedIn, product.name).toBe(verifiedIn);
   }
 });
 

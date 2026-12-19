@@ -60,7 +60,7 @@ describe('launch gate', () => {
     const zapier = catalog.find(({ name }) => name === 'Zapier')!;
     const shipped = {
       ...zapier,
-      native: { status: 'shipped', verifiedIn: 'beta: recorded managed run' },
+      native: { status: 'shipped', verifiedIn: 'v0.1.0-beta.2: recorded managed run' },
     } as const;
     expect(launchIssues({ ...ready, products: [slack, shipped] })).toEqual([]);
   });
@@ -68,7 +68,10 @@ describe('launch gate', () => {
   it('requires a run for each endpoint provider', () => {
     const groq = catalog.find(({ name }) => name === 'Groq')!;
     const endpoint = catalog.find(({ id }) => id === 'writer-endpoint')!;
-    const shipped = { ...endpoint, native: { status: 'shipped', verifiedIn: 'beta' } } as const;
+    const shipped = {
+      ...endpoint,
+      native: { status: 'shipped', verifiedIn: 'v0.1.0-beta.2: tested the generic endpoint' },
+    } as const;
     const fact = {
       catalogId: groq.id,
       route: 'endpoint',
@@ -82,7 +85,14 @@ describe('launch gate', () => {
       launchIssues({
         ...ready,
         products: [groq, shipped],
-        evidence: [{ ...fact, verifiedIn: 'beta: recorded Groq run' }],
+        evidence: [{ ...fact, verifiedIn: 'TODO' }],
+      }),
+    ).toEqual(['Groq (writer-groq): missing recorded endpoint run (verifiedIn)']);
+    expect(
+      launchIssues({
+        ...ready,
+        products: [groq, shipped],
+        evidence: [{ ...fact, verifiedIn: 'v0.1.0-beta.2: recorded Groq run' }],
       }),
     ).toEqual([]);
   });
@@ -154,11 +164,10 @@ describe('launch gate', () => {
   });
 
   it('has no shipped catalogue name without verifiedIn in the repository', () => {
-    expect(
-      catalog.filter(({ native }) => native?.status === 'shipped' && !native.verifiedIn?.trim()),
-    ).toEqual([]);
     const issues = launchIssues();
-    expect(issues.filter((line) => /: missing verifiedIn$/.test(line))).toEqual([]);
+    expect(
+      issues.filter((line) => /: (missing verifiedIn|verifiedIn must start)/.test(line)),
+    ).toEqual([]);
     // L0 decision 2026-12-18: no recorded real call yet, so the three block the launch instead.
     for (const id of ['capture-zoom', 'capture-google-meet', 'capture-microsoft-teams']) {
       const entry = catalog.find((product) => product.id === id)!;
@@ -166,6 +175,17 @@ describe('launch gate', () => {
       expect(issues, id).toContain(`${entry.name} (${id}): shipped-at-launch`);
     }
   });
+
+  it.each(['TODO', 'v1: a check', 'v0.1.0-beta.2'])(
+    'rejects a shipped catalogue name with invalid release evidence %s',
+    (verifiedIn) => {
+      const ollama = catalog.find(({ id }) => id === 'writer-ollama')!;
+      const product = { ...ollama, native: { status: 'shipped', verifiedIn } } as const;
+      expect(launchIssues({ ...ready, products: [product] })).toEqual([
+        'Ollama (writer-ollama): verifiedIn must start with a release tag and describe the check',
+      ]);
+    },
+  );
 
   it('fails the gate when one of the three call-capture names is shipped again without proof', () => {
     for (const id of ['capture-zoom', 'capture-google-meet', 'capture-microsoft-teams']) {
@@ -207,7 +227,7 @@ describe('launch gate', () => {
     const zapier = catalog.find(({ name }) => name === 'Zapier')!;
     const shipped = {
       ...zapier,
-      native: { status: 'shipped', verifiedIn: 'beta: managed run' },
+      native: { status: 'shipped', verifiedIn: 'v0.1.0-beta.2: managed run' },
     } as const;
     const fact = {
       catalogId: slack.id,

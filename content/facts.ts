@@ -119,6 +119,11 @@ export type RouteFact = Pick<Fact, 'source' | 'measuredOn' | 'reviewOn'> & {
   verifiedIn?: string;
 };
 
+/** ADR 0005: cite the version tag and describe the check performed on that release. */
+export function hasReleaseEvidence(verifiedIn?: string): boolean {
+  return /^v\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?(?:\s*:\s*|\s+)\S/.test(verifiedIn?.trim() ?? '');
+}
+
 function routeFact(catalogId: string, route: Routed, source: string): RouteFact {
   return { catalogId, route, source, measuredOn: '2026-12-18', reviewOn: '2027-12-18' };
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { claims, launchBlockers, productClaims, type Claim } from '@/content/claims';
 import { en } from '@/content/en';
-import { facts, getFact } from '@/content/facts';
+import { facts, getFact, hasReleaseEvidence } from '@/content/facts';
 import { pl } from '@/content/pl';
 import type { Messages } from '@/content/messages';
 
@@ -22,7 +22,7 @@ function verifiedInProblems(
   const text = claim.verifiedIn?.trim() ?? '';
   if (!text) return [`${claim.id}: verifiedIn is empty`];
   if (claim.subject !== 'site') {
-    return /^v\d/.test(text)
+    return hasReleaseEvidence(text)
       ? []
       : [`${claim.id}: an app claim's verifiedIn starts with the release tag`];
   }
