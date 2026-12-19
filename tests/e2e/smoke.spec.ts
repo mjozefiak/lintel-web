@@ -36,8 +36,9 @@ for (const locale of ['en', 'pl'] as const) {
   });
 }
 
-// The tests below are evidence for the claim `site-no-trackers`, so each is written out per locale: the
-// verifier rejects a loop, because a loop over an empty list registers no test.
+// The tests below are evidence for the claim `site-no-trackers`: the gate reads their results from the
+// Playwright JSON report by cited file and title, so the `/en/` and `/pl/` tests are listed out
+// separately rather than generated in a loop, and each cited title is a test of its own.
 async function setsNoCookies(page: Page, path: string) {
   // "No cookies" in the footer is the claim `site-no-trackers` (subject: site, PR #26). This runs against the
   // preview server; cookies a host adds in front of it are covered by the manual check before launch.

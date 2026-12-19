@@ -77,7 +77,8 @@ jobs:
         run: |
           pnpm exec playwright install --with-deps chromium
           pnpm build
-          pnpm exec playwright test --grep "$(node scripts/site-evidence-grep.mjs)"
+          pattern="$(node scripts/site-evidence-grep.mjs)"
+          pnpm exec playwright test --grep "$pattern"
         env:
           SITE_URL: https://lintelapp.com
           GITHUB_REPO: ${{ vars.RELEASE_REPO }}
