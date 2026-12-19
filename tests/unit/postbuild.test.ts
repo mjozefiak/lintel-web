@@ -57,12 +57,26 @@ function manyPages(count: number) {
   return { dir, paths, extra };
 }
 
+/**
+ * What the caller's shell must not leak into postbuild: the origin of the site and everything that
+ * makes it look a release up. With GITHUB_REPO and RELEASE_STRICT set, a fixture without a release
+ * selection fails (BC §3: variable names and meanings). A test that wants one passes it itself.
+ */
+const clean = {
+  SITE_LIVE: '',
+  SITE_URL: '',
+  GITHUB_REPO: '',
+  GITHUB_TOKEN: '',
+  RELEASE_STRICT: '',
+  RELEASE_SELECTION_FILE: '',
+  APPCAST_API_BASE: '',
+};
+
 /** Like `run`, but returns the exit status and the output instead of throwing. */
 function tryRun(dir: string, extra: string[] = []) {
   const env = {
     ...process.env,
-    SITE_LIVE: '',
-    GITHUB_REPO: '',
+    ...clean,
     OUT_DIR: dir,
     POSTBUILD_EXTRA_PAGES: extra.join(','),
   };
@@ -71,7 +85,7 @@ function tryRun(dir: string, extra: string[] = []) {
 
 function run(dir: string, env: Record<string, string>) {
   execFileSync('node', [script], {
-    env: { ...process.env, SITE_LIVE: '', OUT_DIR: dir, ...env },
+    env: { ...process.env, ...clean, OUT_DIR: dir, ...env },
     stdio: 'pipe',
   });
 }
@@ -178,6 +192,32 @@ describe('scripts/postbuild.mjs', () => {
       const rules = parseHeaders(readFileSync(join(dir, '_headers'), 'utf8'));
       expect(rules.map((rule) => rule.pattern)).not.toContain(from);
     }
+  });
+
+  it.each([
+    ['https://preview.example.dev/path/', 'https://preview.example.dev'],
+    ['ftp://x.test', 'https://lintelapp.com'],
+    ['javascript:alert(1)', 'https://lintelapp.com'],
+  ])('gives the stub the canonical origin of the pages for SITE_URL=%s', (siteUrlValue, origin) => {
+    const dir = fixture();
+    run(dir, { SITE_URL: siteUrlValue });
+    for (const { from, to } of MOVED_PAGES) {
+      const html = readFileSync(join(dir, from.slice(1), 'index.html'), 'utf8');
+      expect(html).toBe(buildMovedStub({ to, site: origin }));
+      expect(html).toContain(`<link rel="canonical" href="${origin}${to}">`);
+    }
+  });
+
+  it.each([
+    ['https://preview.example.dev/path/', 'https://preview.example.dev'],
+    ['ftp://x.test', 'https://lintelapp.com'],
+    ['javascript:alert(1)', 'https://lintelapp.com'],
+    ['bad origin', 'https://lintelapp.com'],
+  ])('gives security.txt the canonical origin of the pages for SITE_URL=%s', (value, origin) => {
+    const dir = fixture();
+    run(dir, { SITE_URL: value });
+    const text = readFileSync(join(dir, '.well-known', 'security.txt'), 'utf8');
+    expect(text).toContain(`Canonical: ${origin}/.well-known/security.txt\n`);
   });
 
   it('is the same on a second run over the same export', () => {

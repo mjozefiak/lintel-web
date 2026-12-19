@@ -30,6 +30,10 @@ export function Install({
           </span>
         </a>
         <p className="meta install-meta">
+          <a href={release.notesUrl} rel="noopener">
+            {release.version}
+          </a>
+          {' · '}
           {hero.requirements} · {megabytes(release.dmgSizeBytes)} MB ·{' '}
           <a href={`https://github.com/${release.repo}/releases`} rel="noopener">
             {install.allReleases}

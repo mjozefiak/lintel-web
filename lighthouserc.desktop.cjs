@@ -1,7 +1,8 @@
-// Lighthouse CI, desktop profile. Same assertions, tighter timing budgets are tracked in ADR 0001.
+// Desktop uses the same URLs and budgets with Lighthouse’s desktop preset.
 const mobile = require('./lighthouserc.mobile.cjs');
 
 module.exports = {
+  ...mobile,
   ci: {
     ...mobile.ci,
     collect: {
