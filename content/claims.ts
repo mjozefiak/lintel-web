@@ -158,7 +158,7 @@ export const productClaims: readonly Claim[] = [
     keys: [],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P6, P10',
     status: 'unreleased',
-    note: 'Unreleased 2026-12-18 (needs a run). The logic has tests, the quality does not. Default labels are Polish in the English UI, and tracks over 90 minutes are not split into people while the page says meetings up to 3 hours. Missing: a test meeting with 3 voices and one longer than 90 minutes. See manual check 4 in docs/launch/manual-checks-before-launch.md.',
+    note: 'Unreleased 2026-12-18 (needs a run). The logic has tests, the quality does not. Default labels are Polish in the English UI, and tracks over 90 minutes are not split into people (the page shows a 3-hour recording limit and says nothing about splitting by length). Missing: a test meeting with 3 voices and one longer than 90 minutes. See manual check 4 in docs/launch/manual-checks-before-launch.md.',
   },
   {
     id: 'tidy-up',

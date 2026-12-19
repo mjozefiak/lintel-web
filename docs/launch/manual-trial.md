@@ -62,7 +62,7 @@ _Claim `files` jest już `shipped` na teście z lintel#505, który przeszedł na
 - 3a. Hasło skopiowane z aplikacji menedżera **trafiło** do historii: TAK / NIE
 - 3b. Hasło skopiowane z wtyczki w przeglądarce **trafiło** do historii: TAK / NIE
 
-(To nie jest pytanie „czy działa”. Zapisz dokładnie, które z dwóch trafiło. „Nigdy nie zapisywane” zostaje na stronie tylko wtedy, gdy oba razy NIE.)
+(To nie jest pytanie „czy działa”. Zapisz dokładnie, które z dwóch trafiło. Strona mówi dziś tylko, że Lintel pomija hasła ukryte przez menedżer haseł, a nie że hasło „nigdy” się nie zapisuje; zdanie przestaje być prawdziwe, gdy hasło, które menedżer faktycznie ukrywa, mimo to trafi do historii.)
 
 ### Krok 4 (5 min): dyktowanie bez wybranego dostawcy. Pozycje 5 (dyktowanie), 6, 9
 
@@ -188,30 +188,30 @@ Przy NIE zapisz, której zgody brakuje i czy macOS poprosił o nią ponownie. NI
 
 ## Minimum: co zrobisz sam, a co wymaga drugiej osoby
 
-Próbę da się podzielić na **dwie części**, żeby nie czekać na ludzi z całością. Poniżej, które pozycje (1 do 15 z [manual-checks-before-launch.md](manual-checks-before-launch.md)) i kroki robisz sam, a które wymagają drugiej osoby („druga osoba” to jedna osoba poza Tobą z drugim urządzeniem, „dwie osoby” to dwie poza Tobą, bo krok 5 i pozycja 4 potrzebują trzech głosów).
+Próbę da się podzielić na **dwie części**, żeby nie czekać na ludzi z całością. Kryterium nie jest to, w którym kroku pytanie stoi, tylko to, czego jego warunek potrzebuje: **innego głosu** albo **drugiego urządzenia z listą uczestników**. („Druga osoba” to jedna osoba poza Tobą z drugim urządzeniem, „dwie osoby” to dwie poza Tobą, bo pozycja 4 potrzebuje trzech głosów.) Tabela odnosi się do pozycji 1 do 15 z [manual-checks-before-launch.md](manual-checks-before-launch.md).
 
-| Pozycja (plik wymagań)     | Sam albo we dwoje | Krok próby                                                               |
-| -------------------------- | ----------------- | ------------------------------------------------------------------------ |
-| 1 Czysty start             | sam               | 1 (1a, 1b)                                                               |
-| 2 Bez bota                 | druga osoba       | 5 (5b), 9 (9a), 11 (11a): lista uczestników na drugim urządzeniu         |
-| 3 Zgoda na nagranie        | dwie osoby        | 5 (5a): przypomnienie jest w rozmowie z trzema głosami                   |
-| 4 Rozmówcy                 | dwie osoby        | 6 (6b) po kroku 5; spotkanie > 90 minut („Osobno”) też z kilkoma głosami |
-| 5 Języki                   | częściowo sam     | sam: 4 (4g, 4h); z drugą osobą: 6 (6c, 6d, 6e)                           |
-| 6 Dyktowanie               | sam               | 4 (4a do 4f), 10 (10a)                                                   |
-| 7 Schowek                  | sam               | 3 (3a, 3b)                                                               |
-| 8 Nagranie i notatki       | dwie osoby        | 6 (6f, 6g, 6h) na nagraniu z kroku 5                                     |
-| 9 Sieć                     | sam               | 1 (1c, 1d, 1e), 7 (7a), 12 (12a, 12b, 12c)                               |
-| 11 Zoom                    | dwie osoby        | 5 i 6 (6a)                                                               |
-| 12 Google Meet             | druga osoba       | 9 (9b)                                                                   |
-| 13 Microsoft Teams         | druga osoba       | 11 (11b)                                                                 |
-| 14 Model chmurowy          | częściowo sam     | sam: 7 (7a), 8, 10 (10b); z drugą osobą: 9 (9c, 9d)                      |
-| 15 Pliki (opcjonalna)      | sam               | 2 (2a do 2d)                                                             |
-| Aktualizacja i uprawnienia | sam               | sekcja wyżej (U1 do U5)                                                  |
+| Pozycja (plik wymagań)     | Sam albo we dwoje | Krok próby i dlaczego                                                                                                       |
+| -------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| 1 Czysty start             | sam               | 1 (1a, 1b)                                                                                                                  |
+| 2 Bez bota                 | druga osoba       | 5 (5b), 9 (9a), 11 (11a): trzeba listy uczestników na drugim urządzeniu                                                     |
+| 3 Zgoda na nagranie        | sam               | 5a na nagraniu solo: przypomnienie pojawia się na początku każdego nagrania, nie potrzebuje rozmówców                       |
+| 4 Rozmówcy                 | dwie osoby        | 6 (6b): trzy głosy; spotkanie > 90 minut („Osobno”) też z kilkoma głosami                                                   |
+| 5 Języki                   | sam               | 4 (4g, 4h) i 6c, 6d, 6e na nagraniu solo: po polsku, po angielsku i jedno zdanie mieszane mówisz sam                        |
+| 6 Dyktowanie               | sam               | 4 (4a do 4f), 10 (10a)                                                                                                      |
+| 7 Schowek                  | sam               | 3 (3a, 3b)                                                                                                                  |
+| 8 Nagranie i notatki       | sam               | 6f, 6g, 6h na nagraniu solo                                                                                                 |
+| 9 Sieć                     | sam               | 1 (1c, 1d, 1e), 7 (7a), 12 (12a, 12b, 12c)                                                                                  |
+| 11 Zoom                    | druga osoba       | 5 i 6 (6a): transkrypt ma zawierać Twój mikrofon i rozmówcę                                                                 |
+| 12 Google Meet             | druga osoba       | 9 (9b)                                                                                                                      |
+| 13 Microsoft Teams         | druga osoba       | 11 (11b)                                                                                                                    |
+| 14 Model chmurowy          | sam               | 7 (7a), 8, 10 (10b); pytania 9c i 9d zadaj nagraniu solo po kroku 8 (pozycja 14 każe nagrać krótkie spotkanie, nie rozmowę) |
+| 15 Pliki (opcjonalna)      | sam               | 2 (2a do 2d)                                                                                                                |
+| Aktualizacja i uprawnienia | sam               | sekcja wyżej (U1 do U5)                                                                                                     |
 
-**Część A, sam (ok. 17 minut kroków plus ok. 15 minut aktualizacji i pobieranie modeli):** kroki 1, 2, 3, 4 i 12 oraz sekcja „Aktualizacja i uprawnienia”. Zamykają bez nikogo pozycje 1, 6 (poza 10a), 7, 15 i warunek z #408, a pozycję 9 do 7a.
-**Część B, z drugą osobą (ok. 20 minut, trzy głosy w kroku 5):** kroki 5, 6, 7, 8, 9, 10 i 11. Kolejność zostaje: 7 po 6 (to ono sprawdza, że rozmowa lokalna nie wysłała nic na zewnątrz), a 8 po 7.
+**Część A, sam (ok. 27 minut kroków, ok. 15 minut aktualizacji, pobieranie modeli osobno):** kroki 1, 2, 3, 4 i 12, sekcja „Aktualizacja i uprawnienia” oraz **nagranie solo** (ok. 5 minut): włącz nagrywanie z paska menu, powiedz po polsku 3 zdania, po angielsku 3 zdania i jedno zdanie mieszane, zatrzymaj, poczekaj na transkrypt i notatki i odpowiedz na 5a oraz 6c do 6h (6a i 6b potrzebują rozmówców). Potem krok 7, krok 8 (wybór modelu chmurowego) i krok 10, a na koniec 9c i 9d na tym samym nagraniu solo.
+**Część B, z ludźmi (ok. 15 minut):** kroki 5, 6 (tylko 6a i 6b), 9 (9a i 9b) i 11. Pytania 5b, 6a, 6b, 9a, 9b, 11a i 11b nie da się zamknąć bez drugiego urządzenia albo innych głosów.
 
-Dwa warunki podziału: (1) 7a mówi „od kroku 1”, więc gdy części są w różne dni, zostaw tę samą instalację i monitor sieci włączony w obu częściach i oceń 7a na ruchu z obu; (2) pozycji 9 nie zamkniesz wcześniej niż po 7a w części B. Krok 12 jest na drugim koncie i wchodzi do części A bez zmian.
+Warunki podziału: (1) w części A kolejność jest sztywna: nagranie solo, potem 7, potem 8, potem 10, bo 7a dotyczy całej części lokalnej i musi paść przed wyborem modelu chmurowego; (2) część B robisz na tej samej instalacji po A, z wybranym modelem chmurowym, co nie zmienia jej pytań (lista uczestników, obie strony w transkrypcie, trzy głosy); (3) pozycja 9 zamyka się w części A. Krok 12 jest na drugim koncie i wchodzi do części A bez zmian.
 
 ## Pozycja → krok próby
 
@@ -243,30 +243,30 @@ Pozycje to wiersze 1 do 15 z [manual-checks-before-launch.md](manual-checks-befo
 
 1. Wpisz do tabeli wyników: wersję aplikacji (tej najbliższej bety, nie `v0.1.0-beta.2`), datę i odpowiedzi TAK/NIE.
 2. Claim przechodzi na `shipped` (nazwa katalogowa: `native.status: 'shipped'`), gdy **wszystkie** jego pytania z tabeli niżej to TAK; `verifiedIn` zaczyna się od tagu tej bety, np. `vX.Y.Z-beta.N: próba ręczna z <data>, rozmowa Zoom z dwiema osobami, lista uczestników bez bota`, i mówi, co zrobiono.
-3. Gdy tekst strony przeczy temu, co zobaczyłeś (np. „Connecting other models is planned”, „never saved”, „every dictation”, „up to 3 hours”, „once the notes are done”, „even in one sentence”), najpierw zmienia się tekst (decyzja właściciela), dopiero potem claim idzie na `shipped`. Wynik próby jest dowodem do tej decyzji.
+3. Gdy tekst strony przeczy temu, co zobaczyłeś (np. „even in one sentence”, „every point links to the moment it was said”, „Skips passwords hidden by a password manager”, „Deleted after transcription by default”), najpierw zmienia się tekst (decyzja właściciela), dopiero potem claim idzie na `shipped`. Wynik próby jest dowodem do tej decyzji.
 
-| Claim / nazwa                         | Pytania, które muszą być TAK (inaczej: patrz uwaga)    |
-| ------------------------------------- | ------------------------------------------------------ |
-| `no-account`                          | 1a, 1b                                                 |
-| `consent-reminder`                    | 5a                                                     |
-| `no-bot`                              | 5b, 9a, 11a                                            |
-| `record`                              | 6a                                                     |
-| `capture-zoom`                        | 6a                                                     |
-| `capture-google-meet`                 | 9b                                                     |
-| `capture-microsoft-teams`             | 11b                                                    |
-| `speakers`                            | 6b (i sekcja „Osobno” dla spotkania > 90 minut)        |
-| `languages`                           | 4g, 4h, 6c, 6d, 6e                                     |
-| `dictate`                             | 4a, 4b, 4c, 4d                                         |
-| `tidy-up`                             | 4e, 4f, 10a                                            |
-| `clipboard`                           | 3a i 3b: oba NIE; jeśli któreś TAK, zmienia się zdanie |
-| `record-audio-deleted`, `hero-notes`  | 6f, 6g, 6h                                             |
-| `network-housekeeping`, `local-first` | 1c, 1d, 1e, 7a, 12a, 12b, 12c                          |
-| `cloud-models`                        | 7a, 9c, 9d, 10b                                        |
-| `files`                               | test lintel#505; 2a do 2d opcjonalnie                  |
+| Claim / nazwa                         | Pytania, które muszą być TAK (inaczej: patrz uwaga)                                     |
+| ------------------------------------- | --------------------------------------------------------------------------------------- |
+| `no-account`                          | 1a, 1b                                                                                  |
+| `consent-reminder`                    | 5a                                                                                      |
+| `no-bot`                              | 5b, 9a, 11a                                                                             |
+| `record`                              | 6a                                                                                      |
+| `capture-zoom`                        | 6a                                                                                      |
+| `capture-google-meet`                 | 9b                                                                                      |
+| `capture-microsoft-teams`             | 11b                                                                                     |
+| `speakers`                            | 6b (i sekcja „Osobno” dla spotkania > 90 minut)                                         |
+| `languages`                           | 4g, 4h, 6c, 6d, 6e                                                                      |
+| `dictate`                             | 4a, 4b, 4c, 4d                                                                          |
+| `tidy-up`                             | 4e, 4f, 10a                                                                             |
+| `clipboard`                           | 3a i 3b zapisane dokładnie; zdanie zmienia się, gdy trafiło hasło ukryte przez menedżer |
+| `record-audio-deleted`, `hero-notes`  | 6f, 6g, 6h                                                                              |
+| `network-housekeeping`, `local-first` | 1c, 1d, 1e, 7a, 12a, 12b, 12c                                                           |
+| `cloud-models`                        | 7a, 9c, 9d, 10b                                                                         |
+| `files`                               | test lintel#505; 2a do 2d opcjonalnie                                                   |
 
 ## Osobno: spotkanie dłuższe niż 90 minut (pozycja 4)
 
-Nie mieści się w 40 minutach. To druga połowa pozycji 4: spotkanie ponad **90 minut** (strona mówi o spotkaniach do 3 godzin, a ścieżka dłuższa niż 90 minut nie jest rozdzielana na osoby). Zrób je innego dnia, na tym samym osobnym koncie, z fikcyjną treścią, w tle przy innej pracy: nagraj rozmowę trwającą ponad 90 minut z kilkoma głosami i zapisz, co pokazuje transkrypt po 90. minucie. Wynik wchodzi do `verifiedIn` claima `speakers` razem z krokiem 6b.
+Nie mieści się w 40 minutach. To druga połowa pozycji 4: spotkanie ponad **90 minut** (strona pokazuje limit jednego nagrania, 3 godziny, a ścieżka dłuższa niż 90 minut nie jest rozdzielana na osoby). Zrób je innego dnia, na tym samym osobnym koncie, z fikcyjną treścią, w tle przy innej pracy: nagraj rozmowę trwającą ponad 90 minut z kilkoma głosami i zapisz, co pokazuje transkrypt po 90. minucie. Wynik wchodzi do `verifiedIn` claima `speakers` razem z krokiem 6b.
 
 ## Czeka na zmianę aplikacji
 
