@@ -293,7 +293,38 @@ it('requires a site test title on an executable case in an enabled suite', async
     ['fixme', `test.fixme('fixme [${id}]', run);`, false],
     ['xit', `xit('xit [${id}]', run);`, false],
     ['body fixme', `test('body fixme [${id}]', () => test.fixme());`, false],
+    ['body testInfo.skip', `test('body testInfo.skip [${id}]', () => testInfo.skip());`, false],
+    [
+      'body test.info().fixme',
+      `test('body test.info().fixme [${id}]', () => test.info().fixme());`,
+      false,
+    ],
     ['body slow', `test('body slow [${id}]', () => test.slow());`, true],
+    [
+      'suite skipIf',
+      `describe.skipIf(true, 'outer', () => test('suite skipIf [${id}]', run));`,
+      false,
+    ],
+    [
+      'suite runIf',
+      `describe.runIf(true, 'outer', () => test('suite runIf [${id}]', run));`,
+      false,
+    ],
+    [
+      'unknown group modifier',
+      `test.describe.concurrent('outer', () => test('unknown group modifier [${id}]', run));`,
+      false,
+    ],
+    [
+      'serial group',
+      `test.describe.serial('outer', () => test('serial group [${id}]', run));`,
+      true,
+    ],
+    [
+      'configure',
+      `test.describe.configure({ mode: 'serial' });\ntest('configure [${id}]', run);`,
+      true,
+    ],
     [
       'suite skip',
       `test.describe('group', () => { test.skip(); test('suite skip [${id}]', run); });`,

@@ -93,10 +93,14 @@ function testCall(ts, expression) {
 
 function hasTestTitle(ts, filename, source, title) {
   const ast = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true);
-  const disabled = ['skip', 'todo', 'fixme'];
+  const skipModifiers = new Set(['skip', 'fixme', 'skipIf', 'runIf', 'todo']);
+  const groupModifiers = new Set(['each', 'slow', 'serial', 'parallel', 'configure']);
+  const caseModifiers = new Set(['only', 'concurrent', 'sequential', 'fails']);
   const suites = ['describe', 'xdescribe'];
   const cases = ['it', 'test', 'xit', 'xtest'];
   const callback = (arg) => ts.isArrowFunction(arg) || ts.isFunctionExpression(arg);
+  const skipsCall = (node) =>
+    ts.isPropertyAccessExpression(node.expression) && skipModifiers.has(node.expression.name.text);
 
   // A skip in a suite or setup hook also disables its cases. Ignore separate case declarations
   // when inspecting the suite so a skipped sibling cannot disqualify an enabled case.
@@ -107,8 +111,9 @@ function hasTestTitle(ts, filename, source, title) {
       if (cases.includes(name)) {
         const [label] = node.arguments;
         if (label && ts.isStringLiteralLike(label)) return;
-        if (modifiers.some((modifier) => modifier === 'skip' || modifier === 'fixme')) return true;
+        if (modifiers.some((modifier) => skipModifiers.has(modifier))) return true;
       }
+      if (skipsCall(node)) return true;
     }
     return ts.forEachChild(node, skipsScope);
   }
@@ -117,15 +122,16 @@ function hasTestTitle(ts, filename, source, title) {
     if (ts.isCallExpression(node)) {
       const [name, ...modifiers] = testCall(ts, node.expression) ?? [];
       if (['xit', 'xtest', 'xdescribe'].includes(name)) return;
-      if (suites.includes(name) || cases.includes(name)) {
-        if (modifiers.some((modifier) => disabled.includes(modifier))) return;
+      if (suites.includes(name)) {
+        if (modifiers.some((modifier) => !groupModifiers.has(modifier))) return;
+        const [, ...args] = node.arguments;
+        if (args.some((arg) => callback(arg) && skipsScope(arg.body))) return;
+      } else if (cases.includes(name)) {
+        if (modifiers.some((modifier) => skipModifiers.has(modifier))) return;
         const [label, ...args] = node.arguments;
         if (args.some((arg) => callback(arg) && skipsScope(arg.body))) return;
         if (
-          name !== 'describe' &&
-          modifiers.every((modifier) =>
-            ['only', 'concurrent', 'sequential', 'fails'].includes(modifier),
-          ) &&
+          modifiers.every((modifier) => caseModifiers.has(modifier)) &&
           label &&
           ts.isStringLiteralLike(label) &&
           label.text === title &&
