@@ -108,7 +108,8 @@ const technicalFields: readonly [RegExp, string, (value: string) => boolean][] =
   [
     /^(?:viewport\.colorScheme|meta\.content\.color-scheme)$/,
     'Browser color scheme',
-    oneOf('dark', 'light'),
+    // `dark light` is what a v7 page says: it follows the system (lib/seo.ts).
+    oneOf('dark', 'light', 'dark light'),
   ],
   [
     /^meta\.content\.viewport$/,
@@ -121,6 +122,11 @@ const technicalFields: readonly [RegExp, string, (value: string) => boolean][] =
     (value) => /^0;\s*url=/i.test(value) && url(value.slice(value.indexOf('=') + 1)),
   ],
   [/^meta\.content\.theme-color$/, 'Browser theme color', color],
+  [
+    /^meta\.attr\.media$/,
+    'Colour scheme each theme-color tag applies to',
+    oneOf('(prefers-color-scheme: dark)', '(prefers-color-scheme: light)'),
+  ],
   [
     /^meta\.content\.(?:og:(?:url|(?:image|video|audio)(?::(?:url|secure_url))?)|twitter:image)$/,
     'Social media link in HTML',
