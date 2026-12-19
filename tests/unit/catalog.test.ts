@@ -195,6 +195,16 @@ it('preserves words across inline tags and keeps separate text boxes apart in ex
   expect(
     audit('<body><p>Please <strong>write</strong> a note.</p><p>Ji<br>ra</p></body>', 'home', 'en'),
   ).toEqual([]);
+  expect(
+    audit('<body><p><span>NEW</span><strong>Obsidian</strong></p></body>', 'home', 'en'),
+  ).toEqual(['home: visible name Obsidian in "Obsidian"']);
+  expect(audit('<body><p><b>Beta</b><i>Notion</i></p></body>', 'home', 'en')).toEqual([
+    'home: visible name Notion in "BetaNotion"',
+    'home: visible name Notion in "Notion"',
+  ]);
+  expect(
+    audit('<body><p><span>NEW</span> <strong>notes</strong></p></body>', 'home', 'en'),
+  ).toEqual([]);
 });
 
 it('keeps unavailable catalogue names and unlisted models out of localized page and demo copy', () => {

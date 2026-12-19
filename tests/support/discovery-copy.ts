@@ -138,10 +138,14 @@ export function visibleHtmlText(html: string): string[] {
     return /^(?:span|em|strong|a|b|i|u|mark|small|sub|sup|code|abbr|cite|kbd|q|s|bdi|bdo|data|time|var|samp|label|wbr)$/i.test(
       name,
     )
-      ? ''
+      ? '\u0001'
       : '\n';
   });
-  return [...text.split('\n').map(decodeHtml), ...labels];
+  // Scan the joined inline text and every single text node: adjacent inline labels can hide
+  // a word boundary that the joined text loses.
+  const joined = text.replaceAll('\u0001', '').split('\n');
+  const nodes = text.split(/[\u0001\n]/);
+  return [...new Set([...joined, ...nodes].map(decodeHtml).filter(Boolean)), ...labels];
 }
 
 export function translatedCopy(locale: Locale) {
