@@ -90,7 +90,8 @@ export function catalogNameMatcher(
   const modelLabels = new Map(legacyModelStems.map((name) => [normalize(name), name]));
   const prefixes = stems.size ? matching(stems.keys(), '[\\p{L}\\p{M}]+') : undefined;
   const ignored = (entry: Named, term: string, text: string, offset: number) =>
-    entry.ignores.some(({ word, inText }) => {
+    entry.ignores.some(({ word, inText, reason }) => {
+      if (!reason?.trim()) return false;
       const phrase = normalize(inText);
       const at = phrase.indexOf(normalize(word));
       return normalize(word) === term && at >= 0 && text.startsWith(phrase, offset - at);

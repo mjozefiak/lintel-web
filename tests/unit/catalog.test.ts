@@ -251,6 +251,20 @@ it('keeps unavailable catalogue names and unlisted models out of localized page 
   expect(issues).toEqual([]);
 });
 
+it('applies a name exception only with a nonblank reason', () => {
+  const obsidian = catalog.find(({ name }) => name === 'Obsidian')!;
+  const exception = (reason: string) => ({
+    ...obsidian,
+    ignoreWords: [{ word: 'Obsidian', inText: 'Export to Obsidian', reason }],
+  });
+  expect(unshippedCatalogNames('Export to Obsidian', [exception(' ')], () => false)).toEqual([
+    'Obsidian',
+  ]);
+  expect(
+    unshippedCatalogNames('Export to Obsidian', [exception('Menu label.')], () => false),
+  ).toEqual([]);
+});
+
 it('allows name exceptions only in visible copy and catches the legacy model spellings', () => {
   const match = visibleNameMatcher();
   expect(match('Zoomem, Teams, Google Meet, Slack and GitHub')).toEqual([]);
