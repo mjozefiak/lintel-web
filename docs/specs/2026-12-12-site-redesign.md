@@ -50,7 +50,7 @@ Three things make this more than a reskin:
 | Routes         | `app/[locale]/…`                                                                                                                                                      | `app/en/…` and `app/pl/…`, thin files over shared templates                   |
 | Theme          | Dark unless the visitor picks light (`app/[locale]/layout.tsx:50`, `lib/theme.ts:14`)                                                                                 | System by default, with a system, light and dark control                      |
 | CSP            | One `/*` rule with every page's hashes (`scripts/lib/headers.mjs:36`)                                                                                                 | One rule per page with that page's hashes                                     |
-| Release data   | Newest published release, betas included, no label (`lib/release.ts:104-116`); a missing `.dmg.sha256` hides the SHA line                                             | A changelog (step 0.10); no "Beta" label                                      |
+| Release data   | Newest published release, betas included, no label (`lib/release.ts:104-116`); an unusable `.dmg.sha256` hides the SHA line                                           | A changelog (step 0.10); no "Beta" label                                      |
 | Claims         | 13 claims, 4 statuses (`content/claims.ts:9`); `launchBlockers()` is tested but stops nothing (`content/claims.ts:112`)                                               | One claim per named product, a fifth status, and a gate that stops the deploy |
 | Product names  | Forbidden in copy and demos (`tests/unit/demos-content.test.ts:73`)                                                                                                   | Allowed when they come from the catalog                                       |
 | Lighthouse     | Performance 0.99, others 1.0, LCP 1200 ms, on 4 URLs (`lighthouserc.mobile.cjs`)                                                                                      | See "Performance budgets"                                                     |
@@ -181,10 +181,11 @@ The reason is the update feed: `/appcast.xml` is part of every deploy, so a depl
 
 #### MODIFIED Requirement R10: Betas are offered, without a label
 
-The download SHALL be the newest published release that has a `.dmg`, pre-releases included.
+The download SHALL be the newest published release, pre-releases included, and the update feed SHALL come from the same release. That release is validated unconditionally (owner decision of 2026-12-19, BC §2): it must have its `.dmg`, `.dmg.sha256` and `appcast.xml`, all `uploaded`, and the build never falls back to an older release.
 
 - WHEN that release is a pre-release THEN every download button and the release line show it like any release, without a "Beta" label (owner answer to Q2, 2026-12-19).
-- WHEN the checksum file is missing THEN the SHA-256 line is hidden.
+- WHEN that release lacks its `.dmg`, `.dmg.sha256` or `appcast.xml`, or one of them is not `uploaded` THEN a strict build fails and names the release, the file and its state, and an older release is never used. This holds for a release with none of the three files too. A build that is not strict uses the committed snapshot for the download (no SHA-256 line) and its feed step fails the build.
+- WHEN the `.dmg.sha256` file is there but gives no usable SHA-256 for the DMG, or does not match the digest GitHub reports THEN a strict build fails and any other build hides the SHA-256 line and warns.
 
 Frozen by: `tests/unit/release.test.ts`
 
@@ -657,7 +658,7 @@ Step 0.2 merged the branch with two small text corrections (see the step). Its `
 ```ts
 export type ReleaseInfo = {
   // existing fields, plus:
-  prerelease: boolean; // shows "Beta"
+  prerelease: boolean; // as GitHub reports it; no "Beta" label is shown
   notesUrl: string; // the release page on GitHub
 };
 export type ChangelogEntry = { version: string; date: string; beta: boolean; blocks: Block[] };
@@ -665,7 +666,7 @@ export type ChangelogEntry = { version: string; date: string; beta: boolean; blo
 
 - The changelog comes from the `CHANGELOG.md` asset of that release, which every release carries. A small parser turns headings, lists, bold text, code and `https` links into data that React renders. Anything else is shown as text. The "Unreleased" section is skipped.
 - A changelog that cannot be read gives the empty state and a warning. It never fails a build, not even with `RELEASE_STRICT`.
-- **The sources disagree on two points.** The branch says pre-releases get no label, following an owner decision of 2026-11-21. The app's updates spec (D17) and v7 show "Beta", and D17 also switches to the newest stable release once one exists. The owner answered Q2 on 2026-12-19: no "Beta" label on the download button and the release line, so the 2026-11-21 decision stands and the Beta chip of v7 is not built (this spec first labelled betas, because v7 was accepted later). The spec keeps the branch's selection rule, so a download is never older than the update feed. Offering the newest stable release instead is not only a display choice: the branch protects the rule that the button and the feed choose releases the same way, so the owner would have to change that rule or let the two differ. See open question Q2: the label is settled; which release to offer once a stable one exists is still open.
+- **The sources disagree on two points.** The branch says pre-releases get no label, following an owner decision of 2026-11-21. The app's updates spec (D17) and v7 show "Beta", and D17 also switches to the newest stable release once one exists. The owner answered Q2 on 2026-12-19: no "Beta" label on the download button and the release line, so the 2026-11-21 decision stands and the Beta chip of v7 is not built (this spec first labelled betas, because v7 was accepted later). The branch's selection rule of 2026-11-21 (the feed may fall back to an older release, the download skips a release without a finished DMG) was replaced by the owner's decision of 2026-12-19: the download and the feed come from the newest published release, which is validated unconditionally, and the build never falls back to an older one (BC §2), so a download is never older than the update feed. Offering the newest stable release instead is not only a display choice: BC §2 protects the rule that the button and the feed come from the same release, so the owner would have to change that rule or let the two differ. See open question Q2: the label is settled; which release to offer once a stable one exists is still open.
 
 ### Generated files
 
@@ -760,7 +761,7 @@ Sections follow v7 in order. Copy comes from `docs/redesign/copy/home.{en,pl}.md
 
 | #   | Section                                                      | Data                                        | Claims                                                                                                                    |
 | --- | ------------------------------------------------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Hero: headline, download with Beta, meeting window and cards | `ReleaseInfo`                               | `hero-notes`, `actions-prepare`, `actions-evidence`, `actions-approve`                                                    |
+| 1   | Hero: headline, download without Beta, meeting window, cards | `ReleaseInfo`                               | `hero-notes`, `actions-prepare`, `actions-evidence`, `actions-approve`                                                    |
 | 2   | Sound band                                                   | None                                        | None (decorative, hidden from assistive technology)                                                                       |
 | 3   | How it works, four steps                                     | None                                        | `record`, `hero-notes`, `actions-prepare`, `actions-approve`, `suggest-recording`                                         |
 | 4   | Dictation                                                    | None                                        | `dictate`, `tidy-up`                                                                                                      |
@@ -853,7 +854,7 @@ It never says that Lintel "asks first" before using a provider. In the app, choo
 6. How to check the file: `shasum -a 256 Lintel.dmg`.
 7. Hum, done. FAQ.
 
-**States:** release found; release without a checksum (line hidden); only the snapshot (the button leads to the GitHub releases page, with no version shown).
+**States:** release found; release whose checksum file gives no usable SHA-256 (line hidden outside a strict build); only the snapshot (the button leads to the GitHub releases page, with no version shown).
 
 ### Changelog
 
@@ -912,7 +913,7 @@ One bilingual page, because Cloudflare serves a single `404.html` for every unkn
 | Case                                               | Behaviour                                                                                 |
 | -------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | GitHub cannot be read during a production build    | The build fails (`RELEASE_STRICT`), and the last deploy stays online with its update feed |
-| A release has no `.dmg`                            | The next older published release that has one is used                                     |
+| The newest release lacks a required file           | A strict build fails and names it; an older release is never used (BC §2)                 |
 | A build without the update feed while one is live  | The deploy stops (guard from step 0.2)                                                    |
 | A claim that is not shipped is merged after launch | The pull request check fails, because CI runs the launch gate when `SITE_LIVE` is on      |
 | A competitor changes price                         | The weekly check asks for a review after 90 days; the page shows its check date meanwhile |
@@ -1231,7 +1232,7 @@ Same shared tests as phase 2. All steps depend on 2.1 and can run side by side, 
 #### Step 3.2: Download
 
 - **Build:** the page in its three states, the disk space fact. **Files:** `templates/download.tsx`, `content/{en,pl}/download.ts`, `content/facts.ts`, route files.
-- **Tests also:** beta, stable, no checksum, snapshot. **Depends also on:** 0.10. **Covers also:** R10.
+- **Tests also:** beta, stable, unusable checksum, snapshot. **Depends also on:** 0.10. **Covers also:** R10.
 
 #### Step 3.3: Changelog
 

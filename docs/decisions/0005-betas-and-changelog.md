@@ -19,10 +19,10 @@ The first public builds are betas. The owner confirmed on 2026-12-12 that a publ
 
 ## Consequences
 
-- `BACKWARD_COMPATIBILITY.md` §2 records the download and feed relationship and the changelog asset. The download expects one `*.dmg` and one `*.dmg.sha256`, matched by pattern. A missing checksum hides the SHA line.
+- `BACKWARD_COMPATIBILITY.md` §2 records the download and feed relationship and the changelog asset. The download expects one `*.dmg` and one `*.dmg.sha256`, matched by pattern, on the newest published release, which is validated unconditionally: a missing or unfinished file stops a strict build and the build never falls back to an older release. A checksum file that gives no usable SHA-256 for the DMG hides the SHA line outside a strict build.
 - This replaces the ADR number "0003" that `SHAPE-v6.md:489` gave this decision.
 
 ## Open questions
 
-- **Q2.** The Beta label is settled (none, owner answer of 2026-12-19; it keeps the owner decision of 2026-11-21). Still open: which release to offer once a stable version exists. The site currently offers the newest published release with an uploaded DMG. Offering stable downloads alongside a newer beta feed changes the protected rule in BC §2 and needs an owner decision.
+- **Q2.** The Beta label is settled (none, owner answer of 2026-12-19; it keeps the owner decision of 2026-11-21). Still open: which release to offer once a stable version exists. The site offers the newest published release, which must be complete (DMG, checksum and feed), and takes the feed from the same release; it never falls back to an older one. Offering stable downloads alongside a newer beta feed changes the protected rule in BC §2 and needs an owner decision.
 - **Q1** (does the "official release" of the launch have to be stable?) is in [ADR 0010](0010-shown-as-available-and-launch-gate.md).

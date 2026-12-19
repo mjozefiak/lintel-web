@@ -260,8 +260,8 @@ export function requiredFile(release, kind) {
 
 /**
  * What is wrong with the asset list of a release, or `null`: the list itself, then each asset (see
- * `assetProblem`). Run on every release newer than the one chosen, because that is how a source
- * only release is told from one that is not finished.
+ * `assetProblem`). Run on the release chosen, the newest published one, before its files are
+ * looked for, so a malformed list or asset is named as such and not as a missing file.
  * @param {Record<string, any>} release
  */
 function assetsProblem(release) {
