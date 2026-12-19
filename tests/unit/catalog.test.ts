@@ -114,7 +114,7 @@ it('lists shipped products and published pages in llms.txt and omits all coming 
 // The explicit "replace the ban" wording is in the spec; the owner's own records are the 49 names
 // and B1. R6 also names ten competitors; that registry arrives in step 4.1, so it is not checked here.
 const modelGroups = new Set<CatalogProduct['group']>(['mac', 'acc', 'own']);
-const retiredBan = [
+const modelStems = [
   'Qwen',
   'Parakeet',
   'Whisper',
@@ -130,17 +130,28 @@ const retiredBan = [
   'OpenAI',
 ];
 
-function unshippedModelNames(
+function unshippedNames(
   text: string,
   products: readonly CatalogProduct[] = catalog,
   list: readonly Claim[] = claims,
 ): string[] {
   const escape = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const catalogued = products
-    .filter(({ group }) => modelGroups.has(group))
-    .map(({ name }) => escape(name))
-    .sort((a, b) => b.length - a.length);
-  const pattern = new RegExp(`(?<!\\w)(?:${[...catalogued, ...retiredBan].join('|')})`, 'gi');
+  const catalogued = new Map<string, string>();
+  for (const { group, route, name } of products) {
+    if (modelGroups.has(group) || route === 'coming') catalogued.set(name.toLowerCase(), name);
+  }
+  for (const [alias, name] of [
+    ['Gemini', 'Google Gemini'],
+    ['Grok', 'xAI Grok'],
+  ] as const) {
+    if (catalogued.has(name.toLowerCase())) catalogued.set(alias.toLowerCase(), name);
+  }
+  const names = [...catalogued.keys()].sort((a, b) => b.length - a.length).map(escape);
+  // Match a full catalogue name first, then check model stems inside names such as MacWhisper.
+  const wholeNames = names.length
+    ? `(?<![\\p{L}\\p{N}])(?:${names.join('|')})(?![\\p{L}\\p{N}])|`
+    : '';
+  const pattern = new RegExp(`${wholeNames}(?:${modelStems.join('|')})`, 'giu');
   const shipped = new Set(
     products
       .filter(({ id }) =>
@@ -148,20 +159,43 @@ function unshippedModelNames(
       )
       .map(({ name }) => name.toLowerCase()),
   );
-  return (text.match(pattern) ?? []).filter((name) => !shipped.has(name.toLowerCase()));
+  return (text.match(pattern) ?? []).filter((name) => {
+    const key = name.toLowerCase();
+    return !shipped.has(catalogued.get(key)?.toLowerCase() ?? key);
+  });
 }
 
-it('names no AI model or vendor in demos or page copy unless it is a shipped catalogue name', () => {
-  expect(unshippedModelNames(JSON.stringify([demos, en, pl]))).toEqual([]);
+function copyStrings(value: unknown): string[] {
+  if (typeof value === 'string') return [value];
+  if (value && typeof value === 'object') return Object.values(value).flatMap(copyStrings);
+  return [];
+}
+
+it('keeps unshipped models, vendors and coming names out of ordinary copy', () => {
+  for (const copy of copyStrings([demos, en, pl])) {
+    expect(unshippedNames(copy), copy).toEqual([]);
+  }
+});
+
+it.each([
+  ['\nClaude', 'Claude'],
+  ['_Claude_', 'Claude'],
+  ['MacWhisper', 'Whisper'],
+  ['AutoGPT', 'GPT'],
+  ['model:\tClaude', 'Claude'],
+  ['Lintel works with Obsidian.', 'Obsidian'],
+  ['Gemini and Grok', 'Gemini,Grok'],
+])('flags unshipped names in %j', (copy, names) => {
+  expect(unshippedNames(copy)).toEqual(names.split(','));
 });
 
 it('flags model names without a shipped catalogue claim, and keeps the longest catalogue name', () => {
-  expect(unshippedModelNames('Qwen3.6 and Whisper run here, says Anthropic')).toEqual([
+  expect(unshippedNames('Qwen3.6 and Whisper run here, says Anthropic')).toEqual([
     'Qwen',
     'Whisper',
     'Anthropic',
   ]);
-  expect(unshippedModelNames('MLX, Claude and ChatGPT are not shipped')).toEqual([
+  expect(unshippedNames('MLX, Claude and ChatGPT are not shipped')).toEqual([
     'MLX',
     'Claude',
     'ChatGPT',
@@ -170,13 +204,11 @@ it('flags model names without a shipped catalogue claim, and keeps the longest c
   const shipped = claims.map((claim) =>
     claim.catalogId === claude.id ? { ...claim, status: 'shipped' as const } : claim,
   );
-  expect(unshippedModelNames('Use claude or Claude Code', catalog, shipped)).toEqual([]);
-  expect(unshippedModelNames('Use Claude with GPT-4o', catalog, shipped)).toEqual(['GPT']);
-  expect(unshippedModelNames('An OpenAI-compatible endpoint')).toEqual([
-    'OpenAI-compatible endpoint',
-  ]);
+  expect(unshippedNames('Use claude or Claude Code', catalog, shipped)).toEqual([]);
+  expect(unshippedNames('Use Claude with GPT-4o', catalog, shipped)).toEqual(['GPT']);
+  expect(unshippedNames('An OpenAI-compatible endpoint')).toEqual(['OpenAI-compatible endpoint']);
   const allShipped = claims.map((claim) => ({ ...claim, status: 'shipped' as const }));
-  expect(unshippedModelNames('An OpenAI-compatible endpoint', catalog, allShipped)).toEqual([]);
+  expect(unshippedNames('An OpenAI-compatible endpoint', catalog, allShipped)).toEqual([]);
   // A name outside the catalogue never passes, whatever the claims say.
-  expect(unshippedModelNames('OpenAI and Qwen', catalog, allShipped)).toEqual(['OpenAI', 'Qwen']);
+  expect(unshippedNames('OpenAI and Qwen', catalog, allShipped)).toEqual(['OpenAI', 'Qwen']);
 });
