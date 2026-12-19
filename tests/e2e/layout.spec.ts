@@ -466,6 +466,41 @@ for (const locale of ['en', 'pl'] as const) {
   }
 }
 
+// L0 decision 2026-12-19 (look sign-off, P8 and P9): the touch targets stay 44 px, but the word "Lintel" is
+// as large as in the v7 prototype (19 px, -0.01em, `.brand`) on every width, and the footer takes the line
+// of the page (1.55, so 23.25 px at 15 px). The footer's helper colour is `text-secondary` and stays: its
+// 4.5:1 on every web background is pinned by `tests/unit/contrast.test.ts`.
+for (const locale of ['en', 'pl'] as const) {
+  test(`/${locale}/fixtures/: the wordmark and the footer text have the size and the line of the prototype`, async ({
+    page,
+  }) => {
+    await page.goto(`/${locale}/fixtures/`);
+    await page.waitForLoadState('networkidle');
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const found = await page.evaluate(() => {
+        const style = (selector: string) => {
+          const node = document.querySelector(selector)!;
+          return { css: getComputedStyle(node), box: node.getBoundingClientRect() };
+        };
+        const brand = style('.nav .brand');
+        const description = style('.foot-brand p');
+        const link = style('.foot-map a');
+        return {
+          wordmark: [brand.css.fontSize, brand.css.letterSpacing, brand.css.fontWeight],
+          target: brand.box.height,
+          description: description.css.lineHeight,
+          link: link.css.lineHeight,
+        };
+      });
+      expect(found.wordmark, `${width}px wordmark`).toEqual(['19px', '-0.19px', '700']);
+      expect(found.target, `${width}px target`).toBeGreaterThanOrEqual(44);
+      expect(found.description, `${width}px footer description`).toBe('23.25px');
+      expect(found.link, `${width}px footer link`).toBe('23.25px');
+    }
+  });
+}
+
 test('the language link leads to the other locale', async ({ page }) => {
   await page.goto('/en/');
   await page.getByRole('link', { name: 'PL, Polski' }).click();

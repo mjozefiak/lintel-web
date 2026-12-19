@@ -131,8 +131,10 @@ html {
   gap: var(--spacing-2);
   min-height: var(--size-hit-target);
   color: var(--text-primary);
-  font: var(--typography-font-weight-bold) var(--typography-style-title3-font-size) / 1
-    var(--typography-font-family-sans);
+  /* The size and the spacing of the prototype (`.brand`, 19 px): the fluid title3 grows to 21 px on a
+     desktop, and the word then stands out against the menu next to it. */
+  font: var(--typography-font-weight-bold) 1.1875rem / 1 var(--typography-font-family-sans);
+  letter-spacing: -0.01em;
   text-decoration: none;
 }
 .brand path {
@@ -456,7 +458,8 @@ a.nav-top {
   padding: calc(var(--spacing-12) + var(--spacing-2)) 0 var(--spacing-24);
   border-top: var(--border-hairline);
   font-size: var(--typography-style-callout-font-size);
-  line-height: var(--typography-style-callout-line-height);
+  /* The body's line, as in the prototype, where the footer takes the line height of the page. */
+  line-height: var(--typography-style-body-line-height);
 }
 .foot-top {
   display: grid;
