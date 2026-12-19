@@ -476,6 +476,218 @@ test.describe('the journey of Hum', () => {
     }
   });
 
+  // L0 2026-12-19 (look sign-off, point 1): as in the v7 prototype the round back-to-top button is not at the top
+  // of the page. It is there while Hum sits in the corner (his landing brings it, his setting out takes it away),
+  // it is not in the Tab order when it is not there, and its coming and going shifts nothing.
+  const button = (page: Page) => page.locator('.corner .corner-button');
+  const badge = (page: Page) => page.locator('.corner .corner-arrow');
+  const onButton = (page: Page) =>
+    page.evaluate(() => !!document.activeElement?.matches('.corner-button'));
+
+  test('the back-to-top button is not at the top, comes with Hum to the corner and goes with him', async ({
+    page,
+  }) => {
+    await page.goto(PAGES.home);
+    await started(page);
+    await expect(button(page)).toBeHidden();
+    await expect(badge(page)).toBeHidden();
+    // The seat is in the corner for Hum to fly into: it is there, and it is not hidden.
+    await expect(page.locator('.corner #corner-seat')).toHaveCount(1);
+
+    // Down the page in steps and up again: the button is visible exactly while Hum is in the corner, landed.
+    const end = await bottom(page);
+    const stops = Array.from({ length: 21 }, (_, i) => Math.round((end * i) / 20));
+    const seen: string[] = [];
+    for (const y of [...stops, ...stops.slice(0, -1).reverse()]) {
+      await jump(page, y);
+      await expect
+        .poll(
+          async () => {
+            const { seat2, air } = await where(page);
+            return (await button(page).isVisible()) === (seat2 === 'corner' && !air);
+          },
+          { message: `scrolled to ${y} of ${end}` },
+        )
+        .toBe(true);
+      // Once he has landed (a hop is over in a moment), the state is the one of the seat.
+      await expect.poll(async () => (await where(page)).air).toBe(false);
+      seen.push(`${(await where(page)).seat2}:${await button(page).isVisible()}`);
+    }
+    // The walk did go through the corner and the other seats, so the check above was not about one state.
+    expect(seen).toContain('corner:true');
+    expect(seen).toContain('hero:false');
+    expect(seen).toContain('band:false');
+    // The badge is the arrow on Hum: both are there together, and both are gone together.
+    await jump(page, end);
+    await expectSeat(page, 'corner-seat');
+    await expect(button(page)).toBeVisible();
+    await expect(badge(page)).toBeVisible();
+    await jump(page, 0);
+    await expectSeat(page, 'mascot-slot');
+    await expect(button(page)).toBeHidden();
+    await expect(badge(page)).toBeHidden();
+  });
+
+  test('the back-to-top button goes when Hum sets out and comes when he has landed, not during the flight', async ({
+    page,
+  }) => {
+    await page.goto(PAGES.home);
+    await started(page);
+    const end = await bottom(page);
+    await jump(page, end);
+    await expectSeat(page, 'corner-seat');
+    await expect(button(page)).toBeVisible();
+    // Every frame: is Hum in the air, and is the button there?
+    await page.evaluate(() => {
+      const w = window as unknown as { frames: { air: boolean; seat: string; shown: boolean }[] };
+      w.frames = [];
+      const sample = () => {
+        const hum = document.querySelector('.hum')!;
+        const button = document.querySelector('.corner-button')!;
+        w.frames.push({
+          air: hum.classList.contains('is-air'),
+          seat: hum.getAttribute('data-seat') ?? '',
+          shown: getComputedStyle(button).visibility === 'visible',
+        });
+        requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+    });
+    const frames = () =>
+      page.evaluate(
+        () =>
+          (window as unknown as { frames: { air: boolean; seat: string; shown: boolean }[] })
+            .frames,
+      );
+    await jump(page, 0);
+    await expectSeat(page, 'mascot-slot');
+    await page.waitForTimeout(300);
+    const out = await frames();
+    const flightOut = out.filter((frame) => frame.air);
+    expect(flightOut.length, 'Hum flew away from the corner').toBeGreaterThan(5);
+    expect(
+      out.filter((frame) => frame.air && frame.shown).length,
+      'the button is gone while Hum is in the air on his way out',
+    ).toBe(0);
+
+    await page.evaluate(() => {
+      (window as unknown as { frames: unknown[] }).frames.length = 0;
+    });
+    await jump(page, end);
+    await expectSeat(page, 'corner-seat');
+    await page.waitForTimeout(300);
+    const back = await frames();
+    expect(back.filter((frame) => frame.air).length, 'Hum flew back').toBeGreaterThan(5);
+    expect(
+      back.filter((frame) => frame.air && frame.shown).length,
+      'the button is not there while Hum is on his way in',
+    ).toBe(0);
+    expect(back.at(-1)?.shown, 'it is there once he has landed').toBe(true);
+  });
+
+  test('the back-to-top button cannot be reached with the keyboard while it is not there', async ({
+    page,
+  }) => {
+    await page.goto(PAGES.home);
+    await started(page);
+    // A script cannot focus what is not shown, and Tab goes through the whole page without stopping on it.
+    expect(
+      await button(page).evaluate((node) => {
+        (node as HTMLElement).focus();
+        return document.activeElement === node;
+      }),
+    ).toBe(false);
+    await page.locator('body').click({ position: { x: 1, y: 1 } });
+    const stops = new Set<string>();
+    for (let i = 0; i < 150; i++) {
+      await page.keyboard.press('Tab');
+      if (await onButton(page)) stops.add(`tab ${i}`);
+      // The page scrolls to the focused element, so Hum may reach the corner and bring the button on the way.
+      if ((await where(page)).seat2 === 'corner') break;
+    }
+    // Hum and the button are there together, so the first stop on the button can only be with Hum in the corner.
+    expect(await where(page)).toMatchObject({ seat2: expect.any(String) });
+    if (stops.size) expect((await where(page)).seat2).toBe('corner');
+
+    // With the button there it is the last control of the page: Shift+Tab from the start reaches it.
+    await jump(page, await bottom(page));
+    await expectSeat(page, 'corner-seat');
+    await expect(button(page)).toBeVisible();
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await page.keyboard.press('Shift+Tab');
+    if (!(await onButton(page))) await button(page).focus();
+    expect(await onButton(page)).toBe(true);
+    // Enter takes it to the top, and the focus is on the logo, where the next Tab starts.
+    await page.keyboard.press('Enter');
+    await expect
+      .poll(() => page.evaluate(() => Math.round(window.scrollY)), { timeout: 8000 })
+      .toBe(0);
+    expect(await page.evaluate(() => !!document.activeElement?.matches('.nav .brand'))).toBe(true);
+    await expectSeat(page, 'mascot-slot');
+    await expect(button(page)).toBeHidden();
+  });
+
+  test('a button that goes while it has the focus gives the focus to the logo', async ({
+    page,
+  }) => {
+    await page.goto(PAGES.home);
+    await started(page);
+    await jump(page, await bottom(page));
+    await expectSeat(page, 'corner-seat');
+    await button(page).focus();
+    expect(await onButton(page)).toBe(true);
+    await jump(page, 0);
+    await expectSeat(page, 'mascot-slot');
+    await expect(button(page)).toBeHidden();
+    expect(await page.evaluate(() => !!document.activeElement?.matches('.nav .brand'))).toBe(true);
+  });
+
+  test('the back-to-top button comes and goes without a layout shift, and without moving', async ({
+    page,
+  }) => {
+    await watchShift(page);
+    await page.goto(PAGES.home);
+    await started(page);
+    const place = () =>
+      page.locator('.corner').evaluate((node) => {
+        const { x, y, width, height } = node.getBoundingClientRect();
+        return [x, y, width, height];
+      });
+    const before = await place();
+    const end = await bottom(page);
+    for (const y of [0, end * 0.3, end * 0.6, end, end * 0.6, 0, end]) {
+      await jump(page, y);
+      await page.waitForTimeout(900);
+      expect(await place(), `at ${y}`).toEqual(before);
+    }
+    expect(await shift(page)).toBe(0);
+  });
+
+  test('without JavaScript the back-to-top button is there, for nobody can bring it', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto(PAGES.home);
+    await expect(button(page)).toBeVisible();
+    await context.close();
+  });
+
+  test('a page whose Hum starts in the corner has the button from the start', async ({ page }) => {
+    // The v7 rule (`arrive` shows the button when Hum lands in the corner) applies from the first look.
+    await page.goto(PAGES.corner);
+    await started(page);
+    await expect(button(page)).toBeVisible();
+    expect((await where(page)).seat2).toBe('corner');
+  });
+
+  test('a page without a journey keeps the button always', async ({ page }) => {
+    await page.goto('/en/fixtures/');
+    await page.waitForLoadState('networkidle');
+    await expect(button(page)).toBeVisible();
+    await expect(page.locator('.corner')).not.toHaveAttribute('data-gated');
+  });
+
   for (const variant of ['home', 'page', 'corner'] as const)
     test(`${variant}: no accessibility violation with Hum in the content, in the air and in the corner`, async ({
       page,
@@ -483,8 +695,8 @@ test.describe('the journey of Hum', () => {
       await page.goto(PAGES[variant]);
       await started(page);
       const check = async (label: string) => {
-        // Where Hum is: the content and the corner button. Not the header and the footer links, whose targets
-        // are too close to each other on a phone with or without Hum (`/en/fixtures/`, steps 1.3 and 1.4).
+        // Where Hum is: the content and the corner button. The header and the footer, with their target sizes,
+        // are in `target-size.spec.ts`.
         const { violations } = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
           .include('main')

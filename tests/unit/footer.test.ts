@@ -92,6 +92,12 @@ describe.each(locales)('the footer in %s', (locale) => {
     expect(html).toMatch(/<div id="corner-seat"[^>]* aria-hidden="true"><\/div>/);
   });
 
+  it('waits with the back-to-top button for Hum only on a page with a journey (L0 2026-12-19)', () => {
+    // Rendered by the server, so that the button is not there before the script: it comes with Hum's landing.
+    expect(footer(locale, 'home')).not.toContain('data-gated');
+    expect(footer(locale, 'home', { journey: true })).toMatch(/<div class="corner" data-gated=""/);
+  });
+
   it('uses each id once, every reference leads to one, and no markup has a style', () => {
     const html = footer(locale, 'home', whole);
     const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]);

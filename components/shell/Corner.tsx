@@ -23,8 +23,20 @@ export function TopLink(link: Omit<ComponentProps<'a'>, 'href' | 'onClick'>) {
  * The seat is empty unless the page puts Hum in it from the start (`seat`). Focus scrolls clear of the button
  * (`scroll-padding-bottom` in `styles/shell.css`). When the page is then scrolled until the button would
  * cover the element with the focus, the button steps aside.
+ *
+ * `gated` is for a page with a journey of Hum: as in the v7 prototype the button (and its badge) is there only
+ * while Hum sits in the corner, so not at the top of the page. The journey brings it (`data-shown`), and
+ * without a script (or without the journey) it is always there.
  */
-export function Corner({ label, seat }: { label: string; seat?: ReactNode }) {
+export function Corner({
+  label,
+  seat,
+  gated,
+}: {
+  label: string;
+  seat?: ReactNode;
+  gated?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const corner = ref.current;
@@ -57,7 +69,7 @@ export function Corner({ label, seat }: { label: string; seat?: ReactNode }) {
     };
   }, []);
   return (
-    <div className="corner" ref={ref}>
+    <div className="corner" ref={ref} data-gated={gated ? '' : undefined}>
       <TopLink className="corner-button" aria-label={label} />
       <div id="corner-seat" className="corner-seat" aria-hidden="true">
         {seat}

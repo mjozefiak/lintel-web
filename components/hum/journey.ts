@@ -298,6 +298,8 @@ export function startJourney(hum: HTMLElement): Journey | null {
   const svg = hum.querySelector<SVGSVGElement>('.mx-hum');
   const homeState = (svg?.dataset.state ?? 'idle') as HumState;
   const root = document.documentElement;
+  /** The back-to-top button of a page whose journey it waits for (`gated` in `Corner.tsx`), if there is one. */
+  const corner = document.querySelector<HTMLElement>('.corner[data-gated]');
   const listeners = new Set<() => void>();
   const stops: Array<() => void> = [];
 
@@ -366,6 +368,18 @@ export function startJourney(hum: HTMLElement): Journey | null {
     return { box, own: !!element.closest('.corner') };
   }
 
+  /**
+   * As in the v7 prototype the button is there while Hum sits in the corner, and not before (`.corner[data-gated]`
+   * in `styles/shell.css`). It is not in the Tab order while it is gone, so a button that goes while it has the
+   * focus gives the focus to the logo, where the next Tab starts, as the button itself does when it is pressed.
+   */
+  function showCorner(shown: boolean) {
+    if (!corner || corner.hasAttribute('data-shown') === shown) return;
+    corner.toggleAttribute('data-shown', shown);
+    if (!shown && corner.contains(document.activeElement))
+      document.querySelector<HTMLElement>('.nav .brand')?.focus({ preventScroll: true });
+  }
+
   /** The hop is over, or cancelled: Hum is in its seat. */
   function settle() {
     hopping = false;
@@ -385,6 +399,8 @@ export function startJourney(hum: HTMLElement): Journey | null {
     pose(stateIn(place));
     // In the band Hum's mouth follows the band, which starts at silence.
     engine?.setLevel(place === 'band' ? 0 : null);
+    // The button comes with Hum's landing in the corner (and goes when he sets out: `go`).
+    showCorner(place === 'corner');
     tell();
   }
 
@@ -397,7 +413,10 @@ export function startJourney(hum: HTMLElement): Journey | null {
     // the next look (the focus moves, the page scrolls) tries again.
     if (flightFor(focused(), next, target.getBoundingClientRect(), []) === 'stay') return;
     if (place === 'band') getHum()?.setLevel(null);
-    if (place === 'corner') endGoing();
+    if (place === 'corner') {
+      endGoing();
+      showCorner(false);
+    }
     settle();
     place = next;
     hum.dataset.seat = next;
@@ -529,6 +548,8 @@ export function startJourney(hum: HTMLElement): Journey | null {
       clearTimeout(goingTimer);
       settle();
       delete hum.dataset.seat;
+      // Nobody is left to bring the button.
+      corner?.setAttribute('data-shown', '');
       // React put Hum where it was rendered, and will look for it there.
       find(home)?.append(hum);
       pose(homeState);
@@ -538,6 +559,8 @@ export function startJourney(hum: HTMLElement): Journey | null {
     },
   };
   hum.dataset.seat = home;
+  // A page that starts with Hum in the corner has the button from the start.
+  showCorner(home === 'corner');
   publish(journey);
   // The page may have been opened scrolled: Hum goes to its seat at once, without a hop.
   const first = want();

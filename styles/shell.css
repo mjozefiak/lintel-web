@@ -565,6 +565,24 @@ a.nav-top {
   opacity: 0;
   pointer-events: none;
 }
+/* On a page with a journey of Hum the button is there only while Hum sits in the corner, as in the v7 prototype
+   (`.totop[hidden]`, which goes at once and comes with a fade, `tt-in`): `journey.ts` sets `data-shown` when he
+   lands and takes it off when he sets out. `visibility` takes it out of the Tab order as well as out of sight.
+   The seat is not hidden, for Hum flies into it. Nothing moves, so nothing shifts. Without a script the button
+   is always there. */
+@media (scripting: enabled) {
+  .corner[data-gated]:not([data-shown]) :is(.corner-button, .corner-arrow) {
+    visibility: hidden;
+  }
+  .corner[data-gated][data-shown] :is(.corner-button, .corner-arrow) {
+    animation: corner-in var(--motion-duration-base) var(--motion-easing-ease-out);
+  }
+}
+@keyframes corner-in {
+  from {
+    opacity: 0;
+  }
+}
 .corner-button,
 .corner-seat,
 .corner-arrow {

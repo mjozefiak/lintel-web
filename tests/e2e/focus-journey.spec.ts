@@ -103,6 +103,9 @@ const toBlock = (page: Page, block: string, at: 'center' | 'start' = 'center') =
 const active = (page: Page) =>
   page.evaluate(() => document.activeElement?.id || document.activeElement?.tagName || '');
 
+const onLogo = (page: Page) =>
+  page.evaluate(() => !!document.activeElement?.matches('.nav .brand'));
+
 type Place = { x: number; y: number; size: number };
 
 /**
@@ -293,17 +296,27 @@ test.describe('Hum never covers a focused control (R18)', () => {
     await expect(page.locator('.corner')).not.toHaveAttribute('data-away');
     await expect(page.locator('#corner-seat .hum')).toHaveCount(1);
 
-    // To the top: Hum flies off, and flies back when the page is at the end again, with the focus on the button.
+    // To the top: Hum leaves. As in v7 the button goes with him, and since a button that is gone cannot hold the
+    // focus, the focus goes to the logo, where the next Tab starts. R18 then holds for the logo: Hum does not fly
+    // over it or land on it (he may be there at once instead of flying, as his path may lead across the logo).
+    // He comes back when the page is at the end again, and the button with him; the focus stays on the logo.
     await reset(page);
     await jump(page, 0);
     await expectSeat(page, 'mascot-slot');
-    expect((await seen(page)).air, 'Hum flies away from the button').toBeGreaterThan(20);
+    await expect(page.locator('.corner-button')).toBeHidden();
+    expect(await onLogo(page)).toBe(true);
+    let now = await seen(page);
+    expect(now.overAir, 'Hum does not cover the logo in the air').toBe(0);
+    expect(now.overSeat, 'nor in his seat').toBe(0);
     await reset(page);
     await jump(page, end);
     await expectSeat(page, 'corner-seat');
-    expect((await seen(page)).air, 'and comes back to it').toBeGreaterThan(20);
+    await expect(page.locator('.corner-button')).toBeVisible();
     await expect(page.locator('.corner')).not.toHaveAttribute('data-away');
-    expect(await page.evaluate(() => !!document.activeElement?.closest('.corner'))).toBe(true);
+    expect(await onLogo(page)).toBe(true);
+    now = await seen(page);
+    expect(now.overAir).toBe(0);
+    expect(now.overSeat).toBe(0);
   });
 
   test('the corner steps aside from a control it would cover, and Hum goes with it', async ({

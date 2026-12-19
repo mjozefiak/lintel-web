@@ -135,6 +135,7 @@ function JourneyPage({ locale, variant }: { locale: Locale; variant: JourneyVari
         page="legal"
         columns={footer}
         cornerSeat={variant === 'corner' ? <CornerHum state="idle" /> : undefined}
+        journey
       />
       <Boot />
     </>
