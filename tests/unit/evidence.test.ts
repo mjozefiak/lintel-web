@@ -9,6 +9,7 @@ import { fromSnapshot } from '@/lib/release';
 import { readSelection } from '@/scripts/lib/selection.mjs';
 import { writeSelection } from '@/scripts/lib/lookup.mjs';
 import { loadClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
+import { siteEvidenceReport } from '@/scripts/lib/site-evidence.mjs';
 import {
   appTest,
   badEvidence,
@@ -276,267 +277,174 @@ it('binds exact site content and rejects a different content fragment', async ()
   }
 });
 
-it('accepts a site test only in a file that never skips or conditionally registers tests', async () => {
-  const id = 'discovery-brand';
-  const smoke = await readFile('tests/e2e/smoke.spec.ts', 'utf8');
-  const unsupported = (claim: string) =>
-    `unsupported test form for ${claim}: write it as test("title [${claim}]", async () => {...}) directly in the file or inside a plain describe, not in a loop; skip, fixme, todo, only, fail and local imports may not appear anywhere in the evidence file`;
-  const cases = [
-    {
-      name: 'real smoke.spec.ts',
-      file: 'tests/e2e/smoke.spec.ts',
-      source: smoke,
-      claimId: 'site-no-trackers',
-      title: 'sets no cookies',
-      expected: true,
-    },
-    {
-      name: 'for of + test.describe',
-      file: 'tests/e2e/loop.spec.ts',
-      source: `for (const locale of ['en', 'pl']) {
-        test.describe(\`/\${locale}/\`, () => {
-          test('for of + test.describe [${id}]', async ({ page }) => { await page.goto('/'); });
-        });
-      }`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'for of over an empty list',
-      source: `for (const page of ['en'].filter((p) => p === 'de')) test('for of over an empty list [${id}]', () => {});`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'imported hook',
-      source: `import { guard } from '../support/guard';
-      test.beforeEach(guard);
-      test('imported hook [${id}]', async () => {});`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'imported test',
-      source: `import { test } from '@/tests/support/fixtures';
-      test('imported test [${id}]', async () => {});`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'package import',
-      source: `import { test } from '@playwright/test';
-      test('package import [${id}]', async () => {});`,
-      expected: true,
-    },
-    { name: 'plain it', source: `it('plain it [${id}]', () => {});`, expected: true },
-    { name: 'plain test', source: `test('plain test [${id}]', async () => {});`, expected: true },
-    {
-      name: 'function expression',
-      source: `test('function expression [${id}]', function () {});`,
-      expected: true,
-    },
-    {
-      name: 'plain describe',
-      source: `describe('outer', () => it('plain describe [${id}]', () => {}));`,
-      expected: true,
-    },
-    {
-      name: 'test.describe',
-      source: `test.describe('outer', () => { test('test.describe [${id}]', async ({ page }) => {}); });`,
-      expected: true,
-    },
-    {
-      name: 'nested describes',
-      source: `describe('outer', () => test.describe('inner', () => it('nested describes [${id}]', () => {})));`,
-      expected: true,
-    },
-    {
-      name: 'sibling case',
-      source: `describe('group', () => { it('sibling', () => {}); test('sibling case [${id}]', () => {}); });`,
-      expected: true,
-    },
-    {
-      name: 'body slow',
-      source: `test('body slow [${id}]', async () => { test.slow(); });`,
-      expected: true,
-    },
-    {
-      name: 'file test.skip(fn, opis)',
-      source: `test.skip(({ page }) => !!page, 'opis');
-      test('file test.skip(fn, opis) [${id}]', async () => {});`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'file test.skip(condition, opis)',
-      source: `test.skip(process.env.CI, 'opis');
-      test('file test.skip(condition, opis) [${id}]', async () => {});`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'file test.skip()',
-      source: `test.skip();
-      test('file test.skip() [${id}]', async () => {});`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'file test.fixme()',
-      source: `test.fixme();
-      test('file test.fixme() [${id}]', async () => {});`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'body test.fail',
-      source: `test('body test.fail [${id}]', async () => { test.fail(); });`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'file test.beforeEach(test.skip)',
-      source: `test.beforeEach(() => test.skip());
-      test('file test.beforeEach(test.skip) [${id}]', async () => {});`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'file beforeEach ctx.skip',
-      source: `beforeEach((ctx) => { ctx.skip(); });
-      it('file beforeEach ctx.skip [${id}]', () => {});`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'info.skip',
-      source: `test('info.skip [${id}]', async ({ page }, info) => { info.skip(); });`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'body testInfo.skip',
-      source: `test('body testInfo.skip [${id}]', async ({ page }, testInfo) => { testInfo.skip(); });`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'body test.info().fixme',
-      source: `test('body test.info().fixme [${id}]', async () => { test.info().fixme(); });`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'if test',
-      source: `const w = true;
-      if (w) test('if test [${id}]', () => {});`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'if describe',
-      source: `const w = true;
-      if (w) describe('group', () => { it('if describe [${id}]', () => {}); });`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'and test',
-      source: `const w = true;
-      w && test('and test [${id}]', () => {});`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'it options',
-      source: `it('it options [${id}]', { skip: true }, () => {});`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'test options',
-      source: `test('test options [${id}]', { tag: '@slow' }, () => {});`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'describe options',
-      source: `describe('group', { skip: true }, () => { test('describe options [${id}]', () => {}); });`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'conditional alias',
-      source: `const d = process.env.CI ? describe : describe.skip;
-      d('group', () => { it('conditional alias [${id}]', () => {}); });`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'describe skipIf',
-      source: `describe.skipIf(!process.env.CI)('group', () => { test('describe skipIf [${id}]', () => {}); });`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'test skip',
-      source: `test.skip('test skip [${id}]', () => {});`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'it each',
-      source: `it.each([1])('it each [${id}]', () => {});`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'describe serial',
-      source: `test.describe.serial('group', () => { test('describe serial [${id}]', () => {}); });`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'unknown wrapper',
-      source: `runTest(() => test('unknown wrapper [${id}]', () => {}));`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'group skip call',
-      source: `test.describe('group', () => { test.skip(); test('group skip call [${id}]', () => {}); });`,
-      expected: 'unsupported',
-    },
-    {
-      name: 'group hook skip',
-      source: `test.describe('group', () => {
-        test.beforeEach(() => test.skip());
-        test('group hook skip [${id}]', () => {});
-      });`,
-      expected: 'unsupported',
-    },
-    { name: 'missing body', source: `it('missing body [${id}]');`, expected: 'unsupported' },
-    {
-      name: 'suite name',
-      source: `describe('suite name [${id}]', () => {});`,
-      expected: 'unsupported',
-    },
-    { name: 'comment', source: `// it('comment [${id}]', () => {});`, expected: 'missing' },
-  ] satisfies {
-    name: string;
-    source: string;
-    expected: true | 'unsupported' | 'missing';
-    file?: string;
-    claimId?: string;
-    title?: string;
-  }[];
-  const root = await mkdtemp(join(tmpdir(), 'lintel-claim-test-'));
-  const meta = [];
-  const records = [];
-  for (const [index, entry] of cases.entries()) {
-    const claimId = entry.claimId ?? id;
-    const title = entry.title ?? entry.name;
-    const file = entry.file ?? `tests/unit/case-${index}.test.ts`;
-    await mkdir(join(root, dirname(file)), { recursive: true });
-    await writeFile(join(root, file), entry.source);
-    meta.push({ ...entry, file, title });
-    records.push({
-      id: claimId,
-      subject: 'site' as const,
-      verifiedIn: `site | test: ${file} :: "${title} [${claimId}]"`,
-    });
+const siteCommit = 'a'.repeat(40);
+const siteProof = 'site | test: tests/e2e/smoke.spec.ts :: "sets no cookies [site-no-trackers]"';
+const siteClaim = { id: 'site-no-trackers', subject: 'site' as const, verifiedIn: siteProof };
+
+type SampleTest = {
+  projectName?: string;
+  status?: string;
+  expectedStatus?: string;
+  annotations?: unknown[];
+  results?: { status: string }[];
+};
+const passing = (overrides: SampleTest = {}) => ({
+  projectName: 'desktop',
+  status: 'expected',
+  expectedStatus: 'passed',
+  annotations: [],
+  results: [{ status: 'passed' }],
+  ...overrides,
+});
+const sampleSpec = (title: string, tests: unknown[] = [passing()]) => ({ title, ok: true, tests });
+const sampleReport = (specs: unknown[], commit: string | null = siteCommit) =>
+  JSON.stringify({
+    config: { rootDir: '/repo', metadata: commit === null ? {} : { commit } },
+    suites: [{ title: 'smoke.spec.ts', suites: [{ title: '/en/', specs }] }],
+    errors: [],
+    stats: {},
+  });
+
+async function verifySiteReport(raw: string | undefined, env: Record<string, string> = {}) {
+  const root = await mkdtemp(join(tmpdir(), 'lintel-site-report-'));
+  if (raw !== undefined) {
+    await mkdir(join(root, dirname(siteEvidenceReport)), { recursive: true });
+    await writeFile(join(root, siteEvidenceReport), raw);
   }
   const cwd = vi.spyOn(process, 'cwd').mockReturnValue(root);
   try {
-    const context = await loadClaimEvidence({}, { records });
-    for (const [index, entry] of meta.entries()) {
-      const record = records[index]!;
-      const claim = { id: entry.claimId ?? id, subject: 'site' as const };
-      expect(verifyEvidence(record.verifiedIn, context, claim), entry.name).toBe(
-        entry.expected === true
-          ? null
-          : entry.expected === 'missing'
-            ? `no site-test ${entry.file} for site`
-            : unsupported(claim.id),
-      );
-    }
+    const context = await loadClaimEvidence(
+      { GITHUB_SHA: siteCommit, ...env },
+      { records: [siteClaim] },
+    );
+    return verifyEvidence(siteProof, context, siteClaim);
   } finally {
     cwd.mockRestore();
   }
+}
+
+it('accepts a site test whose full title carries the claim tag and passed in the report of this commit', async () => {
+  expect(
+    await verifySiteReport(sampleReport([sampleSpec('sets no cookies [site-no-trackers]')])),
+  ).toBeNull();
+  expect(
+    await verifySiteReport(
+      sampleReport([
+        sampleSpec('sets no cookies [site-no-trackers]', [
+          passing({ projectName: 'desktop' }),
+          passing({ projectName: 'mobile' }),
+        ]),
+      ]),
+    ),
+  ).toBeNull();
+});
+
+// Each fixture changes one field of a passing report, so the matching guard is the only rejection.
+it.each([
+  ['missing report', undefined, 'no test report'],
+  ['corrupt JSON', '{"config":', 'not valid JSON'],
+  [
+    'report from another commit',
+    sampleReport([sampleSpec('sets no cookies [site-no-trackers]')], 'b'.repeat(40)),
+    'is for commit',
+  ],
+  [
+    'missing commit metadata',
+    sampleReport([sampleSpec('sets no cookies [site-no-trackers]')], null),
+    'names no commit',
+  ],
+  [
+    'no matching test',
+    sampleReport([sampleSpec('sets no cookies')]),
+    'no test titled with [site-no-trackers]',
+  ],
+  [
+    'test tagged for another claim',
+    sampleReport([sampleSpec('sets no cookies [other-claim]')]),
+    'no test titled with [site-no-trackers]',
+  ],
+  [
+    'skipped test',
+    sampleReport([
+      sampleSpec('sets no cookies [site-no-trackers]', [passing({ status: 'skipped' })]),
+    ]),
+    'skipped',
+  ],
+  [
+    'skip annotation',
+    sampleReport([
+      sampleSpec('sets no cookies [site-no-trackers]', [
+        passing({ annotations: [{ type: 'skip', description: 'later' }] }),
+      ]),
+    ]),
+    'annotation skip',
+  ],
+  [
+    'fixme annotation',
+    sampleReport([
+      sampleSpec('sets no cookies [site-no-trackers]', [
+        passing({ annotations: [{ type: 'fixme' }] }),
+      ]),
+    ]),
+    'annotation fixme',
+  ],
+  [
+    'expected failure',
+    sampleReport([
+      sampleSpec('sets no cookies [site-no-trackers]', [passing({ expectedStatus: 'failed' })]),
+    ]),
+    'expected failure',
+  ],
+  [
+    'flaky test',
+    sampleReport([
+      sampleSpec('sets no cookies [site-no-trackers]', [
+        passing({ status: 'flaky', results: [{ status: 'failed' }, { status: 'passed' }] }),
+      ]),
+    ]),
+    'flaky (passed on retry)',
+  ],
+  [
+    'failed test',
+    sampleReport([
+      sampleSpec('sets no cookies [site-no-trackers]', [
+        passing({ results: [{ status: 'failed' }] }),
+      ]),
+    ]),
+    'last result failed',
+  ],
+  [
+    'timed out test',
+    sampleReport([
+      sampleSpec('sets no cookies [site-no-trackers]', [
+        passing({ results: [{ status: 'timedOut' }] }),
+      ]),
+    ]),
+    'last result timedOut',
+  ],
+  [
+    'interrupted test',
+    sampleReport([
+      sampleSpec('sets no cookies [site-no-trackers]', [
+        passing({ results: [{ status: 'interrupted' }] }),
+      ]),
+    ]),
+    'last result interrupted',
+  ],
+  [
+    'passing in one browser and skipped in another',
+    sampleReport([
+      sampleSpec('sets no cookies [site-no-trackers]', [
+        passing({ projectName: 'desktop' }),
+        passing({ projectName: 'webkit', status: 'skipped' }),
+      ]),
+    ]),
+    'skipped',
+  ],
+] as const)('rejects site evidence: %s', async (_name, raw, reason) => {
+  const result = await verifySiteReport(raw);
+  expect(result).toContain(reason);
+  expect(result).toContain('pnpm test:e2e');
 });
 
 it.each(['2099-12-18T10:00:00Z', '2026-02-31T10:00:00Z'])(

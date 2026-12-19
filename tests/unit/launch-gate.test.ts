@@ -1,9 +1,13 @@
 import { spawnSync } from 'node:child_process';
-import { describe, expect, it } from 'vitest';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { describe, expect, it, vi } from 'vitest';
 import { catalog, catalogClaim, type CatalogProduct } from '@/content/catalog';
 import { productClaims } from '@/content/claims';
 import { badEvidence, testProof, manualProof, verification } from './evidence-fixture';
 import { loadClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
+import { siteEvidenceReport } from '@/scripts/lib/site-evidence.mjs';
 import { en } from '@/content/en';
 import { launchIssues, overdueFacts } from '../../scripts/launch-gate.mjs';
 
@@ -259,32 +263,70 @@ describe('launch gate', () => {
     expect(launchIssues({ ...ready, claims: [claim] })).toEqual([]);
   });
 
-  it('requires site evidence to name the real test and bind it to the claim', async () => {
+  it('requires a passing site test report for the same commit as site evidence', async () => {
     const site = productClaims.find(({ id }) => id === 'site-no-trackers')!;
     const checked = { ...site, status: 'shipped' } as const;
-    const invalid = [
-      { ...checked, verifiedIn: 'site | test: tests/unit/ranker.test.ts :: "x"' },
-      {
-        ...checked,
-        verifiedIn: 'site | test: tests/unit/ranker.test.ts :: "folds diacritics and the Polish ł"',
-      },
-      {
-        ...checked,
-        verifiedIn: 'site | test: tests/fixtures/ranker.test.ts :: "example [site-no-trackers]"',
-      },
-      {
-        ...checked,
-        verifiedIn: 'site | test: tests/e2e/missing.spec.ts :: "example [site-no-trackers]"',
-      },
-    ];
-    const local = await loadClaimEvidence({}, { records: [checked, ...invalid] });
-    expect(launchIssues({ ...ready, claims: [checked], verification: local })).toEqual([]);
-    for (const claim of invalid) {
-      expect(
-        launchIssues({ ...ready, claims: [claim], verification: local }),
-        claim.verifiedIn,
-      ).toHaveLength(1);
+    const commit = 'a'.repeat(40);
+    const sample = (status: string, sha = commit) =>
+      JSON.stringify({
+        config: { metadata: { commit: sha } },
+        suites: [
+          {
+            title: 'smoke.spec.ts',
+            specs: [
+              {
+                title: 'sets no cookies [site-no-trackers]',
+                tests: [
+                  {
+                    projectName: 'desktop',
+                    status,
+                    expectedStatus: 'passed',
+                    annotations: [],
+                    results: [{ status: 'passed' }],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      });
+    async function verificationFor(report: string | undefined, sha = commit) {
+      const root = await mkdtemp(join(tmpdir(), 'lintel-gate-site-'));
+      if (report !== undefined) {
+        await mkdir(join(root, dirname(siteEvidenceReport)), { recursive: true });
+        await writeFile(join(root, siteEvidenceReport), report);
+      }
+      const cwd = vi.spyOn(process, 'cwd').mockReturnValue(root);
+      try {
+        return await loadClaimEvidence({ GITHUB_SHA: sha }, { records: [checked] });
+      } finally {
+        cwd.mockRestore();
+      }
     }
+    expect(
+      launchIssues({
+        ...ready,
+        claims: [checked],
+        verification: await verificationFor(sample('expected')),
+      }),
+    ).toEqual([]);
+    expect(
+      launchIssues({ ...ready, claims: [checked], verification: await verificationFor(undefined) }),
+    ).toEqual([expect.stringContaining('no test report')]);
+    expect(
+      launchIssues({
+        ...ready,
+        claims: [checked],
+        verification: await verificationFor(sample('expected'), 'b'.repeat(40)),
+      }),
+    ).toEqual([expect.stringContaining('is for commit')]);
+    expect(
+      launchIssues({
+        ...ready,
+        claims: [checked],
+        verification: await verificationFor(sample('skipped')),
+      }),
+    ).toEqual([expect.stringContaining('skipped')]);
   });
 
   it('fails the gate when one of the three call-capture names is marked shipped without proof', () => {
