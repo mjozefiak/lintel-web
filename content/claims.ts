@@ -96,6 +96,8 @@ export const productClaims: readonly Claim[] = [
       'demos.notes',
       'demos.revisedDue',
       'demos.revisedHistory',
+      'demos.ui.saveMd',
+      'demos.ui.regenerate',
     ],
     items: [1],
     source: 'PR #56 (Notes workspace), .ai/specs/2026-11-04-notes-workspace.md',
@@ -120,6 +122,7 @@ export const productClaims: readonly Claim[] = [
       'demos.record.writing',
       'demos.record.model',
       'demos.record.path',
+      'demos.ui.modelReady',
     ],
     source:
       'app repo .ai/specs/2026-11-03-meeting-notes.md, steps 1.4 and 1.10 (Meetings not registered yet)',
@@ -150,6 +153,7 @@ export const productClaims: readonly Claim[] = [
       'faq.items',
       'demos.ui.agentRule',
       'demos.ui.skipped',
+      'demos.ui.report.base',
     ],
     items: [2],
     source:
