@@ -129,22 +129,17 @@ export function htmlText(html: string, path: string, locale: Locale, includeBody
 export function visibleHtmlText(html: string): string[] {
   const body = withoutRawText(html).match(/<body\b[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? '';
   const labels: string[] = [];
-  const spanBreaks: string[] = [];
   const text = body.replace(tags, (_, close: string, name: string, raw: string) => {
     const values = close ? {} : attributes(raw);
     for (const [attribute, value] of Object.entries(values)) {
       if (/^(?:title|alt|placeholder|aria-(?:label|description))$/.test(attribute))
         labels.push(value);
     }
-    const tag = name.toLowerCase();
-    if (tag === 'span') {
-      if (close) return spanBreaks.pop() ?? '\n';
-      // Styled spans can form separate layout boxes, such as adjacent labels in the notes demo.
-      const separator = values.class ? '\n' : '';
-      spanBreaks.push(separator);
-      return separator;
-    }
-    return /^(?:b|em|i|small|strong|wbr)$/.test(tag) ? '' : '\n';
+    return /^(?:span|em|strong|a|b|i|u|mark|small|sub|sup|code|abbr|cite|kbd|q|s|bdi|bdo|data|time|var|samp|label|wbr)$/i.test(
+      name,
+    )
+      ? ''
+      : '\n';
   });
   return [...text.split('\n').map(decodeHtml), ...labels];
 }

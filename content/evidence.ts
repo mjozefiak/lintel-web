@@ -145,13 +145,13 @@ export function manualTrialEntries(
       else if (validDate(date!, today)) entries.set(id!, release!);
       seen.add(id!);
     } else {
-      const delimiter = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
-      if (!comment && delimiter) {
-        const [, marks, rest] = delimiter;
-        if (!fence) fence = marks;
-        else if (marks![0] === fence[0] && marks!.length >= fence.length && !rest!.trim())
+      const [, marks, rest = ''] = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line) ?? [];
+      if (fence) {
+        if (marks && marks[0] === fence[0] && marks.length >= fence.length && /^[ \t]*$/.test(rest))
           fence = undefined;
-      } else if (!fence) {
+      } else if (!comment && marks && (marks[0] === '~' || !rest.includes('`'))) {
+        fence = marks;
+      } else {
         for (const [marker] of line.matchAll(/<!--|-->/g)) comment = marker === '<!--';
       }
     }

@@ -72,18 +72,55 @@ async function siteReferences(root, references) {
   return (ref, id) => results.get(JSON.stringify([ref.kind, ref.value, ref.fragment, id]));
 }
 
+function testCall(ts, expression) {
+  if (
+    ts.isCallExpression(expression) &&
+    ts.isPropertyAccessExpression(expression.expression) &&
+    expression.expression.name.text === 'each'
+  )
+    expression = expression.expression.expression;
+
+  const modifiers = [];
+  while (ts.isPropertyAccessExpression(expression)) {
+    modifiers.unshift(expression.name.text);
+    expression = expression.expression;
+  }
+  if (!ts.isIdentifier(expression)) return;
+  const name = expression.text;
+  if (name === 'test' && modifiers[0] === 'describe') return ['describe', ...modifiers.slice(1)];
+  return [name, ...modifiers];
+}
+
 function hasTestTitle(ts, filename, source, title) {
   const ast = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true);
   function visit(node) {
-    if (
-      ts.isCallExpression(node) &&
-      ts.isIdentifier(node.expression) &&
-      ['it', 'test', 'describe'].includes(node.expression.text) &&
-      node.arguments.length &&
-      ts.isStringLiteralLike(node.arguments[0]) &&
-      node.arguments[0].text === title
-    )
-      return true;
+    if (ts.isCallExpression(node)) {
+      const [name, ...modifiers] = testCall(ts, node.expression) ?? [];
+      if (['xit', 'xtest', 'xdescribe'].includes(name)) return;
+      if (['it', 'test', 'describe'].includes(name)) {
+        if (modifiers.some((modifier) => ['skip', 'todo', 'fixme'].includes(modifier))) return;
+        const [label, ...args] = node.arguments;
+        if (
+          name !== 'describe' &&
+          modifiers.every((modifier) =>
+            ['only', 'concurrent', 'sequential', 'fails'].includes(modifier),
+          ) &&
+          label &&
+          ts.isStringLiteralLike(label) &&
+          label.text === title &&
+          args.some(
+            (arg) =>
+              ts.isArrowFunction(arg) ||
+              ts.isFunctionExpression(arg) ||
+              (ts.isIdentifier(arg) && arg.text !== 'undefined') ||
+              ts.isPropertyAccessExpression(arg) ||
+              ts.isElementAccessExpression(arg) ||
+              ts.isCallExpression(arg),
+          )
+        )
+          return true;
+      }
+    }
     return ts.forEachChild(node, visit);
   }
   return visit(ast) === true;

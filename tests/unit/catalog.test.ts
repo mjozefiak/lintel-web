@@ -12,7 +12,7 @@ import { pl } from '@/content/pl';
 import { llmsText } from '@/lib/crawl';
 import { unshippedCatalogNames } from '@/lib/discovery-names';
 import { copy } from '../support/discovery-copy';
-import { visibleNameMatcher } from '../support/site-copy';
+import { exportCopyIssues, visibleNameMatcher } from '../support/site-copy';
 import { testProof, verification } from './evidence-fixture';
 
 it('gives each launch-scope name one catalogue claim, route and native stage', () => {
@@ -162,11 +162,38 @@ it('matches every catalogue entry, including aliases and compounds, with the sam
     'Slack (unregistered form: slackbotany)',
     'Jira (unregistered form: jirafa)',
   ]);
+  expect(
+    unshippedCatalogNames(
+      'Wyślij pytanie Grokowi. Więcej o webhookach i Geminiemu.',
+      catalog,
+      () => true,
+    ),
+  ).toEqual([
+    'xAI Grok (unregistered form: grokowi)',
+    'Webhooks (unregistered form: webhookach)',
+    'Google Gemini (unregistered form: geminiemu)',
+  ]);
   expect(unshippedCatalogNames('Qwen3.6 and GPT4', catalog, () => false)).toEqual(['Qwen', 'GPT']);
   expect(
     unshippedCatalogNames('GitHub Releases hosts the installer.', catalog, () => false),
   ).toEqual([]);
   expect(unshippedCatalogNames('Connect GitHub.', catalog, () => false)).toEqual(['GitHub']);
+});
+
+it('preserves words across inline tags and keeps separate text boxes apart in exported HTML', () => {
+  const audit = exportCopyIssues();
+  const issues = audit(
+    '<body><p>Clau<span class="accent">de</span> and Ji<em>ra</em></p></body>',
+    'home',
+    'en',
+  );
+  expect(issues).toEqual([
+    'home: visible name Claude in "Claude and Jira"',
+    'home: visible name Jira in "Claude and Jira"',
+  ]);
+  expect(
+    audit('<body><p>Please <strong>write</strong> a note.</p><p>Ji<br>ra</p></body>', 'home', 'en'),
+  ).toEqual([]);
 });
 
 it('keeps unavailable catalogue names and unlisted models out of localized page and demo copy', () => {

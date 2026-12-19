@@ -1,6 +1,6 @@
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import prettier from 'prettier';
 import { expect, it, vi } from 'vitest';
 import { manualTrialEntries, verifyEvidence } from '@/content/evidence';
@@ -74,6 +74,7 @@ it.each([
   `<!--\n${results(row)}\n-->`,
   results(`\`\`\`\n${row}\n\`\`\``),
   `~~~text\n${results(row)}\n~~~`,
+  `   ~~~\n\`\`\`\n~~\n~~~ still fenced\n${results(row)}\n~~~`,
   `${results(row)}\n${results('')}`,
   `${row}\n${results('')}`,
   results(row.replace(' | PASS | ', ' |  PASS | ')),
@@ -88,12 +89,17 @@ it('preserves a real manual result document through repository Prettier formatti
   const path = 'docs/launch/manual-trial.md';
   const original = await readFile(path, 'utf8');
   expect(original).toContain(`${begin}\n${end}`);
-  const markdown = original.replace(end, `${row}\n${end}`);
-  const formatted = await prettier.format(markdown, {
+  const options = {
     ...(await prettier.resolveConfig(path)),
     filepath: path,
-  });
-  expect(entries(formatted)).toEqual([['meeting-notes', releaseTag]]);
+  };
+  const valid = original.replace(`${begin}\n${end}`, results(row));
+  const fenced = original.replace(
+    `${begin}\n${end}`,
+    `\`\`\`example\`\`\`\n\n\`\`\`\n${results(row)}\n\`\`\``,
+  );
+  expect(entries(await prettier.format(valid, options))).toEqual([['meeting-notes', releaseTag]]);
+  expect(entries(await prettier.format(fenced, options))).toEqual([]);
 });
 
 it('permits a file reference only for a file fact and verifies its exact contents and tag', () => {
@@ -265,6 +271,58 @@ it('binds exact site content and rejects a different content fragment', async ()
     expect(verifyEvidence(withoutMarker.verifiedIn, context, withoutMarker)).toContain(
       'no site-content',
     );
+  } finally {
+    cwd.mockRestore();
+  }
+});
+
+it('requires a site test title on an executable case in an enabled suite', async () => {
+  const id = 'discovery-brand';
+  const root = await mkdtemp(join(tmpdir(), 'lintel-claim-test-'));
+  const file = 'tests/unit/probe.test.ts';
+  const declarations = [
+    ['case', `it('case [${id}]', run);`, true],
+    ['each', `it.each([1])('each [${id}]', run);`, true],
+    ['test each', `test.each([1])('test each [${id}]', run);`, true],
+    ['suite', `describe('suite [${id}]', run);`, false],
+    ['missing body', `it('missing body [${id}]');`, false],
+    ['hook', `test.beforeEach('hook [${id}]', run);`, false],
+    ['skipped', `it.skip('skipped [${id}]', run);`, false],
+    ['todo', `it.todo('todo [${id}]');`, false],
+    ['fixme', `test.fixme('fixme [${id}]', run);`, false],
+    ['xit', `xit('xit [${id}]', run);`, false],
+    ['comment', `// it('comment [${id}]', run);`, false],
+    [
+      'nested',
+      `describe.skip('outer', () => describe('inner', () => it('nested [${id}]', run)));`,
+      false,
+    ],
+    ['xdescribe', `xdescribe('outer', () => it('xdescribe [${id}]', run));`, false],
+    [
+      'test.describe',
+      `test.describe.skip('outer', () => test('test.describe [${id}]', run));`,
+      false,
+    ],
+  ] as const;
+  await mkdir(join(root, 'tests/unit'), { recursive: true });
+  await writeFile(
+    join(root, file),
+    ['const run = () => {};', ...declarations.map(([, source]) => source)].join('\n'),
+  );
+  const records = declarations.map(([title]) => ({
+    id,
+    subject: 'site' as const,
+    verifiedIn: `site | test: ${file} :: "${title} [${id}]"`,
+  }));
+  const cwd = vi.spyOn(process, 'cwd').mockReturnValue(root);
+  try {
+    const context = await loadClaimEvidence({}, { records });
+    for (const [index, [title, , executable]] of declarations.entries()) {
+      const claim = records[index]!;
+      expect(verifyEvidence(claim.verifiedIn, context, claim), title).toBe(
+        executable ? null : `no site-test ${file} for site`,
+      );
+    }
   } finally {
     cwd.mockRestore();
   }

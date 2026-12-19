@@ -48,9 +48,11 @@ export function catalogNameMatcher(
   for (const { id, name, forms, ignoreWords = [] } of products) {
     const entry = { name, allowed: isAllowed(id), ignores: ignoreWords };
     for (const form of forms) names.set(normalize(form), entry);
-    const stem = normalize(name);
-    stems.set(stem, entry);
-    stems.set(stem.replace(/[aeiouyąęó]$/u, ''), entry);
+    for (const form of [name, ...forms]) {
+      const stem = normalize(form);
+      stems.set(stem, entry);
+      stems.set(stem.replace(/[aeiouyąęó]$/u, ''), entry);
+    }
   }
   const exact = matching(names.keys());
   const legacyModels = new RegExp(

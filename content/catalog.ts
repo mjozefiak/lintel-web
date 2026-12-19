@@ -174,6 +174,18 @@ export const catalog: readonly CatalogProduct[] = [
   }),
   product('Zoom', 'capture-zoom', 'calls', 'native', 1, {
     forms: ['Zooma', 'Zoomem', 'Zoomie', 'Zoomu', 'Zoomowi'],
+    ignoreWords: [
+      {
+        word: 'ZoomEdited',
+        inText: 'ZoomEdited by you',
+        reason: 'Two separate labels in the English notes demo join when inline tags are removed.',
+      },
+      {
+        word: 'ZoomEdytowane',
+        inText: 'ZoomEdytowane przez Ciebie',
+        reason: 'Two separate labels in the Polish notes demo join when inline tags are removed.',
+      },
+    ],
     logo: ['zoom', 'logo-zoom'],
     native: { status: 'shipped-at-launch', note: callCaptureNote },
     description: { en: 'Calls in the Zoom app', pl: 'Rozmowy w aplikacji Zoom' },
@@ -186,6 +198,18 @@ export const catalog: readonly CatalogProduct[] = [
   }),
   product('Microsoft Teams', 'capture-microsoft-teams', 'calls', 'native', 1, {
     forms: ['Teams', 'Teamsy', 'Teamsach', 'Teamsami', 'Teamsów', 'Microsoft Teamsach'],
+    ignoreWords: [
+      {
+        word: 'TeamsInterrupted',
+        inText: 'TeamsInterrupted · finish it',
+        reason: 'Two separate labels in the English notes demo join when inline tags are removed.',
+      },
+      {
+        word: 'TeamsPrzerwane',
+        inText: 'TeamsPrzerwane · dokończ',
+        reason: 'Two separate labels in the Polish notes demo join when inline tags are removed.',
+      },
+    ],
     logo: ['microsoft-teams', 'mc'],
     native: { status: 'shipped-at-launch', note: callCaptureNote },
     description: { en: 'Calls in the Teams app', pl: 'Rozmowy w aplikacji Teams' },
@@ -326,6 +350,26 @@ export const catalog: readonly CatalogProduct[] = [
       'Existing source and release host in navigation, legal copy and the launcher demo on main (93b9848).',
     forms: ['Git Hub', 'GitHuba', 'GitHubem', 'GitHubie'],
     ignoreWords: [
+      {
+        word: 'githubPL',
+        inText: 'star on githubPL',
+        reason: 'The English repository link and language switch are separate navigation items.',
+      },
+      {
+        word: 'githubEN',
+        inText: 'gwiazdka na githubEN',
+        reason: 'The Polish repository link and language switch are separate navigation items.',
+      },
+      {
+        word: 'GitHubReleasesLicenseThird',
+        inText: 'GitHubReleasesLicenseThird-party notices',
+        reason: 'Separate English footer links join when inline tags are removed.',
+      },
+      {
+        word: 'GitHubWydaniaLicencjaLicencje',
+        inText: 'GitHubWydaniaLicencjaLicencje komponentów',
+        reason: 'Separate Polish footer links join when inline tags are removed.',
+      },
       {
         word: 'GitHub',
         inText: 'GitHub Releases',

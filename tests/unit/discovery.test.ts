@@ -2,19 +2,14 @@ import { createElement, type ComponentType, type ReactNode } from 'react';
 import { renderToReadableStream } from 'react-dom/server';
 import type { Metadata, Viewport } from 'next';
 import { afterEach, expect, it, vi } from 'vitest';
-import manifest from '@/app/manifest';
 import { catalog } from '@/content/catalog';
 import { allowedInDiscovery, claimsForKey, discoveryClaims } from '@/content/claims';
 import { ogCopyKeys } from '@/content/og';
 import { publishedPages } from '@/content/pages';
-import { llmsText } from '@/lib/crawl';
 import { getMessages, locales, type Locale } from '@/lib/i18n';
-import { faqCandidates } from '@/lib/jsonld';
 import { pathFor } from '@/lib/seo';
 import { catalogNameMatcher } from '@/lib/discovery-names';
 import { fromSnapshot, type ReleaseInfo } from '@/lib/release';
-import { renderOg } from '@/scripts/lib/asset-html.mjs';
-import { buildMovedStub, MOVED_PAGES } from '@/scripts/lib/headers.mjs';
 import {
   copy,
   copyKeys,
@@ -23,11 +18,13 @@ import {
   jsonLdBlocks,
   strings,
   translatedCopy,
+  visibleHtmlText,
   type Text,
 } from '../support/discovery-copy';
 import { isTechnical } from '../support/discovery-fields';
 import { taggedFileVerification } from './evidence-fixture';
-import { getClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
+import { visibleNameMatcher } from '../support/site-copy';
+import type { EvidenceContext } from '@/content/evidence';
 
 const state = vi.hoisted(() => ({ release: undefined as ReleaseInfo | undefined, tagged: false }));
 const githubRelease: ReleaseInfo = {
@@ -82,7 +79,21 @@ function llmsCopy(markdown: string): Text[] {
   });
 }
 
-async function collectDiscovery(): Promise<Text[]> {
+async function collectDiscovery(verification: EvidenceContext): Promise<Text[]> {
+  const [
+    { default: manifest },
+    { llmsText },
+    { faqCandidates },
+    { renderOg },
+    { buildMovedStub, MOVED_PAGES },
+  ] = await Promise.all([
+    import('@/app/manifest'),
+    import('@/lib/crawl'),
+    import('@/lib/jsonld'),
+    import('@/scripts/lib/asset-html.mjs'),
+    import('@/scripts/lib/headers.mjs'),
+  ]);
+  const visibleNames = visibleNameMatcher(verification);
   const files = import.meta.glob<RouteModule>('/app/**/{page,layout,global-not-found}.tsx');
   for (const locale of locales) {
     for (const { id } of publishedPages) {
@@ -105,6 +116,12 @@ async function collectDiscovery(): Promise<Text[]> {
         const stream = await renderToReadableStream(createElement(route.default));
         await stream.allReady;
         const html = await new Response(stream).text();
+        if (path === `/app${pathFor(locale, 'home')}page.tsx`) {
+          const issues = visibleHtmlText(`<body>${html}</body>`).flatMap((text) =>
+            visibleNames(text).map((name) => `visible name ${name} in ${JSON.stringify(text)}`),
+          );
+          expect(issues, path).toEqual([]);
+        }
         texts.push(...htmlText(html, path, locale));
         for (const data of jsonLdBlocks(html)) {
           const graph = data['@graph'];
@@ -142,7 +159,7 @@ async function collectDiscovery(): Promise<Text[]> {
     ...images,
     ...moved,
     ...webManifest,
-    ...llmsCopy(llmsText(site, await getClaimEvidence())),
+    ...llmsCopy(llmsText(site, verification)),
   ];
 }
 
@@ -158,6 +175,9 @@ it.each(modes)('binds every discovery string in $name', async ({ live, release }
   vi.stubEnv('SITE_LIVE', live ? '1' : undefined);
   state.release = release;
   state.tagged = release.source === 'github';
+  // Re-evaluate the route graph and the other discovery producers after setting the mode.
+  vi.resetModules();
+  const { getClaimEvidence } = await import('@/scripts/lib/claim-evidence.mjs');
   const verification = await getClaimEvidence();
   const claims = discoveryClaims(verification);
   const translations = Object.fromEntries(
@@ -172,7 +192,7 @@ it.each(modes)('binds every discovery string in $name', async ({ live, release }
   const reviewedCopy = new Set<string>();
   const missing: string[] = [];
   const unshipped: string[] = [];
-  const entries = await collectDiscovery();
+  const entries = await collectDiscovery(verification);
   for (const entry of entries) {
     const { value, locale, path, faqIndex } = entry;
     const { keys, covered } = copyKeys(entry, translations[locale]!, claims);

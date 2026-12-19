@@ -19,9 +19,11 @@ export function visibleNameMatcher(verification: EvidenceContext = {}) {
       .map(({ catalogId }) => catalogId),
   );
   for (const product of catalog) {
-    // An explicit native launch commitment allows the name on the page. A fallback
-    // status derived for a route awaiting evidence does not authorize new visible copy.
-    if (product.shownOnPage?.trim() || product.native?.status === 'shipped-at-launch')
+    // Visible exceptions need a reason recorded for the catalogue entry.
+    if (
+      product.shownOnPage?.trim() ||
+      (product.native?.status === 'shipped-at-launch' && product.native.note?.trim())
+    )
       allowed.add(product.id);
   }
   return catalogNameMatcher(catalog, (id) => allowed.has(id));
