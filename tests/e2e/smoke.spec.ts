@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 for (const locale of ['en', 'pl'] as const) {
   test.describe(`/${locale}/`, () => {
@@ -33,38 +33,63 @@ for (const locale of ['en', 'pl'] as const) {
       await page.goto(`/${locale}/`);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     });
-
-    test('sets no cookies [site-no-trackers]', async ({ page }) => {
-      // "No cookies" in the footer is the claim `site-no-trackers` (subject: site, PR #26). This runs against the
-      // preview server; cookies a host adds in front of it are covered by the manual check before launch.
-      await page.goto(`/${locale}/`);
-      await page.waitForLoadState('networkidle');
-      expect(await page.context().cookies()).toEqual([]);
-      expect(await page.evaluate(() => document.cookie)).toBe('');
-    });
-
-    test('makes no third-party requests and has no inline style attributes [site-no-trackers]', async ({
-      page,
-      baseURL,
-    }) => {
-      const origin = new URL(baseURL ?? 'http://localhost:4173').origin;
-      const external: string[] = [];
-      page.on('request', (request) => {
-        const url = new URL(request.url());
-        if (url.protocol.startsWith('http') && url.origin !== origin) external.push(request.url());
-      });
-      await page.goto(`/${locale}/`);
-      await page.waitForLoadState('networkidle');
-      expect(external).toEqual([]);
-      // Next injects <next-route-announcer style="position:absolute"> at runtime (framework, set through the
-      // CSSOM, allowed by `style-src 'self'`, see ADR 0001). Page content must have none.
-      const inline = await page.evaluate(
-        () => document.querySelectorAll('[style]:not(next-route-announcer)').length,
-      );
-      expect(inline).toBe(0);
-    });
   });
 }
+
+// The tests below are evidence for the claim `site-no-trackers`, so each is written out per locale: the
+// verifier rejects a loop, because a loop over an empty list registers no test.
+async function setsNoCookies(page: Page, path: string) {
+  // "No cookies" in the footer is the claim `site-no-trackers` (subject: site, PR #26). This runs against the
+  // preview server; cookies a host adds in front of it are covered by the manual check before launch.
+  await page.goto(path);
+  await page.waitForLoadState('networkidle');
+  expect(await page.context().cookies()).toEqual([]);
+  expect(await page.evaluate(() => document.cookie)).toBe('');
+}
+
+async function staysFirstParty(page: Page, path: string, baseURL: string | undefined) {
+  const origin = new URL(baseURL ?? 'http://localhost:4173').origin;
+  const external: string[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.protocol.startsWith('http') && url.origin !== origin) external.push(request.url());
+  });
+  await page.goto(path);
+  await page.waitForLoadState('networkidle');
+  expect(external).toEqual([]);
+  // Next injects <next-route-announcer style="position:absolute"> at runtime (framework, set through the
+  // CSSOM, allowed by `style-src 'self'`, see ADR 0001). Page content must have none.
+  const inline = await page.evaluate(
+    () => document.querySelectorAll('[style]:not(next-route-announcer)').length,
+  );
+  expect(inline).toBe(0);
+}
+
+test.describe('/en/', () => {
+  test('sets no cookies [site-no-trackers]', async ({ page }) => {
+    await setsNoCookies(page, '/en/');
+  });
+
+  test('makes no third-party requests and has no inline style attributes [site-no-trackers]', async ({
+    page,
+    baseURL,
+  }) => {
+    await staysFirstParty(page, '/en/', baseURL);
+  });
+});
+
+test.describe('/pl/', () => {
+  test('sets no cookies [site-no-trackers]', async ({ page }) => {
+    await setsNoCookies(page, '/pl/');
+  });
+
+  test('makes no third-party requests and has no inline style attributes [site-no-trackers]', async ({
+    page,
+    baseURL,
+  }) => {
+    await staysFirstParty(page, '/pl/', baseURL);
+  });
+});
 
 test('the preview server compresses text like the host does and leaves binaries alone', async ({
   request,

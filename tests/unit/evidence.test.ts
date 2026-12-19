@@ -280,7 +280,7 @@ it('accepts a site test only in a file that never skips or conditionally registe
   const id = 'discovery-brand';
   const smoke = await readFile('tests/e2e/smoke.spec.ts', 'utf8');
   const unsupported = (claim: string) =>
-    `unsupported test form for ${claim}: write it as test("title [${claim}]", async () => {...}) directly in the file, in a for...of loop or inside a plain describe; skip, fixme, todo, only and fail may not appear anywhere in the evidence file`;
+    `unsupported test form for ${claim}: write it as test("title [${claim}]", async () => {...}) directly in the file or inside a plain describe, not in a loop; skip, fixme, todo, only, fail and local imports may not appear anywhere in the evidence file`;
   const cases = [
     {
       name: 'real smoke.spec.ts',
@@ -298,6 +298,30 @@ it('accepts a site test only in a file that never skips or conditionally registe
           test('for of + test.describe [${id}]', async ({ page }) => { await page.goto('/'); });
         });
       }`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'for of over an empty list',
+      source: `for (const page of ['en'].filter((p) => p === 'de')) test('for of over an empty list [${id}]', () => {});`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'imported hook',
+      source: `import { guard } from '../support/guard';
+      test.beforeEach(guard);
+      test('imported hook [${id}]', async () => {});`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'imported test',
+      source: `import { test } from '@/tests/support/fixtures';
+      test('imported test [${id}]', async () => {});`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'package import',
+      source: `import { test } from '@playwright/test';
+      test('package import [${id}]', async () => {});`,
       expected: true,
     },
     { name: 'plain it', source: `it('plain it [${id}]', () => {});`, expected: true },

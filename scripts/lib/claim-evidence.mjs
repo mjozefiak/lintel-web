@@ -74,13 +74,15 @@ async function siteReferences(root, references) {
 }
 
 const unsupportedTestForm = (id) =>
-  `unsupported test form for ${id}: write it as test("title [${id}]", async () => {...}) directly in the file, in a for...of loop or inside a plain describe; skip, fixme, todo, only and fail may not appear anywhere in the evidence file`;
-// Two rules: the file never names skip/fixme/todo/only/fail/skipIf/runIf, and only statements, blocks, for...of and plain describe/test.describe sit between test/it('title', fn) and the file.
+  `unsupported test form for ${id}: write it as test("title [${id}]", async () => {...}) directly in the file or inside a plain describe, not in a loop; skip, fixme, todo, only, fail and local imports may not appear anywhere in the evidence file`;
+// Three rules: the file never names skip/fixme/todo/only/fail/skipIf/runIf, it imports only packages (a local helper or hook could skip the test), and only statements, blocks and plain describe/test.describe sit between test/it('title', fn) and the file (a loop over an empty list registers nothing).
 function siteTestForm(ts, filename, source, title) {
   const ast = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true);
   const off = ['skip', 'fixme', 'todo', 'only', 'skipIf', 'runIf', 'fail', 'fails'];
   const literals = [];
-  let switchedOff = false;
+  let switchedOff = ts
+    .preProcessFile(source)
+    .importedFiles.some(({ fileName }) => /^(\.|\/|@\/)/.test(fileName));
   const visit = (node) => {
     if (ts.isIdentifier(node) && off.includes(node.text)) switchedOff = true;
     if (ts.isStringLiteralLike(node) && node.text === title) literals.push(node);
@@ -99,7 +101,6 @@ function siteTestForm(ts, filename, source, title) {
     while (
       ts.isExpressionStatement(node) ||
       ts.isBlock(node) ||
-      ts.isForOfStatement(node) ||
       ts.isArrowFunction(node) ||
       ts.isFunctionExpression(node) ||
       plainCall(node, ['describe', 'test.describe'])
