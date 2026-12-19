@@ -74,7 +74,7 @@ describe('claims', () => {
 
   it('keeps the meeting claims unreleased until verifiedIn names a published app release', () => {
     // L0 decision 2026-12-18 (PR #26): P10 in APP-LAUNCH-SCOPE.md is a pointer, not a verification.
-    for (const id of ['hero-notes', 'record', 'record-audio-deleted']) {
+    for (const id of ['hero-notes', 'record', 'record-audio-deleted', 'record-points-checked']) {
       const claim = claims.find((c) => c.id === id)!;
       expect(claim.status === 'unreleased' || Boolean(claim.verifiedIn?.trim()), id).toBe(true);
     }

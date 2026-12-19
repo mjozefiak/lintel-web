@@ -174,6 +174,7 @@ describe('launch gate', () => {
       'plugin-catalog',
       'record',
       'record-audio-deleted',
+      'record-points-checked',
       'requirements',
       'requirements-processor',
       'requirements-system',

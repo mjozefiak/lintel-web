@@ -128,11 +128,18 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'record-audio-deleted',
-    keys: ['features.record.bullets', 'demos.record.done', 'demos.ui.deleted'],
+    keys: ['features.record.bullets', 'demos.ui.deleted'],
     source:
       'app repo .ai/specs/2026-11-03-meeting-notes.md, Q7 (temporary audio deleted after processing)',
     status: 'unreleased',
     note: 'L0 decision 2026-12-18 (PR #26): stays unreleased until `verifiedIn` names a published app release. The text says the audio is encrypted and, by default, deleted after transcription (the user can keep recordings). Candidate evidence on v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701), not yet a verification: Sources/MeetingsPlugin/Recording/MeetingSession.swift:1367-1390 (deleted after the status is ready), Sources/MeetingsPlugin/MeetingsSettings.swift:246 (keepAudio, off by default), Sources/LintelApp/Settings/PermissionsPane.swift:141 (the app says the same), Tests/MeetingsPluginTests/Recording/SessionTests.swift:58. Not covered: an interrupted meeting keeps its audio for 7 days (MeetingsSettings.swift:48), and the first bullet ("every point links to the moment it was said") has no evidence yet.',
+  },
+  {
+    id: 'record-points-checked',
+    keys: ['demos.record.done'],
+    source: 'content/demos.ts, Record demo (Notes ready)',
+    status: 'unreleased',
+    note: 'Missing: a check that every note point is checked against the recording, that is, that each point matches what was said and links to its moment. The Record demo shows this sentence when the fictional notes are ready.',
   },
   {
     id: 'correct',
