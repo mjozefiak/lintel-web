@@ -96,11 +96,20 @@ for (const locale of locales) {
           scrollsSideways:
             el.scrollWidth > el.clientWidth ||
             rects.some((r) => r.left < -0.5 || r.right > window.innerWidth + 0.5),
-          clipped: cards.flatMap((c) =>
-            [c, ...c.querySelectorAll<HTMLElement>('*')]
-              .filter((n) => n.scrollWidth > n.clientWidth)
-              .map((n) => n.className || n.tagName),
-          ),
+          clipped: cards.flatMap((card, i) => {
+            const tile = rects[i]!;
+            return [card, ...card.querySelectorAll<HTMLElement>('*')]
+              .filter((node) => {
+                if (getComputedStyle(node).display === 'inline') return false;
+                const box = node.getBoundingClientRect();
+                return (
+                  node.scrollWidth > node.clientWidth ||
+                  box.left < tile.left - 0.5 ||
+                  box.right > tile.right + 0.5
+                );
+              })
+              .map((node) => node.className || node.tagName);
+          }),
         };
       });
       const wide = width >= 861;
