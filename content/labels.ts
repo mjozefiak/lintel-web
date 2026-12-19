@@ -1,6 +1,10 @@
 /** Copy reviewed as navigation, a control label, or a status of the page or demo. */
 const labelGroups = [
   {
+    reason: 'This badge names how Lintel supports a catalogue product.',
+    paths: ['catalogBadges.*'],
+  },
+  {
     reason: 'This accessibility label names a page region or navigation control.',
     paths: ['a11y.skip', 'a11y.primaryNav', 'a11y.footerNav', 'a11y.toggleTheme'],
   },

@@ -3,7 +3,9 @@ import { writeFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { claims } from '@/content/claims';
 import * as demos from '@/content/demos';
+import { catalogBadges as enBadges } from '@/content/en';
 import { facts, type Fact } from '@/content/facts';
+import { catalogBadges as plBadges } from '@/content/pl';
 import { labels } from '@/content/labels';
 import { locales } from '@/lib/i18n';
 import reviewedCopy from '../fixtures/reviewed-copy.json';
@@ -20,8 +22,13 @@ const demoInternals = [
   /^demos\.notes\.\d+\.(?:blocks\.\d+\.(?:id|kind)|tasks\.\d+\.id|comments\.\d+\.(?:block|status))$/,
   /^demos\.(?:record\.summary\.\d+\.kind|clips\.\d+\.type|items\.\d+\.kind)$/,
 ];
+const badgeLeaves = [
+  ...copy({ catalogBadges: enBadges }, 'en'),
+  ...copy({ catalogBadges: plBadges }, 'pl'),
+];
 const leaves = [
   ...messageLeaves,
+  ...badgeLeaves,
   ...copy({ demos }, 'en').filter(
     ({ path }) => !demoInternals.some((pattern) => pattern.test(path)),
   ),
