@@ -1,4 +1,5 @@
 import { evidenceReferences } from '@/content/evidence';
+import * as demos from '@/content/demos';
 import { movedPageCopy } from '@/content/moved-page';
 import { describe, expect, it } from 'vitest';
 import { claims, launchBlockers, productClaims, type Claim } from '@/content/claims';
@@ -54,7 +55,7 @@ describe('claims', () => {
         for (const key of claim.keys) {
           expect(
             resolve(
-              { ...messages, movedPage: movedPageCopy[name as keyof typeof movedPageCopy] },
+              { ...messages, demos, movedPage: movedPageCopy[name as keyof typeof movedPageCopy] },
               key,
             ),
             `${name}: ${key}`,
@@ -290,7 +291,7 @@ describe('copy limits', () => {
     const covering = claims.filter((c) => c.keys.includes('stats.3'));
     expect(covering.map((c) => c.id)).toEqual(['local-first']);
     expect(covering[0]?.status).toBe('unreleased');
-    expect(covering[0]?.keys).toContain('privacy.items');
+    expect(covering[0]?.keys).toContain('privacy.items.1');
     expect(getFact('uploads').value).toBe('0');
   });
 

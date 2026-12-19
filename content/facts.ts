@@ -9,6 +9,8 @@ export type Fact = {
   value: string;
   /** Latin unit shown after the value; a translated unit (such as "days") comes from the message catalog. */
   unit?: string;
+  /** Message leaves that state or label this measurement. */
+  keys?: readonly string[];
   /** Where the number comes from: a document path in this repo or the app repo, with the section. */
   source: string;
   /** ISO date the figure was measured or last confirmed. */
@@ -21,6 +23,7 @@ export type Fact = {
 export const facts = [
   {
     id: 'meeting-length',
+    keys: ['stats.0.label', 'stats.0.caption'],
     value: '3',
     unit: 'h',
     source:
@@ -30,12 +33,14 @@ export const facts = [
   },
   {
     id: 'audio-sources',
+    keys: ['stats.1.label', 'stats.1.caption'],
     value: '2',
     source: 'app repo .ai/specs/2026-11-03-meeting-notes.md, Q2 (microphone and system audio)',
     measuredOn: '2026-11-03',
   },
   {
     id: 'retention-days',
+    keys: ['stats.2.label', 'stats.2.unit', 'demos.ui.keptValue'],
     value: '90',
     source: 'app repo .ai/specs/2026-11-03-meeting-notes.md, Q12 (default retention 90 days)',
     measuredOn: '2026-11-03',
@@ -50,6 +55,7 @@ export const facts = [
   },
   {
     id: 'panel-open',
+    keys: ['around.performance.0.label', 'around.performance.0.caption'],
     value: '16',
     unit: 'ms',
     source:
@@ -59,6 +65,7 @@ export const facts = [
   },
   {
     id: 'file-search',
+    keys: ['around.performance.1.label', 'around.performance.1.caption'],
     value: '7',
     unit: 'ms',
     source: 'app repo docs/perf.md, "File query, p95, 1 million entries" (p95 7.1 ms)',
@@ -67,6 +74,7 @@ export const facts = [
   },
   {
     id: 'memory',
+    keys: ['around.performance.2.label', 'around.performance.2.caption'],
     value: '36',
     unit: 'MB',
     source: 'app repo docs/perf.md, "Memory at rest with an index of ~500 k files" (36 to 39 MB)',

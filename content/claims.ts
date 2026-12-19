@@ -78,15 +78,25 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'spotlight-shortcuts',
-    keys: ['faq.items'],
+    keys: ['faq.items', 'install.steps.2.text'],
     items: [7],
-    source: 'content/en.ts and content/pl.ts, FAQ; docs/specs/2026-11-06-landing-page.md',
+    source:
+      'content/en.ts and content/pl.ts, FAQ and install; docs/specs/2026-11-06-landing-page.md',
     status: 'unreleased',
-    note: 'Covers the Spotlight question and all three parts of the answer: optional replacement, Lintel’s own index and ⌘Space, and suggesting ⌃⌥Space when Spotlight holds the first shortcut. Missing: verify these flows on a published app version.',
+    note: 'Covers the Spotlight question and all three parts of the answer: optional replacement, Lintel’s own index and ⌘Space, and suggesting ⌃⌥Space when Spotlight holds the first shortcut. The code on v0.1.0-beta.2 defines both shortcut choices and the onboarding suggestion (Sources/LintelApp/Hotkeys/HotkeyShortcut.swift:113-120 and Sources/LintelApp/Onboarding/OnboardingController.swift:371-373). This is a code reading, not verification. The manual trial of the released onboarding and Spotlight flows is pending.',
   },
   {
     id: 'hero-notes',
-    keys: ['hero.lead', 'faq.items'],
+    keys: [
+      'hero.lead',
+      'faq.items',
+      'hero.demoSummary',
+      'features.correct.bullets.1',
+      'demo.simulation',
+      'demos.notes',
+      'demos.revisedDue',
+      'demos.revisedHistory',
+    ],
     items: [1],
     source: 'PR #56 (Notes workspace), .ai/specs/2026-11-04-notes-workspace.md',
     status: 'unreleased',
@@ -94,7 +104,7 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'manifesto',
-    keys: ['manifesto', 'faq.items'],
+    keys: ['manifesto', 'faq.items', 'features.correct.bullets'],
     items: [1],
     source: 'PR #56, .ai/specs/2026-11-04-notes-workspace.md (authorship: STT, AI, human)',
     status: 'unreleased',
@@ -102,7 +112,15 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'record',
-    keys: ['features.record.text'],
+    keys: [
+      'features.record.text',
+      'features.record.note',
+      'demos.record.lines',
+      'demos.record.summary',
+      'demos.record.writing',
+      'demos.record.model',
+      'demos.record.path',
+    ],
     source:
       'app repo .ai/specs/2026-11-03-meeting-notes.md, steps 1.4 and 1.10 (Meetings not registered yet)',
     status: 'unreleased',
@@ -110,7 +128,7 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'record-audio-deleted',
-    keys: ['features.record.bullets'],
+    keys: ['features.record.bullets', 'demos.record.done', 'demos.ui.deleted'],
     source:
       'app repo .ai/specs/2026-11-03-meeting-notes.md, Q7 (temporary audio deleted after processing)',
     status: 'unreleased',
@@ -118,7 +136,14 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'correct',
-    keys: ['features.correct.text', 'faq.items'],
+    keys: [
+      'features.correct.text',
+      'features.correct.added',
+      'features.correct.removed',
+      'faq.items',
+      'demos.ui.agentRule',
+      'demos.ui.skipped',
+    ],
     items: [2],
     source:
       'PR #56, spec decisions N4, N5, N10 (agent revises commented blocks only, never overwrites yours)',
@@ -127,15 +152,75 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'dictate',
-    keys: ['features.dictate.text'],
+    keys: [
+      'features.dictate.text',
+      'demos.dictate.placeholder',
+      'demos.dictate.out',
+      'demos.dictate.raw',
+      'features.dictate.output',
+    ],
     source:
       'v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701): paste Sources/DictationPlugin/TextPaster.swift:99 and Tests/DictationPluginTests/ControllerTests.swift:189; tidying is off by default, Sources/DictationPlugin/DictationSettings.swift:139 with Tests/DictationPluginTests/FormattingSettingsTests.swift:24, and CHANGELOG.md:14 and :16; saved as notes by default, DictationSettings.swift:243 (switch, 30 days and 500 entries by default at :31-32) with Tests/DictationPluginTests/PluginAndSettingsTests.swift:324-332 and DictationNoteSourceTests.swift:86 (DictationPlugin.swift:538).',
     status: 'unreleased',
     note: 'Unreleased 2026-12-18 (claims verification on v0.1.0-beta.2, partial). The code, the tests and CHANGELOG back the sentence (see `source`), and PR #27 reworded the page: tidying up is opt-in and the text no longer says that every dictation is saved. Missing: pasting into other apps was not tried by hand. See manual check 6 in docs/launch/manual-checks-before-launch.md.',
   },
   {
+    id: 'dictation-audio-memory',
+    keys: ['features.dictate.bullets.0'],
+    source: 'content/en.ts and content/pl.ts, Dictate section',
+    status: 'unreleased',
+    note: 'Missing: a release check that dictation audio never reaches disk, including on cancellation and error.',
+  },
+  {
+    id: 'dictation-raw-shortcut',
+    keys: ['features.dictate.bullets.1'],
+    source: 'content/en.ts and content/pl.ts, Dictate section',
+    status: 'unreleased',
+    note: 'Missing: a release check that the configured shortcut retrieves the raw transcript after tidying.',
+  },
+  {
+    id: 'dictation-trigger',
+    keys: ['features.dictate.note'],
+    source: 'content/en.ts and content/pl.ts, Dictate section',
+    status: 'unreleased',
+    note: 'Missing: a release check of both holding and tapping a user-configured shortcut.',
+  },
+  {
+    id: 'notes-retention',
+    keys: ['stats.2.caption', 'demos.ui.historyNote'],
+    source: 'content/en.ts and content/pl.ts, retention caption; content/demos.ts, Notes details',
+    status: 'unreleased',
+    note: 'Missing: a release check of changing retention, preserving edited notes, and retaining version history for the lifetime of a note.',
+  },
+  {
+    id: 'launcher-panel',
+    keys: [
+      'around.title',
+      'around.text',
+      'demos.filesSample',
+      'demos.clips',
+      'demos.items',
+      'demos.tree',
+      'demos.panel.placeholder',
+      'demos.panel.shortcuts',
+      'demos.panel.keyOpen',
+      'demos.panel.keyClip',
+    ],
+    source:
+      'content/en.ts and content/pl.ts, launcher section; content/demos.ts, launcher examples',
+    status: 'unreleased',
+    note: 'Missing: a timed release check of opening the panel by shortcut and using apps, file results and clipboard history in the same panel.',
+  },
+  {
+    id: 'install-duration',
+    keys: ['install.title', 'install.steps.1.text'],
+    source: 'content/en.ts and content/pl.ts, Install section',
+    status: 'unreleased',
+    note: 'Missing: a timed clean install from the published DMG, including copying the app to Applications and reaching the welcome screen.',
+  },
+  {
     id: 'files',
-    keys: ['around.files.note'],
+    keys: ['around.files.note', 'demos.panel.filenamesOnly', 'demos.panel.checkSpelling'],
     source: 'app repo AGENTS.md, FilesPlugin (own index, FSEvents)',
     status: 'unreleased',
     note: "Recorded earlier: lintel#505, 40 passing tests. The named FilenamesOnlyPrivacyTests.swift is missing from the actual v0.1.0-beta.2 tag, so the tag does not establish the entire sentence. Prior record: v0.1.0-beta.2: kod i testy na tagu. Zdanie „Filenames only, from its own index kept fresh by FSEvents. Type ~/ to browse a folder.”: (1) „Filenames only”: lintel#505 (merge commit 2ecd3345), Tests/FilesPluginTests/FilenamesOnlyPrivacyTests.swift (aWordOnlyInsideFilesIsNotInTheIndexOrTheSnapshot: słowo, które jest tylko w treści trzech plików, nie ma go w indeksie w pamięci (NameStore: pula nazw i pula złożonych), w migawce zapisanej na dysku (surowo i po dekompresji) ani w indeksie wczytanym z niej; wyszukanie słowa niczego nie znajduje, a wyszukanie nazwy pliku go znajduje; prawdziwy folder tymczasowy i prawdziwy przebieg indeksowania IndexController); (2) „kept fresh by FSEvents”: IndexControllerTests.swift:99 createRenameAndDeleteShowUpInTheIndex (prawdziwe FSEvents na katalogu tymczasowym: dodanie, zmiana nazwy i usunięcie widać w indeksie); (3) „~/ to browse”: PathSearchSourceTests.swift:19 i :36 (pastedPathThroughHiddenFoldersListsTheFolderAndItsContents, textAfterTheLastSlashFiltersAndAnExactNameComesFirst) i PathQueryTests.swift:27 (tildeAloneAndRoot). Czysty worktree tagu 15c7768d, plik FilenamesOnlyPrivacyTests.swift z merge commita 2ecd3345 (identyczny z head PR-a c33290d8, bez dopasowań). Polecenie: LIBDISPATCH_COOPERATIVE_POOL_STRICT=1 lintel-build-slot -- swift test --filter 'IndexControllerTests|PathSearchSourceTests|PathQueryTests|FilenamesOnlyPrivacyTests'. Wynik: exit 0, 40 testów w 8 zestawach przeszło (FilenamesOnlyPrivacyTests przeszedł też w większym przebiegu, 79 testów, exit 0). Nie sprawdzono w działającej aplikacji ani na prawdziwym katalogu domowym; to, że dodatek jest wyłączony na nowej instalacji, nie należy do zdania.",
@@ -150,7 +235,7 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'local-first',
-    keys: ['privacy.items', 'stats.3', 'faq.items'],
+    keys: ['stats.3', 'faq.items', 'privacy.items.1', 'privacy.title', 'demos.ui.onDevice'],
     items: [0],
     source:
       "docs/specs/2026-11-06-landing-page.md, decision D4; v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701): nothing leaves the Mac by default, Sources/MeetingsPlugin/MeetingsSettings.swift:123 with Tests/MeetingsPluginTests/Notes/ProviderNotesTests.swift:27, Sources/DictationPlugin/DictationSettings.swift:177-191 with Tests/DictationPluginTests/ProviderSourceSettingsTests.swift:37, and CHANGELOG.md:16 and :36; the cloud model is the user's choice (see `cloud-models`).",
@@ -159,7 +244,7 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'cloud-models',
-    keys: ['faq.items'],
+    keys: ['faq.items', 'privacy.items.1'],
     items: [0, 3],
     source:
       "v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701): a cloud model is chosen only in Settings (Sources/MeetingsPlugin/MeetingsSettings.swift:123-133, Sources/DictationPlugin/DictationSettings.swift:91 and :177-191, CHANGELOG.md:16); it is the user's own Claude Code login (Sources/LintelProviders/ProviderDescriptor.swift:125, Sources/MeetingsPlugin/Notes/ProviderChoiceViews.swift:626); a request holds text only (Sources/LintelProviders/ProviderTypes.swift:95, Sources/LintelSpeech/LlamaRuntime.swift:18) for two features (ProviderTypes.swift:14-19: notes and dictation tidying), and the in-app notice says audio is not sent (ProviderChoiceViews.swift:592 and :604-614); by default nothing is sent (ProviderNotesTests.swift:27, ProviderSourceSettingsTests.swift:37); recording, transcription and speaker separation use models on the Mac (network-housekeeping: Sources/LintelSpeech/ModelCatalog.swift:391, Resources/Info.plist:92-96).",
@@ -182,7 +267,7 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'legal-placeholder',
-    keys: ['legal.sections'],
+    keys: ['legal.sections', 'legal.intro'],
     source:
       'docs/specs/2026-11-06-landing-page.md, step 1.9 (placeholder; real text is a Phase 3.1 gate item)',
     status: 'unreleased',
@@ -204,7 +289,7 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'languages',
-    keys: ['faq.items'],
+    keys: ['faq.items', 'features.record.text'],
     items: [4],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'unreleased',
@@ -219,28 +304,33 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'speakers',
-    keys: [],
+    keys: ['features.record.text'],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P6, P10',
     status: 'unreleased',
     note: 'Unreleased 2026-12-18 (needs a run). The logic has tests, the quality does not. Default labels are Polish in the English UI, and tracks over 90 minutes are not split into people (the page shows a 3-hour recording limit and says nothing about splitting by length). Missing: a test meeting with 3 voices and one longer than 90 minutes. See manual check 4 in docs/launch/manual-checks-before-launch.md.',
   },
   {
     id: 'tidy-up',
-    keys: [],
+    keys: ['demos.dictate.hud.cleaning'],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P9, P10',
     status: 'unreleased',
     note: 'Unreleased 2026-12-18 (ADR 0005 reading: a passing test must cover the whole sentence, anything that depends on a real model needs a manual check). The levels and Light have tests on v0.1.0-beta.2 (CleanupLevelTests.swift:122, LightCleanerTests.swift:12), but Light only removes fillers such as "yyy" and "um". "Take out the false starts" is Standard, which needs a model, a server or Claude, and the only tests of a real model removing a withdrawn part are off in CI (AutocorrectCorpusTests.swift:201 and BuiltInFormatterTests.swift:362 need LINTEL_LLAMA_MODEL). Missing: Off, Light and Standard on a sentence with "yyy" and a correction. See manual check 6 in docs/launch/manual-checks-before-launch.md.',
   },
   {
     id: 'encrypted-at-rest',
-    keys: [],
+    keys: [
+      'privacy.items.2',
+      'demos.record.encrypted',
+      'demos.ui.encrypted',
+      'demos.ui.historyNote',
+    ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'unreleased',
     note: 'The prior record has no concrete test files or manual result for the full storage claim. Prior record: v0.1.0-beta.2: kod i testy, że pliki nie zawierają jawnej treści',
   },
   {
     id: 'no-account',
-    keys: ['faq.items'],
+    keys: ['faq.items', 'privacy.items.0'],
     items: [5],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'unreleased',
@@ -264,7 +354,7 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'requirements-system',
-    keys: ['discovery.operatingSystem'],
+    keys: ['discovery.operatingSystem', 'hero.requirements'],
     source: 'App release v0.1.0-beta.2, Package.swift and Resources/Info.plist',
     status: 'shipped',
     statedBy: 'file',
@@ -273,7 +363,7 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'requirements-processor',
-    keys: ['discovery.processorRequirements'],
+    keys: ['discovery.processorRequirements', 'hero.requirements'],
     source: 'App release v0.1.0-beta.2, scripts/make-app.sh (packaging the release)',
     status: 'shipped',
     statedBy: 'file',
@@ -304,7 +394,7 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'site-no-trackers',
-    keys: [],
+    keys: ['legal.sections.1.text'],
     subject: 'site',
     source: 'docs/specs/2026-12-12-site-redesign.md, spec R5 and site tests',
     status: 'unreleased',
