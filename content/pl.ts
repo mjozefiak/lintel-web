@@ -2,7 +2,7 @@ import type { Messages } from './messages';
 
 export const pl = {
   meta: {
-    title: 'Lintel: notatki ze spotkań, które zostają na Twoim Macu',
+    title: 'Lintel: Notatki ze spotkań. Najpierw lokalnie.',
     description:
       'Lintel nagrywa spotkania na Twoim Macu, rozróżnia mówców i pisze notatki, które możesz edytować, komentować i poprawiać. Do tego szybki launcher, historia schowka i dyktowanie. Najpierw lokalnie, decyzja jest Twoja.',
   },
@@ -24,10 +24,10 @@ export const pl = {
     switchLabel: 'English',
   },
   hero: {
-    eyebrow: 'notatki ze spotkań, które zostają na Twoim Macu',
+    eyebrow: 'Notatki ze spotkań. Najpierw lokalnie.',
     line1: 'Rozmawiaj.',
     line2: 'Lintel zapisze.',
-    lead: 'Lintel nagrywa spotkania, rozróżnia mówców i pisze notatki, które możesz edytować, komentować i poprawiać. Działa na modelach na Twoim Macu, a Ty wybierasz, na których.',
+    lead: 'Nagrywa, rozróżnia mówców, pisze notatki. Domyślnie wszystko na Twoim Macu.',
     cta: 'Pobierz na Maca',
     requirements: 'macOS 26 · Apple silicon',
     demoLabel: 'Okno Notatek Lintela, interaktywne demo',
@@ -39,8 +39,8 @@ export const pl = {
   stats: [
     {
       fact: 'meeting-length',
-      label: 'jedno spotkanie',
-      caption: 'Nagrane, przepisane i opisane, do trzech godzin.',
+      label: 'limit',
+      caption: 'Tyle zmieści jedno nagranie.',
     },
     {
       fact: 'audio-sources',
@@ -72,7 +72,7 @@ export const pl = {
       text: 'Zacznij nagranie z paska menu. Lintel zbiera dźwięk z mikrofonu i z systemu, a po spotkaniu rozróżnia mówców. Polski i angielski, nawet w jednym zdaniu.',
       bullets: [
         'każdy punkt prowadzi do chwili, w której padł',
-        'dźwięk czeka zaszyfrowany i znika, gdy notatki są gotowe',
+        'Zaszyfrowane. Domyślnie znika po transkrypcji.',
       ],
       demoLabel: 'Demo nagrywania spotkania',
       note: 'symulacja z fikcyjnymi danymi.',
@@ -100,7 +100,7 @@ export const pl = {
     dictate: {
       number: '03 / 03',
       title: 'Dyktuj',
-      text: 'Przytrzymaj klawisz, mów, puść. Model na Twoim Macu usuwa „yyy” i poprawia zdanie, a tekst ląduje tam, gdzie masz kursor. Każde dyktowanie zapisuje się też jako notatka, więc znajdziesz je obok spotkań.',
+      text: 'Przytrzymaj klawisz, mów, puść. Tekst ląduje tam, gdzie kursor. Włącz porządkowanie, a „yyy” zniknie.',
       bullets: ['dźwięk istnieje tylko w pamięci', 'surowy zapis jednym skrótem'],
       doc: 'Wiadomości · Zespół',
       output: 'Tu pojawi się oczyszczony tekst.',
@@ -144,7 +144,7 @@ export const pl = {
       all: 'Wszystko',
       text: 'Tekst',
       links: 'Linki',
-      note: 'Zaszyfrowane w SQLCipher. Hasła z menedżerów haseł nigdy się nie zapisują.',
+      note: 'Zaszyfrowany. Pomija hasła ukryte przez menedżer haseł.',
     },
   },
   privacy: {
@@ -158,8 +158,8 @@ export const pl = {
       },
       {
         label: 'Twoje modele',
-        title: 'Modele działają na Twoim Apple silicon.',
-        text: 'Lintel używa lokalnych modeli mowy i notatek, a Ty wybierasz, które pobrać. Podłączanie innych modeli jest w planach i zawsze będzie Twoim wyborem.',
+        title: 'Lokalnie, dopóki nie wybierzesz inaczej.',
+        text: 'Wolisz model w chmurze? Dostanie tekst, nigdy dźwięk.',
       },
       {
         label: 'szyfrowane',
@@ -202,7 +202,7 @@ export const pl = {
       {
         question: 'Czy dźwięk ze spotkań gdzieś trafia?',
         answer:
-          'Nie. Nagrywanie, transkrypcja, rozdzielanie mówców i pisanie notatek działają na modelach na Twoim Macu. Dziś Lintel używa tylko modeli lokalnych, pobieranych raz, z sumami kontrolnymi.',
+          'Domyślnie nie. Model w chmurze, jeśli go wybierzesz, dostanie transkrypt z imionami, nigdy dźwięk.',
       },
       {
         question: 'Czy mogę edytować notatki, które pisze Lintel?',
@@ -216,8 +216,7 @@ export const pl = {
       },
       {
         question: 'Czy mogę wybrać modele?',
-        answer:
-          'Tak, spośród lokalnych modeli mowy i notatek, które Lintel potrafi pobrać. Podłączanie innych modeli, także w chmurze, jest w planach. Zawsze będzie opcjonalne, więc nic nie zostanie nigdzie wysłane, dopóki sam tego nie zechcesz.',
+        answer: 'Tak. Pobierz go na Maca albo podłącz chmurę przez własne konto.',
       },
       {
         question: 'Jakie języki rozumie?',
@@ -276,7 +275,7 @@ export const pl = {
       },
       {
         heading: 'Aplikacja i Twoje dane',
-        text: 'Lintel działa na Twoim Macu. Nagrania, transkrypty i notatki, które tworzy, zostają na Twoim Macu. Co aplikacja zapisuje i gdzie, opisuje sekcja o prywatności na stronie głównej oraz repozytorium projektu.',
+        text: 'Lintel działa na Twoim Macu. Nagrania, transkrypty i notatki, które tworzy, zostają na Twoim Macu. Model w chmurze, jeśli go wybierzesz, dostanie tekst, nigdy dźwięk. Co aplikacja zapisuje i gdzie, opisuje sekcja o prywatności na stronie głównej oraz repozytorium projektu.',
       },
       {
         heading: 'Licencja i gwarancja',

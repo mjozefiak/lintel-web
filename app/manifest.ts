@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Lintel',
     short_name: 'Lintel',
-    description: 'Meeting notes that stay on your Mac.',
+    description: 'Meeting notes. Local first.',
     start_url: pathFor('en', 'home'),
     display: 'browser',
     background_color: '#161310',
