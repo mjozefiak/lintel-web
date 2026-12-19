@@ -335,3 +335,71 @@ test('task time on a slowed phone: nothing while stopped, short tasks while sing
   // One slow task can come from a busy test machine; a heavy frame would make nearly all of them slow.
   expect(singing.long.length).toBeLessThanOrEqual(3);
 });
+
+// WebKit ends a smooth scroll that is on its way when the element it uses as the anchor of the scroll
+// position changes its drawing, and the band is that element while it is the first thing on screen
+// (`overflow-anchor: none` on `.sb-slot`, `styles/band.css`). The back-to-top button and the links to a
+// section start smooth scrolls like these; `journey.spec.ts` goes up from the corner over a band that has not
+// started.
+const SMOOTH = 300;
+
+/** Scrolls `SMOOTH` px smoothly (down, or up) and reports where the page stopped. */
+async function smoothScroll(page: Page, direction: 1 | -1) {
+  const start = await page.evaluate(() => Math.round(window.scrollY));
+  await page.evaluate(
+    ({ sign, distance }) =>
+      window.scrollTo({ top: window.scrollY + sign * distance, behavior: 'smooth' }),
+    { sign: direction, distance: SMOOTH },
+  );
+  let last = -1;
+  let still = 0;
+  for (let step = 0; step < 80; step++) {
+    await page.waitForTimeout(50);
+    const y = await page.evaluate(() => Math.round(window.scrollY));
+    if (Math.abs(y - start - direction * SMOOTH) <= 1) return 'arrived';
+    still = y === last ? still + 1 : 0;
+    last = y;
+    if (still >= 6) return `stopped ${y - start} px from the start`;
+  }
+  return 'too slow';
+}
+
+test('the band that changes its drawing does not stop a smooth scroll over it', async ({
+  page,
+  browserName,
+}) => {
+  test.setTimeout(120_000);
+  const rounds = browserName === 'webkit' ? 30 : 2;
+  for (const direction of [1, -1] as const)
+    for (let round = 0; round < rounds; round++) {
+      await page.goto('/en/fixtures/');
+      await expect(band(page)).toBeVisible();
+      // The band is the first thing on screen, 20 px of it under the top edge.
+      await page.evaluate(() => {
+        const top = document.querySelector('.sb')!.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: top - 20, behavior: 'instant' });
+      });
+      await page.waitForTimeout(100);
+      // Down needs the room: on a wide screen the band is near the end of this page.
+      const room = await page.evaluate(
+        () => document.documentElement.scrollHeight - window.innerHeight - window.scrollY,
+      );
+      if (direction === 1 && room < SMOOTH + 1) continue;
+      // Its ribbon is drawn and wiped on every frame while the scroll runs, which the engine does when the
+      // band starts, stops or sings.
+      await page.evaluate(() => {
+        const ribbon = document.querySelector('.sb .rib')!;
+        const drawn = ribbon.getAttribute('d')!;
+        let frame = 0;
+        const flip = () => {
+          if (frame >= 120) return;
+          ribbon.setAttribute('d', frame++ % 2 ? drawn : '');
+          requestAnimationFrame(flip);
+        };
+        flip();
+      });
+      expect(await smoothScroll(page, direction), `round ${round}, direction ${direction}`).toBe(
+        'arrived',
+      );
+    }
+});

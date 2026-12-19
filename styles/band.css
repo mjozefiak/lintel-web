@@ -3,6 +3,11 @@
    nothing shifts. Colours are tokens, or a token at an opacity. */
 .sb-slot {
   position: relative;
+  /* WebKit picks an element near the top of the screen as the anchor of the scroll position. When the band
+     is that element and its drawing changes (the engine writes `d` of the ribbon), WebKit sets the scroll
+     position and ends a smooth scroll that is on its way (a button that goes to the top stops half way).
+     The band is a fixed box, so there is nothing to anchor to. */
+  overflow-anchor: none;
 }
 .sb {
   position: relative;
