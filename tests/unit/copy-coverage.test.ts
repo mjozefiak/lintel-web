@@ -59,39 +59,33 @@ it('gives every message and demo string a claim, fact or reviewed label', () => 
   expect(issues).toEqual([]);
 });
 
-it('matches the reviewed English and Polish copy for every claim', () => {
+it('matches the reviewed English and Polish copy for every claim, fact and label', () => {
+  const keys = new Set([
+    ...claimLeaves.flatMap(({ keys }) => keys),
+    ...(facts as readonly Fact[]).flatMap(({ keys }) => keys ?? []),
+    ...labels.map(({ path }) => path),
+  ]);
   const current = Object.fromEntries(
-    claimLeaves.map(({ id, keys }) => [
-      id,
-      Object.fromEntries(
-        keys.map((key) => {
-          const values = leaves
-            .filter(({ path }) => within(path, key))
-            .map(({ locale, path, value }) => [locale, path, value.normalize('NFC')]);
-          const hash = createHash('sha256')
-            .update(JSON.stringify(values))
-            .digest('hex')
-            .slice(0, 8);
-          return [key, hash];
-        }),
-      ),
-    ]),
+    [...keys].map((key) => {
+      const matches = key.endsWith('.*')
+        ? (path: string) => path.startsWith(key.slice(0, -1))
+        : (path: string) => within(path, key);
+      const values = leaves
+        .filter(({ path }) => matches(path))
+        .map(({ locale, path, value }) => [locale, path, value.normalize('NFC')]);
+      const hash = createHash('sha256').update(JSON.stringify(values)).digest('hex').slice(0, 8);
+      return [key, hash];
+    }),
   );
   if (process.env.UPDATE_REVIEWED_COPY === '1') {
     writeFileSync('tests/fixtures/reviewed-copy.json', `${JSON.stringify(current, null, 2)}\n`);
     return;
   }
-  const pinned: Record<string, Record<string, string>> = reviewedCopy;
+  const pinned: Record<string, string> = reviewedCopy;
   const issues: string[] = [];
-  for (const id of new Set([...Object.keys(pinned), ...Object.keys(current)])) {
-    const before = pinned[id] ?? {};
-    const after = current[id] ?? {};
-    if (!(id in pinned) || !(id in current))
-      issues.push(`review claim ${id}, then update reviewedCopy`);
-    for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
-      if (before[key] !== after[key])
-        issues.push(`copy of ${key} changed: review claim ${id}, then update reviewedCopy`);
-    }
+  for (const key of new Set([...Object.keys(pinned), ...Object.keys(current)])) {
+    if (pinned[key] !== current[key])
+      issues.push(`copy of ${key} changed: review its claim, fact or label, then re-pin`);
   }
   expect(issues).toEqual([]);
 });
