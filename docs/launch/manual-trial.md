@@ -28,7 +28,7 @@ Przy każdym pytaniu wpisz **TAK** albo **NIE**. Przy NIE dopisz jedno zdanie, c
 
 ### Krok 1 (3 min): czysty start. Pozycje 1 i 9, początek
 
-**Zrób:** monitor sieci już działa. Otwórz DMG, przeciągnij Lintela do Programów, uruchom. Przejdź ekran powitalny. Gdy aplikacja zapyta o sprawdzanie aktualizacji, odpowiedz **Nie**. Potem pobierz modele, o które poprosi aplikacja (do rozpoznawania mowy i do notatek; kroki 4 i 5 ich potrzebują), z włączonym monitorem. **Pobieranie trwa poza tymi 3 minutami i poza 40 minutami próby** (to gigabajty, czas zależy od łącza), więc zacznij je i poczekaj na koniec, zanim pójdziesz dalej. **Nie wybieraj żadnego modelu chmurowego ani Claude** (do kroku 8).
+**Zrób:** monitor sieci już działa. Włącz stoper, otwórz DMG, przeciągnij Lintela do Programów, uruchom i zatrzymaj stoper na ekranie powitalnym. Na ekranie powitalnym sprawdź wybór skrótu: Lintel ma własny indeks, a ⌘Spacja jest opcjonalnym zastąpieniem Spotlight; gdy Spotlight zajmuje ⌘Spację, ekran powitalny proponuje ⌃⌥Spację. Przejdź ekran powitalny. Gdy aplikacja zapyta o sprawdzanie aktualizacji, odpowiedz **Nie**. Potem pobierz modele, o które poprosi aplikacja (do rozpoznawania mowy i do notatek; kroki 4 i 5 ich potrzebują), z włączonym monitorem. **Pobieranie trwa poza tymi 3 minutami i poza 40 minutami próby** (to gigabajty, czas zależy od łącza), więc zacznij je i poczekaj na koniec, zanim pójdziesz dalej. **Nie wybieraj żadnego modelu chmurowego ani Claude** (do kroku 8).
 
 **Zobacz i wpisz:**
 
@@ -37,8 +37,13 @@ Przy każdym pytaniu wpisz **TAK** albo **NIE**. Przy NIE dopisz jedno zdanie, c
 - 1c. Aplikacja zapytała o aktualizacje, zanim cokolwiek sprawdziła: TAK / NIE
 - 1d. W monitorze sieci Lintel nie połączył się z serwerem aktualizacji ani z niczym innym przed odpowiedzią i po odpowiedzi Nie (poza pobraniem modeli z 1e): TAK / NIE
 - 1e. Pobieranie modeli ruszyło dopiero po Twoim kliknięciu: TAK / NIE
+- 1f. Uzyskanie instalatora nic nie kosztuje, a pierwszy start nie wymaga konta ani subskrypcji: TAK / NIE
+- 1g. Od otwarcia DMG do ekranu powitalnego (z przeciągnięciem do Programów) minęło mniej niż minuta: TAK / NIE (zapisz zmierzony czas)
+- 1h. Ekran powitalny pozwala wybrać ⌘Spacja albo ⌃⌥Spacja: TAK / NIE
+- 1i. Lintel ma własny indeks, a ⌘Spacja zastępuje Spotlight tylko po Twoim wyborze (bez oddania skrótu Spotlight działa dalej): TAK / NIE
+- 1j. Gdy Spotlight zajmuje ⌘Spację, ekran powitalny proponuje ⌃⌥Spację: TAK / NIE
 
-Zapisz wersję i build z okna „About” aplikacji. Architekturę i minimum macOS potwierdzają osobne claimy `requirements-processor` i `requirements-system`. Uzasadnienie w FAQ (panel i modele) wymaga osobnego dowodu w LIN-121. Sprawdź też 1f: uzyskanie instalatora nic nie kosztuje, a pierwszy start nie wymaga subskrypcji (TAK / NIE).
+Zapisz wersję i build z okna „About” aplikacji. Architekturę i minimum macOS potwierdzają osobne claimy `requirements-processor` i `requirements-system`. Uzasadnienie w FAQ (panel i modele) wymaga osobnego dowodu w LIN-121.
 
 ### Krok 2 (3 min): wyszukiwanie plików. Pozycja 15 (do potwierdzenia na wydaniu)
 
@@ -66,7 +71,7 @@ _Dla `files` trzeba potwierdzić cały tekst: wyszukiwanie tylko po nazwach, św
 
 ### Krok 4 (5 min): dyktowanie bez wybranego dostawcy. Pozycje 5 (dyktowanie), 6, 9
 
-**Zrób:** przytrzymaj ⌥ Space i podyktuj po polsku zdanie: „Yyy, spotkanie jest we wtorek, nie, w środę o dziesiątej.” Zrób to w trzech programach: natywnym (Notatki lub TextEdit), w polu tekstowym w przeglądarce i w programie Electron (np. Visual Studio Code). Potem w Ustawieniach dyktowania ustaw porządkowanie na **Off**, powtórz jedno dyktowanie, ustaw **Light**, powtórz. Na koniec podyktuj jedno zdanie po angielsku i jedno po polsku na każdym z dwóch modeli mowy (przełącz model w Ustawieniach). Nie wybieraj jeszcze Standard (potrzebuje modelu, serwera albo Claude; krok 10).
+**Zrób:** w Ustawieniach dyktowania ustaw własny skrót (inny niż domyślny ⌥ Space). Przytrzymaj go i podyktuj po polsku zdanie: „Yyy, spotkanie jest we wtorek, nie, w środę o dziesiątej.” Zrób to w trzech programach: natywnym (Notatki lub TextEdit), w polu tekstowym w przeglądarce i w programie Electron (np. Visual Studio Code). Potem stuknij ten sam skrót i powiedz krótkie zdanie. Podczas jednego dyktowania, po anulowaniu kolejnego (Esc) i po dyktowaniu zakończonym błędem (np. z niedostępnym mikrofonem) zajrzyj do folderu danych i folderu tymczasowego Lintela: nie może tam być pliku z dźwiękiem dyktowania. Potem w Ustawieniach dyktowania ustaw porządkowanie na **Off**, powtórz jedno dyktowanie, ustaw **Light**, powtórz. Po uporządkowaniu użyj skonfigurowanego skrótu do surowego zapisu. Na koniec podyktuj jedno zdanie po angielsku i jedno po polsku na każdym z dwóch modeli mowy (przełącz model w Ustawieniach). Nie wybieraj jeszcze Standard (potrzebuje modelu, serwera albo Claude; krok 10).
 
 **Zobacz i wpisz:**
 
@@ -78,6 +83,10 @@ _Dla `files` trzeba potwierdzić cały tekst: wyszukiwanie tylko po nazwach, św
 - 4f. Light usuwa „yyy”, a „we wtorek, nie, w środę” zostawia: TAK / NIE
 - 4g. Zdania PL i EN są czytelne na pierwszym modelu mowy: TAK / NIE
 - 4h. Zdania PL i EN są czytelne na drugim modelu mowy: TAK / NIE
+- 4i. Własny skrót ustawiony w Ustawieniach działa po przytrzymaniu: TAK / NIE
+- 4j. Ten sam skrót działa po stuknięciu: TAK / NIE
+- 4k. Dźwięk dyktowania nie pojawił się na dysku w trakcie dyktowania, po anulowaniu ani po błędzie: TAK / NIE
+- 4l. Skrót do surowego zapisu zwraca niewyczyszczony transkrypt po uporządkowaniu: TAK / NIE
 
 ### Krok 5 (5 min): główna rozmowa w Zoomie. Pozycje 2, 3, 4, 5, 8, 9 (część „spotkanie”), 11
 
@@ -96,7 +105,7 @@ _Dla `files` trzeba potwierdzić cały tekst: wyszukiwanie tylko po nazwach, św
 
 ### Krok 6 (4 min): po rozmowie, transkrypt i notatki. Pozycje 2, 4, 5, 8, 11
 
-**Zrób:** po zakończeniu transkrypcji otwórz transkrypt i notatki tej rozmowy. Przejdź po każdym punkcie notatek do momentu w rozmowie. Porównaj okno Notatek z oknem na stronie głównej. Zajrzyj do folderu z nagraniem tej rozmowy (miejsce, w którym aplikacja go trzyma; jeśli nie wiesz, gdzie, wpisz „nie znalazłem”).
+**Zrób:** po zakończeniu transkrypcji otwórz transkrypt i notatki tej rozmowy. Sprawdź, że każdy punkt notatek zgadza się z tym, co padło w nagraniu, i przejdź po każdym punkcie do momentu w rozmowie. Porównaj okno Notatek z oknem na stronie głównej. Zajrzyj do folderu z nagraniem tej rozmowy (miejsce, w którym aplikacja go trzyma; jeśli nie wiesz, gdzie, wpisz „nie znalazłem”).
 
 **Zobacz i wpisz:**
 
@@ -105,7 +114,7 @@ _Dla `files` trzeba potwierdzić cały tekst: wyszukiwanie tylko po nazwach, św
 - 6c. Polski fragment jest użyteczny: TAK / NIE
 - 6d. Angielski fragment jest użyteczny: TAK / NIE
 - 6e. Zdanie mieszane jest użyteczne (strona mówi „nawet w jednym zdaniu”): TAK / NIE
-- 6f. Każdy punkt notatek prowadzi do momentu, w którym padł: TAK / NIE
+- 6f. Każdy punkt notatek zgadza się z nagraniem i prowadzi do momentu, w którym padł: TAK / NIE
 - 6g. Okno Notatek wygląda tak jak okno na stronie: TAK / NIE
 - 6h. Folder z nagraniem zniknął, gdy gotowy był **transkrypt** (nie czekając na notatki): TAK / NIE
 
@@ -217,27 +226,29 @@ Warunki podziału: (1) w części A kolejność jest sztywna: nagranie solo, kro
 
 Pozycje to wiersze 1 do 15 z [manual-checks-before-launch.md](manual-checks-before-launch.md), sekcja o słowniku i dwa elementy z decyzji L0 z 2026-12-18 (`consent-reminder`, test `files`; test przeszedł z kodem beta.2, ale nie ma go na wydanym tagu). Żadna nie jest pominięta.
 
-| Pozycja (plik wymagań)                                 | Claimy / nazwy                                             | Krok próby i pytania                                                                                                    |
-| ------------------------------------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| 1 Czysty start                                         | `no-account`, `free-mit`, `download-price`, `requirements` | Krok 1 (1a, 1b, 1f). Fakty systemu i procesora potwierdzają pliki na tagu. FAQ o panelu i modelach nadal wymaga dowodu. |
-| 2 Bez bota na spotkaniu                                | `no-bot`, `record`                                         | Kroki 5 (5b), 9 (9a), 11 (11a); nagranie: 6a                                                                            |
-| 3 Przypomnienie o zgodzie                              | `consent-reminder`                                         | Krok 5 (5a)                                                                                                             |
-| 4 Rozmówcy                                             | `speakers`                                                 | Krok 6 (6b); spotkanie dłuższe niż 90 minut: sekcja „Osobno”                                                            |
-| 5 Języki                                               | `languages`                                                | Kroki 4 (4g, 4h), 6 (6c, 6d, 6e)                                                                                        |
-| 6 Dyktowanie                                           | `dictate`, `tidy-up`                                       | Kroki 4 (4a do 4f), 10 (10a)                                                                                            |
-| 7 Schowek                                              | `clipboard`                                                | Krok 3 (3a, 3b)                                                                                                         |
-| 8 Nagranie i notatki                                   | `record-audio-deleted`, `hero-notes`                       | Krok 6 (6f, 6g, 6h)                                                                                                     |
-| 9 Sieć                                                 | `network-housekeeping`, `local-first`                      | Kroki 1 (1c, 1d, 1e), 7 (7a), 12 (12a, 12b, 12c); ruch w krokach 4 i 5 widzi monitor                                    |
-| 10 Strona po wdrożeniu                                 | `site-no-trackers`                                         | Poza próbą: sekcja „Czeka na wdrożenie strony”                                                                          |
-| 11 Zoom                                                | `capture-zoom`                                             | Krok 5 i 6 (6a)                                                                                                         |
-| 12 Google Meet                                         | `capture-google-meet`                                      | Krok 9 (9b)                                                                                                             |
-| 13 Microsoft Teams                                     | `capture-microsoft-teams`                                  | Krok 11 (11b)                                                                                                           |
-| 14 Prawdziwy model chmurowy                            | `cloud-models` (claim z PR #27)                            | Kroki 7 (7a), 8, 9 (9c, 9d), 10 (10b)                                                                                   |
-| 15 Wyszukiwanie plików                                 | `files` (`unreleased`)                                     | Krok 2 (2a do 2d), do czasu testu na wydanym tagu                                                                       |
-| Aktualizacja i uprawnienia (warunek lintel #408, #497) | brak claimu, warunek bety                                  | Sekcja „Aktualizacja i uprawnienia” (U1 do U5)                                                                          |
-| Sekcja „Before the app sends the dictionary” (słownik) | brak (warunek wstępny, nie sprawdzenie)                    | Poza próbą: sekcja „Czeka na zmianę aplikacji”                                                                          |
-| Test: treść pliku nie trafia do indeksu (decyzja L0)   | `files`                                                    | Napisany i uruchomiony z kodem tego tagu (lintel#505), pliku nie ma na tagu                                             |
-| `site-motion`                                          | `site-motion`                                              | Poza próbą: nie jest ręcznym sprawdzeniem; czeka na przycisk Pauza i krok 06c                                           |
+| Pozycja (plik wymagań)                                 | Claimy / nazwy                                                                                        | Krok próby i pytania                                                                                                          |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 1 Czysty start                                         | `no-account`, `free-mit`, `download-price`, `requirements`, `install-duration`, `spotlight-shortcuts` | Krok 1 (1a, 1b, 1f do 1j). Fakty systemu i procesora potwierdzają pliki na tagu. FAQ o panelu i modelach nadal wymaga dowodu. |
+| 2 Bez bota na spotkaniu                                | `no-bot`, `record`                                                                                    | Kroki 5 (5b), 9 (9a), 11 (11a); nagranie: 6a                                                                                  |
+| 3 Przypomnienie o zgodzie                              | `consent-reminder`                                                                                    | Krok 5 (5a)                                                                                                                   |
+| 4 Rozmówcy                                             | `speakers`                                                                                            | Krok 6 (6b); spotkanie dłuższe niż 90 minut: sekcja „Osobno”                                                                  |
+| 5 Języki                                               | `languages`                                                                                           | Kroki 4 (4g, 4h), 6 (6c, 6d, 6e)                                                                                              |
+| 6 Dyktowanie                                           | `dictate`, `tidy-up`, `dictation-audio-memory`, `dictation-raw-shortcut`, `dictation-trigger`         | Kroki 4 (4a do 4l), 10 (10a)                                                                                                  |
+| 7 Schowek                                              | `clipboard`                                                                                           | Krok 3 (3a, 3b)                                                                                                               |
+| 8 Nagranie i notatki                                   | `record-audio-deleted`, `record-points-checked`, `hero-notes`                                         | Krok 6 (6f, 6g, 6h)                                                                                                           |
+| 9 Sieć                                                 | `network-housekeeping`, `local-first`                                                                 | Kroki 1 (1c, 1d, 1e), 7 (7a), 12 (12a, 12b, 12c); ruch w krokach 4 i 5 widzi monitor                                          |
+| 10 Strona po wdrożeniu                                 | `site-no-trackers`                                                                                    | Poza próbą: sekcja „Czeka na wdrożenie strony”                                                                                |
+| 11 Zoom                                                | `capture-zoom`                                                                                        | Krok 5 i 6 (6a)                                                                                                               |
+| 12 Google Meet                                         | `capture-google-meet`                                                                                 | Krok 9 (9b)                                                                                                                   |
+| 13 Microsoft Teams                                     | `capture-microsoft-teams`                                                                             | Krok 11 (11b)                                                                                                                 |
+| 14 Prawdziwy model chmurowy                            | `cloud-models` (claim z PR #27)                                                                       | Kroki 7 (7a), 8, 9 (9c, 9d), 10 (10b)                                                                                         |
+| 15 Wyszukiwanie plików                                 | `files` (`unreleased`)                                                                                | Krok 2 (2a do 2d), do czasu testu na wydanym tagu                                                                             |
+| Aktualizacja i uprawnienia (warunek lintel #408, #497) | brak claimu, warunek bety                                                                             | Sekcja „Aktualizacja i uprawnienia” (U1 do U5)                                                                                |
+| Sekcja „Before the app sends the dictionary” (słownik) | brak (warunek wstępny, nie sprawdzenie)                                                               | Poza próbą: sekcja „Czeka na zmianę aplikacji”                                                                                |
+| Test: treść pliku nie trafia do indeksu (decyzja L0)   | `files`                                                                                               | Napisany i uruchomiony z kodem tego tagu (lintel#505), pliku nie ma na tagu                                                   |
+| `site-motion`                                          | `site-motion`                                                                                         | Poza próbą: nie jest ręcznym sprawdzeniem; czeka na przycisk Pauza i krok 06c                                                 |
+| Poza tabelą (LIN-121)                                  | `notes-retention`                                                                                     | Poza próbą: LIN-121 (zmiana retencji, edytowane notatki i historia wersji)                                                    |
+| Poza tabelą (LIN-121)                                  | `launcher-panel`                                                                                      | Poza próbą: LIN-121 (panel otwierany skrótem: aplikacje, pliki i schowek)                                                     |
 
 ## Po próbie: co wpisać do `verifiedIn`
 
@@ -249,6 +260,8 @@ Pozycje to wiersze 1 do 15 z [manual-checks-before-launch.md](manual-checks-befo
 | ------------------------------------- | --------------------------------------------------------------------------------------- |
 | `no-account`                          | 1a, 1b                                                                                  |
 | `free-mit`, `download-price`          | 1b i 1f. Osobny claim `license-mit` potwierdza licencję.                                |
+| `install-duration`                    | 1g                                                                                      |
+| `spotlight-shortcuts`                 | 1h, 1i, 1j                                                                              |
 | `consent-reminder`                    | 5a                                                                                      |
 | `no-bot`                              | 5b, 9a, 11a                                                                             |
 | `record`                              | 6a                                                                                      |
@@ -259,11 +272,16 @@ Pozycje to wiersze 1 do 15 z [manual-checks-before-launch.md](manual-checks-befo
 | `languages`                           | 4g, 4h, 6c, 6d, 6e                                                                      |
 | `dictate`                             | 4a, 4b, 4c, 4d                                                                          |
 | `tidy-up`                             | 4e, 4f, 10a                                                                             |
+| `dictation-trigger`                   | 4i, 4j                                                                                  |
+| `dictation-audio-memory`              | 4k                                                                                      |
+| `dictation-raw-shortcut`              | 4l                                                                                      |
 | `clipboard`                           | 3a i 3b zapisane dokładnie; zdanie zmienia się, gdy trafiło hasło ukryte przez menedżer |
 | `record-audio-deleted`, `hero-notes`  | 6f, 6g, 6h                                                                              |
+| `record-points-checked`               | 6f                                                                                      |
 | `network-housekeeping`, `local-first` | 1c, 1d, 1e, 7a, 12a, 12b, 12c                                                           |
 | `cloud-models`                        | 7a, 9c, 9d, 10b                                                                         |
 | `files`                               | 2a do 2d albo komplet testów na wydanym tagu (lintel#505 nie ma na beta.2)              |
+| `notes-retention`, `launcher-panel`   | poza próbą: LIN-121                                                                     |
 
 ## Osobno: spotkanie dłuższe niż 90 minut (pozycja 4)
 
