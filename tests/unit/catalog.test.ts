@@ -181,6 +181,37 @@ it('matches every catalogue entry, including aliases and compounds, with the sam
   expect(unshippedCatalogNames('Connect GitHub.', catalog, () => false)).toEqual(['GitHub']);
 });
 
+it.each([
+  ['do Przypomnień Apple', 'Apple Reminders'],
+  ['w Przypomnieniach Apple', 'Apple Reminders'],
+  ['Przypomnieniami Apple', 'Apple Reminders'],
+  ['Przypomnieniom Apple', 'Apple Reminders'],
+  ['Granolą', 'Granola (unregistered form: granolą)'],
+  ['Otterem', 'Otter (unregistered form: otterem)'],
+  ['Firefliesa', 'Fireflies (unregistered form: firefliesa)'],
+  ['Circlebackiem', 'Circleback (unregistered form: circlebackiem)'],
+  ['Wispr Flowem', 'Wispr Flow (unregistered form: wispr flowem)'],
+  ['Superwhisperem', 'Superwhisper (unregistered form: superwhisperem)'],
+  ['MacWhisperem', 'MacWhisper (unregistered form: macwhisperem)'],
+  ["Aqua Voice'a", 'Aqua Voice'],
+  ['Apple Dictationem', 'Apple Dictation (unregistered form: apple dictationem)'],
+  ['z Raycastem', 'Raycast (unregistered form: raycastem)'],
+  ['Raycasta', 'Raycast (unregistered form: raycasta)'],
+  ['Notion', 'Notion'],
+  ['Notionie', 'Notion'],
+  ['Obsidian', 'Obsidian'],
+  ['Obsidianie', 'Obsidian'],
+  ['Slack', 'Slack'],
+  ['Slacku', 'Slack'],
+  ['Zoom', 'Zoom'],
+  ['Zoomie', 'Zoom'],
+] as const)('catches the inflected name in %j as %j', (text, issue) => {
+  expect(
+    unshippedCatalogNames(text, catalog, () => false),
+    text,
+  ).toContain(issue);
+});
+
 it('preserves words across inline tags and keeps separate text boxes apart in exported HTML', () => {
   const audit = exportCopyIssues();
   const issues = audit(

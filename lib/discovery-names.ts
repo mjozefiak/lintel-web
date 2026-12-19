@@ -57,23 +57,30 @@ export function catalogNameMatcher(
   const names = new Map<string, Named>(
     otherModelNames.map((name) => [normalize(name), { name, allowed: false, ignores: [] }]),
   );
-  for (const [name, ...aliases] of competitors) {
-    for (const form of [name, ...aliases]) {
-      const normalized = normalize(form);
-      for (const separator of [' ', '-', '']) {
-        names.set(normalized.replaceAll(' ', separator), { name, allowed: false, ignores: [] });
-      }
-    }
-  }
   const stems = new Map<string, Named>();
-  for (const { id, name, forms, ignoreWords = [] } of products) {
-    const entry = { name, allowed: isAllowed(id), ignores: ignoreWords };
-    for (const form of forms) names.set(normalize(form), entry);
-    for (const form of [name, ...forms]) {
+  const addStem = (entry: Named, forms: string[]) => {
+    for (const form of forms) {
       const stem = normalize(form);
       stems.set(stem, entry);
       stems.set(stem.replace(/[aeiouyąęó]$/u, ''), entry);
     }
+  };
+  for (const [name, ...aliases] of competitors) {
+    const entry = { name, allowed: false, ignores: [] };
+    const variants: string[] = [];
+    for (const form of [name, ...aliases]) {
+      const normalized = normalize(form);
+      for (const separator of [' ', '-', '']) variants.push(normalized.replaceAll(' ', separator));
+    }
+    for (const variant of new Set(variants)) {
+      names.set(variant, entry);
+      addStem(entry, [variant]);
+    }
+  }
+  for (const { id, name, forms, ignoreWords = [] } of products) {
+    const entry = { name, allowed: isAllowed(id), ignores: ignoreWords };
+    for (const form of forms) names.set(normalize(form), entry);
+    addStem(entry, [name, ...forms]);
   }
   const exact = matching(names.keys());
   const legacyModels = new RegExp(

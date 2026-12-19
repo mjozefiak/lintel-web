@@ -341,6 +341,12 @@ export const catalog: readonly CatalogProduct[] = [
   product('Todoist', 'actions-connector-todoist', 'also', 'zapier', 2),
   product('Apple Reminders', 'actions-connector-apple-reminders', 'also', 'native', 1, {
     polishName: 'Przypomnienia Apple',
+    forms: [
+      'Przypomnień Apple',
+      'Przypomnieniom Apple',
+      'Przypomnieniami Apple',
+      'Przypomnieniach Apple',
+    ],
   }),
   product('Things', 'actions-connector-things', 'also', 'coming', 2),
   product('Obsidian', 'actions-connector-obsidian', 'also', 'coming', 2, {
