@@ -160,32 +160,43 @@ describe('deploy workflow invariants', () => {
 });
 
 describe('launch and freshness workflows', () => {
-  it.each([
-    ['deploy', deploy],
-    ['CI', ci],
-  ])('checks launch before build in %s', (_name, workflow) => {
-    const guard = step(workflow, 'Check launch readiness');
-    const condition =
-      workflow === deploy
-        ? "env.CF_TOKEN_PRESENT == 'true' && vars.SITE_LIVE == '1'"
-        : "vars.SITE_LIVE == '1'";
-    expect(guard.split('\n')).toContain(`      - if: ${condition}`);
+  it('checks launch in deploy after the site evidence tests and before the build', () => {
+    const guard = step(deploy, 'Check launch readiness');
+    expect(guard.split('\n')).toContain(
+      "      - if: env.CF_TOKEN_PRESENT == 'true' && vars.SITE_LIVE == '1'",
+    );
     expect(guard.split('\n')).toContain('          GITHUB_TOKEN: ${{ github.token }}');
     expect(guard).toContain('run: node scripts/launch-gate.mjs');
     expect(guard).toContain('SITE_LIVE: ${{ vars.SITE_LIVE }}');
-    const repo = 'GITHUB_REPO: ${{ vars.RELEASE_REPO }}';
-    expect(guard).toContain(repo);
-    const build = workflow.slice(workflow.indexOf('run: pnpm build'));
-    const buildRepo =
-      workflow === deploy
-        ? repo
-        : "GITHUB_REPO: ${{ vars.SITE_LIVE == '1' && vars.RELEASE_REPO || '' }}";
-    expect(build.split(/\n {6}- /, 1)[0]).toContain(buildRepo);
-    expect(workflow.indexOf(guard)).toBeLessThan(workflow.indexOf('run: pnpm build'));
-    if (workflow === deploy) {
-      expect(guard).not.toMatch(/^ +(?:- +)?continue-on-error\s*:/m);
-      expect(workflow.indexOf('run: pnpm build')).toBeLessThan(workflow.indexOf('wrangler@'));
-    }
+    expect(guard).toContain('GITHUB_REPO: ${{ vars.RELEASE_REPO }}');
+    const evidence = step(deploy, 'Site evidence tests');
+    expect(evidence.split('\n')).toContain(
+      "      - if: env.CF_TOKEN_PRESENT == 'true' && vars.SITE_LIVE == '1'",
+    );
+    expect(evidence).toContain('pnpm exec playwright install --with-deps chromium');
+    expect(evidence).toContain('pnpm build');
+    expect(evidence).toContain('node scripts/site-evidence-grep.mjs');
+    expect(evidence).toContain('SITE_LIVE: ${{ vars.SITE_LIVE }}');
+    expect(evidence).toContain("RELEASE_STRICT: '1'");
+    const buildIndex = deploy.indexOf('name: Build\n');
+    expect(deploy.indexOf(evidence)).toBeLessThan(deploy.indexOf(guard));
+    expect(deploy.indexOf(guard)).toBeLessThan(buildIndex);
+    expect(deploy).toMatch(/NOTARIZED: .*\n(.*\n)?\s+RELEASE_STRICT: '1'/);
+    expect(guard).not.toMatch(/^ +(?:- +)?continue-on-error\s*:/m);
+    expect(buildIndex).toBeLessThan(deploy.indexOf('wrangler@'));
+  });
+
+  it('checks launch in CI once, after the e2e report, and still before the cross-engine pass', () => {
+    const guard = step(ci, 'Check launch readiness');
+    expect(guard.split('\n')).toContain("      - if: vars.SITE_LIVE == '1'");
+    expect(guard.split('\n')).toContain('          GITHUB_TOKEN: ${{ github.token }}');
+    expect(guard).toContain('run: node scripts/launch-gate.mjs');
+    expect(guard).toContain('SITE_LIVE: ${{ vars.SITE_LIVE }}');
+    expect(guard).toContain('GITHUB_REPO: ${{ vars.RELEASE_REPO }}');
+    expect(ci.match(/run: node scripts\/launch-gate\.mjs/g)).toHaveLength(1);
+    expect(ci.indexOf('run: pnpm build')).toBeLessThan(ci.indexOf(guard));
+    expect(ci.indexOf('run: pnpm test:e2e\n')).toBeLessThan(ci.indexOf(guard));
+    expect(ci.indexOf(guard)).toBeLessThan(ci.indexOf('pnpm test:e2e:engines'));
   });
 
   it('keeps overdue facts out of the deploy and reports them in their own workflow', () => {

@@ -73,6 +73,19 @@ jobs:
             exit 1
           fi
       - if: env.CF_TOKEN_PRESENT == 'true' && vars.SITE_LIVE == '1'
+        name: Site evidence tests
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm build
+          pnpm exec playwright test --grep "$(node scripts/site-evidence-grep.mjs)"
+        env:
+          SITE_URL: https://lintelapp.com
+          GITHUB_REPO: ${{ vars.RELEASE_REPO }}
+          NOTARIZED: ${{ vars.NOTARIZED }}
+          RELEASE_STRICT: '1'
+          SITE_LIVE: ${{ vars.SITE_LIVE }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - if: env.CF_TOKEN_PRESENT == 'true' && vars.SITE_LIVE == '1'
         name: Check launch readiness
         run: node scripts/launch-gate.mjs
         env:
