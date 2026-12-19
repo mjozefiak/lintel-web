@@ -8,7 +8,7 @@ export type EvidenceContext = {
   pathExists?: (tag: string, file: string) => boolean | undefined;
   fileContains?: (tag: string, file: string, fragment: string) => boolean | undefined;
   manualEntries?: ReadonlyMap<string, string>; // result ID → release tag
-  siteReferenceExists?: (reference: Excerpt, claimId: string) => boolean | undefined;
+  siteReferenceExists?: (reference: Excerpt, claimId: string) => boolean | string | undefined;
 };
 
 const tag = /v\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?/;
@@ -98,6 +98,7 @@ export function verifyEvidence(
         found = claim.id ? context.siteReferenceExists?.(reference, claim.id) : false;
     }
     if (found === undefined) return `cannot verify ${kind} ${value} (${tag})`;
+    if (typeof found === 'string') return found;
     if (!found) return `no ${kind} ${value} for ${tag}`;
   }
   return null;

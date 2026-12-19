@@ -63,8 +63,9 @@ async function siteReferences(root, references) {
         const included =
           matchesGlob(value, unitTestInclude) ||
           matchesGlob(value, `${e2eTestDir}/${e2eTestMatch}`);
-        valid =
-          included && fragment.endsWith(` [${id}]`) && hasTestTitle(ts, value, source, fragment);
+        const form =
+          included && fragment.endsWith(` [${id}]`) && siteTestForm(ts, value, source, fragment);
+        valid = form === 'ok' ? true : form === 'unsupported' ? unsupportedTestForm(id) : false;
       }
     }
     results.set(JSON.stringify([kind, value, fragment, id]), valid);
@@ -72,78 +73,75 @@ async function siteReferences(root, references) {
   return (ref, id) => results.get(JSON.stringify([ref.kind, ref.value, ref.fragment, id]));
 }
 
-function testCall(ts, expression) {
-  const modifiers = [];
-  while (ts.isPropertyAccessExpression(expression) || ts.isCallExpression(expression)) {
-    if (ts.isPropertyAccessExpression(expression)) modifiers.unshift(expression.name.text);
-    expression = expression.expression;
-  }
-  if (!ts.isIdentifier(expression)) return;
-  const name = expression.text;
-  if (name === 'test' && modifiers[0] === 'describe') return ['describe', ...modifiers.slice(1)];
-  return [name, ...modifiers];
-}
-
-function hasTestTitle(ts, filename, source, title) {
+const unsupportedTestForm = (id) =>
+  `unsupported test form for ${id}: write it as test("title [${id}]", async () => {...}) directly in the file or inside a plain describe, with no options object, alias or skip/fixme/todo call`;
+// The one allowed form: test/it('title', fn) at file level or in a plain describe/test.describe.
+function siteTestForm(ts, filename, source, title) {
   const ast = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true);
-  const skipModifiers = new Set(['skip', 'fixme', 'skipIf', 'runIf', 'todo']);
-  const groupModifiers = new Set(['each', 'for', 'slow', 'serial', 'parallel', 'configure']);
-  const caseModifiers = new Set(['each', 'for', 'only', 'concurrent', 'sequential', 'fails']);
-  const suites = ['describe', 'xdescribe'];
-  const cases = ['it', 'test', 'xit', 'xtest'];
-  const callback = (arg) => ts.isArrowFunction(arg) || ts.isFunctionExpression(arg);
-  const skipsCall = (node) =>
-    ts.isPropertyAccessExpression(node.expression) && skipModifiers.has(node.expression.name.text);
-
-  // A skip in a suite or setup hook also disables its cases. Ignore separate case declarations
-  // when inspecting the suite so a skipped sibling cannot disqualify an enabled case.
-  function skipsScope(node) {
-    if (ts.isCallExpression(node)) {
-      const [name, ...modifiers] = testCall(ts, node.expression) ?? [];
-      if (suites.includes(name)) return;
-      if (cases.includes(name)) {
-        const [label] = node.arguments;
-        if (label && ts.isStringLiteralLike(label)) return;
-        if (modifiers.some((modifier) => skipModifiers.has(modifier))) return true;
+  const fn = (node) => ts.isArrowFunction(node) || ts.isFunctionExpression(node);
+  const roots = ['test', 'it', 'describe', 'testInfo', 'xit', 'xdescribe', 'fit', 'fdescribe'];
+  const path = (node) => {
+    const parts = [];
+    for (; ts.isPropertyAccessExpression(node) || ts.isCallExpression(node); node = node.expression)
+      if (ts.isPropertyAccessExpression(node)) parts.unshift(node.name.text);
+    return ts.isIdentifier(node) ? [node.text, ...parts].join('.') : '';
+  };
+  const kind = (c, names) =>
+    ts.isCallExpression(c) &&
+    names.includes(path(c.expression)) &&
+    c.arguments.length === 2 &&
+    fn(c.arguments[1]);
+  const group = (call) => kind(call, ['describe', 'test.describe']);
+  const testCase = (c) => kind(c, ['test', 'it']) && ts.isStringLiteralLike(c.arguments[0]);
+  const clean = (node, groups) => {
+    let ok = true;
+    const scan = (child) => {
+      if (!ok) return;
+      if (ts.isCallExpression(child)) {
+        const name = path(child.expression);
+        if (roots.includes(name.split('.')[0])) {
+          if (name === 'test.slow') return;
+          if (groups && (group(child) || testCase(child))) return scan(child.arguments[1]);
+          ok = false;
+          return;
+        }
       }
-      if (skipsCall(node)) return true;
-    }
-    return ts.forEachChild(node, skipsScope);
-  }
-
-  function visit(node) {
-    if (ts.isCallExpression(node)) {
-      const [name, ...modifiers] = testCall(ts, node.expression) ?? [];
-      if (['xit', 'xtest', 'xdescribe'].includes(name)) return;
-      if (suites.includes(name)) {
-        if (modifiers.some((modifier) => !groupModifiers.has(modifier))) return;
-        const [, ...args] = node.arguments;
-        if (args.some((arg) => callback(arg) && skipsScope(arg.body))) return;
-      } else if (cases.includes(name)) {
-        if (modifiers.some((modifier) => skipModifiers.has(modifier))) return;
-        const [label, ...args] = node.arguments;
-        if (args.some((arg) => callback(arg) && skipsScope(arg.body))) return;
-        if (
-          modifiers.every((modifier) => caseModifiers.has(modifier)) &&
-          label &&
-          ts.isStringLiteralLike(label) &&
-          label.text === title &&
-          args.some(
-            (arg) =>
-              callback(arg) ||
-              (ts.isIdentifier(arg) && arg.text !== 'undefined') ||
-              ts.isPropertyAccessExpression(arg) ||
-              ts.isElementAccessExpression(arg) ||
-              ts.isCallExpression(arg),
-          )
-        )
-          return true;
+      ts.forEachChild(child, scan);
+    };
+    scan(node);
+    return ok;
+  };
+  const literals = [];
+  const collect = (node) => {
+    if (ts.isStringLiteralLike(node) && node.text === title) literals.push(node);
+    ts.forEachChild(node, collect);
+  };
+  collect(ast);
+  const accepted = (literal) => {
+    let call = literal.parent;
+    while (call && !(ts.isCallExpression(call) && call.arguments.includes(literal)))
+      call = call.parent;
+    if (
+      !call ||
+      !testCase(call) ||
+      call.arguments[0] !== literal ||
+      !clean(call.arguments[1], false)
+    )
+      return false;
+    for (let node = call; node.parent;) {
+      const parent = node.parent;
+      if (!ts.isFunctionLike(parent)) {
+        node = parent;
+        continue;
       }
+      const holder = parent.parent;
+      if (!holder || !group(holder) || holder.arguments[1] !== parent || !clean(parent, true))
+        return false;
+      node = holder;
     }
-    return ts.forEachChild(node, visit);
-  }
-  if (skipsScope(ast)) return false;
-  return visit(ast) === true;
+    return true;
+  };
+  return !literals.length ? 'missing' : literals.every(accepted) ? 'ok' : 'unsupported';
 }
 
 function published(release, tag, now) {
