@@ -302,14 +302,25 @@ it('requires a site test title on an executable case in an enabled suite', async
     ['body slow', `test('body slow [${id}]', () => test.slow());`, true],
     [
       'suite skipIf',
-      `describe.skipIf(true, 'outer', () => test('suite skipIf [${id}]', run));`,
+      `describe.skipIf(!process.env.CI)('outer', () => test('suite skipIf [${id}]', run));`,
       false,
     ],
     [
       'suite runIf',
-      `describe.runIf(true, 'outer', () => test('suite runIf [${id}]', run));`,
+      `describe.runIf(true)('outer', () => test('suite runIf [${id}]', run));`,
       false,
     ],
+    [
+      'suite skip.for',
+      `describe.skip.for([1])('outer', () => test('suite skip.for [${id}]', run));`,
+      false,
+    ],
+    [
+      'suite skipIf.each',
+      `describe.skipIf(true).each([1])('outer', () => test('suite skipIf.each [${id}]', run));`,
+      false,
+    ],
+    ['plain describe', `describe('outer', () => test('plain describe [${id}]', run));`, true],
     [
       'unknown group modifier',
       `test.describe.concurrent('outer', () => test('unknown group modifier [${id}]', run));`,

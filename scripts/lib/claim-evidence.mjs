@@ -73,16 +73,9 @@ async function siteReferences(root, references) {
 }
 
 function testCall(ts, expression) {
-  if (
-    ts.isCallExpression(expression) &&
-    ts.isPropertyAccessExpression(expression.expression) &&
-    expression.expression.name.text === 'each'
-  )
-    expression = expression.expression.expression;
-
   const modifiers = [];
-  while (ts.isPropertyAccessExpression(expression)) {
-    modifiers.unshift(expression.name.text);
+  while (ts.isPropertyAccessExpression(expression) || ts.isCallExpression(expression)) {
+    if (ts.isPropertyAccessExpression(expression)) modifiers.unshift(expression.name.text);
     expression = expression.expression;
   }
   if (!ts.isIdentifier(expression)) return;
@@ -94,8 +87,8 @@ function testCall(ts, expression) {
 function hasTestTitle(ts, filename, source, title) {
   const ast = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true);
   const skipModifiers = new Set(['skip', 'fixme', 'skipIf', 'runIf', 'todo']);
-  const groupModifiers = new Set(['each', 'slow', 'serial', 'parallel', 'configure']);
-  const caseModifiers = new Set(['only', 'concurrent', 'sequential', 'fails']);
+  const groupModifiers = new Set(['each', 'for', 'slow', 'serial', 'parallel', 'configure']);
+  const caseModifiers = new Set(['each', 'for', 'only', 'concurrent', 'sequential', 'fails']);
   const suites = ['describe', 'xdescribe'];
   const cases = ['it', 'test', 'xit', 'xtest'];
   const callback = (arg) => ts.isArrowFunction(arg) || ts.isFunctionExpression(arg);
