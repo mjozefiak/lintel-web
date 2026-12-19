@@ -1,6 +1,6 @@
 # Claims audit (redesign steps 0.7, 0.8 and 5.4)
 
-Status: **open**. The production workflow checks launch readiness before building when the owner’s `SITE_LIVE` variable is `1`. Run `SITE_LIVE=1 node scripts/launch-gate.mjs` locally for the current checklist. It lists missing claims, routes, evidence, badge text, pages and completed legal copy. Fact review dates are checked separately.
+Status: **open**. The production workflow checks launch readiness before building (after the focused site evidence tests) when the owner’s `SITE_LIVE` variable is `1`; CI runs the gate after its e2e tests so it reads their JSON report. Run `SITE_LIVE=1 node scripts/launch-gate.mjs` locally for the current checklist. It lists missing claims, routes, evidence, badge text, pages and completed legal copy. Fact review dates are checked separately.
 
 How a claim is flipped:
 
@@ -9,7 +9,7 @@ How a claim is flipped:
    - `v0.1.0-beta.2 | test: Tests/Suite/FeatureTests.swift` cites a passing test on that tag that covers the claim.
    - `v0.1.0-beta.2 | manual: result-id` cites a dated PASS on the same tag in the results region of [manual-trial.md](manual-trial.md). Use a manual run whenever the claim depends on real operation.
    - `v0.1.0-beta.2 | file: LICENSE :: "MIT License"` cites a fact directly stated by an exact fragment of a file on the tag. Use `statedBy: 'file'` only for these facts.
-   - A site claim (`subject: 'site'`) cites `site | test: tests/e2e/smoke.spec.ts :: "sets no cookies [site-no-trackers]"` or `site | content: docs/example.md :: "exact excerpt"`. The test must run under Vitest or Playwright and its title ends in the claim ID in brackets. For a content reference, put `<!-- claim: claim-id -->` immediately before the exact excerpt. Record the deployed commit and passing CI in the PR as required by ADR 0005.
+   - A site claim (`subject: 'site'`) cites `site | test: tests/e2e/smoke.spec.ts :: "sets no cookies [site-no-trackers]"` or `site | content: docs/example.md :: "exact excerpt"`. The test evidence is a passing Playwright test whose full title carries `[claim-id]` in the JSON report for the same commit: no report, another commit, a skipped, retried, expected-failure or failed test is no evidence. For a content reference, put `<!-- claim: claim-id -->` immediately before the exact excerpt. An empty or weak test is judged in review. Record the deployed commit and passing CI in the PR as required by ADR 0005.
 3. `pnpm test` (claims, copy and JSON-LD tests) and open a PR. The PR body states the evidence.
 4. A claim that will not become true at launch is not flipped: the sentence is rewritten or removed from `content/en.ts` and `content/pl.ts`, and the claim entry is deleted in the same PR.
 

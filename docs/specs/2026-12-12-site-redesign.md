@@ -524,7 +524,7 @@ export type Claim = {
 - `v0.1.0-beta.2 | test: Tests/Suite/FeatureTests.swift` cites a passing test on the tag that covers the whole claim.
 - `v0.1.0-beta.2 | manual: result-id` cites a matching dated PASS in the sole results region of [manual-trial.md](../launch/manual-trial.md).
 - `v0.1.0-beta.2 | file: LICENSE :: "MIT License"` cites an exact fragment on the tag for a fact directly stated by the file. The claim must have `statedBy: 'file'` and use only file references. Application behavior needs a test or a recorded manual run.
-- A claim about the site (`subject: 'site'`) cites `site | test: tests/e2e/smoke.spec.ts :: "sets no cookies [site-no-trackers]"` or `site | content: docs/example.md :: "exact excerpt"`. The verifier checks the title in an included test or the excerpt immediately after a claim marker. Record the deployed commit and passing CI in the PR as required by ADR 0005.
+- A claim about the site (`subject: 'site'`) cites `site | test: tests/e2e/smoke.spec.ts :: "sets no cookies [site-no-trackers]"` or `site | content: docs/example.md :: "exact excerpt"`. For a test, the gate reads the Playwright JSON report of the same commit: every test whose full title carries `[claim-id]` must have passed, with no skip, retry or expected failure; an empty or weak test is judged in review. For a content reference, the verifier checks the excerpt immediately after a claim marker. Record the deployed commit and passing CI in the PR as required by ADR 0005.
 
 The preview omits `FAQPage` until at least one answer has verified shipped claims.
 

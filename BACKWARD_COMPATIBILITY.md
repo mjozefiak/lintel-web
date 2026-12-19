@@ -37,6 +37,7 @@ Protected contract surfaces of `lintel-web`. A change to any of them is delibera
 - **Surface:** `Fact` and `Claim` registries and the product statements they back (local first, encrypted at rest, what the agent does and does not change).
 - **Catalog (step 0.7, B1):** each of the 49 names has its own claim, route badge and native stage. Native stage 1 and routed claims hold launch until they meet the evidence checks. The `coming` status may appear in any section with its localized badge. Discovery formats publish shipped claims. A valid `coming` claim passes the launch gate.
 - The home JSON-LD uses the owner-approved meta description, and the `speakers` claim in that description blocks launch until verified (step 0.8).
+- **Site evidence (PR #26):** a site claim's test evidence is the result of a test tagged with `[claim-id]` in the Playwright JSON report for the same commit; no report, a report from another commit, or a skipped, retried, expected-failure or failed result is no evidence; an empty or weak test is judged in review.
 - **Breaking:** a statement that becomes false after a product change, a `planned` claim in a normal section, a `coming` name without its badge or in JSON-LD or `llms.txt`, or a stage change without an owner decision.
 - **Path:** product changes that affect a claim update the registry in the same rollout; the launch audit must pass before launch (step 5.4 of the redesign spec; Phase 3.1 of the old spec).
 
