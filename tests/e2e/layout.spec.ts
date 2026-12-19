@@ -57,11 +57,11 @@ for (const locale of locales) {
   }
 }
 
-// L0 decision 2026-12-18: three stats are three columns from 600px and one column below, never two
-// and one. The grid is `.stats` in the land-stats screen; the "around" strip is `.stats.mini-stats`
-// (same class, its own rules) and is deliberately left out.
+// The home stats are four cards: one row of four from 861px, two columns of two below, as on production.
+// The grid is `.stats` in the land-stats screen; the "around" strip is `.stats.mini-stats`
+// (same class, its own rules) and is deliberately left out. L0 decision 2026-12-19: the "0 uploads" card stays.
 for (const locale of locales) {
-  test(`the three home stats are one row of three or three rows of one at every width (${locale})`, async ({
+  test(`the four home stats are one row of four from 861px and two rows of two below, without overlap or sideways scroll (${locale})`, async ({
     page,
   }) => {
     test.setTimeout(60_000);
@@ -77,10 +77,25 @@ for (const locale of locales) {
       const grid = await page.evaluate(() => {
         const el = document.querySelector('[data-screen="land-stats"] .stats') as HTMLElement;
         const cards = [...el.children] as HTMLElement[];
+        const rects = cards.map((c) => c.getBoundingClientRect());
+        const overlap: string[] = [];
+        rects.forEach((a, i) =>
+          rects.forEach((b, j) => {
+            if (j <= i) return;
+            const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+            const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            if (w > 0.5 && h > 0.5) overlap.push(`${i}/${j}`);
+          }),
+        );
         return {
           columns: getComputedStyle(el).gridTemplateColumns.split(' ').length,
           cards: cards.length,
-          rows: new Set(cards.map((c) => Math.round(c.getBoundingClientRect().top))).size,
+          rows: new Set(rects.map((r) => Math.round(r.top))).size,
+          overlap,
+          // Scoped to the stats: the PL header overflows by up to 19px at 910 to 929px on production too.
+          scrollsSideways:
+            el.scrollWidth > el.clientWidth ||
+            rects.some((r) => r.left < -0.5 || r.right > window.innerWidth + 0.5),
           clipped: cards.flatMap((c) =>
             [c, ...c.querySelectorAll<HTMLElement>('*')]
               .filter((n) => n.scrollWidth > n.clientWidth)
@@ -88,10 +103,12 @@ for (const locale of locales) {
           ),
         };
       });
-      const wide = width >= 600;
-      expect(grid.cards, `${width}px cards`).toBe(3);
-      expect(grid.columns, `${width}px columns`).toBe(wide ? 3 : 1);
-      expect(grid.rows, `${width}px rows`).toBe(wide ? 1 : 3);
+      const wide = width >= 861;
+      expect(grid.cards, `${width}px cards`).toBe(4);
+      expect(grid.columns, `${width}px columns`).toBe(wide ? 4 : 2);
+      expect(grid.rows, `${width}px rows`).toBe(wide ? 1 : 2);
+      expect(grid.overlap, `${width}px overlap`).toEqual([]);
+      expect(grid.scrollsSideways, `${width}px sideways scroll`).toBe(false);
       expect(grid.clipped, `${width}px clipped`).toEqual([]);
     }
   });

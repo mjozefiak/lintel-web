@@ -334,7 +334,7 @@ h1 .l2:after {
 /* stats */
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   border-block: 1px solid var(--hair);
 }
 .stat {
@@ -1084,7 +1084,7 @@ p {
 .stats {
   border: 0;
   gap: 14px;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
 }
 .stat,
 .stat + .stat {
@@ -1107,6 +1107,7 @@ p {
   max-width: 26ch;
 }
 @media (max-width: 860px) {
+  .stats,
   .mini-stats {
     grid-template-columns: 1fr 1fr !important;
   }
@@ -1118,13 +1119,6 @@ p {
     border-right: 1px solid var(--hair);
     border-bottom: 1px solid var(--hair);
     padding-left: 20px;
-  }
-}
-/* The home stats are three cards: three columns from 600px (the base rule above), one column below.
-   Never two and one (L0, 2026-12-18); .mini-stats is the same element class and keeps its own rules. */
-@media (max-width: 599.98px) {
-  .stats:not(.mini-stats) {
-    grid-template-columns: 1fr;
   }
 }
 @media (max-width: 480px) {
@@ -1391,7 +1385,7 @@ footer a {
 }
 @media (max-width: 480px) {
   .stats {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: 1fr 1fr !important;
     gap: 10px;
   }
   .stat,

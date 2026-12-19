@@ -159,7 +159,7 @@ Waves and the critical path predate the owner's 2026-12-13 decisions (0.3 merged
 **0.7 · `feat(web): product catalog and per-name claims`** (spec step 0.7)
 
 - Files: `content/{catalog,claims,facts,en,pl}.ts`, `app/globals.css`, `docs/redesign/copy/home.{en,pl}.md`, `lib/jsonld.ts`, claims-audit, BC §5
-- Tests: `content`, `demos-content`, `jsonld`, `catalog` unit; 47 unshipped names listed. The old home shows three numbers.
+- Tests: `content`, `demos-content`, `jsonld`, `catalog` unit; 47 unshipped names listed. The old home keeps its four numbers; `uploads` stays until step 2.7 (L0, 2026-12-19).
 - Settles the Gemini text (API key), the group title (default of spec Q4) and the deck's claim tags.
 - Agent: opus / high. 49 claims with exact starting statuses; drives the launch gate. Recommend independent review (BC §5).
 - Depends on: 0.1

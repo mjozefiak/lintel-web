@@ -54,6 +54,11 @@ export const pl = {
       caption: 'Sam wybierasz, jak długo. Edytowane notatki nigdy się nie kasują.',
       unit: 'dni',
     },
+    {
+      fact: 'uploads',
+      label: 'wysyłek',
+      caption: 'Domyślnie. Modele działają na Twoim Macu, a wybór należy do Ciebie.',
+    },
   ],
   manifesto:
     'Na spotkaniach zapadają decyzje, które zaraz się zapomina. Lintel słucha na Twoim Macu, pisze notatki, pozwala je poprawiać i pokazuje, kto napisał każdą linię: rozpoznawanie mowy, model albo Ty.',

@@ -88,11 +88,11 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'local-first',
-    keys: ['privacy.items'],
+    keys: ['privacy.items', 'stats.3'],
     source:
       "docs/specs/2026-11-06-landing-page.md, decision D4; v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701): nothing leaves the Mac by default, Sources/MeetingsPlugin/MeetingsSettings.swift:123 with Tests/MeetingsPluginTests/Notes/ProviderNotesTests.swift:27, Sources/DictationPlugin/DictationSettings.swift:177-191 with Tests/DictationPluginTests/ProviderSourceSettingsTests.swift:37, and CHANGELOG.md:16 and :36; the cloud model is the user's choice (see `cloud-models`).",
     status: 'unreleased',
-    note: 'Unreleased 2026-12-18 (partial). Nothing leaves the Mac until the user chooses a provider, and that part has tests (see `source`). PR #27 rewrote the card so that it no longer says other models are planned (L0 wording of 2026-12-18; rewrite it again when the set of choices changes). Missing: a network check without Claude chosen. See manual check 9 in docs/launch/manual-checks-before-launch.md.',
+    note: 'Unreleased 2026-12-18 (partial). Nothing leaves the Mac until the user chooses a provider, and that part has tests (see `source`). The "0 uploads" stat (`stats.3`, fact `uploads`) rests on the same tests and is covered by this claim (L0 decision 2026-12-19; it goes when the page advertises card actions or providers that send text, step 2.7). PR #27 rewrote the card so that it no longer says other models are planned (L0 wording of 2026-12-18; rewrite it again when the set of choices changes). Missing: a network check without Claude chosen. See manual check 9 in docs/launch/manual-checks-before-launch.md.',
   },
   {
     id: 'cloud-models',

@@ -54,6 +54,11 @@ export const en = {
       caption: 'You choose how long. Edited notes are never deleted.',
       unit: 'days',
     },
+    {
+      fact: 'uploads',
+      label: 'uploads',
+      caption: 'By default. Models run on your Mac, and the choice is yours.',
+    },
   ],
   manifesto:
     'Meetings are where decisions get made and then forgotten. Lintel listens on your Mac, writes the notes, lets you correct them, and shows who wrote every line: the recognizer, the model or you.',

@@ -41,6 +41,14 @@ export const facts = [
     measuredOn: '2026-11-03',
   },
   {
+    id: 'uploads',
+    value: '0',
+    source:
+      'app v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701), Tests/MeetingsPluginTests/Notes/ProviderNotesTests.swift:27 and Tests/DictationPluginTests/ProviderSourceSettingsTests.swift:37 (no provider is chosen by default, so nothing is sent), CHANGELOG.md:16',
+    measuredOn: '2026-12-18',
+    note: "Holds by default. A cloud model for notes or dictation tidying is the user's choice in Settings and receives text, never audio.",
+  },
+  {
     id: 'panel-open',
     value: '16',
     unit: 'ms',

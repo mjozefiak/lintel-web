@@ -61,7 +61,7 @@ Three things make this more than a reskin:
 
 Differences between the old spec and reality that this spec settles:
 
-- The old spec is "local models only in v1", with the fact `uploads = 0` (`content/facts.ts:40`). Card actions and providers make that false, so the fact is retired in step 0.7.
+- The old spec is "local models only in v1", with the fact `uploads = 0` (`content/facts.ts:40`). The fact stays: on beta.2 it is true by default, because no provider is chosen until the user chooses one (`ProviderNotesTests.swift:27`, `ProviderSourceSettingsTests.swift:37`). It goes in step 2.7, where the page advertises card actions or providers as something that sends text, with the owner's consent (L0 decision of 2026-12-19).
 - `gatekeeper` says the app is not notarized. It is signed and notarized since beta.1 (app scope P10). The section that shows it goes in step 2.7 and the claim in step 2.7b. Until then the owner can hide the sentence by setting `NOTARIZED=1`.
 - `release.snapshot.json` still names the repository `mjozefiak/Pounce`. The releases are in `mjozefiak/lintel`. Step 0.10 fixes it.
 - BC §2 says "non-prerelease". Owner decision 4 changes that; step 0.2 carried the new text.
@@ -522,7 +522,7 @@ export type Claim = {
 
 A claim can be registered before its copy exists. The test checks every listed key in both languages. The launch gate warns about unused product claims. Catalog claims are linked through their catalog id.
 
-**Retired in step 2.7b**, after the old home is gone: `manifesto` and `correct` (old copy), `gatekeeper` (the app is notarized), `other-models` (replaced by one claim per model). The fact `uploads` goes in step 0.7.
+**Retired in step 2.7b**, after the old home is gone: `manifesto` and `correct` (old copy), `gatekeeper` (the app is notarized), `other-models` (replaced by one claim per model). The fact `uploads` stays while it is true by default on beta.2 (tests above); it goes in step 2.7, where the page advertises card actions or providers as something that sends text, with the owner's consent.
 
 ### Product claims
 
@@ -625,7 +625,7 @@ The catalog keeps the prototype's fields (logo, description, group). The texts a
 
 ### Facts and platform numbers
 
-`audio-sources`, `panel-open`, `file-search` and `memory` stay. `meeting-length` and `retention-days` stay on the old home until step 2.7, leave the registry in step 2.7b if no page uses them, and are checked against the release before a new page uses them. `uploads` is retired.
+`audio-sources`, `panel-open`, `file-search` and `memory` stay. `meeting-length` and `retention-days` stay on the old home until step 2.7, leave the registry in step 2.7b if no page uses them, and are checked against the release before a new page uses them. `uploads` stays on the old home while it is true by default, and goes in step 2.7 with the owner's consent.
 
 `zapier-apps` (10,000+), `make-apps` (3,500+) and `n8n-integrations` (2,000+) become facts with their source pages and `measuredOn: 2026-12-12`. They describe those platforms, never Lintel. Step 5.4 measures them again. A routed product has a separate fact for the capability of its selected route, with the vendor source and `measuredOn`.
 
@@ -1085,9 +1085,9 @@ Every step is one or more commits that cite its number. The 13 stage PRs follow 
 
 #### Step 0.7: Catalog and claims
 
-- **Build:** `content/catalog.ts` with 49 names, one claim each with the starting statuses above, the statuses `shipped-at-launch` and `coming`, B1 per-name badges, product claims, and facts for the platforms and routes. Correct the date of the three launcher facts: `content/facts.ts` says 2026-11-02, while their source `docs/perf.md` in the app repository says 2026-10-31. `allowedInStructuredData` allows only `shipped`. Retire `uploads`: the old home shows "0 uploads" as a number (`content/en.ts:57`, `content/pl.ts:57`), "by default". That stops being true when someone chooses Claude, and actions will send card fields. The slot is removed and the row shows three numbers: every other fact is already on that page. Settle the model texts and the deck's claim tags (see "Catalog"). Replace the ban on product names with the rule of R6 and move it to `catalog.test.ts`, because step 2.7b deletes `demos-content.test.ts`.
+- **Build:** `content/catalog.ts` with 49 names, one claim each with the starting statuses above, the statuses `shipped-at-launch` and `coming`, B1 per-name badges, product claims, and facts for the platforms and routes. Correct the date of the three launcher facts: `content/facts.ts` says 2026-11-02, while their source `docs/perf.md` in the app repository says 2026-10-31. `allowedInStructuredData` allows only `shipped`. Keep `uploads`: the old home shows "0 uploads" as a number (`content/en.ts:57`, `content/pl.ts:57`), "by default". That is true on beta.2, because nothing is sent until the user chooses a provider, so the slot stays and the row keeps four numbers. It stops being true on the page that advertises card actions or providers as something that sends text (step 2.7), and goes there with the owner's consent. Until then the stat is covered by the claim `local-first` (key `stats.3`). Settle the model texts and the deck's claim tags (see "Catalog"). Replace the ban on product names with the rule of R6 and move it to `catalog.test.ts`, because step 2.7b deletes `demos-content.test.ts`.
 - **Files:** `content/{catalog,claims,facts}.ts`, `content/{en,pl}.ts`, `app/globals.css` (the row of numbers), `components/CatalogName.tsx`, `lib/{jsonld,crawl}.ts`, `tests/unit/{content,demos-content,jsonld,catalog}.test.ts`, `docs/redesign/copy/home.{en,pl}.md`, `docs/launch/claims-audit.md`, BC §5.
-- **Tests:** names against claims in both directions; every `scope` points to a heading in the app scope; a name from the list of known products that is in neither registry fails; the old home has no horizontal scrolling or shift with three numbers.
+- **Tests:** names against claims in both directions; every `scope` points to a heading in the app scope; a name from the list of known products that is in neither registry fails; the old home has no horizontal scrolling or shift with four numbers.
 - **Depends on:** 0.1. **Done when:** the gate is green and `launchBlockers()` lists unshipped stage 1 and product claims. The catalog supplies a badge for each name and both discovery formats omit every unshipped name.
 - **Covers:** R6, R7 (first two cases), R26.
 
@@ -1360,7 +1360,7 @@ Same shared tests. Each step collects its facts from source pages and records th
 | §2 Release assets       | Pre-releases count. The site also reads `CHANGELOG.md`                                       | Additive. The app already publishes both files                                                                | 0.2, 0.10           |
 | §3 Build variables      | `RELEASE_STRICT` added, `NOTARIZED` removed, the name of the app's dispatch secret corrected | `SITE_LIVE` keeps its meaning and stays off by default. `NOTARIZED` is ignored before it is removed           | 0.2, 0.8, 2.7b      |
 | §4 Headers and CSP      | One CSP per page. COOP dropped                                                               | Per-page CSP is tighter: each page allows fewer scripts. COOP follows the owner's decision of 2026-11-23      | 0.3, 0.5, 1.6       |
-| §5 Facts and claims     | New status, 49 product claims, `uploads` and four claims retired                             | Stage 1 claims and routes must ship. B1 badges identify later names, which pass the gate.                     | 0.7, 2.7b           |
+| §5 Facts and claims     | New status, 49 product claims, four claims retired (`uploads` stays until 2.7)               | Stage 1 claims and routes must ship. B1 badges identify later names, which pass the gate.                     | 0.7, 2.7b           |
 | §6 Not protected        | Components, classes, folders, fixtures                                                       | None needed                                                                                                   | Phases 1 to 3       |
 
 Each step that changes a surface updates `BACKWARD_COMPATIBILITY.md` in the same pull request.

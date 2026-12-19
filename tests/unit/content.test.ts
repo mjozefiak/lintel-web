@@ -311,14 +311,27 @@ describe('copy about models and privacy', () => {
 });
 
 describe('copy limits', () => {
-  it('shows three stats in both locales', () => {
+  it('shows four stats in both locales, the last being the "0 uploads" default', () => {
+    // L0 decision 2026-12-19: the card stays while it is true by default (beta.2 tests, fact `uploads`).
+    // It goes in the step where the page advertises card actions or providers that send text (2.7).
     for (const messages of Object.values(catalogs)) {
       expect(messages.stats.map(({ fact }) => fact)).toEqual([
         'meeting-length',
         'audio-sources',
         'retention-days',
+        'uploads',
       ]);
     }
+    expect(en.stats[3]).toMatchObject({ label: 'uploads' });
+    expect(pl.stats[3]).toMatchObject({ label: 'wysyłek' });
+  });
+
+  it('covers the "0 uploads" card with the same unreleased claim as the privacy card', () => {
+    const covering = claims.filter((c) => c.keys.includes('stats.3'));
+    expect(covering.map((c) => c.id)).toEqual(['local-first']);
+    expect(covering[0]?.status).toBe('unreleased');
+    expect(covering[0]?.keys).toContain('privacy.items');
+    expect(getFact('uploads').value).toBe('0');
   });
 
   it('has a manifesto short enough for the generated per-word delays', () => {
