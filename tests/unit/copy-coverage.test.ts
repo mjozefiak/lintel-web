@@ -66,6 +66,17 @@ it('gives every message and demo string a claim, fact or reviewed label', () => 
   expect(issues).toEqual([]);
 });
 
+it('pins each fact reference to the message position its keys describe', () => {
+  for (const { locale, path, value } of locales.flatMap(translatedCopy)) {
+    const match = /^(stats|around\.performance)\.(\d+)\.fact$/.exec(path);
+    if (!match) continue;
+    const owners = (facts as readonly Fact[]).filter(({ keys }) =>
+      keys?.some((key) => key.startsWith(`${match[1]}.${match[2]}.`)),
+    );
+    for (const owner of owners) expect(value, `${locale} ${path}`).toBe(owner.id);
+  }
+});
+
 it('matches the reviewed English and Polish copy for every claim, fact and label', () => {
   const keys = new Set([
     ...claimLeaves.flatMap(({ keys }) => keys),
