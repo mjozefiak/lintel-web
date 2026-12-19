@@ -135,7 +135,8 @@ it('lists shipped products and published pages in llms.txt and omits all coming 
 
 it('matches every catalogue entry, including aliases and compounds, with the same rule', () => {
   for (const product of catalog) {
-    const { id, name, forms } = product;
+    const { id, name, forms, polishName } = product;
+    if (polishName) expect(forms, name).toContain(polishName);
     for (const term of forms) {
       expect(
         unshippedCatalogNames(
@@ -157,7 +158,7 @@ it('matches every catalogue entry, including aliases and compounds, with the sam
       catalog,
       () => false,
     ),
-  ).toEqual(expect.arrayContaining(['Whisper', 'GPT', 'Jira', 'Google Gemini']));
+  ).toEqual(expect.arrayContaining(['MacWhisper', 'GPT', 'Jira', 'Google Gemini']));
   expect(unshippedCatalogNames('homemaker Slackbotany Jirafa', catalog, () => true)).toEqual([
     'Slack (unregistered form: slackbotany)',
     'Jira (unregistered form: jirafa)',
@@ -218,6 +219,6 @@ it('allows name exceptions only in visible copy and catches the legacy model spe
     'Obsidian',
   ]);
   expect(match('Runs Qwen and Claude.')).toEqual(expect.arrayContaining(['Qwen', 'Claude']));
-  expect(match('macwhisper and autogpt use Phi-3').sort()).toEqual(['GPT', 'Phi', 'Whisper']);
+  expect(match('macwhisper and autogpt use Phi-3').sort()).toEqual(['GPT', 'MacWhisper', 'Phi']);
   expect(unshippedCatalogNames('Zoom, Slack', catalog, () => false)).toEqual(['Zoom', 'Slack']);
 });

@@ -165,7 +165,12 @@ describe('launch and freshness workflows', () => {
     ['CI', ci],
   ])('checks launch before build in %s', (_name, workflow) => {
     const guard = step(workflow, 'Check launch readiness');
-    expect(guard).toMatch(/^ +(?:- +)?if: [^\n]*vars\.SITE_LIVE == '1'/m);
+    const condition =
+      workflow === deploy
+        ? "env.CF_TOKEN_PRESENT == 'true' && vars.SITE_LIVE == '1'"
+        : "vars.SITE_LIVE == '1'";
+    expect(guard.split('\n')).toContain(`      - if: ${condition}`);
+    expect(guard.split('\n')).toContain('          GITHUB_TOKEN: ${{ github.token }}');
     expect(guard).toContain('run: node scripts/launch-gate.mjs');
     expect(guard).toContain('SITE_LIVE: ${{ vars.SITE_LIVE }}');
     const repo = 'GITHUB_REPO: ${{ vars.RELEASE_REPO }}';

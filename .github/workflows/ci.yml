@@ -34,6 +34,7 @@ jobs:
         env:
           SITE_LIVE: ${{ vars.SITE_LIVE }}
           GITHUB_REPO: ${{ vars.RELEASE_REPO }}
+          GITHUB_TOKEN: ${{ github.token }}
       - run: pnpm build
         env:
           GITHUB_REPO: ${{ vars.SITE_LIVE == '1' && vars.RELEASE_REPO || '' }}

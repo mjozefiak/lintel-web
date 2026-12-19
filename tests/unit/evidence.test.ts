@@ -287,10 +287,26 @@ it('requires a site test title on an executable case in an enabled suite', async
     ['suite', `describe('suite [${id}]', run);`, false],
     ['missing body', `it('missing body [${id}]');`, false],
     ['hook', `test.beforeEach('hook [${id}]', run);`, false],
+    ['disabled declaration', `it.skip('disabled declaration [${id}]');`, false],
     ['skipped', `it.skip('skipped [${id}]', run);`, false],
     ['todo', `it.todo('todo [${id}]');`, false],
     ['fixme', `test.fixme('fixme [${id}]', run);`, false],
     ['xit', `xit('xit [${id}]', run);`, false],
+    ['body fixme', `test('body fixme [${id}]', () => test.fixme());`, false],
+    ['body slow', `test('body slow [${id}]', () => test.slow());`, true],
+    [
+      'suite skip',
+      `test.describe('group', () => { test.skip(); test('suite skip [${id}]', run); });`,
+      false,
+    ],
+    [
+      'hook skip',
+      `test.describe('group', () => {
+        test.beforeEach(() => test.skip());
+        test('hook skip [${id}]', run);
+      });`,
+      false,
+    ],
     ['comment', `// it('comment [${id}]', run);`, false],
     [
       'nested',

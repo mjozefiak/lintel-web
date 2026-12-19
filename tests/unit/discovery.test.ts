@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createElement, type ComponentType, type ReactNode } from 'react';
 import { renderToReadableStream } from 'react-dom/server';
 import type { Metadata, Viewport } from 'next';
@@ -169,8 +170,7 @@ const modes = [
   { name: 'live with a GitHub release', live: true, release: githubRelease },
 ] as const;
 
-// Step 0.7 requires claim keys on copy for crawlers and sharing, while ordinary visible page and
-// demo text follows the name rule in the catalogue test.
+// Step 0.7 also requires a claim key for each discovery string produced by the site.
 it.each(modes)('binds every discovery string in $name', async ({ live, release }) => {
   vi.stubEnv('SITE_LIVE', live ? '1' : undefined);
   state.release = release;
@@ -233,10 +233,33 @@ it.each(modes)('binds every discovery string in $name', async ({ live, release }
   expect([...reviewedCopy].sort()).toMatchSnapshot();
 });
 
-it('checks every registered form through each discovery collector', () => {
+it('checks every catalogue and competitor name through each discovery collector', () => {
   const match = catalogNameMatcher(catalog, () => false);
-  for (const product of catalog) {
-    for (const form of product.forms) {
+  const matchVisible = visibleNameMatcher();
+  const spec = readFileSync('docs/specs/2026-12-12-site-redesign.md', 'utf8');
+  const competitors = [...spec.matchAll(/^\| vs-[\w-]+\s*\|[^|]+\| Lintel vs ([^|]+)\|/gm)].map(
+    ([, name]) => name!.trim(),
+  );
+  expect(competitors).toHaveLength(10);
+  const splitSpellings: Record<string, string> = {
+    Circleback: 'Circle back',
+    Superwhisper: 'Super Whisper',
+    MacWhisper: 'Mac Whisper',
+    Raycast: 'Ray cast',
+  };
+  const registered = [
+    ...catalog.map(({ name, forms }) => ({ name, forms, competitor: false })),
+    ...competitors.map((name) => {
+      const split = splitSpellings[name] ?? name;
+      return {
+        name,
+        forms: [name, split, split.replaceAll(' ', ''), split.replaceAll(' ', '-')],
+        competitor: true,
+      };
+    }),
+  ];
+  for (const { name, forms, competitor } of registered) {
+    for (const form of new Set(forms)) {
       for (const locale of locales) {
         const value = form.toLowerCase().replaceAll(' ', '\u00a0\t');
         const text = [
@@ -264,7 +287,11 @@ it('checks every registered form through each discovery collector', () => {
         ];
         expect(text).toHaveLength(17);
         for (const entry of text)
-          expect(match(entry.value), `${entry.path}: ${form}`).toContain(product.name);
+          expect(match(entry.value), `${entry.path}: ${form}`).toContain(name);
+        if (competitor) {
+          const visible = visibleHtmlText(`<body><p>Try ${value}.</p></body>`);
+          expect(visible.flatMap(matchVisible), form).toContain(name);
+        }
       }
     }
   }

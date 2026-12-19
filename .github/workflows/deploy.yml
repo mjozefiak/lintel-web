@@ -78,6 +78,7 @@ jobs:
         env:
           SITE_LIVE: ${{ vars.SITE_LIVE }}
           GITHUB_REPO: ${{ vars.RELEASE_REPO }}
+          GITHUB_TOKEN: ${{ github.token }}
       - if: env.CF_TOKEN_PRESENT == 'true'
         name: Build
         run: pnpm build

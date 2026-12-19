@@ -93,13 +93,34 @@ function testCall(ts, expression) {
 
 function hasTestTitle(ts, filename, source, title) {
   const ast = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true);
+  const disabled = ['skip', 'todo', 'fixme'];
+  const suites = ['describe', 'xdescribe'];
+  const cases = ['it', 'test', 'xit', 'xtest'];
+  const callback = (arg) => ts.isArrowFunction(arg) || ts.isFunctionExpression(arg);
+
+  // A skip in a suite or setup hook also disables its cases. Ignore separate case declarations
+  // when inspecting the suite so a skipped sibling cannot disqualify an enabled case.
+  function skipsScope(node) {
+    if (ts.isCallExpression(node)) {
+      const [name, ...modifiers] = testCall(ts, node.expression) ?? [];
+      if (suites.includes(name)) return;
+      if (cases.includes(name)) {
+        const [label] = node.arguments;
+        if (label && ts.isStringLiteralLike(label)) return;
+        if (modifiers.some((modifier) => modifier === 'skip' || modifier === 'fixme')) return true;
+      }
+    }
+    return ts.forEachChild(node, skipsScope);
+  }
+
   function visit(node) {
     if (ts.isCallExpression(node)) {
       const [name, ...modifiers] = testCall(ts, node.expression) ?? [];
       if (['xit', 'xtest', 'xdescribe'].includes(name)) return;
-      if (['it', 'test', 'describe'].includes(name)) {
-        if (modifiers.some((modifier) => ['skip', 'todo', 'fixme'].includes(modifier))) return;
+      if (suites.includes(name) || cases.includes(name)) {
+        if (modifiers.some((modifier) => disabled.includes(modifier))) return;
         const [label, ...args] = node.arguments;
+        if (args.some((arg) => callback(arg) && skipsScope(arg.body))) return;
         if (
           name !== 'describe' &&
           modifiers.every((modifier) =>
@@ -110,8 +131,7 @@ function hasTestTitle(ts, filename, source, title) {
           label.text === title &&
           args.some(
             (arg) =>
-              ts.isArrowFunction(arg) ||
-              ts.isFunctionExpression(arg) ||
+              callback(arg) ||
               (ts.isIdentifier(arg) && arg.text !== 'undefined') ||
               ts.isPropertyAccessExpression(arg) ||
               ts.isElementAccessExpression(arg) ||
@@ -123,6 +143,7 @@ function hasTestTitle(ts, filename, source, title) {
     }
     return ts.forEachChild(node, visit);
   }
+  if (skipsScope(ast)) return false;
   return visit(ast) === true;
 }
 

@@ -321,7 +321,17 @@ export const catalog: readonly CatalogProduct[] = [
     forms: ['Click Up', 'ClickUpa', 'ClickUpem', 'ClickUpie'],
   }),
   product('Google Drive and Docs', 'actions-connector-google-drive', 'also', 'zapier', 2, {
-    forms: ['Google Drive', 'Google Docs'],
+    forms: [
+      'Google Drive',
+      'Google Docs',
+      'Dysk Google',
+      'Dysku Google',
+      'Dyskiem Google',
+      'Dokumenty Google',
+      'Dokumentów Google',
+      'Dokumentami Google',
+      'Dokumentach Google',
+    ],
     polishName: 'Dysk i Dokumenty Google',
   }),
   product('Trello', 'actions-connector-trello', 'also', 'zapier', 3, {

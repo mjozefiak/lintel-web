@@ -13,6 +13,19 @@ const otherModelNames = [
   'Anthropic',
   'OpenAI',
 ];
+// R6 names reserved for the competitor registry (step 4.1).
+const competitors: readonly (readonly [string, ...string[]])[] = [
+  ['Granola'],
+  ['Otter'],
+  ['Fireflies'],
+  ['Circleback', 'Circle back'],
+  ['Wispr Flow'],
+  ['Superwhisper', 'Super Whisper'],
+  ['MacWhisper', 'Mac Whisper'],
+  ['Aqua Voice'],
+  ['Apple Dictation'],
+  ['Raycast', 'Ray cast'],
+];
 // The original demo rule also caught names embedded in words, even in lowercase.
 // Check these only after registered catalogue forms have claimed their occurrences.
 const legacyModelStems = [...otherModelNames, 'Claude', 'Mistral', 'Ollama'];
@@ -44,6 +57,14 @@ export function catalogNameMatcher(
   const names = new Map<string, Named>(
     otherModelNames.map((name) => [normalize(name), { name, allowed: false, ignores: [] }]),
   );
+  for (const [name, ...aliases] of competitors) {
+    for (const form of [name, ...aliases]) {
+      const normalized = normalize(form);
+      for (const separator of [' ', '-', '']) {
+        names.set(normalized.replaceAll(' ', separator), { name, allowed: false, ignores: [] });
+      }
+    }
+  }
   const stems = new Map<string, Named>();
   for (const { id, name, forms, ignoreWords = [] } of products) {
     const entry = { name, allowed: isAllowed(id), ignores: ignoreWords };
