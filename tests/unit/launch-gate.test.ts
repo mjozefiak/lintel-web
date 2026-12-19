@@ -289,6 +289,13 @@ describe('launch gate', () => {
                     annotations: [],
                     results: [{ status: 'passed' }],
                   },
+                  {
+                    projectName: 'mobile',
+                    status,
+                    expectedStatus: 'passed',
+                    annotations: [],
+                    results: [{ status: 'passed' }],
+                  },
                 ],
               },
             ],

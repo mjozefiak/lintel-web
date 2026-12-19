@@ -176,6 +176,8 @@ describe('launch and freshness workflows', () => {
     expect(evidence).toContain('pnpm exec playwright install --with-deps chromium');
     expect(evidence).toContain('pnpm build');
     expect(evidence).toContain('node scripts/site-evidence-grep.mjs');
+    expect(evidence).toContain('pnpm exec playwright test --grep "$pattern"');
+    expect(evidence).not.toContain('--project');
     expect(evidence).toContain('SITE_LIVE: ${{ vars.SITE_LIVE }}');
     expect(evidence).toContain("RELEASE_STRICT: '1'");
     const buildIndex = deploy.indexOf('name: Build\n');
@@ -196,6 +198,7 @@ describe('launch and freshness workflows', () => {
     expect(ci.match(/run: node scripts\/launch-gate\.mjs/g)).toHaveLength(1);
     expect(ci.indexOf('run: pnpm build')).toBeLessThan(ci.indexOf(guard));
     expect(ci.indexOf('run: pnpm test:e2e\n')).toBeLessThan(ci.indexOf(guard));
+    expect(ci.match(/^ +- run: pnpm test:e2e\s*$/m)).not.toBeNull();
     expect(ci.indexOf(guard)).toBeLessThan(ci.indexOf('pnpm test:e2e:engines'));
   });
 

@@ -296,7 +296,10 @@ const passing = (overrides: SampleTest = {}) => ({
   results: [{ status: 'passed' }],
   ...overrides,
 });
-const sampleSpec = (title: string, tests: unknown[] = [passing()]) => ({
+const sampleSpec = (
+  title: string,
+  tests: unknown[] = [passing({ projectName: 'desktop' }), passing({ projectName: 'mobile' })],
+) => ({
   title,
   file: 'smoke.spec.ts',
   ok: true,
@@ -328,10 +331,7 @@ async function verifySiteReport(raw: string | undefined, env: Record<string, str
   }
 }
 
-it('accepts a site test whose full title carries the claim tag and passed in the report of this commit', async () => {
-  expect(
-    await verifySiteReport(sampleReport([sampleSpec('sets no cookies [site-no-trackers]')])),
-  ).toBeNull();
+it('accepts a site test whose full title carries the claim tag and passed in both default projects', async () => {
   expect(
     await verifySiteReport(
       sampleReport([
@@ -451,10 +451,28 @@ it.each([
     sampleReport([
       sampleSpec('sets no cookies [site-no-trackers]', [
         passing({ projectName: 'desktop' }),
+        passing({ projectName: 'mobile' }),
         passing({ projectName: 'webkit', status: 'skipped' }),
       ]),
     ]),
     'skipped',
+  ],
+  [
+    'passing on desktop and skipped on mobile',
+    sampleReport([
+      sampleSpec('sets no cookies [site-no-trackers]', [
+        passing({ projectName: 'desktop' }),
+        passing({ projectName: 'mobile', status: 'skipped' }),
+      ]),
+    ]),
+    'skipped',
+  ],
+  [
+    'desktop-only report with no mobile result',
+    sampleReport([
+      sampleSpec('sets no cookies [site-no-trackers]', [passing({ projectName: 'desktop' })]),
+    ]),
+    'has no passing result in project mobile',
   ],
 ] as const)('rejects site evidence: %s', async (_name, raw, reason) => {
   const result = await verifySiteReport(raw);

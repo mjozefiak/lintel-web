@@ -4,6 +4,8 @@ import { e2eTestDir } from './site-test-paths.mjs';
 /** The single location of the Playwright JSON report read by the launch gate. */
 export const siteEvidenceReport = '.site-evidence/playwright-report.json';
 export const siteEvidenceCommand = 'pnpm test:e2e';
+/** Default projects of playwright.config.ts; ci.yml and deploy.yml both run them. */
+export const siteEvidenceProjects = ['desktop', 'mobile'];
 
 /** The SHA of the checkout under test: GITHUB_SHA in CI, otherwise HEAD. */
 export function currentCommit(env = process.env, cwd = process.cwd()) {
@@ -86,9 +88,21 @@ export function verifySiteTestReport(
   if (!matches.some((match) => match.file === file && match.title === title))
     return `cited test "${title}" of ${file} is not in ${path} with [${claimId}]; ${hint}`;
   const failures = [];
-  for (const { fullTitle, test } of matches) {
+  const passed = new Map();
+  for (const { file: testFile, fullTitle, test } of matches) {
     const problem = testProblem(test);
     if (problem) failures.push(`"${fullTitle}" [${test.projectName ?? 'unknown'}] ${problem}`);
+    else {
+      const key = `${testFile}\0${fullTitle}`;
+      if (!passed.has(key)) passed.set(key, new Set());
+      passed.get(key).add(test.projectName);
+    }
+  }
+  for (const [key, projects] of passed) {
+    const [testFile, fullTitle] = key.split('\0');
+    for (const project of siteEvidenceProjects)
+      if (!projects.has(project))
+        failures.push(`"${fullTitle}" of ${testFile} has no passing result in project ${project}`);
   }
   if (failures.length)
     return `site-test [${claimId}] did not pass in ${path}: ${failures.join('; ')}; ${hint}`;
