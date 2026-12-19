@@ -275,6 +275,18 @@ describe('copy about models and privacy', () => {
     }
   });
 
+  it('does not call a claim shipped in a note when it is not', () => {
+    // `plugin-catalog` once said "the shipped claim `cloud-models`" while `cloud-models` is unreleased.
+    // Mutation: put that sentence back into the `plugin-catalog` note and this test fails.
+    for (const claim of claims) {
+      for (const [, id] of (claim.note ?? '').matchAll(/\bshipped claims? `([a-z0-9-]+)`/g)) {
+        const named = claims.find((c) => c.id === id);
+        expect(named, `${claim.id} names the unknown claim ${id}`).toBeDefined();
+        expect(named?.status, `${claim.id} calls ${id} shipped`).toBe('shipped');
+      }
+    }
+  });
+
   it('keeps the planned FAQ claim on the plugin catalog, not on models', () => {
     const planned = claims.filter((c) => c.keys.includes('faq.items') && c.status === 'planned');
     expect(planned.length).toBeGreaterThan(0);
