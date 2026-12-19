@@ -1,5 +1,5 @@
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import prettier from 'prettier';
 import { expect, it, vi } from 'vitest';
@@ -276,111 +276,233 @@ it('binds exact site content and rejects a different content fragment', async ()
   }
 });
 
-it('accepts only a plain test or it call in the file or a plain describe', async () => {
+it('accepts a site test only in a file that never skips or conditionally registers tests', async () => {
   const id = 'discovery-brand';
-  const root = await mkdtemp(join(tmpdir(), 'lintel-claim-test-'));
-  const file = 'tests/unit/probe.test.ts';
-  const declarations = [
-    [
-      'original',
-      `for (const locale of ['en', 'pl']) {
+  const smoke = await readFile('tests/e2e/smoke.spec.ts', 'utf8');
+  const unsupported = (claim: string) =>
+    `unsupported test form for ${claim}: write it as test("title [${claim}]", async () => {...}) directly in the file, in a for...of loop or inside a plain describe; skip, fixme, todo and only may not appear anywhere in the evidence file`;
+  const cases = [
+    {
+      name: 'real smoke.spec.ts',
+      file: 'tests/e2e/smoke.spec.ts',
+      source: smoke,
+      claimId: 'site-no-trackers',
+      title: 'sets no cookies',
+      expected: true,
+    },
+    {
+      name: 'for of + test.describe',
+      file: 'tests/e2e/loop.spec.ts',
+      source: `for (const locale of ['en', 'pl']) {
         test.describe(\`/\${locale}/\`, () => {
-          test('original [${id}]', async ({ page }) => { await page.goto('/'); });
+          test('for of + test.describe [${id}]', async ({ page }) => { await page.goto('/'); });
         });
       }`,
-      true,
-    ],
-    ['case', `it('case [${id}]', () => {});`, true],
-    ['function expression', `test('function expression [${id}]', function () {});`, true],
-    ['plain describe', `describe('outer', () => it('plain describe [${id}]', () => {}));`, true],
-    [
-      'test.describe',
-      `test.describe('outer', () => { test('test.describe [${id}]', async ({ page }) => {}); });`,
-      true,
-    ],
-    [
-      'nested describes',
-      `describe('outer', () => test.describe('inner', () => it('nested describes [${id}]', () => {})));`,
-      true,
-    ],
-    ['body slow', `test('body slow [${id}]', async () => { test.slow(); });`, true],
-    [
-      'sibling case',
-      `describe('group', () => { it('sibling', () => {}); test('sibling case [${id}]', () => {}); });`,
-      true,
-    ],
-    ['it options', `it('it options [${id}]', { skip: true }, () => {});`, 'unsupported'],
-    ['test options', `test('test options [${id}]', { tag: '@slow' }, () => {});`, 'unsupported'],
-    [
-      'describe options',
-      `describe('group', { skip: true }, () => { test('describe options [${id}]', () => {}); });`,
-      'unsupported',
-    ],
-    [
-      'conditional alias',
-      `const d = process.env.CI ? describe : describe.skip;
+      expected: true,
+    },
+    { name: 'plain it', source: `it('plain it [${id}]', () => {});`, expected: true },
+    { name: 'plain test', source: `test('plain test [${id}]', async () => {});`, expected: true },
+    {
+      name: 'function expression',
+      source: `test('function expression [${id}]', function () {});`,
+      expected: true,
+    },
+    {
+      name: 'plain describe',
+      source: `describe('outer', () => it('plain describe [${id}]', () => {}));`,
+      expected: true,
+    },
+    {
+      name: 'test.describe',
+      source: `test.describe('outer', () => { test('test.describe [${id}]', async ({ page }) => {}); });`,
+      expected: true,
+    },
+    {
+      name: 'nested describes',
+      source: `describe('outer', () => test.describe('inner', () => it('nested describes [${id}]', () => {})));`,
+      expected: true,
+    },
+    {
+      name: 'sibling case',
+      source: `describe('group', () => { it('sibling', () => {}); test('sibling case [${id}]', () => {}); });`,
+      expected: true,
+    },
+    {
+      name: 'body slow',
+      source: `test('body slow [${id}]', async () => { test.slow(); });`,
+      expected: true,
+    },
+    {
+      name: 'file test.skip(fn, opis)',
+      source: `test.skip(({ page }) => !!page, 'opis');
+      test('file test.skip(fn, opis) [${id}]', async () => {});`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'file test.skip(condition, opis)',
+      source: `test.skip(process.env.CI, 'opis');
+      test('file test.skip(condition, opis) [${id}]', async () => {});`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'file test.skip()',
+      source: `test.skip();
+      test('file test.skip() [${id}]', async () => {});`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'file test.fixme()',
+      source: `test.fixme();
+      test('file test.fixme() [${id}]', async () => {});`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'file test.beforeEach(test.skip)',
+      source: `test.beforeEach(() => test.skip());
+      test('file test.beforeEach(test.skip) [${id}]', async () => {});`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'file beforeEach ctx.skip',
+      source: `beforeEach((ctx) => { ctx.skip(); });
+      it('file beforeEach ctx.skip [${id}]', () => {});`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'info.skip',
+      source: `test('info.skip [${id}]', async ({ page }, info) => { info.skip(); });`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'body testInfo.skip',
+      source: `test('body testInfo.skip [${id}]', async ({ page }, testInfo) => { testInfo.skip(); });`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'body test.info().fixme',
+      source: `test('body test.info().fixme [${id}]', async () => { test.info().fixme(); });`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'if test',
+      source: `const w = true;
+      if (w) test('if test [${id}]', () => {});`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'if describe',
+      source: `const w = true;
+      if (w) describe('group', () => { it('if describe [${id}]', () => {}); });`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'and test',
+      source: `const w = true;
+      w && test('and test [${id}]', () => {});`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'it options',
+      source: `it('it options [${id}]', { skip: true }, () => {});`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'test options',
+      source: `test('test options [${id}]', { tag: '@slow' }, () => {});`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'describe options',
+      source: `describe('group', { skip: true }, () => { test('describe options [${id}]', () => {}); });`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'conditional alias',
+      source: `const d = process.env.CI ? describe : describe.skip;
       d('group', () => { it('conditional alias [${id}]', () => {}); });`,
-      'unsupported',
-    ],
-    [
-      'describe skipIf',
-      `describe.skipIf(!process.env.CI)('group', () => { test('describe skipIf [${id}]', () => {}); });`,
-      'unsupported',
-    ],
-    ['test skip', `test.skip('test skip [${id}]', () => {});`, 'unsupported'],
-    ['it each', `it.each([1])('it each [${id}]', () => {});`, 'unsupported'],
-    [
-      'describe serial',
-      `test.describe.serial('group', () => { test('describe serial [${id}]', () => {}); });`,
-      'unsupported',
-    ],
-    ['unknown wrapper', `runTest(() => test('unknown wrapper [${id}]', () => {}));`, 'unsupported'],
-    [
-      'group skip call',
-      `test.describe('group', () => { test.skip(); test('group skip call [${id}]', () => {}); });`,
-      'unsupported',
-    ],
-    [
-      'hook skip',
-      `test.describe('group', () => {
+      expected: 'unsupported',
+    },
+    {
+      name: 'describe skipIf',
+      source: `describe.skipIf(!process.env.CI)('group', () => { test('describe skipIf [${id}]', () => {}); });`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'test skip',
+      source: `test.skip('test skip [${id}]', () => {});`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'it each',
+      source: `it.each([1])('it each [${id}]', () => {});`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'describe serial',
+      source: `test.describe.serial('group', () => { test('describe serial [${id}]', () => {}); });`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'unknown wrapper',
+      source: `runTest(() => test('unknown wrapper [${id}]', () => {}));`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'group skip call',
+      source: `test.describe('group', () => { test.skip(); test('group skip call [${id}]', () => {}); });`,
+      expected: 'unsupported',
+    },
+    {
+      name: 'group hook skip',
+      source: `test.describe('group', () => {
         test.beforeEach(() => test.skip());
-        test('hook skip [${id}]', () => {});
+        test('group hook skip [${id}]', () => {});
       });`,
-      'unsupported',
-    ],
-    [
-      'body testInfo.skip',
-      `test('body testInfo.skip [${id}]', async ({ page }, testInfo) => { testInfo.skip(); });`,
-      'unsupported',
-    ],
-    [
-      'body test.info().fixme',
-      `test('body test.info().fixme [${id}]', async () => { test.info().fixme(); });`,
-      'unsupported',
-    ],
-    ['missing body', `it('missing body [${id}]');`, 'unsupported'],
-    ['suite name', `describe('suite name [${id}]', () => {});`, 'unsupported'],
-    ['comment', `// it('comment [${id}]', () => {});`, 'missing'],
-  ] as const;
-  const unsupported = `unsupported test form for ${id}: write it as test("title [${id}]", async () => {...}) directly in the file or inside a plain describe, with no options object, alias or skip/fixme/todo call`;
-  await mkdir(join(root, 'tests/unit'), { recursive: true });
-  await writeFile(join(root, file), declarations.map(([, source]) => source).join('\n'));
-  const records = declarations.map(([title]) => ({
-    id,
-    subject: 'site' as const,
-    verifiedIn: `site | test: ${file} :: "${title} [${id}]"`,
-  }));
+      expected: 'unsupported',
+    },
+    { name: 'missing body', source: `it('missing body [${id}]');`, expected: 'unsupported' },
+    {
+      name: 'suite name',
+      source: `describe('suite name [${id}]', () => {});`,
+      expected: 'unsupported',
+    },
+    { name: 'comment', source: `// it('comment [${id}]', () => {});`, expected: 'missing' },
+  ] satisfies {
+    name: string;
+    source: string;
+    expected: true | 'unsupported' | 'missing';
+    file?: string;
+    claimId?: string;
+    title?: string;
+  }[];
+  const root = await mkdtemp(join(tmpdir(), 'lintel-claim-test-'));
+  const meta = [];
+  const records = [];
+  for (const [index, entry] of cases.entries()) {
+    const claimId = entry.claimId ?? id;
+    const title = entry.title ?? entry.name;
+    const file = entry.file ?? `tests/unit/case-${index}.test.ts`;
+    await mkdir(join(root, dirname(file)), { recursive: true });
+    await writeFile(join(root, file), entry.source);
+    meta.push({ ...entry, file, title });
+    records.push({
+      id: claimId,
+      subject: 'site' as const,
+      verifiedIn: `site | test: ${file} :: "${title} [${claimId}]"`,
+    });
+  }
   const cwd = vi.spyOn(process, 'cwd').mockReturnValue(root);
   try {
     const context = await loadClaimEvidence({}, { records });
-    for (const [index, [title, , expected]] of declarations.entries()) {
-      const claim = records[index]!;
-      expect(verifyEvidence(claim.verifiedIn, context, claim), title).toBe(
-        expected === true
+    for (const [index, entry] of meta.entries()) {
+      const record = records[index]!;
+      const claim = { id: entry.claimId ?? id, subject: 'site' as const };
+      expect(verifyEvidence(record.verifiedIn, context, claim), entry.name).toBe(
+        entry.expected === true
           ? null
-          : expected === 'missing'
-            ? `no site-test ${file} for site`
-            : unsupported,
+          : entry.expected === 'missing'
+            ? `no site-test ${entry.file} for site`
+            : unsupported(claim.id),
       );
     }
   } finally {

@@ -74,74 +74,41 @@ async function siteReferences(root, references) {
 }
 
 const unsupportedTestForm = (id) =>
-  `unsupported test form for ${id}: write it as test("title [${id}]", async () => {...}) directly in the file or inside a plain describe, with no options object, alias or skip/fixme/todo call`;
-// The one allowed form: test/it('title', fn) at file level or in a plain describe/test.describe.
+  `unsupported test form for ${id}: write it as test("title [${id}]", async () => {...}) directly in the file, in a for...of loop or inside a plain describe; skip, fixme, todo and only may not appear anywhere in the evidence file`;
+// Two rules: the file never names skip/fixme/todo/only/skipIf/runIf, and only statements, blocks, for...of and plain describe/test.describe sit between test/it('title', fn) and the file.
 function siteTestForm(ts, filename, source, title) {
   const ast = ts.createSourceFile(filename, source, ts.ScriptTarget.Latest, true);
-  const fn = (node) => ts.isArrowFunction(node) || ts.isFunctionExpression(node);
-  const roots = ['test', 'it', 'describe', 'testInfo', 'xit', 'xdescribe', 'fit', 'fdescribe'];
-  const path = (node) => {
-    const parts = [];
-    for (; ts.isPropertyAccessExpression(node) || ts.isCallExpression(node); node = node.expression)
-      if (ts.isPropertyAccessExpression(node)) parts.unshift(node.name.text);
-    return ts.isIdentifier(node) ? [node.text, ...parts].join('.') : '';
-  };
-  const kind = (c, names) =>
-    ts.isCallExpression(c) &&
-    names.includes(path(c.expression)) &&
-    c.arguments.length === 2 &&
-    fn(c.arguments[1]);
-  const group = (call) => kind(call, ['describe', 'test.describe']);
-  const testCase = (c) => kind(c, ['test', 'it']) && ts.isStringLiteralLike(c.arguments[0]);
-  const clean = (node, groups) => {
-    let ok = true;
-    const scan = (child) => {
-      if (!ok) return;
-      if (ts.isCallExpression(child)) {
-        const name = path(child.expression);
-        if (roots.includes(name.split('.')[0])) {
-          if (name === 'test.slow') return;
-          if (groups && (group(child) || testCase(child))) return scan(child.arguments[1]);
-          ok = false;
-          return;
-        }
-      }
-      ts.forEachChild(child, scan);
-    };
-    scan(node);
-    return ok;
-  };
+  const off = ['skip', 'fixme', 'todo', 'only', 'skipIf', 'runIf'];
   const literals = [];
-  const collect = (node) => {
+  let switchedOff = false;
+  const visit = (node) => {
+    if (ts.isIdentifier(node) && off.includes(node.text)) switchedOff = true;
     if (ts.isStringLiteralLike(node) && node.text === title) literals.push(node);
-    ts.forEachChild(node, collect);
+    ts.forEachChild(node, visit);
   };
-  collect(ast);
+  visit(ast);
+  const plainCall = (node, names) =>
+    ts.isCallExpression(node) &&
+    names.includes(node.expression.getText(ast)) &&
+    node.arguments.length === 2 &&
+    (ts.isArrowFunction(node.arguments[1]) || ts.isFunctionExpression(node.arguments[1]));
   const accepted = (literal) => {
-    let call = literal.parent;
-    while (call && !(ts.isCallExpression(call) && call.arguments.includes(literal)))
-      call = call.parent;
-    if (
-      !call ||
-      !testCase(call) ||
-      call.arguments[0] !== literal ||
-      !clean(call.arguments[1], false)
+    const call = literal.parent;
+    if (!plainCall(call, ['test', 'it']) || call.arguments[0] !== literal) return false;
+    let node = call.parent;
+    while (
+      ts.isExpressionStatement(node) ||
+      ts.isBlock(node) ||
+      ts.isForOfStatement(node) ||
+      ts.isArrowFunction(node) ||
+      ts.isFunctionExpression(node) ||
+      plainCall(node, ['describe', 'test.describe'])
     )
-      return false;
-    for (let node = call; node.parent;) {
-      const parent = node.parent;
-      if (!ts.isFunctionLike(parent)) {
-        node = parent;
-        continue;
-      }
-      const holder = parent.parent;
-      if (!holder || !group(holder) || holder.arguments[1] !== parent || !clean(parent, true))
-        return false;
-      node = holder;
-    }
-    return true;
+      node = node.parent;
+    return ts.isSourceFile(node);
   };
-  return !literals.length ? 'missing' : literals.every(accepted) ? 'ok' : 'unsupported';
+  if (!literals.length) return 'missing';
+  return !switchedOff && literals.every(accepted) ? 'ok' : 'unsupported';
 }
 
 function published(release, tag, now) {
