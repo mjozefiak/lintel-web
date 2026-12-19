@@ -63,7 +63,7 @@ Every fact in `content/facts.ts` has a source and a `measuredOn` date. The perfo
 
 - Release data: `GITHUB_REPO` points at the app repository and the latest release has exactly one `.dmg` and one `.dmg.sha256` asset; the production build shows the real version, size and SHA-256 (not `release.snapshot.json`).
 - `security.txt` contact decided (e-mail or the GitHub advisory form).
-- Rich Results Test passes for `/en/` and `/pl/` (FAQPage, SoftwareApplication, Organization, WebSite, BreadcrumbList).
+- Rich Results Test passes for `/en/` and `/pl/` (SoftwareApplication, Organization, WebSite, BreadcrumbList, and FAQPage when at least one FAQ answer has verified shipped claims).
 - Lighthouse CI is green on the production build (`pnpm lhci`).
 
 ## Sign-off

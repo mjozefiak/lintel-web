@@ -1,10 +1,11 @@
 import { catalog } from '@/content/catalog';
 import { describe, expect, it } from 'vitest';
-import { allowedInStructuredData, claims } from '@/content/claims';
+import { allowedInStructuredData, type Claim } from '@/content/claims';
 import { en } from '@/content/en';
 import { pl } from '@/content/pl';
 import { homeGraph, legalBreadcrumbs, serializeJsonLd } from '@/lib/jsonld';
 import type { ReleaseInfo } from '@/lib/release';
+import { appTest, releaseTag, testProof, verification } from './evidence-fixture';
 
 const site = 'https://lintelapp.com';
 const base: ReleaseInfo = {
@@ -24,27 +25,26 @@ const nodes = (g: ReturnType<typeof homeGraph>) => g['@graph'] as unknown as Nod
 const byType = (g: ReturnType<typeof homeGraph>, type: string) =>
   nodes(g).find((n) => n['@type'] === type) as Node;
 
-// In the order of the visible FAQ in both locales.
-const faqClaims: readonly (readonly string[])[] = [
-  ['cloud-models', 'local-first'],
-  ['hero-notes', 'manifesto'],
-  ['correct'],
-  ['cloud-models'],
-  ['languages'],
-  ['free-mit', 'no-account'],
-  ['requirements'],
-  [],
-  ['plugin-catalog'],
-];
+const localizedMessages = [
+  ['en', en],
+  ['pl', pl],
+] as const;
+const shipped: Claim = {
+  id: 'checked',
+  status: 'shipped',
+  source: 'fixture',
+  keys: ['faq.items'],
+  items: [7],
+  verifiedIn: testProof,
+};
 
 describe('home JSON-LD', () => {
-  it('has the five schema types, unique ids and parses back as JSON', () => {
+  it('has the expected schema types in order, unique ids and parses back as JSON', () => {
     const graph = homeGraph({ site, locale: 'en', messages: en, release: base });
     expect(nodes(graph).map((n) => n['@type'])).toEqual([
       'Organization',
       'WebSite',
       'SoftwareApplication',
-      'FAQPage',
       'BreadcrumbList',
     ]);
     const ids = nodes(graph).map((n) => n['@id']);
@@ -85,30 +85,90 @@ describe('home JSON-LD', () => {
     expect(byType(offline, 'Organization')).not.toHaveProperty('sameAs');
   });
 
-  it.each([
-    ['en', en],
-    ['pl', pl],
-  ] as const)(
-    'publishes only FAQ answers with shipped claims or no claims in %s JSON-LD',
+  it.each(localizedMessages)(
+    'omits FAQ questions without verified shipped claims in %s JSON-LD',
     (locale, messages) => {
       const graph = JSON.parse(
         serializeJsonLd(homeGraph({ site, locale, messages, release: base })),
       );
-      const statuses = new Map(claims.map(({ id, status }) => [id, status]));
-      const expected = messages.faq.items.flatMap(({ question, answer }, index) =>
-        faqClaims[index]!.every((id) => statuses.get(id) === 'shipped')
-          ? [
-              {
-                '@type': 'Question',
-                name: question,
-                acceptedAnswer: { '@type': 'Answer', text: answer },
-              },
-            ]
-          : [],
-      );
-      expect(byType(graph, 'FAQPage').mainEntity).toEqual(expected);
+      expect(nodes(graph).map((node) => node['@type'])).not.toContain('FAQPage');
     },
   );
+
+  it.each(localizedMessages)(
+    'publishes exactly the verified FAQ answers in %s JSON-LD',
+    (locale, messages) => {
+      const graph = homeGraph({
+        site,
+        locale,
+        messages,
+        release: base,
+        verification,
+        claims: [
+          { ...shipped, items: [7, 2, 1] },
+          { ...shipped, id: 'still-unreleased', items: [1], status: 'unreleased' },
+          { ...shipped, id: 'unverified', items: [3], verifiedIn: 'TODO' },
+        ],
+      });
+      expect(nodes(graph).map((node) => node['@type'])).toEqual([
+        'Organization',
+        'WebSite',
+        'SoftwareApplication',
+        'FAQPage',
+        'BreadcrumbList',
+      ]);
+      expect(byType(graph, 'FAQPage')).toEqual({
+        '@type': 'FAQPage',
+        '@id': `${site}/${locale}/#faq`,
+        inLanguage: locale,
+        mainEntity: [2, 7].map((index) => ({
+          '@type': 'Question',
+          name: messages.faq.items[index]!.question,
+          acceptedAnswer: { '@type': 'Answer', text: messages.faq.items[index]!.answer },
+        })),
+      });
+    },
+  );
+
+  it.each(localizedMessages)(
+    'never publishes an empty FAQPage for any subset of verified %s answers',
+    (locale, messages) => {
+      const availableClaims = messages.faq.items.map((_, index) => ({
+        ...shipped,
+        id: `checked-${index}`,
+        items: [index],
+      }));
+      for (let subset = 0; subset < 2 ** availableClaims.length; subset++) {
+        const claims = availableClaims.filter((_, index) => (subset & (1 << index)) !== 0);
+        const graph = homeGraph({ site, locale, messages, release: base, verification, claims });
+        const faqs = nodes(graph).filter((node) => node['@type'] === 'FAQPage');
+        expect(faqs, `claim subset ${subset}`).toHaveLength(claims.length ? 1 : 0);
+        if (claims.length) expect(faqs[0]?.mainEntity).toHaveLength(claims.length);
+      }
+    },
+  );
+
+  it('publishes an indexed FAQ item only if every covering claim is shipped and verified', () => {
+    expect(allowedInStructuredData('faq.items', 7, verification, [shipped])).toBe(true);
+    expect(allowedInStructuredData('faq.items', 8, verification, [shipped])).toBe(false);
+    expect(
+      allowedInStructuredData('faq.items', 7, verification, [{ ...shipped, items: undefined }]),
+    ).toBe(false);
+    expect(
+      allowedInStructuredData(
+        'faq.items',
+        7,
+        { ...verification, pathExists: (tag, file) => tag === releaseTag && file !== appTest },
+        [shipped],
+      ),
+    ).toBe(false);
+    expect(
+      allowedInStructuredData('faq.items', 7, verification, [
+        shipped,
+        { ...shipped, status: 'unreleased' },
+      ]),
+    ).toBe(false);
+  });
 
   it('publishes shipped catalogue names and omits coming and unverified routes', () => {
     const graph = serializeJsonLd(
@@ -154,23 +214,5 @@ describe('structured data hygiene', () => {
       { '@type': 'ListItem', position: 1, name: 'Lintel', item: `${site}/pl/` },
       { '@type': 'ListItem', position: 2, name: 'Prawne', item: `${site}/pl/informacje-prawne/` },
     ]);
-  });
-
-  it('binds the visible FAQ answers in both locales to their product claims', () => {
-    expect(en.faq.items).toHaveLength(faqClaims.length);
-    expect(pl.faq.items).toHaveLength(faqClaims.length);
-    for (const claim of claims.filter(({ keys, items }) => keys.includes('faq.items') || items)) {
-      const expected = faqClaims.flatMap((ids, i) => (ids.includes(claim.id) ? [i] : []));
-      expect(claim, claim.id).toMatchObject({
-        keys: expect.arrayContaining(['faq.items']),
-        items: expected,
-      });
-    }
-    expect(
-      claims
-        .filter(({ keys }) => keys.includes('faq.items'))
-        .map(({ id }) => id)
-        .sort(),
-    ).toEqual([...new Set(faqClaims.flat())].sort());
   });
 });

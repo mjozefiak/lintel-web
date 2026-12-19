@@ -7,6 +7,16 @@ export type FeatureCopy = {
 
 export type Messages = {
   meta: { title: string; description: string };
+  discovery: {
+    catalogNames: Readonly<Record<string, string>>;
+    legalTitle: string;
+    language: string;
+    homeLabel: string;
+    supportedProducts: string;
+    operatingSystem: string;
+    processorRequirements: string;
+    summary: string;
+  };
   a11y: { skip: string; primaryNav: string; footerNav: string; toggleTheme: string };
   nav: {
     brand: string;

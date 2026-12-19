@@ -706,7 +706,7 @@ export type ChangelogEntry = { version: string; date: string; beta: boolean; blo
 | FAQ                                  | `BreadcrumbList`, `FAQPage`                                                   |
 | Hub, docs, changelog, privacy, legal | `BreadcrumbList`                                                              |
 
-No ratings, reviews or competitor markup. An answer that depends on an unshipped claim stays on the page but is left out of the JSON-LD.
+No ratings, reviews or competitor markup. FAQ answers appear on the page. JSON-LD includes only answers whose covering claims are all shipped and verified. A template emits `FAQPage` only when at least one answer qualifies.
 
 ### `llms.txt`
 
@@ -1279,7 +1279,7 @@ Same shared tests as phase 2. All steps depend on 2.1 and can run side by side, 
 #### Step 3.7: FAQ
 
 - **Build:** the page only, from the answers that earlier steps put in `answers.ts`, plus the questions no other page has. Pages published later add theirs. **Files:** `templates/faq.tsx`, `content/{en,pl}/{faq,answers}.ts`, route files.
-- **Tests also:** the visible questions and the `FAQPage` data match; unshipped answers are only on the page. **Covers also:** R7.
+- **Tests also:** `FAQPage` matches the visible questions backed by verified shipped claims and is omitted when none qualify. **Covers also:** R7.
 
 #### Step 3.8: Legal
 

@@ -1,6 +1,9 @@
 // @ts-expect-error TS5097: The plain Node launch gate resolves this TypeScript file by extension.
 import { catalog, catalogClaim, type CatalogRoute } from './catalog.ts';
 
+// @ts-expect-error TS5097: The plain Node launch gate resolves this TypeScript file by extension.
+import { verifyEvidence, type EvidenceContext } from './evidence.ts';
+
 export type ClaimStatus =
   'shipped' | 'unreleased' | 'shipped-at-launch' | 'planned' | 'assumption' | 'coming';
 
@@ -13,26 +16,72 @@ export type Claim = {
   /** What the claim is about; omitted means the app. A site claim is verified in the site's own tests. */
   subject?: 'site';
   /**
-   * App claim: the release tag and how it was checked, starting with `v` (for example `v0.1.0-beta.2: ...`).
-   * Site claim: the deployed commit and the test files that passed in its CI (ADR 0005).
-   * Every `shipped` product claim needs it; the launch gate and `content.test.ts` enforce that.
+   * App: `v1.2.3 | test: Tests/Suite/FeatureTests.swift` or `v1.2.3 | manual: result-id`.
+   * Site: `site | test: tests/unit/example.test.ts`. Additional references use the same separator.
    */
   verifiedIn?: string;
   source: string;
   status: ClaimStatus;
   note?: string;
-  /** FAQ indexes the claim covers when it has the `faq.items` key; omitted means the entire FAQ. */
+  /** FAQ indexes the claim covers when it has the `faq.items` key; required to cover a FAQ item. */
   items?: readonly number[];
 };
 
 export const productClaims: readonly Claim[] = [
+  {
+    id: 'discovery-brand',
+    keys: ['nav.brand'],
+    subject: 'site',
+    source: 'content/en.ts and content/pl.ts, nav.brand; docs/decisions/0007-design-v7.md',
+    status: 'unreleased',
+    note: 'Covers the Lintel brand in page titles, metadata, structured data, OG images and the crawler manifest. Missing: recorded verification against the deployed titles and assets.',
+  },
+  {
+    id: 'discovery-legal',
+    keys: ['legal.title', 'legal.description', 'discovery.legalTitle'],
+    subject: 'site',
+    source:
+      'content/en.ts and content/pl.ts, legal; docs/specs/2026-11-06-landing-page.md, step 1.9',
+    status: 'unreleased',
+    note: 'Covers the legal title and its description of publisher details, website privacy and the Lintel license. The legal text still needs the owner’s approval and completed publisher details.',
+  },
+  {
+    id: 'discovery-navigation',
+    keys: ['discovery.homeLabel', 'discovery.language', 'discovery.supportedProducts'],
+    subject: 'site',
+    source: 'content/pages.ts and lib/crawl.ts',
+    status: 'unreleased',
+    note: 'Covers the home link, locale headings and supported-products heading in llms.txt. Missing: verification of the generated manifest and its links in a build for step 5.1.',
+  },
+  {
+    id: 'discovery-pitch',
+    keys: [
+      'meta.title',
+      'meta.description',
+      'hero.eyebrow',
+      'hero.line1',
+      'hero.line2',
+      'discovery.summary',
+    ],
+    source: 'content/en.ts and content/pl.ts; docs/redesign/APP-LAUNCH-SCOPE.md, P10',
+    status: 'unreleased',
+    note: 'Covers the home title and OG slogan (meeting notes, local-first, talk and Lintel remembers), all three sentences of the meta description (Mac recording, speaker separation, editable/commentable/correctable notes; fast launcher, clipboard history and dictation; local-first and user choice), and the llms.txt macOS notes and English/Polish summary. Missing: release checks that together cover these statements, including speaker separation and the default local path.',
+  },
+  {
+    id: 'spotlight-shortcuts',
+    keys: ['faq.items'],
+    items: [7],
+    source: 'content/en.ts and content/pl.ts, FAQ; docs/specs/2026-11-06-landing-page.md',
+    status: 'unreleased',
+    note: 'Covers the Spotlight question and all three parts of the answer: optional replacement, Lintel’s own index and ⌘Space, and suggesting ⌃⌥Space when Spotlight holds the first shortcut. Missing: verify these flows on a published app version.',
+  },
   {
     id: 'hero-notes',
     keys: ['hero.lead', 'faq.items'],
     items: [1],
     source: 'PR #56 (Notes workspace), .ai/specs/2026-11-04-notes-workspace.md',
     status: 'unreleased',
-    note: 'L0 decision 2026-12-18 (PR #26): stays unreleased until `verifiedIn` names a published app release that was checked against the notes window. Candidate evidence, not a verification: APP-LAUNCH-SCOPE.md P10 points at CHANGELOG.md beta.2.',
+    note: 'L0 decision 2026-12-18 (PR #26): stays unreleased until `verifiedIn` names a published app release that was checked against the notes window. FAQ item 1 also covers editing, block authorship and version history. Missing: checks of comparison and restoration on a released version.',
   },
   {
     id: 'manifesto',
@@ -40,6 +89,7 @@ export const productClaims: readonly Claim[] = [
     items: [1],
     source: 'PR #56, .ai/specs/2026-11-04-notes-workspace.md (authorship: STT, AI, human)',
     status: 'unreleased',
+    note: 'FAQ item 1 covers editable notes, block authorship, and History, including comparing and restoring versions. Missing: released-version checks of the whole FAQ answer.',
   },
   {
     id: 'record',
@@ -64,6 +114,7 @@ export const productClaims: readonly Claim[] = [
     source:
       'PR #56, spec decisions N4, N5, N10 (agent revises commented blocks only, never overwrites yours)',
     status: 'unreleased',
+    note: 'FAQ item 2 covers changing only commented blocks, preserving edited blocks and read-only mode while the agent writes. Missing: released-version checks of all three behaviors.',
   },
   {
     id: 'dictate',
@@ -77,9 +128,8 @@ export const productClaims: readonly Claim[] = [
     id: 'files',
     keys: ['around.files.note'],
     source: 'app repo AGENTS.md, FilesPlugin (own index, FSEvents)',
-    status: 'shipped',
-    verifiedIn:
-      "v0.1.0-beta.2: kod i testy na tagu. Zdanie „Filenames only, from its own index kept fresh by FSEvents. Type ~/ to browse a folder.”: (1) „Filenames only”: lintel#505 (merge commit 2ecd3345), Tests/FilesPluginTests/FilenamesOnlyPrivacyTests.swift (aWordOnlyInsideFilesIsNotInTheIndexOrTheSnapshot: słowo, które jest tylko w treści trzech plików, nie ma go w indeksie w pamięci (NameStore: pula nazw i pula złożonych), w migawce zapisanej na dysku (surowo i po dekompresji) ani w indeksie wczytanym z niej; wyszukanie słowa niczego nie znajduje, a wyszukanie nazwy pliku go znajduje; prawdziwy folder tymczasowy i prawdziwy przebieg indeksowania IndexController); (2) „kept fresh by FSEvents”: IndexControllerTests.swift:99 createRenameAndDeleteShowUpInTheIndex (prawdziwe FSEvents na katalogu tymczasowym: dodanie, zmiana nazwy i usunięcie widać w indeksie); (3) „~/ to browse”: PathSearchSourceTests.swift:19 i :36 (pastedPathThroughHiddenFoldersListsTheFolderAndItsContents, textAfterTheLastSlashFiltersAndAnExactNameComesFirst) i PathQueryTests.swift:27 (tildeAloneAndRoot). Czysty worktree tagu 15c7768d, plik FilenamesOnlyPrivacyTests.swift z merge commita 2ecd3345 (identyczny z head PR-a c33290d8, bez dopasowań). Polecenie: LIBDISPATCH_COOPERATIVE_POOL_STRICT=1 lintel-build-slot -- swift test --filter 'IndexControllerTests|PathSearchSourceTests|PathQueryTests|FilenamesOnlyPrivacyTests'. Wynik: exit 0, 40 testów w 8 zestawach przeszło (FilenamesOnlyPrivacyTests przeszedł też w większym przebiegu, 79 testów, exit 0). Nie sprawdzono w działającej aplikacji ani na prawdziwym katalogu domowym; to, że dodatek jest wyłączony na nowej instalacji, nie należy do zdania.",
+    status: 'unreleased',
+    note: "Recorded earlier: lintel#505, 40 passing tests. The named FilenamesOnlyPrivacyTests.swift is missing from the actual v0.1.0-beta.2 tag, so the tag does not establish the entire sentence. Prior record: v0.1.0-beta.2: kod i testy na tagu. Zdanie „Filenames only, from its own index kept fresh by FSEvents. Type ~/ to browse a folder.”: (1) „Filenames only”: lintel#505 (merge commit 2ecd3345), Tests/FilesPluginTests/FilenamesOnlyPrivacyTests.swift (aWordOnlyInsideFilesIsNotInTheIndexOrTheSnapshot: słowo, które jest tylko w treści trzech plików, nie ma go w indeksie w pamięci (NameStore: pula nazw i pula złożonych), w migawce zapisanej na dysku (surowo i po dekompresji) ani w indeksie wczytanym z niej; wyszukanie słowa niczego nie znajduje, a wyszukanie nazwy pliku go znajduje; prawdziwy folder tymczasowy i prawdziwy przebieg indeksowania IndexController); (2) „kept fresh by FSEvents”: IndexControllerTests.swift:99 createRenameAndDeleteShowUpInTheIndex (prawdziwe FSEvents na katalogu tymczasowym: dodanie, zmiana nazwy i usunięcie widać w indeksie); (3) „~/ to browse”: PathSearchSourceTests.swift:19 i :36 (pastedPathThroughHiddenFoldersListsTheFolderAndItsContents, textAfterTheLastSlashFiltersAndAnExactNameComesFirst) i PathQueryTests.swift:27 (tildeAloneAndRoot). Czysty worktree tagu 15c7768d, plik FilenamesOnlyPrivacyTests.swift z merge commita 2ecd3345 (identyczny z head PR-a c33290d8, bez dopasowań). Polecenie: LIBDISPATCH_COOPERATIVE_POOL_STRICT=1 lintel-build-slot -- swift test --filter 'IndexControllerTests|PathSearchSourceTests|PathQueryTests|FilenamesOnlyPrivacyTests'. Wynik: exit 0, 40 testów w 8 zestawach przeszło (FilenamesOnlyPrivacyTests przeszedł też w większym przebiegu, 79 testów, exit 0). Nie sprawdzono w działającej aplikacji ani na prawdziwym katalogu domowym; to, że dodatek jest wyłączony na nowej instalacji, nie należy do zdania.",
   },
   {
     id: 'clipboard',
@@ -176,8 +226,8 @@ export const productClaims: readonly Claim[] = [
     id: 'encrypted-at-rest',
     keys: [],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
-    status: 'shipped',
-    verifiedIn: 'v0.1.0-beta.2: kod i testy, że pliki nie zawierają jawnej treści',
+    status: 'unreleased',
+    note: 'The prior record has no concrete test files or manual result for the full storage claim. Prior record: v0.1.0-beta.2: kod i testy, że pliki nie zawierają jawnej treści',
   },
   {
     id: 'no-account',
@@ -192,17 +242,16 @@ export const productClaims: readonly Claim[] = [
     keys: ['faq.items'],
     items: [5],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
-    status: 'shipped',
-    verifiedIn: 'v0.1.0-beta.2: LICENSE:1 na tagu, repozytorium publiczne',
+    status: 'unreleased',
+    note: 'The earlier LICENSE inspection records the license, but is neither a Tests/ file nor a recorded manual result. Covers the free/open-source MIT wording in FAQ item 5. Prior record: v0.1.0-beta.2: LICENSE:1 na tagu, repozytorium publiczne',
   },
   {
     id: 'requirements',
-    keys: ['faq.items'],
+    keys: ['faq.items', 'discovery.operatingSystem', 'discovery.processorRequirements'],
     items: [6],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10 and app README',
-    status: 'shipped',
-    verifiedIn:
-      'v0.1.0-beta.2: odczyt wydanego pliku DMG, bez uruchamiania aplikacji. Lintel.dmg z GitHub Releases (gh release download v0.1.0-beta.2), shasum -a 256 = 1cf65f84b50c3476ae613bbbf63b6bfa152c855ffda417d20d9aabb943ef0ba2, zgodna z Lintel.dmg.sha256 i z digestem z API wydania; hdiutil attach -readonly. plutil -p Lintel.app/Contents/Info.plist: LSMinimumSystemVersion "26.0" (wersja 0.1.0-beta.2, build 338); lipo -archs Lintel.app/Contents/MacOS/Lintel: arm64 (plik tylko arm64, bez x86_64, więc na Macu z Intelem się nie uruchomi; dołączone Sparkle i SQLCipher są uniwersalne i tego nie zmieniają). Zdanie strony "macOS 26 · Apple silicon", "Intel Macs are not supported": zgodne co do znaku. Nie sprawdzano uruchomienia na Macu z macOS 26.',
+    status: 'unreleased',
+    note: 'The earlier DMG inspection establishes the supported OS and architecture. There is no referenced test or manual result, and the FAQ also gives a rationale about the panel, speech models and on-device LLM and older systems. Prior record: v0.1.0-beta.2: odczyt wydanego pliku DMG, bez uruchamiania aplikacji. Lintel.dmg z GitHub Releases (gh release download v0.1.0-beta.2), shasum -a 256 = 1cf65f84b50c3476ae613bbbf63b6bfa152c855ffda417d20d9aabb943ef0ba2, zgodna z Lintel.dmg.sha256 i z digestem z API wydania; hdiutil attach -readonly. plutil -p Lintel.app/Contents/Info.plist: LSMinimumSystemVersion "26.0" (wersja 0.1.0-beta.2, build 338); lipo -archs Lintel.app/Contents/MacOS/Lintel: arm64 (plik tylko arm64, bez x86_64, więc na Macu z Intelem się nie uruchomi; dołączone Sparkle i SQLCipher są uniwersalne i tego nie zmieniają). Zdanie strony "macOS 26 · Apple silicon", "Intel Macs are not supported": zgodne co do znaku. Nie sprawdzano uruchomienia na Macu z macOS 26.',
   },
   {
     id: 'network-housekeeping',
@@ -279,25 +328,46 @@ export function launchBlockers(list: readonly Claim[] = claims): Claim[] {
   return list.filter((claim) => claim.status !== 'shipped' && claim.status !== 'coming');
 }
 
-/** JSON-LD and llms.txt describe shipped claims only. */
-export function allowedInDiscovery(claim: Claim): boolean {
-  return claim.status === 'shipped';
+/** Filter generated discovery content using the same evidence check as the launch gate. */
+export function allowedInDiscovery(claim: Claim, verification: EvidenceContext = {}): boolean {
+  return (
+    claim.status === 'shipped' &&
+    verifyEvidence(claim.verifiedIn, verification, claim.subject) === null
+  );
 }
 
-export function shippedCatalogNames(products = catalog, list: readonly Claim[] = claims): string[] {
-  const available = new Set(list.filter(allowedInDiscovery).map((claim) => claim.catalogId));
+export function discoveryClaims(verification: EvidenceContext = {}): Claim[] {
+  return [
+    ...productClaims,
+    ...catalog.map((entry) => catalogClaim(entry, catalog, undefined, verification)),
+  ];
+}
+
+export function shippedCatalogNames(
+  products = catalog,
+  verification: EvidenceContext = {},
+  list: readonly Claim[] = discoveryClaims(verification),
+): string[] {
+  const available = new Set(
+    list.filter((claim) => allowedInDiscovery(claim, verification)).map((claim) => claim.catalogId),
+  );
   return products.filter((entry) => available.has(entry.id)).map((entry) => entry.name);
+}
+
+export function claimsForKey(list: readonly Claim[], key: string, index?: number): Claim[] {
+  return list.filter(
+    (claim) =>
+      claim.keys.includes(key) &&
+      (key !== 'faq.items' || (index !== undefined && claim.items?.includes(index))),
+  );
 }
 
 export function allowedInStructuredData(
   key: string,
   index: number,
-  list: readonly Claim[] = claims,
+  verification: EvidenceContext = {},
+  list: readonly Claim[] = productClaims,
 ): boolean {
-  return !list.some(
-    (claim) =>
-      claim.keys.includes(key) &&
-      !allowedInDiscovery(claim) &&
-      (key !== 'faq.items' || claim.items === undefined || claim.items.includes(index)),
-  );
+  const covering = claimsForKey(list, key, index);
+  return covering.length > 0 && covering.every((claim) => allowedInDiscovery(claim, verification));
 }

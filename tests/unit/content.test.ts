@@ -1,35 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync } from 'node:fs';
 import { claims, launchBlockers, productClaims, type Claim } from '@/content/claims';
 import { en } from '@/content/en';
-import { facts, getFact, hasReleaseEvidence } from '@/content/facts';
+import { facts, getFact } from '@/content/facts';
 import { pl } from '@/content/pl';
 import type { Messages } from '@/content/messages';
 
 const catalogs: Record<string, Messages> = { en, pl };
-
-const repoRoot = new URL('../../', import.meta.url);
-
-/**
- * What `verifiedIn` has to look like (ADR 0005). An app claim names the release tag it was checked on.
- * A site claim names the deployed commit and at least one test file that exists in this repository.
- */
-function verifiedInProblems(
-  claim: Pick<Claim, 'id' | 'subject' | 'verifiedIn'>,
-  exists: (file: string) => boolean = (file) =>
-    ['tests/e2e/', 'tests/unit/', ''].some((dir) => existsSync(new URL(dir + file, repoRoot))),
-): string[] {
-  const text = claim.verifiedIn?.trim() ?? '';
-  if (!text) return [`${claim.id}: verifiedIn is empty`];
-  if (claim.subject !== 'site') {
-    return hasReleaseEvidence(text)
-      ? []
-      : [`${claim.id}: an app claim's verifiedIn starts with the release tag`];
-  }
-  const files = text.match(/[\w./-]+\.(?:spec|test)\.ts/g) ?? [];
-  if (files.length === 0) return [`${claim.id}: a site claim's verifiedIn lists its test files`];
-  return files.filter((file) => !exists(file)).map((file) => `${claim.id}: ${file} does not exist`);
-}
 
 function resolve(root: unknown, path: string): unknown {
   return path.split('.').reduce<unknown>((node, part) => {
@@ -105,36 +81,16 @@ describe('claims', () => {
     expect(missing).toEqual([]);
   });
 
-  it('writes verifiedIn as a release tag for the app and as test files for the site', () => {
-    for (const claim of productClaims.filter((c) => c.verifiedIn !== undefined)) {
-      expect(verifiedInProblems(claim), claim.id).toEqual([]);
-    }
-  });
-
   it('marks only claims about the site with subject: site', () => {
     expect(
       productClaims.filter((claim) => claim.subject === 'site').map((claim) => claim.id),
-    ).toEqual(['site-no-trackers', 'site-motion']);
-  });
-
-  it('rejects verifiedIn that does not fit the claim subject', () => {
-    const exists = (file: string) => file === 'smoke.spec.ts';
-    const app = { id: 'a', subject: undefined };
-    const site = { id: 's', subject: 'site' } as const;
-    expect(
-      verifiedInProblems({ ...app, verifiedIn: 'v0.1.0-beta.2: kod i testy' }, exists),
-    ).toEqual([]);
-    expect(verifiedInProblems({ ...app, verifiedIn: 'beta 2: kod' }, exists)).toHaveLength(1);
-    expect(verifiedInProblems({ ...app, verifiedIn: ' ' }, exists)).toHaveLength(1);
-    expect(
-      verifiedInProblems({ ...site, verifiedIn: 'site abc1234: smoke.spec.ts' }, exists),
-    ).toEqual([]);
-    expect(
-      verifiedInProblems({ ...site, verifiedIn: 'site abc1234: missing.spec.ts' }, exists),
-    ).toEqual(['s: missing.spec.ts does not exist']);
-    expect(verifiedInProblems({ ...site, verifiedIn: 'v0.1.0-beta.2: kod' }, exists)).toHaveLength(
-      1,
-    );
+    ).toEqual([
+      'discovery-brand',
+      'discovery-legal',
+      'discovery-navigation',
+      'site-no-trackers',
+      'site-motion',
+    ]);
   });
 
   it('blocks unshipped claims other than coming', () => {

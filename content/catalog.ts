@@ -1,6 +1,9 @@
 import type { Claim, ClaimStatus } from './claims.ts';
 // @ts-expect-error TS5097: The plain Node launch gate resolves this TypeScript file by extension.
-import { findRouteFact, hasReleaseEvidence, routeFacts, type RouteFact } from './facts.ts';
+import { findRouteFact, routeFacts, type RouteFact } from './facts.ts';
+
+// @ts-expect-error TS5097: The plain Node launch gate resolves this TypeScript file by extension.
+import { verifyEvidence, type EvidenceContext } from './evidence.ts';
 
 export const routes = ['native', 'zapier', 'webhook', 'endpoint', 'coming'] as const;
 export type CatalogRoute = (typeof routes)[number];
@@ -19,6 +22,7 @@ export type CatalogProduct = {
   text?: string;
   fact?: string;
   polishName?: string;
+  aliases?: readonly string[];
   description?: Readonly<Record<'en' | 'pl', string>>;
   /** Why a native name is not `shipped` yet; it becomes the catalogue claim's note. */
   native?: { status: 'shipped' | 'shipped-at-launch'; verifiedIn?: string; note?: string };
@@ -32,7 +36,7 @@ function product(
   stage: CatalogProduct['stage'],
   details: Pick<
     CatalogProduct,
-    'logo' | 'icon' | 'text' | 'fact' | 'native' | 'polishName' | 'description'
+    'logo' | 'icon' | 'text' | 'fact' | 'native' | 'polishName' | 'description' | 'aliases'
   > = {},
 ): CatalogProduct {
   return { name, id, group, route, stage, ...details };
@@ -96,6 +100,7 @@ export const catalog: readonly CatalogProduct[] = [
     },
   }),
   product('Google Gemini', 'writer-gemini', 'acc', 'endpoint', 2, {
+    aliases: ['Gemini'],
     logo: ['gemini', 'mc'],
     description: {
       en: 'With your own Gemini API key through your endpoint.',
@@ -103,7 +108,10 @@ export const catalog: readonly CatalogProduct[] = [
     },
   }),
   product('Mistral', 'writer-mistral', 'acc', 'coming', 2, { logo: ['mistral', 'mc'] }),
-  product('xAI Grok', 'writer-grok', 'acc', 'coming', 2, { logo: ['grok', 'logo-themed'] }),
+  product('xAI Grok', 'writer-grok', 'acc', 'coming', 2, {
+    aliases: ['Grok'],
+    logo: ['grok', 'logo-themed'],
+  }),
   product('DeepSeek', 'writer-deepseek', 'acc', 'coming', 2, {
     logo: ['deepseek', 'logo-deepseek'],
   }),
@@ -118,6 +126,7 @@ export const catalog: readonly CatalogProduct[] = [
     logo: ['azure-openai', 'mc'],
   }),
   product('AWS Bedrock', 'writer-aws-bedrock', 'acc', 'endpoint', 2, {
+    aliases: ['Bedrock'],
     logo: ['aws-bedrock', 'mc'],
   }),
   product('OpenAI-compatible endpoint', 'writer-endpoint', 'own', 'native', 1, {
@@ -139,6 +148,7 @@ export const catalog: readonly CatalogProduct[] = [
     description: { en: 'Calls in your browser', pl: 'Rozmowy w przeglądarce' },
   }),
   product('Microsoft Teams', 'capture-microsoft-teams', 'calls', 'native', 1, {
+    aliases: ['Teams'],
     logo: ['microsoft-teams', 'mc'],
     native: { status: 'shipped-at-launch', note: callCaptureNote },
     description: { en: 'Calls in the Teams app', pl: 'Rozmowy w aplikacji Teams' },
@@ -171,6 +181,7 @@ export const catalog: readonly CatalogProduct[] = [
     description: { en: 'Issues in your team', pl: 'Zgłoszenia w Twoim zespole' },
   }),
   product('Jira', 'actions-connector-jira', 'cards', 'native', 1, {
+    aliases: ['Jirze', 'Jiry'],
     logo: ['jira', 'logo-jira'],
     description: { en: 'Creates tickets in Jira Cloud', pl: 'Tworzy zgłoszenia w Jira Cloud' },
   }),
@@ -198,6 +209,7 @@ export const catalog: readonly CatalogProduct[] = [
     },
   }),
   product('Zapier', 'actions-connector-zapier', 'automations', 'native', 1, {
+    aliases: ['Zapierze', 'Zapiera'],
     logo: ['zapier', 'logo-zapier'],
     fact: 'zapier-apps',
     description: {
@@ -222,6 +234,7 @@ export const catalog: readonly CatalogProduct[] = [
     },
   }),
   product('Webhooks', 'actions-connector-webhook', 'automations', 'native', 1, {
+    aliases: ['Webhook', 'Webhooka'],
     icon: 'i-hook',
     polishName: 'Webhooki',
     description: { en: 'Sends a card to your own URL', pl: 'Wysyłka karty pod Twój adres URL' },
@@ -232,6 +245,7 @@ export const catalog: readonly CatalogProduct[] = [
   }),
   product('ClickUp', 'actions-connector-clickup', 'also', 'zapier', 2),
   product('Google Drive and Docs', 'actions-connector-google-drive', 'also', 'zapier', 2, {
+    aliases: ['Google Drive', 'Google Docs'],
     polishName: 'Dysk i Dokumenty Google',
   }),
   product('Trello', 'actions-connector-trello', 'also', 'zapier', 3),
@@ -250,6 +264,9 @@ export const catalog: readonly CatalogProduct[] = [
   product('GitHub', 'actions-connector-github', 'also', 'zapier', 3),
 ];
 
+// Keep the canonical names used in JSON-LD and llms.txt traceable to a key in each locale.
+export const catalogDiscoveryNames = Object.fromEntries(catalog.map(({ id, name }) => [id, name]));
+
 export const routeClaims = {
   zapier: 'actions-connector-zapier',
   webhook: 'actions-connector-webhook',
@@ -264,6 +281,7 @@ export function catalogClaim(
   entry: CatalogProduct,
   products: readonly CatalogProduct[] = catalog,
   evidence: readonly RouteFact[] = routeFacts,
+  verification: EvidenceContext = {},
 ): Claim {
   let status: ClaimStatus = 'shipped-at-launch';
   let verifiedIn: string | undefined;
@@ -280,7 +298,10 @@ export function catalogClaim(
     const fact = findRouteFact(evidence, entry.id, route);
     if (provider?.route === 'native' && provider.native?.status === 'shipped' && fact) {
       const run = route === 'endpoint' ? fact.verifiedIn : provider.native.verifiedIn;
-      if (route !== 'endpoint' || hasReleaseEvidence(run)) {
+      if (
+        verifyEvidence(provider.native.verifiedIn, verification) === null &&
+        verifyEvidence(run, verification) === null
+      ) {
         status = 'shipped';
         verifiedIn = run;
       }
@@ -290,7 +311,7 @@ export function catalogClaim(
   return {
     id: entry.id,
     catalogId: entry.id,
-    keys: [],
+    keys: [`discovery.catalogNames.${entry.id}`],
     source: `docs/redesign/APP-LAUNCH-SCOPE.md, ${entry.name}; docs/redesign/STAGES-PROPOSAL.md, A and Q1–Q9`,
     scope: entry.name,
     status,

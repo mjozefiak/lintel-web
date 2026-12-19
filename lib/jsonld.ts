@@ -1,6 +1,7 @@
 import type { Graph, WithContext, BreadcrumbList } from 'schema-dts';
 import type { CatalogProduct } from '@/content/catalog';
-import { allowedInStructuredData, shippedCatalogNames } from '@/content/claims';
+import { allowedInStructuredData, shippedCatalogNames, type Claim } from '@/content/claims';
+import type { EvidenceContext } from '@/content/evidence';
 import type { Messages } from '@/content/messages';
 import type { Locale } from '@/lib/i18n';
 import type { ReleaseInfo } from '@/lib/release';
@@ -29,10 +30,19 @@ function breadcrumbs(
   };
 }
 
+/** The unfiltered candidates are also audited, so the filter cannot hide an unbound question. */
+export function faqCandidates(items: Messages['faq']['items']) {
+  return items.map(({ question, answer }) => ({
+    '@type': 'Question' as const,
+    name: question,
+    acceptedAnswer: { '@type': 'Answer' as const, text: answer },
+  }));
+}
+
 /**
- * Home page graph: Organization, WebSite, SoftwareApplication, FAQPage, BreadcrumbList. Release facts
- * (`softwareVersion`, `downloadUrl`, `sameAs`) are only emitted when they came from a real GitHub
- * release fetched during the build.
+ * Home page graph: Organization, WebSite, SoftwareApplication, optional FAQPage, BreadcrumbList.
+ * Include FAQPage only if at least one answer has verified shipped claims. Release facts
+ * (`softwareVersion`, `downloadUrl`, `sameAs`) come from a real GitHub release fetched during the build.
  */
 export function homeGraph(args: {
   site: string;
@@ -40,13 +50,18 @@ export function homeGraph(args: {
   messages: Messages;
   release: ReleaseInfo;
   visibleProducts?: readonly CatalogProduct[];
+  verification?: EvidenceContext;
+  /** Override the product claims used to filter FAQ answers. */
+  claims?: readonly Claim[];
 }): Graph {
-  const { site, locale, messages, release, visibleProducts = [] } = args;
+  const { site, locale, messages, release, visibleProducts = [], verification, claims } = args;
   const real = release.source === 'github';
   const url = `${site}${pathFor(locale, 'home')}`;
   const org = `${site}/#organization`;
-  const names = shippedCatalogNames(visibleProducts);
-  const faq = messages.faq.items.filter((_, i) => allowedInStructuredData('faq.items', i));
+  const names = shippedCatalogNames(visibleProducts, verification);
+  const faq = faqCandidates(messages.faq.items).filter((_, i) =>
+    allowedInStructuredData('faq.items', i, verification, claims),
+  );
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -72,26 +87,26 @@ export function homeGraph(args: {
         name: messages.nav.brand,
         url,
         description: messages.meta.description,
-        ...(names.length ? { featureList: names.join(', ') } : {}),
+        ...(names.length ? { featureList: names } : {}),
         applicationCategory: 'BusinessApplication',
-        operatingSystem: 'macOS 26',
-        processorRequirements: 'Apple silicon',
+        operatingSystem: messages.discovery.operatingSystem,
+        processorRequirements: messages.discovery.processorRequirements,
         license: MIT,
         inLanguage: locale,
         offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' },
         publisher: { '@id': org },
         ...(real ? { softwareVersion: release.version, downloadUrl: release.dmgUrl } : {}),
       },
-      {
-        '@type': 'FAQPage',
-        '@id': `${url}#faq`,
-        inLanguage: locale,
-        mainEntity: faq.map((item) => ({
-          '@type': 'Question',
-          name: item.question,
-          acceptedAnswer: { '@type': 'Answer', text: item.answer },
-        })),
-      },
+      ...(faq.length
+        ? [
+            {
+              '@type': 'FAQPage' as const,
+              '@id': `${url}#faq`,
+              inLanguage: locale,
+              mainEntity: faq,
+            },
+          ]
+        : []),
       {
         '@type': 'BreadcrumbList',
         '@id': `${url}#breadcrumbs`,

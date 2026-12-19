@@ -5,24 +5,16 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
+import { ogCopy } from '../content/og.ts';
 
 const root = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const MARK_PATH = 'M99.01 19.82A112 112 0 1 1 19.82 99.01L64.25 110.92A66 66 0 1 0 110.92 64.25Z';
 const FONT = `-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif`;
 
-const copy = {
-  en: { line1: 'Talk.', line2: 'Lintel remembers.', sub: 'Meeting notes. Local first.' },
-  pl: {
-    line1: 'Rozmawiaj.',
-    line2: 'Lintel zapisze.',
-    sub: 'Notatki ze spotkań. Najpierw lokalnie.',
-  },
-};
-
 const mark = (size, extra = '') =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 256 256" ${extra}><path fill="#F1EEE9" transform="translate(28 28) scale(.78)" d="${MARK_PATH}"/><circle cx="128" cy="128" r="27" fill="#6BBDAB"/></svg>`;
 
-function ogHtml({ line1, line2, sub }) {
+function ogHtml({ brand, line1, line2, sub }) {
   return `<!doctype html><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0}
 body{width:1200px;height:630px;background:#161310;color:#F1EEE9;font-family:${FONT};position:relative;overflow:hidden}
@@ -33,7 +25,7 @@ h1{position:absolute;left:72px;top:210px;font-size:124px;line-height:1.02;font-w
 h1 span{display:block;color:#6BBDAB}
 p{position:absolute;left:72px;bottom:64px;font-size:31px;color:#C2BAAE;letter-spacing:-.01em}
 </style><div class="scan"></div><div class="mark">${mark(520)}</div>
-<div class="brand">${mark(56)}<span>Lintel</span></div>
+<div class="brand">${mark(56)}<span>${brand}</span></div>
 <h1>${line1}<span>${line2}</span></h1><p>${sub}</p>`;
 }
 
@@ -49,7 +41,7 @@ try {
     await writeFile(file, await page.screenshot({ type: 'png' }));
     await page.close();
   };
-  for (const [locale, text] of Object.entries(copy))
+  for (const [locale, text] of Object.entries(ogCopy))
     await shot(ogHtml(text), 1200, 630, join(root, 'public', 'og', `${locale}.png`));
   await shot(iconHtml(192), 192, 192, join(root, 'public', 'icons', 'icon-192.png'));
   await shot(iconHtml(512), 512, 512, join(root, 'public', 'icons', 'icon-512.png'));

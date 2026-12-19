@@ -4,7 +4,7 @@ Ta próba, jedna sesja na wydanym DMG, zastępuje osobne uruchamianie pozycji z 
 
 Status: **otwarta**. Próba niczego nie dodaje do listy wymagań: każdy krok pochodzi z pozycji 1 do 15 tamtego pliku (tabela „pozycja → krok” jest niżej), a to, czego nie da się zrobić w tej sesji, jest w osobnych sekcjach na końcu. Wyjątek: sekcja „Aktualizacja i uprawnienia” pochodzi z warunku z lintel #408 (i #497), nie z tamtego pliku.
 
-**Kiedy: próba ma się odbyć RAZ, na NAJBLIŻSZEJ becie, która idzie na start strony, a NIE na `v0.1.0-beta.2`** (decyzja L0 z 2026-12-18). `verifiedIn` dostaje wtedy tag tej bety (`vX.Y.Z-beta.N: próba ręczna z <data>, …`), nie `v0.1.0-beta.2`. Nie rób próby na beta.2 „na zapas”: wynik nie zadziała dla późniejszej bety. Wyjątek: `files` zostaje `shipped` na `v0.1.0-beta.2` i teście z lintel#505.
+**Kiedy: próba ma się odbyć RAZ, na NAJBLIŻSZEJ becie, która idzie na start strony, a NIE na `v0.1.0-beta.2`** (decyzja L0 z 2026-12-18). `verifiedIn` dostaje wtedy tag tej bety (`vX.Y.Z-beta.N | manual: <id-wyniku>`), nie `v0.1.0-beta.2`. Nie rób próby na beta.2 „na zapas”: wynik nie zadziała dla późniejszej bety. Dowód z testu aplikacji ma postać `vX.Y.Z-beta.N | test: Tests/<zestaw>/<plik>.swift`.
 
 ## Czas
 
@@ -42,7 +42,7 @@ Zapisz wersję i build z okna „About” aplikacji. Architektura i minimalny ma
 
 ### Krok 2 (3 min): wyszukiwanie plików. Pozycja 15 (opcjonalny)
 
-_Claim `files` jest już `shipped` na teście z lintel#505, który przeszedł na tagu `v0.1.0-beta.2` (patrz `verifiedIn`). Ten krok to tylko rzut oka na prawdziwą aplikację; wynik nie jest warunkiem dla `files`._
+_Dla `files` trzeba potwierdzić cały tekst. Próba poniżej sprawdza widoczne zachowanie, a osobny test musi objąć także to, czy treść plików trafia do indeksu._
 
 **Zrób:** w Ustawieniach włącz dodatek Pliki (na nowej instalacji jest wyłączony). W `lintel-proba` zrób trzy pliki: `lantern-note.txt` ze słowem `zebrafinch` tylko w środku i dwa inne dowolne. Wyszukaj `zebrafinch`, potem `lantern`, potem wpisz `~/` i otwórz `lintel-proba`. Gdy aplikacja działa, dodaj w tym folderze czwarty plik `harbor-list.txt` i wyszukaj `harbor`.
 
@@ -242,7 +242,7 @@ Pozycje to wiersze 1 do 15 z [manual-checks-before-launch.md](manual-checks-befo
 ## Po próbie: co wpisać do `verifiedIn`
 
 1. Wpisz do tabeli wyników: wersję aplikacji (tej najbliższej bety, nie `v0.1.0-beta.2`), datę i odpowiedzi TAK/NIE.
-2. Claim przechodzi na `shipped` (nazwa katalogowa: `native.status: 'shipped'`), gdy **wszystkie** jego pytania z tabeli niżej to TAK; `verifiedIn` zaczyna się od tagu tej bety, np. `vX.Y.Z-beta.N: próba ręczna z <data>, rozmowa Zoom z dwiema osobami, lista uczestników bez bota`, i mówi, co zrobiono.
+2. Claim przechodzi na `shipped` (nazwa katalogowa: `native.status: 'shipped'`), gdy **wszystkie** jego pytania z tabeli niżej to TAK; `verifiedIn` zaczyna się od tagu tej bety, np. `vX.Y.Z-beta.N | manual: <id-wyniku>`. Wpis z tym samym tagiem w sekcji wyników podaje datę i opis sprawdzenia.
 3. Gdy tekst strony przeczy temu, co zobaczyłeś (np. „even in one sentence”, „every point links to the moment it was said”, „Skips passwords hidden by a password manager”, „Deleted after transcription by default”), najpierw zmienia się tekst (decyzja właściciela), dopiero potem claim idzie na `shipped`. Wynik próby jest dowodem do tej decyzji.
 
 | Claim / nazwa                         | Pytania, które muszą być TAK (inaczej: patrz uwaga)                                     |
@@ -278,3 +278,10 @@ Tych pozycji nie da się zamknąć tą próbą, bo wymagają kodu w aplikacji.
 
 - **Pozycja 10, strona po wdrożeniu (`site-no-trackers`).** Na każdej opublikowanej stronie, w obu językach: karta Sieć (zero żądań do innych adresów) i lista ciasteczek (pusta). Obejmuje to też nagłówki, które host dodaje przed stroną (Cloudflare dodaje `report-to` i `nel`). Robi się to po wdrożeniu i po PR-ze, który wpisuje `verifiedIn` claimów o stronie, na dowolnym Macu, w kilka minut; to ostatni krok przed startem.
 - **`site-motion`** nie jest ręcznym sprawdzeniem: czeka na przycisk Pauza i `tests/e2e/motion.spec.ts` (krok 06c), potem na wdrożony commit.
+
+## Recorded trial results
+
+Dopisz osobny wiersz dla każdego wyniku powiązanego z claimem. Identyfikator jest unikalny i składa się z małych liter lub cyfr oddzielanych łącznikami. W cudzysłowie kodowym wpisz identyfikator i tag. Użyj `PASS` dopiero po uzyskaniu TAK dla wszystkich sprawdzeń przypisanych do wyniku.
+
+| ID  | Tag | Data (RRRR-MM-DD) | Wynik | Co sprawdzono |
+| --- | --- | ----------------- | ----- | ------------- |

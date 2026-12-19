@@ -1,4 +1,5 @@
-import type { CatalogRoute } from './catalog.ts';
+// @ts-expect-error TS5097: The plain Node launch gate resolves this TypeScript file by extension.
+import { catalogDiscoveryNames, type CatalogRoute } from './catalog.ts';
 import type { Messages } from './messages';
 
 export const pl = {
@@ -6,6 +7,17 @@ export const pl = {
     title: 'Lintel: Notatki ze spotkań. Najpierw lokalnie.',
     description:
       'Lintel nagrywa spotkania na Twoim Macu, rozróżnia mówców i pisze notatki, które możesz edytować, komentować i poprawiać. Do tego szybki launcher, historia schowka i dyktowanie. Najpierw lokalnie, decyzja jest Twoja.',
+  },
+  discovery: {
+    catalogNames: catalogDiscoveryNames,
+    legalTitle: 'Informacje prawne | Lintel',
+    language: 'Polski',
+    homeLabel: 'Strona główna',
+    supportedProducts: 'Obsługiwane produkty',
+    operatingSystem: 'macOS 26',
+    processorRequirements: 'Apple silicon',
+    summary:
+      'Lintel to aplikacja do notatek ze spotkań na macOS. Strona jest dostępna po angielsku i po polsku.',
   },
   a11y: {
     skip: 'Przejdź do treści',

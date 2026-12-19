@@ -382,7 +382,7 @@ Waves and the critical path predate the owner's 2026-12-13 decisions (0.3 merged
 **3.7 · `feat(web): FAQ page with shared answers`** (spec step 3.7)
 
 - Files: `templates/faq.tsx`, `content/{en,pl}/{answers,faq}.ts`, routes, `content/pages.ts`. Builds the page only; the shared answers exist since 2.1
-- Tests: Shared page tests; visible questions match `FAQPage`; unshipped answers not in JSON-LD.
+- Tests: Shared page tests. `FAQPage` matches the visible questions backed by verified shipped claims and is omitted when none qualify.
 - Agent: sonnet / medium.
 - Depends on: 2.1
 - Parallel with: 0.2b, 0.8, 1.5, 3.4

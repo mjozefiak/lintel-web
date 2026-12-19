@@ -9,20 +9,20 @@ import {
 } from '../content/catalog.ts';
 import { launchBlockers, productClaims } from '../content/claims.ts';
 import { en, catalogBadges as enBadges } from '../content/en.ts';
-import { facts, findRouteFact, hasReleaseEvidence, routeFacts } from '../content/facts.ts';
+import { facts, findRouteFact, routeFacts } from '../content/facts.ts';
 import { pages } from '../content/pages.ts';
 import { pl, catalogBadges as plBadges } from '../content/pl.ts';
+
+import { verifyEvidence } from '../content/evidence.ts';
+import { loadClaimEvidence } from './lib/claim-evidence.mjs';
 
 const legal = { en: en.legal, pl: pl.legal };
 const badges = { en: enBadges, pl: plBadges };
 
-function addVerificationIssues(issues, label, claim) {
+function addVerificationIssues(issues, label, claim, verification) {
   if (claim.status !== 'shipped') return;
-  if (!claim.verifiedIn?.trim()) {
-    issues.push(`${label}: missing verifiedIn`);
-  } else if (claim.subject !== 'site' && !hasReleaseEvidence(claim.verifiedIn)) {
-    issues.push(`${label}: verifiedIn must start with a release tag and describe the check`);
-  }
+  const problem = verifyEvidence(claim.verifiedIn, verification, claim.subject);
+  if (problem) issues.push(`${label}: ${problem}`);
 }
 
 export function launchIssues({
@@ -32,10 +32,11 @@ export function launchIssues({
   registry = pages,
   legalCopy = legal,
   badgeLabels = badges,
+  verification = {},
 } = {}) {
   const issues = launchBlockers(claims).map((claim) => `Claim ${claim.id}: ${claim.status}`);
   for (const claim of claims) {
-    addVerificationIssues(issues, `Claim ${claim.id}`, claim);
+    addVerificationIssues(issues, `Claim ${claim.id}`, claim, verification);
   }
 
   for (const entry of products) {
@@ -45,7 +46,7 @@ export function launchIssues({
       issues.push(`${label}: missing or unknown route`);
       continue;
     }
-    const claim = catalogClaim(entry, products, evidence);
+    const claim = catalogClaim(entry, products, evidence, verification);
     const badge = catalogBadge(entry, claim.status);
     for (const [locale, labels] of Object.entries(badgeLabels)) {
       if (!labels[badge]?.trim()) issues.push(`${label}: missing ${locale} badge for ${badge}`);
@@ -59,13 +60,14 @@ export function launchIssues({
       }
       const fact = findRouteFact(evidence, entry.id, route);
       if (!fact) issues.push(`${label}: missing dated source for route ${route}`);
-      if (route === 'endpoint' && !hasReleaseEvidence(fact?.verifiedIn)) {
-        issues.push(`${label}: missing recorded endpoint run (verifiedIn)`);
+      if (route === 'endpoint') {
+        const problem = verifyEvidence(fact?.verifiedIn, verification);
+        if (problem) issues.push(`${label}: endpoint run: ${problem}`);
       }
     } else if (claim.status !== 'shipped') {
       issues.push(`${label}: ${claim.status}`);
     }
-    addVerificationIssues(issues, label, claim);
+    if (!isRouted(route)) addVerificationIssues(issues, label, claim, verification);
   }
 
   for (const page of registry) {
@@ -91,8 +93,12 @@ export function overdueFacts(today, numbers = [...facts, ...routeFacts]) {
   return numbers.filter((fact) => fact.reviewOn && fact.reviewOn < today);
 }
 
-function checkLaunch() {
-  const issues = launchIssues();
+async function checkLaunch() {
+  const env = process.env;
+  const verification = await loadClaimEvidence(env, {
+    remote: Boolean(env.GITHUB_REPO || env.RELEASE_REPO || env.GITHUB_ACTIONS === 'true'),
+  });
+  const issues = launchIssues({ verification });
   if (issues.length) {
     console.error(`Launch blocked (${issues.length} items):\n- ${issues.join('\n- ')}`);
     process.exitCode = 1;
@@ -119,6 +125,6 @@ function checkFreshness() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (process.argv[2] === '--freshness') checkFreshness();
-  else if (process.env.SITE_LIVE === '1') checkLaunch();
+  else if (process.env.SITE_LIVE === '1') await checkLaunch();
   else console.log('Launch gate skipped (SITE_LIVE is off).');
 }

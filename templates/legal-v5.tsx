@@ -18,11 +18,11 @@ export function legalRoute(locale: Locale) {
 }
 
 function legalMetadata(locale: Locale): Metadata {
-  const { legal, nav } = getMessages(locale);
+  const { legal, nav, discovery } = getMessages(locale);
   return pageMetadata({
     locale,
     page: 'legal',
-    title: `${legal.title} | ${nav.brand}`,
+    title: discovery.legalTitle,
     description: legal.description,
     siteName: nav.brand,
     imageAlt: getMessages(locale).meta.title,
