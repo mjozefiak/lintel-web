@@ -43,7 +43,7 @@ function builtDesign(): 'legacy' | 'v7' {
 const design = builtDesign();
 const legacySpec = /legacy\.spec\.ts/;
 const legacySuite = /(legacy|smoke|a11y|demos|seo|nojs)\.spec\.ts/;
-const focused = design === 'legacy' ? legacySuite : /(layout|header|demos|band)\.spec\.ts/;
+const focused = design === 'legacy' ? legacySuite : /(layout|header|demos|band|journey)\.spec\.ts/;
 
 export default defineConfig({
   testDir: e2eTestDir,

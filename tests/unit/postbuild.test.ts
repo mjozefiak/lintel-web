@@ -156,6 +156,12 @@ describe('scripts/postbuild.mjs', () => {
       );
       writeFileSync(join(dir, locale, 'fixtures', 'index.txt'), 'payload');
     }
+    // A test page of its own below the first has its own scripts, so its own policy.
+    mkdirSync(join(dir, 'en', 'fixtures', 'journey'), { recursive: true });
+    writeFileSync(
+      join(dir, 'en', 'fixtures', 'journey', 'index.html'),
+      '<script>boot(1)</script><script>payload("en journey")</script>',
+    );
     // Also in a live build: no build can deploy a test page.
     run(dir, { SITE_LIVE: '1' });
 
@@ -172,6 +178,10 @@ describe('scripts/postbuild.mjs', () => {
         buildCsp(inlineScriptHashes(html)),
       );
     }
+    const journey = readFileSync(join(moved, 'en', 'fixtures', 'journey', 'index.html'), 'utf8');
+    const own = headersFor(rules, '/en/fixtures/journey/')['content-security-policy'];
+    expect(own).toBe(buildCsp(inlineScriptHashes(journey)));
+    expect(own).not.toBe(headersFor(rules, '/en/fixtures/')['content-security-policy']);
   });
 
   it('warns from 90 header rules and fails above 100', () => {

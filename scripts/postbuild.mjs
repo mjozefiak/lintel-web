@@ -65,9 +65,17 @@ for (const locale of ['en', 'pl']) {
     if (error.code !== 'ENOENT') throw error;
     continue;
   }
+  // Test pages can have pages of their own below (`fixtures/journey/`), each with its own script hashes.
+  const found = [{ path: `/${locale}/fixtures/`, html }];
+  for (const file of await walk(built)) {
+    const below = relative(built, dirname(file)).split(sep).join('/');
+    if (below && file.endsWith(`${sep}index.html`))
+      found.push({ path: `/${locale}/fixtures/${below}/`, html: await readFile(file, 'utf8') });
+  }
   await mkdir(join(fixtures, locale), { recursive: true });
   await rename(built, join(fixtures, locale, 'fixtures'));
-  fixturePages.push({ path: `/${locale}/fixtures/`, csp: buildCsp(inlineScriptHashes(html)) });
+  for (const page of found)
+    fixturePages.push({ path: page.path, csp: buildCsp(inlineScriptHashes(page.html)) });
 }
 
 const htmlFiles = (await walk(out)).filter((f) => f.endsWith('.html'));

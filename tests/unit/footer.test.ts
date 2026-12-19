@@ -135,7 +135,7 @@ describe.each(locales)('the footer in %s', (locale) => {
 
 it('promises only what a claim covers as soon as a published page has the footer', () => {
   const users = readdirSync(new URL('../../templates', import.meta.url)).filter(
-    (file) => file !== 'fixtures.tsx' && read(`templates/${file}`).includes('shell/Footer'),
+    (file) => !file.startsWith('fixtures') && read(`templates/${file}`).includes('shell/Footer'),
   );
   const known = claims
     .filter(({ status }) => status === 'shipped' || status === 'unreleased')
