@@ -21,21 +21,23 @@ export type Claim = {
   source: string;
   status: ClaimStatus;
   note?: string;
-  /** For a list key (`faq.items`): the indexes the claim covers; omitted means the whole value. */
+  /** FAQ indexes the claim covers when it has the `faq.items` key; omitted means the entire FAQ. */
   items?: readonly number[];
 };
 
 export const productClaims: readonly Claim[] = [
   {
     id: 'hero-notes',
-    keys: ['hero.lead'],
+    keys: ['hero.lead', 'faq.items'],
+    items: [1],
     source: 'PR #56 (Notes workspace), .ai/specs/2026-11-04-notes-workspace.md',
     status: 'unreleased',
     note: 'L0 decision 2026-12-18 (PR #26): stays unreleased until `verifiedIn` names a published app release that was checked against the notes window. Candidate evidence, not a verification: APP-LAUNCH-SCOPE.md P10 points at CHANGELOG.md beta.2.',
   },
   {
     id: 'manifesto',
-    keys: ['manifesto'],
+    keys: ['manifesto', 'faq.items'],
+    items: [1],
     source: 'PR #56, .ai/specs/2026-11-04-notes-workspace.md (authorship: STT, AI, human)',
     status: 'unreleased',
   },
@@ -57,7 +59,8 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'correct',
-    keys: ['features.correct.text'],
+    keys: ['features.correct.text', 'faq.items'],
+    items: [2],
     source:
       'PR #56, spec decisions N4, N5, N10 (agent revises commented blocks only, never overwrites yours)',
     status: 'unreleased',
@@ -88,7 +91,8 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'local-first',
-    keys: ['privacy.items', 'stats.3'],
+    keys: ['privacy.items', 'stats.3', 'faq.items'],
+    items: [0],
     source:
       "docs/specs/2026-11-06-landing-page.md, decision D4; v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701): nothing leaves the Mac by default, Sources/MeetingsPlugin/MeetingsSettings.swift:123 with Tests/MeetingsPluginTests/Notes/ProviderNotesTests.swift:27, Sources/DictationPlugin/DictationSettings.swift:177-191 with Tests/DictationPluginTests/ProviderSourceSettingsTests.swift:37, and CHANGELOG.md:16 and :36; the cloud model is the user's choice (see `cloud-models`).",
     status: 'unreleased',
@@ -141,7 +145,8 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'languages',
-    keys: [],
+    keys: ['faq.items'],
+    items: [4],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'unreleased',
     note: 'Unreleased 2026-12-18 (needs a run). The UI is tested in EN and PL, but no CI test recognises speech with a real model, and "even in one sentence" has no evidence. Missing: recordings in PL, EN and mixed. See manual check 5 in docs/launch/manual-checks-before-launch.md.',
@@ -176,21 +181,24 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'no-account',
-    keys: [],
+    keys: ['faq.items'],
+    items: [5],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'unreleased',
     note: "Unreleased 2026-12-18 (partial). No account, login or payment code in Sources of v0.1.0-beta.2, but no test and no clean first run. Claude needs the user's own Anthropic account once chosen. Missing: a clean first run from the DMG. See manual check 1 in docs/launch/manual-checks-before-launch.md.",
   },
   {
     id: 'free-mit',
-    keys: [],
+    keys: ['faq.items'],
+    items: [5],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'shipped',
     verifiedIn: 'v0.1.0-beta.2: LICENSE:1 na tagu, repozytorium publiczne',
   },
   {
     id: 'requirements',
-    keys: [],
+    keys: ['faq.items'],
+    items: [6],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10 and app README',
     status: 'shipped',
     verifiedIn:
@@ -290,6 +298,6 @@ export function allowedInStructuredData(
     (claim) =>
       claim.keys.includes(key) &&
       !allowedInDiscovery(claim) &&
-      (claim.items === undefined || claim.items.includes(index)),
+      (key !== 'faq.items' || claim.items === undefined || claim.items.includes(index)),
   );
 }

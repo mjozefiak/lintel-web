@@ -24,6 +24,19 @@ const nodes = (g: ReturnType<typeof homeGraph>) => g['@graph'] as unknown as Nod
 const byType = (g: ReturnType<typeof homeGraph>, type: string) =>
   nodes(g).find((n) => n['@type'] === type) as Node;
 
+// In the order of the visible FAQ in both locales.
+const faqClaims: readonly (readonly string[])[] = [
+  ['cloud-models', 'local-first'],
+  ['hero-notes', 'manifesto'],
+  ['correct'],
+  ['cloud-models'],
+  ['languages'],
+  ['free-mit', 'no-account'],
+  ['requirements'],
+  [],
+  ['plugin-catalog'],
+];
+
 describe('home JSON-LD', () => {
   it('has the five schema types, unique ids and parses back as JSON', () => {
     const graph = homeGraph({ site, locale: 'en', messages: en, release: base });
@@ -72,19 +85,30 @@ describe('home JSON-LD', () => {
     expect(byType(offline, 'Organization')).not.toHaveProperty('sameAs');
   });
 
-  it('leaves planned and assumption FAQ answers out of the FAQPage', () => {
-    for (const messages of [en, pl]) {
-      const faq = byType(homeGraph({ site, locale: 'en', messages, release: base }), 'FAQPage');
-      const questions = (faq.mainEntity as Array<{ name: string }>).map((q) => q.name);
-      messages.faq.items.forEach((item, i) => {
-        expect(questions.includes(item.question), item.question).toBe(
-          allowedInStructuredData('faq.items', i),
-        );
-      });
-      expect(questions.length).toBeLessThan(messages.faq.items.length);
-      expect(questions.length).toBeGreaterThan(0);
-    }
-  });
+  it.each([
+    ['en', en],
+    ['pl', pl],
+  ] as const)(
+    'publishes only FAQ answers with shipped claims or no claims in %s JSON-LD',
+    (locale, messages) => {
+      const graph = JSON.parse(
+        serializeJsonLd(homeGraph({ site, locale, messages, release: base })),
+      );
+      const statuses = new Map(claims.map(({ id, status }) => [id, status]));
+      const expected = messages.faq.items.flatMap(({ question, answer }, index) =>
+        faqClaims[index]!.every((id) => statuses.get(id) === 'shipped')
+          ? [
+              {
+                '@type': 'Question',
+                name: question,
+                acceptedAnswer: { '@type': 'Answer', text: answer },
+              },
+            ]
+          : [],
+      );
+      expect(byType(graph, 'FAQPage').mainEntity).toEqual(expected);
+    },
+  );
 
   it('publishes shipped catalogue names and omits coming and unverified routes', () => {
     const graph = serializeJsonLd(
@@ -111,6 +135,10 @@ describe('home JSON-LD', () => {
 });
 
 describe('structured data hygiene', () => {
+  it('scopes FAQ indexes to the FAQ when the same claim covers other visible copy', () => {
+    expect(allowedInStructuredData('privacy.items', 1)).toBe(false);
+  });
+
   it('escapes "<" so no text can close the script tag', () => {
     expect(serializeJsonLd({ a: '</script><script>x' })).not.toContain('<');
   });
@@ -128,10 +156,21 @@ describe('structured data hygiene', () => {
     ]);
   });
 
-  it('keeps the claim list item indexes inside the FAQ', () => {
-    for (const claim of claims.filter((c) => c.items)) {
-      expect(claim.keys).toEqual(['faq.items']);
-      for (const i of claim.items ?? []) expect(en.faq.items[i], `item ${i}`).toBeDefined();
+  it('binds the visible FAQ answers in both locales to their product claims', () => {
+    expect(en.faq.items).toHaveLength(faqClaims.length);
+    expect(pl.faq.items).toHaveLength(faqClaims.length);
+    for (const claim of claims.filter(({ keys, items }) => keys.includes('faq.items') || items)) {
+      const expected = faqClaims.flatMap((ids, i) => (ids.includes(claim.id) ? [i] : []));
+      expect(claim, claim.id).toMatchObject({
+        keys: expect.arrayContaining(['faq.items']),
+        items: expected,
+      });
     }
+    expect(
+      claims
+        .filter(({ keys }) => keys.includes('faq.items'))
+        .map(({ id }) => id)
+        .sort(),
+    ).toEqual([...new Set(faqClaims.flat())].sort());
   });
 });

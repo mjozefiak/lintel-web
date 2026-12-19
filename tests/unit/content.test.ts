@@ -159,16 +159,12 @@ describe('copy about models and privacy', () => {
   const faqItem = (index: number) =>
     claims.filter((c) => c.keys.includes('faq.items') && c.items?.includes(index));
 
-  it('covers the audio and model-choice FAQ answers with an unreleased claim until the app is checked', () => {
+  it('covers the audio and model-choice FAQ answers with the unreleased cloud-models claim', () => {
     // ADR 0005: `shipped` needs someone to have checked the feature in the running app. The code and tests
     // on the tag are not that check, so the sentences stay on the page and only the launch is blocked.
     for (const index of [0, 3]) {
-      const covering = faqItem(index);
-      expect(covering.length, `faq item ${index} has no claim`).toBeGreaterThan(0);
-      for (const claim of covering) {
-        expect(claim.id, `item ${index}`).toBe('cloud-models');
-        expect(claim.status, `${claim.id} on item ${index}`).toBe('unreleased');
-      }
+      const cloudModels = faqItem(index).find(({ id }) => id === 'cloud-models');
+      expect(cloudModels?.status, `cloud-models on FAQ item ${index}`).toBe('unreleased');
     }
     expect(launchBlockers().map((c) => c.id)).toContain('cloud-models');
   });
