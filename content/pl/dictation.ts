@@ -6,25 +6,16 @@ export const dictation = {
     description: 'Zobacz przykładowe dyktowanie maila. Porównaj wypowiedź z gotową wiadomością.',
   },
   title: 'Dyktowanie',
-  answer:
-    'Przytrzymaj klawisz, mów, puść. Tekst ląduje tam, gdzie kursor. Włącz porządkowanie, a „yyy” zniknie.',
+  answer: 'Co powiedzieć, żeby powstał mail? Zobacz wypowiedź i gotową wiadomość.',
   steps: [
-    { text: 'Przytrzymaj skrót i mów.' },
-    { text: 'Puść. Lintel może uporządkować tekst.' },
-    { text: 'Tekst trafia tam, gdzie kursor, w dowolnej aplikacji.' },
+    { text: 'Odtwórz przykład.' },
+    { text: 'Przeczytaj wypowiedź.' },
+    { text: 'Porównaj ją z treścią maila.' },
   ],
   details: [
-    { text: 'Domyślny skrót to ⌥ Space.' },
-    {
-      text: 'Lintel może uporządkować tekst w trybie Standard. Porządkowanie jest domyślnie wyłączone.',
-    },
-    { text: 'Do wklejania tekstu Lintel potrzebuje uprawnienia Dostępności.' },
+    { title: 'Co zmienia się w wiadomości', text: 'W gotowej wiadomości przegląd wypada w środę.' },
   ],
-  leaves: [
-    'Lokalnie, dopóki nie wybierzesz inaczej.',
-    'Wolisz model w chmurze? Dostanie tekst, nigdy dźwięk.',
-    'Zapisane dyktowania są szyfrowane na dysku.',
-  ],
+  leaves: ['Zapisane dyktowania są szyfrowane na dysku.'],
   faq: ['license', 'dictations-encrypted', 'mac', 'free'],
   demo: {
     caption: 'Symulacja dyktowania',

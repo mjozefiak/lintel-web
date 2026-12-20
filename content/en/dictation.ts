@@ -7,23 +7,19 @@ export const dictation = {
       'See an example of email dictation. Compare the spoken words with the finished message.',
   },
   title: 'Dictation',
-  answer:
-    'Hold a key, speak, let go. The text lands where your cursor is. Turn on tidying up and the “um”s disappear.',
+  answer: 'What does a dictated email look like? See the words spoken and the finished message.',
   steps: [
-    { text: 'Hold your shortcut and talk.' },
-    { text: 'Let go. Lintel can tidy the text.' },
-    { text: 'It lands at your cursor, in any app.' },
+    { text: 'Play the example.' },
+    { text: 'Read the spoken words.' },
+    { text: 'Compare them with the email.' },
   ],
   details: [
-    { text: 'The default shortcut is ⌥ Space.' },
-    { text: 'Lintel can tidy text at the Standard level. Tidying is off by default.' },
-    { text: 'Lintel needs Accessibility permission to paste the text.' },
+    {
+      title: 'What changes in the message',
+      text: 'In the finished email, the review is on Wednesday.',
+    },
   ],
-  leaves: [
-    'Local until you choose otherwise.',
-    'Prefer a cloud model? It gets the text, never the audio.',
-    'Saved dictations are encrypted on disk.',
-  ],
+  leaves: ['Saved dictations are encrypted on disk.'],
   faq: ['license', 'dictations-encrypted', 'mac', 'free'],
   demo: {
     caption: 'Dictation simulation',

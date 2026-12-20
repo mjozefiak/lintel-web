@@ -14,6 +14,18 @@ const labelGroups = [
   },
   {
     reason:
+      'This text points at the example on the page or says what the example shows. It promises nothing about the app.',
+    paths: [
+      'pages.dictation.answer',
+      'pages.dictation.steps.0.text',
+      'pages.dictation.steps.1.text',
+      'pages.dictation.steps.2.text',
+      'pages.dictation.details.0.title',
+      'pages.dictation.details.0.text',
+    ],
+  },
+  {
+    reason:
       'This text names a part, a field or a control of the dictation simulation, or belongs to its fictional email.',
     paths: [
       'pages.dictation.demo.caption',
