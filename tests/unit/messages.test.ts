@@ -4,7 +4,9 @@ import { answerBlocks, answersFor, featureCopy, pageCopy, type FeatureCopy } fro
 import { en } from '@/content/en';
 import { pl } from '@/content/pl';
 import { bandText } from '@/content/band';
-import { descriptions, shellText } from '@/content/nav';
+import * as demos from '@/content/demos';
+import { descriptions, footer, links, menu, shellText } from '@/content/nav';
+import { pagesOf } from '@/content/pages';
 import { locales } from '@/lib/i18n';
 import { nothingLeaves } from '../support/copy-rules';
 import { translatedCopy } from '../support/discovery-copy';
@@ -106,6 +108,12 @@ describe('the promise that nothing leaves the Mac (decision D4)', () => {
     ['en', 'No data leaves your Mac.'],
     ['en', 'Your words never leave the Mac.'],
     ['en', 'We never share your notes.'],
+    ['en', 'Your audio and text never leave this Mac.'],
+    ['en', 'No data is stored in the cloud.'],
+    ['en', 'Nothing is stored in the cloud.'],
+    ['en', 'None of your data is sent to the cloud.'],
+    ['en', 'We never store your notes in the cloud.'],
+    ['en', 'Your audio and transcript are never uploaded.'],
     ['en', 'Saved on disk. Everything stays on your Mac.'],
     ['pl', 'Nic nigdy nie jest wysyłane.'],
     ['pl', 'Nic nie wychodzi z Maca.'],
@@ -114,6 +122,12 @@ describe('the promise that nothing leaves the Mac (decision D4)', () => {
     ['pl', 'Żaden tekst nie został przesłany.'],
     ['pl', 'Twoje słowa nigdy nie opuszczają Maca.'],
     ['pl', 'Nigdy nie udostępniamy notatek.'],
+    ['pl', 'Nigdy nie wysyłamy nagrań ani tekstu.'],
+    ['pl', 'Żadne dane nie trafią do chmury.'],
+    ['pl', 'Nic nie trafia do chmury.'],
+    ['pl', 'Żaden tekst nie jest udostępniany.'],
+    ['pl', 'Nigdy nie przesyłamy notatek do chmury.'],
+    ['pl', 'Twoje nagrania i tekst nigdy nie opuszczają Maca.'],
     ['pl', 'Wszystko zostaje na Twoim Macu.'],
   ] as const)('is found (%s): %s', (locale, text) => {
     expect(nothingLeaves(text, locale)).toHaveLength(1);
@@ -127,27 +141,73 @@ describe('the promise that nothing leaves the Mac (decision D4)', () => {
     ],
     ['en', 'A cloud model, if you choose one, gets the transcript with names, never the audio.'],
     ['en', 'The audio never leaves this Mac.'],
+    ['en', 'Your recordings never leave this Mac.'],
+    ['en', 'Your audio and text leave this Mac only when you choose a cloud model.'],
     ['en', 'Lintel never sends a card by itself.'],
     ['en', 'By default, nothing is sent to a cloud model.'],
     ['pl', 'Nic nie zostanie wysłane, dopóki nie klikniesz.'],
     ['pl', 'Wolisz model w chmurze? Dostanie tekst, nigdy dźwięk.'],
     ['pl', 'Dźwięk nigdy nie opuszcza Maca.'],
+    ['pl', 'Twoje nagrania nigdy nie opuszczają Maca.'],
     ['pl', 'Każda karta pokazuje dokładnie, co zostanie wysłane.'],
     ['pl', 'Na tym Macu transkrypt zostaje na miejscu.'],
   ] as const)('is not read into an honest sentence (%s): %s', (locale, text) => {
     expect(nothingLeaves(text, locale)).toEqual([]);
   });
 
+  it.each(
+    ['Nic nie ', 'Żadne dane nie ', 'Żaden tekst nie ', 'Nigdy nie '].flatMap((quantifier) =>
+      ['opuszcz', 'wysył', 'trafi', 'udostępni', 'przesył'].flatMap((stem) =>
+        ['a', 'ają', 'amy'].map((ending) => `${quantifier}${stem}${ending} danych.`),
+      ),
+    ),
+  )('is found in a Polish verb stem with its endings: %s', (text) => {
+    expect(nothingLeaves(text, 'pl')).toHaveLength(1);
+  });
+
+  it.each([
+    ['leave', 'No data will leave the Mac.'],
+    ['leaves', 'No data ever leaves your Mac.'],
+    ['left', 'Nothing left the Mac.'],
+    ['upload', 'Nothing will upload your notes.'],
+    ['uploads', 'Nothing uploads your notes.'],
+    ['uploaded', 'Nothing is ever uploaded.'],
+    ['store', 'Nothing will store your notes in the cloud.'],
+    ['stores', 'Nothing stores your notes in the cloud.'],
+    ['stored', 'No data is stored in the cloud.'],
+    ['share', 'Nothing will share your notes.'],
+    ['shares', 'Nothing shares your notes.'],
+    ['shared', 'Nothing is shared with a cloud model.'],
+    ['send', 'Nothing will send your notes.'],
+    ['sends', 'Nothing sends your notes to the cloud.'],
+    ['sent', 'No data is sent to the cloud.'],
+  ] as const)('is found in the English delivery form %s: %s', (_, text) => {
+    expect(nothingLeaves(text, 'en')).toHaveLength(1);
+  });
+
   it('is nowhere in the copy, the menus, the footer or the sound band', () => {
+    const strings = (value: unknown): string[] =>
+      typeof value === 'string'
+        ? [value]
+        : value && typeof value === 'object'
+          ? Object.values(value).flatMap(strings)
+          : [];
+    // Menu and footer column titles, page and link labels, descriptions, shell, footer, sound band.
     const shared = [
-      ...Object.values(descriptions).map(({ text }) => text),
+      ...menu.flatMap(({ label, columns }) => [label, ...columns.map(({ title }) => title)]),
+      ...footer.map(({ title }) => title),
+      ...Object.values(links).map(({ label }) => label),
+      ...Object.values(descriptions).flatMap((entry) => (entry ? [entry.text] : [])),
       ...Object.values(shellText),
       ...Object.values(bandText),
+      ...pagesOf('v7').map(({ label }) => label),
     ];
+    const demoTexts = strings(demos);
     for (const locale of locales) {
       const texts = [
         ...translatedCopy(locale).map(({ value }) => value),
         ...shared.map((text) => text[locale]),
+        ...demoTexts,
       ];
       expect(texts.flatMap((text) => nothingLeaves(text, locale))).toEqual([]);
     }

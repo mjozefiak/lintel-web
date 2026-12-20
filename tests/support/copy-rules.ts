@@ -12,7 +12,7 @@ const leaving = {
       'nothing|none|not? (?:a |one |any |single |personal |of )*(?:data|text|words?|notes?|transcripts?|files?|content|information)',
     ),
     never: words('never'),
-    leaves: words('leav(?:e|es|ing)|left|upload(?:s|ed|ing)?'),
+    leaves: words('leav(?:e|es|ing)|left|upload(?:s|ed|ing)?|stor(?:e|es|ed|ing)'),
     sends: words('sends?|sent|sending|transmit(?:s|ted)?|shar(?:e|es|ed|ing)'),
     content: words('anything|any|data|text|words|notes?|transcripts?|content'),
     audio: words('audio|sound|voice|recordings?'),
@@ -23,8 +23,8 @@ const leaving = {
   pl: {
     none: stems('nic(?!\\p{L})|niczego|żaden|żadn'),
     never: words('nigdy'),
-    leaves: stems('opuszcz|opuśc|wychodz|wyjd|wyszł|wgryw|wgra'),
-    sends: stems('wysył|wysła|wyśl|przesył|przesła|prześl|udostępn|przekaz|przekaż'),
+    leaves: stems('opuszcz|opuśc|wychodz|wyjd|wyszł|wgryw|wgra|przechow'),
+    sends: stems('wysył|wysła|wyśl|przesył|przesła|prześl|udostępn|przekaz|przekaż|trafi'),
     content: stems('dan(?:e|ych|ymi)(?!\\p{L})|tekst|słow|słów|notat|transkry|treś'),
     audio: stems('dźwięk|audio|nagra|głos'),
     all: stems('wszystk|całoś'),
@@ -41,8 +41,12 @@ export function nothingLeaves(value: string, locale: Locale): string[] {
     if (has('condition')) return false;
     if (has('none') && (has('leaves') || has('sends'))) return true;
     if (has('all') && has('stays')) return true;
-    // The audio really never leaves; and "Lintel never sends a card by itself" is about actions.
-    return has('never') && !has('audio') && (has('leaves') || (has('sends') && has('content')));
+    if (has('never')) {
+      // Audio alone really stays on the Mac. A promise about text, data or both does not.
+      if (has('leaves') && (!has('audio') || has('content'))) return true;
+      if (has('sends') && has('content')) return true;
+    }
+    return false;
   });
 }
 
