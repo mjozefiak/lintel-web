@@ -14,7 +14,11 @@ import {
   visibleHtmlText,
 } from './discovery-copy';
 
-export function visibleNameMatcher(verification: EvidenceContext = {}) {
+/** `badged` are the products that the page shows with the badge of their route. */
+export function visibleNameMatcher(
+  verification: EvidenceContext = {},
+  badged: ReadonlySet<string> = new Set(),
+) {
   const allowed = new Set(
     discoveryClaims(verification)
       .filter((claim) => allowedInDiscovery(claim, verification))
@@ -28,7 +32,21 @@ export function visibleNameMatcher(verification: EvidenceContext = {}) {
     )
       allowed.add(product.id);
   }
-  return catalogNameMatcher(catalog, (id) => allowed.has(id));
+  return catalogNameMatcher(catalog, (id) => allowed.has(id) || badged.has(id));
+}
+
+// What `components/CatalogName.tsx` renders: the name, and the badge right after it.
+const badge = /<span class="catalog-badge" data-route="[\w-]+">[^<]*<\/span>/g;
+const named = /([^<>]+)<span class="catalog-badge" data-route=/g;
+
+/** The catalogue products that this HTML shows with their badge. */
+function badgedProducts(html: string): Set<string> {
+  const names = new Set([...html.matchAll(named)].map(([, name]) => name!.trim()));
+  return new Set(
+    catalog
+      .filter(({ name, polishName }) => names.has(name) || (polishName && names.has(polishName)))
+      .map(({ id }) => id),
+  );
 }
 
 export function exportCopyIssues(verification: EvidenceContext = {}) {
@@ -40,15 +58,16 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
   );
   const discoveryNames = catalogNameMatcher(catalog, (id) => allowed.has(id));
   const oldNames = visibleNameMatcher(verification);
-  // B1 (ADR 0010): a page of the new look may show every name of the catalogue, with its route badge.
-  const newNames = catalogNameMatcher(catalog, () => true);
+  // B1 (ADR 0010, R26): a page of the new look may name every product of the catalogue, whatever its
+  // status, when the page also shows that product with the badge of its route (`CatalogName`).
   const newPages = new Set(
     pagesOf('v7')
       .filter((page) => !page.legacy)
       .flatMap(({ id }) => locales.map((lang) => `${pathFor(lang, id).slice(1)}index.html`)),
   );
   return (html: string, file: string, locale: Locale) => {
-    const visibleNames = newPages.has(file) ? newNames : oldNames;
+    const isNew = newPages.has(file);
+    const visibleNames = isNew ? visibleNameMatcher(verification, badgedProducts(html)) : oldNames;
     const translations = translatedCopy(locale);
     const metadata = [
       ...htmlText(html, file, locale),
@@ -63,8 +82,9 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
     });
     // The credits that R24 and ADR 0009 ask for, word for word: the only place for a name outside the catalogue.
     const credits = [shellText.credLlama[locale], shellText.credMarks[locale]] as string[];
-    for (const text of visibleHtmlText(html)) {
-      if (newPages.has(file) && credits.includes(text)) continue;
+    // Without its badge, which would run into the name (“ObsidianComing”).
+    for (const text of visibleHtmlText(isNew ? html.replace(badge, ' ') : html)) {
+      if (isNew && credits.includes(text)) continue;
       for (const name of visibleNames(text))
         issues.push(`${file}: visible name ${name} in ${JSON.stringify(text)}`);
     }

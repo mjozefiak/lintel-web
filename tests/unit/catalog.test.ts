@@ -404,8 +404,9 @@ it('keeps unavailable catalogue names and unlisted models out of localized page 
   expect(issues).toEqual([]);
 });
 
-// B1 (ADR 0010): a v7 page may name every product of the catalogue, whatever its status, because it shows
-// the badge of the route next to it. A model, vendor or competitor outside the catalogue stays out.
+// B1 (ADR 0010): a v7 page may name every product of the catalogue, whatever its status, if it shows the
+// badge of the route (checked on the exported page by the test below and by seo.spec.ts). A model, vendor or
+// competitor outside the catalogue stays out.
 it('names no model, vendor or competitor outside the catalogue in the copy of the v7 pages', () => {
   const match = catalogNameMatcher(catalog, () => true);
   expect(match('Runs Qwen next to Claude and Obsidian.')).toEqual(['Qwen']);
@@ -415,6 +416,33 @@ it('names no model, vendor or competitor outside the catalogue in the copy of th
     ),
   );
   expect(issues).toEqual([]);
+});
+
+it('lets a v7 page name a product only when it shows the badge of its route', () => {
+  const audit = exportCopyIssues();
+  for (const [file, locale] of [
+    ['en/models/index.html', 'en'],
+    ['pl/modele/index.html', 'pl'],
+  ] as const)
+    for (const product of catalog) {
+      const name = locale === 'pl' ? (product.polishName ?? product.name) : product.name;
+      const badged = renderToStaticMarkup(createElement(CatalogName, { product, locale }));
+      const page = (body: string) => audit(`<body>${body}</body>`, file, locale);
+      expect(page(`<li>${badged}</li><p>${name}</p>`), name).toEqual([]);
+      // Names with a recorded exception may stand alone, as on the old pages.
+      const alone = matchVisible(name).length
+        ? [`${file}: visible name ${product.name} in "${name}"`]
+        : [];
+      expect(page(`<p>${name}</p>`), name).toEqual(alone);
+      // The badge of one product does not cover another, and the old pages stay as strict as they were.
+      const other = catalog.find(
+        ({ name }) => name === (product.name === 'Things' ? 'Obsidian' : 'Things'),
+      )!;
+      expect(page(`<li>${badged}</li><p>${other.name}</p>`), name).toEqual([
+        `${file}: visible name ${other.name} in "${other.name}"`,
+      ]);
+    }
+  expect(audit('<body><p>Obsidian</p></body>', 'en/index.html', 'en')).toHaveLength(1);
 });
 
 it('applies a name exception only with a nonblank reason', () => {
