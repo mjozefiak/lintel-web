@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { bandText } from '@/content/band';
 import { claims } from '@/content/claims';
 import { controlText } from '@/content/controls';
 import * as demos from '@/content/demos';
@@ -32,13 +33,18 @@ const badgeLeaves = [
 const leaves = [
   ...messageLeaves,
   ...badgeLeaves,
-  ...(['en', 'pl'] as const).flatMap((locale) =>
-    Object.entries(controlText).map(([key, text]) => ({
+  ...(['en', 'pl'] as const).flatMap((locale) => [
+    ...Object.entries(bandText).map(([key, text]) => ({
+      value: text[locale],
+      path: `band.${key}`,
+      locale,
+    })),
+    ...Object.entries(controlText).map(([key, text]) => ({
       value: text[locale],
       path: `controls.${key}`,
       locale,
     })),
-  ),
+  ]),
   ...(['en', 'pl'] as const).flatMap((locale) => [
     ...Object.entries(links).map(([id, link]) => ({
       value: link.label[locale],
