@@ -6,6 +6,11 @@ const labelGroups = [
   },
   {
     reason:
+      'This line is the caption of the sound band, a decoration that says what Hum does there; the v7 copy deck tags it with the claim record, which content/claims.ts tracks on the message keys.',
+    paths: ['band.*'],
+  },
+  {
+    reason:
       'This label names the theme or motion control in the site shell, or explains why the motion control is off.',
     paths: ['controls.*'],
   },

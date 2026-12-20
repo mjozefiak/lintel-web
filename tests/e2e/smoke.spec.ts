@@ -33,6 +33,56 @@ for (const locale of ['en', 'pl'] as const) {
       await page.goto(`/${locale}/`);
       await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
     });
+    test('the live DOM has style only on Hum, with the four properties of ADR 0008', async ({
+      page,
+    }) => {
+      type Log = typeof window & { styled: string[]; blocked: string[] };
+      await page.addInitScript(() => {
+        const log = window as Log;
+        log.styled = [];
+        log.blocked = [];
+        document.addEventListener('securitypolicyviolation', (event) =>
+          log.blocked.push(`${event.violatedDirective} ${event.sourceFile}:${event.lineNumber}`),
+        );
+        // Every style that is ever set, so one that is removed again is seen too.
+        const note = (node: Node) => {
+          if (!(node instanceof HTMLElement || node instanceof SVGElement)) return;
+          if (node.matches('next-route-announcer')) return;
+          const who = node.matches('.hum svg.mx-hum') ? 'Hum' : node.outerHTML.slice(0, 80);
+          for (const name of node.style) log.styled.push(`${who} ${name}`);
+        };
+        new MutationObserver((records) => {
+          for (const { target, addedNodes } of records) {
+            note(target);
+            for (const node of addedNodes) {
+              note(node);
+              if (node instanceof Element) node.querySelectorAll('[style]').forEach(note);
+            }
+          }
+        }).observe(document, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          attributeFilter: ['style'],
+        });
+      });
+      await page.goto(`/${locale}/fixtures/`);
+      const hum = page.locator('.hum svg');
+      await hum.scrollIntoViewIfNeeded();
+      await expect(hum).toHaveAttribute('data-live');
+      await page.mouse.move(10, 10);
+      await page.getByRole('button', { name: 'listening', exact: true }).click();
+      await expect
+        .poll(() => page.evaluate(() => [...new Set((window as Log).styled)].sort()))
+        .toEqual(['Hum --amp', 'Hum --bd', 'Hum --lx', 'Hum --ly']);
+      const others = await page.evaluate(() =>
+        [...document.querySelectorAll('[style]:not(next-route-announcer, .hum svg.mx-hum)')].map(
+          (node) => node.outerHTML,
+        ),
+      );
+      expect(others).toEqual([]);
+      expect(await page.evaluate(() => (window as Log).blocked)).toEqual([]);
+    });
   });
 }
 

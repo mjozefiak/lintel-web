@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-// The building blocks of components/ui (spec step 1.2) on the test pages.
+// The building blocks of components/ui (spec step 1.2) and Hum (step 1.6) on the test pages.
 const BLOCKS = [
   'page-head',
   'buttons',
@@ -12,6 +12,7 @@ const BLOCKS = [
   'table',
   'faq',
   'release',
+  'hum',
 ];
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const REVEALED = '.rv, .rv-l, .rv-s';

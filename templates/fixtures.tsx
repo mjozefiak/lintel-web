@@ -1,8 +1,14 @@
 import type { Metadata } from 'next';
 import '@/styles/base.css';
 import '@/styles/shell.css';
+import '@/styles/hum.css';
+import { BandSlot } from '@/components/band/BandSlot';
 import { SplitText } from '@/components/demos/SplitText';
 import { TypedFixture } from '@/components/demos/TypedFixture';
+import { Hum } from '@/components/hum/Hum';
+import { HumFixture } from '@/components/hum/HumFixture';
+import { HumSmall, SMALL_STATES } from '@/components/hum/HumSmall';
+import { HUM_STATES, HumSvg } from '@/components/hum/HumSvg';
 import { Boot } from '@/components/islands/Boot';
 import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
@@ -271,6 +277,40 @@ function FixturesPage({ locale }: { locale: Locale }) {
             />
           </div>
         </section>
+
+        <section className="band" data-block="hum" aria-label="Hum">
+          <div className="wrap stack">
+            <div className="hum-seat">
+              <Hum state="done" />
+            </div>
+            <HumFixture />
+            {/* Still drawings, only to compare them with the brand files. A page has one Hum. */}
+            <div className="actions">
+              {HUM_STATES.map((state) => (
+                <div key={state} data-pose={state}>
+                  <HumSvg state={state} />
+                </div>
+              ))}
+              <div data-pose="hop" className="is-air">
+                <HumSvg />
+              </div>
+            </div>
+            <div className="actions">
+              {SMALL_STATES.map((state) => (
+                <div key={state} data-small={`32-${state}`}>
+                  <HumSmall grid={32} state={state} />
+                </div>
+              ))}
+              {(['idle', 'done'] as const).map((state) => (
+                <div key={state} data-small={`16-${state}`}>
+                  <HumSmall grid={16} state={state} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+        {/* Last on the page, so it starts below the screen. */}
+        <BandSlot locale={locale} />
       </main>
       <Footer locale={locale} page="legal" columns={footer} />
       <Boot />
