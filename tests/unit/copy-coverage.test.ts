@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { writeFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { claims } from '@/content/claims';
+import { controlText } from '@/content/controls';
 import * as demos from '@/content/demos';
 import { catalogBadges as enBadges } from '@/content/en';
 import { facts, type Fact } from '@/content/facts';
@@ -29,6 +30,13 @@ const badgeLeaves = [
 const leaves = [
   ...messageLeaves,
   ...badgeLeaves,
+  ...(['en', 'pl'] as const).flatMap((locale) =>
+    Object.entries(controlText).map(([key, text]) => ({
+      value: text[locale],
+      path: `controls.${key}`,
+      locale,
+    })),
+  ),
   ...copy({ demos }, 'en').filter(
     ({ path }) => !demoInternals.some((pattern) => pattern.test(path)),
   ),
