@@ -431,6 +431,9 @@ test.describe('the journey of Hum', () => {
     // The engine has taken the calm frame over from the stylesheet: `data-sb` marks the frame the
     // stylesheet shows until then, and the engine removes it when it starts.
     await expect(page.locator('html')).not.toHaveAttribute('data-sb', { timeout: 10_000 });
+    // Hum is still in the hero: the band in view must stay calm, and a wrong song needs time to be seen.
+    // A slow runner only makes this wait longer, so it cannot fail a band that is right.
+    await page.waitForTimeout(1200);
     expect(await seatOf(page)).toBe('mascot-slot');
     expect(await tallest()).toBeLessThanOrEqual(6);
 
