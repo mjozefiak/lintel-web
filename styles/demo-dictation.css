@@ -1,0 +1,222 @@
+/* The dictation demo (components/demos/dictation). Ported from docs/redesign/prototypes/v7/src/style.css.
+   The box has one size in every state; playing it changes opacity and transform only. */
+.dict {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.compose {
+  display: flex;
+  flex-direction: column;
+  height: 380px;
+  overflow: hidden;
+  border: var(--border-hairline);
+  border-radius: var(--radius-xl);
+  background: var(--surface-window);
+  box-shadow: var(--shadow-mock);
+  font-size: var(--typography-mock-row-font-size);
+  line-height: var(--typography-mock-row-line-height);
+}
+.compose-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  height: var(--size-hit-target);
+  padding: 0 var(--spacing-3);
+  border-bottom: var(--border-hairline);
+  background: var(--surface-sidebar);
+}
+.compose-dots {
+  display: flex;
+  gap: var(--spacing-2);
+}
+.compose-dots i {
+  width: var(--spacing-3);
+  height: var(--spacing-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-capsule);
+  background: var(--fill-default);
+}
+.compose-title {
+  font-size: var(--typography-style-label-font-size);
+  font-weight: var(--typography-style-label-font-weight);
+}
+.compose-field {
+  display: grid;
+  grid-template-columns: var(--spacing-16) 1fr;
+  padding: var(--spacing-2) var(--spacing-4);
+  border-bottom: var(--border-hairline);
+}
+.compose-field > :first-child {
+  color: var(--text-secondary);
+}
+.compose-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  padding: var(--spacing-4);
+}
+.dict-result {
+  flex: 1;
+  font-size: var(--typography-style-callout-font-size);
+  line-height: 1.6;
+}
+.dict-heard {
+  padding: var(--spacing-2) var(--spacing-3);
+  border: var(--border-width-hairline) solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--fill-default);
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+  line-height: var(--typography-style-callout-line-height);
+}
+.dict-label {
+  margin-bottom: var(--spacing-1);
+  font: var(--typography-style-kbd-font-weight) var(--typography-mock-secondary-font-size) / 1.3
+    var(--typography-font-family-mono);
+}
+
+/* A line through the words that are left out. It is drawn once the talking is over. */
+.cut {
+  background: linear-gradient(var(--status-error), var(--status-error)) no-repeat 0 55% / 100% 1.5px;
+  transition: background-size 400ms var(--motion-easing-spring-approx);
+}
+[data-phase='listen'] .cut {
+  background-size: 0 1.5px;
+}
+
+.dict-hud {
+  display: flex;
+  align-items: center;
+  align-self: center;
+  gap: var(--spacing-2);
+  height: var(--size-pill-height);
+  padding: 0 var(--spacing-4) 0 var(--spacing-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-capsule);
+  background: var(--surface-window);
+  box-shadow: var(--shadow-mock);
+  font-size: var(--typography-style-label-font-size);
+  white-space: nowrap;
+}
+.dict-status {
+  display: grid;
+}
+.dict-status > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transition: opacity var(--motion-duration-base) var(--motion-easing-ease-out);
+}
+[data-phase='listen'] [data-for~='listen'],
+[data-phase='tidy'] [data-for~='tidy'],
+[data-phase='type'] [data-for~='type'],
+[data-phase='done'] [data-for~='done'] {
+  opacity: 1;
+}
+.dict-bars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: var(--spacing-4);
+}
+.dict-bars i {
+  width: 3px;
+  height: 100%;
+  border-radius: var(--spacing-0-5);
+  background: var(--accent-fill);
+  transform: scaleY(0.35);
+}
+.dict-bars i:nth-child(3n + 2) {
+  transform: scaleY(0.6);
+}
+.dict-bars i:nth-child(3n) {
+  transform: scaleY(0.9);
+}
+
+/* Loops run only while motion is on, and these two only while someone talks or the text arrives. */
+:root[data-motion='on'] [data-phase='listen'] .dict-bars i {
+  animation: dict-level 460ms var(--motion-easing-ease-out) infinite alternate;
+}
+:root[data-motion='on'] [data-phase='listen'] .dict-bars i:nth-child(2n) {
+  animation-duration: 380ms;
+}
+:root[data-motion='on'] [data-phase='listen'] .dict-bars i:nth-child(3n) {
+  animation-duration: 540ms;
+}
+:root[data-motion='on'] [data-phase='type'] .caret {
+  animation: blink var(--motion-duration-caret) steps(1) infinite;
+}
+@keyframes dict-level {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* The row is there without its buttons too, so they can appear without moving anything. */
+.dict-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-height: var(--size-hit-target);
+  margin-top: var(--spacing-4);
+}
+.dict-talk {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-height: var(--size-hit-target);
+  padding: 0 var(--spacing-4) 0 var(--spacing-2);
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  font: var(--typography-style-button-font-weight) var(--typography-style-callout-font-size) / 1
+    var(--typography-font-family-sans);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.dict-talk kbd {
+  min-height: calc(var(--spacing-6) + var(--spacing-1));
+  padding: 0 var(--spacing-2);
+}
+.dict-talk[aria-pressed='true'] kbd {
+  background: var(--tint-window);
+  color: var(--accent-text);
+  transform: translateY(1px);
+}
+
+@media (max-width: 479px) {
+  .compose {
+    height: 440px;
+  }
+  .compose-field,
+  .compose-body {
+    padding-left: var(--spacing-3);
+    padding-right: var(--spacing-3);
+  }
+  /* Always two rows: side by side the buttons fit in some languages and states only. */
+  .dict-controls {
+    min-height: calc(var(--size-hit-target) + var(--spacing-3) + var(--spacing-8));
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (forced-colors: active) {
+  .cut {
+    background: none;
+    text-decoration: line-through;
+  }
+  .dict-bars i {
+    background: CanvasText;
+  }
+  .dict-talk[aria-pressed='true'] {
+    border-color: Highlight;
+  }
+}

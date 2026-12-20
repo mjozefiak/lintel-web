@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { publishedPages } from '@/content/pages';
 import { robotsConfig, sitemapEntries } from '@/lib/crawl';
+import { isV7 } from '@/lib/design';
 import { locales } from '@/lib/i18n';
 import { pathFor } from '@/lib/seo';
 
@@ -11,6 +12,11 @@ describe('sitemap', () => {
 
   it('lists exactly the pinned public URLs with their alternates', () => {
     const home = { en: `${site}/en/`, pl: `${site}/pl/`, 'x-default': `${site}/en/` };
+    const dictation = {
+      en: `${site}/en/dictation/`,
+      pl: `${site}/pl/dyktowanie/`,
+      'x-default': `${site}/en/dictation/`,
+    };
     const legal = {
       en: `${site}/en/legal/`,
       pl: `${site}/pl/informacje-prawne/`,
@@ -19,6 +25,13 @@ describe('sitemap', () => {
     expect(entries).toEqual([
       { url: home.en, alternates: { languages: home } },
       { url: home.pl, alternates: { languages: home } },
+      // only in a v7 build (D1)
+      ...(isV7
+        ? [
+            { url: dictation.en, alternates: { languages: dictation } },
+            { url: dictation.pl, alternates: { languages: dictation } },
+          ]
+        : []),
       { url: legal.en, alternates: { languages: legal } },
       { url: legal.pl, alternates: { languages: legal } },
     ]);

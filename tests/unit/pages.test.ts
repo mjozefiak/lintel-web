@@ -11,7 +11,9 @@ import { pathFor } from '@/lib/seo';
 
 const root = new URL('../../', import.meta.url);
 /** The pages of a v7 build, written out on purpose: a page step adds its page here. */
-const V7_PAGES: readonly PageId[] = ['home', 'legal'];
+const V7_PAGES: readonly PageId[] = ['home', 'dictation', 'legal'];
+/** Whether these tests see the registry of a v7 build (CI) or of a legacy one. */
+const v7 = designOf(process.env.NEXT_PUBLIC_SITE_DESIGN) === 'v7';
 
 /** The rows of the accepted sitemap: id, group, EN label, EN path, PL label, PL path, source. */
 const table = readFileSync(
@@ -214,9 +216,11 @@ describe('navigation', () => {
 
   it('shows published pages only and drops empty columns and groups', () => {
     expect(visibleMenu().map((g) => ({ id: g.id, hub: g.hub, items: items(g.columns) }))).toEqual([
+      ...(v7 ? [{ id: 'product', hub: undefined, items: ['dictation'] }] : []),
       { id: 'resources', hub: undefined, items: ['security', 'legal'] },
     ]);
     expect(visibleFooter().map((c) => ({ id: c.id, items: c.items }))).toEqual([
+      ...(v7 ? [{ id: 'prod', items: ['dictation'] }] : []),
       { id: 'res', items: ['security', 'legal'] },
     ]);
     expect(direct).toEqual(['privacy']);

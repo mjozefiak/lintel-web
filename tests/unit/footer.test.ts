@@ -155,8 +155,10 @@ it('promises only what a claim covers as soon as a published page has the footer
   const users = ['app', 'components', 'templates']
     .flatMap(sources)
     .filter((file) => read(file).includes('shell/Footer'));
+  // Only v7 pages have this footer, and production has none of them (D1). Their previews may show what
+  // ships at launch, which holds `SITE_LIVE` until then (AGENTS.md, page copy).
   const known = claims
-    .filter(({ status }) => status === 'shipped' || status === 'unreleased')
+    .filter(({ status }) => ['shipped', 'unreleased', 'shipped-at-launch'].includes(status))
     .map(({ id }) => id);
   // The claims of `footer.brand` and `footer.note` in the copy deck.
   const needed = ['hero-notes', 'actions-prepare', 'dictate', 'site-no-trackers'];

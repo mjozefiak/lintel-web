@@ -67,7 +67,7 @@ const registry = [
     template: 'feature',
     path: { en: 'dictation', pl: 'dyktowanie' },
     label: { en: 'Dictation', pl: 'Dyktowanie' },
-    published: false,
+    published: true,
   },
   {
     id: 'launcher',
