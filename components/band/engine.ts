@@ -1,3 +1,5 @@
+import { getHum } from '@/components/hum/engine';
+import { getJourney, watchJourney } from '@/components/hum/journey';
 import { currentMotion } from '@/lib/motion';
 import { mayMove, watchMayMove } from '@/lib/visible';
 import { createRunner } from './runner';
@@ -193,6 +195,8 @@ export function mountBand(band: HTMLElement): () => void {
   const f = field(1);
   const level = new Float32Array(BARS);
   let want = false; // Hum sings
+  let whole = false; // the whole band is on screen
+  let seated = true; // Hum has landed in the band seat, or there is no journey to say it has not
   let mark = false; // `want` changed since the last frame
   let since = -1e6; // the clock at that change, in seconds
   let quiet = false; // settled into the calm row
@@ -260,6 +264,7 @@ export function mountBand(band: HTMLElement): () => void {
       if (Math.abs(f.py - MID) < 1) f.px = null;
     }
     f.phase += seconds * (5.2 + f.energy * 9); // scrolling makes the sound run faster
+    if (want && getJourney()?.at('band')) getHum()?.setLevel(clamp(sung(f.t, f.energy)));
     draw(frameOf(f, (k) => level[k]!));
     quiet = !want && open === 0 && loudest === 0;
   }
@@ -279,9 +284,14 @@ export function mountBand(band: HTMLElement): () => void {
     want = on;
     mark = true;
     quiet = false;
+    // In the band Hum's mouth follows the band (`step`), and closes when the band stops.
+    if (!on && getJourney()?.at('band')) getHum()?.setLevel(0);
     runner.wake();
     rest();
   };
+  // Hum sings once it has landed in its seat in the band and the whole band is in view. A page without a
+  // journey (Hum is not in a seat) has the band sing while it is in view.
+  const decide = () => sing(whole && seated);
 
   // Without motion and in forced colours the band stands in its final state; a pause only freezes it.
   const settle = () => {
@@ -299,10 +309,29 @@ export function mountBand(band: HTMLElement): () => void {
     frame: step,
     idle: () => quiet && !mark && !want,
     onRun: (running) => (running ? measure() : rest()),
-    // Until Hum's journey (step 1.8) says when it lands, Hum sings while the whole band is on screen.
-    onView: sing,
+    onView: (now) => {
+      whole = now;
+      decide();
+    },
   });
   const unsubscribe = watchMayMove(settle);
+  // The journey may start before or after this engine, and ends with the page.
+  let unfollow = () => {};
+  const unwatch = watchJourney((journey) => {
+    unfollow();
+    if (!journey) {
+      seated = true;
+      unfollow = () => {};
+    } else {
+      const update = () => {
+        seated = journey.at('band');
+        decide();
+      };
+      unfollow = journey.subscribe(update);
+      seated = journey.at('band');
+    }
+    decide();
+  });
 
   const onMove = (event: PointerEvent) => {
     const box = band.getBoundingClientRect();
@@ -325,6 +354,8 @@ export function mountBand(band: HTMLElement): () => void {
   return () => {
     runner.destroy();
     unsubscribe();
+    unwatch();
+    unfollow();
     band.removeEventListener('pointermove', onMove);
     band.removeEventListener('pointerleave', onLeave);
     window.removeEventListener('scroll', onScroll);

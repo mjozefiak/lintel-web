@@ -3,7 +3,7 @@ import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BandSlot } from '@/components/band/BandSlot';
-import { calmFrame, stillFrame } from '@/components/band/engine';
+import { calmFrame, mountBand, stillFrame } from '@/components/band/engine';
 import { createRunner } from '@/components/band/runner';
 import { chooseMotion } from '@/lib/motion';
 import { fakeObservers, fakePage } from './fakes';
@@ -192,5 +192,41 @@ describe('createRunner', () => {
     chooseMotion('paused');
     chooseMotion('on');
     expect(frames).toHaveLength(0);
+  });
+});
+
+describe('mountBand', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('returns a function that removes every listener it added', () => {
+    fakePage('on');
+    const track =
+      (target: Map<string, Set<unknown>>, add: boolean) => (type: string, listener: unknown) => {
+        if (!add) return void target.get(type)?.delete(listener);
+        const set = target.get(type) ?? new Set<unknown>();
+        target.set(type, set.add(listener));
+      };
+    const windowListeners = new Map<string, Set<unknown>>();
+    const bandListeners = new Map<string, Set<unknown>>();
+    Object.assign(window, {
+      scrollY: 0,
+      addEventListener: track(windowListeners, true),
+      removeEventListener: track(windowListeners, false),
+    });
+    const node = () => ({ setAttribute: () => {} });
+    const band = {
+      querySelectorAll: () => Array.from({ length: 128 }, node),
+      querySelector: node,
+      addEventListener: track(bandListeners, true),
+      removeEventListener: track(bandListeners, false),
+      getBoundingClientRect: () => ({ width: 1440, height: 168, left: 0, top: 0 }),
+    };
+    const stop = mountBand(band as unknown as HTMLElement);
+    expect(windowListeners.get('scroll')?.size).toBe(1);
+    expect(windowListeners.get('resize')?.size).toBe(1);
+    expect(bandListeners.get('pointermove')?.size).toBe(1);
+    stop();
+    expect([...windowListeners.values()].every((set) => set.size === 0)).toBe(true);
+    expect([...bandListeners.values()].every((set) => set.size === 0)).toBe(true);
   });
 });

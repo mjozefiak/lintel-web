@@ -90,10 +90,10 @@ export const descriptions: Partial<Record<NavId, { text: Text; claims?: readonly
   },
   'meeting-notes': {
     text: {
-      en: 'Notes with speakers, written on your Mac',
-      pl: 'Notatki z podziałem na rozmówców, pisane na Twoim Macu',
+      en: 'Notes with speakers, on your Mac by default',
+      pl: 'Notatki z podziałem na rozmówców, domyślnie na Twoim Macu',
     },
-    claims: ['hero-notes', 'speakers'],
+    claims: ['hero-notes', 'speakers', 'local-first'],
   },
   dictation: {
     text: {

@@ -7,6 +7,7 @@ import { en } from '@/content/en';
 import { facts, getFact } from '@/content/facts';
 import { pl } from '@/content/pl';
 import type { Messages } from '@/content/messages';
+import { descriptions } from '@/content/nav';
 
 const catalogs: Record<string, Messages> = { en, pl };
 
@@ -52,12 +53,19 @@ describe('claims', () => {
   it('point at keys that exist in both locales', () => {
     for (const claim of claims) {
       for (const [name, messages] of Object.entries(catalogs)) {
+        const locale = name as keyof typeof movedPageCopy;
+        // Menu descriptions live in content/nav.ts, as `nav.description.<id>` for copy coverage.
+        const nav = {
+          ...messages.nav,
+          description: Object.fromEntries(
+            Object.entries(descriptions).flatMap(([id, entry]) =>
+              entry ? [[id, entry.text[locale]]] : [],
+            ),
+          ),
+        };
         for (const key of claim.keys) {
           expect(
-            resolve(
-              { ...messages, demos, movedPage: movedPageCopy[name as keyof typeof movedPageCopy] },
-              key,
-            ),
+            resolve({ ...messages, demos, movedPage: movedPageCopy[locale], nav }, key),
             `${name}: ${key}`,
           ).toBeDefined();
         }

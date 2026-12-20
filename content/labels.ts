@@ -16,8 +16,24 @@ const labelGroups = [
   },
   {
     reason:
-      'This line under a menu entry describes the page or feature; the claims it rests on are listed on the same entry in content/nav.ts and checked before the entry is shown.',
-    paths: ['nav.description.*'],
+      'This line under a menu entry describes the page or feature; the claims it rests on are listed on the same entry in content/nav.ts and checked before the entry is shown. The meeting notes line rests on the `local-first` claim in content/claims.ts and is not in this label.',
+    paths: [
+      'nav.description.meeting-actions',
+      'nav.description.dictation',
+      'nav.description.launcher',
+      'nav.description.models',
+      'nav.description.integrations',
+      'nav.description.download',
+      'nav.description.changelog',
+      'nav.description.vs',
+      'nav.description.docs',
+      'nav.description.faq',
+      'nav.description.privacy',
+      'nav.description.security',
+      'nav.description.legal',
+      'nav.description.about',
+      'nav.description.source',
+    ],
   },
   {
     reason:

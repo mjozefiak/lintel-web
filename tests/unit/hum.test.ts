@@ -132,7 +132,11 @@ describe('the engine', () => {
     );
   const look = () => [Number(svg.vars.get('--lx') ?? 0), Number(svg.vars.get('--ly') ?? 0)];
 
-  beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] }));
+  beforeEach(() =>
+    vi.useFakeTimers({
+      toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'performance'],
+    }),
+  );
   afterEach(() => {
     engine?.destroy();
     vi.useRealTimers();

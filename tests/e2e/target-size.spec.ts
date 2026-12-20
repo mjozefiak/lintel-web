@@ -14,6 +14,11 @@ const themes = ['light', 'dark'] as const;
 const widths = [320, 390, 768, 1024, 1440];
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
+// Removing a width from the list above must turn the run red, not quietly test four of the five widths.
+test('checks the five widths of the review', () => {
+  expect(widths).toEqual([320, 390, 768, 1024, 1440]);
+});
+
 const describe = (violations: { id: string; nodes: { target: unknown[] }[] }[]) =>
   violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
 

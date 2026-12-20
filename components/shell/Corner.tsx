@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useRef, type ComponentProps, type MouseEvent } from 'react';
+import { useEffect, useRef, type ComponentProps, type MouseEvent, type ReactNode } from 'react';
 import { UpIcon } from '@/components/ui/icons';
+import { overlaps } from '@/lib/overlap';
 import { mayMove } from '@/lib/visible';
 
 /** Goes to the top and gives the focus to the logo, so the next Tab starts there. */
@@ -17,21 +18,25 @@ export function TopLink(link: Omit<ComponentProps<'a'>, 'href' | 'onClick'>) {
   return <a href="#top" onClick={toTop} {...link} />;
 }
 
-/** The room of a focus ring around an element. */
-const RING = 4;
-
-const overlap = (a: DOMRect, b: DOMRect) =>
-  a.left - RING < b.right &&
-  a.right + RING > b.left &&
-  a.top - RING < b.bottom &&
-  a.bottom + RING > b.top;
-
 /**
- * The round back-to-top button in the corner of the screen, with the seat that Hum takes in step 1.8. Focus
- * scrolls clear of it (`scroll-padding-bottom` in `styles/shell.css`). When the page is then scrolled until
- * the button would cover the element with the focus, the button steps aside.
+ * The round back-to-top button in the corner of the screen, with the seat that Hum takes (`journey.ts`).
+ * The seat is empty unless the page puts Hum in it from the start (`seat`). Focus scrolls clear of the button
+ * (`scroll-padding-bottom` in `styles/shell.css`). When the page is then scrolled until the button would
+ * cover the element with the focus, the button steps aside.
+ *
+ * `gated` is for a page with a journey of Hum: as in the v7 prototype the button (and its badge) is there only
+ * while Hum sits in the corner, so not at the top of the page. The journey brings it (`data-shown`), and
+ * without a script (or without the journey) it is always there.
  */
-export function Corner({ label }: { label: string }) {
+export function Corner({
+  label,
+  seat,
+  gated,
+}: {
+  label: string;
+  seat?: ReactNode;
+  gated?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const corner = ref.current;
@@ -44,7 +49,7 @@ export function Corner({ label }: { label: string }) {
         !!focused &&
         focused !== document.body &&
         !corner.contains(focused) &&
-        overlap(focused.getBoundingClientRect(), corner.getBoundingClientRect());
+        overlaps(focused.getBoundingClientRect(), corner.getBoundingClientRect());
       corner.toggleAttribute('data-away', covers);
     };
     const book = () => {
@@ -64,9 +69,11 @@ export function Corner({ label }: { label: string }) {
     };
   }, []);
   return (
-    <div className="corner" ref={ref}>
+    <div className="corner" ref={ref} data-gated={gated ? '' : undefined}>
       <TopLink className="corner-button" aria-label={label} />
-      <div id="corner-seat" className="corner-seat" aria-hidden="true" />
+      <div id="corner-seat" className="corner-seat" aria-hidden="true">
+        {seat}
+      </div>
       <span className="corner-arrow" aria-hidden="true">
         <UpIcon />
       </span>

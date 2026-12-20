@@ -4,11 +4,27 @@
 
 /* ---------- its place ----------
    `.hum` fills the seat it is in, out of the flow, so moving it to another seat never shifts the layout.
-   Step 1.8 adds the seats in the hero, the band and the corner. */
+   The seats are `#mascot-slot` in the hero and `#band-seat` in the band (home only), `#page-seat` in the
+   content (`components/hum/Seat.tsx`) and `#corner-seat` in the back-to-top button; `journey.ts` moves Hum
+   between them. A seat is a fixed-size box, `.hum-seat` for the first three. */
 .hum-seat {
   position: relative;
+  /* Above the content that Hum passes in a hop, below the header. */
+  z-index: 6;
   width: var(--spacing-24);
   height: var(--spacing-24);
+}
+.sb-seat {
+  z-index: 7;
+}
+/* The band seat does not take clicks, but Hum in it does. */
+.sb-seat .hum {
+  pointer-events: auto;
+}
+/* A hop that starts in view passes over the header (30); `journey.ts` sets `hum-over` for its length. One that
+   starts under the header drops out from under it instead. */
+:root.hum-over :is(.hum-seat, .sb-seat, .corner) {
+  z-index: 31;
 }
 .hum,
 .hum-sq {
@@ -224,6 +240,15 @@
       transform: scale(1.05, 0.92);
     }
   }
+}
+
+/* On the button there is no ground to cast a shadow on. */
+.corner-seat .mx-hum .shadow {
+  opacity: 0;
+}
+/* The seats do not take clicks, so neither does Hum in the air: whatever is under it gets them. */
+.hum.is-air {
+  pointer-events: none;
 }
 
 /* In the air between two seats, whatever the state: happy eyes and no shadow on the ground. */
