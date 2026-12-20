@@ -230,7 +230,7 @@ describe('scripts/postbuild.mjs', () => {
       }
       const missing = tryRun(fixture(), [], 'v7');
       expect(missing.status).not.toBe(0);
-      expect(missing.stderr).toContain('missing from the export: en/dictation/index.html');
+      expect(missing.stderr).toMatch(/missing from the export: .*en\/dictation\/index\.html/);
     });
   });
 

@@ -6,6 +6,7 @@ import { pages, pagesOf, type PageId } from '@/content/pages';
 import { pl } from '@/content/pl';
 import { locales } from '@/lib/i18n';
 import { languageAlternates, ogImagePath, pageMetadata, pathFor } from '@/lib/seo';
+import { publicPages } from '../support/public-pages';
 
 function meta(locale: (typeof locales)[number], page: PageId, env = {}) {
   return pageMetadata({
@@ -19,23 +20,15 @@ function meta(locale: (typeof locales)[number], page: PageId, env = {}) {
   });
 }
 
-// The public URLs (BC §1), written out on purpose: a test that only compares `pathFor` with itself
-// would not notice that a published URL moved.
-const published = [
-  { page: 'home', en: '/en/', pl: '/pl/', legacy: true },
-  { page: 'dictation', en: '/en/dictation/', pl: '/pl/dyktowanie/', legacy: false },
-  { page: 'legal', en: '/en/legal/', pl: '/pl/informacje-prawne/', legacy: true },
-] as const;
-
 describe('public URLs', () => {
   it('are exactly the pinned ones, as paths, canonicals, og:url and alternates', () => {
     const idsOf = (design?: string) =>
       pagesOf(design)
         .filter((p) => p.published)
         .map((p) => p.id);
-    expect(idsOf('v7')).toEqual(published.map((p) => p.page));
-    expect(idsOf()).toEqual(published.filter((p) => p.legacy).map((p) => p.page));
-    for (const { page, en, pl } of published)
+    expect(idsOf('v7')).toEqual(publicPages(true).map((p) => p.page));
+    expect(idsOf()).toEqual(publicPages(false).map((p) => p.page));
+    for (const { page, en, pl } of publicPages(true))
       for (const [locale, url] of [
         ['en', en],
         ['pl', pl],

@@ -8,10 +8,9 @@ import { designOf } from '@/lib/design';
 import { locales, type Locale } from '@/lib/i18n';
 import { navItem, visibleDirect, visibleFooter, visibleMenu } from '@/lib/nav';
 import { pathFor } from '@/lib/seo';
+import { publicPages, v7Pages } from '../support/public-pages';
 
 const root = new URL('../../', import.meta.url);
-/** The pages of a v7 build, written out on purpose: a page step adds its page here. */
-const V7_PAGES: readonly PageId[] = ['home', 'dictation', 'legal'];
 /** Whether these tests see the registry of a v7 build (CI) or of a legacy one. */
 const v7 = designOf(process.env.NEXT_PUBLIC_SITE_DESIGN) === 'v7';
 
@@ -61,9 +60,9 @@ describe('page registry', () => {
     // Exactly `v7`, as in `designOf`.
     for (const design of [undefined, '', 'legacy', 'V7', '1']) {
       expect(designOf(design)).toBe('legacy');
-      expect(published(design), String(design)).toEqual(['home', 'legal']);
+      expect(published(design), String(design)).toEqual(publicPages(false).map((p) => p.page));
     }
-    expect(published('v7')).toEqual(V7_PAGES);
+    expect(published('v7')).toEqual(publicPages(true).map((p) => p.page));
     expect(publishedPages.map((p) => p.id)).toEqual(published(process.env.NEXT_PUBLIC_SITE_DESIGN));
   });
 
@@ -74,11 +73,7 @@ describe('page registry', () => {
       return import('@/content/pages').then((module) => module.v7OnlyPaths);
     };
     expect(await left('v7')).toEqual([]);
-    expect(await left(undefined)).toEqual(
-      V7_PAGES.filter((id) => id !== 'home' && id !== 'legal').flatMap((id) =>
-        locales.map((locale) => pathFor(locale, id)),
-      ),
-    );
+    expect(await left(undefined)).toEqual(v7Pages.flatMap(({ en, pl }) => [en, pl]));
     vi.unstubAllEnvs();
     // The lists of one build never overlap.
     for (const { id } of publishedPages) expect(v7OnlyPaths).not.toContain(pathFor('en', id));
@@ -215,12 +210,20 @@ describe('navigation', () => {
   });
 
   it('shows published pages only and drops empty columns and groups', () => {
+    const built = publicPages(v7).map((p) => p.page);
+    const product = (columns: Parameters<typeof items>[0]) => {
+      const ids = items(columns).filter((id) => built.includes(id as PageId));
+      return ids.length ? ids : undefined;
+    };
+    const inMenu = product(menu.find((g) => g.id === 'product')!.columns);
+    const inFooter = product(footer.filter((c) => c.id === 'prod'));
+    expect(inMenu).toEqual(v7 ? expect.arrayContaining(['dictation']) : undefined);
     expect(visibleMenu().map((g) => ({ id: g.id, hub: g.hub, items: items(g.columns) }))).toEqual([
-      ...(v7 ? [{ id: 'product', hub: undefined, items: ['dictation'] }] : []),
+      ...(inMenu ? [{ id: 'product', hub: undefined, items: inMenu }] : []),
       { id: 'resources', hub: undefined, items: ['security', 'legal'] },
     ]);
     expect(visibleFooter().map((c) => ({ id: c.id, items: c.items }))).toEqual([
-      ...(v7 ? [{ id: 'prod', items: ['dictation'] }] : []),
+      ...(inFooter ? [{ id: 'prod', items: inFooter }] : []),
       { id: 'res', items: ['security', 'legal'] },
     ]);
     expect(direct).toEqual(['privacy']);

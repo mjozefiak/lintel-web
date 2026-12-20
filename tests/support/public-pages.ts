@@ -1,0 +1,74 @@
+import type { PageId } from '../../content/pages';
+
+type PublicPage = { page: PageId; en: string; pl: string; legacy: boolean; built: boolean };
+
+/**
+ * The public URLs (BC §1), written out on purpose: a test that only compares `pathFor` with itself would not
+ * notice that a published URL moved. In the order of the registry.
+ *
+ * A page step sets `built` of its page here together with `published` in `content/pages.ts`; every test that
+ * lists the published pages reads this table. `legacy` pages are also in a build without the v7 flag (D1).
+ */
+const table: readonly PublicPage[] = [
+  {
+    page: 'home',
+    en: '/en/',
+    pl: '/pl/',
+    legacy: true,
+    built: true,
+  },
+  {
+    page: 'meeting-actions',
+    en: '/en/meeting-actions/',
+    pl: '/pl/akcje-po-spotkaniu/',
+    legacy: false,
+    built: false,
+  },
+  {
+    page: 'meeting-notes',
+    en: '/en/meeting-notes/',
+    pl: '/pl/notatki-ze-spotkan/',
+    legacy: false,
+    built: false,
+  },
+  {
+    page: 'dictation',
+    en: '/en/dictation/',
+    pl: '/pl/dyktowanie/',
+    legacy: false,
+    built: true,
+  },
+  {
+    page: 'launcher',
+    en: '/en/launcher/',
+    pl: '/pl/launcher/',
+    legacy: false,
+    built: false,
+  },
+  {
+    page: 'models',
+    en: '/en/models/',
+    pl: '/pl/modele/',
+    legacy: false,
+    built: false,
+  },
+  {
+    page: 'integrations',
+    en: '/en/integrations/',
+    pl: '/pl/integracje/',
+    legacy: false,
+    built: false,
+  },
+  {
+    page: 'legal',
+    en: '/en/legal/',
+    pl: '/pl/informacje-prawne/',
+    legacy: true,
+    built: true,
+  },
+];
+
+/** The published pages of a v7 build, or of a legacy one. */
+export const publicPages = (v7: boolean) => table.filter((p) => p.built && (v7 || p.legacy));
+/** Those that only v7 has. */
+export const v7Pages = publicPages(true).filter((p) => !p.legacy);

@@ -12,25 +12,24 @@ import {
 
 import { catalog } from '../../content/catalog';
 import { catalogBadges as enBadges } from '../../content/en';
-import { pages as registry, pagesOf, publishedPages, v7OnlyPaths } from '../../content/pages';
+import { pages as registry, publishedPages, v7OnlyPaths } from '../../content/pages';
 import { catalogBadges as plBadges } from '../../content/pl';
 import { bootScript } from '../../lib/boot';
 import { sitemapEntries } from '../../lib/crawl';
 import { locales } from '../../lib/i18n';
 import { pathFor } from '../../lib/seo';
 import { getClaimEvidence } from '../../scripts/lib/claim-evidence.mjs';
+import { publicPages, v7Pages } from '../support/public-pages';
 import { exportCopyIssues } from '../support/site-copy';
 
 const out = join(process.cwd(), 'out');
-// The public URLs (BC §1), written out on purpose: a moved URL has to change this table.
-const home = { en: '/en/', pl: '/pl/' };
-const legal = { en: '/en/legal/', pl: '/pl/informacje-prawne/' };
-const dictation = { en: '/en/dictation/', pl: '/pl/dyktowanie/' };
 // The look of the export under test; playwright.config.ts reads it from `out/`.
 const v7 = process.env.NEXT_PUBLIC_SITE_DESIGN === 'v7';
-/** The pages that only v7 has, with a template that ends in questions (JSON-LD: breadcrumbs and FAQ). */
-const featurePages = v7 ? [dictation] : [];
-const publicUrls = [home, ...featurePages, legal].flatMap(({ en, pl }) => [
+const published = publicPages(v7);
+const legal = published.find(({ page }) => page === 'legal')!;
+/** The pages that only v7 has: they end in questions (JSON-LD: breadcrumbs and FAQ). */
+const newPages = v7 ? v7Pages : [];
+const publicUrls = published.flatMap(({ en, pl }) => [
   { locale: 'en' as const, url: en, other: pl, en, pl },
   { locale: 'pl' as const, url: pl, other: en, en, pl },
 ]);
@@ -73,7 +72,7 @@ test.describe('built output', () => {
       const otherLocale = locale === 'en' ? 'pl' : 'en';
       const language = [...html.matchAll(/<a\b[^>]*\bhrefLang="([^"]+)"[^>]*>/g)];
       // An old page has one; a v7 page has one in the bar, in the phone menu and in the footer.
-      const isNew = featurePages.some((page) => page[locale] === url);
+      const isNew = newPages.some((page) => page[locale] === url);
       expect(language, url).toHaveLength(isNew ? 3 : 1);
       for (const [link, lang] of language) {
         expect(lang, url).toBe(otherLocale);
@@ -134,7 +133,7 @@ test.describe('built output', () => {
         .flatMap((d) => d['@graph'] ?? [d])
         .map((n: { '@type': string }) => n['@type']);
       if (page === legal.en || page === legal.pl) expect(types).toEqual(['BreadcrumbList']);
-      else if (featurePages.some(({ en, pl }) => page === en || page === pl))
+      else if (newPages.some(({ en, pl }) => page === en || page === pl))
         // FAQPage only with a verified answer, which a build without the release data does not have.
         expect([['BreadcrumbList'], ['BreadcrumbList', 'FAQPage']]).toContainEqual(types);
       else
@@ -144,11 +143,17 @@ test.describe('built output', () => {
 
   test('a v7 page has in its structured data only questions and answers that it shows', async () => {
     const { answerAllowed } = await import('../../lib/jsonld');
-    const { answersFor, featureCopy } = await import('../../content/copy');
+    const { answersFor, pageCopy } = await import('../../content/copy');
     const verification = await getClaimEvidence();
-    for (const locale of featurePages.length ? locales : []) {
-      const html = read(dictation[locale]);
-      const answers = answersFor(locale, featureCopy(locale, 'dictation').faq);
+    for (const { page, locale, url } of newPages.flatMap(({ page, en, pl }) => [
+      { page, locale: 'en' as const, url: en },
+      { page, locale: 'pl' as const, url: pl },
+    ])) {
+      const html = read(url);
+      const answers = answersFor(
+        locale,
+        (pageCopy[locale] as Record<string, { faq: readonly string[] }>)[page]!.faq,
+      );
       const shown = [
         ...html.matchAll(/<summary class="row">([^<]+)<svg[\s\S]*?<\/summary><p>([^<]+)<\/p>/g),
       ].map(([, question, answer]) => [question, answer]);
@@ -168,10 +173,8 @@ test.describe('built output', () => {
   });
 
   test('a legacy build has none of the pages that only v7 has (D1)', () => {
-    const only = pagesOf('v7')
-      .filter((page) => page.published && !page.legacy)
-      .flatMap((page) => locales.map((locale) => pathFor(locale, page.id)));
-    expect(only).toContain(dictation.en);
+    const only = v7Pages.flatMap(({ en, pl }) => [en, pl]);
+    expect(only).toContain('/en/dictation/');
     expect(v7OnlyPaths).toEqual(v7 ? [] : only);
     for (const path of only) expect(existsSync(join(out, path)), path).toBe(v7);
   });
@@ -229,7 +232,7 @@ test.describe('built output', () => {
         .map((m) => readFileSync(join(out, m[1] ?? ''), 'utf8'))
         .join('\n');
     for (const locale of ['en', 'pl'] as const) {
-      expect(css(home[locale])).toContain(marker.home);
+      expect(css(`/${locale}/`)).toContain(marker.home);
       // both old pages share app/globals.css, which holds the legal rules; only home has the demos
       expect(css(legal[locale])).toContain(marker.legal);
       expect(css(legal[locale])).not.toContain(marker.home);
