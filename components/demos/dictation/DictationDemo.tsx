@@ -80,6 +80,16 @@ export default function DictationDemo({ copy }: { copy: DictationCopy }) {
     return () => stop.current();
   }, [play]);
 
+  useEffect(
+    () =>
+      // A story that has not started yet (it waits for the demo to come back into view) cannot finish
+      // itself, and the demo may still show the middle of the story before it. Motion stopping ends it here.
+      watchMayMove(() => {
+        if (!mayMove()) finish();
+      }),
+    [finish],
+  );
+
   const hold = () => {
     if (holding.current) return;
     holding.current = true;
