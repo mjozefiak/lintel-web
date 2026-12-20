@@ -4,10 +4,11 @@ import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 
 import type { Locale } from '@/lib/i18n';
 
 export type IslandName = 'notes' | 'record' | 'dictate' | 'launcher' | 'files' | 'clipboard';
-type Demo = ComponentType<{ locale: Locale }>;
+type Loader<P> = () => Promise<{ default: ComponentType<P> }>;
+type Own = { locale: Locale };
 
 // One lazy chunk per demo. Nothing here is imported by the page at load time.
-const loaders: Record<IslandName, () => Promise<{ default: Demo }>> = {
+const loaders: Record<IslandName, Loader<Own>> = {
   notes: () => import('@/components/demos/NotesDemo'),
   record: () => import('@/components/demos/RecordDemo'),
   dictate: () => import('@/components/demos/DictateDemo'),
@@ -21,20 +22,33 @@ const loaders: Record<IslandName, () => Promise<{ default: Demo }>> = {
  * chunk has loaded. `idle` loads after the page settled (or on the first touch), `view` loads when
  * the box is about to scroll into view. The box has a fixed size in CSS, so the swap cannot move
  * anything; if the chunk fails to load the static state simply stays.
+ *
+ * A new demo passes its own `load`, and the `props` its component needs besides `locale`, from a client
+ * wrapper (`components/demos/<name>/Island.tsx`); it does not touch this file. Without `load` the `name`
+ * picks one of the old demos above.
  */
-export function LazyIsland({
+export function LazyIsland<P extends object = object>({
   name,
   locale,
   trigger,
   children,
+  load: ownLoader,
+  props,
 }: {
-  name: IslandName;
   locale: Locale;
   trigger: 'idle' | 'view';
   children: ReactNode;
-}) {
+} & (
+  | { name: IslandName; load?: undefined; props?: undefined }
+  | { name: string; load: Loader<Own & P>; props: P }
+)) {
   const ref = useRef<HTMLDivElement>(null);
-  const [Demo, setDemo] = useState<Demo | null>(null);
+  const [Demo, setDemo] = useState<ComponentType<Own & P> | null>(null);
+  // Read when the chunk is wanted, so a loader that is a new function on each render starts nothing again.
+  const loader = useRef<Loader<Own & P>>(undefined);
+  useEffect(() => {
+    loader.current = ownLoader ?? (loaders[name as IslandName] as Loader<Own & P>);
+  });
 
   useEffect(() => {
     const node = ref.current;
@@ -44,7 +58,8 @@ export function LazyIsland({
     const load = () => {
       if (started) return;
       started = true;
-      loaders[name]()
+      loader
+        .current?.()
         .then((module) => {
           if (!cancelled) setDemo(() => module.default);
         })
@@ -97,7 +112,7 @@ export function LazyIsland({
 
   return (
     <div ref={ref} className="island" data-island={name} data-ready={Demo ? 'true' : 'false'}>
-      {Demo ? <Demo locale={locale} /> : children}
+      {Demo ? <Demo locale={locale} {...(props as P)} /> : children}
     </div>
   );
 }
