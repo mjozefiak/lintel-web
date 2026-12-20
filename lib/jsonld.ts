@@ -7,8 +7,10 @@ import {
   shippedCatalogNames,
   type Claim,
 } from '@/content/claims';
+import type { Answer } from '@/content/copy';
 import type { EvidenceContext } from '@/content/evidence';
 import type { Messages } from '@/content/messages';
+import { pageById, type PageId } from '@/content/pages';
 import type { Locale } from '@/lib/i18n';
 import type { ReleaseInfo } from '@/lib/release';
 import { pathFor } from '@/lib/seo';
@@ -20,6 +22,14 @@ export function serializeJsonLd(data: unknown): string {
 
 const MIT = 'https://opensource.org/licenses/MIT';
 
+const listItems = (site: string, items: Array<{ name: string; path: string }>) =>
+  items.map((item, i) => ({
+    '@type': 'ListItem' as const,
+    position: i + 1,
+    name: item.name,
+    item: `${site}${item.path}`,
+  }));
+
 function breadcrumbs(
   site: string,
   items: Array<{ name: string; path: string }>,
@@ -27,17 +37,12 @@ function breadcrumbs(
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: items.map((item, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      name: item.name,
-      item: `${site}${item.path}`,
-    })),
+    itemListElement: listItems(site, items),
   };
 }
 
 /** The unfiltered candidates are also audited, so the filter cannot hide an unbound question. */
-export function faqCandidates(items: Messages['faq']['items']) {
+export function faqCandidates(items: readonly { question: string; answer: string }[]) {
   return items.map(({ question, answer }) => ({
     '@type': 'Question' as const,
     name: question,
@@ -141,6 +146,65 @@ export function homeGraph(args: {
           { '@type': 'ListItem', position: 1, name: messages.nav.brand, item: url },
         ],
       },
+    ],
+  };
+}
+
+/** Whether every claim that an answer names is shipped and verified. */
+export function answerAllowed(
+  answer: Answer,
+  verification?: EvidenceContext,
+  claims: readonly Claim[] = productClaims,
+): boolean {
+  return (
+    answer.claims.length > 0 &&
+    answer.claims.every((id) =>
+      claims.some((claim) => claim.id === id && allowedInDiscovery(claim, verification)),
+    )
+  );
+}
+
+/**
+ * The graph of a feature page, of Models and of Integrations: breadcrumbs, and `FAQPage` with those of the
+ * answers the page shows (`answers`) whose claims are all shipped and verified. Without one such answer
+ * there is no `FAQPage`.
+ */
+export function pageGraph(args: {
+  site: string;
+  locale: Locale;
+  page: PageId;
+  /** The name of the home page in the breadcrumbs. */
+  home: string;
+  answers: readonly Answer[];
+  verification?: EvidenceContext;
+  claims?: readonly Claim[];
+}): Graph {
+  const { site, locale, page, home, answers, verification, claims } = args;
+  const path = pathFor(locale, page);
+  const faq = faqCandidates(
+    answers.filter((answer) => answerAllowed(answer, verification, claims)),
+  );
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${site}${path}#breadcrumbs`,
+        itemListElement: listItems(site, [
+          { name: home, path: pathFor(locale, 'home') },
+          { name: pageById(page).label[locale], path },
+        ]),
+      },
+      ...(faq.length
+        ? [
+            {
+              '@type': 'FAQPage' as const,
+              '@id': `${site}${path}#faq`,
+              inLanguage: locale,
+              mainEntity: faq,
+            },
+          ]
+        : []),
     ],
   };
 }
