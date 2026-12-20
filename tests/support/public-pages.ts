@@ -29,7 +29,7 @@ const table: readonly PublicPage[] = [
     en: '/en/meeting-notes/',
     pl: '/pl/notatki-ze-spotkan/',
     legacy: false,
-    built: false,
+    built: true,
   },
   {
     page: 'dictation',
