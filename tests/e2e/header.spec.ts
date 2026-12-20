@@ -434,21 +434,25 @@ test('the header stays in place, whatever has the focus, and never covers the ta
   expect(main?.y).toBeGreaterThanOrEqual((bar?.y ?? 0) + (bar?.height ?? 0));
 });
 
-// L0 2026-12-19 (look sign-off, P5 and P6): as in the v7 prototype the Beta label is on the main download
-// button of the page and not in the bar or the phone menu, and with it gone the word "Lintel" has room
-// next to the logo on the narrowest phones as well.
+// Owner decision 2026-12-19: "Beta" appears nowhere in the v7 look, on the download button, the release
+// line or in the header. With it gone the word "Lintel" has room next to the logo on the narrowest phones.
 for (const locale of locales) {
-  test(`/${locale}/fixtures/: the Beta label is on the main download button and not in the header`, async ({
+  test(`/${locale}/fixtures/: no Beta label on the download buttons or the release line`, async ({
     page,
   }) => {
     for (const width of [320, 390, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(`/${locale}/fixtures/`);
       // The bar and the phone menu, which is in the page whether it is open or not.
-      await expect(page.locator('header .chip-beta')).toHaveCount(0);
+      await expect(page.locator('.chip-beta')).toHaveCount(0);
       const downloads = page.locator('header a.btn');
       expect(await downloads.count(), `${width}px`).toBe(2);
-      await expect(page.locator('[data-block="buttons"] .chip-beta')).toHaveCount(1);
+      for (const block of ['buttons', 'release'])
+        expect(
+          await page.locator(`[data-block="${block}"]`).innerText(),
+          `${width}px ${block}`,
+        ).not.toContain('Beta');
+      await expect(page.locator('[data-block="release"] .release')).toContainText('0.3.0');
     }
   });
 

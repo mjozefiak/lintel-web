@@ -13,7 +13,7 @@ import { Boot } from '@/components/islands/Boot';
 import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
 import { ControlButton, DownloadButton, LinkButton, MoreLink } from '@/components/ui/Button';
-import { BetaChip, Chip } from '@/components/ui/Chip';
+import { Chip } from '@/components/ui/Chip';
 import { DataTable } from '@/components/ui/DataTable';
 import { Faq } from '@/components/ui/Faq';
 import { GroupedRows } from '@/components/ui/GroupedRows';
@@ -182,8 +182,8 @@ function FixturesPage({ locale }: { locale: Locale }) {
         <section className="band" data-block="buttons" aria-label={t.sections.buttons}>
           <div className="wrap">
             <div className="actions">
-              <DownloadButton href={home} label={t.download} beta="Beta" />
-              <DownloadButton href={home} label={t.download} beta={null} small />
+              <DownloadButton href={home} label={t.download} />
+              <DownloadButton href={home} label={t.download} small />
               <LinkButton variant="secondary" href={home}>
                 {t.how}
               </LinkButton>
@@ -202,7 +202,6 @@ function FixturesPage({ locale }: { locale: Locale }) {
               <kbd>⌘↩</kbd>
               {t.approve}
             </Chip>
-            <BetaChip label="Beta" />
           </div>
         </section>
 
@@ -271,7 +270,6 @@ function FixturesPage({ locale }: { locale: Locale }) {
           <div className="wrap rv-s">
             <ReleaseLine
               version={t.version}
-              beta="Beta"
               details={[t.date, 'macOS 26', 'Apple silicon', t.free]}
               sha256={SHA}
             />

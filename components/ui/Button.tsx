@@ -1,5 +1,4 @@
 import type { ComponentProps, ReactNode } from 'react';
-import { BetaChip } from './Chip';
 import { RightIcon } from './icons';
 
 /** A link that looks like a button. `primary` is for the one main action of a view. */
@@ -20,28 +19,19 @@ export function LinkButton({
   );
 }
 
-/**
- * The download link. `beta` is the label of a pre-release and `null` for a stable one; it is required, so
- * no page can forget it (R10).
- */
+/** The download link. It carries no Beta label (owner decision 2026-12-19). */
 export function DownloadButton({
   href,
   label,
-  beta,
   small,
 }: {
   href: string;
   label: string;
-  beta: string | null;
   small?: boolean;
 }) {
   return (
     <LinkButton href={href} small={small} rel="noopener">
-      <span>
-        {label}
-        {beta ? ' ' : null}
-      </span>
-      {beta ? <BetaChip label={beta} /> : null}
+      <span>{label}</span>
     </LinkButton>
   );
 }
