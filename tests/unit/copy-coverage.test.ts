@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import { bandText } from '@/content/band';
 import { claims } from '@/content/claims';
 import { controlText } from '@/content/controls';
+import { answerBlocks } from '@/content/copy';
 import * as demos from '@/content/demos';
 import { catalogBadges as enBadges } from '@/content/en';
 import { facts, type Fact } from '@/content/facts';
@@ -86,11 +87,20 @@ const leaves = [
   ),
 ];
 
+// The answers of the v7 pages name their claims themselves, so their keys come from there.
+const answerKeys = Object.entries(answerBlocks.en).flatMap(([block, answers]) =>
+  answers.flatMap((answer, index) =>
+    answer.claims.map((id) => ({ id, key: `answers.${block}.${index}` })),
+  ),
+);
 const claimLeaves = claims.map(({ id, keys, items }) => ({
   id,
-  keys: keys.flatMap((key) =>
-    key === 'faq.items' ? (items ?? []).map((index) => `${key}.${index}`) : [key],
-  ),
+  keys: [
+    ...keys.flatMap((key) =>
+      key === 'faq.items' ? (items ?? []).map((index) => `${key}.${index}`) : [key],
+    ),
+    ...answerKeys.filter((answer) => answer.id === id).map(({ key }) => key),
+  ],
 }));
 
 it('gives every message and demo string a claim, fact or reviewed label', () => {

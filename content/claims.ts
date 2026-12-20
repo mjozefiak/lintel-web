@@ -169,6 +169,16 @@ export const productClaims: readonly Claim[] = [
       'demos.dictate.out',
       'demos.dictate.raw',
       'features.dictate.output',
+      'pages.dictation.meta.title',
+      'pages.dictation.meta.description',
+      'pages.dictation.title',
+      'pages.dictation.answer',
+      'pages.dictation.steps',
+      'pages.dictation.details.0',
+      'pages.dictation.details.2',
+      'pages.dictation.demo.heard',
+      'pages.dictation.demo.result',
+      'pages.dictation.demo.shortcut',
     ],
     source:
       'v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701): paste Sources/DictationPlugin/TextPaster.swift:99 and Tests/DictationPluginTests/ControllerTests.swift:189; tidying is off by default, Sources/DictationPlugin/DictationSettings.swift:139 with Tests/DictationPluginTests/FormattingSettingsTests.swift:24, and CHANGELOG.md:14 and :16; saved as notes by default, DictationSettings.swift:243 (switch, 30 days and 500 entries by default at :31-32) with Tests/DictationPluginTests/PluginAndSettingsTests.swift:324-332 and DictationNoteSourceTests.swift:86 (DictationPlugin.swift:538).',
@@ -253,6 +263,7 @@ export const productClaims: readonly Claim[] = [
       'privacy.title',
       'demos.ui.onDevice',
       'nav.description.meeting-notes',
+      'pages.dictation.leaves.0',
     ],
     items: [0],
     source:
@@ -262,7 +273,7 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'cloud-models',
-    keys: ['faq.items', 'privacy.items.1'],
+    keys: ['faq.items', 'privacy.items.1', 'pages.dictation.leaves.0', 'pages.dictation.leaves.1'],
     items: [0, 3],
     source:
       "v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701): a cloud model is chosen only in Settings (Sources/MeetingsPlugin/MeetingsSettings.swift:123-133, Sources/DictationPlugin/DictationSettings.swift:91 and :177-191, CHANGELOG.md:16); it is the user's own Claude Code login (Sources/LintelProviders/ProviderDescriptor.swift:125, Sources/MeetingsPlugin/Notes/ProviderChoiceViews.swift:626); a request holds text only (Sources/LintelProviders/ProviderTypes.swift:95, Sources/LintelSpeech/LlamaRuntime.swift:18) for two features (ProviderTypes.swift:14-19: notes and dictation tidying), and the in-app notice says audio is not sent (ProviderChoiceViews.swift:592 and :604-614); by default nothing is sent (ProviderNotesTests.swift:27, ProviderSourceSettingsTests.swift:37); recording, transcription and speaker separation use models on the Mac (network-housekeeping: Sources/LintelSpeech/ModelCatalog.swift:391, Resources/Info.plist:92-96).",
@@ -329,7 +340,15 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'tidy-up',
-    keys: ['demos.dictate.hud.cleaning'],
+    keys: [
+      'demos.dictate.hud.cleaning',
+      'pages.dictation.answer',
+      'pages.dictation.steps.1',
+      'pages.dictation.details.1',
+      'pages.dictation.demo.heard',
+      'pages.dictation.demo.result',
+      'pages.dictation.demo.tidying',
+    ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P9, P10',
     status: 'unreleased',
     note: 'Unreleased 2026-12-18 (ADR 0005 reading: a passing test must cover the whole sentence, anything that depends on a real model needs a manual check). The levels and Light have tests on v0.1.0-beta.2 (CleanupLevelTests.swift:122, LightCleanerTests.swift:12), but Light only removes fillers such as "yyy" and "um". "Take out the false starts" is Standard, which needs a model, a server or Claude, and the only tests of a real model removing a withdrawn part are off in CI (AutocorrectCorpusTests.swift:201 and BuiltInFormatterTests.swift:362 need LINTEL_LLAMA_MODEL). Missing: Off, Light and Standard on a sentence with "yyy" and a correction. See manual check 6 in docs/launch/manual-checks-before-launch.md.',
@@ -341,6 +360,7 @@ export const productClaims: readonly Claim[] = [
       'demos.record.encrypted',
       'demos.ui.encrypted',
       'demos.ui.historyNote',
+      'pages.dictation.leaves.2',
     ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'unreleased',
@@ -356,7 +376,7 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'free-mit',
-    keys: ['faq.items'],
+    keys: ['faq.items', 'pages.shared.requirements'],
     items: [5],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'unreleased',
@@ -381,7 +401,7 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'requirements-processor',
-    keys: ['discovery.processorRequirements', 'hero.requirements'],
+    keys: ['discovery.processorRequirements', 'hero.requirements', 'pages.shared.requirements'],
     source: 'App release v0.1.0-beta.2, scripts/make-app.sh (packaging the release)',
     status: 'shipped',
     statedBy: 'file',

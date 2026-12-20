@@ -6,11 +6,13 @@ import { CatalogName } from '@/components/CatalogName';
 import { catalog, catalogClaim, catalogDiscoveryNames, routes } from '@/content/catalog';
 import { claims, shippedCatalogNames, type Claim } from '@/content/claims';
 import * as demos from '@/content/demos';
+import { answerBlocks, pageCopy } from '@/content/copy';
 import { en } from '@/content/en';
 import { findRouteFact, routeFacts } from '@/content/facts';
 import { pl } from '@/content/pl';
 import { llmsText } from '@/lib/crawl';
-import { unshippedCatalogNames } from '@/lib/discovery-names';
+import { catalogNameMatcher, unshippedCatalogNames } from '@/lib/discovery-names';
+import { locales } from '@/lib/i18n';
 import { copy } from '../support/discovery-copy';
 import { exportCopyIssues, visibleNameMatcher } from '../support/site-copy';
 import { testProof, verification } from './evidence-fixture';
@@ -398,6 +400,19 @@ it('keeps unavailable catalogue names and unlisted models out of localized page 
     catalogDiscoveryNames[path.slice('discovery.catalogNames.'.length)] === value
       ? []
       : match(value).map((name) => `${locale} ${path}: ${name} in ${JSON.stringify(value)}`),
+  );
+  expect(issues).toEqual([]);
+});
+
+// B1 (ADR 0010): a v7 page may name every product of the catalogue, whatever its status, because it shows
+// the badge of the route next to it. A model, vendor or competitor outside the catalogue stays out.
+it('names no model, vendor or competitor outside the catalogue in the copy of the v7 pages', () => {
+  const match = catalogNameMatcher(catalog, () => true);
+  expect(match('Runs Qwen next to Claude and Obsidian.')).toEqual(['Qwen']);
+  const issues = locales.flatMap((locale) =>
+    copy({ pages: pageCopy[locale], answers: answerBlocks[locale] }, locale).flatMap(
+      ({ path, value }) => match(value).map((name) => `${locale} ${path}: ${name}`),
+    ),
   );
   expect(issues).toEqual([]);
 });

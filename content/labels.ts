@@ -1,6 +1,36 @@
 /** Copy reviewed as navigation, a control label, or a status of the page or demo. */
 const labelGroups = [
   {
+    reason:
+      'This text heads a section of a feature page, labels its download link, or frames the date and size that come from the release data.',
+    paths: [
+      'pages.shared.how',
+      'pages.shared.details',
+      'pages.shared.leaves',
+      'pages.shared.faq',
+      'pages.shared.download',
+      'pages.shared.released',
+    ],
+  },
+  {
+    reason:
+      'This text names a part, a field or a control of the dictation simulation, or belongs to its fictional email.',
+    paths: [
+      'pages.dictation.demo.caption',
+      'pages.dictation.demo.window',
+      'pages.dictation.demo.to',
+      'pages.dictation.demo.recipient',
+      'pages.dictation.demo.subjectLabel',
+      'pages.dictation.demo.subject',
+      'pages.dictation.demo.heardLabel',
+      'pages.dictation.demo.hold',
+      'pages.dictation.demo.listening',
+      'pages.dictation.demo.done',
+      'pages.dictation.demo.skip',
+      'pages.dictation.demo.replay',
+    ],
+  },
+  {
     reason: 'This badge names how Lintel supports a catalogue product.',
     paths: ['catalogBadges.*'],
   },

@@ -1,5 +1,6 @@
 import { claimsForKey, type Claim } from '@/content/claims';
 import { getMessages, type Locale } from '@/lib/i18n';
+import { answerBlocks, pageCopy } from '@/content/copy';
 import { movedPageCopy } from '@/content/moved-page';
 import { isTechnical } from './discovery-fields';
 
@@ -148,8 +149,27 @@ export function visibleHtmlText(html: string): string[] {
   return [...new Set([...joined, ...nodes].map(decodeHtml).filter(Boolean)), ...labels];
 }
 
+// `faq` of a page names its answers by id, and an answer names its claims; neither is shown.
+const notShown = /^(?:pages\.[^.]+\.faq\.\d+|answers\..+\.(?:id|claims\.\d+))$/;
+
 export function translatedCopy(locale: Locale) {
-  return copy({ ...getMessages(locale), movedPage: movedPageCopy[locale] }, locale);
+  return copy(
+    {
+      ...getMessages(locale),
+      movedPage: movedPageCopy[locale],
+      pages: pageCopy[locale],
+      answers: answerBlocks[locale],
+    },
+    locale,
+  ).filter(({ path }) => !notShown.test(path));
+}
+
+/** The claims of a copy key. The answers of the v7 pages name theirs themselves (`content/copy.ts`). */
+export function claimsOfKey(claims: readonly Claim[], key: string, index?: number): Claim[] {
+  const [, block, item] = /^answers\.([^.]+)\.(\d+)\./.exec(key) ?? [];
+  if (!block) return claimsForKey(claims, key, index);
+  const ids = answerBlocks.en[block]?.[Number(item)]?.claims ?? [];
+  return claims.filter(({ id }) => ids.includes(id));
 }
 
 export function copyKeys(
@@ -165,7 +185,7 @@ export function copyKeys(
       return faq ? [{ key: 'faq.items', index: Number(faq[1]) }] : [{ key, index: undefined }];
     },
   );
-  const covered = keys.filter(({ key, index }) => claimsForKey(claims, key, index).length);
+  const covered = keys.filter(({ key, index }) => claimsOfKey(claims, key, index).length);
   return { keys, covered };
 }
 
