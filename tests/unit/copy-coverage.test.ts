@@ -6,6 +6,8 @@ import { controlText } from '@/content/controls';
 import * as demos from '@/content/demos';
 import { catalogBadges as enBadges } from '@/content/en';
 import { facts, type Fact } from '@/content/facts';
+import { descriptions, footer, links, menu, shellText } from '@/content/nav';
+import { pages } from '@/content/pages';
 import { catalogBadges as plBadges } from '@/content/pl';
 import { labels } from '@/content/labels';
 import { locales } from '@/lib/i18n';
@@ -37,6 +39,42 @@ const leaves = [
       locale,
     })),
   ),
+  ...(['en', 'pl'] as const).flatMap((locale) => [
+    ...Object.entries(links).map(([id, link]) => ({
+      value: link.label[locale],
+      path: `shell.link.${id}.label`,
+      locale,
+    })),
+    ...menu.flatMap((group) => [
+      { value: group.label[locale], path: `shell.menu.${group.id}.label`, locale },
+      ...group.columns.map((column, index) => ({
+        value: column.title[locale],
+        path: `shell.menu.${group.id}.columns.${index}.title`,
+        locale,
+      })),
+    ]),
+    ...Object.entries(descriptions).flatMap(([id, entry]) =>
+      entry ? [{ value: entry.text[locale], path: `nav.description.${id}`, locale }] : [],
+    ),
+    ...footer.map((column) => ({
+      value: column.title[locale],
+      path: `shell.footer.${column.id}.title`,
+      locale,
+    })),
+    ...pages.map((page) => ({
+      value: page.label[locale],
+      path: `shell.page.${page.id}.label`,
+      locale,
+    })),
+    // `shellText` spreads `controlText`, which is pinned above as `controls.*`.
+    ...Object.entries(shellText)
+      .filter(([key]) => !(key in controlText))
+      .map(([key, text]) => ({
+        value: (text as { en: string; pl: string })[locale],
+        path: `shell.text.${key}`,
+        locale,
+      })),
+  ]),
   ...copy({ demos }, 'en').filter(
     ({ path }) => !demoInternals.some((pattern) => pattern.test(path)),
   ),

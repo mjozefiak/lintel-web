@@ -7,7 +7,7 @@ type Text = { en: string; pl: string };
 /** Menu and footer entries that are not pages. `page` is the page an anchor belongs to. */
 export const links = {
   security: {
-    label: { en: 'Security contact', pl: 'Zgłoś problem z bezpieczeństwem' },
+    label: { en: 'Security contact', pl: 'Bezpieczeństwo' },
     href: '/.well-known/security.txt',
   },
   source: {
@@ -75,6 +75,94 @@ export const menu: readonly MenuGroup[] = [
     ],
   },
 ];
+
+/**
+ * The line under an entry of the menu panels, from the copy deck (`nav.page.*.desc`). `claims` are the
+ * claims it rests on; a test asks for them in `content/claims.ts` once the entry is shown.
+ */
+export const descriptions: Partial<Record<NavId, { text: Text; claims?: readonly string[] }>> = {
+  'meeting-actions': {
+    text: {
+      en: 'Follow-ups prepared for you to approve',
+      pl: 'Dalsze kroki gotowe do zatwierdzenia',
+    },
+    claims: ['actions-prepare', 'actions-approve'],
+  },
+  'meeting-notes': {
+    text: {
+      en: 'Notes with speakers, written on your Mac',
+      pl: 'Notatki z podziałem na rozmówców, pisane na Twoim Macu',
+    },
+    claims: ['hero-notes', 'speakers'],
+  },
+  dictation: {
+    text: {
+      en: 'Speak, and the text lands in any app',
+      pl: 'Mówisz, a tekst trafia do dowolnej aplikacji',
+    },
+    claims: ['dictate'],
+  },
+  launcher: {
+    text: { en: 'Apps, files and clipboard history', pl: 'Aplikacje, pliki i historia schowka' },
+    claims: ['files', 'clipboard'],
+  },
+  models: {
+    text: {
+      en: 'On this Mac, your own account or your endpoint',
+      pl: 'Na tym Macu, przez Twoje konto albo własny endpoint',
+    },
+    claims: ['writer-choice'],
+  },
+  integrations: {
+    text: {
+      en: 'Calendars, mail, tickets, CRM and automations',
+      pl: 'Kalendarze, poczta, tickety, CRM i automatyzacje',
+    },
+    claims: ['actions-prepare'],
+  },
+  download: {
+    text: { en: 'macOS 26 · Apple silicon · Free', pl: 'macOS 26 · Apple silicon · Za darmo' },
+    claims: ['requirements', 'free-mit'],
+  },
+  changelog: { text: { en: 'What shipped in each version', pl: 'Co nowego w każdej wersji' } },
+  vs: {
+    text: {
+      en: 'How we compare, with sources and dates',
+      pl: 'Jak porównujemy: ze źródłami i datami',
+    },
+    claims: ['competitor-registry'],
+  },
+  docs: {
+    text: { en: 'Setup, permissions and shortcuts', pl: 'Instalacja, uprawnienia i skróty' },
+  },
+  faq: {
+    text: { en: 'Short answers to common questions', pl: 'Krótkie odpowiedzi na częste pytania' },
+  },
+  privacy: {
+    text: {
+      en: 'What stays on this Mac, and what you send',
+      pl: 'Co zostaje na tym Macu, a co wysyłasz Ty',
+    },
+    claims: ['local-first'],
+  },
+  security: { text: { en: 'Report a vulnerability', pl: 'Zgłoś lukę w zabezpieczeniach' } },
+  legal: {
+    text: {
+      en: 'Terms, privacy policy and licence',
+      pl: 'Warunki, polityka prywatności i licencja',
+    },
+  },
+  about: {
+    text: {
+      en: 'Who makes Lintel, and how to reach us',
+      pl: 'Kto tworzy Lintela i jak się z nami skontaktować',
+    },
+  },
+  source: {
+    text: { en: 'MIT licence, on GitHub', pl: 'Licencja MIT, na GitHubie' },
+    claims: ['free-mit'],
+  },
+};
 
 /** Direct links next to the panels. Read it through `visibleDirect`. */
 export const direct: readonly PageId[] = ['privacy'];
@@ -146,6 +234,8 @@ export const shellText = {
     pl: 'Notatki ze spotkań, dalsze kroki, dyktowanie i launcher w jednej natywnej aplikacji na Maca.',
   },
   toTop: { en: 'Back to top', pl: 'Wróć na górę' },
+  /** `{year}` is the year of the build. */
+  copyright: { en: '© {year} Lintel', pl: '© {year} Lintel' },
   fnote: {
     en: 'No cookies. No trackers. No third-party requests.',
     pl: 'Bez ciasteczek. Bez śledzenia. Bez zapytań do innych serwisów.',
@@ -156,9 +246,11 @@ export const shellText = {
   },
   credMarks: {
     en: 'The ChatGPT logo is a mark of OpenAI. All other names and logos belong to their owners, who do not sponsor or endorse Lintel.',
-    pl: 'Logo ChatGPT to znak OpenAI. Pozostałe nazwy i loga należą do ich właścicieli, którzy nie sponsorują ani nie wspierają Lintela.',
+    pl: 'Logo ChatGPT to znak OpenAI. Pozostałe nazwy i loga należą do swoich właścicieli, którzy nie sponsorują ani nie rekomendują Lintela.',
   },
   footNav: { en: 'Sitemap', pl: 'Mapa strony' },
   home: { en: 'Lintel, home', pl: 'Lintel, strona główna' },
   mainNav: { en: 'Main', pl: 'Menu główne' },
+  /** Read after "EN PL", so it starts with a comma. */
+  langHint: { en: ', switch to Polish', pl: ', przejdź na angielski' },
 } as const satisfies Record<string, Text>;

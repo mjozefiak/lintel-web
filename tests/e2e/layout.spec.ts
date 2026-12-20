@@ -417,6 +417,90 @@ for (const locale of ['en', 'pl'] as const) {
   }
 }
 
+// The footer's tools are the motion group, the line that says why it is off, the theme group and the language
+// link. At no width may a group break (its buttons on one row, each label on one line), the line part from its
+// group, or the page scroll sideways. Where the language link goes when the row is full is not tested: as in the
+// v7 prototype it may drop to a row of its own at in-between widths (1024px, for one).
+for (const locale of ['en', 'pl'] as const) {
+  for (const reducedMotion of ['reduce', 'no-preference'] as const) {
+    test(`/${locale}/fixtures/: the footer tools stay whole from 320 to 1280px (${reducedMotion})`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion });
+      await page.goto(`/${locale}/fixtures/`);
+      await page.waitForLoadState('networkidle');
+      const widths = [320, 390, 768, 1024, 1440];
+      for (let width = 320; width <= 1280; width += 16) widths.push(width);
+
+      const broken: string[] = [];
+      for (const width of widths) {
+        await page.setViewportSize({ width, height: 900 });
+        const found = await page.evaluate(() => {
+          const rect = (element: Element) => element.getBoundingClientRect();
+          const tools = document.querySelector('.foot-tools');
+          const [motion, theme] = [...(tools?.querySelectorAll('.pick') ?? [])];
+          const note = tools?.querySelector('.pick-note');
+          if (!tools || !motion || !theme || !note) return ['missing parts'];
+          const problems: string[] = [];
+          const root = document.documentElement;
+          if (root.scrollWidth > root.clientWidth) problems.push('page scrolls sideways');
+          for (const group of [motion, theme]) {
+            const buttons = [...group.querySelectorAll('button')].map(rect);
+            if (new Set(buttons.map((box) => Math.round(box.top))).size !== 1)
+              problems.push('a group is on two rows');
+            if (buttons.some((box) => box.height > 40)) problems.push('a label is on two lines');
+          }
+          const shown = getComputedStyle(note).display !== 'none';
+          if (shown) {
+            const [group, line] = [rect(motion), rect(note)];
+            const beside = line.top < group.bottom && line.bottom > group.top;
+            const under = Math.abs(line.left - group.left) < 2 && line.top - group.bottom < 20;
+            if (!beside && !under) problems.push('the line is apart from its group');
+          }
+          return problems;
+        });
+        for (const problem of found) broken.push(`${width}px: ${problem}`);
+      }
+      expect(broken).toEqual([]);
+    });
+  }
+}
+
+// L0 decision 2026-12-19 (look sign-off, P8 and P9): the touch targets stay 44 px, but the word "Lintel" is
+// as large as in the v7 prototype (19 px, -0.01em, `.brand`) on every width, and the footer takes the line
+// of the page (1.55, so 23.25 px at 15 px). The footer's helper colour is `text-secondary` and stays: its
+// 4.5:1 on every web background is pinned by `tests/unit/contrast.test.ts`.
+for (const locale of ['en', 'pl'] as const) {
+  test(`/${locale}/fixtures/: the wordmark and the footer text have the size and the line of the prototype`, async ({
+    page,
+  }) => {
+    await page.goto(`/${locale}/fixtures/`);
+    await page.waitForLoadState('networkidle');
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const found = await page.evaluate(() => {
+        const style = (selector: string) => {
+          const node = document.querySelector(selector)!;
+          return { css: getComputedStyle(node), box: node.getBoundingClientRect() };
+        };
+        const brand = style('.nav .brand');
+        const description = style('.foot-brand p');
+        const link = style('.foot-map a');
+        return {
+          wordmark: [brand.css.fontSize, brand.css.letterSpacing, brand.css.fontWeight],
+          target: brand.box.height,
+          description: description.css.lineHeight,
+          link: link.css.lineHeight,
+        };
+      });
+      expect(found.wordmark, `${width}px wordmark`).toEqual(['19px', '-0.19px', '700']);
+      expect(found.target, `${width}px target`).toBeGreaterThanOrEqual(44);
+      expect(found.description, `${width}px footer description`).toBe('23.25px');
+      expect(found.link, `${width}px footer link`).toBe('23.25px');
+    }
+  });
+}
+
 test('the language link leads to the other locale', async ({ page }) => {
   await page.goto('/en/');
   await page.getByRole('link', { name: 'PL, Polski' }).click();

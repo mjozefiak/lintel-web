@@ -134,7 +134,7 @@ test('the legacy page has none of the v7 theme and motion controls', async ({ pa
   await page.goto('/en/');
   await page.waitForLoadState('networkidle');
   await expect(page.locator('.theme-btn')).toHaveCount(0);
-  await expect(page.locator('.motion-btn')).toHaveCount(0);
+  await expect(page.locator('.pick-motion')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Theme: / })).toHaveCount(0);
 });
 

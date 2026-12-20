@@ -1,0 +1,75 @@
+'use client';
+
+import { useEffect, useRef, type ComponentProps, type MouseEvent } from 'react';
+import { UpIcon } from '@/components/ui/icons';
+import { mayMove } from '@/lib/visible';
+
+/** Goes to the top and gives the focus to the logo, so the next Tab starts there. */
+function toTop(event: MouseEvent) {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  document.querySelector<HTMLElement>('.nav .brand')?.focus({ preventScroll: true });
+  window.scrollTo({ top: 0, behavior: mayMove() ? 'smooth' : 'auto' });
+}
+
+/** A link to the top of the page. Without JavaScript the browser follows `#top` itself. */
+export function TopLink(link: Omit<ComponentProps<'a'>, 'href' | 'onClick'>) {
+  return <a href="#top" onClick={toTop} {...link} />;
+}
+
+/** The room of a focus ring around an element. */
+const RING = 4;
+
+const overlap = (a: DOMRect, b: DOMRect) =>
+  a.left - RING < b.right &&
+  a.right + RING > b.left &&
+  a.top - RING < b.bottom &&
+  a.bottom + RING > b.top;
+
+/**
+ * The round back-to-top button in the corner of the screen, with the seat that Hum takes in step 1.8. Focus
+ * scrolls clear of it (`scroll-padding-bottom` in `styles/shell.css`). When the page is then scrolled until
+ * the button would cover the element with the focus, the button steps aside.
+ */
+export function Corner({ label }: { label: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const corner = ref.current;
+    if (!corner) return;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const focused = document.activeElement;
+      const covers =
+        !!focused &&
+        focused !== document.body &&
+        !corner.contains(focused) &&
+        overlap(focused.getBoundingClientRect(), corner.getBoundingClientRect());
+      corner.toggleAttribute('data-away', covers);
+    };
+    const book = () => {
+      frame ||= requestAnimationFrame(check);
+    };
+    const controller = new AbortController();
+    const { signal } = controller;
+    document.addEventListener('focusin', book, { signal });
+    document.addEventListener('focusout', book, { signal });
+    // Captured, because the scrolling of a box inside the page does not bubble.
+    document.addEventListener('scroll', book, { capture: true, passive: true, signal });
+    window.addEventListener('resize', book, { signal });
+    book();
+    return () => {
+      controller.abort();
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return (
+    <div className="corner" ref={ref}>
+      <TopLink className="corner-button" aria-label={label} />
+      <div id="corner-seat" className="corner-seat" aria-hidden="true" />
+      <span className="corner-arrow" aria-hidden="true">
+        <UpIcon />
+      </span>
+    </div>
+  );
+}

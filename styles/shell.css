@@ -1,0 +1,630 @@
+/* The header, the menus, the footer and the controls in them (components/shell), ported from
+   docs/redesign/prototypes/v7/src/style.css. Every v7 page imports it after styles/base.css. Panels lie
+   over the page and move by transform and opacity only, so opening one shifts nothing. */
+:root {
+  --nav-height: var(--spacing-16);
+  --corner-size: calc(var(--spacing-12) + var(--spacing-2));
+  --corner-right: calc(var(--spacing-5) + env(safe-area-inset-right, 0px));
+  --corner-bottom: calc(var(--spacing-5) + env(safe-area-inset-bottom, 0px));
+}
+@media (max-width: 639px) {
+  :root {
+    --corner-size: var(--spacing-12);
+    --corner-right: calc(var(--spacing-2) + env(safe-area-inset-right, 0px));
+    --corner-bottom: calc(var(--spacing-3) + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* An element that gets the focus scrolls clear of the corner button, its ring included. */
+html {
+  scroll-padding-bottom: calc(var(--corner-size) + var(--corner-bottom) + var(--spacing-3));
+}
+
+/* ---------- theme and motion controls ----------
+   The icon follows the attributes of the head script, so it is right before React starts. */
+.ibtn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--size-hit-target);
+  height: var(--size-hit-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.ibtn:hover:not(:disabled) {
+  background: var(--fill-default);
+  color: var(--text-primary);
+}
+.ibtn:disabled,
+.pick button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.theme-btn svg {
+  display: none;
+}
+:root:not([data-theme]) .theme-btn .ic-system,
+:root[data-theme='light'] .theme-btn .ic-light,
+:root[data-theme='dark'] .theme-btn .ic-dark {
+  display: block;
+}
+.pick {
+  display: inline-flex;
+  gap: var(--spacing-0-5);
+  padding: var(--spacing-0-5);
+  border-radius: var(--radius-md);
+  background: var(--fill-default);
+}
+.pick button {
+  min-height: var(--size-icon-tile);
+  padding: var(--spacing-1) var(--spacing-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font-size: var(--typography-style-label-font-size);
+  line-height: var(--typography-style-label-line-height);
+  cursor: pointer;
+}
+/* The pressed button is bolder. Each keeps room for its bold text, so nothing moves when it is pressed. */
+.pick button::after {
+  content: attr(data-label);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: var(--typography-font-weight-semibold);
+}
+.pick button[aria-pressed='true'] {
+  background: var(--tint-window);
+  color: var(--accent-text);
+  font-weight: var(--typography-font-weight-semibold);
+}
+.pick-note {
+  display: none;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+  line-height: var(--typography-style-label-line-height);
+}
+:root[data-motion='off'] .pick-note {
+  display: block;
+}
+/* While the system asks for less motion neither motion button is chosen and both are dimmed. The server
+   renders the group as if motion were on (its button pressed, none disabled) and React corrects that only
+   once it has hydrated; `data-motion` is set by the head script before the first paint, so the group looks
+   the same before and after it. */
+:root[data-motion='off'] .pick-motion button {
+  background: none;
+  color: inherit;
+  font-weight: var(--typography-font-weight-regular);
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ---------- the bar ---------- */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--surface-page);
+  border-bottom: var(--border-hairline);
+}
+.nav-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-5);
+  height: var(--nav-height);
+}
+/* Always in view, so the `scroll-padding-top` of the page must not count when one of these gets the focus:
+   the browser would scroll the page to its top. */
+.nav-bar > .brand,
+.nav-top,
+.tools > *,
+.mnav > summary {
+  scroll-margin-top: calc(-1 * (var(--nav-height) + var(--spacing-4)));
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-height: var(--size-hit-target);
+  color: var(--text-primary);
+  /* The size and the spacing of the prototype (`.brand`, 19 px): the fluid title3 grows to 21 px on a
+     desktop, and the word then stands out against the menu next to it. */
+  font: var(--typography-font-weight-bold) 1.1875rem / 1 var(--typography-font-family-sans);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.brand path {
+  fill: currentColor;
+}
+.brand-dot {
+  fill: var(--accent-fill);
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  margin-left: auto;
+}
+.tools > .btn {
+  white-space: nowrap;
+}
+.lang {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-height: var(--size-hit-target);
+  padding: 0 var(--spacing-2);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font: var(--typography-style-label-font-weight) var(--typography-style-label-font-size) / 1
+    var(--typography-font-family-sans);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.lang:hover {
+  background: var(--fill-default);
+}
+.lang-bar {
+  color: var(--line-hairline);
+}
+.lang-on {
+  color: var(--text-primary);
+  text-decoration: underline var(--accent-fill) var(--spacing-0-5);
+  text-underline-offset: var(--spacing-1);
+}
+
+/* ---------- the panels of wide screens ---------- */
+.dnav,
+.dnav > ul {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+}
+.dnav > ul {
+  gap: var(--spacing-0-5);
+}
+.nav-top {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-height: calc(var(--spacing-8) + var(--spacing-1));
+  padding: 0 var(--spacing-2) 0 var(--spacing-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--text-primary);
+  font: var(--typography-font-weight-medium) var(--typography-style-callout-font-size) / 1
+    var(--typography-font-family-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+a.nav-top {
+  padding-right: var(--spacing-3);
+}
+.nav-top:hover,
+.nav-top[aria-expanded='true'] {
+  background: var(--fill-default);
+}
+.nav-top .ic,
+.mnav-row .ic {
+  color: var(--text-secondary);
+  transition: transform var(--motion-duration-base) var(--motion-easing-spring-approx);
+}
+.nav-top[aria-expanded='true'] .ic,
+.mnav-group[open] > .mnav-row .ic {
+  transform: rotate(180deg);
+}
+.mega {
+  position: absolute;
+  inset: 100% 0 auto;
+  z-index: 1;
+  max-height: calc(100vh - var(--nav-height));
+  max-height: calc(100dvh - var(--nav-height));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-bottom: var(--border-hairline);
+  background: var(--surface-page);
+  box-shadow: var(--shadow-mock);
+}
+/* Dims the page behind an open panel. Clicks go through it and close the panel. */
+.dnav[data-open]::before {
+  content: '';
+  position: fixed;
+  inset: var(--nav-height) 0 0;
+  background: var(--surface-page);
+  opacity: 0.66;
+  pointer-events: none;
+}
+:root[data-motion='on'] .mega:not([hidden]) {
+  animation: menu-in var(--motion-duration-base) var(--motion-easing-spring-approx);
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--spacing-2)));
+  }
+}
+.mega-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-1) var(--spacing-6);
+  align-items: start;
+  padding-top: var(--spacing-6);
+  padding-bottom: var(--spacing-5);
+}
+.mega-grid[data-columns='4'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.mega-hub {
+  grid-column: 1 / -1;
+  margin-bottom: var(--spacing-3);
+}
+.menu-title {
+  color: var(--text-secondary);
+  font: var(--typography-style-label-font-weight) var(--typography-style-label-font-size) /
+    var(--typography-style-label-line-height) var(--typography-font-family-sans);
+}
+.mega-col .menu-title {
+  margin: 0 var(--spacing-2) var(--spacing-1);
+}
+.mega-col ul {
+  display: grid;
+  gap: var(--spacing-0-5);
+}
+.mi {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-3);
+  padding: var(--spacing-2);
+  border-radius: var(--radius-lg);
+  color: var(--text-primary);
+  font: var(--typography-font-weight-medium) var(--typography-style-callout-font-size) /
+    var(--typography-style-label-line-height) var(--typography-font-family-sans);
+  text-decoration: none;
+}
+.mi:hover,
+.mi:focus-visible,
+.mnav-link:hover {
+  background: var(--fill-default);
+}
+.mi-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-action-icon-tile);
+  height: var(--size-action-icon-tile);
+  border-radius: var(--radius-md);
+  background: var(--tint-window);
+  color: var(--accent-text);
+}
+.mi-text {
+  display: grid;
+  gap: var(--spacing-0-5);
+  min-width: 0;
+}
+.mi-name {
+  font-weight: var(--typography-font-weight-semibold);
+}
+.mi-hint {
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+  font-weight: var(--typography-font-weight-regular);
+}
+.mega-hub .mi,
+.mnav-hub {
+  align-items: center;
+  justify-content: space-between;
+  border: var(--border-hairline);
+  background: var(--surface-card);
+}
+.mega-hub .mi {
+  padding: var(--spacing-3);
+}
+.mega-hub .mi:hover,
+.mega-hub .mi:focus-visible,
+.mnav-hub:hover {
+  background: var(--fill-default);
+}
+.mega-hub .mi-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--spacing-3);
+}
+.mega-hub .ic,
+.mnav-hub .ic {
+  color: var(--accent-text);
+}
+/* The page itself. Secondary text is too faint on the tint, so its line takes the colour of the name. */
+:is(.mi, .nav-top, .mnav-link, .mnav-row)[aria-current] {
+  background: var(--tint-window);
+  color: var(--accent-text);
+  font-weight: var(--typography-font-weight-semibold);
+}
+.mi[aria-current] .mi-hint {
+  color: var(--text-primary);
+}
+
+/* ---------- the menu of narrow screens ---------- */
+.mnav {
+  display: none;
+}
+.mnav summary {
+  list-style: none;
+  cursor: pointer;
+}
+.mnav summary::-webkit-details-marker {
+  display: none;
+}
+.mnav > summary > span {
+  display: grid;
+}
+.mnav[open] > summary > .when-closed,
+.mnav:not([open]) > summary > .when-open {
+  display: none;
+}
+.mnav-panel {
+  position: fixed;
+  inset: var(--nav-height) 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--spacing-4) max(var(--gutter), 50% - 20rem) var(--spacing-12);
+  background: var(--surface-page);
+}
+.mnav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--size-launcher-field);
+  padding: 0 var(--spacing-1);
+  border-bottom: var(--border-hairline);
+  color: var(--text-primary);
+  font-weight: var(--typography-font-weight-semibold);
+  text-decoration: none;
+}
+.mnav-group[open] {
+  padding-bottom: var(--spacing-3);
+  border-bottom: var(--border-hairline);
+}
+.mnav-col .menu-title {
+  margin: var(--spacing-3) var(--spacing-2) 0;
+}
+.mnav-link {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-hit-target);
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font: var(--typography-font-weight-medium) var(--typography-style-button-font-size) /
+    var(--typography-style-button-line-height) var(--typography-font-family-sans);
+  text-decoration: none;
+}
+.mnav-hub {
+  margin-top: var(--spacing-3);
+}
+.mnav-download {
+  display: grid;
+  margin-top: var(--spacing-6);
+}
+.mnav-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  margin-top: var(--spacing-5);
+}
+.mnav-tools .lang {
+  margin-right: auto;
+}
+
+/* Without a script the panels cannot open, so the `<details>` menu takes their place on every width, and
+   the controls that need a script are left out. */
+@media (max-width: 959px), (scripting: none) {
+  .dnav,
+  .tools > :is(.lang, .ibtn) {
+    display: none;
+  }
+  .mnav {
+    display: block;
+  }
+  /* The open menu covers the page: what is behind it does not scroll and cannot have the focus. */
+  :root:has(.mnav[open]) {
+    overflow: hidden;
+  }
+  :root:has(.mnav[open]) :is(.skip, .nav ~ *) {
+    visibility: hidden;
+  }
+}
+@media (scripting: none) {
+  .theme-btn,
+  .pick {
+    display: none;
+  }
+}
+
+/* ---------- the footer ---------- */
+.foot {
+  padding: calc(var(--spacing-12) + var(--spacing-2)) 0 var(--spacing-24);
+  border-top: var(--border-hairline);
+  font-size: var(--typography-style-callout-font-size);
+  /* The body's line, as in the prototype, where the footer takes the line height of the page. */
+  line-height: var(--typography-style-body-line-height);
+}
+.foot-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 4fr);
+  gap: calc(var(--spacing-8) + var(--spacing-2));
+}
+/* The logo is in line with the titles of the columns; its box is as tall as a finger. */
+.foot-brand .brand {
+  margin-top: calc(-1 * var(--spacing-3));
+}
+.foot-brand p {
+  max-width: 28ch;
+  margin-top: var(--spacing-1);
+  color: var(--text-secondary);
+}
+.foot-map {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--spacing-8);
+}
+.foot-map h2 {
+  margin-bottom: var(--spacing-2);
+  color: var(--text-secondary);
+  font: var(--typography-font-weight-semibold) var(--typography-style-label-font-size) /
+    var(--typography-style-label-line-height) var(--typography-font-family-sans);
+  letter-spacing: normal;
+}
+.foot-map a {
+  display: inline-block;
+  max-width: 100%;
+  padding: var(--spacing-1) 0;
+  color: var(--text-primary);
+  text-decoration: none;
+  overflow-wrap: break-word;
+}
+.foot-map a:hover {
+  text-decoration: underline;
+}
+.foot-map a[aria-current] {
+  color: var(--accent-text);
+  font-weight: var(--typography-font-weight-semibold);
+}
+.foot-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3) var(--spacing-5);
+  margin-top: var(--spacing-12);
+  padding-top: var(--spacing-5);
+  border-top: var(--border-hairline);
+}
+.foot-end,
+.foot-credits {
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+}
+.foot-end > a {
+  padding: var(--spacing-1) 0;
+  color: inherit;
+}
+.foot-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3);
+  margin-left: auto;
+  color: var(--text-primary);
+}
+/* Its text, not its padding, is in line with the edge. */
+.foot-tools .lang {
+  margin: 0 calc(-1 * var(--spacing-2));
+}
+.foot-credits {
+  margin-top: var(--spacing-5);
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1079px) {
+  .foot-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .foot-brand p {
+    max-width: 48ch;
+  }
+}
+@media (max-width: 719px) {
+  .foot-map {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-6) var(--spacing-5);
+  }
+  .foot-tools {
+    margin-left: 0;
+  }
+}
+
+/* ---------- the corner button ----------
+   A link under the seat that Hum takes in step 1.8. Below the header, so an open panel covers it. */
+.corner {
+  position: fixed;
+  right: var(--corner-right);
+  bottom: var(--corner-bottom);
+  z-index: 25;
+  width: var(--corner-size);
+  height: var(--corner-size);
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-ease-out);
+}
+/* `Corner` sets it while the button would cover the element with the focus. The link stays in the Tab
+   order, and the button is back as soon as it has the focus itself. */
+.corner[data-away] {
+  opacity: 0;
+  pointer-events: none;
+}
+.corner-button,
+.corner-seat,
+.corner-arrow {
+  position: absolute;
+  inset: 0;
+}
+.corner-button {
+  border: var(--border-hairline);
+  border-radius: 50%;
+  background: var(--surface-card);
+  box-shadow: var(--shadow-mock);
+}
+.corner-button:hover {
+  background: linear-gradient(var(--fill-default), var(--fill-default)) var(--surface-card);
+}
+.corner-button:focus-visible {
+  border-radius: 50%;
+}
+.corner-seat,
+.corner-arrow {
+  pointer-events: none;
+}
+.corner-arrow {
+  display: grid;
+  place-items: center;
+  color: var(--text-primary);
+  transition: transform var(--motion-duration-base) var(--motion-easing-spring-approx);
+}
+.corner-button:hover ~ .corner-arrow {
+  transform: translateY(calc(-1 * var(--spacing-0-5)));
+}
+/* With somebody on the seat, the arrow is a badge at the edge. */
+.corner-seat:not(:empty) ~ .corner-arrow {
+  inset: calc(-1 * var(--spacing-1)) calc(-1 * var(--spacing-1)) auto auto;
+  width: var(--spacing-5);
+  height: var(--spacing-5);
+  border-radius: 50%;
+  background: var(--text-primary);
+  color: var(--surface-page);
+}
+.corner-seat:not(:empty) ~ .corner-arrow .ic {
+  width: var(--spacing-3);
+  height: var(--spacing-3);
+}
+@media print {
+  .corner {
+    display: none;
+  }
+}
+
+/* ---------- forced colours ---------- */
+@media (forced-colors: active) {
+  .mi-icon,
+  :is(.nav-top, .mnav-row, .mega-hub, .mnav-hub) .ic {
+    color: inherit;
+  }
+  .pick button[aria-pressed='true'] {
+    outline: var(--border-width-focus) solid Highlight;
+  }
+  :root[data-motion='off'] .pick-motion button {
+    outline: none;
+  }
+}

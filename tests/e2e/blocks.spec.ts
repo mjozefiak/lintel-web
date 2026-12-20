@@ -19,7 +19,7 @@ const REVEALED = '.rv, .rv-l, .rv-s';
 /** Checks each block on its own, so a failure names it. Every answer is open, and nothing is hidden. */
 async function expectAccessible(page: Page) {
   await expect(page.locator('[data-block]')).toHaveCount(BLOCKS.length);
-  for (const summary of await page.locator('summary').all()) await summary.click();
+  for (const summary of await page.locator('[data-block] summary').all()) await summary.click();
   for (const block of BLOCKS) {
     const { violations, passes } = await new AxeBuilder({ page })
       .include(`[data-block="${block}"]`)
@@ -104,7 +104,7 @@ for (const locale of ['en', 'pl'] as const)
     await page.setViewportSize({ width: 320, height: 800 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(`/${locale}/fixtures/`);
-    for (const summary of await page.locator('summary').all()) await summary.click();
+    for (const summary of await page.locator('[data-block] summary').all()) await summary.click();
     const overflow = await page.evaluate(() => {
       const width = document.documentElement.clientWidth;
       return {
@@ -187,7 +187,9 @@ const faded = (page: Page, selector: string) =>
 
 /**
  * Scrolls until this share of the block has come in from below, and stays there. The place is taken from
- * the layout, as the scroll timeline takes it, so the offset of the reveal does not count.
+ * the layout, as the scroll timeline takes it, so the offset of the reveal does not count. The timeline
+ * measures against the scrollport, which is the window less its `scroll-padding` (the strip that the
+ * back-to-top button of the footer keeps clear, step 1.4), so the bottom edge is that of the scrollport.
  */
 async function scrollIn(page: Page, selector: string, share: number) {
   await page.locator(selector).evaluate((node, share) => {
@@ -195,7 +197,8 @@ async function scrollIn(page: Page, selector: string, share: number) {
     for (let at = node as HTMLElement | null; at; at = at.offsetParent as HTMLElement | null)
       top += at.offsetTop;
     const height = (node as HTMLElement).offsetHeight;
-    window.scrollTo({ top: top - innerHeight + height * share, behavior: 'instant' });
+    const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0;
+    window.scrollTo({ top: top - (innerHeight - padding) + height * share, behavior: 'instant' });
   }, share);
   // Two frames, so the scroll timeline has followed.
   await page.evaluate(
@@ -373,7 +376,10 @@ test('a demo starts in view, and Pause jumps to its final state', async ({ page 
   await page.goto('/en/fixtures/');
   await page.getByTestId('typed').scrollIntoViewIfNeeded();
   await expect(typed(page)).not.toHaveCount(0);
-  await page.evaluate(() => document.querySelector<HTMLButtonElement>('.motion-btn')?.click());
+  // With a script, because a real click would scroll the demo out of view first.
+  await page.evaluate(() =>
+    document.querySelector<HTMLButtonElement>('[aria-label="Motion"] button:last-child')?.click(),
+  );
   expect(await typed(page).count()).toBe(0);
   expect(await displaced(page)).toBe(0);
 });
