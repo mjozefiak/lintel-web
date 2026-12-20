@@ -8,7 +8,7 @@ import { Header } from '@/components/shell/Header';
 import { CatalogItem } from '@/components/ui/CatalogItem';
 import { Logo, LogoSprite } from '@/components/ui/Logo';
 import { catalog } from '@/content/catalog';
-import type { Locale } from '@/lib/i18n';
+import { getMessages, type Locale } from '@/lib/i18n';
 import { pathFor } from '@/lib/seo';
 
 const titles = { en: 'Catalogue logos', pl: 'Logotypy katalogu' };
@@ -17,8 +17,10 @@ const monoSample = { slug: 'slack', variant: 'mono' } as const;
 
 // Postbuild moves this route to .next/fixtures/. The static server exposes it with E2E_FIXTURES=1.
 export function logosRoute(locale: Locale) {
+  // The tab title is the brand, which has a copy key: the discovery test (`tests/unit/discovery.test.ts`)
+  // walks every route module and binds each metadata string to a key, deployed or not.
   const metadata: Metadata = {
-    title: titles[locale],
+    title: getMessages(locale).nav.brand,
     robots: { index: false, follow: false },
   };
   return { metadata, Page: () => <LogosPage locale={locale} /> };
