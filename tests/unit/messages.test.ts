@@ -134,19 +134,49 @@ describe('the promise that nothing leaves the Mac (decision D4)', () => {
   });
 
   it.each([
+    ['en', 'No data goes to the cloud.'],
+    ['en', 'Your data never reaches the cloud.'],
+    ['en', 'Your data stays on your Mac.'],
+    ['en', 'Your notes stay on your Mac.'],
+    ['en', 'Your data is kept on your Mac.'],
+    ['en', 'We don’t send your notes anywhere.'],
+    ['en', "We don't send your notes anywhere."],
+    ['en', 'Lintel does not send your text to a cloud model.'],
+    ['en', 'Your notes are not stored in the cloud.'],
+    ['en', '100% private.'],
+    ['en', '100% local.'],
+    ['en', 'Lintel works entirely offline.'],
+    ['pl', 'Twoje dane zostają na Macu.'],
+    ['pl', 'Twoje notatki zostają na Twoim Macu.'],
+    ['pl', 'Twój tekst zostaje na Macu.'],
+    ['pl', 'Działa w 100% lokalnie.'],
+    ['pl', 'Nie wysyłamy Twoich notatek do chmury.'],
+    ['pl', 'Nie przesyłamy danych do chmury.'],
+    ['pl', 'Nie udostępniamy Twoich notatek.'],
+  ] as const)('is found in the second-line wording (%s): %s', (locale, text) => {
+    expect(nothingLeaves(text, locale)).toHaveLength(1);
+  });
+
+  it('finds both halves of a two-sentence claim of locality', () => {
+    expect(nothingLeaves('100% private. 100% local.', 'en')).toEqual([
+      '100% private.',
+      '100% local.',
+    ]);
+  });
+
+  it.each([
+    ['en', 'Nothing leaves your Mac unless you choose a cloud model.'],
     ['en', 'Nothing is sent, booked or created until you click.'],
-    [
-      'en',
-      'Local until you choose otherwise. Prefer a cloud model? It gets the text, never the audio.',
-    ],
-    ['en', 'A cloud model, if you choose one, gets the transcript with names, never the audio.'],
+    ['en', 'Your data stays on your Mac as long as you keep a cloud model off.'],
     ['en', 'The audio never leaves this Mac.'],
     ['en', 'Your recordings never leave this Mac.'],
+    ['en', 'A cloud model, if you choose one, gets the transcript with names, never the audio.'],
     ['en', 'Your audio and text leave this Mac only when you choose a cloud model.'],
     ['en', 'Lintel never sends a card by itself.'],
     ['en', 'By default, nothing is sent to a cloud model.'],
-    ['pl', 'Nic nie zostanie wysłane, dopóki nie klikniesz.'],
+    ['pl', 'Dostanie tekst, nigdy dźwięk.'],
     ['pl', 'Wolisz model w chmurze? Dostanie tekst, nigdy dźwięk.'],
+    ['pl', 'Nic nie zostanie wysłane, dopóki nie klikniesz.'],
     ['pl', 'Dźwięk nigdy nie opuszcza Maca.'],
     ['pl', 'Twoje nagrania nigdy nie opuszczają Maca.'],
     ['pl', 'Każda karta pokazuje dokładnie, co zostanie wysłane.'],
@@ -154,6 +184,20 @@ describe('the promise that nothing leaves the Mac (decision D4)', () => {
   ] as const)('is not read into an honest sentence (%s): %s', (locale, text) => {
     expect(nothingLeaves(text, locale)).toEqual([]);
   });
+
+  it.each(['stays', 'stayed', 'remains', 'remained'])(
+    'finds the English staying verb %s with a possessive subject',
+    (verb) => {
+      expect(nothingLeaves(`Your data ${verb} on your Mac.`, 'en')).toHaveLength(1);
+    },
+  );
+
+  it.each(['dane', 'notatki', 'teksty', 'transkrypty'])(
+    'finds the Polish possessive subject %s before zostają na Macu',
+    (subject) => {
+      expect(nothingLeaves(`Twoje ${subject} zostają na Macu.`, 'pl')).toHaveLength(1);
+    },
+  );
 
   it.each(
     ['Nic nie ', 'Żadne dane nie ', 'Żaden tekst nie ', 'Nigdy nie '].flatMap((quantifier) =>

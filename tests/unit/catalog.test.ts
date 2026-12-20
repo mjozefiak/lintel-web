@@ -433,6 +433,8 @@ it.each([
   ['Cohere Command R', ['Cohere', 'Command', 'R']],
   ['z DeepL-em', ['DeepL']],
   ['w Deepgramie', ['Deepgramie']],
+  ['MIT licence, on GitHub', []],
+  ['Licencja MIT, na GitHubie', []],
   ['Lintel works on your Mac. Notes go to Obsidian.', []],
   ['Lintelem na Macu, z Kasią, we wtorek. Zapisz w Notionie.', []],
 ])('finds the names in %j that nobody has checked', (text, names) => {
@@ -510,6 +512,45 @@ it.each([
     issues.join('; '),
   ).toBe(true);
 });
+
+// A sentence opens with a capital letter whatever the word is, so a name there is only caught by the
+// same `ordinaryWords` list as inside a sentence (R24, B1). After a full stop is a sentence start too.
+it.each([
+  ['en', 'Deepgram transcribes your meetings.', ['Deepgram']],
+  ['en', 'Bring your own key. Deepgram works too.', ['Deepgram']],
+  ['pl', 'Bielik podsumuje Twoje notatki.', ['Bielik']],
+  ['pl', 'DeepL tłumaczy notatki.', ['DeepL']],
+  ['pl', 'Wybierz klucz. Deepgram też działa.', ['Deepgram']],
+])('finds the unlisted name at the start of a sentence (%s): %j', (_, text, names) => {
+  expect(unknownNames(text)).toEqual(names);
+});
+
+it.each(uncheckedStemTable)(
+  'catches the unlisted stem %s with every ending at the start of a sentence and after a full stop',
+  ({ stem, endings }) => {
+    for (const ending of endings) {
+      const form = stem + ending;
+      expect(unknownNames(`${form} transcribes meetings.`), form).not.toEqual([]);
+      expect(unknownNames(`Choose a model. ${form} transcribes meetings.`), form).not.toEqual([]);
+    }
+  },
+);
+
+it.each([
+  ['en', 'Deepgram transcribes your meetings.', 'Deepgram'],
+  ['en', 'Bring your own key. Deepgram works too.', 'Deepgram'],
+  ['pl', 'Bielik podsumuje Twoje notatki.', 'Bielik'],
+] as const)(
+  'the rendered audit catches the unlisted name at a sentence start in %s %j',
+  (locale, text, name) => {
+    const file = locale === 'en' ? 'en/models/index.html' : 'pl/modele/index.html';
+    const issues = exportCopyIssues()(`<body><p>${text}</p></body>`, file, locale);
+    expect(
+      issues.some((issue) => issue.includes(`visible name ${name}`)),
+      issues.join('; '),
+    ).toBe(true);
+  },
+);
 
 it('uses no unchecked name in the copy of the v7 pages', () => {
   const issues = locales.flatMap((locale) =>
