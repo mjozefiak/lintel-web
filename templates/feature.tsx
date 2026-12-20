@@ -1,0 +1,195 @@
+import type { Metadata } from 'next';
+import type { ComponentType } from 'react';
+import '@/styles/base.css';
+import '@/styles/shell.css';
+import '@/styles/hum.css';
+import '@/styles/steps.css';
+import '@/styles/feature.css';
+import { JsonLd } from '@/components/JsonLd';
+import { Hum } from '@/components/hum/Hum';
+import type { HumState } from '@/components/hum/HumSvg';
+import { Boot } from '@/components/islands/Boot';
+import { Footer } from '@/components/shell/Footer';
+import { Header } from '@/components/shell/Header';
+import { DownloadButton, MoreLink } from '@/components/ui/Button';
+import { Faq } from '@/components/ui/Faq';
+import { GroupedRows } from '@/components/ui/GroupedRows';
+import { ReleaseLine } from '@/components/ui/ReleaseLine';
+import { SectionHead } from '@/components/ui/SectionHead';
+import { StepRail } from '@/components/ui/StepRail';
+import { answersFor, featureCopy, sharedCopy, type FeatureId } from '@/content/copy';
+import { pageById, type PageId } from '@/content/pages';
+import { getMessages, type Locale } from '@/lib/i18n';
+import { pageGraph } from '@/lib/jsonld';
+import { getRelease, megabytes } from '@/lib/release';
+import { pageMetadata, pathFor } from '@/lib/seo';
+import { siteUrl } from '@/lib/site';
+import { getClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
+
+/** What a feature page brings besides its copy. It lives next to the demo (`components/demos/<name>/`). */
+export type FeatureParts = {
+  /** The server renders it in its final state. */
+  Demo: ComponentType<{ locale: Locale }>;
+  /** Hum beside "How it works". */
+  pose: HumState;
+  /** A demo that needs the width of the page stands below the title instead of beside it. */
+  wide?: boolean;
+  /** Comparisons that fit the feature. The section is hidden until one of them is published. */
+  compare?: readonly PageId[];
+};
+
+/**
+ * The routes of a feature page (Meeting actions, Meeting notes, Dictation, Launcher). The copy is
+ * `content/<locale>/<page>.ts`, the questions are in `content/<locale>/answers.ts`.
+ */
+export function featureRoute(locale: Locale, page: FeatureId, parts: FeatureParts) {
+  return {
+    generateMetadata: () => featureMetadata(locale, page),
+    Page: () => <FeaturePage locale={locale} page={page} {...parts} />,
+  };
+}
+
+function featureMetadata(locale: Locale, page: FeatureId): Metadata {
+  const { meta, og } = featureCopy(locale, page);
+  const messages = getMessages(locale);
+  return pageMetadata({
+    locale,
+    page,
+    ...meta,
+    og,
+    siteName: messages.nav.brand,
+    imageAlt: messages.meta.title,
+    env: process.env,
+  });
+}
+
+async function FeaturePage({
+  locale,
+  page,
+  Demo,
+  pose,
+  wide = false,
+  compare = [],
+}: { locale: Locale; page: FeatureId } & FeatureParts) {
+  const copy = featureCopy(locale, page);
+  const shared = sharedCopy[locale];
+  const { brand } = getMessages(locale).nav;
+  const answers = answersFor(locale, copy.faq);
+  const [release, verification] = await Promise.all([getRelease(), getClaimEvidence()]);
+  const label = (id: PageId) => pageById(id).label[locale];
+  const comparisons = compare.filter((id) => pageById(id).published);
+  const download = <DownloadButton href={release.dmgUrl} label={shared.download} />;
+  const date = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pl-PL', {
+    dateStyle: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(release.publishedAt));
+  return (
+    <>
+      <JsonLd
+        data={pageGraph({
+          site: siteUrl(process.env),
+          locale,
+          page,
+          home: brand,
+          answers,
+          verification,
+        })}
+      />
+      <Header locale={locale} page={page} download={{ href: release.dmgUrl }} />
+      <main id="main">
+        <section className="band feature-top" data-section="top" aria-labelledby="h-page">
+          <div className="wrap feature-split" data-wide={wide || undefined}>
+            <div>
+              <SectionHead level={1} id="h-page" title={copy.title} lead={copy.answer} />
+              <div className="actions feature-actions">{download}</div>
+            </div>
+            <div data-section="demo">
+              <Demo locale={locale} />
+            </div>
+          </div>
+        </section>
+
+        <section className="band" data-section="how" aria-labelledby="h-how">
+          <div className="wrap feature-split feature-how">
+            <div>
+              <SectionHead id="h-how" title={shared.how} />
+              {/* `PageSeat` of step 1.8 (components/hum/Seat.tsx), until that step is on main. */}
+              <div id="page-seat" className="hum-seat" aria-hidden="true">
+                <Hum state={pose} />
+              </div>
+            </div>
+            <StepRail steps={copy.steps} labelledBy="h-how" />
+          </div>
+        </section>
+
+        <section className="band" data-section="details" aria-labelledby="h-details">
+          <div className="wrap stack">
+            <SectionHead id="h-details" title={shared.details} />
+            <ul className="feature-cards" aria-labelledby="h-details">
+              {copy.details.map(({ title, text }) => (
+                <li className="rv-s" key={text}>
+                  {title ? <h3>{title}</h3> : null}
+                  <p>{text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="band" data-section="leaves" aria-labelledby="h-leaves">
+          <div className="wrap feature-split">
+            <SectionHead id="h-leaves" title={shared.leaves} />
+            <div className="feature-text">
+              {copy.leaves.map((text) => (
+                <p key={text}>{text}</p>
+              ))}
+              {pageById('privacy').published ? (
+                <MoreLink href={pathFor(locale, 'privacy')}>{label('privacy')}</MoreLink>
+              ) : null}
+            </div>
+          </div>
+        </section>
+
+        {comparisons.length > 0 ? (
+          <section className="band" data-section="compare" aria-labelledby="h-compare">
+            <div className="wrap stack">
+              <SectionHead id="h-compare" title={label('vs')} />
+              <GroupedRows
+                labelledBy="h-compare"
+                rows={comparisons.map((id) => ({ title: label(id), href: pathFor(locale, id) }))}
+              />
+            </div>
+          </section>
+        ) : null}
+
+        <section className="band" data-section="faq" aria-labelledby="h-faq">
+          <div className="wrap stack">
+            <SectionHead id="h-faq" title={shared.faq} />
+            <Faq items={answers} />
+          </div>
+        </section>
+
+        <section className="band" data-section="download" aria-labelledby="h-download">
+          <div className="wrap stack">
+            <SectionHead id="h-download" title={label('download')} />
+            <div className="feature-download">
+              {download}
+              <ReleaseLine
+                version={`${brand} ${release.version}`}
+                details={[
+                  shared.released
+                    .replace('{date}', date)
+                    .replace('{size}', `${megabytes(release.dmgSizeBytes)} MB`),
+                  shared.requirements,
+                ]}
+                sha256={release.sha256}
+              />
+            </div>
+          </div>
+        </section>
+      </main>
+      <Footer locale={locale} page={page} />
+      <Boot />
+    </>
+  );
+}
