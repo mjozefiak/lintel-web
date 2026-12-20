@@ -7,13 +7,14 @@ import { catalog, catalogClaim, catalogDiscoveryNames, routes } from '@/content/
 import { claims, shippedCatalogNames, type Claim } from '@/content/claims';
 import * as demos from '@/content/demos';
 import { answerBlocks, pageCopy } from '@/content/copy';
-import { en } from '@/content/en';
+import { catalogBadges as enBadges, en } from '@/content/en';
 import { findRouteFact, routeFacts } from '@/content/facts';
-import { pl } from '@/content/pl';
+import { catalogBadges as plBadges, pl } from '@/content/pl';
 import { llmsText } from '@/lib/crawl';
 import { catalogNameMatcher, unshippedCatalogNames } from '@/lib/discovery-names';
 import { locales } from '@/lib/i18n';
-import { copy } from '../support/discovery-copy';
+import { unknownNames } from '../support/copy-rules';
+import { copy, translatedCopy } from '../support/discovery-copy';
 import { exportCopyIssues, visibleNameMatcher } from '../support/site-copy';
 import { testProof, verification } from './evidence-fixture';
 
@@ -418,6 +419,28 @@ it('names no model, vendor or competitor outside the catalogue in the copy of th
   expect(issues).toEqual([]);
 });
 
+it.each([
+  ['Summarize with Cohere Command R.', ['Cohere', 'Command', 'R']],
+  ['Podsumuj notatki z Cohere Command R.', ['Cohere', 'Command', 'R']],
+  ['Connect Claude, Kimi or Google Assistant.', ['Kimi', 'Assistant']],
+  ['Wyślij tekst do Kimiego.', ['Kimiego']],
+  ['Lintel works on your Mac. Notes go to Obsidian.', []],
+  ['Lintelem na Macu, z Kasią, we wtorek. Zapisz w Notionie.', []],
+])('finds the names in %j that nobody has checked', (text, names) => {
+  expect(unknownNames(text)).toEqual(names);
+});
+
+it('uses no unchecked name in the copy of the v7 pages', () => {
+  const issues = locales.flatMap((locale) =>
+    translatedCopy(locale)
+      .filter(({ path }) => /^(?:pages|answers)\./.test(path))
+      .flatMap(({ path, value }) =>
+        unknownNames(value).map((name) => `${locale} ${path}: ${name}`),
+      ),
+  );
+  expect(issues).toEqual([]);
+});
+
 it('lets a v7 page name a product only when it shows the badge of its route', () => {
   const audit = exportCopyIssues();
   for (const [file, locale] of [
@@ -429,11 +452,23 @@ it('lets a v7 page name a product only when it shows the badge of its route', ()
       const badged = renderToStaticMarkup(createElement(CatalogName, { product, locale }));
       const page = (body: string) => audit(`<body>${body}</body>`, file, locale);
       expect(page(`<li>${badged}</li><p>${name}</p>`), name).toEqual([]);
-      // Names with a recorded exception may stand alone, as on the old pages.
-      const alone = matchVisible(name).length
-        ? [`${file}: visible name ${product.name} in "${name}"`]
-        : [];
+      // The recorded exceptions (Slack, GitHub, Zoom) are for the old pages only.
+      const alone = [`${file}: visible name ${product.name} in "${name}"`];
       expect(page(`<p>${name}</p>`), name).toEqual(alone);
+      // Neither the badge of another route nor that of the other language will do.
+      const route = /data-route="([\w-]+)"/.exec(badged)![1]!;
+      const wrongRoute = route === 'native' ? 'coming' : 'native';
+      const labels = { en: enBadges, pl: plBadges };
+      const own = `data-route="${route}">${labels[locale][route as keyof typeof enBadges]}<`;
+      expect(badged).toContain(own);
+      for (const wrong of [
+        `data-route="${wrongRoute}">${labels[locale][wrongRoute]}<`,
+        `data-route="${route}">${labels[locale][wrongRoute]}<`,
+        `data-route="${route}">${labels[locale === 'en' ? 'pl' : 'en'][route as keyof typeof enBadges]}<`,
+      ])
+        expect(page(`<p>${badged.replace(own, wrong)}</p>`), `${name}: ${wrong}`).toEqual([
+          `${file}: visible name ${product.name} in "${name} "`,
+        ]);
       // The badge of one product does not cover another, and the old pages stay as strict as they were.
       const other = catalog.find(
         ({ name }) => name === (product.name === 'Things' ? 'Obsidian' : 'Things'),
@@ -443,6 +478,15 @@ it('lets a v7 page name a product only when it shows the badge of its route', ()
       ]);
     }
   expect(audit('<body><p>Obsidian</p></body>', 'en/index.html', 'en')).toHaveLength(1);
+  // The header and the footer link to the source on GitHub. That covers neither the page nor another name.
+  const v7 = (html: string) => audit(`<body>${html}</body>`, 'en/models/index.html', 'en');
+  expect(v7('<header class="nav"><a>GitHub</a></header><main><p>Notes</p></main>')).toEqual([]);
+  expect(
+    v7('<main><p>Create GitHub issues.</p></main><footer class="foot">GitHub</footer>'),
+  ).toEqual(['en/models/index.html: visible name GitHub in "Create GitHub issues."']);
+  expect(v7('<main></main><footer class="foot"><p>Send directly to Slack.</p></footer>')).toEqual([
+    'en/models/index.html: visible name Slack in "Send directly to Slack."',
+  ]);
 });
 
 it('applies a name exception only with a nonblank reason', () => {

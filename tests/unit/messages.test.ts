@@ -3,7 +3,11 @@ import { claims } from '@/content/claims';
 import { answerBlocks, answersFor, featureCopy, pageCopy, type FeatureCopy } from '@/content/copy';
 import { en } from '@/content/en';
 import { pl } from '@/content/pl';
+import { bandText } from '@/content/band';
+import { descriptions, shellText } from '@/content/nav';
 import { locales } from '@/lib/i18n';
+import { nothingLeaves } from '../support/copy-rules';
+import { translatedCopy } from '../support/discovery-copy';
 
 function flatten(value: unknown, prefix = ''): Record<string, string> {
   if (typeof value === 'string') return { [prefix]: value };
@@ -91,6 +95,62 @@ describe('the copy modules of the v7 pages', () => {
     );
     if (!unwritten) return;
     expect(() => featureCopy('en', unwritten[0] as 'launcher')).toThrow('has no copy yet');
+  });
+});
+
+describe('the promise that nothing leaves the Mac (decision D4)', () => {
+  it.each([
+    ['en', 'Nothing is ever uploaded.'],
+    ['en', 'Nothing ever leaves this Mac.'],
+    ['en', 'Lintel sends nothing to the cloud.'],
+    ['en', 'No data leaves your Mac.'],
+    ['en', 'Your words never leave the Mac.'],
+    ['en', 'We never share your notes.'],
+    ['en', 'Saved on disk. Everything stays on your Mac.'],
+    ['pl', 'Nic nigdy nie jest wysyłane.'],
+    ['pl', 'Nic nie wychodzi z Maca.'],
+    ['pl', 'Niczego nie wysyłamy.'],
+    ['pl', 'Żadne dane nie opuszczą Twojego Maca.'],
+    ['pl', 'Żaden tekst nie został przesłany.'],
+    ['pl', 'Twoje słowa nigdy nie opuszczają Maca.'],
+    ['pl', 'Nigdy nie udostępniamy notatek.'],
+    ['pl', 'Wszystko zostaje na Twoim Macu.'],
+  ] as const)('is found (%s): %s', (locale, text) => {
+    expect(nothingLeaves(text, locale)).toHaveLength(1);
+  });
+
+  it.each([
+    ['en', 'Nothing is sent, booked or created until you click.'],
+    [
+      'en',
+      'Local until you choose otherwise. Prefer a cloud model? It gets the text, never the audio.',
+    ],
+    ['en', 'A cloud model, if you choose one, gets the transcript with names, never the audio.'],
+    ['en', 'The audio never leaves this Mac.'],
+    ['en', 'Lintel never sends a card by itself.'],
+    ['en', 'By default, nothing is sent to a cloud model.'],
+    ['pl', 'Nic nie zostanie wysłane, dopóki nie klikniesz.'],
+    ['pl', 'Wolisz model w chmurze? Dostanie tekst, nigdy dźwięk.'],
+    ['pl', 'Dźwięk nigdy nie opuszcza Maca.'],
+    ['pl', 'Każda karta pokazuje dokładnie, co zostanie wysłane.'],
+    ['pl', 'Na tym Macu transkrypt zostaje na miejscu.'],
+  ] as const)('is not read into an honest sentence (%s): %s', (locale, text) => {
+    expect(nothingLeaves(text, locale)).toEqual([]);
+  });
+
+  it('is nowhere in the copy, the menus, the footer or the sound band', () => {
+    const shared = [
+      ...Object.values(descriptions).map(({ text }) => text),
+      ...Object.values(shellText),
+      ...Object.values(bandText),
+    ];
+    for (const locale of locales) {
+      const texts = [
+        ...translatedCopy(locale).map(({ value }) => value),
+        ...shared.map((text) => text[locale]),
+      ];
+      expect(texts.flatMap((text) => nothingLeaves(text, locale))).toEqual([]);
+    }
   });
 });
 
