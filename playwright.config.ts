@@ -8,7 +8,7 @@ const port = Number(process.env.E2E_PORT ?? 4173);
 // Set by the `csp` job of preview.yml to test a deployed preview; otherwise the tests serve `out/`.
 const deployed = process.env.E2E_BASE_URL;
 const baseURL = deployed || `http://127.0.0.1:${port}`;
-// WebKit and Firefox run a focused subset (layout, header, demos and the sound band); `pnpm test:e2e:engines` turns them on.
+// WebKit and Firefox run a focused subset (layout, header, demos, the sound band and Hum's journey); `pnpm test:e2e:engines` turns them on.
 const engines = process.env.PW_ENGINES === 'all';
 
 /**

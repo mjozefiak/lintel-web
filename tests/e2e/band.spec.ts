@@ -339,8 +339,8 @@ test('task time on a slowed phone: nothing while stopped, short tasks while sing
 // WebKit ends a smooth scroll that is on its way when the element it uses as the anchor of the scroll
 // position changes its drawing, and the band is that element while it is the first thing on screen
 // (`overflow-anchor: none` on `.sb-slot`, `styles/band.css`). The back-to-top button and the links to a
-// section start smooth scrolls like these; `journey.spec.ts` goes up from the corner over a band that has not
-// started.
+// section start smooth scrolls like these; `journey.spec.ts` (step 1.8) goes up from the corner over a band that
+// has not started.
 const SMOOTH = 300;
 
 /** Scrolls `SMOOTH` px smoothly (down, or up) and reports where the page stopped. */
