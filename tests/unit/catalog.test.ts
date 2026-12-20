@@ -9,6 +9,7 @@ import * as demos from '@/content/demos';
 import { answerBlocks, pageCopy } from '@/content/copy';
 import { catalogBadges as enBadges, en } from '@/content/en';
 import { findRouteFact, routeFacts } from '@/content/facts';
+import { descriptions } from '@/content/nav';
 import { catalogBadges as plBadges, pl } from '@/content/pl';
 import { llmsText } from '@/lib/crawl';
 import { catalogNameMatcher, unshippedCatalogNames } from '@/lib/discovery-names';
@@ -424,10 +425,90 @@ it.each([
   ['Podsumuj notatki z Cohere Command R.', ['Cohere', 'Command', 'R']],
   ['Connect Claude, Kimi or Google Assistant.', ['Kimi', 'Assistant']],
   ['Wyślij tekst do Kimiego.', ['Kimiego']],
+  ['Choose a transcription provider: Deepgram.', ['Deepgram']],
+  ['Wybierz model: Bielik.', ['Bielik']],
+  ['Use a model — Deepgram.', ['Deepgram']],
+  ['Model - Bielik.', ['Bielik']],
+  ['Deepgram', ['Deepgram']],
+  ['Cohere Command R', ['Cohere', 'Command', 'R']],
+  ['z DeepL-em', ['DeepL']],
+  ['w Deepgramie', ['Deepgramie']],
   ['Lintel works on your Mac. Notes go to Obsidian.', []],
   ['Lintelem na Macu, z Kasią, we wtorek. Zapisz w Notionie.', []],
 ])('finds the names in %j that nobody has checked', (text, names) => {
   expect(unknownNames(text)).toEqual(names);
+});
+
+// Polish endings and the English ’s / -s plural generated from the stem table: an unlisted name is
+// caught in every case, in both scanners, while ordinary and catalogue stems stay known.
+const uncheckedStemTable = [
+  { stem: 'DeepL', endings: ['', '-em', '-a', '-owi', '-ach', "'s", 's'] },
+  { stem: 'Deepgram', endings: ['', 'ie', 'y', 'u', 'em', 'ach', "'s", 's'] },
+  { stem: 'Bielik', endings: ['', 'a', 'iem', 'i', 'ów', "'s", 's'] },
+  { stem: 'AssemblyAI', endings: ['', '-em', '-a', "'s"] },
+  { stem: 'Falcon', endings: ['', 'a', 'em', 'y', "'s", 's'] },
+  { stem: 'Cohere', endings: ['', '-a', '-em', "'s"] },
+] as const;
+const uncheckedForms = uncheckedStemTable.flatMap(({ stem, endings }) =>
+  endings.map((ending) => stem + ending),
+);
+
+it.each(uncheckedForms)(
+  'catches the unlisted name %j in the module scanner and the rendered audit',
+  (text) => {
+    expect(unknownNames(text), text).not.toEqual([]);
+    const audit = exportCopyIssues();
+    for (const [file, locale] of [
+      ['en/models/index.html', 'en'],
+      ['pl/modele/index.html', 'pl'],
+    ] as const) {
+      const issues = audit(`<body><p>${text}</p></body>`, file, locale);
+      expect(
+        issues.some((issue) => issue.includes('visible name')),
+        `${text}: ${issues.join('; ')}`,
+      ).toBe(true);
+    }
+  },
+);
+
+it.each([
+  ['Lintel', ['Lintela', 'Lintelowi', 'Lintelem', 'Lintelu']],
+  ['Mac', ['Maca', 'Macowi', 'Macem', 'Macu']],
+  ['Mak', ['Maka', 'Makiem', 'Makowi']],
+  ['Kasi', ['Kasia', 'Kasi', 'Kasiu', 'Kasią', 'Kasię']],
+] as const)('keeps the ordinary stem %s with its Polish cases and English ’s', (_, forms) => {
+  for (const form of forms) {
+    expect(unknownNames(form), form).toEqual([]);
+    expect(unknownNames(`${form}’s`), `${form}’s`).toEqual([]);
+  }
+});
+it.each(['Obsidian', 'Notion', 'Zapier', 'GitHub'])(
+  'keeps the catalogue name %s with the English possessive',
+  (name) => {
+    expect(unknownNames(`${name}’s`), name).toEqual([]);
+  },
+);
+
+it.each([
+  ['en', 'Summarize with Cohere Command R.'],
+  ['pl', 'Podsumuj z Cohere Command R.'],
+  ['en', 'Transcribe with AssemblyAI.'],
+  ['pl', 'Przetwarzaj z AssemblyAI.'],
+  ['en', 'Run Falcon locally.'],
+  ['pl', 'Uruchom Falcon lokalnie.'],
+  ['en', 'Choose a model: Bielik.'],
+  ['pl', 'Wybierz model: Bielik.'],
+  ['en', 'Translate with DeepL.'],
+  ['pl', 'Przetłumacz z DeepL-em.'],
+  ['en', 'Choose a transcription provider: Deepgram.'],
+  ['pl', 'Wyszukaj w Deepgramie.'],
+] as const)('the rendered audit catches the unlisted name in %s %j', (locale, text) => {
+  const file = locale === 'en' ? 'en/models/index.html' : 'pl/modele/index.html';
+  const issues = exportCopyIssues()(`<body><p>${text}</p></body>`, file, locale);
+  expect(
+    issues.some((issue) => issue.includes('visible name')),
+    issues.join('; '),
+  ).toBe(true);
 });
 
 it('uses no unchecked name in the copy of the v7 pages', () => {
@@ -478,12 +559,38 @@ it('lets a v7 page name a product only when it shows the badge of its route', ()
       ]);
     }
   expect(audit('<body><p>Obsidian</p></body>', 'en/index.html', 'en')).toHaveLength(1);
-  // The header and the footer link to the source on GitHub. That covers neither the page nor another name.
+  // The header and the footer link to the source on GitHub. Only its exact shell text stays
+  // unbadged; another sentence in either region is checked like the rest of the page.
   const v7 = (html: string) => audit(`<body>${html}</body>`, 'en/models/index.html', 'en');
-  expect(v7('<header class="nav"><a>GitHub</a></header><main><p>Notes</p></main>')).toEqual([]);
+  const plV7 = (html: string) => audit(`<body>${html}</body>`, 'pl/modele/index.html', 'pl');
+  const source = descriptions.source!.text;
+  expect(
+    v7(
+      `<header class="nav"><a><span>Source code</span><span>${source.en}</span></a></header><main><p>Notes</p></main>`,
+    ),
+  ).toEqual([]);
+  expect(
+    v7(`<footer class="foot"><a><span>Source code</span><span>${source.en}</span></a></footer>`),
+  ).toEqual([]);
+  expect(
+    plV7(`<header class="nav"><a><span>Kod źródłowy</span><span>${source.pl}</span></a></header>`),
+  ).toEqual([]);
+  for (const region of ['header class="nav"', 'footer class="foot"']) {
+    const tag = region.split(' ')[0]!;
+    expect(
+      v7(`<${region}><p>Create GitHub issues.</p></${tag}><main><p>Notes</p></main>`),
+      region,
+    ).toEqual(['en/models/index.html: visible name GitHub in "Create GitHub issues."']);
+    expect(plV7(`<${region}><p>Zgłoś problem na GitHub.</p></${tag}>`), region).toEqual([
+      'pl/modele/index.html: visible name GitHub in "Zgłoś problem na GitHub."',
+    ]);
+  }
   expect(
     v7('<main><p>Create GitHub issues.</p></main><footer class="foot">GitHub</footer>'),
-  ).toEqual(['en/models/index.html: visible name GitHub in "Create GitHub issues."']);
+  ).toEqual([
+    'en/models/index.html: visible name GitHub in "Create GitHub issues."',
+    'en/models/index.html: visible name GitHub in "GitHub"',
+  ]);
   expect(v7('<main></main><footer class="foot"><p>Send directly to Slack.</p></footer>')).toEqual([
     'en/models/index.html: visible name Slack in "Send directly to Slack."',
   ]);

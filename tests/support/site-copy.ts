@@ -2,11 +2,12 @@ import { catalog, catalogBadge, catalogClaim } from '@/content/catalog';
 import { allowedInDiscovery, discoveryClaims } from '@/content/claims';
 import { catalogBadges as enBadges } from '@/content/en';
 import type { EvidenceContext } from '@/content/evidence';
-import { shellText } from '@/content/nav';
+import { descriptions, shellText } from '@/content/nav';
 import { pagesOf, pathFor } from '@/content/pages';
 import { catalogBadges as plBadges } from '@/content/pl';
 import { catalogNameMatcher } from '@/lib/discovery-names';
 import { locales, type Locale } from '@/lib/i18n';
+import { unknownNames } from './copy-rules';
 import {
   copyKeys,
   graphText,
@@ -57,8 +58,6 @@ function badgedProducts(html: string, locale: Locale): Set<string> {
 
 // The header and the footer of `components/shell/`.
 const shell = /<(header|footer) class="(?:nav|foot)"[^]*?<\/\1>/g;
-// Where the source code is, which only the shell names without a badge.
-const sourceHost = 'actions-connector-github';
 
 export function exportCopyIssues(verification: EvidenceContext = {}) {
   const claims = discoveryClaims(verification);
@@ -81,14 +80,18 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
   return (html: string, file: string, locale: Locale) => {
     const isNew = newPages.has(file);
     const translations = translatedCopy(locale);
+    const pageText = htmlText(html, file, locale, true);
     const metadata = [
-      ...htmlText(html, file, locale),
+      ...pageText.filter(({ path }) => !path.startsWith(`${file}:text.`)),
       ...jsonLdBlocks(html).flatMap((graph) => graphText(graph, `${file}:JSON-LD`, locale)),
     ];
+    const bodyText = pageText.filter(({ path }) => path.startsWith(`${file}:text.`));
     const issues = metadata.flatMap((entry) => {
       const { covered } = copyKeys(entry, translations, claims);
       const missing = covered.length ? [] : ['missing claim copy key'];
-      return [...missing, ...discoveryNames(entry.value)].map(
+      // The module scanner and the rendered audit agree on unlisted names (R24, B1).
+      const unchecked = isNew ? unknownNames(entry.value) : [];
+      return [...missing, ...discoveryNames(entry.value), ...unchecked].map(
         (issue) => `${entry.path}: ${issue} in ${JSON.stringify(entry.value)}`,
       );
     });
@@ -111,11 +114,18 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
     const page = html.replace(badge, ' ');
     const frame = (page.match(shell) ?? []).join('\n');
     check(page.replace(shell, '\n'), catalogNameMatcher(catalog, named));
+    // The source link in the shell names the host; only its exact approved text may stay unbadged.
+    const source = descriptions.source?.text[locale] ?? '';
+    const shellNames = catalogNameMatcher(catalog, named);
     check(
       `<body>${frame}</body>`,
-      catalogNameMatcher(catalog, (id) => named(id) || id === sourceHost),
+      (text) => shellNames(source ? text.replaceAll(source, '') : text),
       credits,
     );
+    for (const { value } of bodyText) {
+      for (const name of unknownNames(value))
+        issues.push(`${file}: visible name ${name} in ${JSON.stringify(value)}`);
+    }
     return issues;
   };
 }

@@ -48,21 +48,165 @@ export function nothingLeaves(value: string, locale: Locale): string[] {
 
 // Names that the v7 copy may use next to those of the catalogue. Copy is in sentence case, so any other
 // capital inside a sentence is a name nobody has checked: a model, a vendor or a competitor (R24, B1).
-// Add a word here only when it is none of these.
-const ordinaryWords = ['Apple', 'I', 'MIT', 'Message', 'Space', 'Tuesday', 'Wednesday'];
+// L0 rule: a false alarm is resolved by an entry here with its reason; the pattern stays generous.
+const ordinary = (reason: string, ...list: string[]) => list.map((word) => ({ word, reason }));
+
+const ordinaryWords: readonly { word: string; reason: string }[] = [
+  ...ordinary('macOS processor architecture in requirements copy.', 'Apple'),
+  ...ordinary('First-person pronoun in demo and product copy.', 'I'),
+  ...ordinary('License name in the approved copy (MIT).', 'MIT'),
+  ...ordinary('Message window label and preview in the dictation demo.', 'Message'),
+  ...ordinary('Weekday in the dictation demo and approved copy.', 'Tuesday', 'Wednesday'),
+  ...ordinary('Weekday in the approved meeting-notes copy.', 'Thursday'),
+  ...ordinary('Month in the approved launcher benchmark date.', 'October', 'November'),
+  ...ordinary('Megabyte unit in the approved launcher measurement.', 'MB'),
+  ...ordinary('Technical abbreviation in approved models and integrations copy.', 'API', 'URL'),
+  ...ordinary('macOS file-system events API named in the approved launcher copy.', 'FSEvents'),
+  ...ordinary(
+    'Abstract page and section nouns in approved copy and menus.',
+    'Actions',
+    'Automations',
+    'Decisions',
+    'Details',
+    'FAQ',
+    'Notes',
+    'Topics',
+    'Routes',
+    'Features',
+    'Product',
+    'Resources',
+    'Trust',
+    'Legal',
+  ),
+  ...ordinary(
+    'Product UI words in approved copy and shell labels.',
+    'Download',
+    'Free',
+    'Meeting',
+    'Models',
+    'Modele',
+    'Integrations',
+    'Integracje',
+    'Files',
+    'File',
+    'Search',
+    'Settings',
+    'Launcher',
+    'Clipboard',
+    'Transcript',
+    'Native',
+    'Coming',
+  ),
+  ...ordinary(
+    'Words in approved demo and measurement copy.',
+    'Their',
+    'Ticket',
+    'Invite',
+    'Email',
+    'Dictation',
+    'Tematy',
+    'Pomiary',
+    'Benchmarks',
+    'Measured',
+    'On',
+    'Przez',
+    'Via',
+  ),
+  ...ordinary(
+    'Small control labels and words in the dictation demo and shell.',
+    'Skip',
+    'Replay',
+    'Pause',
+    'Play',
+    'Listening',
+    'Design',
+    'New',
+    'What',
+  ),
+  ...ordinary(
+    'Shell controls and plain headings in the v7 look.',
+    'Paused',
+    'System',
+    'Light',
+    'Dark',
+    'Polish',
+    'English',
+  ),
+  ...ordinary(
+    'Polish UI labels and page words in approved copy.',
+    'Akcje',
+    'Automatyzacje',
+    'Bezpieczeństwo',
+    'Ciemny',
+    'Dyktowanie',
+    'Funkcje',
+    'Jasny',
+    'Modele',
+    'Natywnie',
+    'Notatki',
+    'Pobierz',
+    'Pomiń',
+    'Porządkuję',
+    'Powtórz',
+    'Produkt',
+    'Słucham',
+    'Systemowy',
+    'Szczegóły',
+    'Transkrypt',
+    'Ustawieniach',
+    'Wstrzymaj',
+    'Wstrzymane',
+    'Wznów',
+    'Zaproszenie',
+    'Zasoby',
+    'Zaufanie',
+    'Zgłoszenie',
+    'Pliki',
+    'Schowek',
+  ),
+  ...ordinary('Polish prepositions and pronouns in labels.', 'W', 'Na', 'Co'),
+  ...ordinary('Language switch codes in the shell.', 'EN', 'PL'),
+  ...ordinary('Licence noun in the approved Polish source-link text.', 'Licencja'),
+];
 // Polish nouns by stem; the endings are those of the cases.
-const ordinaryStems = ['Lintel', 'Mac', 'Mak', 'Kasi'];
-const ending = '(?:a|u|owi|i?em|ie|i|y|ę|ą|o|ów|om|ami|ach)?';
+const ordinaryStems: readonly { stem: string; reason: string }[] = [
+  { stem: 'Lintel', reason: 'Brand name in approved copy.' },
+  { stem: 'Mac', reason: 'Mac computer in approved copy.' },
+  { stem: 'Mak', reason: 'Polish name of the Mac computer.' },
+  { stem: 'Kasi', reason: 'Fictional recipient and speaker in the demos.' },
+];
+const ending = '(?:a|u|owi|i?em|ie|e|i|y|ę|ą|o|ów|om|ami|ach)?';
 const productWords = catalog.flatMap(({ forms }) =>
   forms.flatMap((form) => form.match(/[\p{L}\p{N}]+/gu) ?? []),
 );
 const known = new RegExp(
-  `^(?:${[...ordinaryWords, ...productWords].join('|')}|(?:${ordinaryStems.join('|')})${ending})$`,
+  `^(?:${[...ordinaryWords.map(({ word }) => word), ...productWords].join('|')}|(?:${ordinaryStems.map(({ stem }) => stem).join('|')})${ending})$`,
   'u',
 );
 
-/** Capitalised words inside a sentence that are no known name. The first word of a sentence never counts. */
+/**
+ * Capitalised words inside a sentence, after a colon or dash, or standing alone in a short label or cell
+ * that are no known name. The first word of a sentence never counts; a lone capitalised word or a label
+ * of capitalised words is a name candidate.
+ */
 export function unknownNames(value: string): string[] {
-  const inside = value.matchAll(/(?<=[\p{L}\p{N},;)’”–—-]\s+[(“„‘]?)\p{Lu}[\p{L}\p{N}]*/gu);
-  return [...new Set([...inside].map(([word]) => word))].filter((word) => !known.test(word));
+  const found = new Set<string>();
+  const trimmed = value.trim();
+  const label = trimmed.split(/\s+/u).filter(Boolean);
+  if (label.length > 0 && label.length <= 4 && !/[.!?]/u.test(trimmed)) {
+    const capitalised = label.flatMap((word) => {
+      if (word.endsWith(':')) return [];
+      const token = word.match(/^\p{Lu}[\p{L}\p{N}]*/u)?.[0];
+      return token ? [token] : [];
+    });
+    if (label.length === 1 && capitalised[0] && capitalised[0].length >= 2) {
+      found.add(capitalised[0]);
+    } else if (capitalised.length >= 2) {
+      for (const word of capitalised) found.add(word);
+    }
+  }
+  const inside =
+    /(?<=[\p{L}\p{N},;)’”–—\-:;|/]\s+[(“„‘]?)\p{Lu}[\p{L}\p{N}]*|(?<=[:;|—–-]\s*[(“„‘]?)\p{Lu}[\p{L}\p{N}]*/gu;
+  for (const match of value.matchAll(inside)) found.add(match[0]);
+  return [...found].filter((word) => !known.test(word));
 }
