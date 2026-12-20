@@ -235,6 +235,7 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'In',
     'Is',
     'Let',
+    'Local',
     'Logo',
     'Look',
     'Main',
@@ -286,6 +287,7 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Sentence-initial Polish words in the approved v7 copy, its tests and the planned phase 2 copy.',
     'Akcja',
     'Animacje',
+    'Bez',
     'Bezpośrednio',
     'Cofnij',
     'Cześć',
@@ -293,6 +295,7 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Do',
     'Gdzie',
     'Indeks',
+    'Informacje',
     'Inne',
     'Jak',
     'Karta',
@@ -302,8 +305,10 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Mapa',
     'Menu',
     'Motyw',
+    'Mówisz',
     'Nagrania',
     'Nagranie',
+    'Najpierw',
     'Naprawić',
     'Następne',
     'Nowa',
@@ -343,6 +348,7 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Wyślij',
     'Wyślę',
     'Właściwie',
+    'Warunki',
     'Włącz',
     'Zamknij',
     'Zapisana',
@@ -408,7 +414,7 @@ export function unknownNames(value: string): string[] {
   for (const match of value.matchAll(inside)) found.add(match[0]);
   // A sentence opens with a capital whatever the word is, so only the known list tells a name from a verb
   // or a pronoun there. Checked after a full stop too: "Bring your own key. Deepgram works too."
-  const sentenceStart = /(?:^|[.!?…]\s+)[«„“"'‘(\[]*\s*(\p{Lu}[\p{L}\p{N}]*)/gmu;
+  const sentenceStart = /(?:^|[.!?…]\s+)[«„“"'‘(\[]*\s*(\p{Lu}[\p{L}\p{N}]+)/gmu;
   for (const match of value.matchAll(sentenceStart)) found.add(match[1]!);
   return [...found].filter((word) => !known.test(word));
 }
