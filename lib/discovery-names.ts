@@ -58,9 +58,18 @@ export function catalogNameMatcher(
     otherModelNames.map((name) => [normalize(name), { name, allowed: false, ignores: [] }]),
   );
   const stems = new Map<string, Named>();
+  const wildcardStems: { source: string; entry: Named }[] = [];
   const addStem = (entry: Named, forms: string[]) => {
     for (const form of forms) {
       const stem = normalize(form);
+      if (stem.includes('*')) {
+        const source = stem
+          .split('*')
+          .map((part) => escape(part))
+          .join('[\\p{L}\\p{M}]*');
+        wildcardStems.push({ source, entry });
+        continue;
+      }
       stems.set(stem, entry);
       stems.set(stem.replace(/[aeiouyąęó]$/u, ''), entry);
     }
@@ -77,10 +86,10 @@ export function catalogNameMatcher(
       addStem(entry, [variant]);
     }
   }
-  for (const { id, name, forms, ignoreWords = [] } of products) {
+  for (const { id, name, forms, polishStems = [], ignoreWords = [] } of products) {
     const entry = { name, allowed: isAllowed(id), ignores: ignoreWords };
     for (const form of forms) names.set(normalize(form), entry);
-    addStem(entry, [name, ...forms]);
+    addStem(entry, [name, ...forms, ...polishStems]);
   }
   const exact = matching(names.keys());
   const legacyModels = new RegExp(
@@ -89,6 +98,13 @@ export function catalogNameMatcher(
   );
   const modelLabels = new Map(legacyModelStems.map((name) => [normalize(name), name]));
   const prefixes = stems.size ? matching(stems.keys(), '[\\p{L}\\p{M}]+') : undefined;
+  const patterns = wildcardStems.sort((a, b) => b.source.length - a.source.length);
+  const wildcards = patterns.length
+    ? new RegExp(
+        `(?<!${word})(?:${patterns.map(({ source }) => `(${source})`).join('|')})(?!${word})`,
+        'gu',
+      )
+    : undefined;
   const ignored = (entry: Named, term: string, text: string, offset: number) =>
     entry.ignores.some(({ word, inText, reason }) => {
       if (!reason?.trim()) return false;
@@ -101,8 +117,10 @@ export function catalogNameMatcher(
     const issues = new Set<string>();
     const original = clean(value);
     const text = original.toLowerCase();
-    const unmatched = text.replace(exact, (term: string, offset: number) => {
+    const claimed: (Named | undefined)[] = new Array(text.length);
+    const unmatched = text.replace(exact, (term: string, _stem: string, offset: number) => {
       const entry = names.get(term)!;
+      claimed.fill(entry, offset, offset + term.length);
       if (!entry.allowed && !ignored(entry, term, text, offset)) issues.add(entry.name);
       return ' '.repeat(term.length);
     });
@@ -111,6 +129,23 @@ export function catalogNameMatcher(
         const [term, stem] = match;
         const entry = stems.get(stem!)!;
         if (!ignored(entry, term, text, match.index))
+          issues.add(`${entry.name} (unregistered form: ${term})`);
+      }
+    }
+    if (wildcards) {
+      for (const match of text.matchAll(wildcards)) {
+        const start = match.index;
+        const term = match[0];
+        const group = match.findIndex((part, index) => index > 0 && part !== undefined);
+        const entry = patterns[group - 1]!.entry;
+        let exactOwned = true;
+        for (let index = 0; index < term.length; index++) {
+          if (claimed[start + index] !== entry) {
+            exactOwned = false;
+            break;
+          }
+        }
+        if (!exactOwned && !ignored(entry, term, text, start))
           issues.add(`${entry.name} (unregistered form: ${term})`);
       }
     }

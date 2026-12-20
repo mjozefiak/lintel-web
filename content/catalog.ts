@@ -24,6 +24,11 @@ export type CatalogProduct = {
   polishName?: string;
   /** Canonical name, aliases, alternate spellings and inflections used in discovery copy. */
   forms: readonly string[];
+  /**
+   * Polish stem patterns for discovery: `*` stands for any run of letters (a case ending).
+   * Keep the brand in the pattern so ordinary words without it do not alarm.
+   */
+  polishStems?: readonly string[];
   /** Reason this name already appears in visible copy, independently of discovery eligibility. */
   shownOnPage?: string;
   ignoreWords?: readonly { word: string; inText: string; reason: string }[];
@@ -49,6 +54,7 @@ function product(
       | 'polishName'
       | 'description'
       | 'forms'
+      | 'polishStems'
       | 'shownOnPage'
       | 'ignoreWords'
     >
@@ -162,14 +168,8 @@ export const catalog: readonly CatalogProduct[] = [
   product('OpenAI-compatible endpoint', 'writer-endpoint', 'own', 'native', 1, {
     icon: 'i-globe',
     polishName: 'Endpoint zgodny z OpenAI',
-    forms: [
-      'OpenAI compatible endpoint',
-      'Open AI compatible endpoint',
-      'Endpointu zgodnego z OpenAI',
-      'Endpointowi zgodnemu z OpenAI',
-      'Endpointem zgodnym z OpenAI',
-      'Endpoincie zgodnym z OpenAI',
-    ],
+    polishStems: ['Endpoin* zgodn* z OpenAI*'],
+    forms: ['OpenAI compatible endpoint', 'Open AI compatible endpoint'],
     description: {
       en: 'Your own server, or any service with this API. Add its address and your key.',
       pl: 'Twój serwer albo dowolna usługa z tym API. Podaj adres i swój klucz.',
@@ -225,7 +225,7 @@ export const catalog: readonly CatalogProduct[] = [
   product('Google Calendar', 'actions-connector-google-calendar', 'cards', google.route, 1, {
     logo: ['google-calendar', 'mc'],
     polishName: 'Kalendarz Google',
-    forms: ['Kalendarza Google', 'Kalendarzowi Google', 'Kalendarzem Google', 'Kalendarzu Google'],
+    polishStems: ['Kalendarz* Google*'],
     description: { en: 'Invites from your account', pl: 'Zaproszenia z Twojego konta' },
   }),
   product('Outlook', 'actions-connector-microsoft', 'cards', 'zapier', 2, {
@@ -236,13 +236,13 @@ export const catalog: readonly CatalogProduct[] = [
   product('Apple Calendar', 'actions-connector-calendar-mac', 'cards', 'native', 1, {
     logo: ['apple', 'logo-themed'],
     polishName: 'Kalendarz Apple',
-    forms: ['Kalendarza Apple', 'Kalendarzowi Apple', 'Kalendarzem Apple', 'Kalendarzu Apple'],
+    polishStems: ['Kalendarz* Apple*'],
     description: { en: 'Calendar on this Mac', pl: 'Kalendarz na tym Macu' },
   }),
   product('Apple Mail', 'actions-connector-mail-draft', 'cards', 'native', 1, {
     logo: ['apple', 'logo-themed'],
     polishName: 'Poczta Apple',
-    forms: ['Poczty Apple', 'Pocztą Apple', 'Pocztę Apple', 'Poczcie Apple'],
+    polishStems: ['Poczt* Apple*', 'Poczc* Apple*'],
     description: { en: 'Opens as a draft', pl: 'Otwiera się jako szkic' },
   }),
   product('Linear', 'actions-connector-linear', 'cards', 'native', 1, {
@@ -311,17 +311,8 @@ export const catalog: readonly CatalogProduct[] = [
     },
   }),
   product('Webhooks', 'actions-connector-webhook', 'automations', 'native', 1, {
-    forms: [
-      'Webhook',
-      'Webhooka',
-      'Webhookowi',
-      'Webhookiem',
-      'Webhooku',
-      'Webhooków',
-      'Webhookom',
-      'Webhookami',
-      'Webhookach',
-    ],
+    forms: ['Webhook'],
+    polishStems: ['Webhook*'],
     icon: 'i-hook',
     polishName: 'Webhooki',
     description: { en: 'Sends a card to your own URL', pl: 'Wysyłka karty pod Twój adres URL' },
@@ -334,20 +325,9 @@ export const catalog: readonly CatalogProduct[] = [
     forms: ['Click Up', 'ClickUpa', 'ClickUpem', 'ClickUpie'],
   }),
   product('Google Drive and Docs', 'actions-connector-google-drive', 'also', 'zapier', 2, {
-    forms: [
-      'Google Drive',
-      'Google Docs',
-      'Dysk Google',
-      'Dysku Google',
-      'Dyskowi Google',
-      'Dyskiem Google',
-      'Dokumenty Google',
-      'Dokumentów Google',
-      'Dokumentom Google',
-      'Dokumentami Google',
-      'Dokumentach Google',
-    ],
+    forms: ['Google Drive', 'Google Docs', 'Dysk Google', 'Dokumenty Google'],
     polishName: 'Dysk i Dokumenty Google',
+    polishStems: ['Dysk* Google*', 'Dokument* Google*', 'Dokumenc* Google*'],
   }),
   product('Trello', 'actions-connector-trello', 'also', 'zapier', 3, {
     forms: ['Trella', 'Trellem', 'Trellu'],
@@ -356,12 +336,7 @@ export const catalog: readonly CatalogProduct[] = [
   product('Todoist', 'actions-connector-todoist', 'also', 'zapier', 2, { forms: ['Todoiście'] }),
   product('Apple Reminders', 'actions-connector-apple-reminders', 'also', 'native', 1, {
     polishName: 'Przypomnienia Apple',
-    forms: [
-      'Przypomnień Apple',
-      'Przypomnieniom Apple',
-      'Przypomnieniami Apple',
-      'Przypomnieniach Apple',
-    ],
+    polishStems: ['Przypomni* Apple*'],
   }),
   product('Things', 'actions-connector-things', 'also', 'coming', 2),
   product('Obsidian', 'actions-connector-obsidian', 'also', 'coming', 2, {
@@ -372,7 +347,7 @@ export const catalog: readonly CatalogProduct[] = [
   }),
   product('Teams chat', 'actions-connector-teams-chat', 'also', 'zapier', 3, {
     polishName: 'Czat w Teams',
-    forms: ['Czatu w Teams', 'Czatowi w Teams', 'Czatem w Teams', 'Czacie w Teams'],
+    polishStems: ['Czat* w Teams*', 'Czac* w Teams*'],
   }),
   product('Pipedrive', 'actions-connector-pipedrive', 'also', 'zapier', 3, {
     forms: ['Pipe Drive', 'Pipedrive’a'],

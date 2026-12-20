@@ -171,6 +171,7 @@ it('matches every catalogue entry, including aliases and compounds, with the sam
     ),
   ).toEqual([
     'xAI Grok (unregistered form: grokowi)',
+    'Webhooks (unregistered form: webhookach)',
     'Google Gemini (unregistered form: geminiemu)',
   ]);
   expect(unshippedCatalogNames('Qwen3.6 and GPT4', catalog, () => false)).toEqual(['Qwen', 'GPT']);
@@ -180,80 +181,102 @@ it('matches every catalogue entry, including aliases and compounds, with the sam
   expect(unshippedCatalogNames('Connect GitHub.', catalog, () => false)).toEqual(['GitHub']);
 });
 
-// One compact row per Polish case of every catalogue name that has a Polish name.
-const polishCases: readonly (readonly [string, ...string[]])[] = [
-  [
-    'Google Calendar',
-    'Kalendarz Google',
-    'Kalendarza Google',
-    'Kalendarzowi Google',
-    'Kalendarzem Google',
-    'Kalendarzu Google',
-  ],
-  [
-    'Apple Calendar',
-    'Kalendarz Apple',
-    'Kalendarza Apple',
-    'Kalendarzowi Apple',
-    'Kalendarzem Apple',
-    'Kalendarzu Apple',
-  ],
-  ['Apple Mail', 'Poczta Apple', 'Poczty Apple', 'Poczcie Apple', 'Pocztę Apple', 'Pocztą Apple'],
-  [
-    'Google Drive and Docs',
-    'Dysk i Dokumenty Google',
-    'Dysk Google',
-    'Dysku Google',
-    'Dyskowi Google',
-    'Dyskiem Google',
-    'Dokumenty Google',
-    'Dokumentów Google',
-    'Dokumentom Google',
-    'Dokumentami Google',
-    'Dokumentach Google',
-  ],
-  [
-    'Apple Reminders',
-    'Przypomnienia Apple',
-    'Przypomnień Apple',
-    'Przypomnieniom Apple',
-    'Przypomnieniami Apple',
-    'Przypomnieniach Apple',
-  ],
-  [
-    'Teams chat',
-    'Czat w Teams',
-    'Czatu w Teams',
-    'Czatowi w Teams',
-    'Czatem w Teams',
-    'Czacie w Teams',
-  ],
-  [
-    'Webhooks',
-    'Webhooki',
-    'Webhook',
-    'Webhooka',
-    'Webhookowi',
-    'Webhookiem',
-    'Webhooku',
-    'Webhooków',
-    'Webhookom',
-    'Webhookami',
-    'Webhookach',
-  ],
-  [
-    'OpenAI-compatible endpoint',
-    'Endpoint zgodny z OpenAI',
-    'Endpointu zgodnego z OpenAI',
-    'Endpointowi zgodnemu z OpenAI',
-    'Endpointem zgodnym z OpenAI',
-    'Endpoincie zgodnym z OpenAI',
-  ],
+// Polish case endings (nominative, genitive, dative, accusative, instrumental, locative,
+// vocative) for both numbers, keyed by declension class. A final `t` becomes `c` before an
+// ending that starts with `i` (czat/czacie, poczta/poczcie, dokument/dokumencie).
+const polishEndings: Record<string, { singular: readonly string[]; plural: readonly string[] }> = {
+  kalendarz: {
+    singular: ['', 'a', 'owi', '', 'em', 'u', 'u'],
+    plural: ['e', 'y', 'om', 'e', 'ami', 'ach', 'e'],
+  },
+  dysk: {
+    singular: ['', 'u', 'owi', '', 'iem', 'u', 'u'],
+    plural: ['i', 'ów', 'om', 'i', 'ami', 'ach', 'i'],
+  },
+  dokument: {
+    singular: ['', 'u', 'owi', '', 'em', 'ie', 'ie'],
+    plural: ['y', 'ów', 'om', 'y', 'ami', 'ach', 'y'],
+  },
+  poczta: {
+    singular: ['a', 'y', 'ie', 'ę', 'ą', 'ie', 'o'],
+    plural: ['y', '', 'om', 'y', 'ami', 'ach', 'y'],
+  },
+  przypomnienie: {
+    singular: ['enie', 'enia', 'eniu', 'enie', 'eniem', 'eniu', 'enie'],
+    plural: ['enia', 'eń', 'eniom', 'enia', 'eniami', 'eniach', 'enia'],
+  },
+  czat: {
+    singular: ['', 'u', 'owi', '', 'em', 'ie', 'ie'],
+    plural: ['y', 'ów', 'om', 'y', 'ami', 'ach', 'y'],
+  },
+  webhook: {
+    singular: ['', 'a', 'owi', '', 'iem', 'u', 'u'],
+    plural: ['i', 'ów', 'om', 'i', 'ami', 'ach', 'i'],
+  },
+  endpoint: {
+    singular: ['', 'u', 'owi', '', 'em', 'ie', 'ie'],
+    plural: ['y', 'ów', 'om', 'y', 'ami', 'ach', 'y'],
+  },
+};
+const polishAdjectives = {
+  singular: ['y', 'ego', 'emu', 'y', 'ym', 'ym', 'y'],
+  plural: ['e', 'ych', 'ym', 'e', 'ymi', 'ych', 'e'],
+} as const;
+type PolishEntry = {
+  issue: string;
+  stems: readonly (readonly [stem: string, endings: string])[];
+  brand?: string;
+  brands?: readonly string[];
+  preposition?: string;
+  endpoint?: boolean;
+};
+const polishEntries: readonly PolishEntry[] = [
+  { issue: 'Google Calendar', stems: [['Kalendarz', 'kalendarz']], brand: 'Google' },
+  { issue: 'Apple Calendar', stems: [['Kalendarz', 'kalendarz']], brand: 'Apple' },
+  { issue: 'Apple Mail', stems: [['Poczt', 'poczta']], brand: 'Apple' },
+  {
+    issue: 'Google Drive and Docs',
+    stems: [
+      ['Dysk', 'dysk'],
+      ['Dokument', 'dokument'],
+    ],
+    brand: 'Google',
+  },
+  { issue: 'Apple Reminders', stems: [['Przypomni', 'przypomnienie']], brand: 'Apple' },
+  {
+    issue: 'Teams chat',
+    stems: [['Czat', 'czat']],
+    brands: ['Teams', 'Teamsach', 'Teamsem'],
+    preposition: ' w ',
+  },
+  { issue: 'Webhooks', stems: [['Webhook', 'webhook']] },
+  { issue: 'OpenAI-compatible endpoint', stems: [['Endpoint', 'endpoint']], endpoint: true },
+];
+const polishInflections: readonly (readonly [string, string])[] = polishEntries.flatMap((entry) =>
+  entry.stems.flatMap(([stem, endings]) =>
+    (['singular', 'plural'] as const).flatMap((number) =>
+      polishEndings[endings]![number].flatMap((ending, caseIndex) => {
+        const noun = `${ending.startsWith('i') ? stem.replace(/t$/u, 'c') : stem}${ending}`;
+        const phrases = entry.endpoint
+          ? [`${noun} zgodn${polishAdjectives[number][caseIndex]!} z OpenAI`]
+          : (entry.brands ?? [entry.brand ?? '']).map(
+              (brand) => `${noun}${brand ? `${entry.preposition ?? ' '}${brand}` : ''}`,
+            );
+        return phrases.map((phrase) => [phrase, entry.issue] as const);
+      }),
+    ),
+  ),
+);
+const polishRows: readonly (readonly [string, string])[] = [
+  ...new Map(
+    polishInflections.flatMap(([text, issue]) =>
+      [text, `${text}'s`].map((value) => [value, [value, issue] as const] as const),
+    ),
+  ).values(),
 ];
 const inflectionRows: readonly (readonly [string, string])[] = [
-  ...polishCases.flatMap(([issue, ...texts]) => texts.map((text) => [text, issue] as const)),
-  ['do Przypomnień Apple', 'Apple Reminders'],
-  ['w Przypomnieniach Apple', 'Apple Reminders'],
+  ['do Przypomnień Apple', 'Apple Reminders (unregistered form: przypomnień apple)'],
+  ['w Przypomnieniach Apple', 'Apple Reminders (unregistered form: przypomnieniach apple)'],
   ['Granolą', 'Granola (unregistered form: granolą)'],
   ['Otterem', 'Otter (unregistered form: otterem)'],
   ['Firefliesa', 'Fireflies (unregistered form: firefliesa)'],
@@ -281,6 +304,63 @@ it.each(inflectionRows)('catches the inflected name in %j as %j', (text, issue) 
     unshippedCatalogNames(text, catalog, () => false),
     text,
   ).toContain(issue);
+});
+
+const flaggedIssues = (text: string) => unshippedCatalogNames(text, catalog, () => false);
+const flaggedAs = (issues: readonly string[], name: string) =>
+  issues.some((issue) => issue === name || issue.startsWith(`${name} (unregistered form: `));
+
+it.each(polishRows)('catches the generated Polish form %j as %j', (text, issue) => {
+  const issues = flaggedIssues(text);
+  expect(flaggedAs(issues, issue), `${text}: ${issues.join(', ')}`).toBe(true);
+});
+
+const possessiveRows: readonly (readonly [string, string])[] = catalog.flatMap(
+  ({ name, polishName }) =>
+    [name, ...(polishName ? [polishName] : [])].map((text) => [`${text}'s`, name] as const),
+);
+it.each(possessiveRows)('catches the English possessive %j as %j', (text, issue) => {
+  const issues = flaggedIssues(text);
+  expect(flaggedAs(issues, issue), `${text}: ${issues.join(', ')}`).toBe(true);
+});
+
+const inflectedSentences: readonly (readonly [string, string])[] = [
+  ['do kalendarzy Google', 'Google Calendar'],
+  ['z kalendarzami Apple', 'Apple Calendar'],
+  ['kilka dysków Google', 'Google Drive and Docs'],
+  ['w dokumencie Google', 'Google Drive and Docs'],
+  ['przypomnienie Apple', 'Apple Reminders'],
+  ['do kilku czatów w Teams', 'Teams chat'],
+  ['do czatu w Teamsach', 'Teams chat'],
+  ['na czatach w Teamsach', 'Teams chat'],
+  ['Połącz swoje kalendarze Google.', 'Google Calendar'],
+];
+it.each(inflectedSentences)('detects the inflected name in %j as %j', (text, issue) => {
+  const issues = flaggedIssues(text);
+  expect(flaggedAs(issues, issue), `${text}: ${issues.join(', ')}`).toBe(true);
+});
+
+const ordinaryPolish = [
+  'Napisz na czacie.',
+  'Wyślij to do czatu zespołu.',
+  'Kalendarz na tym Macu',
+  'Dodaj do kalendarza',
+  'Zapisz na dysku i w dokumentach',
+  'poczta i dokumenty',
+  'Przypomnienia o spotkaniu',
+  'endpoint zgodny z API',
+  'Spotkanie w Teams',
+  'Rozmowa w Microsoft Teams',
+  'przypomnienie o spotkaniu',
+  'czat w zespole',
+];
+const matchVisible = visibleNameMatcher();
+it.each(ordinaryPolish)('does not flag ordinary Polish %j', (text) => {
+  expect(matchVisible(text), text).toEqual([]);
+  expect(
+    unshippedCatalogNames(text, catalog, () => true),
+    text,
+  ).toEqual([]);
 });
 
 it('preserves words across inline tags and keeps separate text boxes apart in exported HTML', () => {
