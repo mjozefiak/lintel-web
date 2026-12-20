@@ -8,7 +8,7 @@ const port = Number(process.env.E2E_PORT ?? 4173);
 // Set by the `csp` job of preview.yml to test a deployed preview; otherwise the tests serve `out/`.
 const deployed = process.env.E2E_BASE_URL;
 const baseURL = deployed || `http://127.0.0.1:${port}`;
-// WebKit and Firefox run a focused subset (layout, header, demos, the sound band and Hum's journey); `pnpm test:e2e:engines` turns them on.
+// WebKit and Firefox run a focused subset (layout, header, demos, the sound band, Hum's journey and every feature demo); `pnpm test:e2e:engines` turns them on.
 const engines = process.env.PW_ENGINES === 'all';
 
 /**
@@ -41,9 +41,13 @@ function builtDesign(): 'legacy' | 'v7' {
   return found;
 }
 const design = builtDesign();
+// The specs import the page registry, which lists the pages of the look this variable names (D1). Take it
+// from the export, so they test the pages that are there. The test workers inherit it.
+process.env.NEXT_PUBLIC_SITE_DESIGN = design === 'v7' ? 'v7' : '';
 const legacySpec = /legacy\.spec\.ts/;
 const legacySuite = /(legacy|smoke|a11y|demos|seo|nojs)\.spec\.ts/;
-const focused = design === 'legacy' ? legacySuite : /(layout|header|demos|band|journey)\.spec\.ts/;
+const focused =
+  design === 'legacy' ? legacySuite : /(layout|header|demos|band|journey|demo-[\w-]+)\.spec\.ts/;
 
 export default defineConfig({
   testDir: e2eTestDir,

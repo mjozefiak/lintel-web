@@ -506,8 +506,11 @@ describe('scripts/postbuild.mjs feed', () => {
   });
 
   function outDir() {
-    const dir = mkdtempSync(join(tmpdir(), 'lintel-feed-'));
-    dirs.push(dir);
+    // `out/` sits in a folder of its own: postbuild writes `.next/` next to it, and tests share tmpdir.
+    const parent = mkdtempSync(join(tmpdir(), 'lintel-feed-'));
+    dirs.push(parent);
+    const dir = join(parent, 'out');
+    mkdirSync(dir, { recursive: true });
     for (const path of sitePaths) {
       mkdirSync(join(dir, path), { recursive: true });
       writeFileSync(join(dir, path, 'index.html'), '<html><script>a()</script></html>');

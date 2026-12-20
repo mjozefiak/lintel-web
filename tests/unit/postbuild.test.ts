@@ -20,15 +20,21 @@ import {
   inlineScriptHashes,
   parseHeaders,
 } from '../../scripts/lib/headers.mjs';
-import { sitePaths } from '@/content/pages';
+import { locales, pagesOf, pathFor } from '@/content/pages';
 
 const script = new URL('../../scripts/postbuild.mjs', import.meta.url).pathname;
+/** The pages that a build with this look deploys. */
+const pathsOf = (design?: string) =>
+  pagesOf(design)
+    .filter(({ published }) => published)
+    .flatMap(({ id }) => locales.map((locale) => pathFor(locale, id)));
+const sitePaths = pathsOf();
 const dirs: string[] = [];
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-function fixture() {
+function fixture(paths = sitePaths) {
   // `out/` in a folder of its own: postbuild also writes `.next/fixtures/` next to it.
   const parent = mkdtempSync(join(tmpdir(), 'lintel-out-'));
   dirs.push(parent);
@@ -36,7 +42,7 @@ function fixture() {
   mkdirSync(dir);
   const page = (body: string) =>
     `<html><head><script>boot(1)</script></head><body>${body}<script type="application/ld+json">{}</script></body></html>`;
-  for (const path of sitePaths) {
+  for (const path of paths) {
     mkdirSync(join(dir, path), { recursive: true });
     writeFileSync(join(dir, path, 'index.html'), page(`<script>payload("${path}")</script>`));
   }
@@ -71,9 +77,11 @@ function manyPages(count: number) {
 /**
  * What the caller's shell must not leak into postbuild: the origin of the site and everything that
  * makes it look a release up. With GITHUB_REPO and RELEASE_STRICT set, a fixture without a release
- * selection fails (BC §3: variable names and meanings). A test that wants one passes it itself.
+ * selection fails (BC §3: variable names and meanings). A test that wants one passes it itself. CI runs
+ * these tests with the v7 flag set; here a build has the legacy look unless the test says otherwise.
  */
 const clean = {
+  NEXT_PUBLIC_SITE_DESIGN: '',
   SITE_LIVE: '',
   SITE_URL: '',
   GITHUB_REPO: '',
