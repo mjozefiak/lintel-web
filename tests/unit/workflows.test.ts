@@ -60,11 +60,12 @@ describe('ci workflow, the check the main ruleset requires', () => {
   });
 });
 
-/** The step with this `name:`, from its name to the next step or the end of the file. */
+/** The full step with this `name:`, including properties above the name. */
 function step(workflow: string, name: string): string {
-  const from = workflow.indexOf(`name: ${name}\n`);
-  expect(from, `step ${name}`).toBeGreaterThan(-1);
-  const to = workflow.indexOf('\n      - ', from);
+  const named = workflow.indexOf(`name: ${name}\n`);
+  expect(named, `step ${name}`).toBeGreaterThan(-1);
+  const from = workflow.lastIndexOf('\n      - ', named);
+  const to = workflow.indexOf('\n      - ', named);
   return workflow.slice(from, to === -1 ? undefined : to);
 }
 
@@ -155,6 +156,61 @@ describe('deploy workflow invariants', () => {
     expect(deploy).toContain(
       "group: ${{ github.ref == 'refs/heads/main' && 'deploy' || format('deploy-skip-{0}', github.run_id) }}",
     );
+  });
+});
+
+describe('launch and freshness workflows', () => {
+  it('checks launch in deploy after the site evidence tests and before the build', () => {
+    const guard = step(deploy, 'Check launch readiness');
+    expect(guard.split('\n')).toContain(
+      "      - if: env.CF_TOKEN_PRESENT == 'true' && vars.SITE_LIVE == '1'",
+    );
+    expect(guard.split('\n')).toContain('          GITHUB_TOKEN: ${{ github.token }}');
+    expect(guard).toContain('run: node scripts/launch-gate.mjs');
+    expect(guard).toContain('SITE_LIVE: ${{ vars.SITE_LIVE }}');
+    expect(guard).toContain('GITHUB_REPO: ${{ vars.RELEASE_REPO }}');
+    const evidence = step(deploy, 'Site evidence tests');
+    expect(evidence.split('\n')).toContain(
+      "      - if: env.CF_TOKEN_PRESENT == 'true' && vars.SITE_LIVE == '1'",
+    );
+    expect(evidence).toContain('pnpm exec playwright install --with-deps chromium');
+    expect(evidence).toContain('pnpm build');
+    expect(evidence).toContain('node scripts/site-evidence-grep.mjs');
+    expect(evidence).toContain('pnpm exec playwright test --grep "$pattern"');
+    expect(evidence).not.toContain('--project');
+    expect(evidence).toContain('SITE_LIVE: ${{ vars.SITE_LIVE }}');
+    expect(evidence).toContain("RELEASE_STRICT: '1'");
+    const buildIndex = deploy.indexOf('name: Build\n');
+    expect(deploy.indexOf(evidence)).toBeLessThan(deploy.indexOf(guard));
+    expect(deploy.indexOf(guard)).toBeLessThan(buildIndex);
+    expect(deploy).toMatch(/NOTARIZED: .*\n(.*\n)?\s+RELEASE_STRICT: '1'/);
+    expect(guard).not.toMatch(/^ +(?:- +)?continue-on-error\s*:/m);
+    expect(buildIndex).toBeLessThan(deploy.indexOf('wrangler@'));
+  });
+
+  it('checks launch in CI once, after the e2e report, and still before the cross-engine pass', () => {
+    const guard = step(ci, 'Check launch readiness');
+    expect(guard.split('\n')).toContain("      - if: vars.SITE_LIVE == '1'");
+    expect(guard.split('\n')).toContain('          GITHUB_TOKEN: ${{ github.token }}');
+    expect(guard).toContain('run: node scripts/launch-gate.mjs');
+    expect(guard).toContain('SITE_LIVE: ${{ vars.SITE_LIVE }}');
+    expect(guard).toContain('GITHUB_REPO: ${{ vars.RELEASE_REPO }}');
+    expect(ci.match(/run: node scripts\/launch-gate\.mjs/g)).toHaveLength(1);
+    expect(ci.indexOf('run: pnpm build')).toBeLessThan(ci.indexOf(guard));
+    expect(ci.indexOf('run: pnpm test:e2e\n')).toBeLessThan(ci.indexOf(guard));
+    expect(ci.match(/^ +- run: pnpm test:e2e\s*$/m)).not.toBeNull();
+    expect(ci.indexOf(guard)).toBeLessThan(ci.indexOf('pnpm test:e2e:engines'));
+  });
+
+  it('keeps overdue facts out of the deploy and reports them in their own workflow', () => {
+    const freshness = readFileSync('.github/workflows/freshness.yml', 'utf8');
+    expect(deploy).not.toContain('--freshness');
+    expect(ci).not.toContain('--freshness');
+    expect(freshness).toContain('schedule:');
+    expect(freshness).toContain('pull_request:');
+    expect(freshness).toContain("continue-on-error: ${{ github.event_name == 'pull_request' }}");
+    expect(freshness).toContain('run: node scripts/launch-gate.mjs --freshness');
+    expect(freshness).not.toContain('SITE_LIVE');
   });
 });
 

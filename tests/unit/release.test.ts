@@ -5,6 +5,7 @@ import { Install } from '@/components/sections/Install';
 import { en } from '@/content/en';
 import { pl } from '@/content/pl';
 import { fromSnapshot, megabytes, parseChecksum } from '@/lib/release';
+import { DEFAULT_APP_REPO } from '@/scripts/lib/app-repo.mjs';
 import { releasePages } from '../../scripts/lib/releases.mjs';
 import { buildRelease } from './helpers/selection';
 import { sparkleFeed } from './helpers/sparkle';
@@ -674,14 +675,14 @@ describe('helpers', () => {
 
   it('uses the verified beta for offline download data', () => {
     expect(fromSnapshot()).toEqual({
-      repo: 'mjozefiak/lintel',
+      repo: DEFAULT_APP_REPO,
       version: '0.1.0-beta.1',
       publishedAt: '2026-11-23T06:02:21Z',
-      dmgUrl: 'https://github.com/mjozefiak/lintel/releases/download/v0.1.0-beta.1/Lintel.dmg',
+      dmgUrl: `https://github.com/${DEFAULT_APP_REPO}/releases/download/v0.1.0-beta.1/Lintel.dmg`,
       dmgSizeBytes: 18_791_971,
       sha256: null,
       prerelease: true,
-      notesUrl: 'https://github.com/mjozefiak/lintel/releases/tag/v0.1.0-beta.1',
+      notesUrl: `https://github.com/${DEFAULT_APP_REPO}/releases/tag/v0.1.0-beta.1`,
       source: 'snapshot',
     });
   });

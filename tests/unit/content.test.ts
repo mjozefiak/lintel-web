@@ -1,5 +1,8 @@
+import { evidenceReferences } from '@/content/evidence';
+import * as demos from '@/content/demos';
+import { movedPageCopy } from '@/content/moved-page';
 import { describe, expect, it } from 'vitest';
-import { claims, launchBlockers, type Claim } from '@/content/claims';
+import { claims, launchBlockers, productClaims, type Claim } from '@/content/claims';
 import { en } from '@/content/en';
 import { facts, getFact } from '@/content/facts';
 import { pl } from '@/content/pl';
@@ -15,6 +18,13 @@ function resolve(root: unknown, path: string): unknown {
 }
 
 describe('facts', () => {
+  it('names 48 GB for local follow-ups, never the 32 GB threshold of the code', () => {
+    // L0 decision 2026-12-18 (PR #26), STAGES-PROPOSAL.md "Model na Macu": the page says 48 GB
+    // until a Mac with 32 GB passes a release test. 32 GB describes the app code only.
+    expect(getFact('local-follow-up-memory')).toMatchObject({ value: '48', unit: 'GB' });
+    expect(JSON.stringify([en, pl])).not.toMatch(/32[\s\u00A0\u202F]?GB/i);
+  });
+
   it('have an id, a value, a source and a measurement date', () => {
     for (const fact of facts) {
       expect(fact.id, 'id').not.toBe('');
@@ -42,7 +52,15 @@ describe('claims', () => {
   it('point at keys that exist in both locales', () => {
     for (const claim of claims) {
       for (const [name, messages] of Object.entries(catalogs)) {
-        expect(resolve(messages, claim.key), `${name}: ${claim.key}`).toBeDefined();
+        for (const key of claim.keys) {
+          expect(
+            resolve(
+              { ...messages, demos, movedPage: movedPageCopy[name as keyof typeof movedPageCopy] },
+              key,
+            ),
+            `${name}: ${key}`,
+          ).toBeDefined();
+        }
       }
     }
   });
@@ -50,16 +68,53 @@ describe('claims', () => {
   it('keep planned and assumption claims inside the FAQ or the privacy section', () => {
     const allowed = /^(faq|privacy)\./;
     for (const claim of claims.filter((c) => c.status === 'planned' || c.status === 'assumption')) {
-      expect(claim.key, `${claim.id} is ${claim.status}`).toMatch(allowed);
+      for (const key of claim.keys) expect(key, `${claim.id} is ${claim.status}`).toMatch(allowed);
     }
   });
 
-  it('lists what still blocks the launch (the Phase 3.1 gate must end empty)', () => {
-    const blockers: Claim[] = launchBlockers();
-    expect(blockers.every((c) => c.status !== 'shipped')).toBe(true);
-    expect(launchBlockers([{ id: 'x', key: 'hero.lead', source: 's', status: 'shipped' }])).toEqual(
-      [],
-    );
+  it('keeps the meeting claims unreleased until verifiedIn names a published app release', () => {
+    // L0 decision 2026-12-18 (PR #26): P10 in APP-LAUNCH-SCOPE.md is a pointer, not a verification.
+    for (const id of ['hero-notes', 'record', 'record-audio-deleted', 'record-points-checked']) {
+      const claim = claims.find((c) => c.id === id)!;
+      expect(claim.status === 'unreleased' || Boolean(claim.verifiedIn?.trim()), id).toBe(true);
+    }
+  });
+
+  it('needs a correctly formatted evidence reference for every shipped product claim', () => {
+    // L0 decision 2026-12-18 (PR #26), ADR 0005: shipped means in a published release and checked there.
+    // Mutation: delete `verifiedIn` from any shipped claim in content/claims.ts and this test fails.
+    // Catalogue claims follow the route and fact rules of the launch gate, so only product claims are listed.
+    const missing = productClaims
+      .filter((claim) => claim.status === 'shipped' && !evidenceReferences(claim.verifiedIn, claim))
+      .map((claim) => claim.id);
+    expect(missing).toEqual([]);
+  });
+
+  it('marks only claims about the site with subject: site', () => {
+    expect(
+      productClaims.filter((claim) => claim.subject === 'site').map((claim) => claim.id),
+    ).toEqual([
+      'discovery-brand',
+      'discovery-legal',
+      'discovery-navigation',
+      'site-no-trackers',
+      'site-motion',
+    ]);
+  });
+
+  it('blocks unshipped ordinary claims including coming', () => {
+    const base = { id: 'x', keys: [], source: 's' } satisfies Omit<Claim, 'status'>;
+    const statuses: Claim['status'][] = [
+      'shipped',
+      'unreleased',
+      'shipped-at-launch',
+      'planned',
+      'assumption',
+      'coming',
+    ];
+    expect(
+      launchBlockers(statuses.map((status) => ({ ...base, status }))).map((c) => c.status),
+    ).toEqual(['unreleased', 'shipped-at-launch', 'planned', 'assumption', 'coming']);
   });
 });
 
@@ -67,18 +122,14 @@ describe('copy about models and privacy', () => {
   // Cloud models for notes and dictation tidying exist since v0.1.0-beta.2 (CHANGELOG.md:16, :33).
   // The page may not go back to "only local models", "other models are planned" or "never".
   const faqItem = (index: number) =>
-    claims.filter((c) => c.key === 'faq.items' && c.items?.includes(index));
+    claims.filter((c) => c.keys.includes('faq.items') && c.items?.includes(index));
 
-  it('covers the audio and model-choice FAQ answers with an unreleased claim until the app is checked', () => {
+  it('covers the audio and model-choice FAQ answers with the unreleased cloud-models claim', () => {
     // ADR 0005: `shipped` needs someone to have checked the feature in the running app. The code and tests
     // on the tag are not that check, so the sentences stay on the page and only the launch is blocked.
     for (const index of [0, 3]) {
-      const covering = faqItem(index);
-      expect(covering.length, `faq item ${index} has no claim`).toBeGreaterThan(0);
-      for (const claim of covering) {
-        expect(claim.id, `item ${index}`).toBe('cloud-models');
-        expect(claim.status, `${claim.id} on item ${index}`).toBe('unreleased');
-      }
+      const cloudModels = faqItem(index).find(({ id }) => id === 'cloud-models');
+      expect(cloudModels?.status, `cloud-models on FAQ item ${index}`).toBe('unreleased');
     }
     expect(launchBlockers().map((c) => c.id)).toContain('cloud-models');
   });
@@ -185,8 +236,20 @@ describe('copy about models and privacy', () => {
     }
   });
 
+  it('does not call a claim shipped in a note when it is not', () => {
+    // `plugin-catalog` once said "the shipped claim `cloud-models`" while `cloud-models` is unreleased.
+    // Mutation: put that sentence back into the `plugin-catalog` note and this test fails.
+    for (const claim of claims) {
+      for (const [, id] of (claim.note ?? '').matchAll(/\bshipped claims? `([a-z0-9-]+)`/g)) {
+        const named = claims.find((c) => c.id === id);
+        expect(named, `${claim.id} names the unknown claim ${id}`).toBeDefined();
+        expect(named?.status, `${claim.id} calls ${id} shipped`).toBe('shipped');
+      }
+    }
+  });
+
   it('keeps the planned FAQ claim on the plugin catalog, not on models', () => {
-    const planned = claims.filter((c) => c.key === 'faq.items' && c.status === 'planned');
+    const planned = claims.filter((c) => c.keys.includes('faq.items') && c.status === 'planned');
     expect(planned.length).toBeGreaterThan(0);
     for (const claim of planned) {
       for (const index of claim.items ?? []) {
@@ -209,6 +272,29 @@ describe('copy about models and privacy', () => {
 });
 
 describe('copy limits', () => {
+  it('shows four stats in both locales, the last being the "0 uploads" default', () => {
+    // L0 decision 2026-12-19: the card stays while it is true by default (beta.2 tests, fact `uploads`).
+    // It goes in the step where the page advertises card actions or providers that send text (2.7).
+    for (const messages of Object.values(catalogs)) {
+      expect(messages.stats.map(({ fact }) => fact)).toEqual([
+        'meeting-length',
+        'audio-sources',
+        'retention-days',
+        'uploads',
+      ]);
+    }
+    expect(en.stats[3]).toMatchObject({ label: 'uploads' });
+    expect(pl.stats[3]).toMatchObject({ label: 'wysyłek' });
+  });
+
+  it('covers the "0 uploads" card with the same unreleased claim as the privacy card', () => {
+    const covering = claims.filter((c) => c.keys.includes('stats.3'));
+    expect(covering.map((c) => c.id)).toEqual(['local-first']);
+    expect(covering[0]?.status).toBe('unreleased');
+    expect(covering[0]?.keys).toContain('privacy.items.1');
+    expect(getFact('uploads').value).toBe('0');
+  });
+
   it('has a manifesto short enough for the generated per-word delays', () => {
     for (const [name, messages] of Object.entries(catalogs)) {
       expect(messages.manifesto.split(/\s+/).length, name).toBeLessThanOrEqual(90);

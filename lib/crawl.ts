@@ -1,6 +1,8 @@
 import type { MetadataRoute } from 'next';
+import type { EvidenceContext } from '@/content/evidence';
+import { shippedCatalogNames } from '@/content/claims';
 import { publishedPages } from '@/content/pages';
-import { locales } from '@/lib/i18n';
+import { getMessages, locales } from '@/lib/i18n';
 import { languageAlternates, pathFor } from '@/lib/seo';
 import { isLive, siteUrl } from '@/lib/site';
 
@@ -23,4 +25,20 @@ export function robotsConfig(env: Env): MetadataRoute.Robots {
   return isLive(env)
     ? { rules: { userAgent: '*', allow: '/' }, sitemap: `${siteUrl(env)}/sitemap.xml` }
     : { rules: { userAgent: '*', disallow: '/' } };
+}
+
+// Step 5.1 will publish this manifest for live exports.
+export function llmsText(site: string, verification?: EvidenceContext): string {
+  const names = shippedCatalogNames(undefined, verification);
+  const { nav, discovery } = getMessages('en');
+  const lines = [`# ${nav.brand}`, '', `> ${discovery.summary}`];
+  if (names.length)
+    lines.push('', `## ${discovery.supportedProducts}`, '', ...names.map((name) => `- ${name}`));
+  for (const locale of locales) {
+    lines.push('', `## ${getMessages(locale).discovery.language}`, '');
+    for (const page of publishedPages) {
+      lines.push(`- [${page.label[locale]}](${site}${pathFor(locale, page.id)})`);
+    }
+  }
+  return `${lines.join('\n')}\n`;
 }

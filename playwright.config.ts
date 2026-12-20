@@ -1,4 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
+import { currentCommit, siteEvidenceReport } from './scripts/lib/site-evidence.mjs';
+import { e2eTestDir, e2eTestMatch } from './scripts/lib/site-test-paths.mjs';
 
 const port = 4173;
 // Set by the `csp` job of preview.yml to test a deployed preview; otherwise the tests serve `out/`.
@@ -9,11 +11,18 @@ const engines = process.env.PW_ENGINES === 'all';
 const focused = /(layout|demos)\.spec\.ts/;
 
 export default defineConfig({
-  testDir: 'tests/e2e',
+  testDir: e2eTestDir,
+  testMatch: e2eTestMatch,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  metadata: { commit: currentCommit() ?? '' },
+  reporter: [
+    ...(process.env.CI
+      ? ([['github'], ['html', { open: 'never' }]] as const)
+      : ([['list']] as const)),
+    ['json', { outputFile: siteEvidenceReport }],
+  ],
   use: { baseURL, trace: 'retain-on-failure' },
   webServer: deployed
     ? undefined

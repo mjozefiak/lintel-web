@@ -2058,3 +2058,18 @@ body.review [data-assumption] {
 .legal section ~ p {
   margin-top: 20px;
 }
+
+.catalog-badge {
+  display: inline-block;
+  margin-inline-start: 0.5em;
+  padding: 0.125em 0.5em;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: var(--accent-text);
+  font-size: 0.75em;
+  font-weight: 600;
+}
+
+.catalog-badge[data-route='coming'] {
+  color: var(--secondary);
+}

@@ -12,10 +12,10 @@ Short names used below: **v7** is the accepted prototype (`docs/redesign/prototy
 
 - The site grows from 2 pages per language to **33 pages per language** (66 URLs), in the v7 design, with Polish slugs on Polish pages.
 - It stays a Next.js static export on Cloudflare Pages: no third-party requests, no cookies, no inline styles.
-- Every model, integration and automation named on the site has its own claim. `SITE_LIVE` cannot be switched on while any of them is unshipped.
-- The work is **48 steps** in six phases, pushed as one pull request per stage (grouping not decided yet). Every merge deploys a working `noindex` site.
+- Each of the 49 catalog names has its own claim and route badge. Launch requires the stage 1 names and routes. Later names carry a Coming badge.
+- The work is **48 steps** in six phases, grouped in 13 stage PRs (ALT-01 to ALT-13, Q10). Every merge deploys a working `noindex` site.
 - Two parts of today's setup do not survive 66 pages, which I confirmed by building them. The single CSP rule breaks at page 30, and one catch-all route sends every template's CSS and JS to every page. Both have a tested replacement below.
-- The launch date depends on the app. The app scope estimates 266 to 518 engineer-days for what the page promises.
+- The launch date depends on the app. Stage 1 is estimated at 154 to 290 engineer-days in the [stages proposal](../redesign/STAGES-PROPOSAL.md).
 
 ## Problem Statement
 
@@ -23,7 +23,7 @@ The live site describes an older product. It leads with a notes workspace, has o
 
 Three things make this more than a reskin:
 
-1. **The page promises more than the app does.** Only 2 of the 49 named products (Zoom and Microsoft Teams, as call capture) have all the code they need (app scope, "Result"). The site must be able to show the rest on previews and must not be able to launch with them.
+1. **The page promises more than the app does.** Zoom, Google Meet and Microsoft Teams already support capture. Stage 1 still requires a release check for capture and recording suggestions in Google Meet. The catalog shows a route badge for each name.
 2. **The technical base was sized for 4 pages.** See "Evidence from the scratch build".
 3. **URLs become permanent at launch.** Polish slugs, redirects and `hreflang` must be right before `SITE_LIVE`.
 
@@ -61,7 +61,7 @@ Three things make this more than a reskin:
 
 Differences between the old spec and reality that this spec settles:
 
-- The old spec is "local models only in v1", with the fact `uploads = 0` (`content/facts.ts:40`). Card actions and providers make that false, so the fact is retired in step 0.7.
+- The old spec is "local models only in v1", with the fact `uploads = 0` (`content/facts.ts:40`). The fact stays: on beta.2 it is true by default, because no provider is chosen until the user chooses one (`ProviderNotesTests.swift:27`, `ProviderSourceSettingsTests.swift:37`). It goes in step 2.7, where the page advertises card actions or providers as something that sends text, with the owner's consent (L0 decision of 2026-12-19).
 - `gatekeeper` says the app is not notarized. It is signed and notarized since beta.1 (app scope P10). The section that shows it goes in step 2.7 and the claim in step 2.7b. Until then the owner can hide the sentence by setting `NOTARIZED=1`.
 - `release.snapshot.json` still names the repository `mjozefiak/Pounce`. The releases are in `mjozefiak/lintel`. Step 0.10 fixes it.
 - BC §2 says "non-prerelease". Owner decision 4 changes that; step 0.2 carried the new text.
@@ -96,7 +96,7 @@ I tested the riskiest assumptions on 2026-12-12 in a throwaway copy of the repos
 | `'unsafe-inline'` or a CSP without script hashes       | Loosens a protected surface (BC §4)                                            |
 | `app/[locale]/vs/[slug]` next to `[locale]/porownania` | A static export then has to generate a placeholder page for the other language |
 | Shipping all 66 pages in one change                    | Cannot be reviewed, and hides regressions                                      |
-| Keeping unshipped names off the previews               | The owner decided to show them all (decision 6)                                |
+| Keeping unshipped names off the previews               | B1 keeps all names, each with a route badge (decision 6, updated by Q1 and Q2) |
 
 ## 📝 Delta
 
@@ -166,6 +166,12 @@ Frozen by: `tests/unit/headers.test.ts`, `tests/unit/postbuild.test.ts`, `tests/
 - WHEN a claim has this status and `SITE_LIVE` is unset THEN its text renders anywhere on the page.
 - WHEN a claim has this status THEN its text is absent from JSON-LD and from `llms.txt`.
 - WHEN a claim has this status and a production deploy has `SITE_LIVE=1` THEN the deploy stops before the upload and lists the claim.
+
+#### ADDED Requirement R26: B1 availability badges
+
+- WHEN a catalog name is presented as an option THEN it carries its Native, Via Zapier, Via webhook, Via endpoint or Coming badge in the current locale. A badge gives no date.
+- WHEN a claim is `coming` THEN it is absent from JSON-LD and `llms.txt`, and the claim status alone does not block launch.
+- WHEN a named stage 1 route or its required evidence is missing THEN the live deploy lists the gap and stops.
 
 #### ADDED Requirement R8: Time passing never stops a deploy
 
@@ -489,125 +495,152 @@ export type Page = {
 ### Claims
 
 ```ts
-export type ClaimStatus = 'shipped' | 'unreleased' | 'shipped-at-launch' | 'planned' | 'assumption';
+export type ClaimStatus =
+  'shipped' | 'unreleased' | 'shipped-at-launch' | 'planned' | 'assumption' | 'coming';
 
 export type Claim = {
   // existing fields, plus:
   keys: readonly string[]; // replaces `key`; empty until a page uses the claim
   catalogId?: string; // set for every named product
+  route?: CatalogRoute; // derived from the catalog
   scope?: string; // where to find the app work, for example 'APP-LAUNCH-SCOPE.md, Gmail'
-  verifiedIn?: string; // the release it was checked in; required for 'shipped' on a live build
+  subject?: 'site'; // what the claim is about; omitted means the app (see below)
+  statedBy?: 'file'; // for a fact directly stated by a tagged file
+  verifiedIn?: string; // a verified release or site evidence reference (ADR 0005)
 };
 ```
 
-| Status              | Meaning                                    | Where it may appear   | JSON-LD and `llms.txt` | Blocks `SITE_LIVE` |
-| ------------------- | ------------------------------------------ | --------------------- | ---------------------- | ------------------ |
-| `shipped`           | In a published release, betas included     | Anywhere              | Yes                    | No                 |
-| `unreleased`        | Built, not in a release yet                | Anywhere on a preview | No (today: yes)        | Yes                |
-| `shipped-at-launch` | Promised for launch, perhaps not built yet | Anywhere on a preview | No                     | Yes                |
-| `planned`           | Intended, no date                          | FAQ and privacy only  | No                     | Yes                |
-| `assumption`        | Believed, not confirmed                    | FAQ and privacy only  | No                     | Yes                |
+| Status              | Meaning                                                                  | Where it may appear          | JSON-LD and `llms.txt` | Blocks `SITE_LIVE` |
+| ------------------- | ------------------------------------------------------------------------ | ---------------------------- | ---------------------- | ------------------ |
+| `shipped`           | In a published release, betas included, and checked there (`verifiedIn`) | Anywhere                     | Yes                    | No                 |
+| `unreleased`        | Built, not in a release yet                                              | Anywhere on a preview        | No                     | Yes                |
+| `shipped-at-launch` | Promised for launch, perhaps not built yet                               | Anywhere on a preview        | No                     | Yes                |
+| `planned`           | Intended, no date                                                        | FAQ and privacy only         | No                     | Yes                |
+| `assumption`        | Believed, not confirmed                                                  | FAQ and privacy only         | No                     | Yes                |
+| `coming`            | Scheduled for a later stage                                              | Anywhere with a Coming badge | No                     | No                 |
 
-`shipped-at-launch` is the status SHAPE calls `gated`. `launchBlockers()` keeps its present rule that anything not `shipped` blocks. A claim becomes `shipped` when the feature is in a published release, betas included (decision 4), and someone has checked it there.
+`shipped-at-launch` is the status SHAPE calls `gated`. `launchBlockers()` permits `shipped` and the `coming` status of a matching catalog entry with a Coming route and badge. An ordinary claim with `coming` blocks launch. The launch gate validates `verifiedIn` for every shipped claim. An app claim starts with a published tag in the same repository as the download and uses one or more references.
 
-A claim may be registered before its copy exists, which today's test does not allow: it requires `key` to be in both languages. So `key` becomes a list that may be empty. The test checks every key that is listed, and the launch gate warns about a claim that no page uses.
+- `v0.1.0-beta.2 | test: Tests/Suite/FeatureTests.swift` cites a passing test on the tag that covers the whole claim.
+- `v0.1.0-beta.2 | manual: result-id` cites a matching dated PASS in the sole results region of [manual-trial.md](../launch/manual-trial.md).
+- `v0.1.0-beta.2 | file: LICENSE :: "MIT License"` cites an exact fragment on the tag for a fact directly stated by the file. The claim must have `statedBy: 'file'` and use only file references. Application behavior needs a test or a recorded manual run.
+- A claim about the site (`subject: 'site'`) cites `site | test: tests/e2e/smoke.spec.ts :: "sets no cookies [site-no-trackers]"` or `site | content: docs/example.md :: "exact excerpt"`. For a test, the gate reads the Playwright JSON report of the same commit: every test whose full title carries `[claim-id]` must have passed, with no skip, retry or expected failure; an empty or weak test is judged in review. For a content reference, the verifier checks the excerpt immediately after a claim marker. Record the deployed commit and passing CI in the PR as required by ADR 0005.
 
-**Retired in step 2.7b**, after the old home is gone: `manifesto` and `correct` (old copy), `gatekeeper` (the app is notarized), `other-models` (replaced by one claim per model). The fact `uploads` goes in step 0.7.
+The preview omits `FAQPage` until at least one answer has verified shipped claims.
+
+A claim can be registered before its copy exists. The test checks every listed key in both languages. The launch gate warns about unused product claims. Catalog claims are linked through their catalog id.
+
+**Retired in step 2.7b**, after the old home is gone: `manifesto` and `correct` (old copy), `gatekeeper` (the app is notarized), `other-models` (replaced by one claim per model). The fact `uploads` stays while it is true by default on beta.2 (tests above); it goes in step 2.7, where the page advertises card actions or providers as something that sends text, with the owner's consent.
 
 ### Product claims
 
-Starting statuses for step 0.7. "Shipped" means in the beta (decision 4). Each still needs a check on the release, recorded in `verifiedIn`, before launch. Evidence is in the app scope, section 8, unless noted.
+The step 0.7 status table reflects the final PR #26 evidence review of the published `v0.1.0-beta.2` tag. The separate system, processor and license facts are `shipped`. The FAQ claims `requirements` and `free-mit` need evidence for their additional promises. `files` still needs the filenames-only test on a published tag, and `encrypted-at-rest` needs a concrete test or recorded result. See Linear LIN-121 and [the manual checks](../launch/manual-checks-before-launch.md). The offline gate has 126 blockers. With publication and the three file facts confirmed it has 123.
 
-| Claim id                                                                 | Starting status     | Why                                                                                                                              |
-| ------------------------------------------------------------------------ | ------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `hero-notes`, `record`, `record-audio-deleted`, `encrypted-at-rest`      | `shipped`           | In the beta (P10)                                                                                                                |
-| `no-bot`, `languages`, `consent-reminder`                                | `shipped`           | In the beta (P10)                                                                                                                |
-| `speakers`                                                               | `shipped`           | In the beta. Default labels are Polish in every language until P6 is fixed                                                       |
-| `dictate`, `tidy-up`                                                     | `shipped`           | In the beta. Only the Standard and Light levels are offered, and the page names no other (app scope P8 is not needed for launch) |
-| `files`, `clipboard`                                                     | `shipped`           | In the beta as add-ons, off on a new install                                                                                     |
-| `local-first`                                                            | `shipped`           | True with "by default"; check again when providers and actions ship                                                              |
-| `no-account`, `free-mit`, `requirements`                                 | `shipped`           | P10; the MIT licence file; the app's README                                                                                      |
-| `network-housekeeping`                                                   | `shipped`           | Model downloads, the download of an update, and an update check the app asks about once (app `CHANGELOG.md:79`)                  |
-| `actions-prepare`, `actions-evidence`, `actions-approve`, `actions-undo` | `shipped-at-launch` | Nothing is built yet (P1 to P3)                                                                                                  |
-| `writer-choice`                                                          | `shipped-at-launch` | Two writers today; complete with app scope F9                                                                                    |
-| `suggest-recording`                                                      | `shipped-at-launch` | Works for call apps, not for calls in a browser (app scope, Google Meet)                                                         |
-| `site-no-trackers`, `site-motion`                                        | `shipped`           | About the site; the tests for R5 and R15 prove them                                                                              |
-| `competitor-registry`                                                    | `unreleased`        | Becomes `shipped` in step 4.1                                                                                                    |
-| `legal-placeholder`                                                      | `unreleased`        | Until the owner completes the legal page (Q10)                                                                                   |
-| `no-telemetry`                                                           | `assumption`        | Until the owner confirms it (Q9)                                                                                                 |
+| Claim id                                                                 | Starting status     | Why                                                                                                                                                                                                                              |
+| ------------------------------------------------------------------------ | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hero-notes`, `record`, `record-audio-deleted`                           | `unreleased`        | In the beta (P10), not checked there; check 8 (and 2 for `record`). `record-audio-deleted` also needs the text to say transcript, not notes                                                                                      |
+| `record-points-checked`                                                  | `unreleased`        | The Record demo says every point is checked against the recording; check 8 verifies that every point matches the recording (not yet run).                                                                                        |
+| `encrypted-at-rest`                                                      | `unreleased`        | Cite a tagged test or recorded manual result that covers the claimed storage paths (LIN-121).                                                                                                                                    |
+| `no-bot`, `languages`                                                    | `unreleased`        | In the beta (P10), needs a run (checks 2 and 5)                                                                                                                                                                                  |
+| `consent-reminder`                                                       | `unreleased`        | Code and tests on `v0.1.0-beta.2`, but the HUD in them is a stand-in (`rig.hud`): the reminder has not been seen in the app (check 3). The sentence stays on the page; only the launch is blocked                                |
+| `speakers`                                                               | `unreleased`        | In the beta, needs a run (check 4). Default labels are Polish in every language until P6 is fixed; tracks over 90 minutes are not split                                                                                          |
+| `dictate`                                                                | `unreleased`        | Partial on the tag: tidy-up is off by default. PR #27 reworded the page (no "every dictation"); pasting by hand is still to be tried (check 6)                                                                                   |
+| `tidy-up`                                                                | `unreleased`        | Levels and Light have tests on `v0.1.0-beta.2`, but "take out the false starts" is Standard, which needs a model, and the real-model tests are off in CI (check 6). Only Standard and Light are offered; the page names no other |
+| `files`                                                                  | `unreleased`        | lintel#505 passed against the tag’s sources. The filenames-only test file is absent from the published tag. Cite a release containing it with tests for FSEvents and folder browsing, or record check 15.                        |
+| `clipboard`                                                              | `unreleased`        | Add-on, off on a new install. PR #27 softened "never saved" to what is skipped; a password from a manager and from its extension is still to be tried (check 7)                                                                  |
+| `local-first`                                                            | `unreleased`        | True with "by default". PR #27 rewrote the card (a cloud model is the user's choice); a network check without Claude chosen is still missing (check 9)                                                                           |
+| `gatekeeper`                                                             | `unreleased`        | The tag is signed and notarized, so the claim is false; retired in step 2.7b                                                                                                                                                     |
+| `no-account`                                                             | `unreleased`        | No account code on the tag, no clean first run yet (check 1)                                                                                                                                                                     |
+| `free-mit`                                                               | `unreleased`        | The FAQ needs evidence of a free download and no account or subscription in addition to the license.                                                                                                                             |
+| `license-mit`                                                            | `shipped`           | The tagged LICENSE directly states MIT.                                                                                                                                                                                          |
+| `download-price`                                                         | `unreleased`        | The tagged LICENSE grants permissions to recipients of a copy. Evidence of a zero price for obtaining the installer is still needed.                                                                                             |
+| `requirements`                                                           | `unreleased`        | The FAQ explains the rationale for the OS and architecture. The platform facts alone cover only the requirements themselves.                                                                                                     |
+| `requirements-system`                                                    | `shipped`           | The tagged `Package.swift` and `Resources/Info.plist` establish macOS 26.                                                                                                                                                        |
+| `requirements-processor`                                                 | `shipped`           | The tagged release packaging script builds the app for `arm64`.                                                                                                                                                                  |
+| `network-housekeeping`                                                   | `unreleased`        | Download hosts have tests; "if you allow it" rests on Sparkle asking first, and the tests read only the plist keys (app `CHANGELOG.md:79`); check 9                                                                              |
+| `actions-prepare`, `actions-evidence`, `actions-approve`, `actions-undo` | `shipped-at-launch` | Nothing is built yet (P1 to P3)                                                                                                                                                                                                  |
+| `writer-choice`                                                          | `shipped-at-launch` | Two writers today; complete with app scope F9                                                                                                                                                                                    |
+| `suggest-recording`                                                      | `shipped-at-launch` | Stage 1 includes the Google Meet recording suggestion (#264, Q8)                                                                                                                                                                 |
+| `site-no-trackers`, `site-motion`                                        | `unreleased`        | Cite exact included tests in `verifiedIn` and record deployment and green CI in the PR. Trackers await check 10 on the deployed site. Motion awaits step 06c.                                                                    |
+| `competitor-registry`                                                    | `unreleased`        | Becomes `shipped` in step 4.1                                                                                                                                                                                                    |
+| `legal-placeholder`                                                      | `unreleased`        | Until the owner completes the legal page (Q10)                                                                                                                                                                                   |
+| `no-telemetry`                                                           | `assumption`        | Until the owner confirms it (Q9)                                                                                                                                                                                                 |
 
 ### Catalog: 49 names, 49 claims
 
-Starting statuses follow the app scope, not the prototype. No model starts as `shipped`, not even llama.cpp or Claude: the page says each one also finds follow-ups, and none does yet.
+Routes and stages follow [STAGES-PROPOSAL.md, section A and Q1–Q10](../redesign/STAGES-PROPOSAL.md). The stage column is the target for native support. Zapier, webhook and endpoint routes cover names from stage 1. The capture claims for Zoom, Google Meet and Microsoft Teams start as `shipped-at-launch` until each has a recorded check in a published release. The separate Meet recording suggestion remains a stage 1 blocker.
 
-| Name                       | Claim id                            | Starting status     | App today                                                      |
-| -------------------------- | ----------------------------------- | ------------------- | -------------------------------------------------------------- |
-| llama.cpp                  | `writer-llama-cpp`                  | `shipped-at-launch` | Writes notes and dictation; no follow-ups                      |
-| Ollama                     | `writer-ollama`                     | `shipped-at-launch` | Dictation only                                                 |
-| LM Studio                  | `writer-lm-studio`                  | `shipped-at-launch` | Dictation only                                                 |
-| MLX                        | `writer-mlx`                        | `shipped-at-launch` | Not built                                                      |
-| Claude                     | `writer-claude`                     | `shipped-at-launch` | Writes notes and dictation; no follow-ups                      |
-| ChatGPT                    | `writer-chatgpt`                    | `shipped-at-launch` | Not built                                                      |
-| OpenCode                   | `writer-opencode`                   | `shipped-at-launch` | Not built                                                      |
-| Google Gemini              | `writer-gemini`                     | `shipped-at-launch` | Not built                                                      |
-| Mistral                    | `writer-mistral`                    | `shipped-at-launch` | Not built                                                      |
-| xAI Grok                   | `writer-grok`                       | `shipped-at-launch` | Not built                                                      |
-| DeepSeek                   | `writer-deepseek`                   | `shipped-at-launch` | Not built                                                      |
-| Groq                       | `writer-groq`                       | `shipped-at-launch` | Not built                                                      |
-| OpenRouter                 | `writer-openrouter`                 | `shipped-at-launch` | Not built                                                      |
-| Perplexity                 | `writer-perplexity`                 | `shipped-at-launch` | Not built                                                      |
-| Azure OpenAI               | `writer-azure-openai`               | `shipped-at-launch` | Not built                                                      |
-| AWS Bedrock                | `writer-aws-bedrock`                | `shipped-at-launch` | Not built                                                      |
-| OpenAI-compatible endpoint | `writer-endpoint`                   | `shipped-at-launch` | Dictation only, servers on this Mac only                       |
-| Zoom                       | `capture-zoom`                      | `shipped`           | Capture works; release check left                              |
-| Google Meet                | `capture-google-meet`               | `shipped-at-launch` | Capture works; the app does not suggest recording in a browser |
-| Microsoft Teams            | `capture-microsoft-teams`           | `shipped`           | Capture works; release check left                              |
-| Gmail                      | `actions-connector-gmail`           | `shipped-at-launch` | Not built                                                      |
-| Google Calendar            | `actions-connector-google-calendar` | `shipped-at-launch` | Not built                                                      |
-| Outlook                    | `actions-connector-microsoft`       | `shipped-at-launch` | Not built                                                      |
-| Apple Calendar             | `actions-connector-calendar-mac`    | `shipped-at-launch` | Not built                                                      |
-| Apple Mail                 | `actions-connector-mail-draft`      | `shipped-at-launch` | Not built                                                      |
-| Linear                     | `actions-connector-linear`          | `shipped-at-launch` | Not built                                                      |
-| Jira                       | `actions-connector-jira`            | `shipped-at-launch` | Not built                                                      |
-| Asana                      | `actions-connector-asana`           | `shipped-at-launch` | Not built                                                      |
-| HubSpot                    | `actions-connector-hubspot`         | `shipped-at-launch` | Not built                                                      |
-| Salesforce                 | `actions-connector-salesforce`      | `shipped-at-launch` | Not built                                                      |
-| Slack                      | `actions-connector-slack`           | `shipped-at-launch` | Not built                                                      |
-| Notion                     | `actions-connector-notion`          | `shipped-at-launch` | Not built                                                      |
-| Zapier                     | `actions-connector-zapier`          | `shipped-at-launch` | Not built                                                      |
-| Make                       | `actions-connector-make`            | `shipped-at-launch` | Not built                                                      |
-| n8n                        | `actions-connector-n8n`             | `shipped-at-launch` | Not built                                                      |
-| Webhooks                   | `actions-connector-webhook`         | `shipped-at-launch` | Not built                                                      |
-| MCP                        | `actions-connector-mcp`             | `shipped-at-launch` | Not built                                                      |
-| ClickUp                    | `actions-connector-clickup`         | `shipped-at-launch` | Not built                                                      |
-| Google Drive and Docs      | `actions-connector-google-drive`    | `shipped-at-launch` | Not built                                                      |
-| Trello                     | `actions-connector-trello`          | `shipped-at-launch` | Not built                                                      |
-| Monday                     | `actions-connector-monday`          | `shipped-at-launch` | Not built                                                      |
-| Todoist                    | `actions-connector-todoist`         | `shipped-at-launch` | Not built                                                      |
-| Apple Reminders            | `actions-connector-apple-reminders` | `shipped-at-launch` | Not built                                                      |
-| Things                     | `actions-connector-things`          | `shipped-at-launch` | Not built                                                      |
-| Obsidian                   | `actions-connector-obsidian`        | `shipped-at-launch` | Not built                                                      |
-| Discord                    | `actions-connector-discord`         | `shipped-at-launch` | Not built                                                      |
-| Teams chat                 | `actions-connector-teams-chat`      | `shipped-at-launch` | Not built                                                      |
-| Pipedrive                  | `actions-connector-pipedrive`       | `shipped-at-launch` | Not built                                                      |
-| GitHub                     | `actions-connector-github`          | `shipped-at-launch` | Not built                                                      |
+| Name                       | Claim id                            | Stage | Route      | Starting status         | App today or decision                                                                                |
+| -------------------------- | ----------------------------------- | ----- | ---------- | ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| llama.cpp                  | `writer-llama-cpp`                  | 1     | `native`   | shipped-at-launch       | Writes notes and dictation; no follow-ups                                                            |
+| Ollama                     | `writer-ollama`                     | 1     | `native`   | shipped-at-launch       | Dictation only                                                                                       |
+| LM Studio                  | `writer-lm-studio`                  | 1     | `native`   | shipped-at-launch       | Dictation only                                                                                       |
+| MLX                        | `writer-mlx`                        | 3     | `coming`   | coming                  | Not built                                                                                            |
+| Claude                     | `writer-claude`                     | 1     | `native`   | shipped-at-launch       | Signed-in user-owned CLI works for notes and dictation. API key and follow-ups ship in stage 1 (Q7). |
+| ChatGPT                    | `writer-chatgpt`                    | 2     | `endpoint` | Derived (pending route) | Not built                                                                                            |
+| OpenCode                   | `writer-opencode`                   | 2     | `coming`   | coming                  | Not built                                                                                            |
+| Google Gemini              | `writer-gemini`                     | 2     | `endpoint` | Derived (pending route) | Not built                                                                                            |
+| Mistral                    | `writer-mistral`                    | 2     | `coming`   | coming                  | Not built                                                                                            |
+| xAI Grok                   | `writer-grok`                       | 2     | `coming`   | coming                  | Not built                                                                                            |
+| DeepSeek                   | `writer-deepseek`                   | 2     | `coming`   | coming                  | Not built                                                                                            |
+| Groq                       | `writer-groq`                       | 2     | `endpoint` | Derived (pending route) | Not built                                                                                            |
+| OpenRouter                 | `writer-openrouter`                 | 2     | `endpoint` | Derived (pending route) | Not built                                                                                            |
+| Perplexity                 | `writer-perplexity`                 | 3     | `coming`   | coming                  | Not built                                                                                            |
+| Azure OpenAI               | `writer-azure-openai`               | 2     | `coming`   | coming                  | Not built                                                                                            |
+| AWS Bedrock                | `writer-aws-bedrock`                | 2     | `endpoint` | Derived (pending route) | Not built                                                                                            |
+| OpenAI-compatible endpoint | `writer-endpoint`                   | 1     | `native`   | shipped-at-launch       | Dictation only, servers on this Mac only                                                             |
+| Zoom                       | `capture-zoom`                      | 1     | `native`   | shipped-at-launch       | Capture works; release check left                                                                    |
+| Google Meet                | `capture-google-meet`               | 1     | `native`   | shipped-at-launch       | Capture works. The separate recording suggestion must ship in stage 1 (Q8).                          |
+| Microsoft Teams            | `capture-microsoft-teams`           | 1     | `native`   | shipped-at-launch       | Capture works; release check left                                                                    |
+| Gmail                      | `actions-connector-gmail`           | 1     | `native`   | shipped-at-launch       | Not built                                                                                            |
+| Google Calendar            | `actions-connector-google-calendar` | 1     | `native`   | shipped-at-launch       | Not built                                                                                            |
+| Outlook                    | `actions-connector-microsoft`       | 2     | `zapier`   | Derived (pending route) | Not built                                                                                            |
+| Apple Calendar             | `actions-connector-calendar-mac`    | 1     | `native`   | shipped-at-launch       | Not built                                                                                            |
+| Apple Mail                 | `actions-connector-mail-draft`      | 1     | `native`   | shipped-at-launch       | Not built                                                                                            |
+| Linear                     | `actions-connector-linear`          | 1     | `native`   | shipped-at-launch       | Not built                                                                                            |
+| Jira                       | `actions-connector-jira`            | 1     | `native`   | shipped-at-launch       | Jira Cloud in stage 1. Jira Data Center in stage 2 (Q4).                                             |
+| Asana                      | `actions-connector-asana`           | 2     | `zapier`   | Derived (pending route) | Not built                                                                                            |
+| HubSpot                    | `actions-connector-hubspot`         | 3     | `zapier`   | Derived (pending route) | Not built                                                                                            |
+| Salesforce                 | `actions-connector-salesforce`      | 3     | `zapier`   | Derived (pending route) | Not built                                                                                            |
+| Slack                      | `actions-connector-slack`           | 2     | `zapier`   | Derived (pending route) | Managed Zapier in stage 1. Native Slack in stage 2 (Q5).                                             |
+| Notion                     | `actions-connector-notion`          | 2     | `zapier`   | Derived (pending route) | Not built                                                                                            |
+| Zapier                     | `actions-connector-zapier`          | 1     | `native`   | shipped-at-launch       | Managed mode in stage 1. Suggestions in stage 2 (Q6).                                                |
+| Make                       | `actions-connector-make`            | 2     | `webhook`  | Derived (pending route) | Not built                                                                                            |
+| n8n                        | `actions-connector-n8n`             | 2     | `webhook`  | Derived (pending route) | Not built                                                                                            |
+| Webhooks                   | `actions-connector-webhook`         | 1     | `native`   | shipped-at-launch       | Not built                                                                                            |
+| MCP                        | `actions-connector-mcp`             | 2     | `coming`   | coming                  | Not built                                                                                            |
+| ClickUp                    | `actions-connector-clickup`         | 2     | `zapier`   | Derived (pending route) | Not built                                                                                            |
+| Google Drive and Docs      | `actions-connector-google-drive`    | 2     | `zapier`   | Derived (pending route) | Not built                                                                                            |
+| Trello                     | `actions-connector-trello`          | 3     | `zapier`   | Derived (pending route) | Not built                                                                                            |
+| Monday                     | `actions-connector-monday`          | 3     | `zapier`   | Derived (pending route) | Not built                                                                                            |
+| Todoist                    | `actions-connector-todoist`         | 2     | `zapier`   | Derived (pending route) | Not built                                                                                            |
+| Apple Reminders            | `actions-connector-apple-reminders` | 1     | `native`   | shipped-at-launch       | Not built                                                                                            |
+| Things                     | `actions-connector-things`          | 2     | `coming`   | coming                  | Not built                                                                                            |
+| Obsidian                   | `actions-connector-obsidian`        | 2     | `coming`   | coming                  | Not built                                                                                            |
+| Discord                    | `actions-connector-discord`         | 3     | `zapier`   | Derived (pending route) | Not built                                                                                            |
+| Teams chat                 | `actions-connector-teams-chat`      | 3     | `zapier`   | Derived (pending route) | Not built                                                                                            |
+| Pipedrive                  | `actions-connector-pipedrive`       | 3     | `zapier`   | Derived (pending route) | Not built                                                                                            |
+| GitHub                     | `actions-connector-github`          | 3     | `zapier`   | Derived (pending route) | Not built                                                                                            |
+
+Gmail and Google Calendar share one route setting. If Google verification misses launch, change it from `native` to `zapier`. Google has received no submission yet. The agent prepares the instructions, and the owner submits once the home and reviewed privacy page are live.
 
 The ids are the ones the copy deck uses (`docs/redesign/copy/home.en.md`), with two exceptions, five ids in all. The deck tags Gmail and Google Calendar with the shared `actions-connector-google`, and they ship separately, so each has its own id here. It tags the three call apps only with `record` and `no-bot`, and here they are `capture-zoom`, `capture-google-meet` and `capture-microsoft-teams`. Step 0.7 updates those tags in both decks.
 
 The catalog keeps the prototype's fields (logo, description, group). The texts are the copy deck's, except where the app scope shows that they are wrong. **Step 0.7 settles the model texts, because it is the first to publish them in code**, and updates both decks:
 
-- **Gemini.** "Through your own Google account" is wrong: Google's terms do not allow that sign-in in another app (app scope, Google Gemini). The text becomes "With your own Gemini API key." and „Z Twoim własnym kluczem API Gemini.”
+- **Claude.** “Through your own Claude account” uses the existing signed-in `claude` CLI installed by the user. An Anthropic API key is also supported in stage 1. Launch has no Anthropic approval dependency (Q7).
+- **ChatGPT and Gemini.** The first route is the user’s OpenAI or Gemini API key through an OpenAI-compatible endpoint. The signed-in Codex CLI route is stage 2.
 - **Group title.** "Your account or API key", „Twoje konto lub klucz API”. This is the default of Q4; the owner can change it.
 - **Also to revise:** `faq.models.a` lists Google Gemini under "Through your own account", and `models.where.cloud` says the transcript goes "through your own account".
-- **32 GB.** The note that local follow-ups need 32 GB is one line beside the built-in model (app scope Q3). Step 2.5 shows it.
+- **48 GB.** The page names 48 GB for local follow-ups until a Mac with 32 GB passes a release test. Use the `local-follow-up-memory` fact beside the built-in model. Step 2.5 shows it.
 
-**Decision 6 overrides the prototype's own notes.** `catalog.mjs` says Notion is "planned only as a Zapier suggestion" and n8n "only through the webhook". Both now need a native connector before their claim can be `shipped`.
+**Release evidence (Q9).** A routed claim derives its status from its shipped route and a dated vendor fact for the same name and route. For Zapier, record one managed run and cite the individual Zapier app listings. For endpoints, cite the vendor’s compatible API and record one run per provider. Make and n8n use their webhook documentation and the verified Webhooks release.
 
 ### Facts and platform numbers
 
-`audio-sources`, `panel-open`, `file-search` and `memory` stay. `meeting-length` and `retention-days` stay on the old home until step 2.7, leave the registry in step 2.7b if no page uses them, and are checked against the release before a new page uses them. `uploads` is retired.
+`audio-sources`, `panel-open`, `file-search` and `memory` stay. `meeting-length` and `retention-days` stay on the old home until step 2.7, leave the registry in step 2.7b if no page uses them, and are checked against the release before a new page uses them. `uploads` stays on the old home while it is true by default, and goes in step 2.7 with the owner's consent.
 
-`zapier-apps` (10,000+), `make-apps` (3,500+) and `n8n-integrations` (2,000+) become facts with their source pages and `measuredOn: 2026-12-12`. They describe those platforms, never Lintel. Step 5.4 measures them again.
+`zapier-apps` (10,000+), `make-apps` (3,500+) and `n8n-integrations` (2,000+) become facts with their source pages and `measuredOn: 2026-12-12`. They describe those platforms, never Lintel. Step 5.4 measures them again. A routed product has a separate fact for the capability of its selected route, with the vendor source and `measuredOn`.
 
 ### Competitors
 
@@ -686,7 +719,7 @@ export type ChangelogEntry = { version: string; date: string; beta: boolean; blo
 | FAQ                                  | `BreadcrumbList`, `FAQPage`                                                   |
 | Hub, docs, changelog, privacy, legal | `BreadcrumbList`                                                              |
 
-No ratings, reviews or competitor markup. An answer that depends on an unshipped claim stays on the page but is left out of the JSON-LD.
+No ratings, reviews or competitor markup. FAQ answers appear on the page. JSON-LD includes only answers whose covering claims are all shipped and verified. A template emits `FAQPage` only when at least one answer qualifies.
 
 ### `llms.txt`
 
@@ -799,8 +832,8 @@ Sections follow v7 in order. Copy comes from `docs/redesign/copy/home.{en,pl}.md
 ### Models
 
 1. Title and answer: you choose who writes the notes.
-2. The model picker from home, with all 17 names.
-3. One block per group: what runs where, what you need, what is sent. On this Mac nothing is sent. With an account or your own endpoint, the transcript is.
+2. The model picker from home, with all 17 names and one route badge per name.
+3. One block per group: what runs where, what you need, what is sent. On this Mac nothing is sent. With an account, API key or your own endpoint, the transcript goes to the chosen provider or host.
 4. How to set it up, with a link to Docs.
 5. FAQ: which Macs can run the built-in model, whether you can change your mind, what a provider sees.
 
@@ -809,10 +842,10 @@ Claims: `writer-choice` and every `writer-*` name. Without JavaScript the list i
 ### Integrations
 
 1. Title and answer: follow-ups land where you work, after your click.
-2. "Records your calls, no bot": Zoom, Google Meet, Microsoft Teams, described as capture.
-3. "Your follow-ups": the 12 cards, each with one line on what it creates.
-4. "Automations": five, with the platform counts attributed to the platforms.
-5. "Also": 12 names as text.
+2. "Records your calls, no bot": Zoom, Google Meet, Microsoft Teams, described as capture, each with a badge.
+3. "Your follow-ups": the 12 cards with their route badges. For Zapier the action depends on what the user configured.
+4. "Automations": five names with route badges. Make and n8n show Via webhook, and MCP shows Coming. Attribute platform counts to the platforms.
+5. "Also": 12 names with route badges.
 6. What a connected app receives, and how to disconnect it.
 7. FAQ.
 8. A link to the trademark note on the legal page.
@@ -827,17 +860,19 @@ Sober page, no Hum in the content.
 2. What stays on this Mac, and for how long.
 3. **What can leave, and when**, as a real table:
 
-   | What                                                   | Where it goes                         | When                                       | Claim                       |
-   | ------------------------------------------------------ | ------------------------------------- | ------------------------------------------ | --------------------------- |
-   | The transcript                                         | The provider you chose                | After you choose one in Settings           | `writer-choice`             |
-   | The fields on a card                                   | The app you connected                 | After you click                            | `actions-approve`           |
-   | Card fields, meeting title and date, quote and speaker | Your automation                       | After you click                            | `actions-connector-webhook` |
-   | Dictated text, never the sound                         | The provider you chose for tidying up | After you choose one in Settings           | `writer-choice`             |
-   | A model download                                       | The download server                   | When you install a model                   | `network-housekeeping`      |
-   | An update check                                        | `lintelapp.com`                       | Only after you allow it; the app asks once | `network-housekeeping`      |
-   | The download of an update                              | GitHub (`github.com`)                 | When you install an update                 | `network-housekeeping`      |
+   | What                                                   | Where it goes                         | When                                                                                    | Claim                       |
+   | ------------------------------------------------------ | ------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------- |
+   | The transcript                                         | The provider you chose                | After you choose one in Settings                                                        | `writer-choice`             |
+   | The fields on a card                                   | The app you connected                 | After you click                                                                         | `actions-approve`           |
+   | Fields for the configured action                       | Zapier and the connected service      | When you approve the managed card. Zapier applies its default account and locked fields | `actions-connector-zapier`  |
+   | The transcript                                         | The OpenAI-compatible host you set    | When you choose your endpoint as the writer                                             | `writer-endpoint`           |
+   | Card fields, meeting title and date, quote and speaker | Your automation                       | After you click                                                                         | `actions-connector-webhook` |
+   | Dictated text, never the sound                         | The provider you chose for tidying up | After you choose one in Settings                                                        | `writer-choice`             |
+   | A model download                                       | The download server                   | When you install a model                                                                | `network-housekeeping`      |
+   | An update check                                        | `lintelapp.com`                       | Only after you allow it; the app asks once                                              | `network-housekeeping`      |
+   | The download of an update                              | GitHub (`github.com`)                 | When you install an update                                                              | `network-housekeeping`      |
 
-4. What Lintel does not do: no account, no bot, nothing sent by itself. Telemetry stays in the FAQ until the owner confirms `no-telemetry`.
+4. No Lintel account and no bot. Telemetry stays in the FAQ until the owner confirms `no-telemetry`. Zapier suggestions in stage 2 require a privacy update because they send app and action names to Zapier before approval.
 5. Telling the other people in the call.
 6. Security contact.
 7. FAQ.
@@ -995,7 +1030,7 @@ Today's live page still says that the app is not notarized, which is no longer t
 
 ## 📋 Implementation Plan
 
-Every step is one or more commits that cite its number. Steps are pushed as one pull request per stage (owner, 2026-12-13; grouping not decided yet). A stage that contains a risk-high step gets the independent review. Unless a step says otherwise, it must pass the **full gate**: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:e2e`, `pnpm lhci`, plus `pnpm size`. Interface steps carry `needs-qa`; steps marked **risk-high** touch a protected surface and need a review by someone else. No step sets `SITE_LIVE`.
+Every step is one or more commits that cite its number. The 13 stage PRs follow ALT-01 to ALT-13 (Q10). Privacy goes out in its own PR after ALT-03 so the owner can review the copy before publication and submit Google verification when both pages are live (Q3). A stage that contains a risk-high step gets the independent review. Unless a step says otherwise, it must pass the **full gate**: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:e2e`, `pnpm lhci`, plus `pnpm size`. Interface steps carry `needs-qa`; steps marked **risk-high** touch a protected surface and need a review by someone else. No step sets `SITE_LIVE`.
 
 ### Phase 0: foundations
 
@@ -1063,19 +1098,20 @@ Every step is one or more commits that cite its number. Steps are pushed as one 
 
 #### Step 0.7: Catalog and claims
 
-- **Build:** `content/catalog.ts` with 49 names, one claim each with the starting statuses above, the status `shipped-at-launch`, the product claims, platform facts. Correct the date of the three launcher facts: `content/facts.ts` says 2026-11-02, while their source `docs/perf.md` in the app repository says 2026-10-31. `allowedInStructuredData` allows only `shipped`. Retire `uploads`: the old home shows "0 uploads" as a number (`content/en.ts:57`, `content/pl.ts:57`), "by default". That stops being true when someone chooses Claude, and actions will send card fields. The slot is removed and the row shows three numbers: every other fact is already on that page. Settle the model texts and the deck's claim tags (see "Catalog"). Replace the ban on product names with the rule of R6 and move it to `catalog.test.ts`, because step 2.7b deletes `demos-content.test.ts`.
-- **Files:** `content/{catalog,claims,facts}.ts`, `content/{en,pl}.ts`, `app/globals.css` (the row of numbers), `lib/jsonld.ts`, `tests/unit/{content,demos-content,jsonld,catalog}.test.ts`, `docs/redesign/copy/home.{en,pl}.md`, `docs/launch/claims-audit.md`, BC §5.
-- **Tests:** names against claims in both directions; every `scope` points to a heading in the app scope; a name from the list of known products that is in neither registry fails; the old home has no horizontal scrolling or shift with three numbers.
-- **Depends on:** 0.1. **Done when:** the gate is green and `launchBlockers()` lists the 47 unshipped names and the unshipped product claims.
-- **Covers:** R6, R7 (first two cases).
+- **Build:** `content/catalog.ts` with 49 names, one claim each with the starting statuses above, the statuses `shipped-at-launch` and `coming`, B1 per-name badges, product claims, and facts for the platforms and routes. Correct the date of the three launcher facts: `content/facts.ts` says 2026-11-02, while their source `docs/perf.md` in the app repository says 2026-10-31. `allowedInStructuredData` allows only `shipped`. Keep `uploads`: the old home shows "0 uploads" as a number (`content/en.ts:57`, `content/pl.ts:57`), "by default". That is true on beta.2, because nothing is sent until the user chooses a provider, so the slot stays and the row keeps four numbers. It stops being true on the page that advertises card actions or providers as something that sends text (step 2.7), and goes there with the owner's consent. Until then the stat is covered by the claim `local-first` (key `stats.3`). Settle the model texts and the deck's claim tags (see "Catalog"). Replace the ban on product names with the rule of R6 and move it to `catalog.test.ts`, because step 2.7b deletes `demos-content.test.ts`.
+- Copy for crawlers and sharing (JSON-LD, titles, meta tags, Open Graph, Twitter, the manifest, `llms.txt`, moved pages and OG images) needs claim keys for its text. Each text leaf in the English and Polish message catalogs and the demos needs a claim, a fact or a reviewed label with a reason in `content/labels.ts`. The copy of every claim key, fact key and reviewed label is pinned by key in `tests/fixtures/reviewed-copy.json`. After reviewing a change in both languages, run `UPDATE_REVIEWED_COPY=1 pnpm exec vitest run tests/unit/copy-coverage.test.ts` and review the resulting diff. The new claims for dictation audio, raw transcripts, dictation shortcuts, retention, the launcher and install duration are `unreleased`.
+- **Files:** `content/{catalog,claims,facts}.ts`, `content/{en,pl}.ts`, `app/globals.css` (the row of numbers), `components/CatalogName.tsx`, `lib/{jsonld,crawl}.ts`, `tests/unit/{content,demos-content,jsonld,catalog}.test.ts`, `docs/redesign/copy/home.{en,pl}.md`, `docs/launch/claims-audit.md`, BC §5.
+- **Tests:** names against claims in both directions; every `scope` points to a heading in the app scope; a name from the list of known products that is in neither registry fails; the old home has no horizontal scrolling or shift with four numbers.
+- **Depends on:** 0.1. **Done when:** the gate is green and `launchBlockers()` lists unshipped stage 1 and product claims. The catalog supplies a badge for each name and both discovery formats omit every unshipped name.
+- **Covers:** R6, R7 (first two cases), R26.
 
 #### Step 0.8: Launch gate in the deploy (risk-high)
 
-- **Build:** `scripts/launch-gate.mjs` prints a checklist and fails on: a claim that blocks, an unpublished page, a missing `verifiedIn`, brackets on the legal page. `deploy.yml` and `ci.yml` run it when the repository variable `SITE_LIVE` is `1`. The local Lighthouse build sets `SITE_LIVE=1` itself (`scripts/lhci.mjs:10`) and does not run the gate. A weekly workflow reports facts past their review date.
+- **Build:** `scripts/launch-gate.mjs` lists blocking claims, missing routes or route evidence, missing badge text, missing `verifiedIn`, unpublished pages and bracketed legal placeholders. Valid `coming` entries pass. `deploy.yml` and `ci.yml` run it when the repository variable `SITE_LIVE` is `1`. The local Lighthouse build sets `SITE_LIVE=1` itself (`scripts/lhci.mjs:10`) and does not run the gate. A separate weekly workflow fails for facts past their review date and reports them on pull requests.
 - **Files:** `scripts/launch-gate.mjs`, `.github/workflows/{deploy,ci,freshness}.yml`, `docs/launch/claims-audit.md`, BC §3.
 - **Tests:** gate unit tests for each reason to fail; the workflow test checks the order (gate, then build, then upload) and that dates cannot stop a deploy.
 - **Depends on:** 0.2, 0.6, 0.7. **Done when:** `SITE_LIVE=1 node scripts/launch-gate.mjs`, run locally or in CI, exits with an error and lists the blockers, and the workflow test proves the order gate, build, upload. **The repository variable `SITE_LIVE` is not touched**: switching it on to test the gate could put an unfinished site online.
-- **Covers:** R7 (last case), R8.
+- **Covers:** R7 (last case), R8, R26.
 
 #### Step 0.9: Token pipeline
 
@@ -1191,20 +1227,20 @@ Each step publishes its page in both languages with copy, claims, metadata and J
 
 #### Step 2.5: Models
 
-- **Build:** the model picker and the settings picture, with the texts settled in step 0.7 and the 32 GB line beside the built-in model. Choosing a model changes only the notes row, because notes and dictation are separate settings in the app (copy deck U6).
+- **Build:** the model picker and the settings picture, with the texts settled in step 0.7 and the 48 GB line beside the built-in model. Choosing a model changes only the notes row, because notes and dictation are separate settings in the app (copy deck U6).
 - **Files:** `templates/models.tsx`, `components/demos/models/`, `content/{en,pl}/models.ts`, route files.
-- **Tests also:** the page shows all 17 names from the catalog and no others. **Depends on:** 1.5, 2.1. **Covers also:** R6.
+- **Tests also:** the page shows all 17 catalog names with their route badges. **Depends on:** 1.5, 2.1. **Covers also:** R6.
 
 #### Step 2.6: Integrations
 
 - **Build:** the lists, the moving strip, the connect demo.
 - **Files:** `templates/integrations.tsx`, `components/demos/integrations/`, `content/{en,pl}/integrations.ts`, route files.
-- **Tests also:** all 32 names; no call app is described as an integration; the strip can be stopped with the keyboard.
+- **Tests also:** all 32 names have their route badges, call apps are described as capture, and the strip can be stopped with the keyboard.
 - **Depends on:** 1.5, 2.1. **Covers also:** R6, R15.
 
 #### Step 2.7: Home
 
-- **Build:** the v7 home from the parts above, with the copy deck. Wording notes of the deck that no earlier step settled are settled in the pull request. The route switches to the new template. The old header, which the old legal page still uses, gets the new section ids (`#features` becomes `#how`, `#install` becomes `#download`).
+- **Build:** the v7 home from the parts above, with the copy deck. The hero uses native stage 1 examples: Google Calendar and Jira Cloud by default, Apple Calendar in the Google fallback. Wording notes of the deck that no earlier step settled are settled in the pull request. The route switches to the new template. The old header, which the old legal page still uses, gets the new section ids (`#features` becomes `#how`, `#install` becomes `#download`).
 - **Files:** `templates/home.tsx`, `content/{en,pl}/home.ts`, route files, `components/Nav.tsx`, `playwright.config.ts`, `tests/e2e/{layout,seo,smoke}.spec.ts`, removal of `tests/e2e/{demos,field}.spec.ts`.
 - **Tests that change here**, because they check the old home and fail as soon as the route switches: `layout.spec.ts` (old demo boxes, Polish `h1`, nine FAQ items, section ids, the theme button) and `seo.spec.ts` (the theme button, and a `BreadcrumbList` that the new home does not have). `demos.spec.ts` and `field.spec.ts` go now; the `demo-*.spec.ts` files already cover the new demos in all browsers.
 - **Tests also:** the twelve sections in order; the headline is the largest first paint; Hum visits the hero, band and corner; every link of the old header leads to an existing section.
@@ -1257,7 +1293,7 @@ Same shared tests as phase 2. All steps depend on 2.1 and can run side by side, 
 #### Step 3.7: FAQ
 
 - **Build:** the page only, from the answers that earlier steps put in `answers.ts`, plus the questions no other page has. Pages published later add theirs. **Files:** `templates/faq.tsx`, `content/{en,pl}/{faq,answers}.ts`, route files.
-- **Tests also:** the visible questions and the `FAQPage` data match; unshipped answers are only on the page. **Covers also:** R7.
+- **Tests also:** `FAQPage` matches the visible questions backed by verified shipped claims and is omitted when none qualify. **Covers also:** R7.
 
 #### Step 3.8: Legal
 
@@ -1313,12 +1349,12 @@ Same shared tests. Each step collects its facts from source pages and records th
 
 #### Step 5.4: Launch audit ⚠
 
-- **Build:** check every claim against the release candidate and record `verifiedIn`. Measure the facts and the three platform numbers again, refresh competitor facts, review all Polish copy, complete the legal page. Update `docs/launch/claims-audit.md` and `docs/launch/cloudflare-setup.md`. **Files:** `content/`, `docs/launch/`.
+- **Build:** check the stage 1 and other shipped claims against the release candidate and record `verifiedIn`. Check the badges for later names and collect the route evidence from Q9. Measure the facts and the three platform numbers again, refresh competitor facts, review all Polish copy, complete the legal page. Update `docs/launch/claims-audit.md` and `docs/launch/cloudflare-setup.md`. **Files:** `content/`, `docs/launch/`.
 - **Tests:** the launch gate's list contains only what the app still has to ship. **Depends on:** 0.2b, 0.8, 5.1 to 5.3 and the app's release candidate. **Needs the owner:** Q9, Q10, Q11.
 
 #### Step 5.5: Launch (risk-high) ⚠
 
-- **Build:** set the remaining claims to `shipped`. Every catalog name must have shipped in the app: one that has not keeps the gate closed (decision 6). Removing a name instead needs a new owner decision. **Files:** `content/`.
+- **Build:** set the remaining claims to `shipped`. All stage 1 names and routes must pass the launch gate. Later names retain their Coming badges. Moving a name between stages or removing it requires an owner decision. **Files:** `content/`.
 - **Tests:** the launch gate passes with no blockers. **Depends on:** 5.4 and the app release. **Needs the owner:** Q1.
 - **After the merge, by the owner and not in the pull request:** set the variable `SITE_LIVE=1`, run the deploy, go through the checklist below.
 - **Undo:** remove the variable and deploy again. The site is `noindex` within minutes, and search engines drop it later.
@@ -1338,7 +1374,7 @@ Same shared tests. Each step collects its facts from source pages and records th
 | §2 Release assets       | Pre-releases count. The site also reads `CHANGELOG.md`                                       | Additive. The app already publishes both files                                                                | 0.2, 0.10           |
 | §3 Build variables      | `RELEASE_STRICT` added, `NOTARIZED` removed, the name of the app's dispatch secret corrected | `SITE_LIVE` keeps its meaning and stays off by default. `NOTARIZED` is ignored before it is removed           | 0.2, 0.8, 2.7b      |
 | §4 Headers and CSP      | One CSP per page. COOP dropped                                                               | Per-page CSP is tighter: each page allows fewer scripts. COOP follows the owner's decision of 2026-11-23      | 0.3, 0.5, 1.6       |
-| §5 Facts and claims     | New status, 49 product claims, `uploads` and four claims retired                             | The launch rule is not weaker: everything that is not `shipped` still blocks                                  | 0.7, 2.7b           |
+| §5 Facts and claims     | New status, 49 product claims, four claims retired (`uploads` stays until 2.7)               | Stage 1 claims and routes must ship. B1 badges identify later names, which pass the gate.                     | 0.7, 2.7b           |
 | §6 Not protected        | Components, classes, folders, fixtures                                                       | None needed                                                                                                   | Phases 1 to 3       |
 
 Each step that changes a surface updates `BACKWARD_COMPATIBILITY.md` in the same pull request.
@@ -1347,7 +1383,7 @@ Each step that changes a surface updates `BACKWARD_COMPATIBILITY.md` in the same
 
 | Risk                                                                     | Severity | Mitigation                                                                                                      | What remains                                                            |
 | ------------------------------------------------------------------------ | -------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| The app needs far longer than the site, or some names never ship         | High     | The site can be finished and stay `noindex`. The gate stays closed until every name ships (decision 6)          | The launch date is the app's. Only a new owner decision can drop a name |
+| The app needs far longer than the site, or some names never ship         | High     | The site can be finished and stay `noindex` until the stage 1 names and routes pass the gate                    | The launch date is the app's. Only a new owner decision can drop a name |
 | Cloudflare treats the removed and re-set CSP differently from its docs   | High     | Tested on a deployed preview before merge; a fallback is designed                                               | Low                                                                     |
 | A deploy stopped by the launch gate also stops app updates               | High     | The gate runs on pull requests first, dates never stop a deploy, and the last deploy stays online with its feed | A new app release waits until `main` is fixed                           |
 | A preview or an early deploy is indexed while it promises unbuilt things | High     | `noindex` by header, meta tag and `robots.txt`, tested in every step; only the owner can set `SITE_LIVE`        | People with the link can read it, as today                              |
@@ -1370,6 +1406,7 @@ Each step that changes a surface updates `BACKWARD_COMPATIBILITY.md` in the same
 | R4 Redirects                | 0.6                     | `tests/unit/headers.test.ts`, `tests/e2e/seo.spec.ts`                                             |
 | R5 CSP                      | 0.5                     | `tests/unit/headers.test.ts`, `tests/e2e/seo.spec.ts`, and `curl` on the deployed preview         |
 | R6 One claim per name       | 0.7, 2.5, 2.6           | `tests/unit/catalog.test.ts` (new)                                                                |
+| R26 B1 badges               | 0.7, 0.8, 2.5, 2.6      | `tests/unit/catalog.test.ts`, `tests/unit/launch-gate.test.ts`                                    |
 | R7 `shipped-at-launch`      | 0.7, 0.8, 3.7           | `tests/unit/content.test.ts`, `tests/unit/jsonld.test.ts`, `tests/unit/launch-gate.test.ts` (new) |
 | R8 Dates never stop deploys | 0.8                     | `tests/unit/workflows.test.ts`                                                                    |
 | R9 Sourced comparisons      | 4.1 – 4.6               | `tests/unit/competitors.test.ts` (new)                                                            |
@@ -1396,7 +1433,7 @@ Each step that changes a surface updates `BACKWARD_COMPATIBILITY.md` in the same
 
 **Checked by the script**
 
-- [ ] All 49 names are `shipped` with the release they were checked in, or are gone from the site
+- [ ] Every stage 1 name and route has shipped with recorded release evidence. Each routed name has a dated fact. Later names have Coming badges
 - [ ] No claim is `unreleased`, `shipped-at-launch`, `planned` or `assumption`
 - [ ] All 33 pages are published in both languages
 - [ ] No brackets are left on the legal page
@@ -1429,9 +1466,9 @@ Owner decisions, final on 2026-12-12:
 1. v7 is the accepted design.
 2. Polish pages use Polish slugs.
 3. The theme control stays, with the system theme as the default.
-4. A beta counts as shipped.
+4. A published beta counts as a release for claims: a claim is `shipped` when its feature is in it **and** it was checked there (`verifiedIn`, ADR 0005).
 5. The site stays `noindex` until the official app release with proactive actions.
-6. All names are shown as available, and the app builds all of them natively before launch. `SITE_LIVE` waits for each.
+6. The owner adopted stage 1 and B1 in Q1 and Q2 (2026-12-15). Every name shows its route. `SITE_LIVE` waits for the stage 1 names and routes. Later stages carry Coming badges.
 7. The logo guideline risk is accepted, with a trademark note and the llama.cpp credit on the legal page.
 8. Hum is the mascot and is used widely. The Lintel logo does not change.
 9. The Lighthouse target is 100, at least 95 is acceptable, layout shift is 0.
@@ -1446,7 +1483,7 @@ Owner decisions, final on 2026-12-12:
 | SHAPE A6 and §9: remove the theme control                                              | Decision 3                                                                                                          |
 | SHAPE §6 and Q10, BRIEF A2: whether a beta counts is open                              | Decision 4. `no-bot`, `speakers` and the rest still need checking in the release                                    |
 | SHAPE §6: status `gated`, one claim per connector family                               | `shipped-at-launch`, one claim per name                                                                             |
-| SHAPE §6.1, research H and `catalog.mjs`: Notion through Zapier, n8n through a webhook | Decision 6                                                                                                          |
+| SHAPE §6.1, research H and `catalog.mjs`: Notion through Zapier, n8n through a webhook | Stage 1 uses Zapier for Notion and a webhook for n8n (Q1, Q5 and Q6)                                                |
 | SHAPE §7: no Hum in the hero, at most 20 shapes, 5 seconds                             | Decisions 1 and 8. Its rules on accessibility, inline SVG, no SMIL and no `style` stay                              |
 | SHAPE §8: launch without actions                                                       | **No longer possible.** Decision 5 ties the launch to actions, so there is no second hero and no second set of copy |
 | `docs/brand/hum/HUM.md`, "Motion": Hum's CSS animation still runs without JavaScript   | WCAG 2.2.2: a loop needs a Pause button, and that button needs JavaScript. Here Hum is still without it             |
@@ -1463,9 +1500,9 @@ Each has a default that can be changed later, so steps start on the default and 
 
 | #   | Question                                                                                                                                                                                                                                                                                      | Default used here                                                           | Needed by |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --------- |
-| Q1  | **⚠ NEEDS HUMAN CONFIRMATION.** Does the "official release" of decision 5 have to be a stable one? Decision 4 says a beta counts as shipped                                                                                                                                                   | A beta counts for claims. `SITE_LIVE` is switched by the owner alone        | 5.5       |
+| Q1  | **⚠ NEEDS HUMAN CONFIRMATION.** Does the "official release" of decision 5 have to be a stable one? Decision 4 says a beta counts as a release for claims                                                                                                                                      | A beta counts for claims. `SITE_LIVE` is switched by the owner alone        | 5.5       |
 | Q2  | **⚠ NEEDS HUMAN CONFIRMATION.** "Beta" on the download: none (owner, 2026-12-19). And once a stable release exists, offer the newest stable one or the newest of any kind? "Newest stable" also means changing the protected rule in BC §2, or letting the button and the update feed differ. | Beta hidden. Offer the newest of any kind, the same rule as the update feed | 0.10      |
-| Q3  | Closed by decision 6: a name that has not shipped holds the launch. It does not leave the site without a new owner decision                                                                                                                                                                   | It holds the launch                                                         | 5.5       |
+| Q3  | Stage 1 names and routes hold the launch. Later names carry Coming badges. Changing a name’s stage or removing it requires an owner decision                                                                                                                                                  | Apply the B1 launch gate                                                    | 5.5       |
 | Q4  | Should the group "Your account" say "Your account or API key"? Most of those services use a key (app scope Q2)                                                                                                                                                                                | "Your account or API key", from step 0.7                                    | 0.7       |
 | Q5  | Is an LCP limit of 1.8 s fine? Today's is 1.2 s, and v7 measures 1.3 s                                                                                                                                                                                                                        | Yes, with a warning at 1.5 s                                                | 0.11      |
 | Q6  | May Hum appear on comparison, privacy and legal pages? Decision 8 says "widely", SHAPE §7 says not there                                                                                                                                                                                      | Only in the back-to-top button                                              | 3.1       |

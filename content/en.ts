@@ -1,3 +1,5 @@
+// @ts-expect-error TS5097: The plain Node launch gate resolves this TypeScript file by extension.
+import { catalogDiscoveryNames, type CatalogRoute } from './catalog.ts';
 import type { Messages } from './messages';
 
 export const en = {
@@ -5,6 +7,17 @@ export const en = {
     title: 'Lintel: Meeting notes. Local first.',
     description:
       'Lintel records your meetings on your Mac, tells the speakers apart and writes notes you can edit, comment on and correct. Plus a fast launcher, clipboard history and dictation. Local first, your call.',
+  },
+  discovery: {
+    catalogNames: catalogDiscoveryNames,
+    legalTitle: 'Legal | Lintel',
+    language: 'English',
+    homeLabel: 'Home',
+    supportedProducts: 'Supported products',
+    operatingSystem: 'macOS 26',
+    processorRequirements: 'Apple silicon',
+    summary:
+      'Lintel is a macOS app for meeting notes. The site is available in English and Polish.',
   },
   a11y: {
     skip: 'Skip to content',
@@ -296,3 +309,11 @@ export const en = {
     home: 'Go to the home page',
   },
 } satisfies Messages;
+
+export const catalogBadges = {
+  native: 'Native',
+  zapier: 'Via Zapier',
+  webhook: 'Via webhook',
+  endpoint: 'Via endpoint',
+  coming: 'Coming',
+} satisfies Record<CatalogRoute, string>;
