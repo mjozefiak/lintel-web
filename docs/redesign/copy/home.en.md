@@ -135,7 +135,6 @@ Changed keys: `meta.title`, `nav.lang.hint`, `nav.page.dictation.desc`, `nav.pag
 | `hero.h1.b`         | The follow-ups are ready.                                                                                                                     | `actions-prepare`                                            | “follow-ups” must not break at the hyphen.   |
 | `hero.lead`         | Lintel listens on your Mac, writes the notes, then prepares every follow-up: the recap email, the invite, the ticket. You check it and click. | `record`, `hero-notes`, `actions-prepare`, `actions-approve` | “every” is stronger than the evidence (U12). |
 | `hero.cta.download` | Download for Mac                                                                                                                              | release                                                      |                                              |
-| `hero.cta.beta`     | Beta                                                                                                                                          | release                                                      |                                              |
 | `hero.cta.how`      | See How It Works                                                                                                                              |                                                              |                                              |
 | `hero.requirements` | macOS 26 · Apple silicon · Free and open source                                                                                               | `requirements`\*, `free-mit`\*                               |                                              |
 | `hero.also`         | It also types what you say into any app.                                                                                                      | `dictate`                                                    |                                              |
@@ -547,15 +546,14 @@ Changed keys: `meta.title`, `nav.lang.hint`, `nav.page.dictation.desc`, `nav.pag
 
 ## 17. Download
 
-| Key                 | Text                                                                              | Tags                                    | Note                                                                     |
-| ------------------- | --------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------ |
-| `download.eyebrow`  | 10 / Download                                                                     |                                         |                                                                          |
-| `download.title`    | Try it after your next meeting                                                    |                                         | Lintel has to record that meeting first (U14).                           |
-| `download.lead`     | No account, no sign-up.                                                           | `no-account`                            | CHANGED: “One download.” removed. The models download separately (E8).   |
-| `download.cta`      | Download for Mac                                                                  | release                                 |                                                                          |
-| `download.cta.beta` | Beta                                                                              | release                                 |                                                                          |
-| `download.release`  | Version {version} beta · {date} · macOS 26 · Apple silicon · Free and open source | `requirements`\*, `free-mit`\*; release | Release data. v7 example: 0.3.0, 14 January 2027.                        |
-| `download.sha`      | SHA-256 {sha}                                                                     | release                                 | Release data; the v7 value is made up. Hide the line without a checksum. |
+| Key                | Text                                                                         | Tags                                    | Note                                                                     |
+| ------------------ | ---------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------ |
+| `download.eyebrow` | 10 / Download                                                                |                                         |                                                                          |
+| `download.title`   | Try it after your next meeting                                               |                                         | Lintel has to record that meeting first (U14).                           |
+| `download.lead`    | No account, no sign-up.                                                      | `no-account`                            | CHANGED: “One download.” removed. The models download separately (E8).   |
+| `download.cta`     | Download for Mac                                                             | release                                 |                                                                          |
+| `download.release` | Version {version} · {date} · macOS 26 · Apple silicon · Free and open source | `requirements`\*, `free-mit`\*; release | Release data. v7 example: 0.3.0, 14 January 2027.                        |
+| `download.sha`     | SHA-256 {sha}                                                                | release                                 | Release data; the v7 value is made up. Hide the line without a checksum. |
 
 ## 18. Footer
 

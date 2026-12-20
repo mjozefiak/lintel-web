@@ -120,7 +120,7 @@ Date: 2026-12-12. English: `home.en.md`. The text is Polish; the notes are in En
 | `nav.page.legal.label`              | Informacje prawne                                         | UI                                                        |                                                                                                                             |
 | `nav.page.legal.desc`               | Warunki, polityka prywatności i licencja                  |                                                           |                                                                                                                             |
 | `nav.page.about.label`              | O Lintelu                                                 | UI                                                        |                                                                                                                             |
-| `nav.page.about.desc`               | Kto tworzy Lintela i jak się z nami skontaktować          |                                                           | Changed from `sitemap.mjs`: „skontaktować” → „z nami się skontaktować”.                                                     |
+| `nav.page.about.desc`               | Kto tworzy Lintela i jak się z nami skontaktować          |                                                           | Changed from `sitemap.mjs`: „się skontaktować” → „się z nami skontaktować”.                                                 |
 | `nav.page.source.label`             | Kod źródłowy                                              | UI                                                        |                                                                                                                             |
 | `nav.page.source.desc`              | Licencja MIT, na GitHubie                                 | `free-mit`\*                                              |                                                                                                                             |
 
@@ -133,7 +133,6 @@ Date: 2026-12-12. English: `home.en.md`. The text is Polish; the notes are in En
 | `hero.h1.b`         | Dalsze kroki są już gotowe.                                                                                                              | `actions-prepare`                                            | “follow-ups” must not break at the hyphen. |
 | `hero.lead`         | Lintel słucha na Twoim Macu, pisze notatki i przygotowuje dalsze kroki: mail z podsumowaniem, zaproszenie, ticket. Sprawdzasz i klikasz. | `record`, `hero-notes`, `actions-prepare`, `actions-approve` | „Każdy” is left out on purpose (U12).      |
 | `hero.cta.download` | Pobierz na Maca                                                                                                                          | release                                                      |                                            |
-| `hero.cta.beta`     | Beta                                                                                                                                     | release                                                      |                                            |
 | `hero.cta.how`      | Zobacz, jak to działa                                                                                                                    |                                                              |                                            |
 | `hero.requirements` | macOS 26 · Apple silicon · Za darmo, open source                                                                                         | `requirements`\*, `free-mit`\*                               |                                            |
 | `hero.also`         | Wpisuje też Twoje słowa w dowolnej aplikacji.                                                                                            | `dictate`                                                    |                                            |
@@ -545,15 +544,14 @@ Date: 2026-12-12. English: `home.en.md`. The text is Polish; the notes are in En
 
 ## 17. Download
 
-| Key                 | Text                                                                              | Tags                                    | Note                                                                     |
-| ------------------- | --------------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------ |
-| `download.eyebrow`  | 10 / Pobierz                                                                      |                                         |                                                                          |
-| `download.title`    | Wypróbuj na następnym spotkaniu                                                   |                                         | Says „na”, not „po”, because Lintel has to record the meeting (U14).     |
-| `download.lead`     | Bez konta i bez rejestracji.                                                      | `no-account`                            | Follows the changed EN (E8).                                             |
-| `download.cta`      | Pobierz na Maca                                                                   | release                                 |                                                                          |
-| `download.cta.beta` | Beta                                                                              | release                                 |                                                                          |
-| `download.release`  | Wersja {version} beta · {date} · macOS 26 · Apple silicon · Za darmo, open source | `requirements`\*, `free-mit`\*; release | Release data. Example date: 14 stycznia 2027.                            |
-| `download.sha`      | SHA-256 {sha}                                                                     | release                                 | Release data; the v7 value is made up. Hide the line without a checksum. |
+| Key                | Text                                                                         | Tags                                    | Note                                                                     |
+| ------------------ | ---------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------------------------------------------ |
+| `download.eyebrow` | 10 / Pobierz                                                                 |                                         |                                                                          |
+| `download.title`   | Wypróbuj na następnym spotkaniu                                              |                                         | Says „na”, not „po”, because Lintel has to record the meeting (U14).     |
+| `download.lead`    | Bez konta i bez rejestracji.                                                 | `no-account`                            | Follows the changed EN (E8).                                             |
+| `download.cta`     | Pobierz na Maca                                                              | release                                 |                                                                          |
+| `download.release` | Wersja {version} · {date} · macOS 26 · Apple silicon · Za darmo, open source | `requirements`\*, `free-mit`\*; release | Release data. Example date: 14 stycznia 2027.                            |
+| `download.sha`     | SHA-256 {sha}                                                                | release                                 | Release data; the v7 value is made up. Hide the line without a checksum. |
 
 ## 18. Footer
 
