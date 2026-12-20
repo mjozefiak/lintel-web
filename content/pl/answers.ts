@@ -56,7 +56,22 @@ export const dictation: readonly Answer[] = [
  * Meeting notes page (step 2.2).
  * ------------------------------------------------------------------
  */
-export const meetingNotes: readonly Answer[] = [];
+export const meetingNotes: readonly Answer[] = [
+  {
+    id: 'meeting-recording-encrypted',
+    question: 'Czy zapisane nagranie spotkania jest szyfrowane?',
+    answer: 'Tak. Zapisane nagrania spotkań są szyfrowane na dysku.',
+    faq: true,
+    claims: ['encrypted-at-rest'],
+  },
+  {
+    id: 'meeting-notes-encrypted',
+    question: 'Czy zapisane notatki ze spotkań są szyfrowane?',
+    answer: 'Tak. Zapisane notatki są szyfrowane na dysku.',
+    faq: true,
+    claims: ['encrypted-at-rest'],
+  },
+];
 
 /*
  * ------------------------------------------------------------------

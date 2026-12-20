@@ -98,6 +98,8 @@ export const productClaims: readonly Claim[] = [
       'demos.revisedHistory',
       'demos.ui.saveMd',
       'demos.ui.regenerate',
+      'pages.meeting-notes.meta.title',
+      'pages.meeting-notes.title',
     ],
     items: [1],
     source: 'PR #56 (Notes workspace), .ai/specs/2026-11-04-notes-workspace.md',
@@ -123,6 +125,7 @@ export const productClaims: readonly Claim[] = [
       'demos.record.model',
       'demos.record.path',
       'demos.ui.modelReady',
+      'pages.meeting-notes.details.1.text',
     ],
     source:
       'app repo .ai/specs/2026-11-03-meeting-notes.md, steps 1.4 and 1.10 (Meetings not registered yet)',
@@ -131,7 +134,7 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'record-audio-deleted',
-    keys: ['features.record.bullets', 'demos.ui.deleted'],
+    keys: ['features.record.bullets', 'demos.ui.deleted', 'pages.meeting-notes.details.0.text'],
     source:
       'app repo .ai/specs/2026-11-03-meeting-notes.md, Q7 (temporary audio deleted after processing)',
     status: 'unreleased',
@@ -262,6 +265,7 @@ export const productClaims: readonly Claim[] = [
       'demos.ui.onDevice',
       'nav.description.meeting-notes',
       'pages.dictation.leaves.0',
+      'pages.meeting-notes.leaves.0',
     ],
     items: [0],
     source:
@@ -309,14 +313,14 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'no-bot',
-    keys: [],
+    keys: ['pages.meeting-notes.details.1.text'],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'unreleased',
     note: 'Unreleased 2026-12-18 (needs a run). The code supports it (system audio from a local process tap, no meeting-join code), but no test or run shows the participant list stays unchanged. Missing: a test call in Zoom, Google Meet and Teams. See manual check 2 in docs/launch/manual-checks-before-launch.md.',
   },
   {
     id: 'languages',
-    keys: ['faq.items', 'features.record.text'],
+    keys: ['faq.items', 'features.record.text', 'pages.meeting-notes.details.3.text'],
     items: [4],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'unreleased',
@@ -324,14 +328,14 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'consent-reminder',
-    keys: [],
+    keys: ['pages.meeting-notes.details.4.text'],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'unreleased',
     note: 'Unreleased 2026-12-18 (L0 decision, ADR 0005 reading: the sentence promises something the user sees, and a test of a stand-in is not that). On v0.1.0-beta.2 the reminder is on by default and has tests (ControllerTests.swift:496, :524, ConsentCopyTests.swift:12; MeetingsSettings.swift:89), but the HUD in them is a stand-in (`rig.hud`): the tests end at the state of the window, not at what it shows, so nobody has seen the reminder in the app. Missing: a real recording that shows "Tell the participants you are recording" and "Copy message" at the start. See manual check 3 in docs/launch/manual-checks-before-launch.md (step 5 of docs/launch/manual-trial.md). The sentence on the page stays; only the launch is blocked.',
   },
   {
     id: 'speakers',
-    keys: ['features.record.text'],
+    keys: ['features.record.text', 'pages.meeting-notes.details.2.text'],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P6, P10',
     status: 'unreleased',
     note: 'Unreleased 2026-12-18 (needs a run). The logic has tests, the quality does not. Default labels are Polish in the English UI, and tracks over 90 minutes are not split into people (the page shows a 3-hour recording limit and says nothing about splitting by length). Missing: a test meeting with 3 voices and one longer than 90 minutes. See manual check 4 in docs/launch/manual-checks-before-launch.md.',
@@ -357,6 +361,8 @@ export const productClaims: readonly Claim[] = [
       'demos.ui.encrypted',
       'demos.ui.historyNote',
       'pages.dictation.leaves.1',
+      'pages.meeting-notes.meta.description',
+      'pages.meeting-notes.details.0.text',
     ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'unreleased',
