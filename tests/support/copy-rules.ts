@@ -430,6 +430,7 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Kto',
     'Stronę',
     'Zgoda',
+    'Twoim',
   ),
   ...ordinary('Polish prepositions and pronouns in labels.', 'W', 'Na', 'Co'),
   ...ordinary('Language switch codes in the shell.', 'EN', 'PL'),
