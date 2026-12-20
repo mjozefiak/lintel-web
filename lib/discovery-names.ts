@@ -24,7 +24,7 @@ const competitors: readonly (readonly [string, ...string[]])[] = [
   ['MacWhisper', 'Mac Whisper'],
   ['Aqua Voice'],
   ['Apple Dictation'],
-  ['Raycast', 'Ray cast'],
+  ['Raycast', 'Ray cast', 'Raycaście'],
 ];
 // The original demo rule also caught names embedded in words, even in lowercase.
 // Check these only after registered catalogue forms have claimed their occurrences.

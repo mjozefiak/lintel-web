@@ -171,7 +171,6 @@ it('matches every catalogue entry, including aliases and compounds, with the sam
     ),
   ).toEqual([
     'xAI Grok (unregistered form: grokowi)',
-    'Webhooks (unregistered form: webhookach)',
     'Google Gemini (unregistered form: geminiemu)',
   ]);
   expect(unshippedCatalogNames('Qwen3.6 and GPT4', catalog, () => false)).toEqual(['Qwen', 'GPT']);
@@ -181,11 +180,80 @@ it('matches every catalogue entry, including aliases and compounds, with the sam
   expect(unshippedCatalogNames('Connect GitHub.', catalog, () => false)).toEqual(['GitHub']);
 });
 
-it.each([
+// One compact row per Polish case of every catalogue name that has a Polish name.
+const polishCases: readonly (readonly [string, ...string[]])[] = [
+  [
+    'Google Calendar',
+    'Kalendarz Google',
+    'Kalendarza Google',
+    'Kalendarzowi Google',
+    'Kalendarzem Google',
+    'Kalendarzu Google',
+  ],
+  [
+    'Apple Calendar',
+    'Kalendarz Apple',
+    'Kalendarza Apple',
+    'Kalendarzowi Apple',
+    'Kalendarzem Apple',
+    'Kalendarzu Apple',
+  ],
+  ['Apple Mail', 'Poczta Apple', 'Poczty Apple', 'Poczcie Apple', 'Pocztę Apple', 'Pocztą Apple'],
+  [
+    'Google Drive and Docs',
+    'Dysk i Dokumenty Google',
+    'Dysk Google',
+    'Dysku Google',
+    'Dyskowi Google',
+    'Dyskiem Google',
+    'Dokumenty Google',
+    'Dokumentów Google',
+    'Dokumentom Google',
+    'Dokumentami Google',
+    'Dokumentach Google',
+  ],
+  [
+    'Apple Reminders',
+    'Przypomnienia Apple',
+    'Przypomnień Apple',
+    'Przypomnieniom Apple',
+    'Przypomnieniami Apple',
+    'Przypomnieniach Apple',
+  ],
+  [
+    'Teams chat',
+    'Czat w Teams',
+    'Czatu w Teams',
+    'Czatowi w Teams',
+    'Czatem w Teams',
+    'Czacie w Teams',
+  ],
+  [
+    'Webhooks',
+    'Webhooki',
+    'Webhook',
+    'Webhooka',
+    'Webhookowi',
+    'Webhookiem',
+    'Webhooku',
+    'Webhooków',
+    'Webhookom',
+    'Webhookami',
+    'Webhookach',
+  ],
+  [
+    'OpenAI-compatible endpoint',
+    'Endpoint zgodny z OpenAI',
+    'Endpointu zgodnego z OpenAI',
+    'Endpointowi zgodnemu z OpenAI',
+    'Endpointem zgodnym z OpenAI',
+    'Endpoincie zgodnym z OpenAI',
+  ],
+];
+const inflectionRows: readonly (readonly [string, string])[] = [
+  ...polishCases.flatMap(([issue, ...texts]) => texts.map((text) => [text, issue] as const)),
   ['do Przypomnień Apple', 'Apple Reminders'],
   ['w Przypomnieniach Apple', 'Apple Reminders'],
-  ['Przypomnieniami Apple', 'Apple Reminders'],
-  ['Przypomnieniom Apple', 'Apple Reminders'],
   ['Granolą', 'Granola (unregistered form: granolą)'],
   ['Otterem', 'Otter (unregistered form: otterem)'],
   ['Firefliesa', 'Fireflies (unregistered form: firefliesa)'],
@@ -197,6 +265,8 @@ it.each([
   ['Apple Dictationem', 'Apple Dictation (unregistered form: apple dictationem)'],
   ['z Raycastem', 'Raycast (unregistered form: raycastem)'],
   ['Raycasta', 'Raycast (unregistered form: raycasta)'],
+  ['w Raycaście', 'Raycast'],
+  ['w Todoiście', 'Todoist'],
   ['Notion', 'Notion'],
   ['Notionie', 'Notion'],
   ['Obsidian', 'Obsidian'],
@@ -205,7 +275,8 @@ it.each([
   ['Slacku', 'Slack'],
   ['Zoom', 'Zoom'],
   ['Zoomie', 'Zoom'],
-] as const)('catches the inflected name in %j as %j', (text, issue) => {
+];
+it.each(inflectionRows)('catches the inflected name in %j as %j', (text, issue) => {
   expect(
     unshippedCatalogNames(text, catalog, () => false),
     text,
