@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { direct, footer, links, menu } from '@/content/nav';
 import { pages, pagesOf, publishedPages, v7OnlyPaths, type PageId } from '@/content/pages';
@@ -129,6 +129,15 @@ describe('route folders', () => {
       .map((file) => file.replaceAll('\\', '/'))
       .filter((file) => /(^|\/)page\.tsx$/.test(file) && !/^(en|pl)\//.test(file));
     expect(outside).toEqual(['(root)/page.tsx']);
+  });
+
+  it('has no route handlers or middleware: a static export has no API routes', () => {
+    const handlers = readdirSync(new URL('app/', root), { recursive: true, encoding: 'utf8' })
+      .map((file) => `app/${String(file).replaceAll('\\', '/')}`)
+      .filter((file) => /\/route\.(?:ts|tsx|js|jsx|mjs)$/.test(file));
+    for (const name of ['middleware.ts', 'middleware.js', 'middleware.mts', 'middleware.mjs'])
+      if (existsSync(new URL(name, root))) handlers.push(name);
+    expect(handlers).toEqual([]);
   });
 });
 

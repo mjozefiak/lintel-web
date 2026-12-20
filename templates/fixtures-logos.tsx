@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import '@/styles/base.css';
 import '@/styles/shell.css';
+import '@/styles/logos.css';
+import '@/styles/catalog.css';
 import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
 import { CatalogItem } from '@/components/ui/CatalogItem';
@@ -8,7 +10,6 @@ import { Logo, LogoSprite } from '@/components/ui/Logo';
 import { catalog } from '@/content/catalog';
 import type { Locale } from '@/lib/i18n';
 import { pathFor } from '@/lib/seo';
-import { logosStylesheet } from '@/templates/fixtures-logos-css';
 
 const titles = { en: 'Catalogue logos', pl: 'Logotypy katalogu' };
 const logos = catalog.flatMap(({ logo }) => (logo ? [{ slug: logo[0] }] : []));
@@ -26,7 +27,6 @@ export function logosRoute(locale: Locale) {
 function LogosPage({ locale }: { locale: Locale }) {
   return (
     <>
-      <link rel="stylesheet" href={logosStylesheet(locale)} precedence="default" />
       <Header locale={locale} page="home" download={{ href: pathFor(locale, 'home') }} />
       <main id="main" className="band">
         <div className="wrap stack">
