@@ -1,7 +1,10 @@
 /* Brand paints and v7 contrast tints from the logo sources. */
 :root {
   --logo-fg: light-dark(#111111, #fafafa);
-  --logo-claude: light-dark(#c25f40, #d97757);
+  /* Claude's official fill is #D97757 in docs/redesign/prototypes/v7/assets/logos/color/claude.svg
+     (manifest.json: brandColor from Simple Icons 16.40.0 `claude`). On light the page is 2.82:1,
+     below 3:1, so light shows the monochrome mark in the text colour (ADR 0009). */
+  --logo-claude: #d97757;
   --logo-jira: light-dark(#0052cc, #4d8dff);
   --logo-linear: light-dark(#5e6ad2, #7e88db);
   --logo-zoom: light-dark(#0b5cff, #548dff);
@@ -41,8 +44,9 @@
   background: var(--logo-chip);
 }
 
+/* 2.82:1 against the light page, so light uses the text colour (16.30:1) as ADR 0009 records. */
 .catalog-logo--brand.logo-claude {
-  color: var(--logo-claude);
+  color: light-dark(var(--text-primary), var(--logo-claude));
 }
 .catalog-logo--brand.logo-jira {
   color: var(--logo-jira);

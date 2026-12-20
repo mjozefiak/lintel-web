@@ -90,26 +90,48 @@ describe('logo sprite', () => {
     expect(renderToStaticMarkup(h(Logo, { slug: 'groq', variant: 'mono' }))).toBe('');
   });
 
-  it('keeps monochrome brand and themed marks at 3:1 on the page and card, in light and dark', () => {
-    const variants = new Set([
-      'fg',
-      ...[
-        ...css.matchAll(/\.catalog-logo--brand\.logo-[\w-]+\s*\{\s*color: var\(--logo-([\w-]+)\)/g),
-      ].map(([, name]) => name!),
-    ]);
-    expect(variants).toContain('claude');
-    for (const [index, rule] of [
-      tokens.split('}')[0]!,
-      tokens.split(":root[data-theme='light']")[1]!,
-    ].entries()) {
-      for (const brand of variants) {
-        const color = property(css, `logo-${brand}`);
-        const themed = /^light-dark\((#[\da-f]+), (#[\da-f]+)\)$/i.exec(color);
-        const paint = themed ? themed[index === 0 ? 2 : 1]! : color;
+  it('keeps monochrome and brand marks at 3:1 on the page and card, in light and dark', () => {
+    const tokenRule = (theme: 'dark' | 'light') =>
+      theme === 'dark' ? tokens.split('}')[0]! : tokens.split(":root[data-theme='light']")[1]!;
+    const paints = new Map(
+      [...css.matchAll(/--(logo-[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [
+        name!,
+        value!.trim(),
+      ]),
+    );
+    const rules = new Map(
+      [...css.matchAll(/\.catalog-logo--brand\.logo-([\w-]+)\s*\{\s*color:\s*([^;]+);\s*\}/g)].map(
+        ([, slug, color]) => [slug!, color!.trim()],
+      ),
+    );
+    // Claude's official brand hex is #D97757 (color/claude.svg, Simple Icons 16.40.0 `claude`), 2.82:1
+    // on the light page, below 3:1. ADR 0009 (L0 decision 2026-12-20) keeps that hex and shows the mono
+    // mark in the light text colour instead of a tint.
+    expect(paints.get('logo-claude')).toBe('#d97757');
+    expect(rules.get('claude')).toBe('light-dark(var(--text-primary), var(--logo-claude))');
+    expect(
+      contrast(paints.get('logo-claude')!, property(tokenRule('light'), 'surface-page')),
+    ).toBeLessThan(3);
+
+    const resolve = (value: string, theme: 'dark' | 'light'): string => {
+      const branches = /^light-dark\((.+), (.+)\)$/.exec(value);
+      if (branches) return resolve((theme === 'light' ? branches[1] : branches[2])!, theme);
+      const reference = /^var\(--([\w-]+)\)$/.exec(value);
+      if (!reference) return value;
+      const name = reference[1]!;
+      const paint = paints.get(name);
+      return paint ? resolve(paint, theme) : property(tokenRule(theme), name);
+    };
+
+    const marks = new Map<string, string>([['fg', 'var(--logo-fg)'], ...rules]);
+    expect(marks.has('claude')).toBe(true);
+    for (const theme of ['dark', 'light'] as const) {
+      for (const [brand, color] of marks) {
+        const paint = resolve(color, theme);
         for (const surface of ['surface-page', 'surface-card']) {
           expect(
-            contrast(paint, property(rule, surface)),
-            `${brand} / ${surface}`,
+            contrast(paint, property(tokenRule(theme), surface)),
+            `${brand} / ${surface} / ${theme}`,
           ).toBeGreaterThanOrEqual(3);
         }
       }
