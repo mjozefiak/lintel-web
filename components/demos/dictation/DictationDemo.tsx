@@ -82,10 +82,11 @@ export default function DictationDemo({ copy }: { copy: DictationCopy }) {
 
   useEffect(
     () =>
-      // A story that has not started yet (it waits for the demo to come back into view) cannot finish
-      // itself, and the demo may still show the middle of the story before it. Motion stopping ends it here.
+      // A story that has begun and waits (half played) for the demo to come back into view cannot
+      // finish itself. One that has never begun is still in the final state the server rendered: motion
+      // stopping leaves it to play later, when motion is back and the demo is in view.
       watchMayMove(() => {
-        if (!mayMove()) finish();
+        if (!mayMove() && box.current?.dataset.phase !== 'done') finish();
       }),
     [finish],
   );
