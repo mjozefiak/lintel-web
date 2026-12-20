@@ -1,0 +1,138 @@
+import { expect, test, type Page } from '@playwright/test';
+import { dictation as en } from '../../content/en/dictation';
+import { dictation as pl } from '../../content/pl/dictation';
+import { locales } from '../../lib/i18n';
+import { pathFor } from '../../lib/seo';
+import { layoutShift, testFeaturePage } from '../support/feature-page';
+
+const text = { en: en.demo, pl: pl.demo };
+const demo = (page: Page) => page.locator('[data-demo="dictation"]');
+const button = (page: Page, name: string) => demo(page).getByRole('button', { name });
+/** How many characters are hidden. */
+const hidden = (page: Page, part = '') => demo(page).locator(`${part} .c.h`).count();
+const expectFinal = async (page: Page) => {
+  await expect(demo(page)).toHaveAttribute('data-phase', 'done', { timeout: 15_000 });
+  expect(await hidden(page)).toBe(0);
+};
+/** The window of the demo without its buttons: what the server rendered, or what stands there now. */
+const windowOf = (page: Page) =>
+  demo(page)
+    .locator('.compose')
+    .evaluate((node) => node.outerHTML.replaceAll('class="c h"', 'class="c"'));
+
+testFeaturePage('dictation');
+
+for (const locale of locales) {
+  const path = pathFor(locale, 'dictation');
+  const copy = text[locale];
+
+  test.describe(`the demo on ${path}`, () => {
+    test('plays once by itself, ends in the state of the server and can be replayed', async ({
+      page,
+    }) => {
+      await page.goto(path);
+      const served = await windowOf(page);
+      await expect(demo(page)).toHaveAttribute('data-phase', 'listen', { timeout: 15_000 });
+      expect(await hidden(page, '[data-part="result"]')).toBeGreaterThan(0);
+      await expectFinal(page);
+      expect(await windowOf(page)).toBe(served);
+      await button(page, copy.replay).click();
+      await expect(demo(page)).toHaveAttribute('data-phase', 'listen');
+    });
+
+    test('Skip goes to the end at once and the focus stays on the button', async ({ page }) => {
+      await page.goto(path);
+      const skip = button(page, copy.skip);
+      await skip.focus({ timeout: 15_000 });
+      await page.keyboard.press('Enter');
+      await expect(demo(page)).toHaveAttribute('data-phase', 'done', { timeout: 500 });
+      expect(await hidden(page)).toBe(0);
+      await expect(button(page, copy.replay)).toBeFocused();
+      // and nothing goes on in the background
+      await page.waitForTimeout(600);
+      await expectFinal(page);
+    });
+
+    for (const by of ['pointer', 'keyboard'] as const)
+      test(`holding the shortcut listens until it is let go (${by})`, async ({ page }) => {
+        await page.goto(path);
+        await button(page, copy.skip).click({ timeout: 15_000 });
+        const talk = button(page, copy.hold);
+        if (by === 'pointer') {
+          await talk.hover();
+          await page.mouse.down();
+        } else {
+          await talk.focus();
+          await page.keyboard.down('Space');
+        }
+        await expect(talk).toHaveAttribute('aria-pressed', 'true');
+        // Everything has been heard, and it still waits.
+        await expect.poll(() => hidden(page, '[data-part="heard"]'), { timeout: 10_000 }).toBe(0);
+        await page.waitForTimeout(700);
+        await expect(demo(page)).toHaveAttribute('data-phase', 'listen');
+        if (by === 'pointer') await page.mouse.up();
+        else await page.keyboard.up('Space');
+        await expect(demo(page)).toHaveAttribute('data-phase', 'tidy');
+        await expectFinal(page);
+      });
+
+    test('has one size in every state and at every width', async ({ page, browserName }) => {
+      const size = () =>
+        // Found and measured in one step: the island swaps the node when its script has loaded.
+        page.evaluate(() => {
+          const node = document.querySelector('[data-demo="dictation"]')!;
+          const { width, height } = node.getBoundingClientRect();
+          const body = node.querySelector('.compose-body')!;
+          return { width, height, cut: body.scrollHeight - body.clientHeight };
+        });
+      for (const width of [320, 390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        const before = await size();
+        expect(before.cut, `${width}px`).toBe(0);
+        await button(page, copy.skip).waitFor({ timeout: 15_000 });
+        expect(await size(), `${width}px`).toEqual(before);
+        await button(page, copy.skip).click();
+        expect(await size(), `${width}px`).toEqual(before);
+        if (browserName === 'chromium') expect(await layoutShift(page), `${width}px`).toBe(0);
+      }
+    });
+
+    test('Pause in the footer ends it in the final state and takes the buttons away', async ({
+      page,
+    }) => {
+      await page.goto(path);
+      await expect(demo(page)).toHaveAttribute('data-phase', 'listen', { timeout: 15_000 });
+      // Pressed without scrolling there, so the demo stays in view.
+      await page.evaluate(() => {
+        const group = document.querySelector('footer .foot-tools [role="group"]');
+        (group?.querySelectorAll('button')[1] as HTMLElement).click();
+      });
+      await expect(demo(page)).toHaveAttribute('data-phase', 'done', { timeout: 500 });
+      expect(await hidden(page)).toBe(0);
+      await expect(demo(page).getByRole('button')).toHaveCount(0);
+    });
+
+    test('with reduced motion it stands in its final state, with nothing to control', async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(path);
+      await expect(page.locator('[data-island="dictation"]')).toHaveAttribute('data-ready', 'true');
+      await page.waitForTimeout(1000);
+      await expectFinal(page);
+      await expect(demo(page).getByRole('button')).toHaveCount(0);
+    });
+
+    test.describe('without JavaScript', () => {
+      test.use({ javaScriptEnabled: false });
+      test('shows what was said and what was typed', async ({ page }) => {
+        await page.goto(path);
+        await expectFinal(page);
+        await expect(demo(page).locator('[data-part="result"] .sr')).toHaveText(copy.result);
+        await expect(demo(page).locator('.cut')).toHaveCount(2);
+        await expect(demo(page).getByRole('button')).toHaveCount(0);
+      });
+    });
+  });
+}
