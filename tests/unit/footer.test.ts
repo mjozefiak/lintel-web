@@ -140,9 +140,21 @@ describe.each(locales)('the footer in %s', (locale) => {
 });
 
 it('promises only what a claim covers as soon as a published page has the footer', () => {
-  const users = readdirSync(new URL('../../templates', import.meta.url)).filter(
-    (file) => !file.startsWith('fixtures') && read(`templates/${file}`).includes('shell/Footer'),
-  );
+  // Every page and shared component, not just `templates/`; the test pages below `fixtures/` do not count.
+  const sources = (dir: string): string[] =>
+    readdirSync(new URL(`../../${dir}/`, import.meta.url), { withFileTypes: true }).flatMap(
+      (entry) =>
+        entry.isDirectory()
+          ? entry.name === 'fixtures'
+            ? []
+            : sources(`${dir}/${entry.name}`)
+          : /\.tsx?$/.test(entry.name) && !entry.name.startsWith('fixtures')
+            ? [`${dir}/${entry.name}`]
+            : [],
+    );
+  const users = ['app', 'components', 'templates']
+    .flatMap(sources)
+    .filter((file) => read(file).includes('shell/Footer'));
   const known = claims
     .filter(({ status }) => status === 'shipped' || status === 'unreleased')
     .map(({ id }) => id);
