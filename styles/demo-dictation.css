@@ -105,14 +105,14 @@
 }
 .dict-status > span {
   grid-area: 1 / 1;
-  opacity: 0;
-  transition: opacity var(--motion-duration-base) var(--motion-easing-ease-out);
+  /* Swapped at once: text that fades has too little contrast on the way. */
+  visibility: hidden;
 }
 [data-phase='listen'] [data-for~='listen'],
 [data-phase='tidy'] [data-for~='tidy'],
 [data-phase='type'] [data-for~='type'],
 [data-phase='done'] [data-for~='done'] {
-  opacity: 1;
+  visibility: visible;
 }
 .dict-bars {
   display: flex;

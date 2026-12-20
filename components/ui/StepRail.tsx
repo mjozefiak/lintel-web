@@ -19,8 +19,9 @@ export function StepRail({
         <i />
       </span>
       <ol className="steps" aria-labelledby={labelledBy}>
+        {/* No reveal (`rv-s`): on a tall screen the first steps are already in view when a page opens. */}
         {steps.map(({ title, text, extra }) => (
-          <li className="step rv-s" key={text}>
+          <li className="step" key={text}>
             {title ? <h3>{title}</h3> : null}
             <p>{text}</p>
             {extra ? <div className="chips">{extra}</div> : null}

@@ -86,6 +86,24 @@ export function testFeaturePage(id: FeatureId): void {
           }
         });
 
+      test('has no text that waits half transparent on the first screen', async ({ page }) => {
+        // The screens of Lighthouse, and a common laptop. With motion, unlike the test above.
+        for (const [width, height] of [
+          [1350, 940],
+          [1440, 900],
+          [412, 823],
+        ] as const) {
+          await page.setViewportSize({ width, height });
+          await page.goto(path);
+          const waiting = await page.$$eval('.rv, .rv-l, .rv-s', (nodes) =>
+            nodes
+              .filter((node) => node.getBoundingClientRect().top < innerHeight)
+              .map((node) => node.textContent),
+          );
+          expect(waiting, `${width}x${height}`).toEqual([]);
+        }
+      });
+
       test('does not shift while it loads, plays and is scrolled through', async ({
         page,
         browserName,

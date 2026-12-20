@@ -40,6 +40,28 @@ for (const locale of locales) {
       await expect(demo(page)).toHaveAttribute('data-phase', 'listen');
     });
 
+    test('swaps its texts at once, so none is hard to read on the way', async ({ page }) => {
+      await page.goto(path);
+      await button(page, copy.skip).waitFor({ timeout: 15_000 });
+      const fading = await page.evaluate(
+        () =>
+          new Promise<string[]>((resolve) => {
+            const box = document.querySelector('[data-demo="dictation"]')!;
+            const found: string[] = [];
+            new MutationObserver(() => {
+              for (const animation of box.getAnimations({ subtree: true }))
+                if (
+                  animation instanceof CSSTransition &&
+                  /opacity|color/.test(animation.transitionProperty)
+                )
+                  found.push(animation.transitionProperty);
+              if (box.getAttribute('data-phase') === 'done') resolve(found);
+            }).observe(box, { attributeFilter: ['data-phase'] });
+          }),
+      );
+      expect(fading).toEqual([]);
+    });
+
     test('Skip goes to the end at once and the focus stays on the button', async ({ page }) => {
       await page.goto(path);
       const skip = button(page, copy.skip);
