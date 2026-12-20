@@ -261,19 +261,25 @@ test.describe('reduced motion', () => {
   });
 });
 
-test('a stored pause shows the demos in their final state and starts no timer', async ({
+test('a stored pause shows the demos in their final state and leaves no timer running', async ({
   page,
 }) => {
   await page.addInitScript(() => {
     localStorage.setItem('lintel-motion', 'paused');
-    // The delays of every interval, so of the dictation bars too.
-    const w = window as unknown as { __intervals: number[] };
-    w.__intervals = [];
-    const real = window.setInterval.bind(window);
+    // Every interval that still runs, so the dictation bars too.
+    const live = new Set<unknown>();
+    (window as unknown as { __live: Set<unknown> }).__live = live;
+    const start = window.setInterval.bind(window);
+    const stop = window.clearInterval.bind(window);
     window.setInterval = ((fn: () => void, ms: number) => {
-      w.__intervals.push(ms);
-      return real(fn, ms);
+      const id = start(fn, ms);
+      live.add(id);
+      return id;
     }) as typeof window.setInterval;
+    window.clearInterval = ((id?: number) => {
+      live.delete(id);
+      stop(id);
+    }) as typeof window.clearInterval;
   });
   await page.goto('/en/');
   const record = page.locator('[data-demo="record"]');
@@ -287,6 +293,9 @@ test('a stored pause shows the demos in their final state and starts no timer', 
   await ready(page, 'dictate');
   await expect(dictate.locator('.heard')).toHaveClass(/done/, { timeout: 1000 });
   await expect(dictate.locator('.btn')).toHaveText('Replay', { timeout: 1000 });
+  expect(
+    await page.evaluate(() => (window as unknown as { __live: Set<unknown> }).__live.size),
+  ).toBe(0);
 });
 
 test('a demo that is playing jumps to its end when the system asks for less motion', async ({

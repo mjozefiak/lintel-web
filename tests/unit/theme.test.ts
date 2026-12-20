@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BOOT_SCRIPT } from '@/lib/boot';
+import { bootScript } from '@/lib/boot';
+import type { Design } from '@/lib/design';
 import { currentMotion, MOTION_KEY, subscribeMotion } from '@/lib/motion';
 import { THEME_COLORS, THEME_KEY, themes } from '@/lib/theme';
 
@@ -9,6 +10,7 @@ type Options = {
   reduced?: boolean;
   blocked?: boolean;
   noMatchMedia?: boolean;
+  look?: Design;
 };
 
 /** Runs the head script against a fake page and returns the attributes it set on <html>. */
@@ -18,6 +20,7 @@ function run({
   reduced = false,
   blocked = false,
   noMatchMedia = false,
+  look = 'v7',
 }: Options) {
   const dataset: Record<string, string> = {};
   const tags = [{ content: THEME_COLORS.dark }, { content: THEME_COLORS.light }];
@@ -27,7 +30,7 @@ function run({
       return stored[key] ?? null;
     },
   };
-  new Function('location', 'localStorage', 'document', 'matchMedia', BOOT_SCRIPT)(
+  new Function('location', 'localStorage', 'document', 'matchMedia', bootScript(look))(
     { search },
     storage,
     { documentElement: { dataset }, querySelectorAll: () => tags },
@@ -84,6 +87,12 @@ describe('head script: theme-color', () => {
     expect(run({ search: '?theme=dark', stored: { [THEME_KEY]: 'light' } }).tags).toEqual(
       both('dark'),
     );
+  });
+
+  it('leaves the tag of the legacy look alone, as production does', () => {
+    const { dataset, tags } = run({ look: 'legacy', stored: { [THEME_KEY]: 'light' } });
+    expect(dataset.theme).toBe('light');
+    expect(tags).toEqual([THEME_COLORS.dark, THEME_COLORS.light]);
   });
 
   it('leaves each tag its own colour when nothing is chosen', () => {

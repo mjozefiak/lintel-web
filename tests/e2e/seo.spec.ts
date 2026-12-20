@@ -14,7 +14,7 @@ import { catalog } from '../../content/catalog';
 import { catalogBadges as enBadges } from '../../content/en';
 import { pages as registry, publishedPages } from '../../content/pages';
 import { catalogBadges as plBadges } from '../../content/pl';
-import { BOOT_SCRIPT } from '../../lib/boot';
+import { bootScript } from '../../lib/boot';
 import { sitemapEntries } from '../../lib/crawl';
 import { locales } from '../../lib/i18n';
 import { pathFor } from '../../lib/seo';
@@ -553,17 +553,18 @@ test('the head script is in every page and in its CSP, and no policy allows unsa
     // The legacy look (lib/design.ts) is dark from the server on, has one `theme-color` tag, and its 404
     // page has neither tag nor head script, as production has today.
     const legacy = /<html\b[^>]*\sdata-theme="dark"/.test(html);
+    const script = bootScript(legacy ? 'legacy' : 'v7');
     if (legacy && file === '404.html') {
       expect(html, file).not.toContain('lintel-theme');
       expect(html.match(/<meta name="theme-color"/g), file).toBeNull();
     } else {
-      expect(html, file).toContain(`<script>${BOOT_SCRIPT}</script>`);
+      expect(html, file).toContain(`<script>${script}</script>`);
       // The head script changes the `theme-color` tags, so they must be above it.
       expect(html.match(/<meta name="theme-color"/g), file).toHaveLength(legacy ? 1 : 2);
       expect(html.lastIndexOf('<meta name="theme-color"'), file).toBeLessThan(
-        html.indexOf(`<script>${BOOT_SCRIPT}`),
+        html.indexOf(`<script>${script}`),
       );
-      expect(csp, path).toContain(scriptHash(BOOT_SCRIPT));
+      expect(csp, path).toContain(scriptHash(script));
     }
     expect(csp, path).not.toContain('unsafe-inline');
   }

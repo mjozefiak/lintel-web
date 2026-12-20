@@ -106,6 +106,20 @@ for (const { path, toggle } of pages) {
   });
 }
 
+test('the theme-color tag stays dark with a stored light theme and after a click, as before', async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem('lintel-theme', 'light'));
+  await page.goto('/en/');
+  await page.waitForLoadState('networkidle');
+  const tag = page.locator('meta[name="theme-color"]');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(tag).toHaveAttribute('content', '#161310');
+  await page.getByRole('button', { name: 'Toggle theme', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(tag).toHaveAttribute('content', '#161310');
+});
+
 test('?theme= applies for one page view and is not stored', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/en/?theme=light');
