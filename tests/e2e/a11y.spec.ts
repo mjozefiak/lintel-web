@@ -36,8 +36,10 @@ for (const colorScheme of ['dark', 'light'] as const)
     });
   }
 
-test('keyboard: the skip link is the first focusable element', async ({ page }) => {
+test('keyboard: the skip link is the first focusable element', async ({ page, browserName }) => {
   await page.goto('/en/');
-  await page.keyboard.press('Tab');
+  // WebKit, like Safari, tabs to form controls only; Option+Tab (Alt+Tab here) goes to links as well.
+  const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+  await page.keyboard.press(key);
   await expect(page.locator(':focus')).toHaveAttribute('href', '#main');
 });
