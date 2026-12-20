@@ -135,6 +135,42 @@ for (const locale of locales) {
       await expect(demo(page).getByRole('button')).toHaveCount(0);
     });
 
+    for (const stop of ['Pause', 'reduced motion'] as const)
+      test(`${stop} while it waits off screen ends it in the final state`, async ({ page }) => {
+        await page.goto(path);
+        await button(page, copy.skip).click({ timeout: 15_000 });
+        const talk = button(page, copy.hold);
+        await talk.hover();
+        await page.mouse.down();
+        await expect(talk).toHaveAttribute('aria-pressed', 'true');
+        // The demo leaves the view while it listens, and the answer waits for it to come back.
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        await expect
+          .poll(() =>
+            demo(page).evaluate((node) => {
+              const { top, bottom } = node.getBoundingClientRect();
+              return bottom <= 0 || top >= window.innerHeight;
+            }),
+          )
+          .toBe(true);
+        await page.waitForTimeout(150);
+        await page.mouse.up();
+        if (stop === 'Pause')
+          // Pressed without scrolling there, so the demo stays out of view.
+          await page.evaluate(() => {
+            const group = document.querySelector('footer .foot-tools [role="group"]');
+            (group?.querySelectorAll('button')[1] as HTMLElement).click();
+          });
+        else await page.emulateMedia({ reducedMotion: 'reduce' });
+        await expect(demo(page)).toHaveAttribute('data-phase', 'done', { timeout: 500 });
+        expect(await hidden(page)).toBe(0);
+        await demo(page).scrollIntoViewIfNeeded();
+        // Nothing starts again, and there is nothing to control.
+        await page.waitForTimeout(600);
+        await expectFinal(page);
+        await expect(demo(page).getByRole('button')).toHaveCount(0);
+      });
+
     test('with reduced motion it stands in its final state, with nothing to control', async ({
       page,
     }) => {
