@@ -10,6 +10,16 @@ const labelGroups = [
     paths: ['controls.*'],
   },
   {
+    reason:
+      'This line under a menu entry describes the page or feature; the claims it rests on are listed on the same entry in content/nav.ts and checked before the entry is shown.',
+    paths: ['nav.description.*'],
+  },
+  {
+    reason:
+      'This text names a page, a menu group, a column, a control, a language choice, a footer note or a credit in the site shell; the trademark line and the llama.cpp credit follow R24 and ADR 0009.',
+    paths: ['shell.*'],
+  },
+  {
     reason: 'This accessibility label names a page region or navigation control.',
     paths: ['a11y.skip', 'a11y.primaryNav', 'a11y.footerNav', 'a11y.toggleTheme'],
   },
