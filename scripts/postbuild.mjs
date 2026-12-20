@@ -1,8 +1,8 @@
 // Runs after `next build` (see the `build` script): turns `out/` into a deployable Cloudflare Pages
 // bundle. Writes `_headers` (one CSP per page, with the hashes of that page's inline scripts),
 // `_redirects` and `.well-known/security.txt`, and removes `sitemap.xml` unless the build is live
-// (SITE_LIVE=1).
-import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+// (SITE_LIVE=1). Moves the test pages to `.next/fixtures/`, so no build can deploy them.
+import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readAppcast } from './lib/appcast.mjs';
@@ -51,6 +51,24 @@ await rm(join(out, '_not-found', 'index.txt'), { force: true });
 
 // The stubs of moved pages are written below, after the export is checked; clear last build's.
 for (const moved of MOVED_PAGES) await rm(join(out, movedStubFile(moved)), { force: true });
+
+// The test pages (`app/<locale>/fixtures/`) go next to `out/`, where only the test server reads them.
+const fixtures = join(out, '..', '.next', 'fixtures');
+await rm(fixtures, { recursive: true, force: true });
+const fixturePages = [];
+for (const locale of ['en', 'pl']) {
+  const built = join(out, locale, 'fixtures');
+  let html;
+  try {
+    html = await readFile(join(built, 'index.html'), 'utf8');
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    continue;
+  }
+  await mkdir(join(fixtures, locale), { recursive: true });
+  await rename(built, join(fixtures, locale, 'fixtures'));
+  fixturePages.push({ path: `/${locale}/fixtures/`, csp: buildCsp(inlineScriptHashes(html)) });
+}
 
 const htmlFiles = (await walk(out)).filter((f) => f.endsWith('.html'));
 const exported = new Set(htmlFiles.map((file) => relative(out, file).split(sep).join('/')));
@@ -137,6 +155,12 @@ if (problems.length > 0)
   throw new Error(`_headers is not valid for Cloudflare Pages: ${problems.join('; ')}`);
 for (const warning of headerWarnings(headers)) console.warn(`postbuild: ${warning}`);
 await writeFile(join(out, '_headers'), headers);
+// The same rules a deployed page would get, in a file of their own that is not deployed either.
+if (fixturePages.length > 0)
+  await writeFile(
+    join(fixtures, '_headers'),
+    buildHeaders({ csp: buildCsp(notFoundHashes), live, pages: fixturePages }),
+  );
 await writeFile(join(out, '_redirects'), buildRedirects());
 // The file behind each moved page's old address, for the encoded forms no redirect rule matches. It
 // has no page rule, so it is served under the `/*` policy of the 404 page, which its markup needs.

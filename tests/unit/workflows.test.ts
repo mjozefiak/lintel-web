@@ -53,6 +53,27 @@ describe('ci workflow, the check the main ruleset requires', () => {
     expect(listed).toEqual([...jobs.keys()].filter((job) => job !== id).sort());
   });
 
+  // The build that production gets has no design flag (lib/design.ts), and one job tests exactly that
+  // build. Every job that tests the redesign sets the flag, and pins the look it expects.
+  it('tests the build without the design flag in a job the gate needs', () => {
+    const legacy = job(ci, 'legacy');
+    expect(legacy).not.toContain('NEXT_PUBLIC_SITE_DESIGN');
+    expect(legacy).toContain('\n    env:\n      E2E_DESIGN: legacy\n');
+    expect(legacy).toContain('- run: pnpm build\n');
+    expect(legacy).toContain('- run: pnpm test:e2e\n');
+    const [, block] = findGate()[0]!;
+    expect(block.match(/^ {4}needs: \[([^\]]*)\]$/m)?.[1]).toContain('legacy');
+  });
+
+  it('builds the redesign with the flag and pins the look in the other jobs', () => {
+    for (const id of ['verify', 'engines'])
+      expect(job(ci, id), id).toContain(
+        '\n    env:\n      NEXT_PUBLIC_SITE_DESIGN: v7\n      E2E_DESIGN: v7\n',
+      );
+    expect(job(ci, 'lighthouse')).toContain('\n    env:\n      NEXT_PUBLIC_SITE_DESIGN: v7\n');
+    expect(ci.match(/NEXT_PUBLIC_SITE_DESIGN: v7/g)).toHaveLength(3);
+  });
+
   it('passes toJSON(needs) through env, never into the script', () => {
     const [, block] = findGate()[0]!;
     expect(block).toContain('NEEDS: ${{ toJSON(needs) }}');
@@ -124,6 +145,13 @@ describe('deploy workflow invariants', () => {
     );
     expect(deploy).toContain('::notice');
     expect(deploy).toMatch(/pages deploy out --project-name lintel-web --branch main/);
+  });
+
+  // Production keeps today's look until the launch (lib/design.ts), so no variable of the repository or of
+  // the environment may switch the redesign on for the build that is deployed.
+  it('never sets the design flag, so production builds the legacy look', () => {
+    expect(deploy).not.toContain('NEXT_PUBLIC_SITE_DESIGN');
+    expect(deploy).not.toContain('E2E_DESIGN');
   });
 
   it('keeps the site noindex unless the SITE_LIVE variable is set', () => {
@@ -285,6 +313,11 @@ describe('preview workflow invariants', () => {
     expect(pass).toContain('if-no-files-found: error');
     const [, name] = pass.match(/\n {10}name: (\S+)/) ?? [];
     expect(job(preview, 'upload')).toContain(`name: ${name}\n          path: out\n`);
+  });
+
+  it('builds the redesign: the design flag is v7 on the build step, and only there', () => {
+    expect(step(preview, 'Build')).toContain('\n          NEXT_PUBLIC_SITE_DESIGN: v7\n');
+    expect(preview.match(/NEXT_PUBLIC_SITE_DESIGN: v7/g)).toHaveLength(1);
   });
 
   it('never receives SITE_LIVE, so a preview stays noindex', () => {

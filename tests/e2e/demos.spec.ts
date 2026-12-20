@@ -261,6 +261,56 @@ test.describe('reduced motion', () => {
   });
 });
 
+test('a stored pause shows the demos in their final state and leaves no timer running', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('lintel-motion', 'paused');
+    // Every interval that still runs, so the dictation bars too.
+    const live = new Set<unknown>();
+    (window as unknown as { __live: Set<unknown> }).__live = live;
+    const start = window.setInterval.bind(window);
+    const stop = window.clearInterval.bind(window);
+    window.setInterval = ((fn: () => void, ms: number) => {
+      const id = start(fn, ms);
+      live.add(id);
+      return id;
+    }) as typeof window.setInterval;
+    window.clearInterval = ((id?: number) => {
+      live.delete(id);
+      stop(id);
+    }) as typeof window.clearInterval;
+  });
+  await page.goto('/en/');
+  const record = page.locator('[data-demo="record"]');
+  await record.scrollIntoViewIfNeeded();
+  await ready(page, 'record');
+  // Playing takes over ten seconds, so this state at once means that no timeline ran.
+  await expect(record.locator('.blk.on')).toHaveCount(6 + 9, { timeout: 1000 });
+  await expect(record.locator('.demo-ctl')).toHaveText('Replay', { timeout: 1000 });
+  const dictate = page.locator('[data-demo="dictate"]');
+  await dictate.scrollIntoViewIfNeeded();
+  await ready(page, 'dictate');
+  await expect(dictate.locator('.heard')).toHaveClass(/done/, { timeout: 1000 });
+  await expect(dictate.locator('.btn')).toHaveText('Replay', { timeout: 1000 });
+  expect(
+    await page.evaluate(() => (window as unknown as { __live: Set<unknown> }).__live.size),
+  ).toBe(0);
+});
+
+test('a demo that is playing jumps to its end when the system asks for less motion', async ({
+  page,
+}) => {
+  await page.goto('/en/');
+  const record = page.locator('[data-demo="record"]');
+  await record.scrollIntoViewIfNeeded();
+  await ready(page, 'record');
+  await expect(record.locator('.demo-ctl')).toHaveText('Skip');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(record.locator('.demo-ctl')).toHaveText('Replay', { timeout: 1000 });
+  await expect(record.locator('.blk.on')).toHaveCount(6 + 9, { timeout: 1000 });
+});
+
 test('layout shift stays zero while the demos load and play', async ({ page }) => {
   await page.addInitScript(() => {
     (window as unknown as { __cls: number }).__cls = 0;

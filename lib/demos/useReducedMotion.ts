@@ -1,20 +1,14 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { currentMotion, subscribeMotion } from '@/lib/motion';
 
-const QUERY = '(prefers-reduced-motion: reduce)';
+const still = () => currentMotion() !== 'on';
 
-function subscribe(onChange: () => void): () => void {
-  const query = window.matchMedia(QUERY);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-
-/** True when the visitor asked for less motion. False on the server and while hydrating. */
+/**
+ * True when nothing may move: the system asks for less motion or the visitor paused it. False on the
+ * server and while hydrating.
+ */
 export function useReducedMotion(): boolean {
-  return useSyncExternalStore(
-    subscribe,
-    () => window.matchMedia(QUERY).matches,
-    () => false,
-  );
+  return useSyncExternalStore(subscribeMotion, still, () => false);
 }

@@ -5,6 +5,11 @@ const labelGroups = [
     paths: ['catalogBadges.*'],
   },
   {
+    reason:
+      'This label names the theme or motion control in the site shell, or explains why the motion control is off.',
+    paths: ['controls.*'],
+  },
+  {
     reason: 'This accessibility label names a page region or navigation control.',
     paths: ['a11y.skip', 'a11y.primaryNav', 'a11y.footerNav', 'a11y.toggleTheme'],
   },

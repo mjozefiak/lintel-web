@@ -3,6 +3,7 @@
 exports[`binds every discovery string in live with a GitHub release 1`] = `
 [
   "en /app/(root)/layout.tsx:title ← nav.brand Lintel",
+  "en /app/en/fixtures/page.tsx:title ← nav.brand Lintel",
   "en /app/en/legal/page.tsx:JSON-LD.itemListElement.0.name ← nav.brand Lintel",
   "en /app/en/legal/page.tsx:JSON-LD.itemListElement.1.name ← legal.title Legal",
   "en /app/en/legal/page.tsx:description ← legal.description Publisher, privacy of this website and the license of Lintel.",
@@ -79,6 +80,7 @@ exports[`binds every discovery string in live with a GitHub release 1`] = `
   "en manifest.description ← hero.eyebrow Meeting notes. Local first.",
   "en manifest.name ← nav.brand Lintel",
   "en manifest.short_name ← nav.brand Lintel",
+  "pl /app/pl/fixtures/page.tsx:title ← nav.brand Lintel",
   "pl /app/pl/informacje-prawne/page.tsx:JSON-LD.itemListElement.0.name ← nav.brand Lintel",
   "pl /app/pl/informacje-prawne/page.tsx:JSON-LD.itemListElement.1.name ← legal.title Informacje prawne",
   "pl /app/pl/informacje-prawne/page.tsx:description ← legal.description Wydawca, prywatność tej strony i licencja Lintel.",
@@ -158,6 +160,7 @@ exports[`binds every discovery string in live with a GitHub release 1`] = `
 exports[`binds every discovery string in preview with a GitHub release 1`] = `
 [
   "en /app/(root)/layout.tsx:title ← nav.brand Lintel",
+  "en /app/en/fixtures/page.tsx:title ← nav.brand Lintel",
   "en /app/en/legal/page.tsx:JSON-LD.itemListElement.0.name ← nav.brand Lintel",
   "en /app/en/legal/page.tsx:JSON-LD.itemListElement.1.name ← legal.title Legal",
   "en /app/en/legal/page.tsx:description ← legal.description Publisher, privacy of this website and the license of Lintel.",
@@ -234,6 +237,7 @@ exports[`binds every discovery string in preview with a GitHub release 1`] = `
   "en manifest.description ← hero.eyebrow Meeting notes. Local first.",
   "en manifest.name ← nav.brand Lintel",
   "en manifest.short_name ← nav.brand Lintel",
+  "pl /app/pl/fixtures/page.tsx:title ← nav.brand Lintel",
   "pl /app/pl/informacje-prawne/page.tsx:JSON-LD.itemListElement.0.name ← nav.brand Lintel",
   "pl /app/pl/informacje-prawne/page.tsx:JSON-LD.itemListElement.1.name ← legal.title Informacje prawne",
   "pl /app/pl/informacje-prawne/page.tsx:description ← legal.description Wydawca, prywatność tej strony i licencja Lintel.",
@@ -313,6 +317,7 @@ exports[`binds every discovery string in preview with a GitHub release 1`] = `
 exports[`binds every discovery string in preview without a release 1`] = `
 [
   "en /app/(root)/layout.tsx:title ← nav.brand Lintel",
+  "en /app/en/fixtures/page.tsx:title ← nav.brand Lintel",
   "en /app/en/legal/page.tsx:JSON-LD.itemListElement.0.name ← nav.brand Lintel",
   "en /app/en/legal/page.tsx:JSON-LD.itemListElement.1.name ← legal.title Legal",
   "en /app/en/legal/page.tsx:description ← legal.description Publisher, privacy of this website and the license of Lintel.",
@@ -387,6 +392,7 @@ exports[`binds every discovery string in preview without a release 1`] = `
   "en manifest.description ← hero.eyebrow Meeting notes. Local first.",
   "en manifest.name ← nav.brand Lintel",
   "en manifest.short_name ← nav.brand Lintel",
+  "pl /app/pl/fixtures/page.tsx:title ← nav.brand Lintel",
   "pl /app/pl/informacje-prawne/page.tsx:JSON-LD.itemListElement.0.name ← nav.brand Lintel",
   "pl /app/pl/informacje-prawne/page.tsx:JSON-LD.itemListElement.1.name ← legal.title Informacje prawne",
   "pl /app/pl/informacje-prawne/page.tsx:description ← legal.description Wydawca, prywatność tej strony i licencja Lintel.",

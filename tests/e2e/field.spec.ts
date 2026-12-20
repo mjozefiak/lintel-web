@@ -59,6 +59,46 @@ test.describe('hero field', () => {
     await context.close();
   });
 
+  test('a stored pause draws one static frame and never starts a loop', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    await page.addInitScript(() => localStorage.setItem('lintel-motion', 'paused'));
+    await countFrames(page);
+    await page.goto('/en/');
+    await page.waitForTimeout(2500);
+    expect(await inked(page)).toBeGreaterThan(1000);
+    const before = await frames(page);
+    await page.mouse.move(400, 300);
+    await page.mouse.move(600, 320);
+    await page.mouse.click(620, 330);
+    await page.waitForTimeout(800);
+    expect(await frames(page)).toBe(before);
+    await context.close();
+  });
+
+  test('stops and starts again with the system setting while the page is open', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+    await countFrames(page);
+    await page.goto('/en/');
+    await page.waitForTimeout(3000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
+    const stopped = await frames(page);
+    await page.mouse.move(400, 300);
+    await page.mouse.move(600, 320, { steps: 8 });
+    await page.waitForTimeout(500);
+    expect(await frames(page)).toBe(stopped);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(page.locator('html')).toHaveAttribute('data-motion', 'on');
+    await page.mouse.move(500, 250, { steps: 8 });
+    await page.waitForTimeout(300);
+    expect(await frames(page)).toBeGreaterThan(stopped);
+    await context.close();
+  });
+
   test('stays inside the frame budget on a 4x throttled CPU', async ({ browser, browserName }) => {
     test.skip(browserName !== 'chromium', 'CPU throttling goes through the Chromium protocol');
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });

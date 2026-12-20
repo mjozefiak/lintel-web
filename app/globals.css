@@ -1,3 +1,5 @@
+/* Dark is the base. Light applies for a light system without a choice (`:not([data-theme])`) and for an
+   explicit choice; a unit test keeps each pair of blocks equal, as in styles/tokens.css. */
 :root {
   --bg: #161310;
   --ink: #f1eee9;
@@ -17,6 +19,24 @@
     -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Segoe UI', system-ui,
     sans-serif;
   --mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --bg: #f6f3ed;
+    --ink: #191610;
+    --accent: #267c6c;
+    --accent-text: #036152;
+    --tint: rgba(38, 124, 108, 0.14);
+    --secondary: #6b645a;
+    --glass: rgba(255, 255, 255, 0.55);
+    --hair: rgba(25, 22, 16, 0.14);
+    --ok: #1e8e3e;
+    --att: #b25e00;
+    --er: #d70015;
+    --fill: #fff;
+    --onacc: #fff;
+    --elev: 0 40px 90px -30px rgba(25, 22, 16, 0.35);
+  }
 }
 :root[data-theme='light'] {
   --bg: #f6f3ed;
@@ -44,6 +64,11 @@ html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
   color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+  }
 }
 :root[data-theme='light'] {
   color-scheme: light;
@@ -895,6 +920,11 @@ footer a:hover {
 :root {
   --muted: #c2baae;
 }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --muted: #554e45;
+  }
+}
 :root[data-theme='light'] {
   --muted: #554e45;
 }
@@ -1310,6 +1340,10 @@ footer a {
   background: var(--accent);
   animation: bl 1s steps(2) infinite;
   flex: none;
+}
+/* Loops run only while motion is on, so also not without JavaScript (lib/boot.ts). */
+:root:not([data-motion='on']) .tcar {
+  animation-play-state: paused;
 }
 .tile .seg {
   margin: 18px 0 0;
@@ -2072,4 +2106,52 @@ body.review [data-assumption] {
 
 .catalog-badge[data-route='coming'] {
   color: var(--secondary);
+}
+
+/* Theme and motion controls (components/shell). The icon follows the attributes of the head script, so it
+   is right before React starts. Step 1.3 moves these rules to styles/shell.css. */
+.theme-btn svg,
+:root[data-motion='paused'] .motion-btn .ic-pause,
+:root:not([data-motion='paused']) .motion-btn .ic-play {
+  display: none;
+}
+:root:not([data-theme]) .theme-btn .ic-system,
+:root[data-theme='light'] .theme-btn .ic-light,
+:root[data-theme='dark'] .theme-btn .ic-dark {
+  display: block;
+}
+.ibtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.pick {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--fill);
+}
+.pick button {
+  min-height: 28px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--ink);
+  font: 400 13px/1.4 var(--font);
+  cursor: pointer;
+}
+.pick button[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.pick button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+@media (forced-colors: active) {
+  .pick button[aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
 }
