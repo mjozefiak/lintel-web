@@ -2,9 +2,9 @@
 
 Date: 2026-12-12. Source: the accepted v7 prototype (`docs/redesign/prototypes/v7`). Polish: `home.pl.md`.
 
-**469 keys. 17 changed from v7, 6 new (social text).** Everything else is the v7 text. A line changed only where its claim was wrong, or where it described the prototype itself.
+**469 keys. 18 changed from v7, 6 new (social text).** Everything else is the v7 text. A line changed only where its claim was wrong, or where it described the prototype itself.
 
-Changed keys: `meta.title`, `nav.lang.hint`, `nav.page.dictation.desc`, `how.step2.text`, `how.step3.text`, `dictation.lead`, `dictation.step2`, `dictation.demo.key`, `notes.lead`, `notes.demo.topic.title`, `notes.demo.steps.title`, `models.settings.tidy.help`, `int.lead`, `launcher.lead`, `faq.models.a`, `faq.leaves.a`, `download.lead`.
+Changed keys: `meta.title`, `nav.lang.hint`, `nav.page.dictation.desc`, `nav.page.meeting-notes.desc`, `how.step2.text`, `how.step3.text`, `dictation.lead`, `dictation.step2`, `dictation.demo.key`, `notes.lead`, `notes.demo.topic.title`, `notes.demo.steps.title`, `models.settings.tidy.help`, `int.lead`, `launcher.lead`, `faq.models.a`, `faq.leaves.a`, `download.lead`.
 
 ## How to read the table
 
@@ -78,7 +78,7 @@ Changed keys: `meta.title`, `nav.lang.hint`, `nav.page.dictation.desc`, `how.ste
 | `nav.page.meeting-actions.label`    | Meeting actions                                | UI                                                        |                                                                     |
 | `nav.page.meeting-actions.desc`     | Follow-ups prepared for you to approve         | `actions-prepare`, `actions-approve`                      |                                                                     |
 | `nav.page.meeting-notes.label`      | Meeting notes                                  | UI                                                        |                                                                     |
-| `nav.page.meeting-notes.desc`       | Notes with speakers, written on your Mac       | `hero-notes`, `speakers`                                  |                                                                     |
+| `nav.page.meeting-notes.desc`       | Notes with speakers, on your Mac by default    | `hero-notes`, `speakers`, `local-first`                   | CHANGED (L0 2026-12-20): Claude may write notes when chosen (#27).  |
 | `nav.page.dictation.label`          | Dictation                                      | UI                                                        |                                                                     |
 | `nav.page.dictation.desc`           | Speak, and the text lands in any app           | `dictate`                                                 | CHANGED: “clean text” → “the text”. Tidying is off by default (E4). |
 | `nav.page.launcher.label`           | Launcher                                       | UI                                                        |                                                                     |

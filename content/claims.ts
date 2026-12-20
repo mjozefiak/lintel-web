@@ -246,7 +246,14 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'local-first',
-    keys: ['stats.3', 'faq.items', 'privacy.items.1', 'privacy.title', 'demos.ui.onDevice'],
+    keys: [
+      'stats.3',
+      'faq.items',
+      'privacy.items.1',
+      'privacy.title',
+      'demos.ui.onDevice',
+      'nav.description.meeting-notes',
+    ],
     items: [0],
     source:
       "docs/specs/2026-11-06-landing-page.md, decision D4; v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701): nothing leaves the Mac by default, Sources/MeetingsPlugin/MeetingsSettings.swift:123 with Tests/MeetingsPluginTests/Notes/ProviderNotesTests.swift:27, Sources/DictationPlugin/DictationSettings.swift:177-191 with Tests/DictationPluginTests/ProviderSourceSettingsTests.swift:37, and CHANGELOG.md:16 and :36; the cloud model is the user's choice (see `cloud-models`).",
