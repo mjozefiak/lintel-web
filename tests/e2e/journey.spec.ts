@@ -18,6 +18,9 @@ const PLACE: Record<string, string> = {
   'corner-seat': 'corner',
 };
 
+/** A moment of Hum's hop to the band: whether Hum is in the air, the seat it is bound for, and the tallest bar. */
+type SongSample = { air: boolean; seat: string | null; tallest: number };
+
 /** Where the one Hum is: how many there are, the id of the seat that holds it, and whether it is in the air. */
 const where = (page: Page) =>
   page.evaluate(() => {
@@ -425,24 +428,92 @@ test.describe('the journey of Hum', () => {
     // Near enough for the engine to start (it calms the band), not yet in reach of Hum.
     const near = (await topOf(page, '.sb')) - (await page.evaluate(() => innerHeight)) + 20;
     await jump(page, near);
-    await page.waitForTimeout(1200);
+    // The engine has taken the calm frame over from the stylesheet: `data-sb` marks the frame the
+    // stylesheet shows until then, and the engine removes it when it starts.
+    await expect(page.locator('html')).not.toHaveAttribute('data-sb', { timeout: 10_000 });
     expect(await seatOf(page)).toBe('mascot-slot');
     expect(await tallest()).toBeLessThanOrEqual(6);
-    // The whole band is in view, and Hum sets off.
+
+    // Sampled in the page, on every frame, every change of Hum and every redraw of the band, instead of after
+    // a fixed wait: a slow runner cannot make the flight fall between two checks. The band draws by setting
+    // attributes, so every moment its bars can move is sampled, and so is every state of Hum.
+    await page.evaluate(() => {
+      const w = window as unknown as { song: SongSample[]; stopSong: () => void };
+      w.song = [];
+      const sample = () => {
+        const hum = document.querySelector('.hum');
+        w.song.push({
+          air: !!hum?.classList.contains('is-air'),
+          seat: hum?.getAttribute('data-seat') ?? null,
+          tallest: Math.max(
+            0,
+            ...[...document.querySelectorAll<SVGRectElement>('.sb rect')].map((r) =>
+              Math.round(r.getBBox().height),
+            ),
+          ),
+        });
+      };
+      const band = new MutationObserver(sample);
+      band.observe(document.querySelector('.sb')!, { subtree: true, attributes: true });
+      const hum = new MutationObserver(sample);
+      hum.observe(document.querySelector('.hum')!, {
+        attributes: true,
+        attributeFilter: ['class', 'data-seat'],
+      });
+      let watching = true;
+      const frame = () => {
+        if (!watching) return;
+        sample();
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+      w.stopSong = () => {
+        watching = false;
+        band.disconnect();
+        hum.disconnect();
+      };
+      sample();
+    });
+
+    // The whole band is in view, and Hum sets off. Wait for the landing itself, not for a moment of the hop.
     await jump(page, near + 320);
-    await expect.poll(async () => (await where(page)).air).toBe(true);
-    // The sound travels at 560 units a second: in 400 ms it would be well out of the dots. A hop from the hero
-    // to the band takes at least 630 ms before it touches down.
-    await page.waitForTimeout(400);
-    expect((await where(page)).air).toBe(true);
-    expect(await tallest()).toBeLessThanOrEqual(6);
+    await expectSeat(page, 'band-seat');
     // Landed: now it sings.
-    await expect.poll(async () => (await where(page)).air).toBe(false);
-    expect(await seatOf(page)).toBe('band-seat');
     await expect.poll(tallest).toBeGreaterThan(40);
+    const song = await page.evaluate(() => {
+      const w = window as unknown as { song: SongSample[]; stopSong: () => void };
+      w.stopSong();
+      return w.song;
+    });
+
+    // In the air the band is calm: no bar above the dots in any sample of the flight.
+    const flight = song.filter((s) => s.air);
+    expect(flight.length, 'Hum flew to the band').toBeGreaterThan(0);
+    expect(
+      flight.every((s) => s.seat === PLACE['band-seat']),
+      'Hum flew to the band',
+    ).toBe(true);
+    expect(
+      Math.max(...flight.map((s) => s.tallest)),
+      'the band is calm in the air',
+    ).toBeLessThanOrEqual(6);
+    // After the landing Hum is in the band, and the song starts only after the last moment in the air.
+    const lastAir = song.map((s) => s.air).lastIndexOf(true);
+    const landed = song.slice(lastAir + 1);
+    expect(
+      landed.every((s) => !s.air && s.seat === PLACE['band-seat']),
+      'landed in the band',
+    ).toBe(true);
+    expect(Math.max(...landed.map((s) => s.tallest))).toBeGreaterThan(40);
+    expect(
+      song.findIndex((s) => s.tallest > 6),
+      'the first bar above the dots comes after the landing',
+    ).toBeGreaterThan(lastAir);
+
     // And when Hum leaves, it stops.
     await jump(page, 0);
     await expect.poll(async () => (await where(page)).seat).toBe('mascot-slot');
+    await expect.poll(tallest).toBeLessThanOrEqual(6);
     await expect
       .poll(() => page.locator('.sb').evaluate((n) => n.querySelectorAll('rect').length))
       .toBe(128);
