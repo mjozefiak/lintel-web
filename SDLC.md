@@ -40,6 +40,8 @@ Before any of that, `om-discover` establishes the product context every later de
 
 After merge, this process stops. Deployment, smoke tests, monitoring, and rollback belong to the repository's release process, not to this document: the Maintainer — or a release manager, when the team names one — drafts the changelog with `om-auto-update-changelog` and reconciles the tracker with `om-close-fixed-issues`, and `om-pipeline-retro` reads finished runs to rank what second passes cost. Merge is where this document ends; delivering the change to users is a separate process the team owns. One exception: a merge to `main` deploys the site, so an agent that merges checks that deploy (see "Merging by an agent").
 
+**Ticket reference in a PR.** The title ends with the ticket key in parentheses, `feat(area): summary (LIN-123)` (`prTitleTemplate` with `{ticketKey}`; `ticketKeyPattern` `LIN-[0-9]+` takes the key from the head branch name, so the branch name carries `LIN-123` in upper case). The body names the ticket on its own line: `Part of LIN-123` for one step of a larger ticket, `Refs LIN-123` for related work, `Fixes LIN-123` only when the merge completes it.
+
 <!-- discovery:start -->
 
 ## Definition of Ready
@@ -89,19 +91,20 @@ Pipeline labels are mutually exclusive: a PR carries at most one, and it names w
 | Group    | Labels                                                                                     | Exclusivity                   | Meaning                    |
 | -------- | ------------------------------------------------------------------------------------------ | ----------------------------- | -------------------------- |
 | Pipeline | `review`, `changes-requested`, `qa`, `qa-failed`, `merge-queue`, `blocked`, `do-not-merge` | one at a time                 | Workflow state             |
-| Category | `bug`, `feature`, `refactor`, `security`, `dependencies`, `documentation`                  | additive                      | Kind of change             |
+| Category | `type:bug`, `type:feature`, `type:chore`, `security`                                       | additive                      | Kind of change             |
 | Meta     | `needs-qa`, `skip-qa`, `qa-approved`, `qa-self-verified`, `in-progress`, `ci-monitoring`   | additive                      | Process signals            |
-| Priority | `priority-low`, `priority-medium`, `priority-high`, `priority-extreme`                     | one at a time; unset = medium | Urgency of the work        |
 | Risk     | `risk-low`, `risk-medium`, `risk-high`                                                     | one at a time; unset = medium | Blast radius of the change |
 
-Priority is how urgent the work is; risk is how dangerous the change is to ship. A one-line fix for an outage can be `priority-extreme` and `risk-low`; a large auth refactor that can wait can be `priority-low` and `risk-high`. A PR inherits both from its source issue unless the scope clearly changed. When an automated skill adds or changes a pipeline or meta label, it leaves a short comment explaining why.
+Priority is not a label: it is Linear's native priority field on the ticket (Urgent, High, Medium, Low), and `labels.priority` in the config is empty. The tracker guards turn a `priority-*` name into a no-op, so a step that says "apply exactly one priority label" lands nothing; set the field on the Linear ticket instead. Risk is how dangerous the change is to ship, and is independent of priority: a one-line fix for an outage can be Urgent and `risk-low`; a large auth refactor that can wait can be Low and `risk-high`. A PR inherits its risk from its source issue unless the scope clearly changed. When an automated skill adds or changes a pipeline or meta label, it leaves a short comment explaining why.
 
-When no priority label is set, infer one:
+When no priority is set, infer one (Linear's field; the skills' `extreme` is Linear's Urgent):
 
-- `priority-extreme` — production outage, data loss, or an active security incident.
-- `priority-high` — security hardening or a release-blocking regression.
-- `priority-medium` — ordinary bug fixes and net-new features (also the default reading of unset).
-- `priority-low` — cosmetic, docs-only, dependency bumps, follow-up cleanup.
+- Urgent (`extreme`) — production outage, data loss, or an active security incident.
+- High — security hardening or a release-blocking regression.
+- Medium — ordinary bug fixes and net-new features (also the default reading of unset).
+- Low — cosmetic, docs-only, dependency bumps, follow-up cleanup.
+
+Category labels are the repository's `type:*` set (the same in `lintel`): `type:chore` covers docs, refactors, CI, dependencies and tooling. The tracker guards map the upstream category names a skill passes (`bug`, `feature`, `refactor`, `documentation`, `dependencies`) onto `type:bug`, `type:feature` and `type:chore`.
 
 When no risk label is set, infer one:
 
@@ -263,7 +266,7 @@ None of this touches the merge gates. Reporting early is safe; merging early is 
 
 ## The automation contract
 
-The `om-auto-*` skills run this process unattended and are chainable: each accepts the artifact the previous one produced (an issue id, a spec path, or a PR number from the `PR: #<number> (link: <url>)` reference line every PR-producing skill emits), and each detects work already started — an open PR referencing the issue or plan — and continues on it rather than opening a duplicate. A completed autonomous run leaves a **ready** (non-draft), fully labeled PR — one pipeline label, category, QA meta, one priority, one risk — with a run-summary comment and, for user-facing changes, screenshots from the working app attached as PR evidence. Draft PRs are reserved for explicitly incomplete states: spec-only design PRs, interrupted hand-offs, or autonomous defaults flagged for human confirmation. Besides a QA agent acting as the QA reviewer, automation applies `qa-approved` only through the self-QA exception (`om-auto-qa-pr --self-qa-signoff`, always paired with `qa-self-verified`, on `risk-high` only under the explicit invocation-scoped risk override below); no authoring, review, or merge skill ever applies it.
+The `om-auto-*` skills run this process unattended and are chainable: each accepts the artifact the previous one produced (an issue id, a spec path, or a PR number from the `PR: #<number> (link: <url>)` reference line every PR-producing skill emits), and each detects work already started — an open PR referencing the issue or plan — and continues on it rather than opening a duplicate. A completed autonomous run leaves a **ready** (non-draft), fully labeled PR — one pipeline label, category, QA meta, one risk (priority is Linear's field, not a label) — with a run-summary comment and, for user-facing changes, screenshots from the working app attached as PR evidence. Draft PRs are reserved for explicitly incomplete states: spec-only design PRs, interrupted hand-offs, or autonomous defaults flagged for human confirmation. Besides a QA agent acting as the QA reviewer, automation applies `qa-approved` only through the self-QA exception (`om-auto-qa-pr --self-qa-signoff`, always paired with `qa-self-verified`, on `risk-high` only under the explicit invocation-scoped risk override below); no authoring, review, or merge skill ever applies it.
 
 ## Validation gate
 

@@ -27,12 +27,10 @@
       "do-not-merge"
     ],
     "category": [
-      "bug",
-      "feature",
-      "refactor",
-      "security",
-      "dependencies",
-      "documentation"
+      "type:bug",
+      "type:feature",
+      "type:chore",
+      "security"
     ],
     "meta": [
       "needs-qa",
@@ -42,12 +40,7 @@
       "in-progress",
       "ci-monitoring"
     ],
-    "priority": [
-      "priority-low",
-      "priority-medium",
-      "priority-high",
-      "priority-extreme"
-    ],
+    "priority": [],
     "risk": [
       "risk-low",
       "risk-medium",
@@ -276,6 +269,6 @@
     "minSeverity": "high",
     "ignore": []
   },
-  "prTitleTemplate": "{prefix}({area}): {summary}{issueRef}",
-  "ticketKeyPattern": ""
+  "prTitleTemplate": "{prefix}({area}): {summary} ({ticketKey})",
+  "ticketKeyPattern": "LIN-[0-9]+"
 }

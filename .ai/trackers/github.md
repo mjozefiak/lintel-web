@@ -41,6 +41,9 @@ Upstream references: cli/cli#11983 (`gh pr edit` aborts without any project flag
 - A PR is linked to the issue it resolves with `Fixes #{issueId}` (or `Closes #{issueId}`) in the PR body; GitHub then closes the issue on merge. To reference without auto-closing, use a plain issue link.
 - PRs open as **drafts** when a skill says so; a human (or **mark-pr-ready**) promotes them.
 - GitHub ownership is the create-only `refs/om-locks/{kind}-{number}` ref. Acquire it first, then retain run/comment ids and the lock SHA in a `🤖` claim comment, assign when supported, and verify guarded `in-progress` as the second check. Same-login runs still compete. Assignees, labels and legacy active comments remain additional conflict signals. The `ci-monitoring` label is **not** a claim signal — it marks work that is finished and reported while its CI-result follow-up is still owed, and never makes another skill back off.
+- **Repository label convention** (`SDLC.md`; the same in `lintel`). It applies on top of the installed skills; none of them edits a skill:
+  - **Categories are the `type:*` labels.** `labels.category` in the config lists `type:bug`, `type:feature`, `type:chore` and `security`; the guards map the upstream category names a skill passes (`bug`, `feature`, `enhancement`, `refactor`, `documentation`, `dependencies`) onto them.
+  - **Priority is Linear's native priority field.** There are no `priority-*` labels (`labels.priority` is empty): the guards turn a `priority-*` name into a no-op, so a step that says "apply exactly one priority label" lands nothing.
 - Long, multi-line comment bodies are posted with `--body-file` (or a heredoc via process substitution) so formatting is preserved.
 - CI status truth comes from **get-pr-checks**; the set of *required* checks comes from **get-required-checks** (branch protection). When branch protection is not readable (404), treat every reported check as required.
 - **A short `get-pr-checks` result is not evidence of green.** It reports *check runs*, and a workflow run GitHub has already created contributes no rows until its jobs register — so on a freshly pushed head the list is legitimately partial, and every job still to appear is neither passing nor pending but simply absent. Before concluding "green" or "nothing pending", cross-check the workflow level: **list-runs** on the PR head branch, keep the runs whose `headSha` is the PR head SHA, and count any whose `status` is not `completed` as PENDING. Green requires both — every reported check passing *and* every workflow run at that SHA completed. A workflow that has not been created at all is indistinguishable from one the path filters skipped; that residue is disclosed as pending CI, never resolved by guessing.
@@ -59,17 +62,32 @@ tracker_repo() {
   else gh repo view --json nameWithOwner --jq .nameWithOwner; fi
 }
 
+# Upstream category names -> this repository's `type:*` labels, and priority labels -> no-op
+# (priority is Linear's native field, see Conventions). Every other name passes through unchanged.
+resolve_label() {
+  case "$1" in
+    bug)                                 printf '%s' 'type:bug' ;;
+    feature|enhancement)                 printf '%s' 'type:feature' ;;
+    refactor|documentation|dependencies) printf '%s' 'type:chore' ;;
+    priority-low|priority-medium|priority-high|priority-extreme) ;;
+    *)                                   printf '%s' "$1" ;;
+  esac
+}
+
 label_exists() {
-  gh api --paginate "repos/$(tracker_repo)/labels" --jq '.[].name' | grep -Fxq "$1"
+  gh api --paginate "repos/$(tracker_repo)/labels" --jq '.[].name' | grep -Fxq "$(resolve_label "$1")"
 }
 
 # PR labels. $1 = label, $2 = PR number.
 apply_label() {
   if [ "$LABELS_ENABLED" != "true" ]; then return 0; fi
-  if label_exists "$1"; then
-    gh api -X POST "repos/$(tracker_repo)/issues/$2/labels" -f "labels[]=$1" >/dev/null
+  _label=$(resolve_label "$1")
+  if [ -z "$_label" ]; then
+    echo "Skipping label '$1' (not used in this repo, see Conventions)"
+  elif label_exists "$_label"; then
+    gh api -X POST "repos/$(tracker_repo)/issues/$2/labels" -f "labels[]=$_label" >/dev/null
   else
-    echo "Skipping label '$1' (not defined in this repo). Create it with: gh label create '$1'"
+    echo "Skipping label '$_label' (not defined in this repo). Create it with: gh label create '$_label'"
   fi
 }
 
@@ -82,8 +100,10 @@ apply_issue_label() { apply_label "$1" "$2"; }
 # answers 404 — a no-op, not a failure, so removal needs no existence check.
 remove_label() {
   if [ "$LABELS_ENABLED" != "true" ]; then return 0; fi
+  _label=$(resolve_label "$1")
+  [ -z "$_label" ] && return 0
   gh api -X DELETE \
-    "repos/$(tracker_repo)/issues/$2/labels/$(printf '%s' "$1" | jq -sRr @uri)" \
+    "repos/$(tracker_repo)/issues/$2/labels/$(printf '%s' "$_label" | jq -sRr @uri)" \
     >/dev/null 2>&1 || true
 }
 remove_issue_label() { remove_label "$1" "$2"; }
@@ -743,7 +763,7 @@ gh label create <name> --color <hex> --description "<description>"
 ```
 
 #### ensure-label-taxonomy
-Create every label from the config's taxonomy that does not exist yet (used by `om-setup-agent-pipeline`; skip ones that already exist per **list-labels**):
+Create every label from the config's taxonomy that does not exist yet (used by `om-setup-agent-pipeline`; skip ones that already exist per **list-labels**). This repository's taxonomy has `type:*` categories and no `priority-*` labels (see Conventions):
 ```bash
 gh label create review            --color 0366d6 --description "Ready for code review"
 gh label create changes-requested --color b60205 --description "Reviewer requested changes"
@@ -752,12 +772,10 @@ gh label create qa-failed         --color b60205 --description "Manual QA failed
 gh label create merge-queue       --color 0e8a16 --description "Approved, ready to merge"
 gh label create blocked           --color b60205 --description "Blocked by a dependency"
 gh label create do-not-merge      --color b60205 --description "Hard merge block"
-gh label create bug               --color d73a4a --description "Bug fix"
-gh label create feature           --color a2eeef --description "New capability"
-gh label create refactor          --color cfd3d7 --description "No behavior change"
+gh label create type:bug          --color d73a4a --description "Something is broken"
+gh label create type:feature      --color a2eeef --description "New capability"
+gh label create type:chore        --color cfd3d7 --description "Docs, refactor, CI, dependencies, tooling"
 gh label create security          --color b60205 --description "Security-relevant change"
-gh label create dependencies      --color 0366d6 --description "Dependency update"
-gh label create documentation     --color 0075ca --description "Docs only"
 gh label create needs-qa          --color fbca04 --description "Requires manual QA before merge"
 gh label create skip-qa           --color 0e8a16 --description "Low risk, QA not required"
 gh label create qa-approved       --color 0e8a16 --description "Manual QA passed"
@@ -773,10 +791,6 @@ gh label create automerge-signal-2-qa --color 1d76db --description "om-auto-merg
 gh label create automerge-signal-3-ci --color 1d76db --description "om-auto-merge-buddy: CI signal holds for the current head"
 gh label create automerge-signal-3-passes-local-ci-checks --color 1d76db --description "automerge mode: local CI passed on the current head; no host check failed"
 gh label create automerge-blocked --color b60205 --description "om-auto-merge-buddy parked this PR; a human removes this label to retry"
-gh label create priority-low      --color e4e669 --description "Cosmetic or follow-up work"
-gh label create priority-medium   --color fbca04 --description "Ordinary bug or feature"
-gh label create priority-high     --color d93f0b --description "Release-blocking"
-gh label create priority-extreme  --color b60205 --description "Outage or security incident"
 gh label create risk-low          --color 0e8a16 --description "Isolated, low blast radius"
 gh label create risk-medium       --color fbca04 --description "Ordinary change with tests"
 gh label create risk-high         --color b60205 --description "Wide blast radius, review deeply"
