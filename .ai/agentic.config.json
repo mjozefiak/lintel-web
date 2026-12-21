@@ -1,7 +1,7 @@
 {
   "version": 1,
   "baseBranch": "auto",
-  "tracker": "github",
+  "tracker": "linear",
   "browser": {
     "provider": "agent-browser"
   },
@@ -27,12 +27,10 @@
       "do-not-merge"
     ],
     "category": [
-      "bug",
-      "feature",
-      "refactor",
-      "security",
-      "dependencies",
-      "documentation"
+      "type:bug",
+      "type:feature",
+      "type:chore",
+      "security"
     ],
     "meta": [
       "needs-qa",
@@ -42,12 +40,7 @@
       "in-progress",
       "ci-monitoring"
     ],
-    "priority": [
-      "priority-low",
-      "priority-medium",
-      "priority-high",
-      "priority-extreme"
-    ],
+    "priority": [],
     "risk": [
       "risk-low",
       "risk-medium",
@@ -101,6 +94,13 @@
   },
   "designTokens": null,
   "reviewChecklist": null,
+  "discovery": {
+    "enabled": true,
+    "roles": {
+      "domainExpert": false,
+      "designer": false
+    }
+  },
   "agentHarness": {
     "version": 1,
     "preset": "custom",
@@ -269,6 +269,5 @@
     "minSeverity": "high",
     "ignore": []
   },
-  "prTitleTemplate": "{prefix}({area}): {summary}{issueRef}",
-  "ticketKeyPattern": ""
+  "prTitleTemplate": "{prefix}({area}): {summary} ({issue})"
 }
