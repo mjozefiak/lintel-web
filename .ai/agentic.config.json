@@ -1,7 +1,7 @@
 {
   "version": 1,
   "baseBranch": "auto",
-  "tracker": "github",
+  "tracker": "linear",
   "browser": {
     "provider": "agent-browser"
   },
@@ -101,6 +101,13 @@
   },
   "designTokens": null,
   "reviewChecklist": null,
+  "discovery": {
+    "enabled": true,
+    "roles": {
+      "domainExpert": false,
+      "designer": false
+    }
+  },
   "agentHarness": {
     "version": 1,
     "preset": "custom",
