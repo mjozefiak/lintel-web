@@ -64,7 +64,7 @@ export const models = {
       own: 'The transcript goes only to the address you set, because you chose it. If that is on this Mac, it stays here.',
       /** By product id, for each model that a company runs: whole sentences, so that each name is in the right case. */
       to: {
-        'writer-claude': 'The transcript goes to Claude through the account or API key you chose.',
+        'writer-claude': 'The transcript goes to Claude through your own account.',
         'writer-chatgpt': 'The transcript goes to OpenAI through the account or API key you chose.',
         'writer-gemini': 'The transcript goes to Google through the API key you add.',
         'writer-groq': 'The transcript goes to Groq through the API key you add.',

@@ -57,8 +57,7 @@ export const models: ModelsCopy = {
       local: 'Transkrypt zostaje na tym Macu. Model działa tutaj.',
       own: 'Transkrypt trafia tylko pod adres, który podasz. Jeśli to adres na tym Macu, zostaje tutaj.',
       to: {
-        'writer-claude':
-          'Transkrypt trafia do Claude’a przez konto albo klucz API, który wybierzesz.',
+        'writer-claude': 'Transkrypt trafia do Claude’a przez Twoje własne konto.',
         'writer-chatgpt':
           'Transkrypt trafia do OpenAI przez konto albo klucz API, który wybierzesz.',
         'writer-gemini': 'Transkrypt trafia do Google przez klucz API, który podasz.',

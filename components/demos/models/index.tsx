@@ -52,7 +52,9 @@ export function GroupSoon({
 
 /** The claims without a release behind a choice: the model itself, and the way it is reached. */
 function pendingPick(product: CatalogProduct): string[] {
-  const way = { mac: [], acc: ['to'], own: ['own'] }[product.group as (typeof modelGroups)[number]];
+  const way = { mac: [], acc: [`to.${product.id}`], own: ['own'] }[
+    product.group as (typeof modelGroups)[number]
+  ];
   return [
     ...pendingClaims([product.id]),
     ...pendingKey(...way.map((key) => `pages.models.demo.where.${key}`)),
@@ -61,12 +63,7 @@ function pendingPick(product: CatalogProduct): string[] {
 
 /** The sign under a sentence of the settings picture, about the choice that the sentence is of. */
 function PickSoon({ locale, product }: { locale: Locale; product: CatalogProduct }) {
-  // A released model that lacks only its API key: the sign names the key.
-  const about =
-    product.group === 'acc' && !pendingClaims([product.id]).length
-      ? shellText.soonApiKeys[locale]
-      : undefined;
-  return <Soon locale={locale} claims={pendingPick(product)} about={about} />;
+  return <Soon locale={locale} claims={pendingPick(product)} />;
 }
 
 function ModelCard({

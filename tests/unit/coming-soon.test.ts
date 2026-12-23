@@ -286,8 +286,8 @@ describe.each(locales)('the sign in %s', (locale) => {
       'writer-llama-cpp': [],
       'writer-ollama': ['writer-ollama'],
       'writer-lm-studio': ['writer-lm-studio'],
-      // Claude is released, its API key is not.
-      'writer-claude': ['writer-api-key'],
+      // Released, through the signed-in program: its sentence names no API key.
+      'writer-claude': [],
       'writer-chatgpt': ['writer-chatgpt', 'writer-api-key'],
       'writer-gemini': ['writer-gemini', 'writer-api-key'],
       'writer-groq': ['writer-groq', 'writer-api-key'],

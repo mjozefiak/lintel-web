@@ -692,7 +692,12 @@ export const productClaims: readonly Claim[] = [
     keys: [
       'pages.models.demo.groups.acc.title',
       'pages.models.demo.keys',
-      'pages.models.demo.where.to',
+      'pages.models.demo.where.to.writer-chatgpt',
+      'pages.models.demo.where.to.writer-gemini',
+      'pages.models.demo.where.to.writer-groq',
+      'pages.models.demo.where.to.writer-openrouter',
+      'pages.models.demo.where.to.writer-mistral',
+      'pages.models.demo.where.to.writer-grok',
     ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, F8 (provider keys)',
     status: 'shipped-at-launch',

@@ -81,8 +81,7 @@ for (const locale of locales) {
   const cloud = text.where.to['writer-claude'];
   /** The line under the rows: the sentence, and under it the sign of what no release has yet. */
   const sign = locale === 'en' ? 'Coming soon' : 'Wkrótce';
-  const keySign = `${locale === 'en' ? 'API keys' : 'Klucze API'}: ${sign.toLowerCase()}`;
-  const cloudLine = `${cloud} ${keySign}`;
+  const cloudLine = cloud;
 
   test.describe(path, () => {
     test('has every section, one h1, one Hum and no link to a page that does not exist', async ({
@@ -266,7 +265,7 @@ for (const locale of locales) {
         const name = locale === 'pl' ? (product.polishName ?? product.name) : product.name;
         const value = id === BUILT_IN ? text.builtin : group === 'own' ? text.endpoint : name;
         const line = group === 'mac' ? local : group === 'own' ? text.where.own : to[id]!;
-        const lineSign = id === BUILT_IN ? '' : id === 'writer-claude' ? ` ${keySign}` : ` ${sign}`;
+        const lineSign = id === BUILT_IN || id === 'writer-claude' ? '' : ` ${sign}`;
         await card(page, id).click();
         await expect(chosen(page)).toHaveValue(id);
         await expect(notes(page), id).toHaveText([value]);

@@ -11,7 +11,7 @@ import {
   Integrations,
   stripProducts,
 } from '@/components/demos/integrations';
-import { Models, pickOf } from '@/components/demos/models';
+import { Models } from '@/components/demos/models';
 import {
   catalog,
   catalogBadge,
