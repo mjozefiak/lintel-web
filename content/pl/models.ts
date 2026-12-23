@@ -43,6 +43,11 @@ export const models: ModelsCopy = {
       'writer-ollama': 'Lokalne modele, których już używasz.',
       'writer-lm-studio': 'Modele, które masz w LM Studio.',
       'writer-mlx': 'Modele przygotowane dla Apple silicon.',
+      'writer-claude':
+        'Przez własne konto Claude w zalogowanym programie claude albo z kluczem API Anthropic.',
+      'writer-chatgpt': 'Z własnym kluczem API OpenAI przez Twój endpoint.',
+      'writer-opencode': 'Przez Twoją konfigurację OpenCode.',
+      'writer-gemini': 'Z własnym kluczem API Gemini przez Twój endpoint.',
       'writer-endpoint': 'Twój serwer albo dowolna usługa z tym API. Podaj adres i swój klucz.',
     },
     window: 'Ustawienia · Spotkania',

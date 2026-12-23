@@ -553,6 +553,10 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Standardowym',
     'Jeśli',
   ),
+  // Owner decision 8A: `lib/discovery-names.ts` checks that the name stands only in its approved sentences.
+  ...ordinary('Company named in the approved description of the Claude card.', 'Anthropic'),
+  ...ordinary('Command-line abbreviation in the approved description of the Claude card.', 'CLI'),
+  ...ordinary('Sentence starts in the approved descriptions of the model cards.', 'With', 'Twoją'),
 ];
 // Polish nouns by stem; the endings are those of the cases.
 const ordinaryStems: readonly { stem: string; reason: string }[] = [

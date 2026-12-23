@@ -21,6 +21,7 @@ import { catalogBadges as plBadges, pl } from '@/content/pl';
 import { llmsText } from '@/lib/crawl';
 import { catalogNameMatcher, unshippedCatalogNames } from '@/lib/discovery-names';
 import { locales } from '@/lib/i18n';
+import { pathFor } from '@/lib/seo';
 import { unknownNames } from '../support/copy-rules';
 import { copy, translatedCopy } from '../support/discovery-copy';
 import { exportCopyIssues, visibleNameMatcher } from '../support/site-copy';
@@ -697,6 +698,44 @@ describe('Models page', () => {
           ];
         }),
       );
+    },
+  );
+
+  it('names Anthropic and OpenAI in the two approved descriptions and nowhere else', () => {
+    const match = catalogNameMatcher(catalog, () => true);
+    for (const [id, company] of [
+      ['writer-claude', 'Anthropic'],
+      ['writer-chatgpt', 'OpenAI'],
+    ] as const) {
+      const { en: english, pl: polish } = catalog.find(
+        (product) => product.id === id,
+      )!.description!;
+      for (const sentence of [english, polish]) {
+        expect(sentence).toContain(company);
+        expect(match(sentence), sentence).toEqual([]);
+        // The same words in another sentence, a changed sentence and a second mention are all flagged.
+        expect(match(`${sentence} ${company}.`), sentence).toEqual([company]);
+        expect(match(sentence.replace('API', 'api-key')), sentence).toEqual([company]);
+      }
+    }
+    expect(match('Bring an Anthropic or OpenAI key.').sort()).toEqual(['Anthropic', 'OpenAI']);
+    expect(match('Z kluczem API Anthropic.')).toEqual(['Anthropic']);
+  });
+
+  it.each(locales)(
+    'passes the audit of the export with its cards, and no other mention of a company (%s)',
+    (locale) => {
+      const audit = exportCopyIssues(verification);
+      const file = `${pathFor(locale, 'models').slice(1)}index.html`;
+      const demo = renderToStaticMarkup(createElement(Models, { locale }));
+      const companies = (html: string) =>
+        audit(`<body><main>${html}</main></body>`, file, locale).filter((issue) =>
+          /Anthropic|OpenAI/.test(issue.split(' in "')[0]!),
+        );
+      expect(demo).toMatch(/Anthropic[^]*OpenAI/);
+      expect(companies(demo)).toEqual([]);
+      expect(companies(`${demo}<p>Anthropic</p>`)).not.toEqual([]);
+      expect(companies(`${demo}<p>OpenAI API.</p>`)).not.toEqual([]);
     },
   );
 

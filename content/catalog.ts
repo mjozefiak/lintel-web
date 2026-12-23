@@ -70,6 +70,18 @@ function product(
   return { name, id, group, route, stage, ...details, forms };
 }
 
+/**
+ * A description that names a company outside the catalogue (owner decision 8A, 2026-12-23). The name may
+ * stand in these sentences, word for word, and nowhere else (`lib/discovery-names.ts`).
+ */
+function namesCompany(word: string, description: Readonly<Record<'en' | 'pl', string>>) {
+  const reason = 'Approved description of a model card (owner decision 8A, 2026-12-23).';
+  return {
+    description,
+    ignoreWords: Object.values(description).map((inText) => ({ word, inText, reason })),
+  };
+}
+
 // Q3: if Google verification misses launch, change this route for both products.
 const google: { route: 'native' | 'zapier' } = { route: 'native' };
 
@@ -111,18 +123,18 @@ export const catalog: readonly CatalogProduct[] = [
   product('Claude', 'writer-claude', 'acc', 'native', 1, {
     forms: ['Claude’a', 'Claude’em', 'Claudzie'],
     logo: ['claude', 'logo-claude'],
-    description: {
+    ...namesCompany('Anthropic', {
       en: 'Through your own Claude account in the signed-in claude CLI, or with an Anthropic API key.',
       pl: 'Przez własne konto Claude w zalogowanym programie claude albo z kluczem API Anthropic.',
-    },
+    }),
   }),
   product('ChatGPT', 'writer-chatgpt', 'acc', 'endpoint', 2, {
     forms: ['Chat GPT', 'Chat-GPT', 'ChatGPTa', 'ChatGPTem', 'ChatGPTcie'],
     logo: ['chatgpt', 'logo-themed'],
-    description: {
+    ...namesCompany('OpenAI', {
       en: 'With your own OpenAI API key through your endpoint.',
       pl: 'Z własnym kluczem API OpenAI przez Twój endpoint.',
-    },
+    }),
   }),
   product('OpenCode', 'writer-opencode', 'acc', 'coming', 2, {
     forms: ['Open Code', 'OpenCode’a', 'OpenCode’em'],

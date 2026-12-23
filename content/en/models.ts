@@ -47,6 +47,11 @@ export const models = {
       'writer-ollama': 'The local models you already run.',
       'writer-lm-studio': 'The models you keep in LM Studio.',
       'writer-mlx': 'Models made for Apple silicon.',
+      'writer-claude':
+        'Through your own Claude account in the signed-in claude CLI, or with an Anthropic API key.',
+      'writer-chatgpt': 'With your own OpenAI API key through your endpoint.',
+      'writer-opencode': 'Through your own OpenCode setup.',
+      'writer-gemini': 'With your own Gemini API key through your endpoint.',
       'writer-endpoint':
         'Your own server, or any service with this API. Add its address and your key.',
     },
