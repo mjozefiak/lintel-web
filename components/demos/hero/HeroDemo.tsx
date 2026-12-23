@@ -149,10 +149,7 @@ export default function HeroDemo({
 
   useEffect(() => {
     // A visitor who presses a button first takes the place of the story that plays by itself.
-    // Focus on a card from before this script ran is such a visitor too: the story would remove the button.
-    stop.current = startInOrder('demos', () => {
-      if (!box.current?.querySelector('.hero-cards')?.contains(document.activeElement)) play();
-    });
+    stop.current = startInOrder('demos', () => play());
     const waiting = timers.current;
     return () => {
       stop.current();

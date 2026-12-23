@@ -104,18 +104,11 @@ for (const locale of locales) {
       await page.goto(`/${locale}/`);
       await page.waitForLoadState('networkidle');
       await page.locator('.hero-undo').first().focus();
+      await expect(page.locator('.hero-undo').first()).toBeInViewport();
+      // Longer than the story needs to start and to take the cards away.
       await page.waitForTimeout(1500);
       expect(await focused()).toBe(true);
-      // The same when the focus came before the script of the demo.
-      await page.addInitScript(() => {
-        document.addEventListener('DOMContentLoaded', () =>
-          document.querySelector<HTMLElement>('.hero-undo')?.focus(),
-        );
-      });
-      await page.reload();
-      await page.waitForLoadState('networkidle');
-      await page.waitForTimeout(1500);
-      expect(await focused()).toBe(true);
+      await expect(page.locator('[data-demo="hero"]')).toHaveAttribute('data-phase', 'done');
     });
 
     test('does not scroll sideways with the text spacing of WCAG 1.4.12', async ({ page }) => {

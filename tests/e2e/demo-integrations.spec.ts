@@ -505,10 +505,14 @@ for (const locale of locales) {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(path);
       await bringIntoView(page);
+      // The story that plays by itself has to be over, or it waits off screen with Skip in this place.
+      await button(page, text.skip).click({ timeout: 15_000 });
       const replay = button(page, text.replay);
-      await expect(replay).toBeVisible({ timeout: 15_000 });
-      await expect(demo(page)).toHaveAttribute('data-phase', 'done', { timeout: 15_000 });
-      await replay.evaluate((node) => node.scrollIntoView({ behavior: 'instant', block: 'start' }));
+      await expect(replay).toBeVisible();
+      // In the upper part of the screen: the last card starts about 500 px below the button.
+      await replay.evaluate((node) =>
+        window.scrollBy({ top: node.getBoundingClientRect().top - 200, behavior: 'instant' }),
+      );
       await expect(card(page, MADE.at(-1)!)).not.toBeInViewport();
       await replay.click();
       await expect(demo(page)).toHaveAttribute('data-phase', 'playing', { timeout: 1000 });
