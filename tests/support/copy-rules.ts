@@ -25,7 +25,9 @@ const leaving = {
     stays: words('stay(?:s|ed)?|remains?|kept'),
     // "Your data stays on your Mac": the possessive makes it a promise about all of the reader's data.
     // Approved copy says that recordings, transcripts and notes that Lintel creates stay on the Mac.
-    possessive: /\byour\s+(?:\p{L}+\s+)?(?:data|text|words?|notes?|transcripts?|content)\b/iu,
+    // The noun may close a list: "Your audio and text", "Your recordings, transcripts and notes".
+    possessive:
+      /\byour\s+(?:\p{L}+\s+)?(?:(?:audio|sound|voice|recordings?)(?:,\s+|,?\s+(?:and|or)\s+)(?:your\s+)?)?(?:data|text|words?|notes?|transcripts?|content)\b/iu,
     staysOnMac:
       /\b(?:stay(?:s|ing)?|stayed|remain(?:s|ed|ing)?|kept|keep(?:s|ing)?)\b[^.!?]{0,40}?\b(?:on|at)\s+(?:your\s+|this\s+|the\s+)?Mac\b/iu,
     worksOffline: /\b(?:works?|runs?|operates?)\b[^.!?]{0,30}?\boffline\b/iu,
@@ -43,7 +45,7 @@ const leaving = {
     all: stems('wszystk|całoś'),
     stays: stems('zosta|pozosta'),
     possessive:
-      /\b(?:twój|twoj|twoi)\p{L}*\s+(?:\p{L}+\s+)?(?:dan(?:e|ych|ymi)|notat|tekst|słow|słów|transkry)/iu,
+      /\b(?:twój|twoj|twoi)\p{L}*\s+(?:\p{L}+\s+)?(?:(?:dźwięk|audio|nagra|głos)\p{L}*(?:,\s+|,?\s+(?:i|oraz|lub|ani)\s+)(?:twój\s+|twoj\p{L}*\s+)?)?(?:dan(?:e|ych|ymi)|notat|tekst|słow|słów|transkry)/iu,
     staysOnMac:
       /\b(?:zostaj|pozostaj|zosta|pozosta)\p{L}*[^.!?]{0,40}?\bna\s+(?:Twoim\s+|twoim\s+|tym\s+|swoim\s+|swojej\s+)?Macu\b/iu,
     worksOffline:

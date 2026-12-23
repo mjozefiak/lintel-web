@@ -106,8 +106,19 @@ for (const locale of locales) {
       await expect(demo(page)).toHaveAttribute('data-phase', 'done', { timeout: 500 });
       expect(await hidden(page)).toBe(0);
       await expect(button(page, copy.replay)).toBeFocused();
-      // and nothing goes on in the background
-      await page.waitForTimeout(600);
+      // and nothing goes on in the background: what is left of the story would bring back a phase within
+      // two seconds, and it ends in the final state, so only the phases on the way tell.
+      const phases = await demo(page).evaluate(
+        (box) =>
+          new Promise<(string | null)[]>((resolve) => {
+            const seen: (string | null)[] = [];
+            new MutationObserver(() => seen.push(box.getAttribute('data-phase'))).observe(box, {
+              attributeFilter: ['data-phase'],
+            });
+            window.setTimeout(() => resolve(seen), 3000);
+          }),
+      );
+      expect(phases).toEqual([]);
       await expectFinal(page);
     });
 
