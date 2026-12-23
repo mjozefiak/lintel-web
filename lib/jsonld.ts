@@ -50,6 +50,18 @@ export function faqCandidates(items: readonly { question: string; answer: string
   }));
 }
 
+const organizationId = (site: string) => `${site}/#organization`;
+
+/** Who publishes Lintel. The same node on the home pages and on the About page. */
+const organization = (site: string, name: string, release: ReleaseInfo) => ({
+  '@type': 'Organization' as const,
+  '@id': organizationId(site),
+  name,
+  url: `${site}/`,
+  logo: `${site}/icons/icon-512.png`,
+  ...(release.source === 'github' ? { sameAs: [`https://github.com/${release.repo}`] } : {}),
+});
+
 /**
  * Home page graph: Organization, WebSite, SoftwareApplication, optional FAQPage, BreadcrumbList.
  * Include FAQPage only if at least one answer has verified shipped claims. Release facts
@@ -81,7 +93,7 @@ export function homeGraph(args: {
     claims.some((claim) => claim.id === id && allowedInDiscovery(claim, verification));
   const real = release.source === 'github';
   const url = `${site}${pathFor(locale, 'home')}`;
-  const org = `${site}/#organization`;
+  const org = organizationId(site);
   const names = shippedCatalogNames(visibleProducts, verification);
   const faq = answers
     ? faqCandidates(answers.filter((answer) => answerAllowed(answer, verification, claims)))
@@ -91,14 +103,7 @@ export function homeGraph(args: {
   return {
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'Organization',
-        '@id': org,
-        name: messages.nav.brand,
-        url: `${site}/`,
-        logo: `${site}/icons/icon-512.png`,
-        ...(real ? { sameAs: [`https://github.com/${release.repo}`] } : {}),
-      },
+      organization(site, messages.nav.brand, release),
       {
         '@type': 'WebSite',
         '@id': `${site}/#website`,
@@ -210,6 +215,32 @@ export function pageGraph(args: {
             },
           ]
         : []),
+    ],
+  };
+}
+
+/** The graph of the About page: breadcrumbs and the publisher. It has no questions, so no `FAQPage`. */
+export function aboutGraph(args: {
+  site: string;
+  locale: Locale;
+  /** The brand, which is also the name of the home page in the breadcrumbs. */
+  brand: string;
+  release: ReleaseInfo;
+}): Graph {
+  const { site, locale, brand, release } = args;
+  const path = pathFor(locale, 'about');
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${site}${path}#breadcrumbs`,
+        itemListElement: listItems(site, [
+          { name: brand, path: pathFor(locale, 'home') },
+          { name: pageById('about').label[locale], path },
+        ]),
+      },
+      organization(site, brand, release),
     ],
   };
 }

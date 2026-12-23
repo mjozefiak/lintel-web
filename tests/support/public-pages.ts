@@ -66,6 +66,13 @@ const table: readonly PublicPage[] = [
     legacy: true,
     built: true,
   },
+  {
+    page: 'about',
+    en: '/en/about/',
+    pl: '/pl/o-lintelu/',
+    legacy: false,
+    built: true,
+  },
 ];
 
 /** The published pages of a v7 build, or of a legacy one. */

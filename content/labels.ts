@@ -196,6 +196,11 @@ const labelGroups = [
     ],
   },
   {
+    reason:
+      'This text heads a part of the About page, or says where a question or a security report goes. It promises nothing about the app.',
+    paths: ['pages.about.who.title', 'pages.about.who.makers.title', 'pages.about.contact.*'],
+  },
+  {
     reason: 'This badge names how Lintel supports a catalogue product.',
     paths: ['catalogBadges.*'],
   },

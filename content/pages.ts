@@ -277,7 +277,7 @@ const registry = [
     template: 'about',
     path: { en: 'about', pl: 'o-lintelu' },
     label: { en: 'About', pl: 'O Lintelu' },
-    published: false,
+    published: true,
   },
 ] as const satisfies readonly Page[];
 
