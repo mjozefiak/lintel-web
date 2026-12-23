@@ -1,0 +1,106 @@
+/* The home page (templates/home.tsx) on top of styles/feature.css and styles/steps.css. The demos have
+   files of their own. Ported from docs/redesign/prototypes/v7/src/style.css. */
+.home-hero {
+  padding-top: var(--spacing-16);
+}
+.home-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+  gap: calc(var(--spacing-12) + var(--spacing-2));
+  align-items: center;
+}
+.home-hero h1 {
+  text-wrap: balance;
+}
+.home-actions {
+  margin-top: var(--spacing-8);
+}
+.home-hero .release {
+  margin-top: var(--spacing-4);
+}
+/* The stage of the hero story, with Hum's first seat on top of its window. */
+.home-stage {
+  position: relative;
+}
+.home-stage .hero-story {
+  max-width: 560px;
+}
+.home-stage > .hum-seat {
+  position: absolute;
+  top: -66px;
+  right: 226px;
+  width: 92px;
+  height: 92px;
+}
+.home-more {
+  margin-top: var(--spacing-6);
+}
+.home-wide {
+  display: grid;
+  gap: var(--spacing-8);
+}
+/* The notes window has the width of the page here, as in the prototype. */
+.home-wide .notes {
+  max-width: none;
+}
+.home-cards {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-3);
+}
+.home-consent {
+  margin-top: var(--spacing-6);
+  color: var(--text-secondary);
+}
+.home-two {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: calc(var(--spacing-12) + var(--spacing-2));
+  align-items: start;
+}
+.home-close {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.home-close .section-head,
+.home-close .lead {
+  margin-inline: auto;
+}
+.home-close .actions {
+  margin-top: var(--spacing-8);
+  justify-content: center;
+}
+.home-close .release {
+  margin-top: var(--spacing-4);
+}
+/* The anchors that the header of the old legal page links to (until step 3.8). */
+.home-anchor {
+  display: block;
+}
+@media (max-width: 1079px) {
+  .home-hero-grid,
+  .home-two {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-8);
+  }
+  .home-stage {
+    margin-top: var(--spacing-12);
+  }
+}
+@media (max-width: 639px) {
+  .home-hero {
+    padding-top: var(--spacing-12);
+  }
+  .home-actions .btn-secondary {
+    display: none;
+  }
+  .home-stage > .hum-seat {
+    top: -62px;
+    left: 50%;
+    right: auto;
+    margin-left: -40px;
+    width: 80px;
+    height: 80px;
+  }
+}
