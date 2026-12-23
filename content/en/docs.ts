@@ -51,7 +51,9 @@ export const docs = {
         { text: 'Open Lintel to read the notes.' },
       ],
       notes: [
-        { text: 'Notes are written after each meeting. The switch is in Settings → Meetings.' },
+        {
+          text: 'Notes are written after each meeting, once the notes model is downloaded. The switch is in Settings → Meetings.',
+        },
         { text: 'A recording stops by itself after 3 hours.' },
       ],
     },
@@ -87,7 +89,11 @@ export const docs = {
       title: 'Shortcuts',
       intro: 'Change each shortcut in Settings.',
       rows: [
-        { name: 'Open Lintel', keys: '⌘\u00a0Space', text: 'If Spotlight uses it: ⌃⌥\u00a0Space.' },
+        {
+          name: 'Open the launcher',
+          keys: '⌘\u00a0Space',
+          text: 'First turn on Apps or Files in Settings → Features. If Spotlight uses it: ⌃⌥\u00a0Space.',
+        },
         { name: 'Dictate', keys: '⌥\u00a0Space', text: 'If it is taken: ⌃⌥D.' },
         { name: 'Record a meeting', keys: '⌃⌥M', text: 'The same keys stop it.' },
         {
@@ -107,14 +113,17 @@ export const docs = {
           text: 'Deleted after transcription. With “Keep recordings” on, kept for 30 days.',
         },
         { name: 'Interrupted meetings', text: 'Their audio stays for 7 days.' },
-        { name: 'Meetings', text: 'Kept for 90 days. Change it in “Keep meetings for”.' },
+        { name: 'Meetings', text: 'Deleted after 90 days. Change it in “Keep meetings for”.' },
         { name: 'Dictation history', text: '30 days, at most 500 entries.' },
         { name: 'Clipboard history', text: '30 days, at most 1000 entries.' },
       ],
       notes: [
         {
-          text: 'To delete: “Clear Library…”, “Clear History…”, or “Erase Data…” under Settings → Features → Advanced.',
+          text: 'To delete meetings, use “Clear Library…” in Settings → Meetings.',
         },
+        { text: '“Clear History…” is in the settings of Dictation and Clipboard.' },
+        { text: '“Erase Data…” is in Settings → Features → Advanced.' },
+        { text: 'Copies you edited in Notes stay, unless you tick “Also delete kept copies”.' },
       ],
     },
     updates: {
@@ -140,7 +149,10 @@ export const docs = {
           name: 'File search misses files',
           text: 'Turn on Files in Settings → Features. Allow Full Disk Access.',
         },
-        { name: 'A shortcut does nothing', text: 'Set another one in Settings.' },
+        {
+          name: 'A shortcut does nothing',
+          text: 'Check that its feature is on in Settings → Features. Then set another shortcut.',
+        },
       ],
       notes: [
         {

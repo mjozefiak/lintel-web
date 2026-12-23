@@ -273,6 +273,8 @@ const labelGroups = [
       'pages.docs.sections.models.steps.*',
       'pages.docs.sections.shortcuts.intro',
       'pages.docs.sections.data.notes.0.text',
+      'pages.docs.sections.data.notes.1.text',
+      'pages.docs.sections.data.notes.2.text',
       'pages.docs.sections.troubleshooting.rows.*',
       'pages.docs.sections.troubleshooting.notes.*',
     ],

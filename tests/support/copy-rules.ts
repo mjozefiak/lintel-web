@@ -649,6 +649,13 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Zacznij',
     'Podział',
   ),
+  ...ordinary(
+    'Words of the Documentation page on deleting data.',
+    'Also',
+    'Dyktowania',
+    'Schowka',
+    'Usuwane',
+  ),
   // Step 2.5, decision 10A: the app's own names, as on the tag v0.1.0-beta.2.
   ...ordinary(
     'Values of “Tidy up my text” in the app settings, named on the Dictation page.',

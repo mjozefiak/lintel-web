@@ -23,13 +23,13 @@ export const docs: typeof en = {
       notes: [
         { text: 'Ikona Lintela pojawi się na pasku menu.' },
         {
-          text: 'Ekran powitalny wróci po kliknięciu „Pokaż ponownie” w Ustawienia → Zaawansowane.',
+          text: 'Ekran powitalny wróci po kliknięciu „Pokaż ponownie” w Ustawieniach → Zaawansowane.',
         },
       ],
     },
     permissions: {
       title: 'Uprawnienia',
-      intro: 'Zezwalaj, gdy Lintel o to prosi. Listę zawiera Ustawienia → Uprawnienia.',
+      intro: 'Zezwalaj, gdy Lintel o to prosi. Lista jest w Ustawieniach → Uprawnienia.',
       rows: [
         { name: 'Mikrofon', text: 'Do dyktowania i nagrywania spotkań.' },
         { name: 'Nagrywanie dźwięku systemu', text: 'Do nagrania drugiej strony rozmowy.' },
@@ -53,7 +53,7 @@ export const docs: typeof en = {
       ],
       notes: [
         {
-          text: 'Notatki powstają po każdym spotkaniu. Przełącznik jest w Ustawienia → Spotkania.',
+          text: 'Notatki powstają po każdym spotkaniu, gdy model notatek jest pobrany. Przełącznik jest w Ustawieniach → Spotkania.',
         },
         { text: 'Po 3 godzinach nagranie kończy się samo.' },
       ],
@@ -69,7 +69,7 @@ export const docs: typeof en = {
       ],
       notes: [
         {
-          text: 'Bez „yyy”: ustaw „Porządkuj mój tekst” na „Lekkie” w Ustawienia → Dyktowanie.',
+          text: 'Bez „yyy”: ustaw „Porządkuj mój tekst” na „Lekkie” w Ustawieniach → Dyktowanie.',
         },
         {
           text: 'Tekst bez poprawek wklei „Wklej surową wersję ostatniego dyktowania” z paska menu.',
@@ -81,7 +81,7 @@ export const docs: typeof en = {
       steps: [
         { text: 'Otwórz Ustawienia → Modele.' },
         { text: 'Przy potrzebnym modelu kliknij „Pobierz”.' },
-        { text: 'W Ustawienia → Spotkania wybierz w polu „Notatki pisze”, kto je tworzy.' },
+        { text: 'W Ustawieniach → Spotkania wybierz w polu „Notatki pisze”, kto je tworzy.' },
       ],
       notes: [
         { text: 'Przerwane pobieranie zaczyna od miejsca przerwania.' },
@@ -95,16 +95,16 @@ export const docs: typeof en = {
       intro: 'Każdy skrót można zmienić w Ustawieniach.',
       rows: [
         {
-          name: 'Otwórz Lintel',
+          name: 'Otwórz launcher',
           keys: '⌘\u00a0Space',
-          text: 'Gdy zajmuje go Spotlight: ⌃⌥\u00a0Space.',
+          text: 'Najpierw włącz Aplikacje albo Pliki w Ustawieniach → Funkcje. Gdy skrót zajmuje Spotlight: ⌃⌥\u00a0Space.',
         },
         { name: 'Dyktuj', keys: '⌥\u00a0Space', text: 'Gdy jest zajęty: ⌃⌥D.' },
         { name: 'Nagraj spotkanie', keys: '⌃⌥M', text: 'Ten sam skrót kończy nagranie.' },
         {
           name: 'Historia schowka',
           keys: '⌘⇧V',
-          text: 'Najpierw włącz ją w Ustawienia → Funkcje.',
+          text: 'Najpierw włącz ją w Ustawieniach → Funkcje.',
         },
       ],
     },
@@ -120,14 +120,19 @@ export const docs: typeof en = {
         { name: 'Przerwane spotkania', text: 'Ich dźwięk czeka 7 dni.' },
         {
           name: 'Spotkania',
-          text: 'Przechowywane 90 dni. Czas zmienisz w „Przechowuj spotkania przez”.',
+          text: 'Usuwane po 90 dniach. Czas zmienisz w „Przechowuj spotkania przez”.',
         },
         { name: 'Historia dyktowania', text: '30 dni, najwyżej 500 wpisów.' },
         { name: 'Historia schowka', text: '30 dni, najwyżej 1000 wpisów.' },
       ],
       notes: [
         {
-          text: 'Usuwanie: „Wyczyść bibliotekę…”, „Wyczyść historię…” albo „Usuń dane…” w Ustawienia → Funkcje → Zaawansowane.',
+          text: 'Spotkania usuwa „Wyczyść bibliotekę…” w Ustawieniach → Spotkania.',
+        },
+        { text: '„Wyczyść historię…” jest w ustawieniach Dyktowania i Schowka.' },
+        { text: '„Usuń dane…” jest w Ustawieniach → Funkcje → Zaawansowane.' },
+        {
+          text: 'Kopie edytowane w Notatkach zostają, chyba że zaznaczysz „Usuń też zachowane kopie”.',
         },
       ],
     },
@@ -144,17 +149,20 @@ export const docs: typeof en = {
       rows: [
         {
           name: 'Dyktowany tekst się nie wkleja',
-          text: 'Włącz Lintela w Ustawienia → Uprawnienia → Dostępność.',
+          text: 'Zezwól na Dostępność w Ustawieniach → Uprawnienia.',
         },
         {
           name: 'Brakuje drugiej strony rozmowy',
-          text: 'Zezwól na dźwięk systemu. Potem „Przetestuj dźwięk systemu” w Ustawienia → Spotkania.',
+          text: 'Zezwól na dźwięk systemu. Potem „Przetestuj dźwięk systemu” w Ustawieniach → Spotkania.',
         },
         {
           name: 'Szukanie pomija pliki',
-          text: 'Włącz Pliki w Ustawienia → Funkcje. Zezwól na pełny dostęp do dysku.',
+          text: 'Włącz Pliki w Ustawieniach → Funkcje. Zezwól na pełny dostęp do dysku.',
         },
-        { name: 'Skrót nic nie robi', text: 'Ustaw inny w Ustawieniach.' },
+        {
+          name: 'Skrót nic nie robi',
+          text: 'Sprawdź, czy jego funkcja jest włączona w Ustawieniach → Funkcje. Potem ustaw inny skrót.',
+        },
       ],
       notes: [
         {

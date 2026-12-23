@@ -10,6 +10,7 @@ import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
 import { Faq } from '@/components/ui/Faq';
 import { SectionHead } from '@/components/ui/SectionHead';
+import { withSoon } from '@/components/ui/Soon';
 import { answerBlocks } from '@/content/copy';
 import { faq as en } from '@/content/en/faq';
 import { faq as pl } from '@/content/pl/faq';
@@ -77,7 +78,7 @@ async function FaqPage({ locale }: { locale: Locale }) {
             {groups.map(({ id, answers }) => (
               <section key={id} id={id} data-section={id} aria-labelledby={`h-${id}`}>
                 <h2 id={`h-${id}`}>{copy.groups[id]}</h2>
-                <Faq items={answers} />
+                <Faq items={withSoon(locale, answers)} />
               </section>
             ))}
           </div>
