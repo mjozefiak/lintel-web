@@ -100,7 +100,8 @@ const loadWaiting = async (page: Page, path: string) => {
       const node = document.querySelector(`[data-demo="integrations"] [data-product="${id}"]`);
       if (!node) return;
       const { top, height } = node.getBoundingClientRect();
-      window.scrollTo(0, window.scrollY + top + height * 0.7);
+      // From below, so the control of the story above the cards is near the screen in every font.
+      window.scrollTo(0, window.scrollY + top + height * 0.3 - window.innerHeight);
     });
   }, MADE.at(-1)!);
   await page.goto(path);
