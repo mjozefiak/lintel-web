@@ -12,7 +12,7 @@ export const about = {
   lead: 'Meeting notes, follow-ups, dictation and a launcher, in one native Mac app. Lintel is open source under the MIT license.',
   who: {
     title: 'Who is behind Lintel',
-    makers: { title: 'Contributors', text: '© 2026 Lintel contributors.' },
+    makers: { title: 'Author', text: '© 2026 Mikołaj Józefiak.' },
     account: {
       title: 'No account',
       text: 'There is nothing to sign up for and nobody to log in to.',

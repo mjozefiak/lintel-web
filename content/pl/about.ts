@@ -11,7 +11,7 @@ export const about = {
   lead: 'Notatki ze spotkań, dalsze kroki, dyktowanie i launcher w jednej natywnej aplikacji na Maca. Lintel jest na licencji MIT.',
   who: {
     title: 'Kto tworzy Lintela',
-    makers: { title: 'Współtwórcy', text: '© 2026 współtwórcy Lintela.' },
+    makers: { title: 'Autor', text: '© 2026 Mikołaj Józefiak.' },
     account: { title: 'Bez konta', text: 'Nie ma czego zakładać i nie ma się gdzie logować.' },
     server: { title: 'Bez serwera Lintela', text: 'Lintel nie ma serwera na Twoje notatki.' },
   },
