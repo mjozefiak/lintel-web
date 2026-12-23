@@ -173,6 +173,30 @@ const labelGroups = [
     ],
   },
   {
+    reason:
+      'This text heads a list of the Integrations page, explains a route badge, links to the legal page, or points at the names on the same page.',
+    paths: [
+      'pages.integrations.answer',
+      'pages.integrations.steps.*',
+      'pages.integrations.routes.*',
+      'pages.integrations.trademarks',
+      'pages.integrations.demo.automations',
+      'pages.integrations.demo.also',
+    ],
+  },
+  {
+    reason: 'This text names a control of the strip of names or of the connection picture.',
+    paths: [
+      'pages.integrations.demo.connect',
+      'pages.integrations.demo.connected',
+      'pages.integrations.demo.connectName',
+      'pages.integrations.demo.pause',
+      'pages.integrations.demo.resume',
+      'pages.integrations.demo.skip',
+      'pages.integrations.demo.replay',
+    ],
+  },
+  {
     reason: 'This badge names how Lintel supports a catalogue product.',
     paths: ['catalogBadges.*'],
   },
