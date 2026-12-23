@@ -298,6 +298,9 @@ export const productClaims: readonly Claim[] = [
       'pages.meeting-notes.leaves.0',
       'pages.launcher.leaves.0',
       'pages.meeting-actions.leaves.0',
+      'pages.models.answer',
+      'pages.models.demo.groups.mac.note',
+      'pages.models.demo.where.local',
     ],
     items: [0],
     source:
@@ -312,6 +315,8 @@ export const productClaims: readonly Claim[] = [
       'privacy.items.1',
       'pages.dictation.leaves.0',
       'pages.meeting-notes.leaves.0',
+      'pages.models.answer',
+      'pages.models.leavesCloud',
     ],
     items: [0, 3],
     source:
@@ -538,7 +543,18 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'writer-choice',
-    keys: [],
+    keys: [
+      'pages.models.meta.title',
+      'pages.models.meta.description',
+      'pages.models.title',
+      'pages.models.answer',
+      'pages.models.leavesCloud',
+      'pages.models.demo.groups.mac.note',
+      'pages.models.demo.groups.acc.note',
+      'pages.models.demo.groups.own.note',
+      'pages.models.demo.about',
+      'pages.models.demo.where',
+    ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, F9',
     status: 'shipped-at-launch',
   },

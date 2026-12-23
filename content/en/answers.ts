@@ -121,7 +121,23 @@ export const launcher: readonly Answer[] = [
  * Models page (step 2.5).
  * ------------------------------------------------------------------
  */
-export const models: readonly Answer[] = [];
+export const models: readonly Answer[] = [
+  {
+    id: 'models-choose',
+    question: 'Can I choose the models?',
+    answer: 'Yes. Download one to your Mac, or connect a cloud model through your own account.',
+    faq: true,
+    claims: ['writer-choice', 'cloud-models'],
+  },
+  {
+    id: 'models-cloud',
+    question: 'Is my meeting audio uploaded anywhere?',
+    answer:
+      'Not by default. A cloud model, if you choose one, gets the transcript with names, never the audio.',
+    faq: true,
+    claims: ['local-first', 'cloud-models'],
+  },
+];
 
 /*
  * ------------------------------------------------------------------
