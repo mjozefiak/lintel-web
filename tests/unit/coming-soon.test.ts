@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
 import { catalog, CHECKED_RELEASE } from '@/content/catalog';
-import { allowedInDiscovery, claims } from '@/content/claims';
+import { allowedInDiscovery, claims, type Claim } from '@/content/claims';
+import { answerBlocks } from '@/content/copy';
 import { direct, menu } from '@/content/nav';
 import { locales, type Locale } from '@/lib/i18n';
 import { translatedCopy } from '../support/discovery-copy';
@@ -168,11 +169,17 @@ const shell = async (locale: Locale) =>
     )) + (await render(() => h(Footer, { locale, page: 'home' }))),
   );
 
-/** The texts that the claim covers, as the copy has them. */
-function covered(locale: Locale, keys: readonly string[]): string[] {
-  return translatedCopy(locale)
-    .filter(({ path }) => keys.some((key) => path === key || path.startsWith(`${key}.`)))
-    .map(({ value }) => value);
+/** The texts that the claim covers, as the copy has them; an answer of the FAQ names its claims itself. */
+function covered(locale: Locale, { id, keys }: Claim): string[] {
+  return [
+    ...translatedCopy(locale)
+      .filter(({ path }) => keys.some((key) => path === key || path.startsWith(`${key}.`)))
+      .map(({ value }) => value),
+    ...Object.values(answerBlocks[locale])
+      .flat()
+      .filter(({ claims }) => claims.includes(id))
+      .map(({ answer }) => answer),
+  ];
 }
 
 /** A link to a page carries its name only, and promises nothing. A menu entry has a description. */
@@ -217,7 +224,7 @@ describe.each(locales)('the sign in %s', (locale) => {
     const missing: string[] = [];
     const found = new Set<string>();
     for (const claim of pending) {
-      const wanted = new Set(covered(locale, claim.keys));
+      const wanted = new Set(covered(locale, claim));
       // A page shows the name of a product from the catalogue, which may have a Polish form.
       const product = catalog.find(({ id }) => id === claim.catalogId);
       if (product)
