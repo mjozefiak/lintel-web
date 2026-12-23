@@ -1,0 +1,247 @@
+/* The launcher demo (components/demos/launcher). Ported from docs/redesign/prototypes/v7/src/style.css.
+   The panel has one size in every state: what is typed and shown changes by opacity only. */
+.launch {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.launch-panel {
+  overflow: hidden;
+  border: var(--border-hairline);
+  border-radius: var(--radius-2xl);
+  background: var(--glass-launcher);
+  -webkit-backdrop-filter: blur(30px) saturate(1.3);
+  backdrop-filter: blur(30px) saturate(1.3);
+  box-shadow: var(--shadow-mock);
+  font-size: var(--typography-mock-row-font-size);
+  line-height: var(--typography-mock-row-line-height);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .launch-panel {
+    background: var(--surface-card);
+  }
+}
+
+/* ---------- the search field ---------- */
+.launch-field {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  height: var(--size-launcher-field);
+  padding: 0 var(--spacing-5);
+  border-bottom: var(--border-hairline);
+  font-size: var(--typography-mock-search-font-size);
+}
+.launch-field .ic {
+  width: var(--spacing-5);
+  height: var(--spacing-5);
+  color: var(--text-secondary);
+}
+.launch-field .caret {
+  height: var(--spacing-6);
+  margin-left: calc(-1 * var(--spacing-3) + var(--spacing-0-5));
+}
+
+/* ---------- the results ---------- */
+.launch-results {
+  padding: 0 var(--spacing-2);
+}
+.launch-group {
+  display: flex;
+  align-items: flex-end;
+  height: var(--size-launcher-section-header);
+  padding: 0 var(--spacing-2) var(--spacing-1);
+  color: var(--text-secondary);
+  font-size: var(--typography-mock-header-font-size);
+  font-weight: var(--typography-mock-header-font-weight);
+}
+.launch-rows {
+  padding: 0;
+}
+.launch-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  height: var(--size-launcher-row);
+  padding: 0 var(--spacing-2);
+  border-radius: var(--radius-md);
+}
+.launch-row[data-selected] {
+  background: var(--tint-launcher);
+}
+.launch-row[data-selected]::after {
+  content: '';
+  position: absolute;
+  top: var(--spacing-2);
+  bottom: var(--spacing-2);
+  left: 0;
+  width: var(--size-selection-bar);
+  border-radius: var(--radius-capsule);
+  background: var(--accent-fill);
+}
+.launch-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--size-icon-tile);
+  height: var(--size-icon-tile);
+  border-radius: var(--radius-sm);
+  background: var(--fill-default);
+}
+.launch-tile .ic {
+  width: var(--spacing-4);
+  height: var(--spacing-4);
+}
+.launch-text {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: var(--spacing-2);
+  min-width: 0;
+}
+.launch-name,
+.launch-path {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.launch-name {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.launch-path {
+  flex: 0 1000 auto;
+  min-width: 0;
+  color: var(--text-secondary);
+  font-size: var(--typography-mock-secondary-font-size);
+}
+.launch-enter {
+  visibility: hidden;
+  color: var(--text-secondary);
+  font-size: var(--typography-mock-secondary-font-size);
+}
+.launch-row[data-selected] .launch-enter {
+  /* Not `visible`: the sign has to stay away with the results while the query is typed. */
+  visibility: inherit;
+}
+/* While the query is typed there is nothing to show yet. Hidden, not removed, so nothing moves. */
+[data-phase='type'] .launch-results {
+  visibility: hidden;
+}
+
+/* ---------- the key hints ---------- */
+.launch-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--spacing-4);
+  height: var(--size-launcher-footer);
+  margin-top: var(--spacing-2);
+  padding: 0 var(--spacing-4);
+  border-top: var(--border-hairline);
+  color: var(--text-secondary);
+  font-size: var(--typography-mock-secondary-font-size);
+}
+.launch-foot > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+.launch-foot kbd {
+  transition: transform var(--motion-duration-instant) var(--motion-easing-ease-out);
+}
+.launch-foot kbd[data-pressed] {
+  transform: translateY(1px) scale(0.94);
+}
+
+/* The row of the buttons is kept in every state. */
+.launch-controls {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--size-hit-target) + var(--spacing-3));
+  padding-top: var(--spacing-3);
+}
+
+/* ---------- the measured numbers ---------- */
+.launch-facts {
+  margin-top: var(--spacing-8);
+}
+.launch-facts-title {
+  font-weight: var(--typography-font-weight-semibold);
+}
+.launch-facts ul {
+  margin-top: var(--spacing-3);
+  padding: 0;
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+}
+.launch-facts li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3) var(--spacing-4);
+}
+.launch-facts li + li {
+  border-top: var(--border-hairline);
+}
+.launch-facts b {
+  flex: none;
+  min-width: 4.5em;
+  font-size: var(--typography-style-title3-font-size);
+  font-weight: var(--typography-font-weight-bold);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.launch-facts small {
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+  font-weight: var(--typography-font-weight-semibold);
+}
+.launch-facts li span {
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+  line-height: var(--typography-style-callout-line-height);
+}
+.launch-measured {
+  margin-top: var(--spacing-3);
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+}
+
+@media (max-width: 639px) {
+  .launch-panel {
+    background: var(--surface-card);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  /* The path goes under the name, so neither is cut away. */
+  .launch-row {
+    height: calc(var(--size-launcher-row) + var(--spacing-3));
+  }
+  .launch-text {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .launch-path {
+    flex: none;
+  }
+}
+@media (max-width: 479px) {
+  /* Room for the longest name at 320 px. */
+  .launch-row {
+    gap: var(--spacing-2);
+  }
+}
+
+@media (forced-colors: active) {
+  .launch-row[data-selected] {
+    outline: var(--border-width-focus) solid Highlight;
+    outline-offset: calc(-1 * var(--border-width-focus));
+  }
+  .launch-foot kbd[data-pressed] {
+    border-color: Highlight;
+  }
+}
