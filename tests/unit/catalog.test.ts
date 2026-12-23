@@ -1,9 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { CatalogName } from '@/components/CatalogName';
-import { catalog, catalogClaim, catalogDiscoveryNames, routes } from '@/content/catalog';
+import { Models, pickOf } from '@/components/demos/models';
+import {
+  catalog,
+  catalogBadge,
+  catalogClaim,
+  catalogDiscoveryNames,
+  routes,
+} from '@/content/catalog';
 import { claims, shippedCatalogNames, type Claim } from '@/content/claims';
 import * as demos from '@/content/demos';
 import { answerBlocks, pageCopy } from '@/content/copy';
@@ -662,4 +669,42 @@ it('allows name exceptions only in visible copy and catches the legacy model spe
   expect(match('Runs Qwen and Claude.')).toEqual(expect.arrayContaining(['Qwen', 'Claude']));
   expect(match('macwhisper and autogpt use Phi-3').sort()).toEqual(['GPT', 'MacWhisper', 'Phi']);
   expect(unshippedCatalogNames('Zoom, Slack', catalog, () => false)).toEqual(['Zoom', 'Slack']);
+});
+
+describe('Models page', () => {
+  const names = catalog.filter(({ group }) => ['mac', 'acc', 'own'].includes(group));
+
+  it.each([
+    ['en', enBadges],
+    ['pl', plBadges],
+  ] as const)(
+    'shows exactly the 17 model names in %s, in catalogue order, each with the badge of its route',
+    (locale, labels) => {
+      expect(names).toHaveLength(17);
+      const html = renderToStaticMarkup(createElement(Models, { locale }));
+      const shown = [
+        ...html.matchAll(
+          /([^<>]+)<span class="catalog-badge" data-route="([\w-]+)">([^<]*)<\/span>/g,
+        ),
+      ].map(([, name, route, badge]) => [name, route, badge]);
+      expect(shown).toEqual(
+        names.map((product) => {
+          const route = catalogBadge(product, catalogClaim(product).status);
+          return [
+            locale === 'pl' ? (product.polishName ?? product.name) : product.name,
+            route,
+            labels[route],
+          ];
+        }),
+      );
+    },
+  );
+
+  it('keeps every coming model out of the structured data and llms.txt, and out of the choice', () => {
+    const coming = names.filter(({ route }) => route === 'coming');
+    expect(coming.length).toBeGreaterThan(0);
+    expect(shippedCatalogNames(coming, verification)).toEqual([]);
+    for (const product of names)
+      expect(pickOf(product) === null, product.name).toBe(product.route === 'coming');
+  });
 });

@@ -1,0 +1,60 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { Models, modelProducts, pickOf } from '@/components/demos/models';
+import { catalog } from '@/content/catalog';
+import { answersFor } from '@/content/copy';
+import { models as en } from '@/content/en/models';
+import { getFact } from '@/content/facts';
+import { models as pl } from '@/content/pl/models';
+import { locales } from '@/lib/i18n';
+
+const copy = { en, pl };
+const served = (locale: 'en' | 'pl') => renderToStaticMarkup(createElement(Models, { locale }));
+const strings = (value: unknown): string[] =>
+  typeof value === 'string'
+    ? [value]
+    : Object.values(value as Record<string, unknown>).flatMap(strings);
+
+describe('the model picker', () => {
+  it.each(locales)('says about a model what the catalogue says (%s)', (locale) => {
+    const about = Object.entries(copy[locale].demo.about);
+    expect(about.length).toBeGreaterThan(0);
+    for (const [id, text] of about)
+      expect(catalog.find((product) => product.id === id)?.description?.[locale], id).toBe(text);
+  });
+
+  it('shows the model itself, your endpoint for a provider reached through it, and nothing for a coming one', () => {
+    const picks = Object.fromEntries(modelProducts.map((product) => [product.id, pickOf(product)]));
+    expect(picks['writer-llama-cpp']).toBe('writer-llama-cpp');
+    expect(picks['writer-claude']).toBe('writer-claude');
+    expect(picks['writer-chatgpt']).toBe('endpoint');
+    expect(picks['writer-endpoint']).toBe('endpoint');
+    expect(picks['writer-mlx']).toBeNull();
+  });
+
+  it.each(locales)('is served in its final state: the built-in model, chosen (%s)', (locale) => {
+    const html = served(locale);
+    const radios = [...html.matchAll(/<input type="radio"[^>]*>/g)].map(([tag]) => tag);
+    expect(radios).toHaveLength(modelProducts.filter((product) => pickOf(product)).length);
+    expect(radios.filter((tag) => /\schecked=""/.test(tag))).toEqual([
+      expect.stringContaining('value="writer-llama-cpp"'),
+    ]);
+    expect(html).toContain('data-phase="done"');
+    expect(html).toContain('<fieldset');
+    expect(html).not.toMatch(/\sstyle\s*=/);
+    expect(html).toContain(`<div data-shows="writer-llama-cpp">${copy[locale].demo.builtin}</div>`);
+  });
+
+  // The app finds follow-ups with a model on this Mac only with 48 GB (fact `local-follow-up-memory`), and
+  // the settings picture shows the built-in model. So the page either says nothing about follow-ups or
+  // says how much memory they need.
+  it.each(locales)('promises no follow-ups without the memory they need (%s)', (locale) => {
+    const page = copy[locale];
+    const text = [...strings(page), ...strings(answersFor(locale, page.faq))].join(' ');
+    const { value, unit } = getFact('local-follow-up-memory');
+    if (/follow-up|dalsz\p{L}* krok|akcj\p{L}* po spotkaniu/iu.test(text))
+      expect(text).toContain(`${value} ${unit}`);
+    for (const [, memory] of text.matchAll(/(\d+)\s*GB/g)) expect(memory).toBe(value);
+  });
+});
