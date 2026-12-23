@@ -268,12 +268,11 @@ export const en = {
     title: 'Legal',
     description: 'Publisher, privacy of this website and the license of Lintel.',
     eyebrow: 'legal',
-    intro:
-      'Draft for review. The publisher details marked in brackets are completed and the text is accepted before this website goes live.',
+    intro: 'Who publishes this website, what it stores, and the license of Lintel.',
     sections: [
       {
         heading: 'Publisher',
-        text: '[Publisher name: to be completed] · [Registered address: to be completed] · [Contact e-mail: to be completed]',
+        text: 'Mikołaj Józefiak, author of Lintel.',
       },
       {
         heading: 'This website',
@@ -281,7 +280,7 @@ export const en = {
       },
       {
         heading: 'Server logs',
-        text: 'Our host may keep standard server logs (IP address, requested address, time) for security and operation of the service. Hosting provider: [to be completed].',
+        text: 'Our host may keep standard server logs (IP address, requested address, time) for security and operation of the service. Hosting provider: Cloudflare, Inc. (Cloudflare Pages).',
       },
       {
         heading: 'Downloading the app',
@@ -297,7 +296,7 @@ export const en = {
       },
       {
         heading: 'Contact',
-        text: 'Questions about privacy or this notice: [contact e-mail: to be completed].',
+        text: 'Questions about privacy or this notice: open an issue in the project repository on GitHub. Issues are public, so leave out private data.',
       },
     ],
     notices: 'Third-party notices',

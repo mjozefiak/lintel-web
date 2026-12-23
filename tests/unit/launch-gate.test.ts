@@ -354,15 +354,14 @@ describe('launch gate', () => {
     }
   });
 
-  it('lists missing release evidence, remaining pages and placeholders in both languages', () => {
+  it('lists missing release evidence and remaining pages, and the legal pages have no empty field', () => {
     const issues = launchIssues();
     expect(issues).toContain('Claim hero-notes: unreleased');
     expect(issues).toContain('Claim record: unreleased');
     expect(issues).toContain('Claim record-audio-deleted: unreleased');
     expect(issues).toContain('Claude (writer-claude): shipped-at-launch');
     expect(issues).toContain('Page privacy: unpublished');
-    expect(issues).toContain('Legal page (en): bracketed placeholders');
-    expect(issues).toContain('Legal page (pl): bracketed placeholders');
+    expect(issues.filter((issue) => issue.startsWith('Legal page'))).toEqual([]);
   });
 
   it('lists a coming name whose badge has no translation', () => {

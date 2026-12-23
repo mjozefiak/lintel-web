@@ -937,7 +937,7 @@ Publisher, contact, hosting, the site's own privacy statement (no cookies, no an
 - **llama.cpp credit**, as its licence requires: "llama.cpp logo: github.com/ggml-org/llama-brand (CC BY-NC 4.0, with BRAND-USAGE.md permission)".
 - The MIT licence of the app.
 
-Publisher fields stay in brackets until the owner supplies them; they block launch through `legal-placeholder`.
+No field stays in brackets, because the page is public before the launch (2026-12-23). `legal-placeholder` blocks the launch until the owner accepts the whole text.
 
 ### 404
 
