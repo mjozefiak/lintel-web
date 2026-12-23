@@ -168,7 +168,6 @@ const labelGroups = [
       'pages.models.demo.tidyHelp',
       'pages.models.demo.builtin',
       'pages.models.demo.endpoint',
-      'pages.models.demo.cloudModel',
       'pages.models.demo.skip',
       'pages.models.demo.replay',
     ],

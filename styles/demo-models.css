@@ -37,6 +37,12 @@
   color: var(--text-secondary);
   font-size: var(--typography-style-label-font-size);
 }
+/* Under the head of a group: what its cards without a description have in common. */
+.models-keys {
+  margin-top: var(--spacing-1);
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+}
 .models-group ul {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

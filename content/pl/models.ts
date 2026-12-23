@@ -45,11 +45,13 @@ export const models: ModelsCopy = {
       'writer-mlx': 'Modele przygotowane dla Apple silicon.',
       'writer-claude':
         'Przez własne konto Claude w zalogowanym programie claude albo z kluczem API Anthropic.',
-      'writer-chatgpt': 'Z własnym kluczem API OpenAI przez Twój endpoint.',
+      'writer-chatgpt': 'Z kluczem API OpenAI albo planem ChatGPT Plus lub Pro.',
+      'writer-openrouter':
+        'Z własnym kluczem API. Przekazuje tekst dalej firmie od wybranego modelu.',
       'writer-opencode': 'Przez Twoją konfigurację OpenCode.',
-      'writer-gemini': 'Z własnym kluczem API Gemini przez Twój endpoint.',
       'writer-endpoint': 'Twój serwer albo dowolna usługa z tym API. Podaj adres i swój klucz.',
     },
+    keys: 'Gemini, Groq, Mistral i Grok łączysz własnym kluczem API.',
     window: 'Ustawienia · Spotkania',
     notesLabel: 'Notatki pisze',
     tidyLabel: 'Dyktowanie porządkuje',
@@ -58,10 +60,20 @@ export const models: ModelsCopy = {
     endpoint: 'Twój endpoint',
     where: {
       local: 'Transkrypt zostaje na tym Macu. Model działa tutaj.',
-      cloud: 'Transkrypt trafia do {model} przez konto albo klucz API, który wybierzesz.',
       own: 'Transkrypt trafia tylko pod adres, który podasz. Jeśli to adres na tym Macu, zostaje tutaj.',
+      to: {
+        'writer-claude':
+          'Transkrypt trafia do Claude’a przez konto albo klucz API, który wybierzesz.',
+        'writer-chatgpt':
+          'Transkrypt trafia do OpenAI przez konto albo klucz API, który wybierzesz.',
+        'writer-gemini': 'Transkrypt trafia do Google przez klucz API, który podasz.',
+        'writer-groq': 'Transkrypt trafia do firmy Groq przez klucz API, który podasz.',
+        'writer-openrouter':
+          'Transkrypt trafia do OpenRoutera, a on przekazuje go firmie od wybranego modelu.',
+        'writer-mistral': 'Transkrypt trafia do firmy Mistral przez klucz API, który podasz.',
+        'writer-grok': 'Transkrypt trafia do xAI przez klucz API, który podasz.',
+      },
     },
-    cloudModel: 'Claude’a',
     skip: 'Pomiń',
     replay: 'Powtórz',
   },

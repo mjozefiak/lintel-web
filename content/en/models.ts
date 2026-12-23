@@ -49,12 +49,15 @@ export const models = {
       'writer-mlx': 'Models made for Apple silicon.',
       'writer-claude':
         'Through your own Claude account in the signed-in claude CLI, or with an Anthropic API key.',
-      'writer-chatgpt': 'With your own OpenAI API key through your endpoint.',
+      'writer-chatgpt': 'With an OpenAI API key, or a ChatGPT Plus or Pro plan.',
+      'writer-openrouter':
+        'With your own API key. It passes the text on to the chosen model’s company.',
       'writer-opencode': 'Through your own OpenCode setup.',
-      'writer-gemini': 'With your own Gemini API key through your endpoint.',
       'writer-endpoint':
         'Your own server, or any service with this API. Add its address and your key.',
     },
+    /** Under the account group: the providers whose cards say nothing of their own. */
+    keys: 'Gemini, Groq, Mistral and Grok take your own API key.',
     window: 'Settings · Meetings',
     notesLabel: 'Notes are written by',
     tidyLabel: 'Tidy up dictation with',
@@ -63,11 +66,19 @@ export const models = {
     endpoint: 'Your endpoint',
     where: {
       local: 'The transcript stays on this Mac. The model runs here.',
-      cloud: 'The transcript goes to {model} through the account or API key you chose.',
       own: 'The transcript goes only to the address you set, because you chose it. If that is on this Mac, it stays here.',
+      /** By product id, for each model that a company runs: whole sentences, so that each name is in the right case. */
+      to: {
+        'writer-claude': 'The transcript goes to Claude through the account or API key you chose.',
+        'writer-chatgpt': 'The transcript goes to OpenAI through the account or API key you chose.',
+        'writer-gemini': 'The transcript goes to Google through the API key you add.',
+        'writer-groq': 'The transcript goes to Groq through the API key you add.',
+        'writer-openrouter':
+          'The transcript goes to OpenRouter, which passes it on to the chosen model’s company.',
+        'writer-mistral': 'The transcript goes to Mistral through the API key you add.',
+        'writer-grok': 'The transcript goes to xAI through the API key you add.',
+      },
     },
-    /** The one model of the picture whose `where` line names it, in the form that the sentence needs. */
-    cloudModel: 'Claude',
     skip: 'Skip',
     replay: 'Replay',
   },

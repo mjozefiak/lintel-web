@@ -21,7 +21,6 @@ export const modelProducts = catalog.filter((product) =>
 );
 
 const BUILT_IN = 'writer-llama-cpp';
-const CLOUD = 'writer-claude';
 
 /**
  * What the settings picture shows after a model is chosen, or `null` for a name that nobody can choose yet.
@@ -96,7 +95,7 @@ function ModelCard({
 export function Models({ locale }: { locale: Locale }) {
   const text = copy[locale];
   const about: Readonly<Record<string, string>> = text.about;
-  const cloud = modelProducts.find(({ id }) => id === CLOUD)!;
+  const sentTo: Readonly<Record<string, string>> = text.where.to;
   const names = modelProducts.filter((product) => pickOf(product) === product.id);
   return (
     <div className="models-demo" data-demo="models" data-phase="done">
@@ -110,6 +109,7 @@ export function Models({ locale }: { locale: Locale }) {
               <p>{text.groups[group].note}</p>
               <GroupSoon locale={locale} group={group} />
             </div>
+            {group === 'acc' ? <p className="models-keys">{text.keys}</p> : null}
             <ul aria-labelledby={`models-${group}`}>
               {modelProducts
                 .filter((product) => product.group === group)
@@ -165,17 +165,11 @@ export function Models({ locale }: { locale: Locale }) {
             <div className="models-where" aria-live="polite">
               <LockIcon />
               <div className="models-swap">
-                <div
-                  data-shows={names
-                    .filter(({ id }) => id !== cloud.id && id !== 'writer-endpoint')
-                    .map(({ id }) => id)
-                    .join(' ')}
-                >
-                  {text.where.local}
-                </div>
-                <div data-shows={cloud.id}>
-                  {text.where.cloud.replace('{model}', text.cloudModel)}
-                </div>
+                {names.map((product) => (
+                  <div key={product.id} data-shows={product.id}>
+                    {product.group === 'mac' ? text.where.local : sentTo[product.id]}
+                  </div>
+                ))}
                 <div data-shows="endpoint">{text.where.own}</div>
               </div>
             </div>

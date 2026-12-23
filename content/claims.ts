@@ -689,7 +689,11 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'writer-api-key',
-    keys: ['pages.models.demo.groups.acc.title', 'pages.models.demo.where.cloud'],
+    keys: [
+      'pages.models.demo.groups.acc.title',
+      'pages.models.demo.keys',
+      'pages.models.demo.where.to',
+    ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, F8 (provider keys)',
     status: 'shipped-at-launch',
     notInRelease: CHECKED_RELEASE,

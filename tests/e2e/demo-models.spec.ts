@@ -78,7 +78,7 @@ for (const locale of locales) {
   const copy = pages[locale];
   const text = copy.demo;
   const local = text.where.local;
-  const cloud = text.where.cloud.replace('{model}', text.cloudModel);
+  const cloud = text.where.to['writer-claude'];
 
   test.describe(path, () => {
     test('has every section, one h1, one Hum and no link to a page that does not exist', async ({

@@ -118,9 +118,18 @@ it('ships each endpoint provider only with its own tagged run once the route shi
         }
       : entry,
   );
-  const providers = catalog.filter(({ route }) => route === 'endpoint').map(released);
+  // No name is reached this way since 2026-12-23, so two entries stand in: the rule stays for the next.
+  const providers = ['writer-chatgpt', 'writer-gemini'].map((id) => ({
+    ...released(catalog.find((entry) => entry.id === id)!),
+    route: 'endpoint' as const,
+  }));
   for (const product of providers) {
-    const fact = findRouteFact(routeFacts, product.id, 'endpoint')!;
+    const fact = {
+      catalogId: product.id,
+      route: 'endpoint' as const,
+      source: 'Docs',
+      measuredOn: '2026-12-18',
+    };
     const verifiedIn = testProof;
     const evidence = [{ ...fact, verifiedIn }];
     expect(catalogClaim(product, catalog, evidence).status, product.name).toBe('shipped-at-launch');

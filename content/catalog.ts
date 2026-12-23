@@ -79,14 +79,17 @@ function product(
 
 /**
  * A description that names a company outside the catalogue (owner decision 8A, 2026-12-23). The name may
- * stand in these sentences, word for word, and nowhere else (`lib/discovery-names.ts`).
+ * stand in these sentences, and in the sentences of the settings picture that say who gets the transcript
+ * (owner decision of 2026-12-23 on providers), word for word and nowhere else (`lib/discovery-names.ts`).
  */
-function namesCompany(word: string, description: Readonly<Record<'en' | 'pl', string>>) {
-  const reason = 'Approved description of a model card (owner decision 8A, 2026-12-23).';
-  return {
-    description,
-    ignoreWords: Object.values(description).map((inText) => ({ word, inText, reason })),
-  };
+function namesCompany(
+  word: string,
+  description: Readonly<Record<'en' | 'pl', string>>,
+  picture?: Readonly<Record<'en' | 'pl', string>>,
+) {
+  const reason = 'Approved text about a model (owner decisions of 2026-12-23).';
+  const texts = [description, ...(picture ? [picture] : [])].flatMap((text) => Object.values(text));
+  return { description, ignoreWords: texts.map((inText) => ({ word, inText, reason })) };
 }
 
 // Q3: if Google verification misses launch, change this route for both products.
@@ -144,14 +147,48 @@ export const catalog: readonly CatalogProduct[] = [
       pl: 'Przez własne konto Claude w zalogowanym programie claude albo z kluczem API Anthropic.',
     }),
   }),
-  product('ChatGPT', 'writer-chatgpt', 'acc', 'endpoint', 2, {
+  product('ChatGPT', 'writer-chatgpt', 'acc', 'native', 1, {
     ...ABSENT,
     forms: ['Chat GPT', 'Chat-GPT', 'ChatGPTa', 'ChatGPTem', 'ChatGPTcie'],
     logo: ['chatgpt', 'logo-themed'],
-    ...namesCompany('OpenAI', {
-      en: 'With your own OpenAI API key through your endpoint.',
-      pl: 'Z własnym kluczem API OpenAI przez Twój endpoint.',
-    }),
+    ...namesCompany(
+      'OpenAI',
+      {
+        en: 'With an OpenAI API key, or a ChatGPT Plus or Pro plan.',
+        pl: 'Z kluczem API OpenAI albo planem ChatGPT Plus lub Pro.',
+      },
+      {
+        en: 'The transcript goes to OpenAI through the account or API key you chose.',
+        pl: 'Transkrypt trafia do OpenAI przez konto albo klucz API, który wybierzesz.',
+      },
+    ),
+  }),
+  product('Google Gemini', 'writer-gemini', 'acc', 'native', 1, {
+    ...ABSENT,
+    forms: ['Gemini', 'Google Gemini', 'Geminiego', 'Geminim'],
+    logo: ['gemini', 'mc'],
+  }),
+  product('Groq', 'writer-groq', 'acc', 'native', 1, {
+    ...ABSENT,
+    logo: ['groq', 'mc'],
+  }),
+  product('OpenRouter', 'writer-openrouter', 'acc', 'native', 1, {
+    ...ABSENT,
+    forms: ['Open Router', 'OpenRoutera', 'OpenRouterem', 'OpenRouterze'],
+    logo: ['openrouter', 'logo-themed'],
+    description: {
+      en: 'With your own API key. It passes the text on to the chosen model’s company.',
+      pl: 'Z własnym kluczem API. Przekazuje tekst dalej firmie od wybranego modelu.',
+    },
+  }),
+  product('Mistral', 'writer-mistral', 'acc', 'native', 1, {
+    ...ABSENT,
+    logo: ['mistral', 'mc'],
+  }),
+  product('xAI Grok', 'writer-grok', 'acc', 'native', 1, {
+    ...ABSENT,
+    forms: ['Grok', 'Groka', 'Grokiem', 'Groku'],
+    logo: ['grok', 'logo-themed'],
   }),
   product('OpenCode', 'writer-opencode', 'acc', 'coming', 2, {
     forms: ['Open Code', 'OpenCode’a', 'OpenCode’em'],
@@ -161,32 +198,9 @@ export const catalog: readonly CatalogProduct[] = [
       pl: 'Przez Twoją konfigurację OpenCode.',
     },
   }),
-  product('Google Gemini', 'writer-gemini', 'acc', 'endpoint', 2, {
-    ...ABSENT,
-    forms: ['Gemini', 'Google Gemini', 'Geminiego', 'Geminim'],
-    logo: ['gemini', 'mc'],
-    description: {
-      en: 'With your own Gemini API key through your endpoint.',
-      pl: 'Z własnym kluczem API Gemini przez Twój endpoint.',
-    },
-  }),
-  product('Mistral', 'writer-mistral', 'acc', 'coming', 2, { logo: ['mistral', 'mc'] }),
-  product('xAI Grok', 'writer-grok', 'acc', 'coming', 2, {
-    forms: ['Grok', 'Groka', 'Grokiem', 'Groku'],
-    logo: ['grok', 'logo-themed'],
-  }),
   product('DeepSeek', 'writer-deepseek', 'acc', 'coming', 2, {
     forms: ['Deep Seek', 'DeepSeeka', 'DeepSeekiem'],
     logo: ['deepseek', 'logo-deepseek'],
-  }),
-  product('Groq', 'writer-groq', 'acc', 'endpoint', 2, {
-    ...ABSENT,
-    logo: ['groq', 'mc'],
-  }),
-  product('OpenRouter', 'writer-openrouter', 'acc', 'endpoint', 2, {
-    ...ABSENT,
-    forms: ['Open Router', 'OpenRoutera', 'OpenRouterem', 'OpenRouterze'],
-    logo: ['openrouter', 'logo-themed'],
   }),
   product('Perplexity', 'writer-perplexity', 'acc', 'coming', 3, {
     logo: ['perplexity', 'logo-perplexity'],
