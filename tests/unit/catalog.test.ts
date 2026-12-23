@@ -3,6 +3,14 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { CatalogName } from '@/components/CatalogName';
+import {
+  canConnect,
+  connectedInPicture,
+  integrationGroups,
+  integrationProducts,
+  Integrations,
+  stripProducts,
+} from '@/components/demos/integrations';
 import { Models, pickOf } from '@/components/demos/models';
 import {
   catalog,
@@ -15,10 +23,12 @@ import {
 import { claims, shippedCatalogNames, type Claim } from '@/content/claims';
 import * as demos from '@/content/demos';
 import { answerBlocks, pageCopy } from '@/content/copy';
+import { integrations as integrationsEn } from '@/content/en/integrations';
 import { catalogBadges as enBadges, en } from '@/content/en';
 import { findRouteFact, routeFacts } from '@/content/facts';
 import { descriptions } from '@/content/nav';
 import { catalogBadges as plBadges, pl } from '@/content/pl';
+import { integrations as integrationsPl } from '@/content/pl/integrations';
 import { llmsText } from '@/lib/crawl';
 import { catalogNameMatcher, unshippedCatalogNames } from '@/lib/discovery-names';
 import { locales } from '@/lib/i18n';
@@ -752,5 +762,98 @@ describe('Models page', () => {
       expect(pickOf(product) === null, product.name).toBe(
         product.route === 'coming' || Boolean(product.notInRelease),
       );
+  });
+});
+
+describe('Integrations page', () => {
+  const copies = { en: integrationsEn, pl: integrationsPl };
+  const served = (locale: 'en' | 'pl') =>
+    renderToStaticMarkup(createElement(Integrations, { locale }));
+  /** The part of the page that lists one group, without the other groups. */
+  const listOf = (html: string, group: string) =>
+    html.split(`data-group="${group}"`)[1]!.split('data-group="')[0]!;
+
+  it('has the 32 names: three call apps and 29 integrations and automations', () => {
+    expect(
+      integrationGroups.map((group) => catalog.filter((entry) => entry.group === group).length),
+    ).toEqual([3, 12, 5, 12]);
+    expect(integrationProducts).toHaveLength(32);
+    expect(integrationProducts).toEqual(
+      catalog.filter(({ group }) => (integrationGroups as readonly string[]).includes(group)),
+    );
+  });
+
+  it.each([
+    ['en', enBadges],
+    ['pl', plBadges],
+  ] as const)(
+    'lists all 32 names in %s, in catalogue order, each with the badge of its route',
+    (locale, labels) => {
+      const shown = [
+        ...served(locale).matchAll(
+          /([^<>]+)<span class="catalog-badge" data-route="([\w-]+)">([^<]*)<\/span>/g,
+        ),
+      ].map(([, name, route, badge]) => [name, route, badge]);
+      expect(shown).toHaveLength(32);
+      expect(shown).toEqual(
+        integrationProducts.map((product) => {
+          const route = catalogBadge(product, catalogClaim(product).status);
+          return [
+            locale === 'pl' ? (product.polishName ?? product.name) : product.name,
+            route,
+            labels[route],
+          ];
+        }),
+      );
+    },
+  );
+
+  it.each(locales)('describes the call apps as recording, never as integrations (%s)', (locale) => {
+    const calls = listOf(served(locale), 'calls');
+    expect(calls).toContain(copies[locale].demo.calls);
+    expect(copies[locale].demo.calls).toMatch(/^(Records|Nagrywa) /);
+    for (const name of ['Zoom', 'Google Meet', 'Microsoft Teams']) expect(calls).toContain(name);
+    const text = calls.replace(/<[^>]*>/g, ' ');
+    expect(text).not.toMatch(/integrat|integracj|connect|połącz/i);
+    expect(calls).not.toContain('<input');
+    for (const product of catalog.filter(({ group }) => group === 'calls')) {
+      expect(canConnect(product)).toBe(false);
+      expect(stripProducts).not.toContain(product);
+    }
+  });
+
+  it.each(locales)('says about a product what the catalogue says (%s)', (locale) => {
+    const described = integrationProducts.filter(({ description }) => description);
+    expect(Object.entries(copies[locale].demo.about)).toEqual(
+      described.map(({ id, description }) => [id, description![locale]]),
+    );
+  });
+
+  it.each(locales)('is served in its final state, with the strip hidden (%s)', (locale) => {
+    const html = served(locale);
+    const inputs = [...html.matchAll(/<input type="checkbox"[^>]*>/g)].map(([tag]) => tag);
+    expect(inputs).toHaveLength(integrationProducts.filter(canConnect).length);
+    expect(
+      inputs
+        .filter((tag) => /\schecked=""/.test(tag))
+        .map((tag) => /value="([^"]+)"/.exec(tag)![1]),
+    ).toEqual(connectedInPicture);
+    expect(html).toContain('data-phase="done"');
+    expect(html).toContain('<div class="int-strip" aria-hidden="true">');
+    expect(html).not.toMatch(/\sstyle\s*=/);
+  });
+
+  it('connects and moves only what is not merely coming', () => {
+    const coming = integrationProducts.filter(({ route }) => route === 'coming');
+    expect(coming.map(({ name }) => name)).toEqual(['MCP', 'Things', 'Obsidian']);
+    for (const product of coming) {
+      expect(canConnect(product), product.name).toBe(false);
+      expect(stripProducts, product.name).not.toContain(product);
+    }
+    expect(shippedCatalogNames(coming, verification)).toEqual([]);
+    for (const id of connectedInPicture) {
+      const product = catalog.find((entry) => entry.id === id)!;
+      expect(canConnect(product), id).toBe(true);
+    }
   });
 });

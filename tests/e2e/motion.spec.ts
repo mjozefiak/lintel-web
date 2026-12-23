@@ -155,3 +155,28 @@ test('the footer theme control and the header one agree', async ({ page }) => {
   await group.getByRole('button', { name: 'System' }).click();
   await expect(html(page)).not.toHaveAttribute('data-theme');
 });
+
+// R15 for the strip of names on the Integrations page (step 2.6): the choice made on one page holds it
+// still on the next, and it moves again with motion on.
+for (const [locale, path] of [
+  ['en', '/en/integrations/'],
+  ['pl', '/pl/integracje/'],
+] as const)
+  test(`${path}: the strip of names stands while motion is paused`, async ({ page }) => {
+    const track = page.locator('.int-strip-track');
+    /** Presses in the footer, then goes back up: the strip runs only while it is in view. */
+    const press = async (which: 'on' | 'paused') => {
+      await button(page, which, locale).click();
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+      await expect(html(page)).toHaveAttribute('data-motion', which);
+    };
+    await page.goto(`/${locale}/fixtures/`);
+    await button(page, 'paused', locale).click();
+    await page.goto(path);
+    await expect(html(page)).toHaveAttribute('data-motion', 'paused');
+    await expect(track).toHaveCSS('animation-play-state', 'paused');
+    await press('on');
+    await expect(track).toHaveCSS('animation-play-state', 'running');
+    await press('paused');
+    await expect(track).toHaveCSS('animation-play-state', 'paused');
+  });
