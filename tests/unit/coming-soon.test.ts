@@ -81,13 +81,28 @@ function texts(node: Node, around: Node[] = []): { value: string; around: Node[]
 }
 
 /**
+ * The strip of names belongs to the title above it, so its sign is the one of that title: the last
+ * heading before the strip.
+ */
+function titleAbove(tree: Node, around: Node[]): Node | undefined {
+  const strip = around.find((node) => has(node, 'int-strip'));
+  if (!strip) return;
+  const order = all(tree);
+  return order
+    .slice(0, order.indexOf(strip))
+    .filter((node) => has(node, 'section-head'))
+    .at(-1);
+}
+
+/**
  * The part of a page that a visitor reads at once, where the sign has to stand: a card, a step, a row of
  * the FAQ, a state of the pill, an entry of the menu, a group of models, or the section.
  */
 function unit(around: Node[]): Node {
   return (
-    // The sign of the hero is on the window, for everything that the window draws.
-    around.find((node) => has(node, 'hero-story')) ??
+    // The sign of the hero is on the window, for everything that the window draws; that of a group of
+    // names is beside its heading, for every card of the group.
+    around.find((node) => has(node, 'hero-story') || has(node, 'int-group')) ??
     around.find(
       (node) =>
         ['li', 'details', 'section'].includes(node.tag) ||
@@ -111,6 +126,7 @@ const PAGES = {
     dictation: () => import('@/app/en/dictation/page'),
     launcher: () => import('@/app/en/launcher/page'),
     models: () => import('@/app/en/models/page'),
+    integrations: () => import('@/app/en/integrations/page'),
   },
   pl: {
     home: () => import('@/templates/home').then((m) => m.homeRoute('pl')),
@@ -119,6 +135,7 @@ const PAGES = {
     dictation: () => import('@/app/pl/dyktowanie/page'),
     launcher: () => import('@/app/pl/launcher/page'),
     models: () => import('@/app/pl/modele/page'),
+    integrations: () => import('@/app/pl/integracje/page'),
   },
 };
 
@@ -211,14 +228,25 @@ describe.each(locales)('the sign in %s', (locale) => {
           found.add(claim.id);
           // A name of the catalogue may have the badge "coming" right beside it instead.
           if (claim.catalogId && planned(around[0]!)) continue;
-          if (!signed(unit(around), claim.id)) missing.push(`${page}: ${claim.id}: "${value}"`);
+          if (!signed(titleAbove(tree, around) ?? unit(around), claim.id))
+            missing.push(`${page}: ${claim.id}: "${value}"`);
         }
       }
     }
     expect(missing).toEqual([]);
-    // Not an empty check: each claim about what Lintel does, and each model, has a text on these pages.
-    const shown = pending.filter(({ id, catalogId }) => !catalogId || id.startsWith('writer-'));
-    expect(shown.filter(({ id }) => !found.has(id)).map(({ id }) => id)).toEqual([]);
+    // Not an empty check: every such claim has a text on these pages.
+    expect(pending.filter(({ id }) => !found.has(id)).map(({ id }) => id)).toEqual([]);
+  });
+
+  it('stands by each group of names that the release does not have', async () => {
+    const { integrations } = await trees(locale);
+    const groups = all(integrations!).filter((node) => has(node, 'int-group'));
+    expect(groups.map((group) => [group.attrs['data-group'], signs(group).length])).toEqual([
+      ['calls', 0],
+      ['cards', 1],
+      ['automations', 1],
+      ['also', 1],
+    ]);
   });
 
   it('stands on the home page where the brief wants it', async () => {
@@ -266,7 +294,7 @@ describe.each(locales)('the sign in %s', (locale) => {
           new RegExp(`(?<![\\p{L}\\p{N}])${candidate}(?![\\p{L}\\p{N}])`, 'u').test(value),
         );
         if (!name || bareLink(around)) continue;
-        const part = unit(around);
+        const part = titleAbove(tree, around) ?? unit(around);
         if (!signs(part).length && !planned(part)) missing.push(`${page}: ${name}: "${value}"`);
       }
     }

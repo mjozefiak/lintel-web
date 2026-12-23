@@ -15,6 +15,7 @@ import { Models, pickOf } from '@/components/demos/models';
 import {
   catalog,
   catalogBadge,
+  catalogRoute,
   catalogClaim,
   catalogDiscoveryNames,
   routes,
@@ -797,7 +798,8 @@ describe('Integrations page', () => {
       expect(shown).toHaveLength(32);
       expect(shown).toEqual(
         integrationProducts.map((product) => {
-          const route = catalogBadge(product, catalogClaim(product).status);
+          // The sign of the group says whether it is there; the badge says how.
+          const route = catalogRoute(product, catalogClaim(product).status);
           return [
             locale === 'pl' ? (product.polishName ?? product.name) : product.name,
             route,

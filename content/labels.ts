@@ -177,7 +177,6 @@ const labelGroups = [
       'This text heads a list of the Integrations page, explains a route badge, links to the legal page, or points at the names on the same page.',
     paths: [
       'pages.integrations.answer',
-      'pages.integrations.steps.*',
       'pages.integrations.routes.*',
       'pages.integrations.trademarks',
       'pages.integrations.demo.automations',

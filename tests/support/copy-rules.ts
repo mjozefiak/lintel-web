@@ -622,6 +622,7 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Zezwól',
     'Ciebie',
   ),
+  ...ordinary('Sentence-initial words in the steps of the Integrations page.', 'After', 'Po'),
   ...ordinary(
     'Sentence-initial and UI words in the approved copy of the Integrations page (step 2.6).',
     'Records',

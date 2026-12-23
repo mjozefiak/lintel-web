@@ -594,7 +594,12 @@ export const productClaims: readonly Claim[] = [
       'pages.integrations.meta.description',
       'pages.integrations.title',
       'pages.integrations.demo.followups',
-      'pages.integrations.demo.about',
+      // What a product would do; the call apps are under `record`.
+      ...catalog
+        .filter(({ group }) => ['cards', 'automations'].includes(group))
+        .filter(({ description }) => description)
+        .map(({ id }) => `pages.integrations.demo.about.${id}`),
+      'pages.integrations.steps.0',
     ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P1 and P2',
     status: 'shipped-at-launch',
@@ -619,6 +624,8 @@ export const productClaims: readonly Claim[] = [
     keys: [
       'pages.home.how.chips.approve',
       'pages.home.how.chips.dismiss',
+      'pages.integrations.steps.1',
+      'pages.integrations.steps.2',
       'pages.meeting-actions.demo.statusDone',
       'pages.meeting-actions.demo.mailApprove',
       'pages.meeting-actions.demo.calApprove',

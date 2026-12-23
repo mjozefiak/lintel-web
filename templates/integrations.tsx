@@ -5,6 +5,9 @@ import '@/styles/hum.css';
 import '@/styles/steps.css';
 import '@/styles/feature.css';
 import '@/styles/integrations.css';
+import '@/styles/logos.css';
+import '@/styles/catalog.css';
+import '@/styles/demo-integrations.css';
 import { Integrations, integrationProducts } from '@/components/demos/integrations';
 import { PageSeat } from '@/components/hum/Seat';
 import { Boot } from '@/components/islands/Boot';
@@ -16,8 +19,9 @@ import { Faq } from '@/components/ui/Faq';
 import { GroupedRows } from '@/components/ui/GroupedRows';
 import { ReleaseLine } from '@/components/ui/ReleaseLine';
 import { SectionHead } from '@/components/ui/SectionHead';
+import { Soon, withSoon } from '@/components/ui/Soon';
 import { StepRail } from '@/components/ui/StepRail';
-import { catalogBadge, catalogClaim, routes } from '@/content/catalog';
+import { catalogClaim, catalogRoute, routes } from '@/content/catalog';
 import { answersFor, sharedCopy } from '@/content/copy';
 import { catalogBadges as enBadges } from '@/content/en';
 import { integrations as en } from '@/content/en/integrations';
@@ -28,13 +32,14 @@ import { getMessages, type Locale } from '@/lib/i18n';
 import { pageGraph } from '@/lib/jsonld';
 import { getRelease, megabytes } from '@/lib/release';
 import { pageMetadata, pathFor } from '@/lib/seo';
+import { pendingClaims, pendingKey } from '@/lib/soon';
 import { siteUrl } from '@/lib/site';
 import { getClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
 
 const copies = { en, pl };
 const badges = { en: enBadges, pl: plBadges };
 const badgesShown = new Set(
-  integrationProducts.map((product) => catalogBadge(product, catalogClaim(product).status)),
+  integrationProducts.map((product) => catalogRoute(product, catalogClaim(product).status)),
 );
 /** The badges that stand beside a name on this page, in the order of the catalogue's routes. */
 const routesShown = routes.filter((route) => badgesShown.has(route));
@@ -75,6 +80,10 @@ async function IntegrationsPage({ locale }: { locale: Locale }) {
     timeZone: 'UTC',
   }).format(new Date(release.publishedAt));
   const routeText: Readonly<Record<string, string>> = copy.routes;
+  const steps = copy.steps.map((step, index) => ({
+    ...step,
+    extra: <Soon locale={locale} claims={pendingKey(`pages.integrations.steps.${index}`)} />,
+  }));
   return (
     <>
       <JsonLd
@@ -91,7 +100,22 @@ async function IntegrationsPage({ locale }: { locale: Locale }) {
       <main id="main">
         <section className="band feature-top int-top" data-section="top" aria-labelledby="h-page">
           <div className="wrap">
-            <SectionHead level={1} id="h-page" title={copy.title} lead={copy.answer} />
+            {/* It stands for the whole page, the strip of names under it too. */}
+            <SectionHead
+              level={1}
+              id="h-page"
+              sign={
+                <Soon
+                  locale={locale}
+                  claims={[
+                    ...pendingKey('pages.integrations.title'),
+                    ...pendingClaims(integrationProducts.map(({ id }) => id)),
+                  ]}
+                />
+              }
+              title={copy.title}
+              lead={copy.answer}
+            />
             <div className="actions">{download}</div>
           </div>
         </section>
@@ -106,7 +130,7 @@ async function IntegrationsPage({ locale }: { locale: Locale }) {
               <SectionHead id="h-how" title={shared.how} />
               <PageSeat state="acting" />
             </div>
-            <StepRail steps={copy.steps} labelledBy="h-how" />
+            <StepRail steps={steps} labelledBy="h-how" />
           </div>
         </section>
 
@@ -142,7 +166,7 @@ async function IntegrationsPage({ locale }: { locale: Locale }) {
         <section className="band" data-section="faq" aria-labelledby="h-faq">
           <div className="wrap stack">
             <SectionHead id="h-faq" title={shared.faq} />
-            <Faq items={answers} />
+            <Faq items={withSoon(locale, answers)} />
             <MoreLink href={pathFor(locale, 'legal')}>{copy.trademarks}</MoreLink>
           </div>
         </section>

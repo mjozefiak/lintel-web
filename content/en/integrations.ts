@@ -11,9 +11,9 @@ export const integrations = {
   title: 'Integrations',
   answer: 'Explore planned connections. The badges next to each name describe its route.',
   steps: [
-    { text: 'Find a name in the list.' },
-    { text: 'Check the badge next to it.' },
-    { text: 'Look up the route in the badge guide.' },
+    { text: 'Connect an account.' },
+    { text: 'After the meeting, check the card.' },
+    { text: 'Approve it.' },
   ],
   routes: {
     title: 'What the badges mean',

@@ -9,9 +9,9 @@ export const integrations: IntegrationsCopy = {
   title: 'Integracje',
   answer: 'Tu znajdziesz planowane połączenia. Plakietki przy nazwach opisują trasy.',
   steps: [
-    { text: 'Znajdź nazwę na liście.' },
-    { text: 'Sprawdź plakietkę obok nazwy.' },
-    { text: 'Odczytaj opis trasy w legendzie.' },
+    { text: 'Połącz konto.' },
+    { text: 'Po spotkaniu sprawdź kartę.' },
+    { text: 'Zatwierdź.' },
   ],
   routes: {
     title: 'Co oznaczają plakietki?',

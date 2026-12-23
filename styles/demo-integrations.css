@@ -105,7 +105,13 @@
   gap: var(--spacing-3);
   min-height: var(--spacing-8);
 }
-.int-group-head h2 {
+.int-group-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-1) var(--spacing-3);
+}
+.int-group-head :is(h2, h3) {
   font-size: var(--typography-style-callout-font-size);
   line-height: var(--typography-style-callout-line-height);
   letter-spacing: normal;
@@ -247,6 +253,10 @@
 .int-connect input:checked + span {
   border-color: var(--accent-fill);
   background: var(--tint-window);
+}
+/* No release can connect it yet: the control is a picture of what will come. */
+.int-connect[data-preview] > span {
+  border-style: dashed;
 }
 .int-connect input:hover + span {
   border-color: var(--accent-fill);

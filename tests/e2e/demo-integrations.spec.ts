@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { catalog, catalogBadge, catalogClaim } from '../../content/catalog';
+import { catalog, catalogClaim, catalogRoute } from '../../content/catalog';
 import { answersFor } from '../../content/copy';
 import { catalogBadges as enBadges } from '../../content/en';
 import { integrations as en } from '../../content/en/integrations';
@@ -149,6 +149,21 @@ for (const locale of locales) {
 
     testCornerButton(path);
 
+    test('says on the first screen that the connections are coming soon', async ({ page }) => {
+      for (const [width, height] of [
+        [390, 664],
+        [1440, 800],
+      ] as const) {
+        await page.setViewportSize({ width, height });
+        await page.goto(path);
+        await expect(page.locator('[data-section="top"] .soon')).toBeInViewport({ ratio: 1 });
+      }
+      for (const group of Object.keys(groups))
+        await expect(demo(page).locator(`[data-group="${group}"] .soon`), group).toHaveCount(
+          group === 'calls' ? 0 : 1,
+        );
+    });
+
     test('shows the 32 names in four lists, each with one visible badge of its route', async ({
       page,
     }) => {
@@ -162,7 +177,7 @@ for (const locale of locales) {
         const items = list.locator('.int-card');
         await expect(items).toHaveCount(count);
         for (const [index, product] of inGroup(group).entries()) {
-          const route = catalogBadge(product, catalogClaim(product).status);
+          const route = catalogRoute(product, catalogClaim(product).status);
           const item = items.nth(index);
           await expect(item).toHaveAttribute('data-product', product.id);
           await expect(item.locator('.catalog-item')).toContainText(nameOf(product, locale));

@@ -532,7 +532,21 @@ export function catalogClaim(
   };
 }
 
-/** The badge beside a name: the route, or `coming` for what nobody can download yet. */
+/**
+ * The groups of the Integrations page, in the order of the catalogue. `calls` is call recording, never an
+ * integration; `cards` are the follow-ups.
+ */
+export const integrationGroups = ['calls', 'cards', 'automations', 'also'] as const;
+
+/** How Lintel reaches a product: its route, or `coming` for one that is only planned. */
+export function catalogRoute(product: CatalogProduct, status: ClaimStatus): CatalogRoute {
+  return status === 'coming' ? 'coming' : product.route;
+}
+
+/**
+ * The badge beside a name that stands on its own: the route, or `coming` for what nobody can download yet.
+ * A list under a "Coming soon" sign takes `catalogRoute`: the sign says whether, the badge says how.
+ */
 export function catalogBadge(product: CatalogProduct, status: ClaimStatus): CatalogRoute {
-  return status === 'coming' || product.notInRelease ? 'coming' : product.route;
+  return product.notInRelease ? 'coming' : catalogRoute(product, status);
 }
