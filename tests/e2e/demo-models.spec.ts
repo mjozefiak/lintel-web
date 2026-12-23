@@ -346,7 +346,9 @@ for (const locale of locales) {
       const size = () =>
         picture(page).evaluate((node) => {
           const { width, height } = node.getBoundingClientRect();
-          return { width, height };
+          // Firefox gives the same box a few hundred-thousandths of a pixel more or less after a scroll.
+          const round = (value: number) => Math.round(value * 100) / 100;
+          return { width: round(width), height: round(height) };
         });
       /** How many parts of the picture end outside it, where the window cuts them off. */
       const sticksOut = (font: string) =>
