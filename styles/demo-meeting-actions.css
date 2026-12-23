@@ -362,6 +362,20 @@
   }
 }
 
+@media (max-width: 479px) {
+  /* With a visitor's own text spacing the status and the buttons go on to a second line. */
+  .hero-bar,
+  .hero-go {
+    flex-wrap: wrap;
+  }
+  .hero-title {
+    min-width: min-content;
+  }
+  .hero-slot {
+    margin-left: auto;
+  }
+}
+
 @media (forced-colors: active) {
   .hero-card[data-state='approved'],
   .hero-card[data-state='done'],

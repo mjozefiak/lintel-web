@@ -158,18 +158,6 @@ export default function HeroDemo({
     };
   }, [play]);
 
-  useEffect(
-    () =>
-      // A story that has begun and waits (half played) for the demo to come back into view cannot
-      // finish itself. One that has never begun is still in the final state the server rendered: motion
-      // stopping leaves it to play later, when motion is back and the demo is in view. What the visitor
-      // did with the cards is theirs and stays.
-      watchMayMove(() => {
-        if (!mayMove() && running.current) finish();
-      }),
-    [finish],
-  );
-
   useLayoutEffect(() => {
     const next = focus.current;
     if (!next) return;

@@ -257,6 +257,42 @@ for (const locale of locales) {
       }
     });
 
+    test('cuts and covers no text at 320 pixels, also with wide text spacing (WCAG 1.4.12) or a wide font', async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.setViewportSize({ width: 320, height: 900 });
+      await page.goto(path);
+      await expect(page.locator('[data-island="hero-story"]')).toHaveAttribute(
+        'data-ready',
+        'true',
+      );
+      const spacing =
+        '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }';
+      // The system font of a visitor can be much wider than the one of a Mac, as on Linux.
+      const font = '.hero-win * { font-family: Verdana, sans-serif !important; }';
+      for (const css of ['', font, spacing, font + spacing]) {
+        const problems = await page.evaluate((text) => {
+          const sheet = new CSSStyleSheet();
+          sheet.replaceSync(text);
+          document.adoptedStyleSheets = [sheet];
+          const win = document.querySelector('.hero-win')!;
+          const { right } = win.getBoundingClientRect();
+          const out = [...win.querySelectorAll('.hero-bar *, .hero-body *')]
+            .filter((node) => node.getBoundingClientRect().right > right + 0.5)
+            .map((node) => `out: ${node.className}`);
+          const title = win.querySelector('.hero-title')!;
+          const words = document.createRange();
+          words.selectNodeContents(title);
+          const a = words.getBoundingClientRect();
+          const b = win.querySelector('.hero-status')!.getBoundingClientRect();
+          const covered = a.right > b.left && a.bottom > b.top && a.top < b.bottom;
+          return covered ? [...out, 'the status covers the title'] : out;
+        }, css);
+        expect(problems, css).toEqual([]);
+      }
+    });
+
     test('Pause in the footer ends it in the final state and takes Skip away', async ({ page }) => {
       await page.goto(path);
       await expect(demo(page)).toHaveAttribute('data-running', 'true', { timeout: 15_000 });
