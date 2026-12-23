@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import type { ComponentType } from 'react';
+import { Fragment, type ComponentType } from 'react';
 import '@/styles/base.css';
 import '@/styles/shell.css';
 import '@/styles/hum.css';
@@ -145,8 +145,11 @@ async function FeaturePage({
           <div className="wrap feature-split">
             <SectionHead id="h-leaves" title={shared.leaves} />
             <div className="feature-text">
-              {copy.leaves.map((text) => (
-                <p key={text}>{text}</p>
+              {copy.leaves.map((text, index) => (
+                <Fragment key={text}>
+                  <p>{text}</p>
+                  <Soon locale={locale} claims={pendingKey(`pages.${page}.leaves.${index}`)} />
+                </Fragment>
               ))}
               {pageById('privacy').published ? (
                 <MoreLink href={pathFor(locale, 'privacy')}>{label('privacy')}</MoreLink>
