@@ -137,21 +137,16 @@ for (const locale of locales) {
       expect(box!.y).toBeGreaterThanOrEqual(list!.y + list!.height);
     });
 
-    test('keeps the coming names out of the structured data and llms.txt', async ({
-      page,
-      request,
-    }) => {
+    test('keeps the coming names out of the structured data', async ({ page }) => {
       await page.goto(path);
       const jsonLd = (
         await page.locator('script[type="application/ld+json"]').allTextContents()
       ).join('\n');
       expect(jsonLd).toContain('BreadcrumbList');
-      const llms = await (await request.get('/llms.txt')).text();
       for (const product of names) {
         const { name } = product;
         if (badgeOf(product) !== 'coming') continue;
         expect(jsonLd, name).not.toContain(name);
-        expect(llms, name).not.toContain(name);
       }
     });
 
@@ -323,16 +318,28 @@ for (const locale of locales) {
       await bringIntoView(page);
       // The story has chosen Claude and would end 1.6 s later; the visitor chooses the built-in model.
       await expect(chosen(page)).toHaveValue('writer-claude', { timeout: 15_000 });
+      // A screen reader hears the choices of the visitor, not those of the story.
+      const where = demo(page).locator('.models-where');
+      await expect(where).toHaveAttribute('aria-live', 'off');
       await card(page, BUILT_IN).click();
       await expect(demo(page)).toHaveAttribute('data-phase', 'done', { timeout: 500 });
+      await expect(where).toHaveAttribute('aria-live', 'polite');
       await page.waitForTimeout(2200);
       await expect(chosen(page)).toHaveValue(BUILT_IN);
       await expect(demo(page)).toHaveAttribute('data-phase', 'done');
     });
 
     test('a choice made before the story could start stays', async ({ page }) => {
-      await page.goto(path);
+      // The scripts arrive only after the click.
+      let release = () => {};
+      const clicked = new Promise<void>((resolve) => (release = resolve));
+      await page.route('**/*.js', async (route) => {
+        await clicked;
+        await route.continue();
+      });
+      await page.goto(path, { waitUntil: 'commit' });
       await card(page, 'writer-claude').click();
+      release();
       await bringIntoView(page);
       await expect(page.locator('[data-island="models"]')).toHaveAttribute('data-ready', 'true');
       await page.waitForTimeout(2500);

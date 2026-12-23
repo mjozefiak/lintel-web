@@ -572,6 +572,7 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'local-follow-up-memory',
+    notInRelease: CHECKED_RELEASE,
     keys: ['pages.models.followUps'],
     source:
       'docs/redesign/STAGES-PROPOSAL.md, owner decisions of 2026-12-18 (Model na Macu); the number is the fact `local-follow-up-memory`',
@@ -671,6 +672,7 @@ export const productClaims: readonly Claim[] = [
     ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, F9',
     status: 'shipped-at-launch',
+    note: 'Before the launch: Ollama also runs models in the cloud through the same local server (https://ollama.com/blog/cloud-models), and the page says for Ollama that the model runs here. Either the app leaves those models out, or the sentence changes (owner).',
   },
   // The parts of the model picker that the release does not have, apart from `writer-choice`, whose
   // built-in model and Claude it does have.

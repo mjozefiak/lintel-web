@@ -154,6 +154,10 @@ for (const locale of ['en', 'pl'] as const) {
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ forcedColors: 'active', colorScheme });
       expect(await wrongPaint(page), colorScheme).toEqual([]);
+      // The letters of AWS are in the text colour, on a chip that stays white.
+      const aws = main.locator('.catalog-logo--multicolor.logo-aws-bedrock').first();
+      await expect(aws).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+      await expect(aws).toHaveCSS('color', 'rgb(17, 17, 17)');
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       320,

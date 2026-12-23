@@ -19,7 +19,7 @@ import { Faq } from '@/components/ui/Faq';
 import { GroupedRows } from '@/components/ui/GroupedRows';
 import { ReleaseLine } from '@/components/ui/ReleaseLine';
 import { SectionHead } from '@/components/ui/SectionHead';
-import { withSoon } from '@/components/ui/Soon';
+import { Soon, withSoon } from '@/components/ui/Soon';
 import { StepRail } from '@/components/ui/StepRail';
 import { catalogBadge, catalogClaim, routes } from '@/content/catalog';
 import { answersFor, sharedCopy } from '@/content/copy';
@@ -33,6 +33,7 @@ import { getMessages, type Locale } from '@/lib/i18n';
 import { pageGraph } from '@/lib/jsonld';
 import { getRelease, megabytes } from '@/lib/release';
 import { pageMetadata, pathFor } from '@/lib/seo';
+import { pendingKey } from '@/lib/soon';
 import { siteUrl } from '@/lib/site';
 import { getClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
 
@@ -119,6 +120,7 @@ async function ModelsPage({ locale }: { locale: Locale }) {
             <p className="models-note">
               {copy.followUps.replace('{memory}', `${memory.value} ${memory.unit}`)}
             </p>
+            <Soon locale={locale} claims={pendingKey('pages.models.followUps')} />
           </div>
         </section>
 

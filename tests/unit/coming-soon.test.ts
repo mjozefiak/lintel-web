@@ -169,6 +169,17 @@ const shell = async (locale: Locale) =>
     )) + (await render(() => h(Footer, { locale, page: 'home' }))),
   );
 
+/** Whether the page shows this text of the copy; a number may be filled in for its `{name}`. */
+const shows = (copy: string, value: string) =>
+  copy.includes('{')
+    ? new RegExp(
+        `^${copy
+          .split(/\{\w+\}/)
+          .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+          .join('.+')}$`,
+      ).test(value)
+    : copy === value;
+
 /** The texts that the claim covers, as the copy has them; an answer of the FAQ names its claims itself. */
 function covered(locale: Locale, { id, keys }: Claim): string[] {
   return [
@@ -231,7 +242,7 @@ describe.each(locales)('the sign in %s', (locale) => {
         wanted.add(locale === 'pl' ? (product.polishName ?? product.name) : product.name);
       for (const [page, tree] of Object.entries(pages)) {
         for (const { value, around } of texts(tree)) {
-          if (!wanted.has(value) || bareLink(around)) continue;
+          if (![...wanted].some((copy) => shows(copy, value)) || bareLink(around)) continue;
           found.add(claim.id);
           // A name of the catalogue may have the badge "coming" right beside it instead.
           if (claim.catalogId && planned(around[0]!)) continue;

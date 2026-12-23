@@ -2208,6 +2208,8 @@ figure figcaption {
     forced-color-adjust: none;
     color-scheme: light;
     --logo-chip: #fff;
+    /* The light value of --logo-fg: a part in the text colour stays dark on the white chip. */
+    --logo-fg: #111111;
   }
 }
 
