@@ -5,13 +5,14 @@ import type { Metadata, Viewport } from 'next';
 import { afterEach, expect, it, vi } from 'vitest';
 import { catalog } from '@/content/catalog';
 import { allowedInDiscovery, claimsForKey, discoveryClaims } from '@/content/claims';
+import { pagesOf } from '@/content/pages';
 import { ogCopyKeys } from '@/content/og';
-import { publishedPages } from '@/content/pages';
 import { getMessages, locales, type Locale } from '@/lib/i18n';
 import { pathFor } from '@/lib/seo';
 import { catalogNameMatcher } from '@/lib/discovery-names';
 import { fromSnapshot, type ReleaseInfo } from '@/lib/release';
 import {
+  claimsOfKey,
   copy,
   copyKeys,
   graphText,
@@ -97,7 +98,7 @@ async function collectDiscovery(verification: EvidenceContext): Promise<Text[]> 
   const visibleNames = visibleNameMatcher(verification);
   const files = import.meta.glob<RouteModule>('/app/**/{page,layout,global-not-found}.tsx');
   for (const locale of locales) {
-    for (const { id } of publishedPages) {
+    for (const { id } of pagesOf('v7').filter(({ published }) => published)) {
       const route = `/app${pathFor(locale, id)}`;
       expect(files[`${route}page.tsx`], route).toBeDefined();
     }
@@ -165,13 +166,16 @@ async function collectDiscovery(verification: EvidenceContext): Promise<Text[]> 
 }
 
 const modes = [
-  { name: 'preview without a release', live: false, release: fromSnapshot() },
-  { name: 'preview with a GitHub release', live: false, release: githubRelease },
-  { name: 'live with a GitHub release', live: true, release: githubRelease },
+  { name: 'preview without a release', design: 'v7', live: false, release: fromSnapshot() },
+  { name: 'preview with a GitHub release', design: 'v7', live: false, release: githubRelease },
+  { name: 'live with a GitHub release', design: 'v7', live: true, release: githubRelease },
+  // What production builds until the redesign launches (`lib/design.ts`).
+  { name: 'the legacy look', design: undefined, live: true, release: githubRelease },
 ] as const;
 
 // Step 0.7 also requires a claim key for each discovery string produced by the site.
-it.each(modes)('binds every discovery string in $name', async ({ live, release }) => {
+it.each(modes)('binds every discovery string in $name', async ({ design, live, release }) => {
+  vi.stubEnv('NEXT_PUBLIC_SITE_DESIGN', design);
   vi.stubEnv('SITE_LIVE', live ? '1' : undefined);
   state.release = release;
   state.tagged = release.source === 'github';
@@ -210,15 +214,16 @@ it.each(modes)('binds every discovery string in $name', async ({ live, release }
         (/^(?:Organization|WebSite|SoftwareApplication|ListItem)\.name$/.test(entry.field ?? '') &&
           value === getMessages(locale).nav.brand) ||
         (entry.field === 'ListItem.name' &&
-          [getMessages(locale).legal.title, getMessages(locale).discovery.homeLabel].includes(
-            value,
-          ));
+          [
+            getMessages(locale).legal.title,
+            getMessages(locale).discovery.homeLabel,
+            // The name of the page in the registry, which its breadcrumbs end with.
+            ...pagesOf('v7').flatMap((page) => (page.published ? [page.label[locale]] : [])),
+          ].includes(value));
       if (
         !pinned &&
         !covered.some(({ key, index }) =>
-          claimsForKey(claims, key, index).every((claim) =>
-            allowedInDiscovery(claim, verification),
-          ),
+          claimsOfKey(claims, key, index).every((claim) => allowedInDiscovery(claim, verification)),
         )
       )
         unshipped.push(`${locale} ${path}: unverified copy ${JSON.stringify(value)}`);

@@ -1,0 +1,78 @@
+/* The numbered steps of `components/ui/StepRail.tsx`, for the feature pages and home. Ported from
+   docs/redesign/prototypes/v7/src/style.css. */
+.step-rail {
+  position: relative;
+  padding-left: calc(var(--spacing-8) + var(--spacing-1));
+}
+.rail {
+  position: absolute;
+  left: calc(var(--spacing-3) - 1px);
+  top: var(--spacing-2);
+  bottom: var(--spacing-2);
+  width: var(--spacing-0-5);
+  background: var(--fill-default);
+  overflow: hidden;
+}
+.rail i {
+  position: absolute;
+  inset: 0;
+  background: var(--accent-fill);
+  transform-origin: top;
+}
+.steps {
+  display: grid;
+  gap: var(--spacing-5);
+  counter-reset: step;
+}
+.step {
+  position: relative;
+  padding: var(--spacing-5) var(--spacing-6);
+  border: var(--border-hairline);
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+  counter-increment: step;
+}
+.step::before {
+  content: counter(step);
+  position: absolute;
+  left: calc(-1 * (var(--spacing-8) + var(--spacing-1)));
+  top: var(--spacing-5);
+  display: grid;
+  place-items: center;
+  width: var(--spacing-6);
+  height: var(--spacing-6);
+  border: 1.5px solid var(--text-secondary);
+  border-radius: var(--radius-capsule);
+  background: var(--surface-page);
+  color: var(--text-secondary);
+  font: var(--typography-style-kbd-font-weight) var(--typography-mock-secondary-font-size) / 1
+    var(--typography-font-family-sans);
+}
+.step h3 + p {
+  margin-top: var(--spacing-2);
+  color: var(--text-secondary);
+}
+.step .chips {
+  margin-top: var(--spacing-4);
+}
+
+/* Transform only, and only while motion is on. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :root[data-motion='on'] .rail i {
+      animation: rail-fill linear both;
+      animation-timeline: view();
+      animation-range: cover 15% cover 70%;
+    }
+  }
+}
+@keyframes rail-fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+@media (forced-colors: active) {
+  .rail i {
+    background: CanvasText;
+  }
+}

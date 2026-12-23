@@ -1,14 +1,18 @@
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { direct, footer, links, menu } from '@/content/nav';
-import { pages, publishedPages, type PageId } from '@/content/pages';
+import { pages, pagesOf, publishedPages, v7OnlyPaths, type PageId } from '@/content/pages';
+import { designOf } from '@/lib/design';
 import { locales, type Locale } from '@/lib/i18n';
 import { navItem, visibleDirect, visibleFooter, visibleMenu } from '@/lib/nav';
 import { pathFor } from '@/lib/seo';
+import { publicPages, v7Pages } from '../support/public-pages';
 
 const root = new URL('../../', import.meta.url);
+/** Whether these tests see the registry of a v7 build (CI) or of a legacy one. */
+const v7 = designOf(process.env.NEXT_PUBLIC_SITE_DESIGN) === 'v7';
 
 /** The rows of the accepted sitemap: id, group, EN label, EN path, PL label, PL path, source. */
 const table = readFileSync(
@@ -48,8 +52,31 @@ describe('page registry', () => {
     }
   });
 
-  it('publishes only the two pages that exist', () => {
-    expect(publishedPages.map((p) => p.id)).toEqual(['home', 'legal']);
+  it('publishes the pages that exist, and without the v7 flag only those of the legacy look (D1)', () => {
+    const published = (design?: string) =>
+      pagesOf(design)
+        .filter((p) => p.published)
+        .map((p) => p.id);
+    // Exactly `v7`, as in `designOf`.
+    for (const design of [undefined, '', 'legacy', 'V7', '1']) {
+      expect(designOf(design)).toBe('legacy');
+      expect(published(design), String(design)).toEqual(publicPages(false).map((p) => p.page));
+    }
+    expect(published('v7')).toEqual(publicPages(true).map((p) => p.page));
+    expect(publishedPages.map((p) => p.id)).toEqual(published(process.env.NEXT_PUBLIC_SITE_DESIGN));
+  });
+
+  it('names the pages that only v7 has, for postbuild to move out of a legacy build', async () => {
+    const left = (design?: string) => {
+      vi.stubEnv('NEXT_PUBLIC_SITE_DESIGN', design);
+      vi.resetModules();
+      return import('@/content/pages').then((module) => module.v7OnlyPaths);
+    };
+    expect(await left('v7')).toEqual([]);
+    expect(await left(undefined)).toEqual(v7Pages.flatMap(({ en, pl }) => [en, pl]));
+    vi.unstubAllEnvs();
+    // The lists of one build never overlap.
+    for (const { id } of publishedPages) expect(v7OnlyPaths).not.toContain(pathFor('en', id));
   });
 
   it('loads the page and navigation registries in plain Node', () => {
@@ -80,7 +107,10 @@ describe('route folders', () => {
 
   it('has exactly one route for each published page and no other route', () => {
     for (const locale of locales) {
-      const paths = publishedPages.map((p) => p.path[locale]);
+      // The route files are the same for every look; a legacy build exports them all and postbuild sorts them.
+      const paths = pagesOf('v7')
+        .filter((p) => p.published)
+        .map((p) => p.path[locale]);
       for (const path of paths)
         expect(
           routes(locale).filter((route) => serves(route, path)),
@@ -180,10 +210,20 @@ describe('navigation', () => {
   });
 
   it('shows published pages only and drops empty columns and groups', () => {
+    const built = publicPages(v7).map((p) => p.page);
+    const product = (columns: Parameters<typeof items>[0]) => {
+      const ids = items(columns).filter((id) => built.includes(id as PageId));
+      return ids.length ? ids : undefined;
+    };
+    const inMenu = product(menu.find((g) => g.id === 'product')!.columns);
+    const inFooter = product(footer.filter((c) => c.id === 'prod'));
+    expect(inMenu).toEqual(v7 ? expect.arrayContaining(['dictation']) : undefined);
     expect(visibleMenu().map((g) => ({ id: g.id, hub: g.hub, items: items(g.columns) }))).toEqual([
+      ...(inMenu ? [{ id: 'product', hub: undefined, items: inMenu }] : []),
       { id: 'resources', hub: undefined, items: ['security', 'legal'] },
     ]);
     expect(visibleFooter().map((c) => ({ id: c.id, items: c.items }))).toEqual([
+      ...(inFooter ? [{ id: 'prod', items: inFooter }] : []),
       { id: 'res', items: ['security', 'legal'] },
     ]);
     expect(direct).toEqual(['privacy']);

@@ -12,20 +12,24 @@ import {
 
 import { catalog } from '../../content/catalog';
 import { catalogBadges as enBadges } from '../../content/en';
-import { pages as registry, publishedPages } from '../../content/pages';
+import { pages as registry, publishedPages, v7OnlyPaths } from '../../content/pages';
 import { catalogBadges as plBadges } from '../../content/pl';
 import { bootScript } from '../../lib/boot';
 import { sitemapEntries } from '../../lib/crawl';
 import { locales } from '../../lib/i18n';
 import { pathFor } from '../../lib/seo';
 import { getClaimEvidence } from '../../scripts/lib/claim-evidence.mjs';
+import { publicPages, v7Pages } from '../support/public-pages';
 import { exportCopyIssues } from '../support/site-copy';
 
 const out = join(process.cwd(), 'out');
-// The public URLs (BC §1), written out on purpose: a moved URL has to change this table.
-const home = { en: '/en/', pl: '/pl/' };
-const legal = { en: '/en/legal/', pl: '/pl/informacje-prawne/' };
-const publicUrls = [home, legal].flatMap(({ en, pl }) => [
+// The look of the export under test; playwright.config.ts reads it from `out/`.
+const v7 = process.env.NEXT_PUBLIC_SITE_DESIGN === 'v7';
+const published = publicPages(v7);
+const legal = published.find(({ page }) => page === 'legal')!;
+/** The pages that only v7 has: they end in questions (JSON-LD: breadcrumbs and FAQ). */
+const newPages = v7 ? v7Pages : [];
+const publicUrls = published.flatMap(({ en, pl }) => [
   { locale: 'en' as const, url: en, other: pl, en, pl },
   { locale: 'pl' as const, url: pl, other: en, en, pl },
 ]);
@@ -67,11 +71,15 @@ test.describe('built output', () => {
       const html = read(url);
       const otherLocale = locale === 'en' ? 'pl' : 'en';
       const language = [...html.matchAll(/<a\b[^>]*\bhrefLang="([^"]+)"[^>]*>/g)];
-      expect(language, url).toHaveLength(1);
-      expect(language[0]?.[1], url).toBe(otherLocale);
-      expect(language[0]?.[0], url).toContain(`href="${other}"`);
-      // the link names the language of the page it opens, for a screen reader
-      expect(language[0]?.[0], url).toContain(`lang="${otherLocale}"`);
+      // An old page has one; a v7 page has one in the bar, in the phone menu and in the footer.
+      const isNew = newPages.some((page) => page[locale] === url);
+      expect(language, url).toHaveLength(isNew ? 3 : 1);
+      for (const [link, lang] of language) {
+        expect(lang, url).toBe(otherLocale);
+        expect(link, url).toContain(`href="${other}"`);
+        // the link names the language of the page it opens, for a screen reader
+        expect(link, url).toContain(`lang="${otherLocale}"`);
+      }
       const footer = html.slice(html.indexOf('<footer'), html.indexOf('</footer>'));
       expect(footer, url).toContain(`href="${legal[locale]}"`);
     }
@@ -125,9 +133,50 @@ test.describe('built output', () => {
         .flatMap((d) => d['@graph'] ?? [d])
         .map((n: { '@type': string }) => n['@type']);
       if (page === legal.en || page === legal.pl) expect(types).toEqual(['BreadcrumbList']);
+      else if (newPages.some(({ en, pl }) => page === en || page === pl))
+        // FAQPage only with a verified answer, which a build without the release data does not have.
+        expect([['BreadcrumbList'], ['BreadcrumbList', 'FAQPage']]).toContainEqual(types);
       else
         expect(types).toEqual(['Organization', 'WebSite', 'SoftwareApplication', 'BreadcrumbList']);
     }
+  });
+
+  test('a v7 page has in its structured data only questions and answers that it shows', async () => {
+    const { answerAllowed } = await import('../../lib/jsonld');
+    const { answersFor, pageCopy } = await import('../../content/copy');
+    const verification = await getClaimEvidence();
+    for (const { page, locale, url } of newPages.flatMap(({ page, en, pl }) => [
+      { page, locale: 'en' as const, url: en },
+      { page, locale: 'pl' as const, url: pl },
+    ])) {
+      const html = read(url);
+      const answers = answersFor(
+        locale,
+        (pageCopy[locale] as Record<string, { faq: readonly string[] }>)[page]!.faq,
+      );
+      const shown = [
+        ...html.matchAll(/<summary class="row">([^<]+)<svg[\s\S]*?<\/summary><p>([^<]+)<\/p>/g),
+      ].map(([, question, answer]) => [question, answer]);
+      expect(shown).toEqual(answers.map(({ question, answer }) => [question, answer]));
+      const graph = JSON.parse(
+        html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? '',
+      )['@graph'] as { '@type': string; mainEntity?: unknown }[];
+      type Question = { name: string; acceptedAnswer: { text: string } };
+      const faq = graph.find((node) => node['@type'] === 'FAQPage')?.mainEntity as
+        Question[] | undefined;
+      expect((faq ?? []).map(({ name, acceptedAnswer }) => [name, acceptedAnswer.text])).toEqual(
+        answers
+          .filter((answer) => answerAllowed(answer, verification))
+          .map(({ question, answer }) => [question, answer]),
+      );
+    }
+  });
+
+  test('a legacy build has none of the pages that only v7 has (D1)', () => {
+    const only = v7Pages.flatMap(({ en, pl }) => [en, pl]);
+    expect(only).toContain('/en/dictation/');
+    expect(v7OnlyPaths).toEqual(v7 ? [] : only);
+    for (const path of only) expect(existsSync(join(out, path)), path).toBe(v7);
   });
 
   test('covers every inline script with a CSP hash and has no inline style attributes', () => {
@@ -183,18 +232,19 @@ test.describe('built output', () => {
         .map((m) => readFileSync(join(out, m[1] ?? ''), 'utf8'))
         .join('\n');
     for (const locale of ['en', 'pl'] as const) {
-      expect(css(home[locale])).toContain(marker.home);
+      expect(css(`/${locale}/`)).toContain(marker.home);
       // both old pages share app/globals.css, which holds the legal rules; only home has the demos
       expect(css(legal[locale])).toContain(marker.legal);
       expect(css(legal[locale])).not.toContain(marker.home);
     }
   });
 
-  // Steps 0.7 and 0.8 add the product catalogue, its route badges and the launch gate, but no page uses
-  // them yet (L0 decision 2026-12-18, PR #26). This test keeps them off every published page until the
-  // pages that show them (ALT-07, steps 2.5 and 2.6) land, and is replaced there. Step 5.1 publishes
-  // llms.txt for live exports only.
-  test('renders no catalogue markup, route badge or catalogue descriptions on any published page', () => {
+  // Steps 0.7 and 0.8 add the product catalogue, its route badges and the launch gate, but no page of the
+  // legacy look uses them (L0 decision 2026-12-18, PR #26). So this covers the build that production gets.
+  // The v7 pages show names and badges from step 2.5 on (B1, ADR 0010), and a legacy build never has those
+  // pages (D1). Step 5.1 publishes llms.txt for live exports only.
+  test('renders no catalogue markup, route badge or catalogue descriptions in a legacy build', () => {
+    test.skip(v7, 'v7 pages may show the catalogue');
     const files = readdirSync(out, { recursive: true, encoding: 'utf8' }).filter((f) =>
       /\.(html|txt|js|css|json|xml|webmanifest|svg)$/.test(f),
     );
@@ -535,10 +585,10 @@ for (const page of pages) {
       // Without SITE_LIVE the preview must also say noindex in the header.
       expect(headers['x-robots-tag']).toBe('noindex, nofollow');
       await tab.waitForLoadState('networkidle');
-      await tab
-        .getByRole('button', { name: /theme|motyw/i })
-        .first()
-        .click();
+      // On a phone the theme control of a v7 page is in the menu.
+      const theme = tab.getByRole('button', { name: /theme|motyw/i });
+      if ((await theme.count()) === 0) await tab.locator('.mnav > summary').click();
+      await theme.first().click();
       expect(violations).toEqual([]);
     },
   );

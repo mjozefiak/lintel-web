@@ -6,12 +6,16 @@ import { CatalogName } from '@/components/CatalogName';
 import { catalog, catalogClaim, catalogDiscoveryNames, routes } from '@/content/catalog';
 import { claims, shippedCatalogNames, type Claim } from '@/content/claims';
 import * as demos from '@/content/demos';
-import { en } from '@/content/en';
+import { answerBlocks, pageCopy } from '@/content/copy';
+import { catalogBadges as enBadges, en } from '@/content/en';
 import { findRouteFact, routeFacts } from '@/content/facts';
-import { pl } from '@/content/pl';
+import { descriptions } from '@/content/nav';
+import { catalogBadges as plBadges, pl } from '@/content/pl';
 import { llmsText } from '@/lib/crawl';
-import { unshippedCatalogNames } from '@/lib/discovery-names';
-import { copy } from '../support/discovery-copy';
+import { catalogNameMatcher, unshippedCatalogNames } from '@/lib/discovery-names';
+import { locales } from '@/lib/i18n';
+import { unknownNames } from '../support/copy-rules';
+import { copy, translatedCopy } from '../support/discovery-copy';
 import { exportCopyIssues, visibleNameMatcher } from '../support/site-copy';
 import { testProof, verification } from './evidence-fixture';
 
@@ -400,6 +404,237 @@ it('keeps unavailable catalogue names and unlisted models out of localized page 
       : match(value).map((name) => `${locale} ${path}: ${name} in ${JSON.stringify(value)}`),
   );
   expect(issues).toEqual([]);
+});
+
+// B1 (ADR 0010): a v7 page may name every product of the catalogue, whatever its status, if it shows the
+// badge of the route (checked on the exported page by the test below and by seo.spec.ts). A model, vendor or
+// competitor outside the catalogue stays out.
+it('names no model, vendor or competitor outside the catalogue in the copy of the v7 pages', () => {
+  const match = catalogNameMatcher(catalog, () => true);
+  expect(match('Runs Qwen next to Claude and Obsidian.')).toEqual(['Qwen']);
+  const issues = locales.flatMap((locale) =>
+    copy({ pages: pageCopy[locale], answers: answerBlocks[locale] }, locale).flatMap(
+      ({ path, value }) => match(value).map((name) => `${locale} ${path}: ${name}`),
+    ),
+  );
+  expect(issues).toEqual([]);
+});
+
+it.each([
+  ['Summarize with Cohere Command R.', ['Cohere', 'Command', 'R']],
+  ['Podsumuj notatki z Cohere Command R.', ['Cohere', 'Command', 'R']],
+  ['Connect Claude, Kimi or Google Assistant.', ['Kimi', 'Assistant']],
+  ['Wyślij tekst do Kimiego.', ['Kimiego']],
+  ['Choose a transcription provider: Deepgram.', ['Deepgram']],
+  ['Wybierz model: Bielik.', ['Bielik']],
+  ['Use a model — Deepgram.', ['Deepgram']],
+  ['Model - Bielik.', ['Bielik']],
+  ['Deepgram', ['Deepgram']],
+  ['Cohere Command R', ['Cohere', 'Command', 'R']],
+  ['z DeepL-em', ['DeepL']],
+  ['w Deepgramie', ['Deepgramie']],
+  ['MIT licence, on GitHub', []],
+  ['Licencja MIT, na GitHubie', []],
+  ['Lintel works on your Mac. Notes go to Obsidian.', []],
+  ['Lintelem na Macu, z Kasią, we wtorek. Zapisz w Notionie.', []],
+])('finds the names in %j that nobody has checked', (text, names) => {
+  expect(unknownNames(text)).toEqual(names);
+});
+
+// Polish endings and the English ’s / -s plural generated from the stem table: an unlisted name is
+// caught in every case, in both scanners, while ordinary and catalogue stems stay known.
+const uncheckedStemTable = [
+  { stem: 'DeepL', endings: ['', '-em', '-a', '-owi', '-ach', "'s", 's'] },
+  { stem: 'Deepgram', endings: ['', 'ie', 'y', 'u', 'em', 'ach', "'s", 's'] },
+  { stem: 'Bielik', endings: ['', 'a', 'iem', 'i', 'ów', "'s", 's'] },
+  { stem: 'AssemblyAI', endings: ['', '-em', '-a', "'s"] },
+  { stem: 'Falcon', endings: ['', 'a', 'em', 'y', "'s", 's'] },
+  { stem: 'Cohere', endings: ['', '-a', '-em', "'s"] },
+] as const;
+const uncheckedForms = uncheckedStemTable.flatMap(({ stem, endings }) =>
+  endings.map((ending) => stem + ending),
+);
+
+it.each(uncheckedForms)(
+  'catches the unlisted name %j in the module scanner and the rendered audit',
+  (text) => {
+    expect(unknownNames(text), text).not.toEqual([]);
+    const audit = exportCopyIssues();
+    for (const [file, locale] of [
+      ['en/models/index.html', 'en'],
+      ['pl/modele/index.html', 'pl'],
+    ] as const) {
+      const issues = audit(`<body><p>${text}</p></body>`, file, locale);
+      expect(
+        issues.some((issue) => issue.includes('visible name')),
+        `${text}: ${issues.join('; ')}`,
+      ).toBe(true);
+    }
+  },
+);
+
+it.each([
+  ['Lintel', ['Lintela', 'Lintelowi', 'Lintelem', 'Lintelu']],
+  ['Mac', ['Maca', 'Macowi', 'Macem', 'Macu']],
+  ['Mak', ['Maka', 'Makiem', 'Makowi']],
+  ['Kasi', ['Kasia', 'Kasi', 'Kasiu', 'Kasią', 'Kasię']],
+] as const)('keeps the ordinary stem %s with its Polish cases and English ’s', (_, forms) => {
+  for (const form of forms) {
+    expect(unknownNames(form), form).toEqual([]);
+    expect(unknownNames(`${form}’s`), `${form}’s`).toEqual([]);
+  }
+});
+it.each(['Obsidian', 'Notion', 'Zapier', 'GitHub'])(
+  'keeps the catalogue name %s with the English possessive',
+  (name) => {
+    expect(unknownNames(`${name}’s`), name).toEqual([]);
+  },
+);
+
+it.each([
+  ['en', 'Summarize with Cohere Command R.'],
+  ['pl', 'Podsumuj z Cohere Command R.'],
+  ['en', 'Transcribe with AssemblyAI.'],
+  ['pl', 'Przetwarzaj z AssemblyAI.'],
+  ['en', 'Run Falcon locally.'],
+  ['pl', 'Uruchom Falcon lokalnie.'],
+  ['en', 'Choose a model: Bielik.'],
+  ['pl', 'Wybierz model: Bielik.'],
+  ['en', 'Translate with DeepL.'],
+  ['pl', 'Przetłumacz z DeepL-em.'],
+  ['en', 'Choose a transcription provider: Deepgram.'],
+  ['pl', 'Wyszukaj w Deepgramie.'],
+] as const)('the rendered audit catches the unlisted name in %s %j', (locale, text) => {
+  const file = locale === 'en' ? 'en/models/index.html' : 'pl/modele/index.html';
+  const issues = exportCopyIssues()(`<body><p>${text}</p></body>`, file, locale);
+  expect(
+    issues.some((issue) => issue.includes('visible name')),
+    issues.join('; '),
+  ).toBe(true);
+});
+
+// A sentence opens with a capital letter whatever the word is, so a name there is only caught by the
+// same `ordinaryWords` list as inside a sentence (R24, B1). After a full stop is a sentence start too.
+it.each([
+  ['en', 'Deepgram transcribes your meetings.', ['Deepgram']],
+  ['en', 'Bring your own key. Deepgram works too.', ['Deepgram']],
+  ['pl', 'Bielik podsumuje Twoje notatki.', ['Bielik']],
+  ['pl', 'DeepL tłumaczy notatki.', ['DeepL']],
+  ['pl', 'Wybierz klucz. Deepgram też działa.', ['Deepgram']],
+])('finds the unlisted name at the start of a sentence (%s): %j', (_, text, names) => {
+  expect(unknownNames(text)).toEqual(names);
+});
+
+it.each(uncheckedStemTable)(
+  'catches the unlisted stem %s with every ending at the start of a sentence and after a full stop',
+  ({ stem, endings }) => {
+    for (const ending of endings) {
+      const form = stem + ending;
+      expect(unknownNames(`${form} transcribes meetings.`), form).not.toEqual([]);
+      expect(unknownNames(`Choose a model. ${form} transcribes meetings.`), form).not.toEqual([]);
+    }
+  },
+);
+
+it.each([
+  ['en', 'Deepgram transcribes your meetings.', 'Deepgram'],
+  ['en', 'Bring your own key. Deepgram works too.', 'Deepgram'],
+  ['pl', 'Bielik podsumuje Twoje notatki.', 'Bielik'],
+] as const)(
+  'the rendered audit catches the unlisted name at a sentence start in %s %j',
+  (locale, text, name) => {
+    const file = locale === 'en' ? 'en/models/index.html' : 'pl/modele/index.html';
+    const issues = exportCopyIssues()(`<body><p>${text}</p></body>`, file, locale);
+    expect(
+      issues.some((issue) => issue.includes(`visible name ${name}`)),
+      issues.join('; '),
+    ).toBe(true);
+  },
+);
+
+it('uses no unchecked name in the copy of the v7 pages', () => {
+  const issues = locales.flatMap((locale) =>
+    translatedCopy(locale)
+      .filter(({ path }) => /^(?:pages|answers)\./.test(path))
+      .flatMap(({ path, value }) =>
+        unknownNames(value).map((name) => `${locale} ${path}: ${name}`),
+      ),
+  );
+  expect(issues).toEqual([]);
+});
+
+it('lets a v7 page name a product only when it shows the badge of its route', () => {
+  const audit = exportCopyIssues();
+  for (const [file, locale] of [
+    ['en/models/index.html', 'en'],
+    ['pl/modele/index.html', 'pl'],
+  ] as const)
+    for (const product of catalog) {
+      const name = locale === 'pl' ? (product.polishName ?? product.name) : product.name;
+      const badged = renderToStaticMarkup(createElement(CatalogName, { product, locale }));
+      const page = (body: string) => audit(`<body>${body}</body>`, file, locale);
+      expect(page(`<li>${badged}</li><p>${name}</p>`), name).toEqual([]);
+      // The recorded exceptions (Slack, GitHub, Zoom) are for the old pages only.
+      const alone = [`${file}: visible name ${product.name} in "${name}"`];
+      expect(page(`<p>${name}</p>`), name).toEqual(alone);
+      // Neither the badge of another route nor that of the other language will do.
+      const route = /data-route="([\w-]+)"/.exec(badged)![1]!;
+      const wrongRoute = route === 'native' ? 'coming' : 'native';
+      const labels = { en: enBadges, pl: plBadges };
+      const own = `data-route="${route}">${labels[locale][route as keyof typeof enBadges]}<`;
+      expect(badged).toContain(own);
+      for (const wrong of [
+        `data-route="${wrongRoute}">${labels[locale][wrongRoute]}<`,
+        `data-route="${route}">${labels[locale][wrongRoute]}<`,
+        `data-route="${route}">${labels[locale === 'en' ? 'pl' : 'en'][route as keyof typeof enBadges]}<`,
+      ])
+        expect(page(`<p>${badged.replace(own, wrong)}</p>`), `${name}: ${wrong}`).toEqual([
+          `${file}: visible name ${product.name} in "${name} "`,
+        ]);
+      // The badge of one product does not cover another, and the old pages stay as strict as they were.
+      const other = catalog.find(
+        ({ name }) => name === (product.name === 'Things' ? 'Obsidian' : 'Things'),
+      )!;
+      expect(page(`<li>${badged}</li><p>${other.name}</p>`), name).toEqual([
+        `${file}: visible name ${other.name} in "${other.name}"`,
+      ]);
+    }
+  expect(audit('<body><p>Obsidian</p></body>', 'en/index.html', 'en')).toHaveLength(1);
+  // The header and the footer link to the source on GitHub. Only its exact shell text stays
+  // unbadged; another sentence in either region is checked like the rest of the page.
+  const v7 = (html: string) => audit(`<body>${html}</body>`, 'en/models/index.html', 'en');
+  const plV7 = (html: string) => audit(`<body>${html}</body>`, 'pl/modele/index.html', 'pl');
+  const source = descriptions.source!.text;
+  expect(
+    v7(
+      `<header class="nav"><a><span>Source code</span><span>${source.en}</span></a></header><main><p>Notes</p></main>`,
+    ),
+  ).toEqual([]);
+  expect(
+    v7(`<footer class="foot"><a><span>Source code</span><span>${source.en}</span></a></footer>`),
+  ).toEqual([]);
+  expect(
+    plV7(`<header class="nav"><a><span>Kod źródłowy</span><span>${source.pl}</span></a></header>`),
+  ).toEqual([]);
+  for (const region of ['header class="nav"', 'footer class="foot"']) {
+    const tag = region.split(' ')[0]!;
+    expect(
+      v7(`<${region}><p>Create GitHub issues.</p></${tag}><main><p>Notes</p></main>`),
+      region,
+    ).toEqual(['en/models/index.html: visible name GitHub in "Create GitHub issues."']);
+    expect(plV7(`<${region}><p>Zgłoś problem na GitHub.</p></${tag}>`), region).toEqual([
+      'pl/modele/index.html: visible name GitHub in "Zgłoś problem na GitHub."',
+    ]);
+  }
+  expect(
+    v7('<main><p>Create GitHub issues.</p></main><footer class="foot">GitHub</footer>'),
+  ).toEqual([
+    'en/models/index.html: visible name GitHub in "Create GitHub issues."',
+    'en/models/index.html: visible name GitHub in "GitHub"',
+  ]);
+  expect(v7('<main></main><footer class="foot"><p>Send directly to Slack.</p></footer>')).toEqual([
+    'en/models/index.html: visible name Slack in "Send directly to Slack."',
+  ]);
 });
 
 it('applies a name exception only with a nonblank reason', () => {

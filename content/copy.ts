@@ -1,0 +1,120 @@
+import type { Locale, PageId } from './pages';
+import * as enAnswers from './en/answers';
+import { dictation as enDictation } from './en/dictation';
+import { integrations as enIntegrations } from './en/integrations';
+import { launcher as enLauncher } from './en/launcher';
+import { meetingActions as enMeetingActions } from './en/meeting-actions';
+import { meetingNotes as enMeetingNotes } from './en/meeting-notes';
+import { models as enModels } from './en/models';
+import { shared as enShared } from './en/shared';
+import * as plAnswers from './pl/answers';
+import { dictation as plDictation } from './pl/dictation';
+import { integrations as plIntegrations } from './pl/integrations';
+import { launcher as plLauncher } from './pl/launcher';
+import { meetingActions as plMeetingActions } from './pl/meeting-actions';
+import { meetingNotes as plMeetingNotes } from './pl/meeting-notes';
+import { models as plModels } from './pl/models';
+import { shared as plShared } from './pl/shared';
+
+/**
+ * The copy of the v7 pages: one module per page and language (`content/<locale>/<page id>.ts`), registered
+ * here. The modules of phase 2 are registered from the start, as an empty object until their step fills
+ * them, so a page step edits its own files only. `tests/unit/messages.test.ts` checks that both languages
+ * have the same keys. In the claims registry a text is `pages.<page id>.<key>`.
+ */
+
+/** Title and text, in a search result or a shared link. */
+export type Summary = { title: string; description: string };
+
+/** What every feature page says. `demo` holds the texts of the page's demo, which home shows too (D6). */
+export type FeatureCopy = {
+  meta: Summary;
+  /** For shared links, when they should say something else than `meta`. */
+  og?: Summary;
+  title: string;
+  /** The first paragraph: what the feature does, in two or three sentences. */
+  answer: string;
+  steps: readonly Titled[];
+  details: readonly Titled[];
+  /** What leaves the Mac, one sentence each. */
+  leaves: readonly string[];
+  /** Ids of four to six answers in `answers.ts`, in the order of the page. */
+  faq: readonly string[];
+  demo: Readonly<Record<string, unknown>>;
+};
+export type Titled = { title?: string; text: string };
+
+/** The words that all feature pages share. */
+export type SharedCopy = {
+  how: string;
+  details: string;
+  leaves: string;
+  faq: string;
+  download: string;
+  /** `{date}` and `{size}` come from the release. */
+  released: string;
+  requirements: string;
+};
+
+/**
+ * One question with its answer. `claims` are the claims that the answer rests on; the structured data
+ * carries the answer only when all of them are shipped and verified. `faq` says whether the FAQ page
+ * shows it.
+ */
+export type Answer = {
+  id: string;
+  question: string;
+  answer: string;
+  faq: boolean;
+  claims: readonly string[];
+};
+
+/** A page whose step has not written its copy yet. */
+export type Unwritten = Readonly<Record<string, never>>;
+
+const features = {
+  en: {
+    'meeting-actions': enMeetingActions,
+    'meeting-notes': enMeetingNotes,
+    dictation: enDictation,
+    launcher: enLauncher,
+  },
+  pl: {
+    'meeting-actions': plMeetingActions,
+    'meeting-notes': plMeetingNotes,
+    dictation: plDictation,
+    launcher: plLauncher,
+  },
+} satisfies Record<Locale, Partial<Record<PageId, FeatureCopy | Unwritten>>>;
+
+export type FeatureId = keyof (typeof features)['en'];
+
+export const sharedCopy: Record<Locale, SharedCopy> = { en: enShared, pl: plShared };
+
+/** Every module by page id, as the tests and the claims registry see it. */
+export const pageCopy: Record<Locale, Readonly<Record<string, object>>> = {
+  en: { shared: enShared, ...features.en, models: enModels, integrations: enIntegrations },
+  pl: { shared: plShared, ...features.pl, models: plModels, integrations: plIntegrations },
+};
+
+export function featureCopy(locale: Locale, page: FeatureId): FeatureCopy {
+  const copy: FeatureCopy | Unwritten = features[locale][page];
+  if (!('title' in copy)) throw new Error(`content/${locale}/${page}.ts has no copy yet`);
+  return copy as FeatureCopy;
+}
+
+/** The answers by the block they are written in. */
+export const answerBlocks: Record<Locale, Readonly<Record<string, readonly Answer[]>>> = {
+  en: enAnswers,
+  pl: plAnswers,
+};
+
+/** The answers with these ids, in this order. A page may show an answer of any block. */
+export function answersFor(locale: Locale, ids: readonly string[]): Answer[] {
+  const all = Object.values(answerBlocks[locale]).flat();
+  return ids.map((id) => {
+    const answer = all.find((candidate) => candidate.id === id);
+    if (!answer) throw new Error(`content/${locale}/answers.ts has no answer with the id ${id}`);
+    return answer;
+  });
+}

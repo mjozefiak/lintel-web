@@ -41,18 +41,21 @@ export const viewportFor = (design: Design): Viewport =>
 
 /**
  * Metadata for one page. URLs are paths: `metadataBase` (set in the layout from `SITE_URL`) makes them
- * absolute, so canonical, hreflang, `og:url` and the image all follow the configured origin.
+ * absolute, so canonical, hreflang, `og:url` and the image all follow the configured origin. `og` is for a
+ * page that says something else when it is shared; each missing part falls back to the page's own.
  */
 export function pageMetadata(args: {
   locale: Locale;
   page: PageId;
   title: string;
   description: string;
+  og?: { title?: string; description?: string };
   siteName: string;
   imageAlt: string;
   env: Env;
 }): Metadata {
-  const { locale, page, title, description, siteName, imageAlt, env } = args;
+  const { locale, page, title, description, og, siteName, imageAlt, env } = args;
+  const shared = { title: og?.title ?? title, description: og?.description ?? description };
   const url = pathFor(locale, page);
   const image = { url: ogImagePath(locale), width: 1200, height: 630, alt: imageAlt };
   return {
@@ -63,13 +66,12 @@ export function pageMetadata(args: {
     openGraph: {
       type: 'website',
       siteName,
-      title,
-      description,
+      ...shared,
       url,
       locale: OG_LOCALE[locale],
       alternateLocale: [OG_LOCALE[otherLocale(locale)]],
       images: [image],
     },
-    twitter: { card: 'summary_large_image', title, description, images: [image] },
+    twitter: { card: 'summary_large_image', ...shared, images: [image] },
   };
 }

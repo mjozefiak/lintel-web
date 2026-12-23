@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { publishedPages } from '@/content/pages';
 import { robotsConfig, sitemapEntries } from '@/lib/crawl';
+import { isV7 } from '@/lib/design';
 import { locales } from '@/lib/i18n';
 import { pathFor } from '@/lib/seo';
+import { publicPages } from '../support/public-pages';
 
 const site = 'https://lintelapp.com';
 
@@ -10,18 +12,12 @@ describe('sitemap', () => {
   const entries = sitemapEntries(site);
 
   it('lists exactly the pinned public URLs with their alternates', () => {
-    const home = { en: `${site}/en/`, pl: `${site}/pl/`, 'x-default': `${site}/en/` };
-    const legal = {
-      en: `${site}/en/legal/`,
-      pl: `${site}/pl/informacje-prawne/`,
-      'x-default': `${site}/en/legal/`,
-    };
-    expect(entries).toEqual([
-      { url: home.en, alternates: { languages: home } },
-      { url: home.pl, alternates: { languages: home } },
-      { url: legal.en, alternates: { languages: legal } },
-      { url: legal.pl, alternates: { languages: legal } },
-    ]);
+    expect(entries).toEqual(
+      publicPages(isV7).flatMap(({ en, pl }) => {
+        const languages = { en: site + en, pl: site + pl, 'x-default': site + en };
+        return [languages.en, languages.pl].map((url) => ({ url, alternates: { languages } }));
+      }),
+    );
   });
 
   it('has one entry per published page and locale, with unique absolute URLs', () => {

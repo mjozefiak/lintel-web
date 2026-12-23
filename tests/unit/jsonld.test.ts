@@ -3,7 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { allowedInStructuredData, type Claim } from '@/content/claims';
 import { en } from '@/content/en';
 import { pl } from '@/content/pl';
-import { homeGraph, legalBreadcrumbs, serializeJsonLd } from '@/lib/jsonld';
+import {
+  answerAllowed,
+  homeGraph,
+  legalBreadcrumbs,
+  pageGraph,
+  serializeJsonLd,
+} from '@/lib/jsonld';
+import { answersFor, featureCopy, type Answer } from '@/content/copy';
 import type { ReleaseInfo } from '@/lib/release';
 import {
   appTest,
@@ -224,5 +231,69 @@ describe('structured data hygiene', () => {
       { '@type': 'ListItem', position: 1, name: 'Lintel', item: `${site}/pl/` },
       { '@type': 'ListItem', position: 2, name: 'Prawne', item: `${site}/pl/informacje-prawne/` },
     ]);
+  });
+});
+
+describe('the JSON-LD of a feature page', () => {
+  const graph = (locale: 'en' | 'pl', verification = {}, list?: readonly Claim[]) =>
+    nodes(
+      pageGraph({
+        site,
+        locale,
+        page: 'dictation',
+        home: 'Lintel',
+        answers: answersFor(locale, featureCopy(locale, 'dictation').faq),
+        verification,
+        claims: list,
+      }),
+    );
+
+  it('has breadcrumbs from home to the page, and no FAQPage while no answer is verified', () => {
+    expect(graph('pl')).toEqual([
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${site}/pl/dyktowanie/#breadcrumbs`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Lintel', item: `${site}/pl/` },
+          { '@type': 'ListItem', position: 2, name: 'Dyktowanie', item: `${site}/pl/dyktowanie/` },
+        ],
+      },
+    ]);
+  });
+
+  it('carries the visible answers whose claims are all verified, in the order of the page', () => {
+    const questions = (nodes: Node[]) =>
+      (nodes.find((n) => n['@type'] === 'FAQPage')?.mainEntity as { name: string }[]).map(
+        ({ name }) => name,
+      );
+    // Today's claims: the license and the processor are verified, encryption and the price are not.
+    expect(questions(graph('en', taggedFileVerification))).toEqual([
+      'What license does Lintel use?',
+      'What kind of Mac does Lintel run on?',
+    ]);
+    // Once every claim has shipped, the structured data has exactly the questions on the page.
+    const all: Claim[] = [
+      'license-mit',
+      'requirements-processor',
+      'free-mit',
+      'encrypted-at-rest',
+    ].map((id) => ({ ...shipped, id }));
+    const visible = answersFor('en', featureCopy('en', 'dictation').faq);
+    expect(questions(graph('en', verification, all))).toEqual(visible.map((a) => a.question));
+  });
+
+  it('needs every claim of an answer, and at least one', () => {
+    const answer = (...claims: string[]): Answer => ({
+      id: 'x',
+      question: 'q',
+      answer: 'a',
+      faq: false,
+      claims,
+    });
+    const list: Claim[] = [shipped, { ...shipped, id: 'later', status: 'unreleased' }];
+    expect(answerAllowed(answer('checked'), verification, list)).toBe(true);
+    expect(answerAllowed(answer('checked', 'later'), verification, list)).toBe(false);
+    expect(answerAllowed(answer('unknown'), verification, list)).toBe(false);
+    expect(answerAllowed(answer(), verification, list)).toBe(false);
   });
 });

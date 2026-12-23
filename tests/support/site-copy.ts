@@ -1,8 +1,13 @@
-import { catalog } from '@/content/catalog';
+import { catalog, catalogBadge, catalogClaim } from '@/content/catalog';
 import { allowedInDiscovery, discoveryClaims } from '@/content/claims';
+import { catalogBadges as enBadges } from '@/content/en';
 import type { EvidenceContext } from '@/content/evidence';
+import { descriptions, shellText } from '@/content/nav';
+import { pagesOf, pathFor } from '@/content/pages';
+import { catalogBadges as plBadges } from '@/content/pl';
 import { catalogNameMatcher } from '@/lib/discovery-names';
-import type { Locale } from '@/lib/i18n';
+import { locales, type Locale } from '@/lib/i18n';
+import { unknownNames } from './copy-rules';
 import {
   copyKeys,
   graphText,
@@ -29,6 +34,31 @@ export function visibleNameMatcher(verification: EvidenceContext = {}) {
   return catalogNameMatcher(catalog, (id) => allowed.has(id));
 }
 
+// What `components/CatalogName.tsx` renders: the name, and the badge right after it.
+const badge = /<span class="catalog-badge" data-route="[\w-]+">[^<]*<\/span>/g;
+const named = /([^<>]+)<span class="catalog-badge" data-route="([\w-]+)">([^<]*)<\/span>/g;
+const badgeText = { en: enBadges, pl: plBadges };
+
+/** The catalogue products that this HTML shows with the badge of their own route, in its language. */
+function badgedProducts(html: string, locale: Locale): Set<string> {
+  const shown = new Set(
+    [...html.matchAll(named)].map(([, name, route, text]) => [name!.trim(), route, text].join('|')),
+  );
+  return new Set(
+    catalog
+      .filter((product) => {
+        const route = catalogBadge(product, catalogClaim(product).status);
+        return [product.name, product.polishName].some((name) =>
+          shown.has([name, route, badgeText[locale][route]].join('|')),
+        );
+      })
+      .map(({ id }) => id),
+  );
+}
+
+// The header and the footer of `components/shell/`.
+const shell = /<(header|footer) class="(?:nav|foot)"[^]*?<\/\1>/g;
+
 export function exportCopyIssues(verification: EvidenceContext = {}) {
   const claims = discoveryClaims(verification);
   const allowed = new Set(
@@ -37,23 +67,64 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
       .map(({ catalogId }) => catalogId),
   );
   const discoveryNames = catalogNameMatcher(catalog, (id) => allowed.has(id));
-  const visibleNames = visibleNameMatcher(verification);
+  const oldNames = visibleNameMatcher(verification);
+  // B1 (ADR 0010, R26): a page of the new look may name every product of the catalogue, whatever its
+  // status, when the page also shows that product with the badge of its route (`CatalogName`). The reasons in
+  // `shownOnPage` and `native.note` are about the old pages, so they do not count here. A name that has to
+  // stand alone, as in a demo, needs an entry with its exact text and a reason in `ignoreWords`.
+  const newPages = new Set(
+    pagesOf('v7')
+      .filter((page) => !page.legacy)
+      .flatMap(({ id }) => locales.map((lang) => `${pathFor(lang, id).slice(1)}index.html`)),
+  );
   return (html: string, file: string, locale: Locale) => {
+    const isNew = newPages.has(file);
     const translations = translatedCopy(locale);
+    const pageText = htmlText(html, file, locale, true);
     const metadata = [
-      ...htmlText(html, file, locale),
+      ...pageText.filter(({ path }) => !path.startsWith(`${file}:text.`)),
       ...jsonLdBlocks(html).flatMap((graph) => graphText(graph, `${file}:JSON-LD`, locale)),
     ];
+    const bodyText = pageText.filter(({ path }) => path.startsWith(`${file}:text.`));
     const issues = metadata.flatMap((entry) => {
       const { covered } = copyKeys(entry, translations, claims);
       const missing = covered.length ? [] : ['missing claim copy key'];
-      return [...missing, ...discoveryNames(entry.value)].map(
+      // The module scanner and the rendered audit agree on unlisted names (R24, B1).
+      const unchecked = isNew ? unknownNames(entry.value) : [];
+      return [...missing, ...discoveryNames(entry.value), ...unchecked].map(
         (issue) => `${entry.path}: ${issue} in ${JSON.stringify(entry.value)}`,
       );
     });
-    for (const text of visibleHtmlText(html)) {
-      for (const name of visibleNames(text))
-        issues.push(`${file}: visible name ${name} in ${JSON.stringify(text)}`);
+    // The credits that R24 and ADR 0009 ask for, word for word: the only place for a name outside the catalogue.
+    const credits = [shellText.credLlama[locale], shellText.credMarks[locale]] as string[];
+    const check = (part: string, names: (text: string) => string[], skip: string[] = []) => {
+      for (const text of visibleHtmlText(part)) {
+        if (skip.includes(text)) continue;
+        for (const name of names(text))
+          issues.push(`${file}: visible name ${name} in ${JSON.stringify(text)}`);
+      }
+    };
+    if (!isNew) {
+      check(html, oldNames);
+      return issues;
+    }
+    const badged = badgedProducts(html, locale);
+    const named = (id: string) => allowed.has(id) || badged.has(id);
+    // Without its badge, which would run into the name (“ObsidianComing”).
+    const page = html.replace(badge, ' ');
+    const frame = (page.match(shell) ?? []).join('\n');
+    check(page.replace(shell, '\n'), catalogNameMatcher(catalog, named));
+    // The source link in the shell names the host; only its exact approved text may stay unbadged.
+    const source = descriptions.source?.text[locale] ?? '';
+    const shellNames = catalogNameMatcher(catalog, named);
+    check(
+      `<body>${frame}</body>`,
+      (text) => shellNames(source ? text.replaceAll(source, '') : text),
+      credits,
+    );
+    for (const { value } of bodyText) {
+      for (const name of unknownNames(value))
+        issues.push(`${file}: visible name ${name} in ${JSON.stringify(value)}`);
     }
     return issues;
   };

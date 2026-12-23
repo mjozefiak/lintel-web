@@ -28,12 +28,15 @@ export type Page = {
   path: { en: string; pl: string };
   label: { en: string; pl: string };
   published: boolean;
+  /** Also in a build with the legacy look, so on production today. The other pages are v7 only. */
+  legacy?: true;
 };
 
 /**
  * Every page of the site (spec step 0.6, ADR 0004). A page is named by its id, never by its path.
  * Ids, labels and paths match `docs/redesign/prototypes/v7/tools/sitemap-table.md` (checked by a test).
  * `published` turns true in the step that adds the page's route files; until then nothing links to it.
+ * A build with the legacy look publishes only the pages marked `legacy` (D1): see `pagesOf`.
  * No runtime imports and erasable types only, so Node scripts can import this file as it is.
  */
 const registry = [
@@ -43,6 +46,7 @@ const registry = [
     path: { en: '', pl: '' },
     label: { en: 'Home', pl: 'Strona główna' },
     published: true,
+    legacy: true,
   },
   {
     id: 'meeting-actions',
@@ -63,7 +67,7 @@ const registry = [
     template: 'feature',
     path: { en: 'dictation', pl: 'dyktowanie' },
     label: { en: 'Dictation', pl: 'Dyktowanie' },
-    published: false,
+    published: true,
   },
   {
     id: 'launcher',
@@ -266,6 +270,7 @@ const registry = [
     path: { en: 'legal', pl: 'informacje-prawne' },
     label: { en: 'Legal', pl: 'Informacje prawne' },
     published: true,
+    legacy: true,
   },
   {
     id: 'about',
@@ -279,7 +284,22 @@ const registry = [
 export type PageId = (typeof registry)[number]['id'];
 type RegisteredPage = Page & { id: PageId };
 
-export const pages: readonly RegisteredPage[] = registry;
+/**
+ * The registry as a build with this `NEXT_PUBLIC_SITE_DESIGN` sees it (the rule of `designOf` in
+ * `lib/design.ts`, which plain Node cannot import). Without `v7` a page that only the new look has is not
+ * published: nothing links to it, it is in no list, and `scripts/postbuild.mjs` moves it out of `out/`.
+ * Step 5.5 removes this function and the `legacy` fields with the flag.
+ */
+export function pagesOf(design: string | undefined): RegisteredPage[] {
+  const registered: readonly RegisteredPage[] = registry;
+  return registered.map((page) => ({
+    ...page,
+    published: page.published && (design === 'v7' || page.legacy === true),
+  }));
+}
+
+/** The pages of this build. `published` already follows the look, so every list built from it does too. */
+export const pages: readonly RegisteredPage[] = pagesOf(process.env.NEXT_PUBLIC_SITE_DESIGN);
 export const publishedPages = pages.filter((page) => page.published);
 
 /** The URL of a page in one language. The only function that builds a page URL (ADR 0004). */
@@ -292,6 +312,11 @@ export function pathFor(locale: Locale, page: PageId): string {
 export const sitePaths: string[] = publishedPages.flatMap((page) =>
   locales.map((locale) => pathFor(locale, page.id)),
 );
+
+/** The paths of the pages that have routes but are not part of this build. Empty in a v7 build. */
+export const v7OnlyPaths: string[] = pagesOf('v7')
+  .filter((page) => page.published && !pageById(page.id).published)
+  .flatMap((page) => locales.map((locale) => pathFor(locale, page.id)));
 
 export function pageById(id: PageId): RegisteredPage {
   const page = pages.find((p) => p.id === id);

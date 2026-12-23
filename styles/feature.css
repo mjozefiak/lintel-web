@@ -1,0 +1,65 @@
+/* The layout of the feature pages (`templates/feature.tsx`). The blocks are in styles/base.css, the steps in
+   styles/steps.css, each demo has a file of its own. */
+.island {
+  display: block;
+}
+.feature-top {
+  padding-top: var(--spacing-16);
+}
+.feature-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+  gap: calc(var(--spacing-12) + var(--spacing-2));
+  align-items: start;
+}
+.feature-top .feature-split {
+  align-items: center;
+}
+.feature-split[data-wide] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.feature-actions {
+  margin-top: var(--spacing-8);
+}
+.feature-how .hum-seat {
+  margin-top: var(--spacing-8);
+}
+.feature-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--spacing-5);
+}
+.feature-cards > li {
+  padding: var(--spacing-5) var(--spacing-6);
+  border: var(--border-hairline);
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+}
+.feature-cards h3 + p {
+  margin-top: var(--spacing-2);
+  color: var(--text-secondary);
+}
+.feature-text > p + p {
+  margin-top: var(--spacing-3);
+}
+.feature-download .release {
+  margin-top: var(--spacing-4);
+}
+figure figcaption {
+  margin-top: var(--spacing-3);
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+  line-height: var(--typography-style-callout-line-height);
+  text-align: center;
+}
+@media (max-width: 1079px) {
+  .feature-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-8);
+  }
+}
+@media (max-width: 639px) {
+  .feature-top {
+    padding-top: var(--spacing-12);
+  }
+}

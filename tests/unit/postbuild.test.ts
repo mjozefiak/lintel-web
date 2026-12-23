@@ -20,15 +20,21 @@ import {
   inlineScriptHashes,
   parseHeaders,
 } from '../../scripts/lib/headers.mjs';
-import { sitePaths } from '@/content/pages';
+import { locales, pagesOf, pathFor } from '@/content/pages';
 
 const script = new URL('../../scripts/postbuild.mjs', import.meta.url).pathname;
+/** The pages that a build with this look deploys. */
+const pathsOf = (design?: string) =>
+  pagesOf(design)
+    .filter(({ published }) => published)
+    .flatMap(({ id }) => locales.map((locale) => pathFor(locale, id)));
+const sitePaths = pathsOf();
 const dirs: string[] = [];
 afterEach(() => {
   for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
-function fixture() {
+function fixture(paths = sitePaths) {
   // `out/` in a folder of its own: postbuild also writes `.next/fixtures/` next to it.
   const parent = mkdtempSync(join(tmpdir(), 'lintel-out-'));
   dirs.push(parent);
@@ -36,7 +42,7 @@ function fixture() {
   mkdirSync(dir);
   const page = (body: string) =>
     `<html><head><script>boot(1)</script></head><body>${body}<script type="application/ld+json">{}</script></body></html>`;
-  for (const path of sitePaths) {
+  for (const path of paths) {
     mkdirSync(join(dir, path), { recursive: true });
     writeFileSync(join(dir, path, 'index.html'), page(`<script>payload("${path}")</script>`));
   }
@@ -71,9 +77,11 @@ function manyPages(count: number) {
 /**
  * What the caller's shell must not leak into postbuild: the origin of the site and everything that
  * makes it look a release up. With GITHUB_REPO and RELEASE_STRICT set, a fixture without a release
- * selection fails (BC §3: variable names and meanings). A test that wants one passes it itself.
+ * selection fails (BC §3: variable names and meanings). A test that wants one passes it itself. CI runs
+ * these tests with the v7 flag set; here a build has the legacy look unless the test says otherwise.
  */
 const clean = {
+  NEXT_PUBLIC_SITE_DESIGN: '',
   SITE_LIVE: '',
   SITE_URL: '',
   GITHUB_REPO: '',
@@ -84,11 +92,12 @@ const clean = {
 };
 
 /** Like `run`, but returns the exit status and the output instead of throwing. */
-function tryRun(dir: string, extra: string[] = []) {
+function tryRun(dir: string, extra: string[] = [], design = '') {
   const env = {
     ...process.env,
     ...clean,
     OUT_DIR: dir,
+    NEXT_PUBLIC_SITE_DESIGN: design,
     POSTBUILD_EXTRA_PAGES: extra.join(','),
   };
   return spawnSync('node', [script], { env, encoding: 'utf8' });
@@ -182,6 +191,47 @@ describe('scripts/postbuild.mjs', () => {
     const own = headersFor(rules, '/en/fixtures/journey/')['content-security-policy'];
     expect(own).toBe(buildCsp(inlineScriptHashes(journey)));
     expect(own).not.toBe(headersFor(rules, '/en/fixtures/')['content-security-policy']);
+  });
+
+  describe('the pages that only v7 has (D1)', () => {
+    const only = ['en/dictation', 'pl/dyktowanie'];
+    const legacy = ['en', 'pl', 'en/legal', 'pl/informacje-prawne'];
+    const built = (dir: string, page: string) => existsSync(join(dir, page, 'index.html'));
+    /** Next exports every route, whatever the look. */
+    const everything = () => {
+      const dir = fixture(pathsOf('v7'));
+      for (const page of only) writeFileSync(join(dir, page, 'index.txt'), 'payload');
+      return dir;
+    };
+
+    it.each(['', 'legacy', 'V7'])('are not deployed by a build with the flag "%s"', (design) => {
+      const dir = everything();
+      const moved = join(dir, '..', '.next', 'v7-only');
+      mkdirSync(join(moved, 'en', 'stale'), { recursive: true });
+      run(dir, { NEXT_PUBLIC_SITE_DESIGN: design });
+      for (const page of only) {
+        expect(existsSync(join(dir, page)), page).toBe(false);
+        expect(existsSync(join(moved, page, 'index.txt')), page).toBe(true);
+      }
+      expect(existsSync(join(moved, 'en', 'stale'))).toBe(false);
+      for (const page of legacy) expect(built(dir, page), page).toBe(true);
+      const headers = readFileSync(join(dir, '_headers'), 'utf8');
+      for (const page of only) expect(headers).not.toContain(page);
+      for (const page of legacy) expect(headers).toContain(`\n/${page}/\n`);
+    });
+
+    it('are deployed by a v7 build, each with its header rule, and must be there', () => {
+      const dir = everything();
+      run(dir, { NEXT_PUBLIC_SITE_DESIGN: 'v7' });
+      const headers = readFileSync(join(dir, '_headers'), 'utf8');
+      for (const page of [...only, ...legacy]) {
+        expect(built(dir, page), page).toBe(true);
+        expect(headers).toContain(`\n/${page}/\n`);
+      }
+      const missing = tryRun(fixture(), [], 'v7');
+      expect(missing.status).not.toBe(0);
+      expect(missing.stderr).toMatch(/missing from the export: .*en\/dictation\/index\.html/);
+    });
   });
 
   it('warns from 90 header rules and fails above 100', () => {

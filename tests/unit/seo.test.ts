@@ -1,9 +1,12 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { en } from '@/content/en';
-import { pages, publishedPages, type PageId } from '@/content/pages';
+import { pageCopy, type FeatureCopy } from '@/content/copy';
+import { pages, pagesOf, type PageId } from '@/content/pages';
+import { pl } from '@/content/pl';
 import { locales } from '@/lib/i18n';
 import { languageAlternates, ogImagePath, pageMetadata, pathFor } from '@/lib/seo';
+import { publicPages } from '../support/public-pages';
 
 function meta(locale: (typeof locales)[number], page: PageId, env = {}) {
   return pageMetadata({
@@ -17,17 +20,15 @@ function meta(locale: (typeof locales)[number], page: PageId, env = {}) {
   });
 }
 
-// The public URLs (BC §1), written out on purpose: a test that only compares `pathFor` with itself
-// would not notice that a published URL moved.
-const published = [
-  { page: 'home', en: '/en/', pl: '/pl/' },
-  { page: 'legal', en: '/en/legal/', pl: '/pl/informacje-prawne/' },
-] as const;
-
 describe('public URLs', () => {
   it('are exactly the pinned ones, as paths, canonicals, og:url and alternates', () => {
-    expect(publishedPages.map((p) => p.id)).toEqual(published.map((p) => p.page));
-    for (const { page, en, pl } of published)
+    const idsOf = (design?: string) =>
+      pagesOf(design)
+        .filter((p) => p.published)
+        .map((p) => p.id);
+    expect(idsOf('v7')).toEqual(publicPages(true).map((p) => p.page));
+    expect(idsOf()).toEqual(publicPages(false).map((p) => p.page));
+    for (const { page, en, pl } of publicPages(true))
       for (const [locale, url] of [
         ['en', en],
         ['pl', pl],
@@ -80,6 +81,59 @@ describe('page metadata', () => {
       ]);
       expect((m.twitter as { card?: string }).card).toBe('summary_large_image');
       expect(existsSync(new URL(`../../public${ogImagePath(locale)}`, import.meta.url))).toBe(true);
+    }
+  });
+});
+
+describe('the title and text of a shared link', () => {
+  const shared = (og?: { title?: string; description?: string }) => {
+    const m = pageMetadata({
+      locale: 'en',
+      page: 'dictation',
+      title: 'Page title',
+      description: 'Page description',
+      og,
+      siteName: 'Lintel',
+      imageAlt: 'alt',
+      env: {},
+    });
+    expect([m.title, m.description]).toEqual(['Page title', 'Page description']);
+    const pick = (card: unknown) => {
+      const { title, description } = card as { title: string; description: string };
+      return [title, description];
+    };
+    expect(pick(m.twitter)).toEqual(pick(m.openGraph));
+    return pick(m.openGraph);
+  };
+
+  it('are those of the page, unless the page has its own', () => {
+    expect(shared()).toEqual(['Page title', 'Page description']);
+    expect(shared({ title: 'Shared' })).toEqual(['Shared', 'Page description']);
+    expect(shared({ description: 'Shared text' })).toEqual(['Page title', 'Shared text']);
+    expect(shared({ title: 'A', description: 'B' })).toEqual(['A', 'B']);
+  });
+});
+
+describe('titles and descriptions of the v7 pages', () => {
+  const metas = locales.flatMap((locale) =>
+    Object.entries(pageCopy[locale]).flatMap(([id, copy]) =>
+      'meta' in copy ? [{ where: `${locale}/${id}`, ...(copy as FeatureCopy).meta }] : [],
+    ),
+  );
+
+  it('fit a search result and are unique on the site', () => {
+    expect(metas.map(({ where }) => where)).toContain('pl/dictation');
+    for (const { where, title, description } of metas) {
+      expect(title.length, where).toBeLessThanOrEqual(60);
+      expect(description.length, where).toBeLessThanOrEqual(160);
+    }
+    const old = [en, pl].flatMap((m) => [
+      { title: m.meta.title, description: m.meta.description },
+      { title: m.discovery.legalTitle, description: m.legal.description },
+    ]);
+    for (const field of ['title', 'description'] as const) {
+      const all = [...metas, ...old].map((meta) => meta[field]);
+      expect(new Set(all).size, field).toBe(all.length);
     }
   });
 });

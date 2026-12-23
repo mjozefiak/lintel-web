@@ -1,5 +1,6 @@
 import { evidenceReferences } from '@/content/evidence';
 import * as demos from '@/content/demos';
+import { pageCopy } from '@/content/copy';
 import { movedPageCopy } from '@/content/moved-page';
 import { describe, expect, it } from 'vitest';
 import { claims, launchBlockers, productClaims, type Claim } from '@/content/claims';
@@ -65,7 +66,16 @@ describe('claims', () => {
         };
         for (const key of claim.keys) {
           expect(
-            resolve({ ...messages, demos, movedPage: movedPageCopy[locale], nav }, key),
+            resolve(
+              {
+                ...messages,
+                demos,
+                movedPage: movedPageCopy[locale],
+                nav,
+                pages: pageCopy[locale],
+              },
+              key,
+            ),
             `${name}: ${key}`,
           ).toBeDefined();
         }
