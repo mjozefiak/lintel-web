@@ -227,6 +227,7 @@ export const productClaims: readonly Claim[] = [
       'demos.panel.shortcuts',
       'demos.panel.keyOpen',
       'demos.panel.keyClip',
+      'pages.launcher.details.2.text',
     ],
     source:
       'content/en.ts and content/pl.ts, launcher section; content/demos.ts, launcher examples',
@@ -262,7 +263,12 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'clipboard',
-    keys: ['around.clipboard.note', 'pages.launcher.details.1.text', 'pages.launcher.leaves.1'],
+    keys: [
+      'around.clipboard.note',
+      'pages.launcher.details.1.text',
+      'pages.launcher.leaves.1',
+      'pages.launcher.leaves.0',
+    ],
     source:
       'v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701): SQLCipher Sources/ClipboardPlugin/ClipStore.swift:47 with Tests/ClipboardPluginTests/ClipStoreTests.swift:82 and :175; entries with a marker type are skipped, Sources/ClipboardPlugin/CaptureFilter.swift:44 and Sources/LintelKit/Ports.swift:50, with Tests/ClipboardPluginTests/CaptureTests.swift:62-72; CHANGELOG.md [0.1.0-beta.1].',
     status: 'unreleased',
@@ -279,6 +285,7 @@ export const productClaims: readonly Claim[] = [
       'nav.description.meeting-notes',
       'pages.dictation.leaves.0',
       'pages.meeting-notes.leaves.0',
+      'pages.launcher.leaves.0',
     ],
     items: [0],
     source:

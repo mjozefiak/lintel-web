@@ -18,9 +18,10 @@ export const launcher = {
       text: 'Filenames only, from its own index kept fresh by FSEvents.',
     },
     { title: 'Clipboard', text: 'Encrypted. Skips passwords hidden by a password manager.' },
+    { text: 'Apps, files and the clipboard are add-ons. Turn them on in Settings.' },
   ],
   leaves: [
-    'The file index stores filenames only.',
+    'The file index and clipboard history stay on this Mac.',
     'Saved clipboard history is encrypted on disk.',
   ],
   faq: [

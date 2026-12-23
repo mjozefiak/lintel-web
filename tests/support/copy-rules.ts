@@ -108,6 +108,7 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
   ...ordinary('Megabyte unit in the approved launcher measurement.', 'MB'),
   ...ordinary('Technical abbreviation in approved models and integrations copy.', 'API', 'URL'),
   ...ordinary('macOS file-system events API named in the approved launcher copy.', 'FSEvents'),
+  ...ordinary('Sentence-initial verb about turning add-ons on, on the Launcher page.', 'Włączysz'),
   ...ordinary(
     'Abstract page and section nouns in approved copy and menus.',
     'Actions',

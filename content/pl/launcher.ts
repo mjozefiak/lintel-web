@@ -19,9 +19,10 @@ export const launcher = {
       text: 'Tylko nazwy plików, z własnego indeksu odświeżanego przez FSEvents.',
     },
     { title: 'Schowek', text: 'Zaszyfrowany. Pomija hasła ukryte przez menedżer haseł.' },
+    { text: 'Aplikacje, pliki i schowek to dodatki. Włączysz je w Ustawieniach.' },
   ],
   leaves: [
-    'Indeks plików zawiera tylko nazwy.',
+    'Indeks plików i historia schowka zostają na tym Macu.',
     'Zapisana historia schowka jest szyfrowana na dysku.',
   ],
   faq: [
