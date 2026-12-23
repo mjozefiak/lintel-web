@@ -112,8 +112,6 @@ export type VsCopy = {
   title: string;
   /** Who should pick which. */
   answer: string;
-  /** What the comparison is about, in the list of the hub. */
-  hint: string;
   /** `{date}` is the oldest check of the facts in the table. */
   caption: string;
   strongerTitle: string;

@@ -9,7 +9,6 @@ export const vsGranola: VsCopy = {
   title: 'Lintel vs Granola',
   answer:
     'Pick Granola for notes on computers and phones, shared with your team. Pick Lintel for notes made on your Mac, without an account.',
-  hint: 'Meeting notes and dictation',
   caption: 'Each fact about Granola has a numbered source. Checked {date}.',
   strongerTitle: 'Where Granola is stronger',
   choose: {

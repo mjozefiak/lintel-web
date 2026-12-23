@@ -12,7 +12,7 @@ import { Header } from '@/components/shell/Header';
 import { Faq } from '@/components/ui/Faq';
 import { GroupedRows } from '@/components/ui/GroupedRows';
 import { SectionHead } from '@/components/ui/SectionHead';
-import { answersFor, hubCopy, sharedCopy, vsCopy } from '@/content/copy';
+import { answersFor, hubCopy, sharedCopy } from '@/content/copy';
 import { pageById, publishedPages } from '@/content/pages';
 import { getMessages, type Locale } from '@/lib/i18n';
 import { pageGraph } from '@/lib/jsonld';
@@ -96,7 +96,6 @@ async function VsHubPage({ locale }: { locale: Locale }) {
                   labelledBy={`h-${template}`}
                   rows={found.map(({ id }) => ({
                     title: pageById(id).label[locale],
-                    hint: vsCopy[locale][id]?.hint,
                     href: pathFor(locale, id),
                   }))}
                 />
@@ -112,7 +111,7 @@ async function VsHubPage({ locale }: { locale: Locale }) {
           </div>
         </section>
       </main>
-      <Footer locale={locale} page="vs" cornerSeat={<CornerHum />} journey />
+      <Footer locale={locale} page="vs" cornerSeat={<CornerHum />} />
       <Boot />
     </>
   );

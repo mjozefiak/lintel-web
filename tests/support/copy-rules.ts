@@ -595,6 +595,7 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Urządzenia',
     'Za',
     'Ze',
+    'Porównania',
     'Zestawienie',
     'Źródła',
     'Źródło',

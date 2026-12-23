@@ -240,7 +240,7 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
           </div>
         </section>
       </main>
-      <Footer locale={locale} page={page} cornerSeat={<CornerHum />} journey />
+      <Footer locale={locale} page={page} cornerSeat={<CornerHum />} />
       <Boot />
     </>
   );

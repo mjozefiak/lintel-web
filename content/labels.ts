@@ -669,7 +669,6 @@ const labelGroups = [
       'pages.vs.lists.vs',
       'pages.vs.lists.alternatives',
       'pages.vs.lists.best',
-      'pages.vs-granola.hint',
       'pages.vs-granola.choose.title',
       'pages.vs-granola.choose.themTitle',
       'pages.vs-granola.choose.usTitle',
