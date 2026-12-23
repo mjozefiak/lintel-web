@@ -365,11 +365,7 @@ export const matrix: readonly MatrixGroup[] = [
             superwhisper.record,
             t('Kept until you delete', 'Dopóki nie usuniesz'),
           ),
-          'aqua-voice': cell(
-            'partly',
-            aqua.privacy,
-            t('Unless you save audio', 'Chyba że włączysz zapis'),
-          ),
+          'aqua-voice': cell('yes', aqua.privacy, t('By default', 'Domyślnie')),
         },
       },
       {
