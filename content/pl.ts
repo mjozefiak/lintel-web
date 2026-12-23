@@ -195,8 +195,8 @@ export const pl = {
         text: 'Pobierz DMG.',
       },
       {
-        title: 'Przeciągnij do Programów',
-        text: 'Otwórz DMG i upuść Lintel do folderu Programy.',
+        title: 'Przeciągnij do Aplikacji',
+        text: 'Otwórz DMG i upuść Lintela na folder Aplikacje.',
       },
       {
         title: 'Naciśnij skrót',
@@ -228,7 +228,7 @@ export const pl = {
           'Tylko bloki, które skomentowałeś. Nigdy nie nadpisze bloku, który edytowałeś, a dokument jest tylko do odczytu, gdy agent pisze.',
       },
       {
-        question: 'Czy mogę wybrać modele?',
+        question: 'Czy mogę wybrać model?',
         answer: 'Tak. Pobierz go na Maca albo podłącz chmurę przez własne konto.',
       },
       {
