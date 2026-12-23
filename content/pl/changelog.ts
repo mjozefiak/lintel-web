@@ -15,7 +15,7 @@ export const changelog: ChangelogCopy = {
       'Notatki ze spotkań dzielą się na tematy, decyzje i następne kroki.',
       'Przy włączonych notatkach Lintel może podpisać mówiących imionami z rozmowy.',
       'Lintel sam rozpoznaje język spotkania.',
-      'Notatki są pogrupowane po dniach, z podglądem obok listy.',
+      'Notatki są pogrupowane według dni, z podglądem obok listy.',
       'Lekkie porządkowanie usuwa z dyktowania „yyy” i „eee”.',
     ],
     '0.1.0-beta.1': [

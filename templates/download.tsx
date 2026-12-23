@@ -159,7 +159,7 @@ async function DownloadPage({ locale }: { locale: Locale }) {
             <div className="wrap stack">
               <SectionHead id="h-check" title={copy.check.title} lead={copy.check.text} />
               <pre className="download-command">
-                <code>shasum -a 256 {file}</code>
+                <code>shasum -a 256 ~/Downloads/{file}</code>
               </pre>
             </div>
           </section>

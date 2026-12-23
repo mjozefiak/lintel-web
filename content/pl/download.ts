@@ -29,7 +29,7 @@ export const download: DownloadCopy = {
     ],
   },
   access: {
-    title: 'O co prosi Lintel?',
+    title: 'O co prosi Lintel',
     microphone: { title: 'Mikrofon', text: 'Aby słyszeć Cię podczas dyktowania i nagrywania.' },
     typing: {
       title: 'Pisz w innych aplikacjach',

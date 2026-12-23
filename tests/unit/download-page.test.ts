@@ -54,7 +54,7 @@ describe.each(locales)('the Download page (%s)', (locale) => {
     expect(content).toContain(dates[locale]);
     expect(content).toContain('18 MB');
     expect(content).toContain(`<span class="sha">SHA-256 ${sha256}</span>`);
-    expect(content).toContain('<code>shasum -a 256 Lintel.dmg</code>');
+    expect(content).toContain('<code>shasum -a 256 ~/Downloads/Lintel.dmg</code>');
     expect(content).not.toContain(copy[locale].releasesHint);
     // The button of the page and the two of the header lead to the file.
     expect(new Set(buttons(html))).toEqual(new Set([found.dmgUrl]));
@@ -93,7 +93,7 @@ describe.each(locales)('the Download page (%s)', (locale) => {
     const content = main(
       await page(locale, { ...found, dmgUrl: `${releases}/download/v1.2.3/Lintel-1.2.3.dmg` }),
     );
-    expect(content).toContain('<code>shasum -a 256 Lintel-1.2.3.dmg</code>');
+    expect(content).toContain('<code>shasum -a 256 ~/Downloads/Lintel-1.2.3.dmg</code>');
   });
 
   it('says the free space that the fact measured, with the decimal sign of its language', async () => {

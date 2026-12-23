@@ -92,7 +92,12 @@ async function ChangelogPage({ locale }: { locale: Locale }) {
             <div className="wrap changelog-list">
               {shown.map((entry) => {
                 const heading = `v${entry.version}`;
-                const day = releasedOn[entry.version] ?? entry.date;
+                // The day of the release itself, as on the Download page; the notes may carry an earlier one.
+                const day =
+                  releasedOn[entry.version] ??
+                  (release.source === 'github' && entry.version === release.version
+                    ? release.publishedAt.slice(0, 10)
+                    : entry.date);
                 return (
                   <article key={entry.version} aria-labelledby={heading}>
                     <h2 id={heading}>{entry.version}</h2>

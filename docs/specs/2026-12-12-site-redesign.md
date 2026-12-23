@@ -882,7 +882,7 @@ It never says that Lintel "asks first" before using a provider. In the app, choo
 3. Requirements: macOS 26, Apple silicon, free space for models (a new fact, measured in step 3.2).
 4. Install in three steps.
 5. What Lintel asks for: microphone, typing into other apps, hearing a call.
-6. How to check the file: `shasum -a 256 Lintel.dmg`.
+6. How to check the file: `shasum -a 256 ~/Downloads/Lintel.dmg`.
 7. Hum, done. FAQ.
 
 **States:** release found; release whose checksum file gives no usable SHA-256 (line hidden outside a strict build); only the snapshot (the button leads to the GitHub releases page, with no version shown).
