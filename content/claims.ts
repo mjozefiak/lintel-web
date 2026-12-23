@@ -292,12 +292,7 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'notes-retention',
-    keys: [
-      'stats.2.caption',
-      'demos.ui.historyNote',
-      'pages.docs.sections.data.rows.2.text',
-      'pages.docs.sections.data.notes.1.text',
-    ],
+    keys: ['stats.2.caption', 'demos.ui.historyNote', 'pages.docs.sections.data.rows.2.text'],
     source: 'content/en.ts and content/pl.ts, retention caption; content/demos.ts, Notes details',
     status: 'unreleased',
     note: 'Missing: a release check of changing retention, preserving edited notes, and retaining version history for the lifetime of a note.',

@@ -115,7 +115,6 @@ export const docs = {
         {
           text: 'To delete: “Clear Library…”, “Clear History…”, or “Erase Data…” under Settings → Features → Advanced.',
         },
-        { text: 'Copies you edited or commented on in Notes stay there.' },
       ],
     },
     updates: {

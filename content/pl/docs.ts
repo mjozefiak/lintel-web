@@ -129,7 +129,6 @@ export const docs: typeof en = {
         {
           text: 'Usuwanie: „Wyczyść bibliotekę…”, „Wyczyść historię…” albo „Usuń dane…” w Ustawienia → Funkcje → Zaawansowane.',
         },
-        { text: 'Kopie edytowane lub skomentowane w Notatkach zostają.' },
       ],
     },
     updates: {
