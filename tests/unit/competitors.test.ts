@@ -10,6 +10,7 @@ import {
   type CompetitorFact,
   type CompetitorId,
 } from '../../content/competitors';
+import { launchIssues, overdueFacts } from '../../scripts/launch-gate.mjs';
 import { nothingLeaves } from '../support/copy-rules';
 
 /** The maker's own domain: a fact read anywhere else is not a fact of this registry. */
@@ -93,6 +94,22 @@ describe('the competitor registry (R9)', () => {
 
   it('asks for a new reading after 90 days', () => {
     expect(competitorReviews([fact])).toEqual([{ id: 'granola.bot', reviewOn: '2027-03-23' }]);
+  });
+});
+
+describe('the scheduled freshness check (R8)', () => {
+  const competitor = (today: string) =>
+    overdueFacts(today).flatMap((fact) =>
+      'id' in fact && fact.id?.startsWith('granola.') ? [fact.id] : [],
+    );
+
+  it('reports every competitor fact 90 days after its reading, and not before', () => {
+    expect(competitor('2027-03-23')).toEqual([]);
+    expect(competitor('2027-03-24')).toEqual(competitorFacts.map(({ id }) => id));
+  });
+
+  it('keeps an old reading out of the launch gate, so a date never stops a deploy', () => {
+    expect(launchIssues().filter((issue) => /granola\./.test(issue))).toEqual([]);
   });
 });
 

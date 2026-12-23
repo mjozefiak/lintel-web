@@ -8,6 +8,7 @@ import {
   routes,
 } from '../content/catalog.ts';
 import { launchBlockers, productClaims } from '../content/claims.ts';
+import { competitorReviews } from '../content/competitors.ts';
 import { en, catalogBadges as enBadges } from '../content/en.ts';
 import { facts, findRouteFact, routeFacts } from '../content/facts.ts';
 import { pages } from '../content/pages.ts';
@@ -99,7 +100,7 @@ export function launchIssues({
   return issues;
 }
 
-export function overdueFacts(today, numbers = [...facts, ...routeFacts]) {
+export function overdueFacts(today, numbers = [...facts, ...routeFacts, ...competitorReviews()]) {
   return numbers.filter((fact) => fact.reviewOn && fact.reviewOn < today);
 }
 
