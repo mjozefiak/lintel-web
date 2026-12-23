@@ -516,15 +516,18 @@ for (const locale of locales) {
           return { width, height };
         });
       const before = await size();
+      // The keyboard first: after a click, Firefox shows no ring on the box that already has the focus.
+      await box(page, id).focus();
+      await page.keyboard.press('Space');
+      await expect(box(page, id)).toBeChecked();
+      await expect(word.locator('input + span')).toHaveCSS('outline-style', 'solid');
+      await page.keyboard.press('Space');
+      await expect(box(page, id)).not.toBeChecked();
       await word.click();
       await expect(box(page, id)).toBeChecked();
       await expect(word.getByText(text.connected, { exact: true })).toBeVisible();
       await expect(word.getByText(text.connect, { exact: true })).toBeHidden();
       expect(await size()).toEqual(before);
-      await box(page, id).focus();
-      await page.keyboard.press('Space');
-      await expect(box(page, id)).not.toBeChecked();
-      await expect(word.locator('input + span')).toHaveCSS('outline-style', 'solid');
     });
 
     test('Skip goes to the end at once and the focus stays on the button', async ({ page }) => {

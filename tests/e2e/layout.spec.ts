@@ -403,7 +403,7 @@ test('the language link leads to the other locale', async ({ page }) => {
   await page.locator('a[href="/pl/"]').filter({ visible: true }).first().click();
   await expect(page).toHaveURL(/\/pl\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Notatki');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Dalsze kroki są gotowe');
 });
 
 test('has one h1, a main landmark and the in-page anchors resolve', async ({ page }) => {
