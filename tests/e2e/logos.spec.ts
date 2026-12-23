@@ -111,12 +111,15 @@ for (const locale of ['en', 'pl'] as const) {
 
   test(`${locale}: names, badges and marks are readable in forced colors at 320 px`, async ({
     page,
+    browserName,
   }) => {
+    test.skip(browserName !== 'chromium', 'only Chromium emulates forced colours');
     await page.emulateMedia({ forcedColors: 'active' });
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto(fixture);
     const main = page.locator('main');
-    const name = main.getByText('Claude', { exact: true });
+    // The wrapper of `CatalogName`: the name is its own text, right before the badge (the name audit).
+    const name = main.locator('.catalog-item > span').filter({ hasText: /^Claude/ });
     const badge = main.locator('[data-route="native"]').first();
     await expect(name).toBeVisible();
     await expect(badge).toBeVisible();
