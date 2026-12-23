@@ -1,0 +1,117 @@
+import type { Metadata } from 'next';
+import '@/styles/base.css';
+import '@/styles/shell.css';
+import '@/styles/hum.css';
+import '@/styles/feature.css';
+import '@/styles/changelog.css';
+import { CornerHum, PageSeat } from '@/components/hum/Seat';
+import { Boot } from '@/components/islands/Boot';
+import { JsonLd } from '@/components/JsonLd';
+import { ReleaseNotes } from '@/components/ReleaseNotes';
+import { Footer } from '@/components/shell/Footer';
+import { Header } from '@/components/shell/Header';
+import { MoreLink } from '@/components/ui/Button';
+import { SectionHead } from '@/components/ui/SectionHead';
+import { changelog as en } from '@/content/en/changelog';
+import { changelog as pl } from '@/content/pl/changelog';
+import { getChangelog } from '@/lib/changelog';
+import { getMessages, type Locale } from '@/lib/i18n';
+import { pageGraph } from '@/lib/jsonld';
+import { getRelease } from '@/lib/release';
+import { pageMetadata } from '@/lib/seo';
+import { siteUrl } from '@/lib/site';
+
+const copies = { en, pl };
+const languages = { en: 'en-GB', pl: 'pl-PL' } as const;
+
+/**
+ * The newest versions that the page shows. Older ones stay on GitHub, so the page stays within its HTML
+ * budget however long the history gets.
+ */
+export const SHOWN_VERSIONS = 10;
+
+/**
+ * The routes of the Changelog page (step 3.3). The copy is `content/<locale>/changelog.ts`, the release
+ * notes come from `lib/changelog.ts` and are in English on both pages.
+ */
+export function changelogRoute(locale: Locale) {
+  return {
+    generateMetadata: () => changelogMetadata(locale),
+    Page: () => <ChangelogPage locale={locale} />,
+  };
+}
+
+function changelogMetadata(locale: Locale): Metadata {
+  const messages = getMessages(locale);
+  return pageMetadata({
+    locale,
+    page: 'changelog',
+    ...copies[locale].meta,
+    siteName: messages.nav.brand,
+    imageAlt: messages.meta.title,
+    env: process.env,
+  });
+}
+
+async function ChangelogPage({ locale }: { locale: Locale }) {
+  const copy = copies[locale];
+  const { brand } = getMessages(locale).nav;
+  const [release, entries] = await Promise.all([getRelease(), getChangelog()]);
+  const shown = entries.slice(0, SHOWN_VERSIONS);
+  const empty = shown.length === 0;
+  const date = new Intl.DateTimeFormat(languages[locale], { dateStyle: 'long', timeZone: 'UTC' });
+  const releases = (
+    <MoreLink href={`https://github.com/${release.repo}/releases`}>{copy.releases}</MoreLink>
+  );
+  return (
+    <>
+      <JsonLd
+        data={pageGraph({
+          site: siteUrl(process.env),
+          locale,
+          page: 'changelog',
+          home: brand,
+          answers: [],
+        })}
+      />
+      <Header locale={locale} page="changelog" download={{ href: release.dmgUrl }} />
+      <main id="main">
+        <section className="band feature-top" data-section="top" aria-labelledby="h-page">
+          <div className="wrap stack">
+            <SectionHead level={1} id="h-page" title={copy.title} lead={copy.lead} />
+            {empty ? (
+              <div className="changelog-empty">
+                <PageSeat state="idle" />
+                <p>{copy.empty}</p>
+                {releases}
+              </div>
+            ) : null}
+          </div>
+        </section>
+
+        {empty ? null : (
+          <section className="band" data-section="versions" aria-label={copy.name}>
+            <div className="wrap changelog-list">
+              {shown.map((entry) => (
+                <article key={entry.version} aria-labelledby={`v${entry.version}`}>
+                  <h2 id={`v${entry.version}`}>{entry.version}</h2>
+                  <p className="changelog-date">
+                    <time dateTime={entry.date}>{date.format(new Date(entry.date))}</time>
+                  </p>
+                  <ReleaseNotes blocks={entry.blocks} lang={locale === 'en' ? undefined : 'en'} />
+                </article>
+              ))}
+              <p>{releases}</p>
+            </div>
+          </section>
+        )}
+      </main>
+      <Footer
+        locale={locale}
+        page="changelog"
+        {...(empty ? { journey: true } : { cornerSeat: <CornerHum /> })}
+      />
+      <Boot />
+    </>
+  );
+}

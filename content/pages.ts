@@ -102,7 +102,7 @@ const registry = [
     template: 'changelog',
     path: { en: 'changelog', pl: 'lista-zmian' },
     label: { en: 'Changelog', pl: 'Lista zmian' },
-    published: false,
+    published: true,
   },
   {
     id: 'vs',

@@ -1,6 +1,7 @@
 import type { Locale, PageId } from './pages';
 import { about as enAbout } from './en/about';
 import * as enAnswers from './en/answers';
+import { changelog as enChangelog } from './en/changelog';
 import { dictation as enDictation } from './en/dictation';
 import { home as enHome, type HomeCopy } from './en/home';
 import { download as enDownload } from './en/download';
@@ -12,6 +13,7 @@ import { models as enModels } from './en/models';
 import { shared as enShared } from './en/shared';
 import { about as plAbout } from './pl/about';
 import * as plAnswers from './pl/answers';
+import { changelog as plChangelog } from './pl/changelog';
 import { dictation as plDictation } from './pl/dictation';
 import { home as plHome } from './pl/home';
 import { download as plDownload } from './pl/download';
@@ -109,6 +111,7 @@ export const pageCopy: Record<Locale, Readonly<Record<string, object>>> = {
     home: enHome,
     about: enAbout,
     download: enDownload,
+    changelog: enChangelog,
   },
   pl: {
     shared: plShared,
@@ -118,6 +121,7 @@ export const pageCopy: Record<Locale, Readonly<Record<string, object>>> = {
     home: plHome,
     about: plAbout,
     download: plDownload,
+    changelog: plChangelog,
   },
 };
 

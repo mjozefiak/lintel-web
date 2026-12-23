@@ -1,0 +1,60 @@
+/* The Changelog page (`templates/changelog.tsx`). The other blocks are in styles/base.css and feature.css. */
+.changelog-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing-4);
+  text-align: center;
+  color: var(--text-secondary);
+}
+.changelog-list {
+  display: grid;
+  gap: var(--spacing-16);
+}
+.changelog-list article {
+  max-width: var(--size-text-max);
+}
+/* Under a sentence or a version, the link needs no space of its own. */
+.changelog-empty .more,
+.changelog-list .more {
+  margin-top: 0;
+}
+.changelog-date {
+  margin-top: var(--spacing-2);
+  color: var(--text-secondary);
+  font-size: var(--typography-style-callout-font-size);
+}
+.release-body {
+  margin-top: var(--spacing-5);
+  overflow-wrap: anywhere;
+}
+.release-body > * + * {
+  margin-top: var(--spacing-3);
+}
+.release-body h3,
+.release-body h4 {
+  margin-top: var(--spacing-8);
+}
+.release-body ul {
+  list-style: disc;
+}
+.release-body ol {
+  list-style: decimal;
+}
+.release-body ul,
+.release-body ol {
+  padding-left: var(--spacing-5);
+}
+.release-body li + li {
+  margin-top: var(--spacing-2);
+}
+.release-body code {
+  font: var(--typography-style-mono-font-weight) var(--typography-style-mono-font-size) / 1.4
+    var(--typography-font-family-mono);
+}
+.release-body pre {
+  padding: var(--spacing-3) var(--spacing-4);
+  border: var(--border-hairline);
+  border-radius: var(--radius-md);
+  background: var(--surface-card);
+  white-space: pre-wrap;
+}

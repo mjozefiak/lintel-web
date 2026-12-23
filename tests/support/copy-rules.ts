@@ -714,6 +714,7 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Nie',
     'GB',
   ),
+  ...ordinary('Name of the Changelog page, its heading and breadcrumb (step 3.3).', 'Changelog'),
 ];
 // Polish nouns by stem; the endings are those of the cases.
 const ordinaryStems: readonly { stem: string; reason: string }[] = [
