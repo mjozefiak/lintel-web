@@ -4,7 +4,7 @@ import { launcher as en } from '../../content/en/launcher';
 import { launcher as pl } from '../../content/pl/launcher';
 import { locales } from '../../lib/i18n';
 import { pathFor } from '../../lib/seo';
-import { layoutShift, testFeaturePage } from '../support/feature-page';
+import { layoutShift, testFeaturePage, servedHtml } from '../support/feature-page';
 
 const text = { en, pl };
 const demo = (page: Page) => page.locator('[data-demo="launcher"]');
@@ -27,16 +27,8 @@ const panelOf = (page: Page) =>
     .locator('.launch-panel')
     .evaluate((node) => node.outerHTML.replaceAll('class="c h"', 'class="c"'));
 /** The same panel in the HTML that the server sends, read apart from the page, which may be playing. */
-const servedPanel = async (page: Page, path: string) => {
-  const html = await (await page.request.get(path)).text();
-  return page.evaluate(
-    (source) =>
-      new DOMParser()
-        .parseFromString(source, 'text/html')
-        .querySelector('[data-demo="launcher"] .launch-panel')!.outerHTML,
-    html,
-  );
-};
+const servedPanel = (page: Page, path: string) =>
+  servedHtml(page, path, '[data-demo="launcher"] .launch-panel');
 
 /** Presses Motion on or Paused in the footer without scrolling, so the demo stays out of view. */
 const pressMotion = (page: Page, which: 'on' | 'paused') =>
