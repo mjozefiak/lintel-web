@@ -645,6 +645,36 @@ const labelGroups = [
       'demos.panel.hintTry.*',
     ],
   },
+  {
+    reason:
+      'This text heads a section, a list, a column or a row of a comparison page, or names a source (step 4.1). The text under or beside it carries the claim.',
+    paths: [
+      'pages.compare.table.title',
+      'pages.compare.table.topic',
+      'pages.compare.table.source',
+      'pages.compare.table.rows.processing.label',
+      'pages.compare.table.rows.storage.label',
+      'pages.compare.table.rows.audio.label',
+      'pages.compare.table.rows.bot.label',
+      'pages.compare.table.rows.dictation.label',
+      'pages.compare.table.rows.platforms.label',
+      'pages.compare.table.rows.price.label',
+      'pages.compare.table.rows.licence.label',
+      'pages.compare.table.rows.polish.label',
+      'pages.compare.table.rows.account.label',
+      'pages.compare.sources.title',
+      'pages.compare.sources.checked',
+      'pages.compare.related',
+      'pages.vs.method.title',
+      'pages.vs.lists.vs',
+      'pages.vs.lists.alternatives',
+      'pages.vs.lists.best',
+      'pages.vs-granola.hint',
+      'pages.vs-granola.choose.title',
+      'pages.vs-granola.choose.themTitle',
+      'pages.vs-granola.choose.usTitle',
+    ],
+  },
 ] as const;
 
 export const labels = [

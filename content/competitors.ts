@@ -45,7 +45,10 @@ export type CompetitorFact = {
 /** A fact is due for a new reading after this many days (spec, Data Model). */
 export const reviewAfterDays = 90;
 
-/** How a competitor's name stands in copy, with its Polish cases, for the guards that ban other names. */
+/**
+ * How a competitor's name stands in copy, for the guards that ban other names. The first is the name as
+ * the maker writes it; the others are its Polish cases.
+ */
 export const competitorForms: Partial<Record<CompetitorId, readonly string[]>> = {
   granola: ['Granola', 'Granoli', 'Granolę', 'Granolą'],
 };
@@ -138,8 +141,8 @@ export const competitorFacts: readonly CompetitorFact[] = [
     'account',
     'account',
     `${help}/signing-in-and-connecting-your-calendar`,
-    'You sign in with Google, Microsoft or company SSO.',
-    'Logowanie przez Google, Microsoft albo firmowe SSO.',
+    'You need an account to sign in.',
+    'Trzeba mieć konto i się zalogować.',
   ),
   granola(
     'strength',
@@ -201,7 +204,8 @@ export function comparisonFacts(
   competitor: CompetitorId,
   facts: readonly CompetitorFact[] = competitorFacts,
 ): {
-  row: (field: Exclude<CompetitorField, 'strength'>) => CompetitorFact;
+  /** The fact for a row of the table. A row with no confirmed fact is not shown. */
+  row: (field: Exclude<CompetitorField, 'strength'>) => CompetitorFact | undefined;
   strengths: CompetitorFact[];
   /** The addresses in the order the page numbers them, each with the day it was read. */
   sources: { url: string; checkedOn: string }[];
@@ -219,11 +223,7 @@ export function comparisonFacts(
     else if (checkedOn < source.checkedOn) source.checkedOn = checkedOn;
   }
   return {
-    row: (field) => {
-      const fact = own.find((candidate) => candidate.field === field);
-      if (!fact) throw new Error(`content/competitors.ts: ${competitor} has no ${field} fact`);
-      return fact;
-    },
+    row: (field) => own.find((candidate) => candidate.field === field),
     strengths,
     sources,
   };

@@ -1,0 +1,52 @@
+/* The comparison hub and the one-to-one pages (`templates/vs*.tsx`). Their layout is in styles/feature.css,
+   the table in styles/base.css. */
+
+/* The number of a source: a full-size target that stands in the line of its text. */
+.fact-ref {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--spacing-6);
+  min-height: var(--spacing-6);
+  border-radius: var(--radius-sm);
+  background: var(--fill-default);
+  font-size: var(--typography-style-label-font-size);
+  font-weight: var(--typography-font-weight-semibold);
+}
+.fact-sources {
+  list-style: decimal;
+  padding-left: var(--spacing-6);
+  overflow-wrap: anywhere;
+}
+.fact-sources li {
+  padding: var(--spacing-1) 0;
+}
+.fact-sources li:target {
+  background: var(--fill-default);
+}
+.fact-sources span {
+  display: block;
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+}
+
+.compare-choose {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: var(--spacing-5);
+}
+.compare-choose > div {
+  padding: var(--spacing-5) var(--spacing-6);
+  border: var(--border-hairline);
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+}
+.compare-choose ul {
+  margin-top: var(--spacing-3);
+  padding-left: var(--spacing-5);
+  list-style: disc;
+  color: var(--text-secondary);
+}
+.compare-choose li + li {
+  margin-top: var(--spacing-2);
+}

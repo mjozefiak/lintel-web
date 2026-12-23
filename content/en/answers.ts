@@ -213,6 +213,22 @@ export const download: readonly Answer[] = [
 
 /*
  * ------------------------------------------------------------------
+ * Comparison pages (step 4.1).
+ * ------------------------------------------------------------------
+ */
+export const comparisons: readonly Answer[] = [
+  {
+    id: 'compare-bot',
+    question: 'Does a bot join my calls?',
+    answer:
+      'No. Lintel listens on your Mac, to your microphone and the call’s audio. When you record a meeting, tell the other people; Lintel reminds you.',
+    faq: true,
+    claims: ['no-bot', 'record', 'consent-reminder'],
+  },
+];
+
+/*
+ * ------------------------------------------------------------------
  * Answers that only the FAQ page shows.
  * ------------------------------------------------------------------
  */

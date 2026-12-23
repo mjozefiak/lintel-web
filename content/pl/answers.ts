@@ -213,6 +213,22 @@ export const download: readonly Answer[] = [
 
 /*
  * ------------------------------------------------------------------
+ * Comparison pages (step 4.1).
+ * ------------------------------------------------------------------
+ */
+export const comparisons: readonly Answer[] = [
+  {
+    id: 'compare-bot',
+    question: 'Czy do moich rozmów dołącza bot?',
+    answer:
+      'Nie. Lintel słucha na Twoim Macu dźwięku z mikrofonu i z rozmowy. Gdy nagrywasz spotkanie, uprzedź rozmówców. Lintel Ci o tym przypomni.',
+    faq: true,
+    claims: ['no-bot', 'record', 'consent-reminder'],
+  },
+];
+
+/*
+ * ------------------------------------------------------------------
  * Answers that only the FAQ page shows.
  * ------------------------------------------------------------------
  */
