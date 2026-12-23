@@ -13,17 +13,18 @@ export const meetingActions = {
   title: 'Meeting actions',
   answer: 'An email, an invite, a ticket. See what each could look like after a meeting.',
   steps: [
+    { text: 'Read what was said in the meeting.' },
     { text: 'Match each card to the line it came from.' },
     { text: 'Approve a card in the demo.' },
   ],
   details: [
     {
       title: 'What’s on a sample card?',
-      text: 'The email card shows the subject and recipient. The invite card shows what the meeting is about. The ticket card names the bug to fix.',
+      text: 'The email card shows the subject and the quote. The invite card shows what the meeting is about. The ticket card names the bugs to fix.',
     },
   ],
   leaves: [
-    'Not by default. A cloud model, if you choose one, gets the transcript with names, never the audio.',
+    'Local until you choose otherwise. A cloud model gets the transcript with names, never the audio.',
   ],
   faq: ['meeting-notes-encrypted', 'meeting-recording-encrypted', 'mac', 'free'],
   demo: {

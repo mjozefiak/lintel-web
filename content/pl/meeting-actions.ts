@@ -9,17 +9,18 @@ export const meetingActions = {
   title: 'Akcje po spotkaniu',
   answer: 'Mail, zaproszenie, zgłoszenie. Zobacz, jak mogą wyglądać po spotkaniu.',
   steps: [
+    { text: 'Przeczytaj, co padło na spotkaniu.' },
     { text: 'Porównaj każdą kartę z odpowiadającą jej wypowiedzią.' },
     { text: 'Zatwierdź kartę w symulacji.' },
   ],
   details: [
     {
       title: 'Co widać na przykładowej karcie?',
-      text: 'Karta maila pokazuje temat i odbiorcę. Karta zaproszenia pokazuje, czego dotyczy spotkanie. Karta zgłoszenia nazywa błąd do naprawy.',
+      text: 'Karta maila pokazuje temat i cytat. Karta zaproszenia pokazuje, czego dotyczy spotkanie. Karta zgłoszenia nazywa błędy do naprawy.',
     },
   ],
   leaves: [
-    'Domyślnie nie. Model w chmurze, jeśli go wybierzesz, dostanie transkrypt z imionami, nigdy dźwięk.',
+    'Lokalnie, dopóki nie wybierzesz inaczej. Model w chmurze dostanie transkrypt z imionami, nigdy dźwięk.',
   ],
   faq: ['meeting-notes-encrypted', 'meeting-recording-encrypted', 'mac', 'free'],
   demo: {
@@ -63,7 +64,7 @@ export const meetingActions = {
     calQuote: '„Umówię przegląd projektu eksportu.”',
     calApprove: 'Dodaj',
     calDone: 'Dodane',
-    jiraTitle: 'Ticket: naprawić dwa błędy',
+    jiraTitle: 'Zgłoszenie: naprawić dwa błędy',
     jiraMeta: 'Jira · HARBOR · Ola · termin: czwartek',
     jiraWho: 'Ola:',
     jiraQuote: '„Naprawię oba błędy do czwartku.”',
@@ -71,7 +72,7 @@ export const meetingActions = {
     jiraDone: 'Założone',
     chipMail: 'Mail',
     chipCal: 'Zaproszenie',
-    chipJira: 'Ticket',
+    chipJira: 'Zgłoszenie',
     trust: 'Nic nie zostanie wysłane, umówione ani założone, dopóki nie klikniesz.',
     hint: 'Spróbuj: zatwierdź kartę.',
     hintSkipped: 'Stan końcowy. Kliknij Powtórz, żeby obejrzeć jeszcze raz.',
