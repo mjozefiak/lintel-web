@@ -275,7 +275,12 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'cloud-models',
-    keys: ['faq.items', 'privacy.items.1', 'pages.dictation.leaves.0'],
+    keys: [
+      'faq.items',
+      'privacy.items.1',
+      'pages.dictation.leaves.0',
+      'pages.meeting-notes.leaves.0',
+    ],
     items: [0, 3],
     source:
       "v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701): a cloud model is chosen only in Settings (Sources/MeetingsPlugin/MeetingsSettings.swift:123-133, Sources/DictationPlugin/DictationSettings.swift:91 and :177-191, CHANGELOG.md:16); it is the user's own Claude Code login (Sources/LintelProviders/ProviderDescriptor.swift:125, Sources/MeetingsPlugin/Notes/ProviderChoiceViews.swift:626); a request holds text only (Sources/LintelProviders/ProviderTypes.swift:95, Sources/LintelSpeech/LlamaRuntime.swift:18) for two features (ProviderTypes.swift:14-19: notes and dictation tidying), and the in-app notice says audio is not sent (ProviderChoiceViews.swift:592 and :604-614); by default nothing is sent (ProviderNotesTests.swift:27, ProviderSourceSettingsTests.swift:37); recording, transcription and speaker separation use models on the Mac (network-housekeeping: Sources/LintelSpeech/ModelCatalog.swift:391, Resources/Info.plist:92-96).",

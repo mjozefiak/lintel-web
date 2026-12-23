@@ -21,7 +21,7 @@ export const meetingNotes = {
     { text: 'Lintel reminds you to tell participants you’re recording.' },
   ],
   leaves: [
-    'Not by default. A cloud model, if you choose one, gets the transcript with names, never the audio.',
+    'Local until you choose otherwise. A cloud model gets the transcript with names, never the audio.',
   ],
   faq: ['free', 'meeting-recording-encrypted', 'meeting-notes-encrypted', 'mac'],
   demo: {

@@ -21,7 +21,7 @@ export const meetingNotes = {
     { text: 'Lintel przypomina o poinformowaniu uczestników o nagraniu.' },
   ],
   leaves: [
-    'Domyślnie nie. Model w chmurze, jeśli go wybierzesz, dostanie transkrypt z imionami, nigdy dźwięk.',
+    'Lokalnie, dopóki nie wybierzesz inaczej. Model w chmurze dostanie transkrypt z imionami, nigdy dźwięk.',
   ],
   faq: ['free', 'meeting-recording-encrypted', 'meeting-notes-encrypted', 'mac'],
   demo: {
