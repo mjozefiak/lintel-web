@@ -98,9 +98,8 @@ export const pageCopy: Record<Locale, Readonly<Record<string, object>>> = {
 };
 
 export function featureCopy(locale: Locale, page: FeatureId): FeatureCopy {
-  const copy: FeatureCopy | Unwritten = features[locale][page];
-  if (!('title' in copy)) throw new Error(`content/${locale}/${page}.ts has no copy yet`);
-  return copy as FeatureCopy;
+  // Every feature page has its copy since step 2.3; an empty module would not compile here.
+  return features[locale][page];
 }
 
 /** The answers by the block they are written in. */

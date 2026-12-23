@@ -1,0 +1,400 @@
+/* The hero story (components/demos/hero). Ported from docs/redesign/prototypes/v7/src/style.css. The box
+   has the size of its content, and the content is the same in every state: the story only shows and
+   hides it (`data-off`, visibility) and slides it in with transform, so nothing on the page moves and no
+   text is ever half transparent. */
+.hero-story {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.hero-demo [data-off] {
+  visibility: hidden;
+}
+
+.hero-win {
+  position: relative;
+  overflow: hidden;
+  border: var(--border-hairline);
+  border-radius: var(--radius-xl);
+  background: var(--surface-window);
+  box-shadow: var(--shadow-mock);
+  font-size: var(--typography-mock-row-font-size);
+  line-height: var(--typography-mock-row-line-height);
+  text-align: left;
+}
+.hero-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-height: var(--spacing-12);
+  padding: var(--spacing-2) var(--spacing-3);
+  border-bottom: var(--border-hairline);
+  background: var(--surface-sidebar);
+}
+.hero-dots {
+  display: flex;
+  gap: var(--spacing-2);
+}
+.hero-dots i {
+  width: var(--spacing-3);
+  height: var(--spacing-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-capsule);
+  background: var(--fill-default);
+}
+.hero-title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--typography-style-label-font-size);
+  font-weight: var(--typography-font-weight-semibold);
+}
+/* The texts of the status, the count and the hint share one cell each, which is as wide as the longest. */
+.hero-status,
+.hero-count,
+.hero-hint,
+.hero-slot {
+  display: grid;
+}
+.hero-status > span,
+.hero-count > span,
+.hero-hint > span,
+.hero-slot > * {
+  grid-area: 1 / 1;
+}
+.hero-status {
+  padding: var(--spacing-1) var(--spacing-3) var(--spacing-1) var(--spacing-2);
+  border: var(--border-hairline);
+  border-radius: var(--radius-capsule);
+  background: var(--surface-window);
+  font-size: var(--typography-style-label-font-size);
+  font-weight: var(--typography-font-weight-medium);
+}
+.hero-status > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  white-space: nowrap;
+}
+.hero-status .ic {
+  color: var(--accent-text);
+}
+.hero-live,
+.hero-ring {
+  display: inline-block;
+  width: var(--spacing-2);
+  height: var(--spacing-2);
+  border-radius: var(--radius-capsule);
+  background: var(--accent-fill);
+}
+.hero-ring {
+  width: var(--spacing-3);
+  height: var(--spacing-3);
+  border: var(--border-width-selected) solid var(--accent-fill);
+  border-right-color: var(--fill-default);
+  background: none;
+}
+:root[data-motion='on'] .hero-demo[data-running] .hero-ring {
+  animation: hero-spin 1s linear infinite;
+}
+@keyframes hero-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.hero-body {
+  padding: var(--spacing-3) var(--spacing-4);
+}
+.hero-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  margin-bottom: var(--spacing-2);
+  color: var(--text-secondary);
+  font: var(--typography-font-weight-semibold) var(--typography-mock-secondary-font-size) / 1.3
+    var(--typography-font-family-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hero-label .hero-live {
+  margin-right: var(--spacing-2);
+}
+.hero-label-side {
+  justify-items: end;
+  text-align: right;
+  font-family: var(--typography-font-family-sans);
+  font-weight: var(--typography-font-weight-medium);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.hero-lines {
+  display: grid;
+  gap: var(--spacing-1);
+  margin-bottom: var(--spacing-3);
+  font-size: var(--typography-style-label-font-size);
+  line-height: var(--typography-style-callout-line-height);
+}
+.hero-line {
+  display: grid;
+  grid-template-areas: 'who time said';
+  grid-template-columns: 44px 46px minmax(0, 1fr);
+  gap: 0 var(--spacing-2);
+  align-items: baseline;
+  transition: transform var(--motion-duration-base) var(--motion-easing-spring-approx);
+}
+.hero-line[data-off] {
+  transform: translateY(var(--spacing-2));
+}
+.hero-who {
+  grid-area: who;
+  font-weight: var(--typography-font-weight-semibold);
+}
+.hero-time {
+  grid-area: time;
+  justify-self: start;
+  padding: 0 var(--spacing-1);
+  border-radius: var(--radius-sm);
+  background: var(--fill-default);
+  color: var(--accent-text);
+  font: var(--typography-mock-secondary-font-size) / 1.5 var(--typography-font-family-mono);
+}
+.hero-said {
+  grid-area: said;
+  justify-self: start;
+  min-width: 0;
+  border-bottom: var(--border-width-selected) solid transparent;
+}
+.hero-line[data-lit] .hero-said {
+  border-bottom-color: var(--accent-fill);
+}
+
+.hero-cards {
+  display: grid;
+  gap: var(--spacing-2);
+}
+.hero-card {
+  display: grid;
+  grid-template-columns: var(--spacing-8) minmax(0, 1fr) auto;
+  gap: var(--spacing-3);
+  align-items: center;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: var(--border-width-selected) solid var(--line-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  transition: transform var(--motion-duration-base) var(--motion-easing-spring-approx);
+}
+.hero-card[data-off] {
+  transform: translateY(var(--spacing-3));
+}
+.hero-card[data-state='approved'],
+.hero-card[data-state='done'] {
+  border-color: var(--accent-fill);
+}
+.hero-tile {
+  display: grid;
+  place-items: center;
+  width: var(--spacing-8);
+  height: var(--spacing-8);
+  border-radius: var(--radius-md);
+  background: var(--fill-default);
+}
+.hero-card-title {
+  font-weight: var(--typography-font-weight-semibold);
+}
+.hero-meta,
+.hero-quote {
+  margin-top: var(--spacing-0-5);
+  color: var(--text-secondary);
+  font-size: var(--typography-mock-secondary-font-size);
+  line-height: var(--typography-style-callout-line-height);
+}
+.hero-quote b {
+  color: var(--text-primary);
+  font-weight: var(--typography-font-weight-semibold);
+}
+.hero-demo .catalog-badge {
+  display: inline-block;
+  margin-left: var(--spacing-1);
+  padding: 0 var(--spacing-1);
+  border-radius: var(--radius-sm);
+  background: var(--fill-default);
+  color: var(--text-primary);
+  font-size: var(--typography-mock-secondary-font-size);
+  font-weight: var(--typography-font-weight-medium);
+}
+
+.hero-go {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--spacing-1);
+}
+.hero-slot {
+  justify-items: end;
+  align-items: center;
+}
+.hero-approve {
+  min-height: var(--spacing-8);
+  padding: 0 var(--spacing-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--accent-fill);
+  color: var(--accent-on);
+  font: var(--typography-style-label-font-weight) var(--typography-style-label-font-size) / 1
+    var(--typography-font-family-sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.hero-done {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  min-height: var(--spacing-8);
+  color: var(--accent-text);
+  font-size: var(--typography-style-label-font-size);
+  font-weight: var(--typography-font-weight-semibold);
+  white-space: nowrap;
+}
+.hero-undo {
+  min-height: var(--spacing-6);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: var(--typography-mock-secondary-font-size) / 1.3 var(--typography-font-family-sans);
+  text-decoration: underline;
+  text-underline-offset: var(--spacing-0-5);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.hero-trust {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-3);
+  color: var(--text-secondary);
+  font-size: var(--typography-mock-secondary-font-size);
+}
+
+/* The chip and the pointer of the story (motion.ts). Both are invisible unless an animation shows them. */
+.hero-fly,
+.hero-ptr {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.hero-fly {
+  z-index: 1;
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-capsule);
+  background: var(--accent-fill);
+  color: var(--accent-on);
+  font: var(--typography-style-label-font-weight) var(--typography-mock-secondary-font-size) / 1.3
+    var(--typography-font-family-sans);
+  white-space: nowrap;
+}
+.hero-ptr {
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+}
+.hero-ptr path {
+  fill: var(--text-primary);
+  stroke: var(--surface-page);
+  stroke-width: 1.5;
+}
+
+/* The rows are there without their buttons and their text, so these can appear without moving anything.
+   The first column is wide enough for either label of the button, so the button does not move. */
+.hero-controls {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--spacing-3);
+  align-items: center;
+  margin-top: var(--spacing-4);
+}
+.hero-buttons {
+  min-height: var(--size-hit-target);
+  display: flex;
+  align-items: center;
+}
+.hero-hint {
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+  line-height: var(--typography-style-callout-line-height);
+}
+/* A hint of one line stands level with the button, in a box that has room for two. */
+.hero-hint > span {
+  align-self: center;
+}
+
+@media (max-width: 639px) {
+  .hero-dots {
+    display: none;
+  }
+  .hero-body {
+    padding: var(--spacing-3);
+  }
+  .hero-line {
+    grid-template-areas:
+      'who time'
+      'said said';
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .hero-card {
+    grid-template-columns: var(--spacing-8) minmax(0, 1fr);
+    gap: var(--spacing-2);
+  }
+  /* The buttons take a row of their own, below the text. */
+  .hero-go {
+    grid-column: 2;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .hero-undo {
+    order: -1;
+  }
+}
+
+@media (max-width: 479px) {
+  /* With a visitor's own text spacing the status and the buttons go on to a second line. */
+  .hero-bar,
+  .hero-go {
+    flex-wrap: wrap;
+  }
+  .hero-title {
+    min-width: min-content;
+  }
+  .hero-slot {
+    margin-left: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .hero-card[data-state='approved'],
+  .hero-card[data-state='done'],
+  .hero-line[data-lit] .hero-said {
+    border-color: Highlight;
+  }
+  /* A transparent border would show here, and mark every line of the transcript. */
+  .hero-line:not([data-lit]) .hero-said {
+    border-bottom-color: Canvas;
+  }
+  .hero-approve {
+    border: var(--border-width-hairline) solid ButtonText;
+  }
+  .hero-live,
+  .hero-ring {
+    border-color: CanvasText;
+  }
+  .hero-fly,
+  .hero-ptr {
+    display: none;
+  }
+}
