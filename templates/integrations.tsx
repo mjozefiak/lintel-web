@@ -21,7 +21,7 @@ import { ReleaseLine } from '@/components/ui/ReleaseLine';
 import { SectionHead } from '@/components/ui/SectionHead';
 import { Soon, withSoon } from '@/components/ui/Soon';
 import { StepRail } from '@/components/ui/StepRail';
-import { catalogClaim, catalogRoute, routes } from '@/content/catalog';
+import { catalogClaim, catalogRoute, isRouted, routeClaims, routes } from '@/content/catalog';
 import { answersFor, sharedCopy } from '@/content/copy';
 import { catalogBadges as enBadges } from '@/content/en';
 import { integrations as en } from '@/content/en/integrations';
@@ -147,7 +147,16 @@ async function IntegrationsPage({ locale }: { locale: Locale }) {
                     </span>
                   </span>
                 ),
-                hint: routeText[route],
+                // A route through a connector that no release has says so.
+                hint: (
+                  <>
+                    {routeText[route]}{' '}
+                    <Soon
+                      locale={locale}
+                      claims={isRouted(route) ? pendingClaims([routeClaims[route]]) : []}
+                    />
+                  </>
+                ),
               }))}
             />
           </div>
