@@ -50,110 +50,31 @@ function github(notes: () => Response = () => new Response(fixture), releases = 
 }
 
 describe('parseChangelog', () => {
-  it('parses the actual beta asset, using the date in the release notes', () => {
-    const [entry, ...rest] = parseChangelog(fixture);
-    expect(rest).toEqual([]);
-    expect(entry).toMatchObject({ version: '0.1.0-beta.1', date: '2026-11-22', beta: true });
-    expect(entry?.blocks).toMatchObject([
-      { type: 'paragraph', inlines: [{ type: 'text', text: 'The first public beta.' }] },
-      { type: 'heading', level: 3, inlines: [{ type: 'text', text: 'Added' }] },
-      { type: 'list', ordered: false },
-      { type: 'heading', level: 3, inlines: [{ type: 'text', text: 'Changed' }] },
-      { type: 'list', ordered: false },
-    ]);
-    const lists = entry?.blocks.filter((block) => block.type === 'list');
-    expect(lists?.map((list) => list.items.length)).toEqual([14, 2]);
-    expect(lists?.[0]?.items[3]).toContainEqual({ type: 'code', text: '/' });
+  it('reads the actual beta asset, using the date in the release notes', () => {
+    expect(parseChangelog(fixture)).toEqual([{ version: '0.1.0-beta.1', date: '2026-11-22' }]);
   });
 
-  it('sorts versions by date, skips Unreleased, and parses bold, code and HTTPS links', () => {
+  it('sorts versions by date and skips Unreleased, code blocks and other headings', () => {
     const text = [
       '## [1.0.0] - 2026-11-24',
-      '### Changed',
-      '1. **Bold** and `code` with [docs](https://example.test/guide).',
-      '\`\`\`',
+      '- Notes are not read: <script>alert(1)</script>',
+      '```',
       '## [9.0.0] - 2026-12-01',
-      '\`\`\`',
-      '## [2.0.0-beta.1] - 2026-12-02',
+      '```',
+      '## [v2.0.0-beta.1] - 2026-12-02',
+      '## [1.9.0] - 2026-12-01 [YANKED]',
       '## [Unreleased]',
-      '### Added',
-      '- Private work',
+      '## 3.0.0 - 2026-12-03',
+      '## [3.1.0] – 2026-12-03',
+      '## [3.2.0] - 2026-19-03',
+      '~~~~',
+      '## [8.0.0] - 2026-12-01',
     ].join('\n');
-    const entries = parseChangelog(text);
-    expect(entries.map(({ version, beta: isBeta }) => [version, isBeta])).toEqual([
-      ['2.0.0-beta.1', true],
-      ['1.0.0', false],
+    expect(parseChangelog(text)).toEqual([
+      { version: '2.0.0-beta.1', date: '2026-12-02' },
+      { version: '1.9.0', date: '2026-12-01' },
+      { version: '1.0.0', date: '2026-11-24' },
     ]);
-    expect(entries[0]?.blocks).toEqual([]);
-    expect(entries[1]?.blocks).toEqual([
-      { type: 'heading', level: 3, inlines: [{ type: 'text', text: 'Changed' }] },
-      {
-        type: 'list',
-        ordered: true,
-        items: [
-          [
-            { type: 'bold', text: 'Bold' },
-            { type: 'text', text: ' and ' },
-            { type: 'code', text: 'code' },
-            { type: 'text', text: ' with ' },
-            { type: 'link', text: 'docs', href: 'https://example.test/guide' },
-            { type: 'text', text: '.' },
-          ],
-        ],
-      },
-      { type: 'code', text: '## [9.0.0] - 2026-12-01' },
-    ]);
-  });
-
-  it('keeps HTML, unsafe links, images and deeply nested markup as text', () => {
-    const hostile = [
-      '<img src=x onerror=alert(1)>',
-      '[script](javascript:alert(1))',
-      '[insecure](http://example.test)',
-      'Image: ![alt](https://example.test/pixel.png)',
-      `${' '.repeat(4000)}- [deep](https://example.test/deep)`,
-    ];
-    const [entry] = parseChangelog(['## [1.0.0] - 2026-11-24', ...hostile].join('\n'));
-    const [paragraph] = entry?.blocks ?? [];
-    expect(paragraph?.type).toBe('paragraph');
-    if (paragraph?.type !== 'paragraph') throw new Error('Expected a paragraph');
-    expect(paragraph.inlines.every((inline) => inline.type === 'text')).toBe(true);
-    expect(paragraph.inlines.map((inline) => inline.text).join('')).toBe(hostile.join('\n'));
-  });
-
-  it('keeps an HTTPS link with credentials as text', () => {
-    const link = '[docs](https://user:pass@host/)';
-    const [entry] = parseChangelog(`## [1.0.0] - 2026-11-24\n${link}`);
-    expect(entry?.blocks).toEqual([{ type: 'paragraph', inlines: [{ type: 'text', text: link }] }]);
-  });
-
-  it('parses a YANKED release as its own entry', () => {
-    const entries = parseChangelog(
-      '## [2.0.0] - 2026-12-02\n- Current\n## [1.9.0] - 2026-12-01 [YANKED]\n- Yanked',
-    );
-    expect(entries.map(({ version }) => version)).toEqual(['2.0.0', '1.9.0']);
-    expect(entries.map(({ blocks }) => blocks)).toEqual(
-      ['Current', 'Yanked'].map((text) => [
-        { type: 'list', ordered: false, items: [[{ type: 'text', text }]] },
-      ]),
-    );
-  });
-
-  it.each([
-    '## 1.9.0 - 2026-12-01',
-    '## [1.9.0] – 2026-12-01',
-    '## [Unreleased](https://example.test/compare)',
-    '## [Unreleased][link]',
-  ])('ends the preceding version at %s', (heading) => {
-    const entries = parseChangelog(
-      `## [2.0.0] - 2026-12-02\n- Current\n${heading}\n- Outside\n## [1.8.0] - 2026-11-30\n- Older`,
-    );
-    expect(entries.map(({ version }) => version)).toEqual(['2.0.0', '1.8.0']);
-    expect(entries.map(({ blocks }) => blocks)).toEqual(
-      ['Current', 'Older'].map((text) => [
-        { type: 'list', ordered: false, items: [[{ type: 'text', text }]] },
-      ]),
-    );
   });
 
   it.each([

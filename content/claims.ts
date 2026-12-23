@@ -83,6 +83,14 @@ export const productClaims: readonly Claim[] = [
     note: 'Covers the home link, locale headings and supported-products heading in llms.txt. Missing: verification of the generated manifest and its links in a build for step 5.1.',
   },
   {
+    id: 'changelog-summaries',
+    keys: ['pages.changelog.summaries'],
+    source:
+      'CHANGELOG.md and the code of the app on the tags v0.1.0-beta.1 and v0.1.0-beta.2; content/en/changelog.ts and content/pl/changelog.ts',
+    status: 'unreleased',
+    note: 'Covers the summaries of the released versions on the Changelog page, one list per version. Each sentence was read against the code of its own tag, which is not verification. Missing: a manual check of each sentence against the released builds.',
+  },
+  {
     id: 'discovery-pitch',
     keys: [
       'meta.title',

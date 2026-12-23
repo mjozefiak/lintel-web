@@ -70,10 +70,6 @@ function badgedProducts(html: string, locale: Locale, demo: boolean): Set<string
   );
 }
 
-// The notes of `components/ReleaseNotes.tsx`: a record of the app, not copy, so they need no claims and the
-// name checks skip them (spec, "Changelog page"). The block holds no `div` of its own.
-const releaseNotes = /<div class="release-body"[^>]*>[^]*?<\/div>/g;
-
 // The header and the footer of `components/shell/`.
 const shell = /<(header|footer) class="(?:nav|foot)"[^]*?<\/\1>/g;
 
@@ -102,8 +98,7 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
       locales.map((lang) => `${pathFor(lang, id).slice(1)}index.html`),
     ),
   );
-  return (exported: string, file: string, locale: Locale) => {
-    const html = exported.replace(releaseNotes, ' ');
+  return (html: string, file: string, locale: Locale) => {
     const isNew = newPages.has(file);
     const translations = translatedCopy(locale);
     const pageText = htmlText(html, file, locale, true);

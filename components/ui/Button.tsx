@@ -54,9 +54,13 @@ export function ControlButton({
 }
 
 /** A text link with an arrow, under a section's lead. */
-export function MoreLink({ href, children }: { href: string; children: ReactNode }) {
+export function MoreLink({
+  href,
+  children,
+  ...link
+}: { children: ReactNode } & Omit<ComponentProps<'a'>, 'className' | 'children'>) {
   return (
-    <a className="more" href={href}>
+    <a className="more" href={href} {...link}>
       {children} <RightIcon />
     </a>
   );

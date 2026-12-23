@@ -26,54 +26,67 @@ async function page(locale: Locale, markdown: string) {
   return (await new Response(stream).text()).replaceAll('<!-- -->', '');
 }
 const main = (html: string) => html.match(/<main[^]*<\/main>/)![0];
-const version = (n: number, body = '- One change.') =>
-  `## [0.1.${n}] - 2026-11-${String(n + 1).padStart(2, '0')}\n\n${body}\n`;
+const version = (n: number) =>
+  `## [0.9.${n}] - 2026-11-${String(n + 1).padStart(2, '0')}\n\n- One change.\n`;
+const articles = (content: string) =>
+  [...content.matchAll(/<article aria-labelledby="v([^"]+)">([^]*?)<\/article>/g)].map(
+    ([, id, html]) => ({
+      id: id!,
+      html: html!,
+      points: [...html!.matchAll(/<li>([^<]*)<\/li>/g)].map(([, point]) => point!),
+    }),
+  );
 
+// The app's notes as they are on the releases, with what the page must not show: the old name of the app,
+// the notes themselves and anything that could act as HTML.
 const notes = [
   '# Changelog',
   '## [Unreleased]',
   '- Not out yet.',
   '## [0.1.0-beta.1] - 2026-11-22',
-  '- The first one.',
+  '- Pounce is now called Lintel.',
   '## [0.1.0-beta.2] - 2026-12-10',
-  '### Added',
-  '- A **bold** word, `code` and a [link](https://example.com/a).',
-  '1. First.',
-  '```',
-  'shasum -a 256 Lintel.dmg',
-  '```',
+  '### <img src=x onerror=alert(1)>',
+  '- A word of the notes, </div><script src="https://evil.example/x.js"></script>.',
 ].join('\n');
 
 describe.each(locales)('the Changelog page (%s)', (locale) => {
-  it('lists the released versions, newest first, each with its date', async () => {
+  it('lists the released versions, newest first, each with its date and its summary', async () => {
     const content = main(await page(locale, notes));
-    expect([...content.matchAll(/<h2 id="v[^"]+">([^<]+)<\/h2>/g)].map(([, v]) => v)).toEqual([
-      '0.1.0-beta.2',
-      '0.1.0-beta.1',
-    ]);
+    const shown = articles(content);
+    expect(shown.map(({ id }) => id)).toEqual(['0.1.0-beta.2', '0.1.0-beta.1']);
+    for (const { id, points } of shown) expect(points).toEqual(copy[locale].summaries[id]);
     expect(content).toContain(
       `<time dateTime="2026-12-10">${locale === 'en' ? '10 December 2026' : '10 grudnia 2026'}</time>`,
     );
-    expect(content).not.toContain('Not out yet.');
     expect(content).not.toContain(copy[locale].empty);
     // The version names a beta; there is no label beside it.
     expect(content).not.toMatch(/>Beta</i);
   });
 
-  it('keeps the headings, lists, code and HTTPS links of the notes', async () => {
-    const content = main(await page(locale, notes));
-    expect(content).toContain('<h3>Added</h3>');
-    expect(content).toContain(
-      '<li>A <strong>bold</strong> word, <code>code</code> and a <a href="https://example.com/a" rel="noopener">link</a>.</li>',
-    );
-    expect(content).toContain('<ol><li>First.</li></ol>');
-    expect(content).toContain('<pre><code>shasum -a 256 Lintel.dmg</code></pre>');
+  it('links each version to the full notes of its release, named by the version', async () => {
+    for (const { id, html } of articles(main(await page(locale, notes)))) {
+      expect(html).toContain(`<h2 id="v${id}">${id}</h2>`);
+      expect(html).toContain(
+        `<a class="more" href="https://github.com/mjozefiak/lintel/releases/tag/v${id}" aria-describedby="v${id}">${copy[locale].notes}`,
+      );
+    }
   });
 
-  it('marks the English notes on the Polish page, and nothing on the English one', async () => {
-    const content = main(await page(locale, notes));
-    const bodies = [...content.matchAll(/<div class="release-body"( lang="en")?>/g)];
-    expect(bodies.map(([, lang]) => Boolean(lang))).toEqual([locale === 'pl', locale === 'pl']);
+  it('shows nothing of the notes themselves', async () => {
+    const html = await page(locale, notes);
+    expect(html).not.toMatch(/pounce|Not out yet|A word of the notes|evil\.example|onerror/i);
+  });
+
+  it('shows the number, the date and the link for a version without a summary', async () => {
+    const [newer] = articles(
+      main(await page(locale, `${notes}\n## [0.2.0] - 2027-01-05\n- New things.`)),
+    );
+    expect(newer!.id).toBe('0.2.0');
+    expect(newer!.points).toEqual([]);
+    expect(newer!.html).not.toContain('<ul');
+    expect(newer!.html).toContain('<time dateTime="2027-01-05">');
+    expect(newer!.html).toContain('/releases/tag/v0.2.0"');
   });
 
   it('shows Hum and one sentence while there are no notes', async () => {
@@ -90,46 +103,33 @@ describe.each(locales)('the Changelog page (%s)', (locale) => {
     const all = Array.from({ length: SHOWN_VERSIONS + 2 }, (_, i) => version(i)).join('\n');
     const content = main(await page(locale, all));
     expect(content.match(/<article/g)).toHaveLength(SHOWN_VERSIONS);
-    expect(content).toContain('id="v0.1.11"');
-    expect(content).not.toContain('id="v0.1.1"');
+    expect(content).toContain('id="v0.9.11"');
+    expect(content).not.toContain('id="v0.9.1"');
     expect(content).toContain('href="https://github.com/mjozefiak/lintel/releases"');
   });
 });
 
-describe('hostile release notes', () => {
-  const hostile = version(
-    1,
-    [
-      '### <img src=x onerror=alert(1)>',
-      '<script>alert(2)</script>',
-      '</div></article></main><script src="https://evil.example/x.js"></script>',
-      '- [run](javascript:alert(3)) [data](data:text/html,<b>x</b>) [http](http://example.com)',
-      '- ![pixel](https://evil.example/p.png) <iframe src="https://evil.example"></iframe>',
-      '- <a href="https://evil.example" style="color:red">styled</a> **<b onmouseover=alert(4)>**',
-      '```<script>',
-      '</pre></code><script>alert(5)</script>',
-      '```',
-      '[quote](https://example.com/"onmouseover="alert(6))',
-    ].join('\n'),
-  );
+describe('the summaries', () => {
+  it('cover the two released versions, the same in both languages', () => {
+    expect(Object.keys(en.summaries)).toEqual(['0.1.0-beta.2', '0.1.0-beta.1']);
+    expect(Object.keys(pl.summaries)).toEqual(Object.keys(en.summaries));
+    for (const [id, points] of Object.entries(en.summaries))
+      expect(pl.summaries[id], id).toHaveLength(points.length);
+  });
 
-  it.each(locales)(
-    'stay text: no element, script or style comes out of them (%s)',
-    async (locale) => {
-      const html = await page(locale, hostile);
-      const content = main(html);
-      expect(content).not.toMatch(/<(script|img|iframe|style|b|object|embed)\b/i);
-      expect(content).not.toMatch(/<[^>]*\s(on\w+|style|src)=/i);
-      expect(content).not.toMatch(/href="(?!https:\/\/|\/)[^"]*"/i);
-      expect(content).not.toContain('evil.example/x.js"></script>');
-      expect(content).toContain('&lt;script&gt;alert(2)&lt;/script&gt;');
-      expect(content).toContain('&lt;/div&gt;&lt;/article&gt;&lt;/main&gt;');
-      expect([...content.matchAll(/<\/main>/g)]).toHaveLength(1);
-      expect([...content.matchAll(/<a [^>]*href="([^"]+)"/g)].map(([, href]) => href)).toEqual([
-        'https://github.com/mjozefiak/lintel/releases',
-      ]);
-    },
-  );
+  it('are three to six sentences of up to 12 words, without the old name or a label', () => {
+    for (const { summaries } of Object.values(copy))
+      for (const [id, points] of Object.entries(summaries)) {
+        expect(points.length, id).toBeGreaterThanOrEqual(3);
+        expect(points.length, id).toBeLessThanOrEqual(6);
+        for (const point of points) {
+          expect(point.split(/\s+/).length, point).toBeLessThanOrEqual(12);
+          // One sentence.
+          expect(point, point).toMatch(/^[^.!?]+\.$/);
+          expect(point).not.toMatch(/pounce|\bbeta\b|\bAI\b/i);
+        }
+      }
+  });
 });
 
 it('has the same texts in both languages', () => {

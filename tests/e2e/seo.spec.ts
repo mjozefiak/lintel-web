@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { type APIResponse, type Page, expect, test } from '@playwright/test';
 import {
@@ -42,6 +42,18 @@ const read = (path: string) => readFileSync(join(out, path, 'index.html'), 'utf8
 // These read the built export, so one project is enough (the other would repeat them).
 test.describe('built output', () => {
   test.skip(({ isMobile }) => isMobile, 'run once');
+
+  // The old name of the app stands in its release notes, which no page shows. `appcast.xml` is left out: it is
+  // the app's signed feed, copied byte for byte.
+  test('no file names the app by its old name', () => {
+    const files = readdirSync(out, { recursive: true, encoding: 'utf8' }).filter(
+      (file) => file !== 'appcast.xml' && statSync(join(out, file)).isFile(),
+    );
+    expect(files.length).toBeGreaterThan(20);
+    expect(
+      files.filter((file) => /pounce/i.test(file + readFileSync(join(out, file), 'utf8'))),
+    ).toEqual([]);
+  });
 
   test('every page names a self canonical and the same reciprocal hreflang set', () => {
     for (const { url, other, en, pl } of publicUrls) {

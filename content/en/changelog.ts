@@ -1,6 +1,9 @@
 /**
- * The Changelog page (step 3.3). The release notes are not copy: they are the app's `CHANGELOG.md`, read by
- * `lib/changelog.ts`, and are shown as they are.
+ * The Changelog page (step 3.3). The versions and their dates come from the app's `CHANGELOG.md`
+ * (`lib/changelog.ts`). What each version brought is written here, under the version number (owner decision of
+ * 2026-12-23): three to six sentences of up to 12 words about what the user notices, and only what works in
+ * that version. A version without an entry shows its date and the link to its notes, and
+ * `scripts/launch-gate.mjs --freshness` reports it.
  */
 export const changelog = {
   meta: {
@@ -11,6 +14,26 @@ export const changelog = {
   name: 'Changelog',
   title: 'Changelog',
   lead: 'What shipped in each version.',
+  summaries: {
+    '0.1.0-beta.2': [
+      'Each meeting has a tab for your own notes.',
+      'Meeting notes are arranged into topics, decisions and next steps.',
+      'With notes on, Lintel can name speakers from the conversation.',
+      'Lintel recognizes the language of a meeting automatically.',
+      'Notes are grouped by day, with a preview beside the list.',
+      'A light cleanup removes “um” and “uh” from dictation.',
+    ],
+    '0.1.0-beta.1': [
+      'One shortcut opens a panel to find and launch apps.',
+      'The same panel finds your files by name.',
+      'Paste something you copied earlier from the clipboard history.',
+      'Turn on dictation, speak, and the text lands where you type.',
+      'Turn on meeting recording to capture you and others, with speaker labels.',
+      'A model on your Mac can write the meeting notes.',
+    ],
+  } as Readonly<Record<string, readonly string[]>>,
+  /** The link under a version to its release on GitHub. */
+  notes: 'Full notes',
   /** Shown when the build has no release notes. */
   empty: 'Release notes appear here after the next release.',
   releases: 'All releases',

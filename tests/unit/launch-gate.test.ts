@@ -146,6 +146,7 @@ describe('launch gate', () => {
       'actions-evidence',
       'actions-prepare',
       'actions-undo',
+      'changelog-summaries',
       'clipboard',
       'cloud-models',
       'competitor-registry',

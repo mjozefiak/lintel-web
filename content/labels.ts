@@ -226,7 +226,7 @@ const labelGroups = [
   {
     reason:
       'This text of the Changelog page says that there are no release notes yet, or leads to the list of releases.',
-    paths: ['pages.changelog.empty', 'pages.changelog.releases'],
+    paths: ['pages.changelog.empty', 'pages.changelog.releases', 'pages.changelog.notes'],
   },
   {
     reason: 'This badge names how Lintel supports a catalogue product.',

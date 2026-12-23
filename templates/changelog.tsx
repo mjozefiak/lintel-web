@@ -7,7 +7,6 @@ import '@/styles/changelog.css';
 import { CornerHum, PageSeat } from '@/components/hum/Seat';
 import { Boot } from '@/components/islands/Boot';
 import { JsonLd } from '@/components/JsonLd';
-import { ReleaseNotes } from '@/components/ReleaseNotes';
 import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
 import { MoreLink } from '@/components/ui/Button';
@@ -31,8 +30,8 @@ const languages = { en: 'en-GB', pl: 'pl-PL' } as const;
 export const SHOWN_VERSIONS = 10;
 
 /**
- * The routes of the Changelog page (step 3.3). The copy is `content/<locale>/changelog.ts`, the release
- * notes come from `lib/changelog.ts` and are in English on both pages.
+ * The routes of the Changelog page (step 3.3). The versions and their dates come from `lib/changelog.ts`,
+ * the summary of each version from `content/<locale>/changelog.ts`.
  */
 export function changelogRoute(locale: Locale) {
   return {
@@ -60,9 +59,8 @@ async function ChangelogPage({ locale }: { locale: Locale }) {
   const shown = entries.slice(0, SHOWN_VERSIONS);
   const empty = shown.length === 0;
   const date = new Intl.DateTimeFormat(languages[locale], { dateStyle: 'long', timeZone: 'UTC' });
-  const releases = (
-    <MoreLink href={`https://github.com/${release.repo}/releases`}>{copy.releases}</MoreLink>
-  );
+  const releasesUrl = `https://github.com/${release.repo}/releases`;
+  const releases = <MoreLink href={releasesUrl}>{copy.releases}</MoreLink>;
   return (
     <>
       <JsonLd
@@ -92,15 +90,28 @@ async function ChangelogPage({ locale }: { locale: Locale }) {
         {empty ? null : (
           <section className="band" data-section="versions" aria-label={copy.name}>
             <div className="wrap changelog-list">
-              {shown.map((entry) => (
-                <article key={entry.version} aria-labelledby={`v${entry.version}`}>
-                  <h2 id={`v${entry.version}`}>{entry.version}</h2>
-                  <p className="changelog-date">
-                    <time dateTime={entry.date}>{date.format(new Date(entry.date))}</time>
-                  </p>
-                  <ReleaseNotes blocks={entry.blocks} lang={locale === 'en' ? undefined : 'en'} />
-                </article>
-              ))}
+              {shown.map((entry) => {
+                const heading = `v${entry.version}`;
+                return (
+                  <article key={entry.version} aria-labelledby={heading}>
+                    <h2 id={heading}>{entry.version}</h2>
+                    <p className="changelog-date">
+                      <time dateTime={entry.date}>{date.format(new Date(entry.date))}</time>
+                    </p>
+                    {/* A release without a summary still has its date and its notes. */}
+                    {copy.summaries[entry.version] ? (
+                      <ul className="changelog-points">
+                        {copy.summaries[entry.version]!.map((point) => (
+                          <li key={point}>{point}</li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    <MoreLink href={`${releasesUrl}/tag/${heading}`} aria-describedby={heading}>
+                      {copy.notes}
+                    </MoreLink>
+                  </article>
+                );
+              })}
               <p>{releases}</p>
             </div>
           </section>

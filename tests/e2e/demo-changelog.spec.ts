@@ -8,8 +8,8 @@ import { testOwnPage } from '../support/own-page';
 
 const copies = { en, pl };
 
-// A build without `GITHUB_REPO` has no release notes and shows the empty state, a preview shows the
-// versions: both are true states of this page, and `tests/unit/changelog-page.test.ts` renders each of them.
+// A build without `GITHUB_REPO` reads no versions and shows the empty state, a preview shows them: both are
+// true states of this page, and `tests/unit/changelog-page.test.ts` renders each of them.
 for (const locale of locales) {
   const path = pathFor(locale, 'changelog');
   const copy = copies[locale];
@@ -17,7 +17,7 @@ for (const locale of locales) {
   test.describe(path, () => {
     testOwnPage(path);
 
-    test('shows the versions with English notes, or Hum and one sentence', async ({ page }) => {
+    test('shows the versions with their summaries, or Hum and one sentence', async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.title);
       await expect(page.locator('main').getByRole('link', { name: copy.releases })).toHaveAttribute(
@@ -37,9 +37,16 @@ for (const locale of locales) {
         .locator('time')
         .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('datetime')!));
       expect(dates).toEqual([...dates].sort().reverse());
-      const body = versions.first().locator('.release-body');
-      if (locale === 'pl') await expect(body).toHaveAttribute('lang', 'en');
-      else await expect(body).not.toHaveAttribute('lang');
+      for (const article of await versions.all()) {
+        const version = await article.locator('h2').innerText();
+        await expect(article.locator('li')).toHaveText([...(copy.summaries[version] ?? [])]);
+        const full = article.getByRole('link', { name: copy.notes });
+        await expect(full).toHaveAttribute(
+          'href',
+          new RegExp(`^https://github\\.com/[^/]+/[^/]+/releases/tag/v${version}$`),
+        );
+        await expect(full).toHaveAccessibleDescription(version);
+      }
     });
   });
 }
