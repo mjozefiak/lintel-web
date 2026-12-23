@@ -94,16 +94,6 @@ export default function ModelsStory({ skip, replay }: { skip: string; replay: st
     };
   }, [mark, play]);
 
-  useEffect(
-    () =>
-      // A story that has begun and waits (half played) to come back into view cannot finish itself. One
-      // that has never begun is in the final state already: it may still play when motion is back.
-      watchMayMove(() => {
-        if (!mayMove() && root()?.dataset.phase === 'playing') finish();
-      }),
-    [finish],
-  );
-
   return (
     <div ref={box} className="models-controls">
       {controllable ? (
