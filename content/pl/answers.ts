@@ -151,7 +151,36 @@ export const integrations: readonly Answer[] = [];
  * Home page (step 2.7).
  * ------------------------------------------------------------------
  */
-export const home: readonly Answer[] = [];
+export const home: readonly Answer[] = [
+  {
+    id: 'home-bot',
+    question: 'Czy do moich rozmów dołącza bot?',
+    answer: 'Nie. Żaden bot nie dołącza do rozmowy.',
+    faq: true,
+    claims: ['no-bot'],
+  },
+  {
+    id: 'home-actions',
+    question: 'Jakie dalsze kroki przygotuje Lintel?',
+    answer: 'Mail, zaproszenie i ticket.',
+    faq: true,
+    claims: ['actions-prepare'],
+  },
+  {
+    id: 'home-languages',
+    question: 'Jakie języki rozumie?',
+    answer: 'Polski i angielski.',
+    faq: true,
+    claims: ['languages'],
+  },
+  {
+    id: 'home-motion',
+    question: 'Czy mogę zatrzymać animacje na tej stronie?',
+    answer: 'Tak. Użyj przełącznika animacji w stopce.',
+    faq: true,
+    claims: ['site-motion'],
+  },
+];
 
 /*
  * ------------------------------------------------------------------

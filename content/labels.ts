@@ -2,6 +2,21 @@
 const labelGroups = [
   {
     reason:
+      'This text heads a section of home, labels a link to another part of the site, or names the list of questions. It promises nothing about the app.',
+    paths: [
+      'pages.home.howLink',
+      'pages.home.how.title',
+      'pages.home.dictation.link',
+      'pages.home.notes.link',
+      'pages.home.models.link',
+      'pages.home.launcher.link',
+      'pages.home.questions.eyebrow',
+      'pages.home.questions.title',
+      'pages.home.download.title',
+    ],
+  },
+  {
+    reason:
       'This text heads a section of a feature page, labels its download link, or frames the date and size that come from the release data.',
     paths: [
       'pages.shared.how',

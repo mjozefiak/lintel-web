@@ -1,6 +1,7 @@
 import type { Locale, PageId } from './pages';
 import * as enAnswers from './en/answers';
 import { dictation as enDictation } from './en/dictation';
+import { home as enHome, type HomeCopy } from './en/home';
 import { integrations as enIntegrations } from './en/integrations';
 import { launcher as enLauncher } from './en/launcher';
 import { meetingActions as enMeetingActions } from './en/meeting-actions';
@@ -9,6 +10,7 @@ import { models as enModels } from './en/models';
 import { shared as enShared } from './en/shared';
 import * as plAnswers from './pl/answers';
 import { dictation as plDictation } from './pl/dictation';
+import { home as plHome } from './pl/home';
 import { integrations as plIntegrations } from './pl/integrations';
 import { launcher as plLauncher } from './pl/launcher';
 import { meetingActions as plMeetingActions } from './pl/meeting-actions';
@@ -91,10 +93,24 @@ export type FeatureId = keyof (typeof features)['en'];
 
 export const sharedCopy: Record<Locale, SharedCopy> = { en: enShared, pl: plShared };
 
+export const homeCopy: Record<Locale, HomeCopy> = { en: enHome, pl: plHome };
+
 /** Every module by page id, as the tests and the claims registry see it. */
 export const pageCopy: Record<Locale, Readonly<Record<string, object>>> = {
-  en: { shared: enShared, ...features.en, models: enModels, integrations: enIntegrations },
-  pl: { shared: plShared, ...features.pl, models: plModels, integrations: plIntegrations },
+  en: {
+    shared: enShared,
+    ...features.en,
+    models: enModels,
+    integrations: enIntegrations,
+    home: enHome,
+  },
+  pl: {
+    shared: plShared,
+    ...features.pl,
+    models: plModels,
+    integrations: plIntegrations,
+    home: plHome,
+  },
 };
 
 export function featureCopy(locale: Locale, page: FeatureId): FeatureCopy {
