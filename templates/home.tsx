@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import '@/styles/base.css';
 import '@/styles/shell.css';
 import '@/styles/home.bundle.css';
@@ -35,6 +35,7 @@ import {
 } from '@/components/ui/icons';
 import { answersFor, featureCopy, homeCopy, sharedCopy } from '@/content/copy';
 import type { HowChip } from '@/content/en/home';
+import { shellText } from '@/content/nav';
 import { pageById, type PageId } from '@/content/pages';
 import { getMessages, type Locale } from '@/lib/i18n';
 import { homeGraph } from '@/lib/jsonld';
@@ -173,9 +174,19 @@ async function HomePage({ locale }: { locale: Locale }) {
               <SectionHead
                 level={1}
                 id="h-page"
-                title={copy.title}
+                title={copy.title.split(/(?<=\.) /).map((sentence) => (
+                  <Fragment key={sentence}>
+                    <span>{sentence}</span>{' '}
+                  </Fragment>
+                ))}
                 lead={copy.lead}
-                sign={<Soon locale={locale} claims={pendingKey('pages.home.title')} />}
+                sign={
+                  <Soon
+                    locale={locale}
+                    claims={pendingKey('pages.home.title')}
+                    about={shellText.soonFollowUps[locale]}
+                  />
+                }
               />
               <div className="actions home-actions">
                 {download}

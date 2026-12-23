@@ -708,6 +708,13 @@ figure figcaption {
 .home-hero h1 {
   text-wrap: balance;
 }
+/* Each sentence of the heading starts its own line where the heading stands beside the window. */
+@media (min-width: 1160px) {
+  .home-hero h1 span {
+    display: block;
+    text-wrap: balance;
+  }
+}
 .home-actions {
   margin-top: var(--spacing-8);
 }
