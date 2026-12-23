@@ -9,6 +9,7 @@ import { badEvidence, testProof, manualProof, verification } from './evidence-fi
 import { loadClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
 import { siteEvidenceReport } from '@/scripts/lib/site-evidence.mjs';
 import { en } from '@/content/en';
+import { pl } from '@/content/pl';
 import { launchIssues, overdueFacts } from '../../scripts/launch-gate.mjs';
 
 const empty = { claims: [], products: [], registry: [] };
@@ -362,6 +363,16 @@ describe('launch gate', () => {
     expect(issues).toContain('Claude (writer-claude): shipped-at-launch');
     expect(issues).toContain('Page privacy: unpublished');
     expect(issues.filter((issue) => issue.startsWith('Legal page'))).toEqual([]);
+  });
+
+  it('stops on a bracketed field of the legal page, in either language', () => {
+    for (const locale of ['en', 'pl'] as const) {
+      const texts = structuredClone({ en: en.legal, pl: pl.legal });
+      texts[locale].sections[0]!.text = '[Publisher name: to be completed]';
+      expect(launchIssues({ ...ready, legalCopy: texts })).toEqual([
+        `Legal page (${locale}): bracketed placeholders`,
+      ]);
+    }
   });
 
   it('lists a coming name whose badge has no translation', () => {

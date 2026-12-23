@@ -61,7 +61,7 @@ async function LegalPage({ locale }: { locale: Locale }) {
             </section>
           ))}
           <p>
-            <a href={`${repoUrl}/blob/main/THIRD_PARTY_NOTICES.txt`} rel="noopener">
+            <a href={`${repoUrl}/blob/main/Resources/THIRD_PARTY_NOTICES.txt`} rel="noopener">
               {legal.notices}
             </a>
           </p>
