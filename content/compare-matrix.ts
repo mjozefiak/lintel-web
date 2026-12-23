@@ -71,7 +71,7 @@ export const matrix: readonly MatrixGroup[] = [
         granola: granola(
           'no',
           `${help}/consent-security-privacy/security-privacy-data-faqs`,
-          t('Servers in the US', 'Serwery w USA'),
+          t('Encrypted, in the US', 'Zaszyfrowane, w USA'),
         ),
       },
       {
@@ -88,9 +88,9 @@ export const matrix: readonly MatrixGroup[] = [
     rows: [
       {
         id: 'free',
-        label: t('Free, with your whole history', 'Za darmo, z całą historią'),
+        label: t('Free', 'Za darmo'),
         lintel: lintel('free-mit'),
-        granola: granola('partly', pricing, t('30 days for free', 'Za darmo 30 dni')),
+        granola: granola('partly', pricing, t('30 days of history', 'Historia z 30 dni')),
       },
       {
         id: 'open',
