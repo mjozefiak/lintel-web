@@ -570,7 +570,7 @@ export const productClaims: readonly Claim[] = [
   {
     id: 'local-follow-up-memory',
     notInRelease: CHECKED_RELEASE,
-    keys: ['pages.models.followUps'],
+    keys: ['pages.models.followUps', 'pages.meeting-actions.leaves.2'],
     source:
       'docs/redesign/STAGES-PROPOSAL.md, owner decisions of 2026-12-18 (Model na Macu); the number is the fact `local-follow-up-memory`',
     status: 'unreleased',
@@ -699,7 +699,7 @@ export const productClaims: readonly Claim[] = [
     keys: ['pages.home.how.steps.0'],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, Google Meet and STAGES-PROPOSAL.md Q8',
     status: 'shipped-at-launch',
-    note: 'On v0.1.0-beta.2 suggestions exist but are off by default (MeetingsSettings.swift:199), and a browser, so Google Meet, has to be added by hand (SuggestionPolicy.swift). Before the launch: on by default for the call apps, or the sentence says that the user turns them on.',
+    note: 'On v0.1.0-beta.2 suggestions exist but are off by default (MeetingsSettings.swift:199), and a browser, so Google Meet, has to be added by hand (SuggestionPolicy.swift). The sentence says that the user turns them on, and names no app.',
   },
   {
     id: 'competitor-registry',

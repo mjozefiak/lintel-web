@@ -15,7 +15,7 @@ export const home: HomeCopy = {
     steps: [
       {
         title: 'Słucha na Twoim Macu',
-        text: 'Włącz nagrywanie samodzielnie albo za podpowiedzią Lintela. Żaden bot nie dołącza do rozmowy.',
+        text: 'Zacznij samodzielnie albo włącz podpowiedzi. Żaden bot nie dołącza do rozmowy.',
       },
       {
         title: 'Pisze notatki',
@@ -33,7 +33,7 @@ export const home: HomeCopy = {
     chips: {
       audio: 'Mikrofon i dźwięk rozmowy',
       languages: 'Polski i angielski',
-      speakers: 'Imiona rozmówców',
+      speakers: 'Podział na rozmówców',
       encrypted: 'Zapisane na tym Macu, zaszyfrowane',
       mail: 'Mail',
       invite: 'Zaproszenie',

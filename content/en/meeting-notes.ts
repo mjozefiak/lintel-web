@@ -4,7 +4,7 @@ export const meetingNotes = {
   meta: {
     title: 'Meeting Notes on Mac | Lintel',
     description:
-      'Explore sample meeting notes and a transcript. Lintel encrypts saved recordings on disk.',
+      'Explore sample meeting notes and a transcript. Lintel encrypts your notes on disk.',
   },
   title: 'Meeting notes',
   answer: 'What did we decide in the meeting? Explore the sample notes and transcript.',

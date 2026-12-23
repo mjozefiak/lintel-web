@@ -22,6 +22,7 @@ export const meetingActions = {
   leaves: [
     'Lokalnie, dopóki nie wybierzesz inaczej. Model w chmurze dostanie transkrypt z imionami, nigdy dźwięk.',
     'Pola karty trafiają do połączonej aplikacji po zatwierdzeniu.',
+    'Lokalne przygotowanie dalszych kroków wymaga {memory} pamięci. Przy mniejszej wybierz model w chmurze albo własny serwer.',
   ],
   faq: ['meeting-notes-encrypted', 'meeting-recording-encrypted', 'mac', 'free'],
   demo: {

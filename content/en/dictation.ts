@@ -16,7 +16,7 @@ export const dictation = {
   details: [
     {
       title: 'What changes in the message',
-      text: 'In the finished email, the review is on Wednesday.',
+      text: 'With Standard tidying, the finished email has the review on Wednesday.',
     },
     { text: 'Set “Tidy up my text” to Off, Light or Standard.' },
     {

@@ -19,6 +19,7 @@ import { SectionHead } from '@/components/ui/SectionHead';
 import { Soon, withSoon } from '@/components/ui/Soon';
 import { StepRail } from '@/components/ui/StepRail';
 import { answersFor, featureCopy, sharedCopy, type FeatureId } from '@/content/copy';
+import { getFact } from '@/content/facts';
 import { pageById, type PageId } from '@/content/pages';
 import { getMessages, type Locale } from '@/lib/i18n';
 import { pageGraph } from '@/lib/jsonld';
@@ -74,6 +75,7 @@ async function FeaturePage({
   compare = [],
 }: { locale: Locale; page: FeatureId } & FeatureParts) {
   const copy = featureCopy(locale, page);
+  const memory = getFact('local-follow-up-memory');
   const shared = sharedCopy[locale];
   const { brand } = getMessages(locale).nav;
   const answers = answersFor(locale, copy.faq);
@@ -147,7 +149,7 @@ async function FeaturePage({
             <div className="feature-text">
               {copy.leaves.map((text, index) => (
                 <Fragment key={text}>
-                  <p>{text}</p>
+                  <p>{text.replace('{memory}', `${memory.value} ${memory.unit}`)}</p>
                   <Soon locale={locale} claims={pendingKey(`pages.${page}.leaves.${index}`)} />
                 </Fragment>
               ))}

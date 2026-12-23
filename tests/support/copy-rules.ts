@@ -607,6 +607,13 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
   ...ordinary('Company named in the approved description of the Claude card.', 'Anthropic'),
   ...ordinary('Command-line abbreviation in the approved description of the Claude card.', 'CLI'),
   ...ordinary('Sentence starts in the approved descriptions of the model cards.', 'With', 'Twoją'),
+  ...ordinary(
+    'Sentence starts of the audit of the promises.',
+    'Speaker',
+    'Przy',
+    'Zacznij',
+    'Podział',
+  ),
   // Step 2.5, decision 10A: the app's own names, as on the tag v0.1.0-beta.2.
   ...ordinary(
     'Values of “Tidy up my text” in the app settings, named on the Dictation page.',

@@ -4,7 +4,7 @@ export const meetingNotes = {
   meta: {
     title: 'Notatki ze spotkań na Macu | Lintel',
     description:
-      'Zobacz przykładowe notatki ze spotkania i transkrypt. Nagrania zapisane przez Lintela są szyfrowane na dysku.',
+      'Zobacz przykładowe notatki ze spotkania i transkrypt. Lintel szyfruje Twoje notatki na dysku.',
   },
   title: 'Notatki ze spotkań',
   answer: 'Co ustaliliśmy na spotkaniu? Przejrzyj przykładowe notatki i transkrypt.',

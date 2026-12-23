@@ -59,7 +59,7 @@ export const home: HomeCopy = {
     steps: [
       {
         title: 'It listens on your Mac',
-        text: 'Start recording yourself, or when Lintel suggests it. No bot joins the call.',
+        text: 'Start it yourself, or turn on suggestions. No bot joins the call.',
       },
       {
         title: 'It writes the notes',
@@ -77,7 +77,7 @@ export const home: HomeCopy = {
     chips: {
       audio: 'Microphone and call audio',
       languages: 'Polish and English',
-      speakers: 'Speakers by name',
+      speakers: 'Speaker labels',
       encrypted: 'Saved on this Mac, encrypted',
       mail: 'Email',
       invite: 'Invite',

@@ -13,7 +13,10 @@ export const dictation = {
     { text: 'Włącz porządkowanie, a „yyy” zniknie.' },
   ],
   details: [
-    { title: 'Co zmienia się w wiadomości', text: 'W gotowej wiadomości przegląd wypada w środę.' },
+    {
+      title: 'Co zmienia się w wiadomości',
+      text: 'Przy porządkowaniu „Standardowe” w gotowej wiadomości przegląd wypada w środę.',
+    },
     { text: '„Porządkuj mój tekst” ustawisz na Wyłączone, Lekkie albo Standardowe.' },
     {
       text: 'Zezwól na Dostępność, aby Lintel mógł wklejać za Ciebie; bez tego tekst tylko się kopiuje.',
