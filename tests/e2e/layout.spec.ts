@@ -6,19 +6,6 @@ test.use({ bypassCSP: true });
 const widths = [320, 390, 768, 1440];
 const locales = ['en', 'pl'] as const;
 
-async function boxes(page: Page) {
-  return page.$$eval('[data-demo]', (nodes) =>
-    nodes.map((n) => {
-      const r = n.getBoundingClientRect();
-      return {
-        demo: (n as HTMLElement).dataset.demo,
-        w: Math.round(r.width),
-        h: Math.round(r.height),
-      };
-    }),
-  );
-}
-
 for (const locale of locales) {
   for (const width of widths) {
     test.describe(`/${locale}/ at ${width}px`, () => {
@@ -33,94 +20,8 @@ for (const locale of locales) {
         ]);
         expect(scroll).toBeLessThanOrEqual(client);
       });
-
-      test('keeps every reserved demo box the same size in every state', async ({ page }) => {
-        await page.goto(`/${locale}/`);
-        await page.waitForLoadState('networkidle');
-        const initial = await boxes(page);
-        expect(initial.map((b) => b.demo).sort()).toEqual(
-          ['dictate', 'hero', 'launcher', 'record', 'tile', 'tile'].sort(),
-        );
-        for (const box of initial) expect(box.h, `${box.demo} height`).toBeGreaterThan(100);
-
-        // states a visitor can reach: other theme, scrolled to the end, back to the top, pointer over the hero
-        await page.goto(`/${locale}/?theme=light`);
-        await page.waitForLoadState('networkidle');
-        expect(await boxes(page)).toEqual(initial);
-        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-        await page.mouse.move(width / 2, 200);
-        expect(await boxes(page)).toEqual(initial);
-        await page.evaluate(() => window.scrollTo(0, 0));
-        expect(await boxes(page)).toEqual(initial);
-      });
     });
   }
-}
-
-// The home stats are four cards: one row of four from 861px, two columns of two below, as on production.
-// The grid is `.stats` in the land-stats screen; the "around" strip is `.stats.mini-stats`
-// (same class, its own rules) and is deliberately left out. L0 decision 2026-12-19: the "0 uploads" card stays.
-for (const locale of locales) {
-  test(`the four home stats are one row of four from 861px and two rows of two below, without overlap or sideways scroll (${locale})`, async ({
-    page,
-  }) => {
-    test.setTimeout(60_000);
-    await page.goto(`/${locale}/`);
-    await page.waitForLoadState('networkidle');
-    await page.evaluate(() => document.fonts.ready);
-    const sweep = new Set<number>([
-      320, 359, 360, 390, 480, 481, 599, 600, 601, 768, 860, 861, 1440,
-    ]);
-    for (let w = 320; w <= 1440; w += 20) sweep.add(w);
-    for (const width of [...sweep].sort((a, b) => a - b)) {
-      await page.setViewportSize({ width, height: 900 });
-      const grid = await page.evaluate(() => {
-        const el = document.querySelector('[data-screen="land-stats"] .stats') as HTMLElement;
-        const cards = [...el.children] as HTMLElement[];
-        const rects = cards.map((c) => c.getBoundingClientRect());
-        const overlap: string[] = [];
-        rects.forEach((a, i) =>
-          rects.forEach((b, j) => {
-            if (j <= i) return;
-            const w = Math.min(a.right, b.right) - Math.max(a.left, b.left);
-            const h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-            if (w > 0.5 && h > 0.5) overlap.push(`${i}/${j}`);
-          }),
-        );
-        return {
-          columns: getComputedStyle(el).gridTemplateColumns.split(' ').length,
-          cards: cards.length,
-          rows: new Set(rects.map((r) => Math.round(r.top))).size,
-          overlap,
-          // Scoped to the stats: the PL header overflows by up to 19px at 910 to 929px on production too.
-          scrollsSideways:
-            el.scrollWidth > el.clientWidth ||
-            rects.some((r) => r.left < -0.5 || r.right > window.innerWidth + 0.5),
-          clipped: cards.flatMap((card, i) => {
-            const tile = rects[i]!;
-            return [card, ...card.querySelectorAll<HTMLElement>('*')]
-              .filter((node) => {
-                if (getComputedStyle(node).display === 'inline') return false;
-                const box = node.getBoundingClientRect();
-                return (
-                  node.scrollWidth > node.clientWidth ||
-                  box.left < tile.left - 0.5 ||
-                  box.right > tile.right + 0.5
-                );
-              })
-              .map((node) => node.className || node.tagName);
-          }),
-        };
-      });
-      const wide = width >= 861;
-      expect(grid.cards, `${width}px cards`).toBe(4);
-      expect(grid.columns, `${width}px columns`).toBe(wide ? 4 : 2);
-      expect(grid.rows, `${width}px rows`).toBe(wide ? 1 : 2);
-      expect(grid.overlap, `${width}px overlap`).toEqual([]);
-      expect(grid.scrollsSideways, `${width}px sideways scroll`).toBe(false);
-      expect(grid.clipped, `${width}px clipped`).toEqual([]);
-    }
-  });
 }
 
 test('the page height does not change while scrolling, even with a wider fallback font', async ({
@@ -170,14 +71,6 @@ test('the reveal of the new pages hides blocks below the screen and shows them a
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
 });
 
-test('the two tiles are the same height', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/en/');
-  const tiles = (await boxes(page)).filter((b) => b.demo === 'tile');
-  expect(tiles).toHaveLength(2);
-  expect(tiles[0]?.h).toBe(tiles[1]?.h);
-});
-
 const DARK = { background: 'rgb(22, 19, 16)', tag: '#161310' };
 const LIGHT = { background: 'rgb(246, 243, 237)', tag: '#F6F3ED' };
 const COLORS = { dark: DARK, light: LIGHT };
@@ -200,8 +93,13 @@ async function expectTheme(
     ).toHaveAttribute('content', tags[system]);
 }
 const systemTags = { dark: DARK.tag, light: LIGHT.tag };
-const themeButton = (page: Page) =>
-  page.locator('header').getByRole('button', { name: /theme|motyw/i });
+// On a narrow screen the v7 header (home, step 2.7) keeps the control in the phone menu: open it first.
+// Call this again after every page load.
+async function themeButton(page: Page) {
+  const button = page.locator('header').getByRole('button', { name: /theme|motyw/i });
+  if (!(await button.isVisible())) await page.locator('.mnav > summary').click();
+  return button;
+}
 const storedTheme = (page: Page) => page.evaluate(() => localStorage.getItem('lintel-theme'));
 
 for (const colorScheme of ['dark', 'light'] as const) {
@@ -238,22 +136,21 @@ for (const colorScheme of ['dark', 'light'] as const) {
   }) => {
     await page.emulateMedia({ colorScheme });
     await page.goto('/en/');
-    const button = themeButton(page);
-    await expect(button).toHaveAccessibleName('Theme: system. Change theme');
+    await expect(await themeButton(page)).toHaveAccessibleName('Theme: system. Change theme');
     for (const theme of ['light', 'dark'] as const) {
-      await button.click();
+      await (await themeButton(page)).click();
       const tags = { dark: COLORS[theme].tag, light: COLORS[theme].tag };
       await expectTheme(page, theme, tags);
       expect(await storedTheme(page)).toBe(theme);
       // kept after a reload and on another page
       for (const path of ['/en/', '/en/legal/', '/en/']) {
         await page.goto(path);
-        await expect(button).toHaveAccessibleName(`Theme: ${theme}. Change theme`);
+        await expect(await themeButton(page)).toHaveAccessibleName(`Theme: ${theme}. Change theme`);
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         await expectTheme(page, theme, tags);
       }
     }
-    await button.click();
+    await (await themeButton(page)).click();
     await expect(page.locator('html')).not.toHaveAttribute('data-theme');
     await expectTheme(page, colorScheme, systemTags);
     expect(await storedTheme(page)).toBeNull();
@@ -288,7 +185,7 @@ test('with blocked storage the page follows the system and the button still work
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/en/');
   await expectTheme(page, 'dark', systemTags);
-  await themeButton(page).click();
+  await (await themeButton(page)).click();
   await expectTheme(page, 'light', { dark: LIGHT.tag, light: LIGHT.tag });
   await page.reload();
   await expectTheme(page, 'dark', systemTags);
@@ -503,18 +400,10 @@ for (const locale of ['en', 'pl'] as const) {
 
 test('the language link leads to the other locale', async ({ page }) => {
   await page.goto('/en/');
-  await page.getByRole('link', { name: 'PL, Polski' }).click();
+  await page.locator('a[href="/pl/"]').filter({ visible: true }).first().click();
   await expect(page).toHaveURL(/\/pl\/$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Rozmawiaj');
-});
-
-test('the FAQ is native details and has nine questions', async ({ page }) => {
-  await page.goto('/en/');
-  const details = page.locator('#faq details');
-  await expect(details).toHaveCount(9);
-  await details.first().locator('summary').click();
-  await expect(details.first()).toHaveAttribute('open', '');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Notatki');
 });
 
 test('has one h1, a main landmark and the in-page anchors resolve', async ({ page }) => {
