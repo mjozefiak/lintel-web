@@ -179,6 +179,8 @@ test.describe('built output', () => {
       const ids = faqOf(locale, page);
       if (!ids) continue;
       const html = read(url);
+      // The hub shows questions but its structured data is its breadcrumbs only (spec, "Structured data").
+      const inGraph = page !== 'vs';
       const answers = answersFor(locale, ids);
       const shown = [
         ...html.matchAll(/<summary class="row">([^<]+)<svg[\s\S]*?<\/summary><p>([^<]+)<\/p>/g),
@@ -192,7 +194,7 @@ test.describe('built output', () => {
         Question[] | undefined;
       expect((faq ?? []).map(({ name, acceptedAnswer }) => [name, acceptedAnswer.text])).toEqual(
         answers
-          .filter((answer) => answerAllowed(answer, verification))
+          .filter((answer) => inGraph && answerAllowed(answer, verification))
           .map(({ question, answer }) => [question, answer]),
       );
     }

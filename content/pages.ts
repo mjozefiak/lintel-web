@@ -109,7 +109,7 @@ const registry = [
     template: 'vs-hub',
     path: { en: 'vs', pl: 'porownania' },
     label: { en: 'All comparisons', pl: 'Wszystkie porównania' },
-    published: false,
+    published: true,
   },
   {
     id: 'vs-granola',

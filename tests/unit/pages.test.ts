@@ -226,9 +226,14 @@ describe('navigation', () => {
     };
     const inMenu = product(menu.find((g) => g.id === 'product')!.columns);
     const inFooter = product(footer.filter((c) => c.id === 'prod'));
+    // The comparisons: the group stands while the hub is published, with what is published under it.
+    const hub = built.includes('vs');
+    const compared = product(menu.find((g) => g.id === 'compare')!.columns) ?? [];
+    const comparedInFooter = product(footer.filter((c) => c.id === 'cmp'));
     expect(inMenu).toEqual(v7 ? expect.arrayContaining(['dictation']) : undefined);
     expect(visibleMenu().map((g) => ({ id: g.id, hub: g.hub, items: items(g.columns) }))).toEqual([
       ...(inMenu ? [{ id: 'product', hub: undefined, items: inMenu }] : []),
+      ...(hub ? [{ id: 'compare', hub: 'vs', items: compared }] : []),
       {
         id: 'resources',
         hub: undefined,
@@ -237,6 +242,7 @@ describe('navigation', () => {
     ]);
     expect(visibleFooter().map((c) => ({ id: c.id, items: c.items }))).toEqual([
       ...(inFooter ? [{ id: 'prod', items: inFooter }] : []),
+      ...(comparedInFooter ? [{ id: 'cmp', items: comparedInFooter }] : []),
       {
         id: 'res',
         items: v7 ? ['docs', 'faq', 'security', 'legal', 'about', 'source'] : ['security', 'legal'],

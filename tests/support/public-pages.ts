@@ -88,6 +88,13 @@ const table: readonly PublicPage[] = [
     built: true,
   },
   {
+    page: 'vs',
+    en: '/en/vs/',
+    pl: '/pl/porownania/',
+    legacy: false,
+    built: true,
+  },
+  {
     page: 'legal',
     en: '/en/legal/',
     pl: '/pl/informacje-prawne/',
