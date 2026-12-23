@@ -230,6 +230,8 @@
   "pages.shared.requirements": "bb967620",
   "pages.compare.table.rows.price.lintel": "5d0c570b",
   "pages.vs-granola.choose.us.2": "d1d67288",
+  "pages.compare.why.items.3.title": "7de8f3d7",
+  "pages.compare.why.items.3.text": "afa8ce45",
   "answers.shared.2": "a51ab7ac",
   "faq.items.6": "76a32b28",
   "pages.download.meta.title": "9c7bee8d",
@@ -798,6 +800,8 @@
   "pages.compare.table.rows.licence.label": "1b76c591",
   "pages.compare.table.rows.polish.label": "c14a65d8",
   "pages.compare.table.rows.account.label": "db134320",
+  "pages.compare.table.rows.actions.label": "a06e02ce",
+  "pages.compare.why.title": "f32c6a2d",
   "pages.compare.sources.title": "c6cc7900",
   "pages.compare.sources.checked": "68936006",
   "pages.compare.related": "42a642b1",
@@ -805,7 +809,7 @@
   "pages.vs.lists.vs": "f2268695",
   "pages.vs.lists.alternatives": "9f604ec9",
   "pages.vs.lists.best": "ff85872e",
-  "pages.vs-granola.choose.title": "522c7cff",
+  "pages.vs-granola.choose.title": "3ed3d4e5",
   "pages.vs-granola.choose.themTitle": "8f1d9973",
   "pages.vs-granola.choose.usTitle": "e01d440b"
 }

@@ -8,17 +8,14 @@ export const vsGranola: VsCopy = {
   },
   title: 'Lintel vs Granola',
   answer:
-    'Pick Granola for notes on computers and phones, shared with your team. Pick Lintel for notes made on your Mac, without an account.',
+    'Lintel creates meeting notes on your Mac by default. Free, open source, without an account.',
   caption: 'Each fact about Granola has a numbered source. Checked {date}.',
   strongerTitle: 'Where Granola is stronger',
+  strongerLead: 'Lintel has no Windows or phone version.',
   choose: {
-    title: 'Which one to choose',
+    title: 'Which app to choose',
     themTitle: 'Choose Granola if',
-    them: [
-      'You also work on Windows or a phone.',
-      'Your team keeps notes in shared folders.',
-      'You want follow-up drafts to confirm.',
-    ],
+    them: ['You also work on Windows or a phone.', 'Your team keeps notes in shared folders.'],
     usTitle: 'Choose Lintel if',
     us: [
       'You want notes made on your Mac by default.',

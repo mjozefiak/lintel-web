@@ -31,16 +31,44 @@ export type CompetitorField =
   | 'account'
   | 'strength';
 
+/** Who a row of the table speaks for, as far as the two sources show: Lintel, neither, or the other app. */
+export type Standing = 'lintel' | 'same' | 'other';
+
 export type CompetitorFact = {
   id: string;
   competitor: CompetitorId;
   field: CompetitorField;
+  /** Required on a row, absent on a point of "Where X is stronger". It orders the table. */
+  standing?: Standing;
   value: { en: string; pl: string };
   /** The maker's own page that states the value. */
   sourceUrl: string;
   /** The day the page was read, ISO. */
   checkedOn: string;
 };
+
+export type CompareRow = Exclude<CompetitorField, 'strength' | 'launcher'>;
+
+/** The rows of a comparison table, the most telling first. `standing` orders them before this list does. */
+export const compareRows: readonly CompareRow[] = [
+  'processing',
+  'storage',
+  'account',
+  'price',
+  'licence',
+  'polish',
+  'dictation',
+  'actions',
+  'bot',
+  'audio',
+  'platforms',
+];
+
+/** Lintel's rows first, then the ties, then the rows of the other app. */
+const standings: readonly Standing[] = ['lintel', 'same', 'other'];
+
+/** A comparison page has at least one and at most this many points on where the other app is stronger. */
+export const maxStrengths = 3;
 
 /** A fact is due for a new reading after this many days (spec, Data Model). */
 export const reviewAfterDays = 90;
@@ -53,7 +81,7 @@ export const competitorForms: Partial<Record<CompetitorId, readonly string[]>> =
   granola: ['Granola', 'Granoli', 'Granolę', 'Granolą'],
 };
 
-const granola = (
+const granolaFact = (
   field: CompetitorField,
   key: string,
   sourceUrl: string,
@@ -68,109 +96,112 @@ const granola = (
   checkedOn: '2026-12-23',
 });
 
+/** A row of the table, with who it speaks for. */
+const row = (
+  field: CompareRow,
+  standing: Standing,
+  sourceUrl: string,
+  en: string,
+  pl: string,
+): CompetitorFact => ({ ...granolaFact(field, field, sourceUrl, en, pl), standing });
+
 const help = 'https://docs.granola.ai/help-center';
 const security = 'https://www.granola.ai/security';
 const pricing = 'https://www.granola.ai/pricing';
+const setup = `${help}/getting-started/setting-up-granola-for-the-first-time`;
 
 export const competitorFacts: readonly CompetitorFact[] = [
-  granola(
+  row(
     'processing',
-    'processing',
+    'lintel',
     security,
     'In the cloud, by outside transcription and model providers.',
     'W chmurze, u zewnętrznych dostawców transkrypcji i modeli.',
   ),
-  granola(
+  row(
     'storage',
-    'storage',
+    'lintel',
     `${help}/consent-security-privacy/security-privacy-data-faqs`,
-    'Servers in the US. Notes are also cached on your device.',
-    'Serwery w USA. Notatki są też w pamięci podręcznej urządzenia.',
+    'Encrypted on US servers, with a cache on your device.',
+    'Zaszyfrowane na serwerach w USA, z kopią podręczną na urządzeniu.',
   ),
-  granola(
-    'audio',
-    'audio',
-    security,
-    'Audio is not stored on Mac or Windows.',
-    'Dźwięk nie jest zapisywany na Macu ani w Windows.',
+  row(
+    'account',
+    'lintel',
+    `${help}/signing-in-and-connecting-your-calendar`,
+    'You need an account to sign in.',
+    'Trzeba mieć konto i się zalogować.',
   ),
-  granola(
-    'bot',
-    'bot',
-    `${help}/taking-notes/transcription`,
-    'No bot joins the call.',
-    'Do rozmowy nie dołącza bot.',
-  ),
-  granola(
-    'dictation',
-    'dictation',
-    `${help}/voice-typing/dictation-history-and-privacy`,
-    'Voice typing. Your audio goes to its providers.',
-    'Pisanie głosem. Twój dźwięk trafia do dostawców Granoli.',
-  ),
-  granola(
-    'platforms',
-    'platforms',
-    `${help}/getting-started/setting-up-granola-for-the-first-time`,
-    'macOS 14.2 or later, Windows, iPhone and Android.',
-    'macOS 14.2 lub nowszy, Windows, iPhone i Android.',
-  ),
-  granola(
+  row(
     'price',
-    'price',
+    'lintel',
     pricing,
     'Free plan with 30 days of history. Business: $14 per user monthly.',
     'Darmowy plan z historią z 30 dni. Business: 14 USD za osobę miesięcznie.',
   ),
-  granola(
+  row(
     'licence',
-    'licence',
+    'lintel',
     // Granola's own short link; it led to Granola-Platform-Terms-2025-12-19.pdf on 2026-12-23.
     'https://go.granola.ai/platform-tos-pdf',
     'A commercial service. Granola keeps the rights to it.',
     'Usługa komercyjna. Prawa do niej należą do Granoli.',
   ),
-  granola(
+  row(
     'polish',
-    'polish',
+    'lintel',
     `${help}/customising-granola/multi-language`,
     'Meetings: Polish is listed for iPhone and Android only.',
     'Spotkania: polski jest na liście tylko dla iPhone’a i Androida.',
   ),
-  granola(
-    'account',
-    'account',
-    `${help}/signing-in-and-connecting-your-calendar`,
-    'You need an account to sign in.',
-    'Trzeba mieć konto i się zalogować.',
+  row(
+    'dictation',
+    'lintel',
+    `${help}/voice-typing/dictation-history-and-privacy`,
+    'Voice typing. Your audio goes to its providers.',
+    'Pisanie głosem. Twój dźwięk trafia do dostawców Granoli.',
   ),
-  granola(
-    'strength',
-    'mobile',
-    pricing,
-    'Apps for iPhone, Android and Apple Watch, next to the desktop apps.',
-    'Obok aplikacji na komputer są też wersje na iPhone’a, Androida i Apple Watch.',
+  row(
+    'bot',
+    'same',
+    `${help}/taking-notes/transcription`,
+    'No bot joins the call.',
+    'Do rozmowy nie dołącza bot.',
   ),
-  granola(
-    'strength',
-    'follow-ups',
+  row(
+    'audio',
+    'same',
+    security,
+    'Audio is not stored on Mac or Windows.',
+    'Dźwięk nie jest zapisywany na Macu ani w Windows.',
+  ),
+  row(
+    'actions',
+    'same',
     `${help}/getting-more-from-your-notes/workflows-in-chat`,
     'It drafts emails, chat messages and calendar events. You confirm each.',
     'Przygotowuje e-maile, wiadomości na czat i wydarzenia. Ty je zatwierdzasz.',
   ),
-  granola(
+  row(
+    'platforms',
+    'other',
+    setup,
+    'macOS 14.2 or later, Windows, iPhone and Android.',
+    'macOS 14.2 lub nowszy, Windows, iPhone i Android.',
+  ),
+  granolaFact(
+    'strength',
+    'devices',
+    setup,
+    'Apps for Windows, iPhone and Android.',
+    'Aplikacje na Windows, iPhone’a i Androida.',
+  ),
+  granolaFact(
     'strength',
     'teams',
     pricing,
-    'Shared folders for your team. Paid plans connect CRM tools and more.',
-    'Wspólne foldery dla zespołu. Płatne plany łączą też z CRM i nie tylko.',
-  ),
-  granola(
-    'strength',
-    'audit',
-    security,
-    'Its security practices have a SOC 2 Type II audit.',
-    'Praktyki bezpieczeństwa przeszły audyt SOC 2 Type II.',
+    'Shared folders for your team.',
+    'Wspólne foldery dla zespołu.',
   ),
 ];
 
@@ -181,12 +212,15 @@ export function factProblems(facts: readonly CompetitorFact[]): string[] {
   const problems: string[] = [];
   const ids = new Set<string>();
   const rows = new Set<string>();
-  for (const { id, competitor, field, value, sourceUrl, checkedOn } of facts) {
+  for (const { id, competitor, field, standing, value, sourceUrl, checkedOn } of facts) {
     if (ids.has(id)) problems.push(`${id}: the id is used twice`);
     ids.add(id);
     const row = `${competitor} ${field}`;
     if (field !== 'strength' && rows.has(row)) problems.push(`${id}: a second ${field} fact`);
     rows.add(row);
+    if (field === 'strength' && standing) problems.push(`${id}: a point has no standing`);
+    if (field !== 'strength' && !standings.includes(standing!))
+      problems.push(`${id}: a row says who it speaks for`);
     if (!value.en.trim() || !value.pl.trim()) problems.push(`${id}: a language is missing`);
     if (URL.parse(sourceUrl)?.protocol !== 'https:')
       problems.push(`${id}: the source is not an https address`);
@@ -198,14 +232,15 @@ export function factProblems(facts: readonly CompetitorFact[]): string[] {
 
 /**
  * The facts of one comparison page. It throws, so the build fails, when a fact has no https source or
- * check date, and when there is no fact for "Where X is stronger", which every such page must have.
+ * check date, when a row does not say who it speaks for, and when the page has no point, or more than
+ * `maxStrengths`, on where the other app is stronger.
  */
 export function comparisonFacts(
   competitor: CompetitorId,
   facts: readonly CompetitorFact[] = competitorFacts,
 ): {
-  /** The fact for a row of the table. A row with no confirmed fact is not shown. */
-  row: (field: Exclude<CompetitorField, 'strength'>) => CompetitorFact | undefined;
+  /** The rows of the table in the order of the page. A row with no confirmed fact is not shown. */
+  rows: (CompetitorFact & { field: CompareRow })[];
   strengths: CompetitorFact[];
   /** The addresses in the order the page numbers them, each with the day it was read. */
   sources: { url: string; checkedOn: string }[];
@@ -214,19 +249,24 @@ export function comparisonFacts(
   const problems = factProblems(own);
   const strengths = own.filter((fact) => fact.field === 'strength');
   if (!strengths.length) problems.push(`${competitor}: no fact on where it is stronger`);
+  if (strengths.length > maxStrengths)
+    problems.push(`${competitor}: more than ${maxStrengths} points where it is stronger`);
   if (problems.length) throw new Error(`content/competitors.ts: ${problems.join('; ')}`);
+  const rows = compareRows
+    .flatMap((field) => own.filter((fact) => fact.field === field))
+    // A stable sort: within one standing the rows keep the order of `compareRows`.
+    .sort(
+      (a, b) => standings.indexOf(a.standing!) - standings.indexOf(b.standing!),
+    ) as (CompetitorFact & { field: CompareRow })[];
   const sources: { url: string; checkedOn: string }[] = [];
-  for (const { sourceUrl: url, checkedOn } of own) {
+  // The numbers rise as the reader meets them: down the table, then down the points.
+  for (const { sourceUrl: url, checkedOn } of [...rows, ...strengths]) {
     const source = sources.find((candidate) => candidate.url === url);
     if (!source) sources.push({ url, checkedOn });
     // The oldest reading of a page is the one the reader can rely on.
     else if (checkedOn < source.checkedOn) source.checkedOn = checkedOn;
   }
-  return {
-    row: (field) => own.find((candidate) => candidate.field === field),
-    strengths,
-    sources,
-  };
+  return { rows, strengths, sources };
 }
 
 /** The facts with the day each is due for a new reading, for the freshness check (R8). */

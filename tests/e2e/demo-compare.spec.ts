@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { competitorFacts } from '../../content/competitors';
-import { compareCopy, hubCopy, vsCopy, type CompareRow } from '../../content/copy';
+import { comparisonFacts } from '../../content/competitors';
+import { compareCopy, hubCopy, vsCopy } from '../../content/copy';
 import { publishedPages } from '../../content/pages';
 import { locales, type Locale } from '../../lib/i18n';
 import { pathFor } from '../../lib/seo';
@@ -9,7 +9,7 @@ import { testOwnPage } from '../support/own-page';
 // The comparison hub and the Granola page (step 4.1). They have no demo; the file name is what puts them in
 // the WebKit and Firefox pass (`playwright.config.ts`).
 
-const granola = competitorFacts.filter((fact) => fact.competitor === 'granola');
+const granola = comparisonFacts('granola');
 const comparisons = publishedPages.filter((page) => page.template === 'vs');
 
 /** These pages have no seat in their content: Hum is in the back-to-top button from the start. */
@@ -85,7 +85,22 @@ function granolaPage(locale: Locale) {
           nodes.map((node) => node.getAttribute('data-section')),
         ),
         // No "related" section: there is no other published comparison to name.
-      ).toEqual(['top', 'table', 'stronger', 'choose', 'faq', 'sources', 'download']);
+      ).toEqual(['top', 'why', 'table', 'choose', 'stronger', 'faq', 'sources', 'download']);
+    });
+
+    test('speaks for Lintel before the table', async ({ page }) => {
+      await page.goto(path);
+      const cards = page.locator('section[data-section="why"] li');
+      await expect(cards.locator('h3')).toHaveText(words.why.items.map(({ title }) => title));
+      await expect(cards.locator('p')).toHaveText(words.why.items.map(({ text }) => text));
+      // The line under the title is about Lintel and sends nobody to the other app.
+      await expect(page.locator('section[data-section="top"] .lead')).toHaveText(copy.answer);
+      expect(copy.answer).toMatch(/^Lintel (?!.*Granol)/);
+      // Lintel's list comes first in "Which one to choose".
+      await expect(page.locator('section[data-section="choose"] h3')).toHaveText([
+        copy.choose.usTitle,
+        copy.choose.themTitle,
+      ]);
     });
 
     test('shows each fact about the other app with its source and check day (R9)', async ({
@@ -93,10 +108,11 @@ function granolaPage(locale: Locale) {
     }) => {
       await page.goto(path);
       const rows = page.locator('section[data-section="table"] tbody tr');
-      const shown = granola.filter((fact) => fact.field !== 'strength');
-      await expect(rows).toHaveCount(shown.length);
-      for (const fact of shown) {
-        const { label, lintel } = words.table.rows[fact.field as CompareRow];
+      await expect(rows.locator('th')).toHaveText(
+        granola.rows.map(({ field }) => words.table.rows[field].label),
+      );
+      for (const fact of granola.rows) {
+        const { label, lintel } = words.table.rows[fact.field];
         const row = rows.filter({ has: page.getByRole('rowheader', { name: label, exact: true }) });
         await expect(row.locator('td').first(), fact.id).toHaveText(lintel);
         const cell = row.locator('td').nth(1);
@@ -108,9 +124,8 @@ function granolaPage(locale: Locale) {
         });
       }
       const points = page.locator('section[data-section="stronger"] li');
-      const strengths = granola.filter((fact) => fact.field === 'strength');
-      await expect(points).toHaveCount(strengths.length);
-      for (const [i, fact] of strengths.entries()) {
+      await expect(points).toHaveCount(granola.strengths.length);
+      for (const [i, fact] of granola.strengths.entries()) {
         await expect(points.nth(i)).toContainText(fact.value[locale]);
         const ref = await points.nth(i).locator('a.fact-ref').getAttribute('href');
         expect(await sourceOf(page, ref!), fact.id).toEqual({
@@ -143,12 +158,42 @@ function granolaPage(locale: Locale) {
       await box.evaluate((node) => node.scrollTo({ left: node.scrollWidth, behavior: 'instant' }));
       expect((await head.boundingBox())!.x).toBeCloseTo(before, 0);
       // The last source number of the row can be reached, and the page itself does not scroll sideways.
-      await expect(box.locator('a.fact-ref').first()).toBeInViewport({ ratio: 1 });
+      // The table is taller than the screen: scroll the page down to the number, never the box sideways.
+      const number = box.locator('a.fact-ref').first();
+      await number.evaluate((node) =>
+        window.scrollBy({
+          top: node.getBoundingClientRect().top - window.innerHeight / 2,
+          behavior: 'instant',
+        }),
+      );
+      await expect(number).toBeInViewport({ ratio: 1 });
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         ),
       ).toBe(0);
+    });
+
+    test('says outright on a phone that Lintel has no Windows or phone app', async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(path);
+      const cell = page
+        .locator('section[data-section="table"] tbody tr')
+        .filter({
+          has: page.getByRole('rowheader', { name: words.table.rows.platforms.label, exact: true }),
+        })
+        .locator('td')
+        .first();
+      // In Lintel's column, which the phone shows without scrolling the table: the cell ends inside the box.
+      await expect(cell).toContainText('Windows');
+      const box = page.locator('section[data-section="table"] .table-box');
+      expect(await box.evaluate((node) => node.scrollLeft)).toBe(0);
+      const [inner, outer] = [(await cell.boundingBox())!, (await box.boundingBox())!];
+      expect(inner.x).toBeGreaterThanOrEqual(outer.x);
+      expect(inner.x + inner.width).toBeLessThanOrEqual(outer.x + outer.width);
+      await expect(page.locator('section[data-section="stronger"] .lead')).toHaveText(
+        copy.strongerLead!,
+      );
     });
 
     test('describes Lintel alone in its structured data', async ({ page }) => {

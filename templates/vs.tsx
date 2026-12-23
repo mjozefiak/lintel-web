@@ -16,7 +16,7 @@ import { GroupedRows } from '@/components/ui/GroupedRows';
 import { ReleaseLine } from '@/components/ui/ReleaseLine';
 import { SectionHead } from '@/components/ui/SectionHead';
 import { comparisonFacts, competitorForms, type CompetitorId } from '@/content/competitors';
-import { answersFor, compareCopy, sharedCopy, vsCopy, type CompareRow } from '@/content/copy';
+import { answersFor, compareCopy, sharedCopy, vsCopy } from '@/content/copy';
 import { pageById, pagesOf, type PageId } from '@/content/pages';
 import { getMessages, type Locale } from '@/lib/i18n';
 import { comparisonGraph } from '@/lib/jsonld';
@@ -24,20 +24,6 @@ import { getRelease, megabytes } from '@/lib/release';
 import { pageMetadata, pathFor } from '@/lib/seo';
 import { siteUrl } from '@/lib/site';
 import { getClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
-
-/** The order of the rows. A row without a confirmed fact about the other app is left out. */
-const rowOrder: readonly CompareRow[] = [
-  'processing',
-  'storage',
-  'audio',
-  'bot',
-  'dictation',
-  'platforms',
-  'price',
-  'licence',
-  'polish',
-  'account',
-];
 
 /** How many other comparisons a page links to (spec: three to five). */
 const relatedLimit = 5;
@@ -98,12 +84,11 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
   // Throws, so the build fails, without a sourced point on where the other app is stronger.
   const facts = comparisonFacts(competitor);
   const number = (url: string) => facts.sources.findIndex((source) => source.url === url) + 1;
-  const rows = rowOrder.flatMap((field) => {
-    const fact = facts.row(field);
-    return fact
-      ? [{ ...words.table.rows[field], other: fact.value[locale], source: number(fact.sourceUrl) }]
-      : [];
-  });
+  const rows = facts.rows.map(({ field, value, sourceUrl }) => ({
+    ...words.table.rows[field],
+    other: value[locale],
+    source: number(sourceUrl),
+  }));
   const oldest = facts.sources.map(({ checkedOn }) => checkedOn).sort()[0]!;
   const answers = answersFor(locale, copy.faq);
   const [release, verification] = await Promise.all([getRelease(), getClaimEvidence()]);
@@ -137,6 +122,20 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
           </div>
         </section>
 
+        <section className="band" data-section="why" aria-labelledby="h-why">
+          <div className="wrap stack">
+            <SectionHead id="h-why" title={words.why.title} />
+            <ul className="feature-cards" aria-labelledby="h-why">
+              {words.why.items.map(({ title, text }) => (
+                <li key={title}>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
         <section className="band" data-section="table" aria-labelledby="h-table">
           <div className="wrap stack">
             <SectionHead id="h-table" title={words.table.title} />
@@ -150,29 +149,13 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
           </div>
         </section>
 
-        <section className="band" data-section="stronger" aria-labelledby="h-stronger">
-          <div className="wrap stack">
-            <SectionHead id="h-stronger" title={copy.strongerTitle} />
-            <ul className="feature-cards compare-grid" aria-labelledby="h-stronger">
-              {facts.strengths.map(({ id, value, sourceUrl }) => (
-                <li key={id}>
-                  <p>
-                    {value[locale]}{' '}
-                    <SourceRef number={number(sourceUrl)} label={words.table.source} />
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
         <section className="band" data-section="choose" aria-labelledby="h-choose">
           <div className="wrap stack">
             <SectionHead id="h-choose" title={copy.choose.title} />
             <div className="compare-choose">
               {[
-                { id: 'them', title: copy.choose.themTitle, items: copy.choose.them },
                 { id: 'us', title: copy.choose.usTitle, items: copy.choose.us },
+                { id: 'them', title: copy.choose.themTitle, items: copy.choose.them },
               ].map(({ id, title, items }) => (
                 <div key={id}>
                   <h3 id={`h-choose-${id}`}>{title}</h3>
@@ -184,6 +167,22 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section className="band" data-section="stronger" aria-labelledby="h-stronger">
+          <div className="wrap stack">
+            <SectionHead id="h-stronger" title={copy.strongerTitle} lead={copy.strongerLead} />
+            <ul className="feature-cards compare-grid" aria-labelledby="h-stronger">
+              {facts.strengths.map(({ id, value, sourceUrl }) => (
+                <li key={id}>
+                  <p>
+                    {value[locale]}{' '}
+                    <SourceRef number={number(sourceUrl)} label={words.table.source} />
+                  </p>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 

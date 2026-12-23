@@ -1,4 +1,4 @@
-import type { CompetitorField } from './competitors';
+import type { CompareRow } from './competitors';
 import type { Locale, PageId } from './pages';
 import { about as enAbout } from './en/about';
 import * as enAnswers from './en/answers';
@@ -89,7 +89,7 @@ export type Answer = {
 };
 
 /** A row of the comparison table that both apps can be read for: every field but `strength`. */
-export type CompareRow = Exclude<CompetitorField, 'strength' | 'actions' | 'launcher'>;
+export type { CompareRow };
 
 /** The words that the one-to-one comparisons share, with what Lintel says in each row (`compare`). */
 export type CompareCopy = {
@@ -100,6 +100,8 @@ export type CompareCopy = {
     source: string;
     rows: Record<CompareRow, { label: string; lintel: string }>;
   };
+  /** What speaks for Lintel, one card each, above the table of every comparison. */
+  why: { title: string; items: readonly { title: string; text: string }[] };
   sources: { title: string; checked: string };
   related: string;
   /** The name of the hub, on the link back to it. */
@@ -110,11 +112,13 @@ export type CompareCopy = {
 export type VsCopy = {
   meta: Summary;
   title: string;
-  /** Who should pick which. */
+  /** The line under the title. It speaks of Lintel alone; who should pick which is in `choose`. */
   answer: string;
   /** `{date}` is the oldest check of the facts in the table. */
   caption: string;
   strongerTitle: string;
+  /** What Lintel lacks, said outright above the points where the other app is stronger. */
+  strongerLead?: string;
   choose: {
     title: string;
     themTitle: string;

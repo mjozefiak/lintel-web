@@ -61,6 +61,12 @@
   text-align: left;
 }
 
+/* Lintel's column stands out from the other app's. */
+[data-section='table'] thead th:nth-child(2),
+[data-section='table'] tbody td:first-of-type {
+  background: var(--fill-default);
+}
+
 /* The first column is fixed and narrow on a phone: with less padding „Przetwarzanie” stays one word. */
 @media (max-width: 639px) {
   .table th:first-child {

@@ -542,6 +542,11 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
   ),
   ...ordinary(
     'Sentence-initial words and headings of the comparison pages (EN).',
+    'Anyone',
+    'By',
+    'Need',
+    'Prepares',
+    'Why',
     'Account',
     'After',
     'Audio',
@@ -566,6 +571,10 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
   ),
   ...ordinary(
     'Sentence-initial words and headings of the comparison pages (PL).',
+    'Dlaczego',
+    'Otwarty',
+    'Potrzebujesz',
+    'Używasz',
     'Alternatywy',
     'Cena',
     'Chcesz',

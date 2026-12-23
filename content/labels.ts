@@ -662,6 +662,8 @@ const labelGroups = [
       'pages.compare.table.rows.licence.label',
       'pages.compare.table.rows.polish.label',
       'pages.compare.table.rows.account.label',
+      'pages.compare.table.rows.actions.label',
+      'pages.compare.why.title',
       'pages.compare.sources.title',
       'pages.compare.sources.checked',
       'pages.compare.related',

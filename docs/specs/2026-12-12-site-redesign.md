@@ -656,6 +656,7 @@ export type CompetitorFact = {
     | 'licence'
     | 'polish'
     | 'strength';
+  standing?: 'lintel' | 'same' | 'other'; // required on a table row; it orders the rows
   value: { en: string; pl: string };
   sourceUrl: string; // https, the competitor's own page if possible
   checkedOn: string; // ISO date
@@ -897,11 +898,14 @@ How facts are collected and how often they are checked, then three lists: one-to
 
 ### One-to-one comparison
 
-1. "Lintel vs X" and the direct answer: who should pick which.
-2. A table: where audio is processed, bot, follow-ups and approval, dictation, launcher, platforms, price, licence, Polish. Each competitor cell has a numbered source.
-3. **Where X is stronger.** Required. The build fails if a `vs` page has no sourced `strength` fact.
-4. When to choose X. When to choose Lintel.
-5. FAQ, sources with dates, three to five related comparisons, download.
+The page speaks for Lintel first, with every statement still true, sourced and dated (owner decision of 2026-12-23).
+
+1. "Lintel vs X" and one line about Lintel alone. It never sends the reader to the other app; who should pick which is in point 4.
+2. **Why Lintel.** Short cards, one sentence each: on your Mac, no account, no bot, free, open source, Polish. The same on every page.
+3. A table: processing, where notes are kept, account, price, licence, Polish, dictation, follow-ups and approval, bot, meeting audio, devices. Each competitor cell has a numbered source. Each fact says who the row speaks for, as far as the sources show: Lintel's rows come first, then the ties, then the other app's. A platform that Lintel does not have is said in Lintel's cell.
+4. When to choose Lintel. When to choose X.
+5. **Where X is stronger.** Required, short: one to three sourced points. The build fails on a `vs` page with none or with more.
+6. FAQ, sources with dates, three to five related comparisons, download.
 
 A cell we could not verify says "Not stated" with the date. On a phone the table scrolls inside its own box, with the first column fixed.
 
