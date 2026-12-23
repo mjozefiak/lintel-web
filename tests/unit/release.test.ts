@@ -676,13 +676,13 @@ describe('helpers', () => {
   it('uses the verified beta for offline download data', () => {
     expect(fromSnapshot()).toEqual({
       repo: DEFAULT_APP_REPO,
-      version: '0.1.0-beta.1',
-      publishedAt: '2026-11-23T06:02:21Z',
-      dmgUrl: `https://github.com/${DEFAULT_APP_REPO}/releases/download/v0.1.0-beta.1/Lintel.dmg`,
-      dmgSizeBytes: 18_791_971,
+      version: '0.1.0-beta.2',
+      publishedAt: '2026-12-13T16:52:09Z',
+      dmgUrl: `https://github.com/${DEFAULT_APP_REPO}/releases/download/v0.1.0-beta.2/Lintel.dmg`,
+      dmgSizeBytes: 19_046_100,
       sha256: null,
       prerelease: true,
-      notesUrl: `https://github.com/${DEFAULT_APP_REPO}/releases/tag/v0.1.0-beta.1`,
+      notesUrl: `https://github.com/${DEFAULT_APP_REPO}/releases/tag/v0.1.0-beta.2`,
       source: 'snapshot',
     });
   });
