@@ -35,6 +35,8 @@ export type HomeCopy = {
   dictation: Section;
   notes: Section;
   models: Section;
+  /** The title and the link of the section with the demo of the Integrations page. */
+  integrations: { title: string; link: string };
   privacy: { title: string; items: readonly Titled[]; consent: string };
   launcher: { title: string; link: string };
   questions: { eyebrow: string; title: string };
@@ -106,6 +108,10 @@ export const home: HomeCopy = {
     title: 'Local until you choose otherwise.',
     text: 'Prefer a cloud model? It gets the text, never the audio.',
     link: 'See Models',
+  },
+  integrations: {
+    title: 'Follow-ups land where you work',
+    link: 'See integrations',
   },
   privacy: {
     title: 'Local first. Your call.',

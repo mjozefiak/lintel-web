@@ -17,6 +17,7 @@ export const SHEETS = [
   'logos',
   'catalog',
   'demo-models',
+  'demo-integrations',
 ];
 export const OUTPUT = fileURLToPath(new URL('../styles/home.bundle.css', import.meta.url));
 

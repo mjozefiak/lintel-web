@@ -65,6 +65,10 @@ export const home: HomeCopy = {
     text: 'Wolisz model w chmurze? Dostanie tekst, nigdy dźwięk.',
     link: 'Zobacz modele',
   },
+  integrations: {
+    title: 'Dalsze kroki trafiają tam, gdzie pracujesz',
+    link: 'Zobacz integracje',
+  },
   privacy: {
     title: 'Najpierw lokalnie. Decyzja jest Twoja.',
     items: [

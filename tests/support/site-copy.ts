@@ -94,7 +94,9 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
   );
   /** The pages with the demo of the Integrations page. */
   const demoPages = new Set(
-    locales.map((lang) => `${pathFor(lang, 'integrations').slice(1)}index.html`),
+    (['integrations', 'home'] as const).flatMap((id) =>
+      locales.map((lang) => `${pathFor(lang, id).slice(1)}index.html`),
+    ),
   );
   return (html: string, file: string, locale: Locale) => {
     const isNew = newPages.has(file);

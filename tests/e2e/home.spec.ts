@@ -16,6 +16,7 @@ const SECTIONS = [
   'dictation',
   'notes',
   'models',
+  'integrations',
   'privacy',
   'launcher',
   'faq',

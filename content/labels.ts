@@ -8,6 +8,7 @@ const labelGroups = [
       'pages.home.how.title',
       'pages.home.how.pill.open',
       'pages.home.how.pill.caption',
+      'pages.home.integrations.link',
       'pages.home.dictation.link',
       'pages.home.notes.link',
       'pages.home.models.link',

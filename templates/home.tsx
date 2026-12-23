@@ -5,6 +5,7 @@ import '@/styles/shell.css';
 import '@/styles/home.bundle.css';
 import { BandSlot } from '@/components/band/BandSlot';
 import { Dictation } from '@/components/demos/dictation';
+import { Integrations, integrationProducts } from '@/components/demos/integrations';
 import { HeroStory } from '@/components/demos/hero';
 import { Launcher } from '@/components/demos/launcher';
 import { Models } from '@/components/demos/models';
@@ -39,7 +40,7 @@ import { getMessages, type Locale } from '@/lib/i18n';
 import { homeGraph } from '@/lib/jsonld';
 import { getRelease, megabytes } from '@/lib/release';
 import { pageMetadata, pathFor } from '@/lib/seo';
-import { pendingKey } from '@/lib/soon';
+import { pendingClaims, pendingKey } from '@/lib/soon';
 import { siteUrl } from '@/lib/site';
 import { getClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
 
@@ -49,6 +50,7 @@ const NUMBERED = [
   'dictation',
   'notes',
   'models',
+  'integrations',
   'privacy',
   'launcher',
   'faq',
@@ -248,6 +250,32 @@ async function HomePage({ locale }: { locale: Locale }) {
             </div>
             <Models locale={locale} />
           </div>
+        </section>
+
+        <section
+          className="band"
+          id="integrations"
+          data-section="integrations"
+          aria-labelledby="h-integrations"
+        >
+          <div className="wrap home-int-head">
+            <SectionHead
+              id="h-integrations"
+              eyebrow={eyebrow('integrations', label('integrations'))}
+              sign={
+                <Soon
+                  locale={locale}
+                  claims={[
+                    ...pendingKey('pages.home.integrations.title'),
+                    ...pendingClaims(integrationProducts.map(({ id }) => id)),
+                  ]}
+                />
+              }
+              title={copy.integrations.title}
+            />
+            {more('integrations', copy.integrations.link)}
+          </div>
+          <Integrations locale={locale} level={3} />
         </section>
 
         <section className="band" id="privacy" data-section="privacy" aria-labelledby="h-privacy">

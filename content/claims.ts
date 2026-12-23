@@ -607,6 +607,7 @@ export const productClaims: readonly Claim[] = [
         .filter(({ description }) => description)
         .map(({ id }) => `pages.integrations.demo.about.${id}`),
       'pages.integrations.steps.0',
+      'pages.home.integrations.title',
     ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P1 and P2',
     status: 'shipped-at-launch',

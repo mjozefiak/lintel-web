@@ -181,6 +181,10 @@
 .home-anchor {
   display: block;
 }
+/* The section with the demo of the Integrations page: the strip runs from edge to edge under the title. */
+.home-int-head + .int-demo {
+  margin-top: var(--spacing-12);
+}
 @media (max-width: 959px) {
   .home-how {
     grid-template-columns: minmax(0, 1fr);
