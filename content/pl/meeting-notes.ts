@@ -7,7 +7,7 @@ export const meetingNotes = {
       'Zobacz przykładowe notatki ze spotkania i transkrypt. Nagrania zapisane przez Lintela są szyfrowane na dysku.',
   },
   title: 'Notatki ze spotkań',
-  answer: 'Co ustaliśmy na spotkaniu? Przejrzyj przykładowe notatki i transkrypt.',
+  answer: 'Co ustaliliśmy na spotkaniu? Przejrzyj przykładowe notatki i transkrypt.',
   steps: [
     { text: 'Otwórz zakładkę „Transkrypt”.' },
     { text: 'Przeczytaj, co padło na spotkaniu.' },
