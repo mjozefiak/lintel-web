@@ -25,7 +25,7 @@ export const meetingActions = {
   faq: ['meeting-notes-encrypted', 'meeting-recording-encrypted', 'mac', 'free'],
   demo: {
     caption:
-      'Spotkanie w Lintelu: na bieżąco pojawia się transkrypt, powstają notatki, a trzy dalsze kroki pojawiają się jako karty (mail, zaproszenie w kalendarzu i ticket w Jirze). Każda czeka na kliknięcie.',
+      'Spotkanie w Lintelu: na bieżąco pojawia się transkrypt, powstają notatki, a trzy dalsze kroki czekają na kartach (mail, zaproszenie w kalendarzu i zgłoszenie w Jirze). Każda wymaga kliknięcia.',
     title: 'Planowanie sprintu: Harbor',
     statusRecording: 'Nagrywanie · 30 min',
     statusWriting: 'Piszę notatki…',
