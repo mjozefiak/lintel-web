@@ -136,10 +136,16 @@ test.describe('built output', () => {
       if (page === legal.en || page === legal.pl) expect(types).toEqual(['BreadcrumbList']);
       else if (/\/(about|o-lintelu)\/$/.test(page))
         expect(types).toEqual(['BreadcrumbList', 'Organization']);
-      else if (newPages.some(({ en, pl }) => page === en || page === pl))
+      else if (newPages.some(({ en, pl }) => page === en || page === pl)) {
+        // The Download page also names the application, when the build has a release from GitHub.
+        const download = newPages.find((row) => row.page === 'download');
+        const rest =
+          page === download?.en || page === download?.pl
+            ? types.filter((type) => type !== 'SoftwareApplication')
+            : types;
         // FAQPage only with a verified answer, which a build without the release data does not have.
-        expect([['BreadcrumbList'], ['BreadcrumbList', 'FAQPage']]).toContainEqual(types);
-      else {
+        expect([['BreadcrumbList'], ['BreadcrumbList', 'FAQPage']]).toContainEqual(rest);
+      } else {
         const home = ['Organization', 'WebSite', 'SoftwareApplication', 'BreadcrumbList'];
         // FAQPage only with a verified answer, which a build without the release data does not have.
         expect([home, [...home.slice(0, 3), 'FAQPage', 'BreadcrumbList']]).toContainEqual(types);

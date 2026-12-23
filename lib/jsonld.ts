@@ -245,6 +245,54 @@ export function aboutGraph(args: {
   };
 }
 
+/**
+ * The graph of the Download page: that of `pageGraph`, and `SoftwareApplication` with the version and the
+ * file size. Without a release from GitHub there is no version to name, so there is no application either.
+ */
+export function downloadGraph(args: {
+  site: string;
+  locale: Locale;
+  messages: Messages;
+  release: ReleaseInfo;
+  /** The size of the file as the page shows it, for example `18 MB`. */
+  fileSize: string;
+  answers: readonly Answer[];
+  verification?: EvidenceContext;
+  claims?: readonly Claim[];
+}): Graph {
+  const { site, locale, messages, release, answers, verification, claims = productClaims } = args;
+  const graph = pageGraph({
+    site,
+    locale,
+    page: 'download',
+    home: messages.nav.brand,
+    answers,
+    verification,
+    claims,
+  });
+  if (release.source !== 'github') return graph;
+  const url = `${site}${pathFor(locale, 'download')}`;
+  return {
+    ...graph,
+    '@graph': [
+      ...graph['@graph'],
+      {
+        '@type': 'SoftwareApplication',
+        '@id': `${url}#software`,
+        name: messages.nav.brand,
+        url,
+        applicationCategory: 'BusinessApplication',
+        ...(allowedInStructuredData('discovery.operatingSystem', undefined, verification, claims)
+          ? { operatingSystem: messages.discovery.operatingSystem }
+          : {}),
+        softwareVersion: release.version,
+        fileSize: args.fileSize,
+        downloadUrl: release.dmgUrl,
+      },
+    ],
+  };
+}
+
 export function legalBreadcrumbs(args: {
   site: string;
   locale: Locale;
