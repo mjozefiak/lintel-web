@@ -20,6 +20,7 @@
     "lhci": "node scripts/lhci.mjs",
     "assets": "node scripts/assets.mjs",
     "tokens": "node scripts/tokens.mjs",
+    "home-css": "node scripts/home-css.mjs",
     "logos": "node scripts/logos.mjs",
     "size": "node scripts/size.mjs --check"
   },

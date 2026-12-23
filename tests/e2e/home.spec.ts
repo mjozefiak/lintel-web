@@ -298,6 +298,46 @@ for (const locale of locales) {
       expect(covered).toEqual([]);
     });
 
+    for (const javaScriptEnabled of [true, false]) {
+      // What no release has yet is said on the first screen, on the window that shows it.
+      test(`shows the sign of the demo on the first screen, ${javaScriptEnabled ? 'with' : 'without'} JavaScript`, async ({
+        browser,
+        isMobile,
+      }) => {
+        const context = await browser.newContext({
+          javaScriptEnabled,
+          // The height of a small phone with the bars of its browser.
+          viewport: isMobile ? { width: 390, height: 664 } : { width: 1440, height: 800 },
+        });
+        const page = await context.newPage();
+        await page.goto(`/${locale}/`);
+        await page.waitForLoadState('networkidle');
+        const sign = page.locator('.hero-story > .soon');
+        await expect(sign).toBeInViewport({ ratio: 1 });
+        await expect(sign).toHaveText(
+          locale === 'en' ? 'Follow-ups: coming soon' : 'Dalsze kroki: wkrótce',
+        );
+        // Nothing lies over it, Hum neither: its ends and its middle are its own.
+        const covered = await sign.evaluate((node) => {
+          const { left, right, top, bottom } = node.getBoundingClientRect();
+          const y = (top + bottom) / 2;
+          return [left + 8, (left + right) / 2, right - 8].filter(
+            (x) => !node.contains(document.elementFromPoint(x, y)),
+          );
+        });
+        expect(covered).toEqual([]);
+        const hum = await page
+          .locator('.hero-story ~ .hum-seat, .home-stage > .hum-seat')
+          .boundingBox();
+        const box = (await sign.boundingBox())!;
+        expect(
+          hum!.x >= box.x + box.width || hum!.x + hum!.width <= box.x,
+          'Hum beside the sign',
+        ).toBe(true);
+        await context.close();
+      });
+    }
+
     test('is complete without JavaScript', async ({ browser }) => {
       const context = await browser.newContext({ javaScriptEnabled: false });
       const page = await context.newPage();

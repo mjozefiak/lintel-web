@@ -111,12 +111,12 @@ export const descriptions: Partial<Record<NavId, { text: Text; claims?: readonly
       en: 'On this Mac, your own account or your endpoint',
       pl: 'Na tym Macu, przez Twoje konto albo własny endpoint',
     },
-    claims: ['writer-choice'],
+    claims: ['writer-choice', 'writer-own-endpoint'],
   },
   integrations: {
     text: {
       en: 'Calendars, mail, tickets, CRM and automations',
-      pl: 'Kalendarze, poczta, tickety, CRM i automatyzacje',
+      pl: 'Kalendarze, poczta, zgłoszenia, CRM i automatyzacje',
     },
     claims: ['actions-prepare'],
   },
@@ -221,6 +221,9 @@ export const footer: readonly (Column & { id: string })[] = [
   },
 ];
 
+/** The claims that the line under the logo in the footer rests on, beyond the released features. */
+export const brandClaims: readonly string[] = ['actions-prepare'];
+
 /** Other text of the header, the menus and the footer. */
 export const shellText = {
   ...controlText,
@@ -229,6 +232,12 @@ export const shellText = {
   menu: { en: 'Menu', pl: 'Menu' },
   menuOpen: { en: 'Open menu', pl: 'Otwórz menu' },
   menuClose: { en: 'Close menu', pl: 'Zamknij menu' },
+  /** The sign beside what no release has yet; `components/ui/Soon.tsx`. */
+  soon: { en: 'Coming soon', pl: 'Wkrótce' },
+  /** What the sign is about, where the text around it names released things too. */
+  soonFollowUps: { en: 'Follow-ups', pl: 'Dalsze kroki' },
+  soonApiKeys: { en: 'API keys', pl: 'Klucze API' },
+  soonOwnEndpoint: { en: 'Your endpoint', pl: 'Własny endpoint' },
   fbrand: {
     en: 'Meeting notes, follow-ups, dictation and a launcher, in one native Mac app.',
     pl: 'Notatki ze spotkań, dalsze kroki, dyktowanie i launcher w jednej natywnej aplikacji na Maca.',

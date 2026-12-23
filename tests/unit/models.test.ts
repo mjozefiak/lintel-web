@@ -25,12 +25,22 @@ describe('the model picker', () => {
   });
 
   it('shows the model itself, your endpoint for a provider reached through it, and nothing for a coming one', () => {
-    const picks = Object.fromEntries(modelProducts.map((product) => [product.id, pickOf(product)]));
+    // As it will be once a release has every route.
+    const picks = Object.fromEntries(
+      modelProducts.map((product) => [product.id, pickOf({ ...product, notInRelease: undefined })]),
+    );
     expect(picks['writer-llama-cpp']).toBe('writer-llama-cpp');
     expect(picks['writer-claude']).toBe('writer-claude');
     expect(picks['writer-chatgpt']).toBe('endpoint');
     expect(picks['writer-endpoint']).toBe('endpoint');
     expect(picks['writer-mlx']).toBeNull();
+  });
+
+  it('offers no choice that the released app does not have', () => {
+    expect(modelProducts.filter((product) => pickOf(product)).map(({ id }) => id)).toEqual([
+      'writer-llama-cpp',
+      'writer-claude',
+    ]);
   });
 
   it.each(locales)('is served in its final state: the built-in model, chosen (%s)', (locale) => {

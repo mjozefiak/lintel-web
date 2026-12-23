@@ -159,8 +159,6 @@ const labelGroups = [
     paths: [
       'pages.models.demo.legend',
       'pages.models.demo.groups.mac.title',
-      'pages.models.demo.groups.acc.title',
-      'pages.models.demo.groups.own.title',
       'pages.models.demo.window',
       'pages.models.demo.notesLabel',
       'pages.models.demo.tidyLabel',

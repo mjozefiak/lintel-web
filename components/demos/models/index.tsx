@@ -1,13 +1,13 @@
-import '@/styles/logos.css';
-import '@/styles/catalog.css';
-import '@/styles/demo-models.css';
 import { CatalogItem } from '@/components/ui/CatalogItem';
 import { GlobeIcon, LockIcon, ProcessorIcon, UpDownIcon } from '@/components/ui/icons';
 import { LogoSprite } from '@/components/ui/Logo';
+import { Soon } from '@/components/ui/Soon';
 import { catalog, catalogBadge, catalogClaim, type CatalogProduct } from '@/content/catalog';
 import { models as en } from '@/content/en/models';
 import { models as pl } from '@/content/pl/models';
+import { shellText } from '@/content/nav';
 import type { Locale } from '@/lib/i18n';
+import { pendingKey } from '@/lib/soon';
 import { ModelsIsland } from './Island';
 
 const copy = { en: en.demo, pl: pl.demo };
@@ -31,6 +31,23 @@ export function pickOf(product: CatalogProduct): string | null {
   const route = catalogBadge(product, catalogClaim(product).status);
   if (route === 'coming') return null;
   return route === 'endpoint' || product.group === 'own' ? 'endpoint' : product.id;
+}
+
+/** The sign of a group of the picker: its title or its note says something that no release does yet. */
+export function GroupSoon({
+  locale,
+  group,
+}: {
+  locale: Locale;
+  group: (typeof modelGroups)[number];
+}) {
+  const claims = pendingKey(
+    `pages.models.demo.groups.${group}.title`,
+    `pages.models.demo.groups.${group}.note`,
+  );
+  // The account group has Claude, so there the sign names the part that is missing.
+  const about = claims.includes('writer-api-key') ? shellText.soonApiKeys[locale] : undefined;
+  return <Soon locale={locale} claims={claims} about={about} />;
 }
 
 function ModelCard({
@@ -91,6 +108,7 @@ export function Models({ locale }: { locale: Locale }) {
             <div className="models-group-head">
               <h3 id={`models-${group}`}>{text.groups[group].title}</h3>
               <p>{text.groups[group].note}</p>
+              <GroupSoon locale={locale} group={group} />
             </div>
             <ul aria-labelledby={`models-${group}`}>
               {modelProducts

@@ -18,7 +18,10 @@ export const home: HomeCopy = {
         text: 'Włącz nagrywanie sam albo za podpowiedzią Lintela.',
       },
       { title: 'Pisze notatki', text: 'Tematy, decyzje i zadania. Widać, kto co powiedział.' },
-      { title: 'Przygotowuje dalsze kroki', text: 'Mail, zaproszenie i ticket jako gotowe karty.' },
+      {
+        title: 'Przygotowuje dalsze kroki',
+        text: 'Mail, zaproszenie i zgłoszenie jako gotowe karty.',
+      },
       {
         title: 'Ty zatwierdzasz',
         text: 'Sprawdź kartę, zmień, co chcesz, i kliknij. Bez tego nic nie zostanie wysłane, umówione ani założone.',

@@ -13,6 +13,7 @@ import { exportCopyIssues } from '../support/site-copy';
 
 const css = readFileSync(STYLES, 'utf8');
 const catalogCss = readFileSync(new URL('../../styles/catalog.css', import.meta.url), 'utf8');
+const baseCss = readFileSync(new URL('../../styles/base.css', import.meta.url), 'utf8');
 const tokens = readFileSync(new URL('../../styles/tokens.css', import.meta.url), 'utf8');
 const requested = catalog.flatMap(({ logo }) => (logo ? [{ slug: logo[0] }] : []));
 
@@ -148,12 +149,19 @@ describe('v7 catalogue items', () => {
     ]) {
       const badges = new Set();
       for (const product of catalog) {
-        const html = renderToStaticMarkup(h(CatalogItem, { product, locale }));
+        // The five routes, as each entry will show once a release has it.
+        const { notInRelease, ...released } = product;
+        const html = renderToStaticMarkup(h(CatalogItem, { product: released, locale }));
         const name = locale === 'pl' ? (product.polishName ?? product.name) : product.name;
         // The badge right after the name, with no element between: what the name audit reads.
-        expect(html).toContain(
-          `${name}<span class="catalog-badge" data-route="${product.route}">${labels[product.route]}</span>`,
-        );
+        const badge = (route: typeof product.route) =>
+          `${name}<span class="catalog-badge" data-route="${route}">${labels[route]}</span>`;
+        expect(html).toContain(badge(product.route));
+        // Until then it says "coming", whatever its route is.
+        if (notInRelease)
+          expect(renderToStaticMarkup(h(CatalogItem, { product, locale }))).toContain(
+            badge('coming'),
+          );
         expect(html).not.toMatch(/\sstyle\s*=/i);
         if (!product.logo) expect(html).not.toContain('<svg');
         badges.add(product.route);
@@ -179,7 +187,9 @@ describe('v7 catalogue items', () => {
   });
 
   it('uses badge tokens with at least 4.5:1 contrast on the page and card in each theme', () => {
-    const badgeText = [...catalogCss.matchAll(/color: var\(--([\w-]+)\)/g)].map(
+    // The badge and the "Coming soon" sign share one rule in base.css; "coming" has its own colour.
+    const sign = /\.soon,\n\.catalog-item \.catalog-badge \{[^}]*\}/.exec(baseCss)![0];
+    const badgeText = [...(sign + catalogCss).matchAll(/color: var\(--([\w-]+)\)/g)].map(
       ([, token]) => token,
     );
     expect(badgeText).toEqual(['accent-text', 'text-secondary']);

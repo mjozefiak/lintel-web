@@ -12,17 +12,6 @@
   display: contents;
 }
 
-.catalog-item .catalog-badge {
-  display: inline-block;
-  padding: var(--spacing-0-5) var(--spacing-2);
-  border: var(--border-width-hairline) solid currentColor;
-  border-radius: var(--radius-capsule);
-  color: var(--accent-text);
-  font-size: var(--typography-style-label-font-size);
-  font-weight: var(--typography-font-weight-semibold);
-  line-height: var(--typography-style-label-line-height);
-}
-
 .catalog-item .catalog-badge[data-route='coming'] {
   color: var(--text-secondary);
 }

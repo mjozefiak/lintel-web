@@ -3,6 +3,7 @@ import type { EvidenceContext } from '@/content/evidence';
 import { shippedCatalogNames } from '@/content/claims';
 import { publishedPages } from '@/content/pages';
 import { getMessages, locales } from '@/lib/i18n';
+import { pendingKey } from '@/lib/soon';
 import { languageAlternates, pathFor } from '@/lib/seo';
 import { isLive, siteUrl } from '@/lib/site';
 
@@ -36,7 +37,8 @@ export function llmsText(site: string, verification?: EvidenceContext): string {
     lines.push('', `## ${discovery.supportedProducts}`, '', ...names.map((name) => `- ${name}`));
   for (const locale of locales) {
     lines.push('', `## ${getMessages(locale).discovery.language}`, '');
-    for (const page of publishedPages) {
+    // A page whose feature no release has is left out: the manifest says what Lintel does.
+    for (const page of publishedPages.filter(({ id }) => !pendingKey(`pages.${id}.title`).length)) {
       lines.push(`- [${page.label[locale]}](${site}${pathFor(locale, page.id)})`);
     }
   }

@@ -2,21 +2,9 @@
    The window has one size in every state; the story changes a highlight only. With JavaScript (the head
    script sets data-motion on <html>) the two panes share one grid cell and the selected tab decides which
    one shows. Without JavaScript the panes follow one another in the window, so both stay readable. */
-.notes {
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-}
 .notes-win {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  border: var(--border-hairline);
-  border-radius: var(--radius-xl);
-  background: var(--surface-window);
-  box-shadow: var(--shadow-mock);
-  font-size: var(--typography-mock-row-font-size);
-  line-height: var(--typography-style-callout-line-height);
 }
 :root[data-motion] .notes-win {
   height: 560px;
@@ -37,17 +25,8 @@
   background: var(--surface-sidebar);
 }
 .notes-dots {
-  display: flex;
-  gap: var(--spacing-2);
   height: calc(var(--spacing-3) + var(--spacing-1));
   margin: 0 0 var(--spacing-2) var(--spacing-1);
-}
-.notes-dots i {
-  width: var(--spacing-3);
-  height: var(--spacing-3);
-  border: var(--border-hairline);
-  border-radius: var(--radius-capsule);
-  background: var(--fill-default);
 }
 .notes-list-title {
   padding: 0 var(--spacing-1) var(--spacing-2);

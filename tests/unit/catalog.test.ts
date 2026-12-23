@@ -10,6 +10,7 @@ import {
   catalogClaim,
   catalogDiscoveryNames,
   routes,
+  type CatalogProduct,
 } from '@/content/catalog';
 import { claims, shippedCatalogNames, type Claim } from '@/content/claims';
 import * as demos from '@/content/demos';
@@ -26,6 +27,9 @@ import { unknownNames } from '../support/copy-rules';
 import { copy, translatedCopy } from '../support/discovery-copy';
 import { exportCopyIssues, visibleNameMatcher } from '../support/site-copy';
 import { testProof, verification } from './evidence-fixture';
+
+/** The entry as it will be once a release has it. */
+const released = (entry: CatalogProduct): CatalogProduct => ({ ...entry, notInRelease: undefined });
 
 it('gives each launch-scope name one catalogue claim, route and native stage', () => {
   const scope = readFileSync('docs/redesign/APP-LAUNCH-SCOPE.md', 'utf8')
@@ -78,7 +82,8 @@ it('labels and derives Gmail and Google Calendar claims from their active route'
     native: { status: 'shipped', verifiedIn: testProof },
   } as const;
   for (const name of ['Gmail', 'Google Calendar']) {
-    const native = catalog.find((entry) => entry.name === name)!;
+    // The routes are what is tested here; what the release lacks is in tests/unit/coming-soon.test.ts.
+    const native = released(catalog.find((entry) => entry.name === name)!);
     const product = { ...native, route: 'zapier' } as const;
     expect(findRouteFact(routeFacts, product.id, 'zapier')).toBeDefined();
     expect(catalogClaim({ ...native, route: 'native' }).status).toBe('shipped-at-launch');
@@ -94,7 +99,7 @@ it('labels and derives Gmail and Google Calendar claims from their active route'
 });
 
 it('ships each endpoint provider only with its own tagged run once the route ships', () => {
-  const shippedRoute = catalog.map((entry) =>
+  const shippedRoute = catalog.map(released).map((entry) =>
     entry.id === 'writer-endpoint'
       ? {
           ...entry,
@@ -102,7 +107,7 @@ it('ships each endpoint provider only with its own tagged run once the route shi
         }
       : entry,
   );
-  const providers = catalog.filter(({ route }) => route === 'endpoint');
+  const providers = catalog.filter(({ route }) => route === 'endpoint').map(released);
   for (const product of providers) {
     const fact = findRouteFact(routeFacts, product.id, 'endpoint')!;
     const verifiedIn = testProof;
@@ -744,6 +749,8 @@ describe('Models page', () => {
     expect(coming.length).toBeGreaterThan(0);
     expect(shippedCatalogNames(coming, verification)).toEqual([]);
     for (const product of names)
-      expect(pickOf(product) === null, product.name).toBe(product.route === 'coming');
+      expect(pickOf(product) === null, product.name).toBe(
+        product.route === 'coming' || Boolean(product.notInRelease),
+      );
   });
 });

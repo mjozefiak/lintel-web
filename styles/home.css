@@ -1,5 +1,6 @@
 /* The home page (templates/home.tsx) on top of styles/feature.css and styles/steps.css. The demos have
-   files of their own. Ported from docs/redesign/prototypes/v7/src/style.css. */
+   files of their own. Ported from docs/redesign/prototypes/v7/src/style.css. The page takes all of
+   these in as one file, styles/home.bundle.css (`pnpm home-css` after a change). */
 .home-hero {
   padding-top: var(--spacing-16);
 }
@@ -95,11 +96,10 @@
   .home-actions .btn-secondary {
     display: none;
   }
+  /* At the right of the window: the sign of the demo is at its left. */
   .home-stage > .hum-seat {
     top: -62px;
-    left: 50%;
-    right: auto;
-    margin-left: -40px;
+    right: var(--spacing-2);
     width: 80px;
     height: 80px;
   }

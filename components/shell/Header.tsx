@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
 import { DownloadButton } from '@/components/ui/Button';
 import * as icons from '@/components/ui/icons';
+import { Soon } from '@/components/ui/Soon';
 import { descriptions, shellText, type MenuGroup, type NavId } from '@/content/nav';
 import type { PageId } from '@/content/pages';
 import { getMessages, type Locale } from '@/lib/i18n';
 import { navItem, visibleDirect, visibleMenu } from '@/lib/nav';
+import { pendingClaims } from '@/lib/soon';
 import { Brand } from './Brand';
 import { LanguageLink } from './LanguageLink';
 import { MegaMenu } from './MegaMenu';
@@ -50,6 +52,11 @@ function MenuLink({
 /** An entry of a panel: its name, with the icon and the line that the copy deck gives it. */
 function PanelLink({ id, ...place }: Place & { id: NavId }) {
   const description = descriptions[id]?.text[place.locale];
+  const claims = pendingClaims(descriptions[id]?.claims ?? []);
+  // The line about models names released ways to write notes too, so the sign says which one is not.
+  const about = claims.includes('writer-own-endpoint')
+    ? shellText.soonOwnEndpoint[place.locale]
+    : undefined;
   const Icon = ICONS[id];
   if (!description) return <MenuLink {...place} id={id} className="mi" />;
   return (
@@ -62,6 +69,7 @@ function PanelLink({ id, ...place }: Place & { id: NavId }) {
       <span className="mi-text">
         <span className="mi-name">{navItem(place.locale, id).label}</span>
         <span className="mi-hint">{description}</span>
+        <Soon locale={place.locale} claims={claims} about={about} />
       </span>
       {Icon ? null : <icons.RightIcon />}
     </MenuLink>

@@ -162,7 +162,7 @@ export const home: readonly Answer[] = [
   {
     id: 'home-actions',
     question: 'Jakie dalsze kroki przygotuje Lintel?',
-    answer: 'Mail, zaproszenie i ticket.',
+    answer: 'Mail, zaproszenie i zgłoszenie.',
     faq: true,
     claims: ['actions-prepare'],
   },

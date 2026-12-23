@@ -1,10 +1,7 @@
 import type { Metadata } from 'next';
 import '@/styles/base.css';
 import '@/styles/shell.css';
-import '@/styles/hum.css';
-import '@/styles/steps.css';
-import '@/styles/feature.css';
-import '@/styles/home.css';
+import '@/styles/home.bundle.css';
 import { BandSlot } from '@/components/band/BandSlot';
 import { Dictation } from '@/components/demos/dictation';
 import { HeroStory } from '@/components/demos/hero';
@@ -21,6 +18,7 @@ import { Faq } from '@/components/ui/Faq';
 import { HeroHum } from '@/components/ui/HeroHum';
 import { ReleaseLine } from '@/components/ui/ReleaseLine';
 import { SectionHead } from '@/components/ui/SectionHead';
+import { Soon, withSoon } from '@/components/ui/Soon';
 import { StepRail } from '@/components/ui/StepRail';
 import { answersFor, featureCopy, homeCopy, sharedCopy } from '@/content/copy';
 import { pageById, type PageId } from '@/content/pages';
@@ -28,6 +26,7 @@ import { getMessages, type Locale } from '@/lib/i18n';
 import { homeGraph } from '@/lib/jsonld';
 import { getRelease, megabytes } from '@/lib/release';
 import { pageMetadata, pathFor } from '@/lib/seo';
+import { pendingKey } from '@/lib/soon';
 import { siteUrl } from '@/lib/site';
 import { getClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
 
@@ -76,6 +75,10 @@ async function HomePage({ locale }: { locale: Locale }) {
   const eyebrow = (section: (typeof NUMBERED)[number], name: string) =>
     `${String(NUMBERED.indexOf(section) + 1).padStart(2, '0')} / ${name}`;
   const download = <DownloadButton href={release.dmgUrl} label={shared.download} />;
+  const steps = copy.how.steps.map((step, index) => {
+    const claims = pendingKey(`pages.home.how.steps.${index}`);
+    return { ...step, extra: claims.length ? <Soon locale={locale} claims={claims} /> : undefined };
+  });
   const date = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pl-PL', {
     dateStyle: 'long',
     timeZone: 'UTC',
@@ -140,7 +143,7 @@ async function HomePage({ locale }: { locale: Locale }) {
           <span className="home-anchor" id="features" />
           <div className="wrap feature-split">
             <SectionHead id="h-how" eyebrow={eyebrow('how', shared.how)} title={copy.how.title} />
-            <StepRail steps={copy.how.steps} labelledBy="h-how" />
+            <StepRail steps={steps} labelledBy="h-how" />
           </div>
         </section>
 
@@ -206,10 +209,11 @@ async function HomePage({ locale }: { locale: Locale }) {
               {pageById('privacy').published ? more('privacy', label('privacy')) : null}
             </div>
             <ul className="feature-cards home-cards" aria-labelledby="h-privacy">
-              {copy.privacy.items.map(({ title, text }) => (
+              {copy.privacy.items.map(({ title, text }, index) => (
                 <li className="rv-s" key={text}>
                   <h3>{title}</h3>
                   <p>{text}</p>
+                  <Soon locale={locale} claims={pendingKey(`pages.home.privacy.items.${index}`)} />
                 </li>
               ))}
             </ul>
@@ -243,7 +247,7 @@ async function HomePage({ locale }: { locale: Locale }) {
               eyebrow={eyebrow('faq', copy.questions.eyebrow)}
               title={copy.questions.title}
             />
-            <Faq items={answers} />
+            <Faq items={withSoon(locale, answers)} />
           </div>
         </section>
 

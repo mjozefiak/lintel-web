@@ -1,5 +1,5 @@
 // @ts-expect-error TS5097: The plain Node launch gate resolves this TypeScript file by extension.
-import { catalog, catalogClaim, type CatalogRoute } from './catalog.ts';
+import { catalog, catalogClaim, CHECKED_RELEASE, type CatalogRoute } from './catalog.ts';
 
 // @ts-expect-error TS5097: The plain Node launch gate resolves this TypeScript file by extension.
 import { verifyEvidence, type EvidenceContext } from './evidence.ts';
@@ -27,9 +27,18 @@ export type Claim = {
   source: string;
   status: ClaimStatus;
   note?: string;
+  /**
+   * The published app release that was read and did not have this. While it is set, every section that
+   * shows one of these texts carries the "Coming soon" sign (`components/ui/Soon.tsx`), and the text stays
+   * out of JSON-LD and `llms.txt`. It says nothing about verification: `status`, `verifiedIn` and `source`
+   * do not depend on it. Delete it when a release has the feature, and the sign goes everywhere.
+   */
+  notInRelease?: string;
   /** FAQ indexes the claim covers when it has the `faq.items` key; required to cover a FAQ item. */
   items?: readonly number[];
 };
+
+const ownEndpoint = catalog.find(({ id }) => id === 'writer-endpoint');
 
 export const productClaims: readonly Claim[] = [
   {
@@ -563,6 +572,7 @@ export const productClaims: readonly Claim[] = [
     ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P1 and P2',
     status: 'shipped-at-launch',
+    notInRelease: CHECKED_RELEASE,
   },
   {
     id: 'actions-evidence',
@@ -576,6 +586,7 @@ export const productClaims: readonly Claim[] = [
     ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P2',
     status: 'shipped-at-launch',
+    notInRelease: CHECKED_RELEASE,
   },
   {
     id: 'actions-approve',
@@ -592,12 +603,14 @@ export const productClaims: readonly Claim[] = [
     ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P3',
     status: 'shipped-at-launch',
+    notInRelease: CHECKED_RELEASE,
   },
   {
     id: 'actions-undo',
     keys: ['pages.meeting-actions.demo.undo'],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P3',
     status: 'shipped-at-launch',
+    notInRelease: CHECKED_RELEASE,
   },
   {
     id: 'writer-choice',
@@ -615,6 +628,27 @@ export const productClaims: readonly Claim[] = [
     ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, F9',
     status: 'shipped-at-launch',
+  },
+  // The parts of the model picker that the release does not have, apart from `writer-choice`, whose
+  // built-in model and Claude it does have.
+  {
+    id: 'writer-own-endpoint',
+    keys: [
+      'pages.models.demo.groups.own.title',
+      'pages.models.demo.groups.own.note',
+      'pages.models.demo.where.own',
+    ],
+    source: 'docs/redesign/APP-LAUNCH-SCOPE.md, F8 and F9 (OpenAI-compatible endpoint)',
+    status: 'shipped-at-launch',
+    // The mark of the catalogue entry: the group of the picker and its card lose the sign together.
+    ...(ownEndpoint?.notInRelease ? { notInRelease: ownEndpoint.notInRelease } : {}),
+  },
+  {
+    id: 'writer-api-key',
+    keys: ['pages.models.demo.groups.acc.title', 'pages.models.demo.where.cloud'],
+    source: 'docs/redesign/APP-LAUNCH-SCOPE.md, F8 (provider keys)',
+    status: 'shipped-at-launch',
+    notInRelease: CHECKED_RELEASE,
   },
   {
     id: 'suggest-recording',
@@ -645,7 +679,9 @@ export function launchBlockers(list: readonly Claim[] = claims, products = catal
 /** Filter generated discovery content using the same evidence check as the launch gate. */
 export function allowedInDiscovery(claim: Claim, verification: EvidenceContext = {}): boolean {
   return (
-    claim.status === 'shipped' && verifyEvidence(claim.verifiedIn, verification, claim) === null
+    claim.status === 'shipped' &&
+    !claim.notInRelease &&
+    verifyEvidence(claim.verifiedIn, verification, claim) === null
   );
 }
 

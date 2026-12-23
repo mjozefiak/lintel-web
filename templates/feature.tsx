@@ -16,6 +16,7 @@ import { Faq } from '@/components/ui/Faq';
 import { GroupedRows } from '@/components/ui/GroupedRows';
 import { ReleaseLine } from '@/components/ui/ReleaseLine';
 import { SectionHead } from '@/components/ui/SectionHead';
+import { Soon, withSoon } from '@/components/ui/Soon';
 import { StepRail } from '@/components/ui/StepRail';
 import { answersFor, featureCopy, sharedCopy, type FeatureId } from '@/content/copy';
 import { pageById, type PageId } from '@/content/pages';
@@ -23,6 +24,7 @@ import { getMessages, type Locale } from '@/lib/i18n';
 import { pageGraph } from '@/lib/jsonld';
 import { getRelease, megabytes } from '@/lib/release';
 import { pageMetadata, pathFor } from '@/lib/seo';
+import { pendingKey } from '@/lib/soon';
 import { siteUrl } from '@/lib/site';
 import { getClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
 
@@ -100,7 +102,13 @@ async function FeaturePage({
         <section className="band feature-top" data-section="top" aria-labelledby="h-page">
           <div className="wrap feature-split" data-wide={wide || undefined}>
             <div>
-              <SectionHead level={1} id="h-page" title={copy.title} lead={copy.answer} />
+              <SectionHead
+                level={1}
+                id="h-page"
+                title={copy.title}
+                lead={copy.answer}
+                sign={<Soon locale={locale} claims={pendingKey(`pages.${page}.title`)} />}
+              />
               <div className="actions feature-actions">{download}</div>
             </div>
             <div data-section="demo">
@@ -162,7 +170,7 @@ async function FeaturePage({
         <section className="band" data-section="faq" aria-labelledby="h-faq">
           <div className="wrap stack">
             <SectionHead id="h-faq" title={shared.faq} />
-            <Faq items={answers} />
+            <Faq items={withSoon(locale, answers)} />
           </div>
         </section>
 

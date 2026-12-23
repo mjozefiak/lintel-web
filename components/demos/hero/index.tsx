@@ -1,10 +1,12 @@
-import '@/styles/demo-meeting-actions.css';
+import { Soon } from '@/components/ui/Soon';
 import { catalog, catalogBadge, catalogClaim } from '@/content/catalog';
 import { catalogBadges as enBadges } from '@/content/en';
 import { meetingActions as en } from '@/content/en/meeting-actions';
 import { catalogBadges as plBadges } from '@/content/pl';
 import { meetingActions as pl } from '@/content/pl/meeting-actions';
+import { shellText } from '@/content/nav';
 import type { Locale } from '@/lib/i18n';
+import { pendingUnder } from '@/lib/soon';
 import type { FeatureParts } from '@/templates/feature';
 import { HeroView, type HeroMetas } from './HeroView';
 import { HeroIsland } from './Island';
@@ -44,6 +46,12 @@ export function HeroStory({ locale, id = 'hero-story' }: { locale: Locale; id?: 
   };
   return (
     <figure className="hero-story" aria-labelledby={`${id}-caption`}>
+      {/* Server HTML outside the island, on the window: there without a script, and in every phase. */}
+      <Soon
+        locale={locale}
+        claims={pendingUnder('pages.meeting-actions.demo')}
+        about={shellText.soonFollowUps[locale]}
+      />
       <HeroIsland locale={locale} copy={text} metas={metas} id={id}>
         <HeroView copy={text} metas={metas} id={id} />
       </HeroIsland>

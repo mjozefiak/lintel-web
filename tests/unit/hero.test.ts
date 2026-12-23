@@ -59,13 +59,13 @@ describe('the hero story', () => {
     expect(html).not.toMatch(/style=|data-running|data-lit=/);
   });
 
-  it('shows a product only with the badge of its route', () => {
+  it('shows a product only with a badge: coming while no release connects it', () => {
     const html = renderToStaticMarkup(h(HeroStory, { locale: 'en' }));
     expect(html).toContain(
-      '<span>Google Calendar<span class="catalog-badge" data-route="native">Native</span></span> · Piotr',
+      '<span>Google Calendar<span class="catalog-badge" data-route="coming">Coming</span></span> · Piotr',
     );
     expect(html).toContain(
-      '<span>Jira<span class="catalog-badge" data-route="native">Native</span></span> · HARBOR',
+      '<span>Jira<span class="catalog-badge" data-route="coming">Coming</span></span> · HARBOR',
     );
   });
 

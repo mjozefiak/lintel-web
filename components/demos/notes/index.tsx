@@ -1,4 +1,3 @@
-import '@/styles/demo-meeting-notes.css';
 import { meetingNotes as en } from '@/content/en/meeting-notes';
 import { meetingNotes as pl } from '@/content/pl/meeting-notes';
 import type { Locale } from '@/lib/i18n';

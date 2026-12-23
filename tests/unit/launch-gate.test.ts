@@ -191,7 +191,9 @@ describe('launch gate', () => {
       'spotlight-shortcuts',
       'suggest-recording',
       'tidy-up',
+      'writer-api-key',
       'writer-choice',
+      'writer-own-endpoint',
     ]);
   });
 

@@ -160,35 +160,10 @@ label.model-card:hover {
   top: calc(var(--spacing-24) + var(--spacing-2));
   min-width: 0;
 }
-.models-win {
-  overflow: hidden;
-  border: var(--border-hairline);
-  border-radius: var(--radius-xl);
-  background: var(--surface-window);
-  box-shadow: var(--shadow-mock);
-  font-size: var(--typography-mock-row-font-size);
-  line-height: var(--typography-style-callout-line-height);
-}
 .models-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-3);
   padding: var(--spacing-3);
-  border-bottom: var(--border-hairline);
-  background: var(--surface-sidebar);
   font-size: var(--typography-style-label-font-size);
   font-weight: var(--typography-font-weight-semibold);
-}
-.models-dots {
-  display: flex;
-  gap: var(--spacing-2);
-}
-.models-dots i {
-  width: var(--spacing-3);
-  height: var(--spacing-3);
-  border: var(--border-hairline);
-  border-radius: var(--radius-capsule);
-  background: var(--fill-default);
 }
 .models-rows {
   display: grid;

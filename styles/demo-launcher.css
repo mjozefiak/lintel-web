@@ -1,10 +1,5 @@
 /* The launcher demo (components/demos/launcher). Ported from docs/redesign/prototypes/v7/src/style.css.
    The panel has one size in every state: what is typed and shown changes by opacity only. */
-.launch {
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-}
 .launch-panel {
   overflow: hidden;
   border: var(--border-hairline);
