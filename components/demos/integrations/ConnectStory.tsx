@@ -45,10 +45,11 @@ export default function ConnectStory({ skip, replay }: { skip: string; replay: s
   };
 
   const play = useCallback(
-    (threshold: number) => {
+    (threshold: number, whole = false) => {
       const inputs = story(root());
-      // The lowest of the three cards: when it is in view, the others are too.
-      const card = inputs.at(-1)?.closest('.int-card');
+      // The lowest of the three cards: when it is in view, the others are too. On a small phone it is below
+      // the screen when the visitor presses Replay above them, so then any part of the group will do.
+      const card = inputs.at(-1)?.closest(whole ? '.int-group' : '.int-card');
       if (!card) return;
       const beats: Beat[] = [
         [
@@ -93,7 +94,7 @@ export default function ConnectStory({ skip, replay }: { skip: string; replay: s
             {skip}
           </ControlButton>
         ) : (
-          <ControlButton key="control" icon={<ReplayIcon />} onClick={() => play(0)}>
+          <ControlButton key="control" icon={<ReplayIcon />} onClick={() => play(0, true)}>
             {replay}
           </ControlButton>
         )

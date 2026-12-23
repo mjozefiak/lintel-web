@@ -708,9 +708,13 @@ figure figcaption {
 .home-hero h1 {
   text-wrap: balance;
 }
+/* A word with a hyphen, such as "follow-ups", stays on one line. */
+.home-hero h1 .nw {
+  white-space: nowrap;
+}
 /* Each sentence of the heading starts its own line where the heading stands beside the window. */
 @media (min-width: 1160px) {
-  .home-hero h1 span {
+  .home-hero h1 > span {
     display: block;
     text-wrap: balance;
   }

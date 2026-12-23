@@ -83,6 +83,18 @@ const STEP_CHIPS: readonly (readonly (readonly [HowChip, ReactNode])[])[] = [
  * The home page of the v7 design (step 2.7). A build without the design flag takes `home-v5.tsx` instead
  * (`next.config.ts`). The comparisons section of the spec stays out while no comparison is published.
  */
+/** Browsers may end a line after a hyphen; in the headline, a word such as "follow-ups" stays whole. */
+const unbroken = (text: string): ReactNode[] =>
+  text.split(/(\S*-\S*)/).map((part, i) =>
+    i % 2 ? (
+      <span key={i} className="nw">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+
 export function homeRoute(locale: Locale) {
   return {
     generateMetadata: () => homeMetadata(locale),
@@ -176,7 +188,7 @@ async function HomePage({ locale }: { locale: Locale }) {
                 id="h-page"
                 title={copy.title.split(/(?<=\.) /).map((sentence) => (
                   <Fragment key={sentence}>
-                    <span>{sentence}</span>{' '}
+                    <span>{unbroken(sentence)}</span>{' '}
                   </Fragment>
                 ))}
                 lead={copy.lead}

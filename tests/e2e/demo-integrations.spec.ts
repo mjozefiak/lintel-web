@@ -499,6 +499,41 @@ for (const locale of locales) {
       await expectFinal(page);
     });
 
+    test('Replay plays at once on a small phone, where the last card is below the screen', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(path);
+      await bringIntoView(page);
+      const replay = button(page, text.replay);
+      await expect(replay).toBeVisible({ timeout: 15_000 });
+      await expect(demo(page)).toHaveAttribute('data-phase', 'done', { timeout: 15_000 });
+      await replay.evaluate((node) => node.scrollIntoView({ behavior: 'instant', block: 'start' }));
+      await expect(card(page, MADE.at(-1)!)).not.toBeInViewport();
+      await replay.click();
+      await expect(demo(page)).toHaveAttribute('data-phase', 'playing', { timeout: 1000 });
+      await expectFinal(page);
+    });
+
+    test('its title fits 320 px in a wide font with the text spacing of WCAG 1.4.12', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      await page.goto(path);
+      await page.evaluate(() => {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(
+          '* { font-family: Verdana, sans-serif !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }',
+        );
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+      });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        ),
+      ).toBe(0);
+    });
+
     test('a card is connected and disconnected with the pointer and the keyboard', async ({
       page,
     }) => {

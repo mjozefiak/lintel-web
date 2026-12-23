@@ -79,6 +79,45 @@ for (const locale of locales) {
       await expect(page.locator('h1')).toHaveText(copy.title);
     });
 
+    test('keeps a word with a hyphen on one line in the headline', async ({ page }) => {
+      const words = copy.title.match(/\S*-\S*/g) ?? [];
+      test.skip(!words.length, 'no such word in this language');
+      await page.goto(`/${locale}/`);
+      for (const width of [320, 390, 768, 1280, 1440, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        const lines = await page.locator('h1 .nw').evaluateAll((nodes) =>
+          nodes.map((node) => {
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            return [node.textContent, range.getClientRects().length];
+          }),
+        );
+        expect(lines, `${width}px`).toEqual(words.map((word) => [word, 1]));
+      }
+    });
+
+    // The window is below the first screen here, so the focus is what scrolls it into view.
+    test('the focus stays on a card of the hero that it scrolls into view', async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 667 });
+      const focused = () =>
+        page.evaluate(() => Boolean(document.activeElement?.closest('.hero-cards')));
+      await page.goto(`/${locale}/`);
+      await page.waitForLoadState('networkidle');
+      await page.locator('.hero-undo').first().focus();
+      await page.waitForTimeout(1500);
+      expect(await focused()).toBe(true);
+      // The same when the focus came before the script of the demo.
+      await page.addInitScript(() => {
+        document.addEventListener('DOMContentLoaded', () =>
+          document.querySelector<HTMLElement>('.hero-undo')?.focus(),
+        );
+      });
+      await page.reload();
+      await page.waitForLoadState('networkidle');
+      await page.waitForTimeout(1500);
+      expect(await focused()).toBe(true);
+    });
+
     test('does not scroll sideways with the text spacing of WCAG 1.4.12', async ({ page }) => {
       for (const width of [320, 390]) {
         await page.setViewportSize({ width, height: 800 });
