@@ -60,12 +60,12 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # Jobs of their own, one per Playwright project, so each stays under 20 minutes as pages are added.
+  # Jobs of their own, one per Playwright project, so each stays within its limit as pages are added.
   engines:
     name: Cross-engine e2e (${{ matrix.project }})
     runs-on: ubuntu-latest
     # The tests take 4 to 10 minutes. WebKit needs 140 MB of system packages, and on 2026-12-23 the Ubuntu
-    # mirror took 12 and 16 minutes for them, which cancelled a green run at 20.
+    # mirror took 12 and 16 minutes for them, which cancelled a run at 20.
     timeout-minutes: 30
     env:
       NEXT_PUBLIC_SITE_DESIGN: v7
