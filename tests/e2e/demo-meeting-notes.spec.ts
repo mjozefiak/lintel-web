@@ -207,6 +207,12 @@ for (const locale of locales) {
         );
         document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
       });
+      // The list beside the panes does not scroll, so everything in it has to fit. A phone has no list.
+      expect(
+        await demo(page)
+          .locator('.notes-list')
+          .evaluate((node) => node.scrollHeight - node.clientHeight),
+      ).toBeLessThanOrEqual(0);
       for (const [name, label] of [
         ['notes', copy.tabNotes],
         ['transcript', copy.tabTranscript],

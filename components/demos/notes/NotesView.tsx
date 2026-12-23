@@ -109,10 +109,10 @@ export function NotesView({
               <i />
               <i />
             </span>
-            <p className="notes-list-title">{copy.listTitle}</p>
+            <div className="notes-list-title">{copy.listTitle}</div>
             {days.map(({ label, rows: numbers }) => (
               <div key={label}>
-                <p className="notes-day">{label}</p>
+                <div className="notes-day">{label}</div>
                 {numbers.map((number) => {
                   const row = rows[number]!;
                   return (
