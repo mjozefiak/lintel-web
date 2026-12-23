@@ -55,6 +55,18 @@ export function testFeaturePage(id: FeatureId): void {
           expect((await request.get(link)).status(), link).toBe(200);
       });
 
+      test('has the back-to-top button only while Hum is in the corner', async ({ page }) => {
+        await page.goto(path);
+        const button = page.locator('.corner .corner-button');
+        await expect(page.locator('#page-seat .hum')).toHaveCount(1);
+        await expect(button).toBeHidden();
+        await page.evaluate(() =>
+          window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }),
+        );
+        await expect(page.locator('#corner-seat .hum')).toHaveCount(1);
+        await expect(button).toBeVisible();
+      });
+
       for (const theme of themes)
         test(`fits and is accessible at every width (${theme})`, async ({
           page,

@@ -6,8 +6,8 @@ import '@/styles/hum.css';
 import '@/styles/steps.css';
 import '@/styles/feature.css';
 import { JsonLd } from '@/components/JsonLd';
-import { Hum } from '@/components/hum/Hum';
 import type { HumState } from '@/components/hum/HumSvg';
+import { PageSeat } from '@/components/hum/Seat';
 import { Boot } from '@/components/islands/Boot';
 import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
@@ -113,10 +113,7 @@ async function FeaturePage({
           <div className="wrap feature-split feature-how">
             <div>
               <SectionHead id="h-how" title={shared.how} />
-              {/* `PageSeat` of step 1.8 (components/hum/Seat.tsx), until that step is on main. */}
-              <div id="page-seat" className="hum-seat" aria-hidden="true">
-                <Hum state={pose} />
-              </div>
+              <PageSeat state={pose} />
             </div>
             <StepRail steps={copy.steps} labelledBy="h-how" />
           </div>
@@ -188,7 +185,7 @@ async function FeaturePage({
           </div>
         </section>
       </main>
-      <Footer locale={locale} page={page} />
+      <Footer locale={locale} page={page} journey />
       <Boot />
     </>
   );

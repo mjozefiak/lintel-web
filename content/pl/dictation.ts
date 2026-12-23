@@ -8,14 +8,17 @@ export const dictation = {
   title: 'Dyktowanie',
   answer: 'Co powiedzieć, żeby powstał mail? Zobacz wypowiedź i gotową wiadomość.',
   steps: [
-    { text: 'Odtwórz przykład.' },
-    { text: 'Przeczytaj wypowiedź.' },
-    { text: 'Porównaj ją z treścią maila.' },
+    { text: 'Przytrzymaj klawisz, mów, puść.' },
+    { text: 'Tekst ląduje tam, gdzie kursor.' },
+    { text: 'Włącz porządkowanie, a „yyy” zniknie.' },
   ],
   details: [
     { title: 'Co zmienia się w wiadomości', text: 'W gotowej wiadomości przegląd wypada w środę.' },
   ],
-  leaves: ['Zapisane dyktowania są szyfrowane na dysku.'],
+  leaves: [
+    'Lokalnie, dopóki nie wybierzesz inaczej. Wolisz model w chmurze? Dostanie tekst, nigdy dźwięk.',
+    'Zapisane dyktowania są szyfrowane na dysku.',
+  ],
   faq: ['license', 'dictations-encrypted', 'mac', 'free'],
   demo: {
     caption: 'Symulacja dyktowania',

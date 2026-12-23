@@ -61,6 +61,8 @@ export default function DictationDemo({ copy }: { copy: DictationCopy }) {
       [
         350,
         () => {
+          // A very short press lets go before `listen` has begun, so nothing has hidden the result yet.
+          hide(result);
           show(heard);
           setPhase('tidy');
         },

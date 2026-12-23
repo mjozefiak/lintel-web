@@ -9,9 +9,9 @@ export const dictation = {
   title: 'Dictation',
   answer: 'What does a dictated email look like? See the words spoken and the finished message.',
   steps: [
-    { text: 'Play the example.' },
-    { text: 'Read the spoken words.' },
-    { text: 'Compare them with the email.' },
+    { text: 'Hold a key, speak, let go.' },
+    { text: 'The text lands where your cursor is.' },
+    { text: 'Turn on tidying up and the “um”s disappear.' },
   ],
   details: [
     {
@@ -19,7 +19,10 @@ export const dictation = {
       text: 'In the finished email, the review is on Wednesday.',
     },
   ],
-  leaves: ['Saved dictations are encrypted on disk.'],
+  leaves: [
+    'Local until you choose otherwise. Prefer a cloud model? It gets the text, never the audio.',
+    'Saved dictations are encrypted on disk.',
+  ],
   faq: ['license', 'dictations-encrypted', 'mac', 'free'],
   demo: {
     caption: 'Dictation simulation',

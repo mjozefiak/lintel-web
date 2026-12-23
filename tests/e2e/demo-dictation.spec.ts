@@ -145,6 +145,26 @@ for (const locale of locales) {
         await expectFinal(page);
       });
 
+    test('a very short press never shows the result before it is typed', async ({ page }) => {
+      await page.goto(path);
+      await button(page, copy.skip).click({ timeout: 15_000 });
+      const seen = await button(page, copy.hold).evaluate(
+        (talk) =>
+          new Promise<number>((resolve) => {
+            const box = talk.closest('[data-demo="dictation"]')!;
+            new MutationObserver(() => {
+              if (box.getAttribute('data-phase') === 'tidy')
+                resolve(box.querySelectorAll('[data-part="result"] .c:not(.h)').length);
+            }).observe(box, { attributeFilter: ['data-phase'] });
+            // Pressed and let go in one task, before anything can tell that the demo is in view.
+            talk.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
+            talk.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, button: 0 }));
+          }),
+      );
+      expect(seen).toBe(0);
+      await expectFinal(page);
+    });
+
     test('has one size in every state and at every width', async ({ page, browserName }) => {
       const size = () =>
         // Found and measured in one step: the island swaps the node when its script has loaded.

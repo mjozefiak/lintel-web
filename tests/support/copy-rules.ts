@@ -27,7 +27,7 @@ const leaving = {
     // Approved copy says that recordings, transcripts and notes that Lintel creates stay on the Mac.
     // The noun may close a list: "Your audio and text", "Your recordings, transcripts and notes".
     possessive:
-      /\byour\s+(?:\p{L}+\s+)?(?:(?:audio|sound|voice|recordings?)(?:,\s+|,?\s+(?:and|or)\s+)(?:your\s+)?)?(?:data|text|words?|notes?|transcripts?|content)\b/iu,
+      /\byour\s+(?:\p{L}+\s+)?(?:(?:audio|sound|voice|recordings?)(?:,\s+|,?\s+(?:and|or)\s+)(?:your\s+)?)?(?:data|text|words?|notes?|transcripts?|dictations?|content)\b/iu,
     staysOnMac:
       /\b(?:stay(?:s|ing)?|stayed|remain(?:s|ed|ing)?|kept|keep(?:s|ing)?)\b[^.!?]{0,40}?\b(?:on|at)\s+(?:your\s+|this\s+|the\s+)?Mac\b/iu,
     worksOffline: /\b(?:works?|runs?|operates?)\b[^.!?]{0,30}?\boffline\b/iu,
@@ -45,7 +45,7 @@ const leaving = {
     all: stems('wszystk|całoś'),
     stays: stems('zosta|pozosta'),
     possessive:
-      /\b(?:twój|twoj|twoi)\p{L}*\s+(?:\p{L}+\s+)?(?:(?:dźwięk|audio|nagra|głos)\p{L}*(?:,\s+|,?\s+(?:i|oraz|lub|ani)\s+)(?:twój\s+|twoj\p{L}*\s+)?)?(?:dan(?:e|ych|ymi)|notat|tekst|słow|słów|transkry)/iu,
+      /\b(?:twój|twoj|twoi)\p{L}*\s+(?:\p{L}+\s+)?(?:(?:dźwięk|audio|nagra|głos)\p{L}*(?:,\s+|,?\s+(?:i|oraz|lub|ani)\s+)(?:twój\s+|twoj\p{L}*\s+)?)?(?:dan(?:e|ych|ymi)|notat|tekst|słow|słów|transkry|dyktowa(?:nia|ń))/iu,
     staysOnMac:
       /\b(?:zostaj|pozostaj|zosta|pozosta)\p{L}*[^.!?]{0,40}?\bna\s+(?:Twoim\s+|twoim\s+|tym\s+|swoim\s+|swojej\s+)?Macu\b/iu,
     worksOffline:
@@ -55,12 +55,24 @@ const leaving = {
   },
 } as const satisfies Record<Locale, Record<string, RegExp>>;
 
+/** Honest sentences that the rules above would flag, word for word, each with its reason. */
+const honestSentences: ReadonlyMap<string, string> = new Map([
+  [
+    'Bez tego nic nie zostanie wysłane, umówione ani założone.',
+    'Approved copy (`how.step4.text`): it follows “click the card”, so the condition is in the sentence before.',
+  ],
+  [
+    'On this Mac nothing is sent.',
+    'Spec, Models page: it describes only the group of models that run on the Mac.',
+  ],
+]);
+
 /** The sentences of `value` that promise, without a condition, that nothing leaves the Mac. */
 export function nothingLeaves(value: string, locale: Locale): string[] {
   const rule = leaving[locale];
   return value.split(/(?<=[.!?…])\s+/u).filter((sentence) => {
     const has = (name: keyof typeof rule) => rule[name].test(sentence);
-    if (has('condition')) return false;
+    if (has('condition') || honestSentences.has(sentence)) return false;
     if (has('none') && (has('leaves') || has('sends'))) return true;
     if (has('all') && has('stays')) return true;
     if (has('possessive') && rule.staysOnMac.test(sentence)) return true;
@@ -199,6 +211,14 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Zgłoszenie',
     'Pliki',
     'Schowek',
+  ),
+  ...ordinary('Sentence start in the approved cloud model sentences (EN).', 'Prefer', 'It'),
+  ...ordinary(
+    'Sentence start in the approved dictation and cloud model sentences (PL).',
+    'Tekst',
+    'Lokalnie',
+    'Wolisz',
+    'Dostanie',
   ),
   ...ordinary(
     'Sentence-initial English words in the approved v7 copy, its tests and the planned phase 2 copy.',
