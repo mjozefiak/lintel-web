@@ -4,22 +4,20 @@
  */
 export const models = {
   meta: {
-    title: 'Models and Their Routes | Lintel',
-    description: 'See which models are planned and what the route badges mean.',
+    title: 'Models on Your Mac or in the Cloud | Lintel',
+    description: 'Choose who writes your notes: a model on your Mac or in the cloud.',
   },
   title: 'Models',
   answer:
     'Local until you choose otherwise. Prefer a cloud model? It gets the text, never the audio.',
-  browse: 'Browse models by route. See what’s planned.',
+  browse: 'Choose who writes your notes.',
   steps: [
-    { text: 'Choose a model group.' },
-    { text: 'Check the badge next to the name.' },
-    { text: 'Look up the route in the badge guide.' },
+    { text: 'Choose a model on the list.' },
+    { text: 'See in the settings window where the text goes.' },
   ],
   routes: {
     title: 'What the badges mean',
     native: 'Directly in Lintel.',
-    endpoint: 'Through the service’s URL.',
     coming: 'On the list of planned options.',
   },
   /** Under the picker, on this page only. `{memory}` is the fact `local-follow-up-memory`. */

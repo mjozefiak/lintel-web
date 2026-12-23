@@ -3,22 +3,20 @@ import type { ModelsCopy } from '../en/models';
 /** Strona Modele (krok 2.5). `demo` to napisy wyboru modelu i makiety ustawień, także dla home (D6). */
 export const models: ModelsCopy = {
   meta: {
-    title: 'Modele i ich trasy | Lintel',
-    description: 'Zobacz modele w planach i sprawdź, co znaczą plakietki tras.',
+    title: 'Modele na Macu i w chmurze | Lintel',
+    description: 'Wybierz, kto pisze notatki: model na Twoim Macu albo w chmurze.',
   },
   title: 'Modele',
   answer:
     'Lokalnie, dopóki nie wybierzesz inaczej. Wolisz model w chmurze? Dostanie tekst, nigdy dźwięk.',
-  browse: 'Przejrzyj modele według trasy. Sprawdź, co jest w planach.',
+  browse: 'Wybierz, kto pisze notatki.',
   steps: [
-    { text: 'Wybierz grupę modeli.' },
-    { text: 'Sprawdź plakietkę przy nazwie.' },
-    { text: 'Odczytaj opis trasy w legendzie.' },
+    { text: 'Wybierz model na liście.' },
+    { text: 'Zobacz w oknie ustawień, dokąd trafia tekst.' },
   ],
   routes: {
     title: 'Co oznaczają plakietki?',
     native: 'Bezpośrednio w Lintelu.',
-    endpoint: 'Przez adres usługi.',
     coming: 'Na liście planowanych pozycji.',
   },
   followUps: 'Lokalne akcje po spotkaniu wymagają {memory} pamięci.',
