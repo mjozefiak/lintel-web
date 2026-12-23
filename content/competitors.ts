@@ -270,7 +270,9 @@ export function comparisonFacts(
 }
 
 /** The facts with the day each is due for a new reading, for the freshness check (R8). */
-export const competitorReviews = (facts: readonly CompetitorFact[] = competitorFacts) =>
+export const competitorReviews = (
+  facts: readonly Pick<CompetitorFact, 'id' | 'checkedOn'>[] = competitorFacts,
+) =>
   facts.map(({ id, checkedOn }) => ({
     id,
     reviewOn: new Date(Date.parse(checkedOn) + reviewAfterDays * 86_400_000)

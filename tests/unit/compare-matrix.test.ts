@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { claims } from '@/content/claims';
-import { comparisonFor, highlights, markWords, matrix } from '@/content/compare-matrix';
+import {
+  comparisonFor,
+  highlights,
+  markWords,
+  matrix,
+  matrixReviews,
+} from '@/content/compare-matrix';
 import { competitorFacts, type CompetitorId } from '@/content/competitors';
+import { overdueFacts } from '../../scripts/launch-gate.mjs';
 
 /** The domains of each maker: a cell comes from one of them. */
 const makers: Record<CompetitorId, readonly string[]> = {
@@ -170,5 +177,16 @@ describe('who has what', () => {
       if (fact?.standing === 'lintel')
         expect(other.mark !== 'yes' || Boolean(other.note), id).toBe(true);
     }
+  });
+
+  it('asks for a new reading of every cell after 90 days (R8)', () => {
+    const due = (today: string) =>
+      overdueFacts(today).flatMap((fact) =>
+        'id' in fact && fact.id?.startsWith('matrix.') ? [fact.id] : [],
+      );
+    expect(matrixReviews()).toHaveLength(cells.length);
+    expect(new Set(matrixReviews().map((review) => review.id)).size).toBe(cells.length);
+    expect(due('2027-03-23')).toEqual([]);
+    expect(due('2027-03-24')).toHaveLength(cells.length);
   });
 });

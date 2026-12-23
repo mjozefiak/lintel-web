@@ -5,7 +5,8 @@
 // file with plain Node.
 // @ts-expect-error TS5097: The plain Node launch gate resolves this TypeScript file by extension.
 import { claims } from './claims.ts';
-import type { CompetitorId } from './competitors';
+// @ts-expect-error TS5097: The plain Node launch gate resolves this TypeScript file by extension.
+import { competitorReviews, type CompetitorId } from './competitors.ts';
 
 /** `partly` needs a note that says which part. `soon` is only Lintel's, and comes from the claims. */
 export type Mark = 'yes' | 'no' | 'partly' | 'soon';
@@ -595,3 +596,16 @@ export function comparisonFor(competitor: CompetitorId): Comparison {
       .filter(({ rows }) => rows.length),
   };
 }
+
+/** Every cell with the day it is due for a new reading, for the freshness check (R8). */
+export const matrixReviews = (groups: readonly MatrixGroup[] = matrix) =>
+  competitorReviews(
+    groups.flatMap(({ rows }) =>
+      rows.flatMap(({ id, others }) =>
+        Object.entries(others).map(([competitor, { checkedOn }]) => ({
+          id: `matrix.${competitor}.${id}`,
+          checkedOn,
+        })),
+      ),
+    ),
+  );
