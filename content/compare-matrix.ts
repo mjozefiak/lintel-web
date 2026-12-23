@@ -61,7 +61,7 @@ const granola = {
     'https://docs.granola.ai/help-center/getting-started/setting-up-granola-for-the-first-time',
 };
 const otter = {
-  home: 'https://otter.ai/pricing',
+  pricing: 'https://otter.ai/pricing',
   privacy: 'https://otter.ai/privacy-policy',
   subprocessors: 'https://otter.ai/subprocessors',
   terms: 'https://otter.ai/terms-of-service',
@@ -248,7 +248,7 @@ export const matrix: readonly MatrixGroup[] = [
         lintel: lintel('free-mit'),
         others: {
           granola: cell('partly', granola.pricing, t('30 days of history', 'Historia z 30 dni')),
-          otter: cell('partly', otter.home, t('Last 25 conversations', '25 ostatnich rozmów')),
+          otter: cell('partly', otter.pricing, t('Last 25 conversations', '25 ostatnich rozmów')),
           fireflies: cell(
             'partly',
             fireflies.pricing,
@@ -310,7 +310,7 @@ export const matrix: readonly MatrixGroup[] = [
     rows: [
       {
         id: 'meeting-notes',
-        label: t('Meeting notes', 'Notatki ze spotkań'),
+        label: t('Records calls and writes notes', 'Nagrywa rozmowy i robi notatki'),
         lintel: lintel('hero-notes'),
         others: { raycast: cell('no', raycast.pricing) },
       },
@@ -324,7 +324,7 @@ export const matrix: readonly MatrixGroup[] = [
             `${granola.help}/customising-granola/multi-language`,
             t('Listed for phones only', 'Na liście tylko w telefonie'),
           ),
-          otter: cell('yes', otter.home),
+          otter: cell('yes', otter.pricing),
           fireflies: cell('yes', fireflies.languages),
           circleback: cell('yes', circleback.languages),
           'wispr-flow': cell('yes', wispr.languages),
@@ -352,7 +352,7 @@ export const matrix: readonly MatrixGroup[] = [
         lintel: lintel('record-audio-deleted', t('By default', 'Domyślnie')),
         others: {
           granola: cell('yes', granola.security),
-          otter: cell('partly', otter.home, t('Enterprise plan only', 'Tylko w Enterprise')),
+          otter: cell('partly', otter.pricing, t('Enterprise plan only', 'Tylko w Enterprise')),
           fireflies: cell('partly', fireflies.audio, t('Only without the bot', 'Tylko bez bota')),
           circleback: cell(
             'partly',
@@ -495,7 +495,7 @@ export const matrix: readonly MatrixGroup[] = [
         lintel: missing,
         others: {
           granola: cell('yes', granola.setup),
-          otter: cell('yes', otter.home),
+          otter: cell('yes', otter.pricing),
           fireflies: cell('yes', fireflies.pricing),
           circleback: cell('yes', circleback.mobile),
           'wispr-flow': cell('yes', wispr.pricing),
@@ -533,7 +533,7 @@ export const matrix: readonly MatrixGroup[] = [
         label: t('Team features', 'Praca zespołowa'),
         lintel: missing,
         others: {
-          otter: cell('yes', otter.home),
+          otter: cell('yes', otter.pricing),
           fireflies: cell('yes', fireflies.pricing),
           circleback: cell('yes', circleback.pricing),
           'wispr-flow': cell('yes', wispr.pricing),
