@@ -7,6 +7,7 @@ import { catalog, CHECKED_RELEASE } from '@/content/catalog';
 import { allowedInDiscovery, claims, type Claim } from '@/content/claims';
 import { answerBlocks } from '@/content/copy';
 import { direct, menu } from '@/content/nav';
+import { pages } from '@/content/pages';
 import { locales, type Locale } from '@/lib/i18n';
 import { translatedCopy } from '../support/discovery-copy';
 import { testProof, verification } from './evidence-fixture';
@@ -164,6 +165,18 @@ async function trees(locale: Locale): Promise<Record<string, Node>> {
   for (const [name, load] of Object.entries(PAGES[locale])) {
     const page = (await load()) as { default?: ComponentType; Page?: ComponentType };
     out[name] = parse(await render(page.default ?? page.Page!));
+  }
+  // The hub and the comparisons share one route, so their pages come from the registry.
+  const hub = await import('@/templates/vs-hub');
+  out.vs = parse(await render(hub.vsHubRoute(locale).Page as ComponentType));
+  const { Page } = (await import('@/templates/vs')).vsRoute(locale);
+  const { vsCopy } = await import('@/content/copy');
+  for (const id of Object.keys(vsCopy[locale])) {
+    const leaf = pages
+      .find((page) => page.id === id)!
+      .path[locale].split('/')
+      .at(-1)!;
+    out[id] = parse(await render(() => h(Page, { params: Promise.resolve({ leaf }) } as never)));
   }
   return out;
 }
