@@ -136,6 +136,7 @@
 }
 /* On a narrow phone the words may take two lines, so wide text spacing never pushes the pill off its card. */
 @media (max-width: 479px) {
+  /* The longest Polish state fits at 320 px in a wide system font. */
   .pill {
     gap: var(--spacing-1);
     padding: var(--spacing-1) var(--spacing-2);
@@ -218,16 +219,6 @@
   }
   .pill-cap {
     display: none;
-  }
-}
-@media (max-width: 479px) {
-  /* The longest Polish state fits at 320 px in a wide system font. */
-  .pill {
-    gap: var(--spacing-1);
-    padding: 0 var(--spacing-2);
-  }
-  .pill-open {
-    padding: var(--spacing-1) var(--spacing-2);
   }
 }
 @media (forced-colors: active) {

@@ -332,6 +332,9 @@ describe.each(locales)('the sign in %s', (locale) => {
     const address = locale === 'en' ? '/en/meeting-actions/' : '/pl/akcje-po-spotkaniu/';
     expect(of(address).length).toBeGreaterThan(0);
     for (const entry of of(address)) expect(signed(entry, 'actions-prepare')).toBe(true);
+    const models = of(locale === 'en' ? '/en/models/' : '/pl/modele/');
+    expect(models.length).toBeGreaterThan(0);
+    for (const entry of models) expect(signed(entry, 'writer-own-endpoint')).toBe(true);
     const brand = all(tree).find((node) => has(node, 'foot-brand'))!;
     expect(signed(brand, 'actions-prepare')).toBe(true);
   });

@@ -9,7 +9,8 @@
 .hero-story > .soon {
   position: absolute;
   z-index: 1;
-  top: calc(-1 * var(--spacing-3));
+  /* High enough to clear a title of two lines, also with wide text spacing. */
+  top: calc(-1 * var(--spacing-4));
   left: var(--spacing-4);
   background: var(--surface-card);
 }

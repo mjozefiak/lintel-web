@@ -2,6 +2,8 @@
 
 Status: accepted (owner decision of 2026-12-12). The footer credit (step 1.4) and the logos (step 1.5) are built. **Not implemented yet:** steps 2.6 (marquee) and 3.8 (legal page) of the [redesign spec](../specs/2026-12-12-site-redesign.md) deliver it.
 
+**Since 2026-12-23 the catalogue has 43 names, not 49:** DeepSeek, MLX, OpenCode, Perplexity, Azure OpenAI and AWS Bedrock left it (owner decision). The numbers below are from before that.
+
 ## Context
 
 v7 shows other companies' logos to say what Lintel works with. Some uses deviate from their brand guidelines (`docs/redesign/prototypes/v7/assets/logos/LOGOS.md`): the integrations marquee shows them in one colour, and some marks are tinted for contrast. Several owners, for example Zoom, forbid any recolouring.

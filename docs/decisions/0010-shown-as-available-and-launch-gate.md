@@ -2,6 +2,8 @@
 
 Status: accepted on 2026-12-12, partially superseded by the [stage and badge decisions](../redesign/STAGES-PROPOSAL.md) of 2026-12-15 and the Google timing update of 2026-12-18. Steps 0.7 and 0.8 of the [redesign spec](../specs/2026-12-12-site-redesign.md) implement B1 and the launch gate.
 
+**Since 2026-12-23 the catalogue has 43 names, not 49:** DeepSeek, MLX, OpenCode, Perplexity, Azure OpenAI and AWS Bedrock left it (owner decision). The numbers below are from before that.
+
 ## Context
 
 The owner wanted to keep all 49 models, call apps, integrations and automations in v7. Staged delivery gives each name a route or an indication that it is planned.
