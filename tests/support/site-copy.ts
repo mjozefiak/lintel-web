@@ -6,6 +6,7 @@ import {
   integrationGroups,
 } from '@/content/catalog';
 import { allowedInDiscovery, discoveryClaims } from '@/content/claims';
+import { competitorForms, type CompetitorId } from '@/content/competitors';
 import { catalogBadges as enBadges } from '@/content/en';
 import type { EvidenceContext } from '@/content/evidence';
 import { descriptions, shellText } from '@/content/nav';
@@ -73,6 +74,25 @@ function badgedProducts(html: string, locale: Locale, demo: boolean): Set<string
 // The header and the footer of `components/shell/`.
 const shell = /<(header|footer) class="(?:nav|foot)"[^]*?<\/\1>/g;
 
+// Step 4.1. The only places that may name a competitor: the hub and the comparison pages, the links to them
+// in the header and the footer, and the "Compare" section of a page.
+const compareSection = /<section class="band" data-section="compare"[^]*?<\/section>/g;
+
+function comparisons() {
+  const registered = pagesOf('v7').filter(
+    ({ template, published }) => published && (template === 'vs' || template === 'vs-hub'),
+  );
+  return {
+    files: new Set(
+      registered.flatMap(({ id }) => locales.map((l) => `${pathFor(l, id).slice(1)}index.html`)),
+    ),
+    competitors: registered.flatMap(({ id, template }) => {
+      const forms = template === 'vs' && competitorForms[id.slice('vs-'.length) as CompetitorId];
+      return forms ? [forms] : [];
+    }),
+  };
+}
+
 export function exportCopyIssues(verification: EvidenceContext = {}) {
   const claims = discoveryClaims(verification);
   const allowed = new Set(
@@ -80,7 +100,8 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
       .filter((claim) => allowedInDiscovery(claim, verification))
       .map(({ catalogId }) => catalogId),
   );
-  const discoveryNames = catalogNameMatcher(catalog, (id) => allowed.has(id));
+  const compared = comparisons();
+  const isAllowed = (id: string) => allowed.has(id);
   const oldNames = visibleNameMatcher(verification);
   // B1 (ADR 0010, R26): a page of the new look may name every product of the catalogue, whatever its
   // status, when the page also shows that product with the badge of its route (`CatalogName`). The reasons in
@@ -100,6 +121,8 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
   );
   return (html: string, file: string, locale: Locale) => {
     const isNew = newPages.has(file);
+    const competitors = compared.files.has(file) ? compared.competitors : [];
+    const discoveryNames = catalogNameMatcher(catalog, isAllowed, competitors);
     const translations = translatedCopy(locale);
     const pageText = htmlText(html, file, locale, true);
     const metadata = [
@@ -134,13 +157,22 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
     // Without its badge, which would run into the name (“ObsidianComing”).
     const page = html.replace(badge, ' ');
     const frame = (page.match(shell) ?? []).join('\n');
-    check(page.replace(shell, '\n'), catalogNameMatcher(catalog, named));
+    const body = page.replace(shell, '\n');
+    const links = compared.files.has(file) ? [] : (body.match(compareSection) ?? []);
+    check(
+      links.length ? body.replace(compareSection, '\n') : body,
+      catalogNameMatcher(catalog, named, competitors),
+    );
+    check(
+      `<body>${links.join('\n')}</body>`,
+      catalogNameMatcher(catalog, named, compared.competitors),
+    );
     // Two approved menu lines read as a name to the audit: the source link names the host, and the About
     // line says “Who makes Lintel” (the verb, not the product Make). Only their exact text may stay.
     const approved = [descriptions.source, descriptions.about].flatMap((entry) =>
       entry ? [entry.text[locale]] : [],
     );
-    const shellNames = catalogNameMatcher(catalog, named);
+    const shellNames = catalogNameMatcher(catalog, named, compared.competitors);
     check(
       `<body>${frame}</body>`,
       (text) => shellNames(approved.reduce((rest, line) => rest.replaceAll(line, ''), text)),
