@@ -57,6 +57,7 @@ describe('claims that a decided app change will make wrong', () => {
       'demos.ui.deleted: "deleted"',
       'en pages.home.privacy.items.0: "Encrypted. Deleted after transcription by default."',
       'pl pages.meeting-notes.details.0.text: "Zaszyfrowane. Domyślnie znika po transkrypcji."',
+      'pl pages.compare.table.rows.audio.lintel: "Zaszyfrowany. Domyślnie znika po transkrypcji."',
     ])
       expect(issues[0]).toContain(line);
   });

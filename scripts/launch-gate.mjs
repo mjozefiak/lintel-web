@@ -126,6 +126,15 @@ const strings = (value) =>
   typeof value === 'string' ? [value] : Object.values(value ?? {}).flatMap(strings);
 const at = (value, path) => path.reduce((node, part) => node?.[part], value);
 
+/** The copy of a page. The comparisons (`compare`, `vs`, `vs-<app>`) have a folder of their own. */
+async function pageModule(locale, page) {
+  const own = { compare: 'shared', vs: 'hub' }[page] ?? /^vs-(.+)/.exec(page)?.[1];
+  const copy = own
+    ? await import(`../content/${locale}/vs/${own}.ts`)
+    : await import(`../content/${locale}/${page}.ts`);
+  return Object.values(copy)[0];
+}
+
 /** The texts of a claim in both languages, for a person to read again. */
 async function claimSentences(claim) {
   const demos = await import('../content/demos.ts');
@@ -138,9 +147,7 @@ async function claimSentences(claim) {
     }
     for (const [locale, messages] of Object.entries({ en, pl })) {
       const [source, rest] =
-        path[0] === 'pages'
-          ? [Object.values(await import(`../content/${locale}/${path[1]}.ts`))[0], path.slice(2)]
-          : [messages, path];
+        path[0] === 'pages' ? [await pageModule(locale, path[1]), path.slice(2)] : [messages, path];
       lines.push(...strings(at(source, rest)).map((text) => `${locale} ${key}: "${text}"`));
     }
   }
