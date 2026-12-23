@@ -5,13 +5,16 @@ import { FactSources, FactTable } from '../../components/ui/FactTable';
 import {
   comparisonFacts,
   competitorFacts,
+  competitorForms,
   competitorReviews,
   factProblems,
   type CompetitorFact,
   type CompetitorId,
 } from '../../content/competitors';
+import { catalog } from '../../content/catalog';
+import { catalogNameMatcher } from '../../lib/discovery-names';
 import { launchIssues, overdueFacts } from '../../scripts/launch-gate.mjs';
-import { nothingLeaves } from '../support/copy-rules';
+import { nothingLeaves, unknownNames } from '../support/copy-rules';
 
 /** The maker's own domain: a fact read anywhere else is not a fact of this registry. */
 const makers: Partial<Record<CompetitorId, string>> = { granola: 'granola.ai' };
@@ -53,6 +56,16 @@ describe('the competitor registry (R9)', () => {
         expect(nothingLeaves(text, locale), `${id}: ${text}`).toEqual([]);
         for (const sentence of text.split(/(?<=[.?])\s+/))
           expect(sentence.split(/\s+/).length, `${id}: ${sentence}`).toBeLessThanOrEqual(13);
+      }
+  });
+
+  // The facts are visible text of a v7 page, outside the copy modules that the name tests read.
+  it('names no product, model or vendor but the app it is about', () => {
+    const match = catalogNameMatcher(catalog, () => false, Object.values(competitorForms));
+    for (const { id, value } of competitorFacts)
+      for (const text of [value.en, value.pl]) {
+        expect(match(text), `${id}: ${text}`).toEqual([]);
+        expect(unknownNames(text), `${id}: ${text}`).toEqual([]);
       }
   });
 

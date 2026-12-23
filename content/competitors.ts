@@ -162,7 +162,7 @@ export const competitorFacts: readonly CompetitorFact[] = [
     'strength',
     'teams',
     pricing,
-    'Shared folders for teams. Paid plans connect CRM tools and more.',
+    'Shared folders for your team. Paid plans connect CRM tools and more.',
     'Wspólne foldery dla zespołu. Płatne plany łączą też z CRM i nie tylko.',
   ),
   granola(
