@@ -80,8 +80,9 @@ async function checkFooter(page: Page) {
       free.ids.forEach((id) => checked.add(id));
     }
     if (top >= ends) break;
-    // The next step starts where the last free part ends, less a link's height, so that none falls between.
-    top = Math.min(top + Math.max(free.height - 64, 80), ends);
+    // The next step starts where the last free part ends, less the height of a link of three lines, so that
+    // none falls between.
+    top = Math.min(top + Math.max(free.height - 96, 80), ends);
   }
   const missed = await page.evaluate(
     (done) =>
