@@ -227,7 +227,22 @@ describe('launch and freshness workflows', () => {
     expect(ci.indexOf('run: pnpm build')).toBeLessThan(ci.indexOf(guard));
     expect(ci.indexOf('run: pnpm test:e2e\n')).toBeLessThan(ci.indexOf(guard));
     expect(ci.match(/^ +- run: pnpm test:e2e\s*$/m)).not.toBeNull();
-    expect(ci.indexOf(guard)).toBeLessThan(ci.indexOf('pnpm test:e2e:engines'));
+    expect(ci).toContain('name: Cross-engine pass');
+    expect(ci.indexOf(guard)).toBeLessThan(ci.indexOf('name: Cross-engine pass'));
+  });
+
+  it('runs every project of `pnpm test:e2e:engines` in a cross-engine job of its own', () => {
+    const { scripts } = JSON.parse(readFileSync('package.json', 'utf8')) as {
+      scripts: Record<string, string>;
+    };
+    const projects = scripts['test:e2e:engines']!.match(/(?<=--project=)[\w-]+/g)!;
+    const engines = job(ci, 'engines');
+    expect(projects).toHaveLength(3);
+    expect(
+      [...engines.matchAll(/\{ project: ([\w-]+), browser: \w+ \}/g)].map((m) => m[1]),
+    ).toEqual(projects);
+    expect(engines).toContain('\n      PW_ENGINES: all\n');
+    expect(engines).toContain('run: pnpm test:e2e --project=${{ matrix.project }}\n');
   });
 
   it('keeps overdue facts out of the deploy and reports them in their own workflow', () => {
