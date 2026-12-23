@@ -1,6 +1,6 @@
 # ADR 0009: Accepted logo guideline risk, trademark note and llama.cpp credit
 
-Status: accepted (owner decision of 2026-12-12). The footer credit is built (step 1.4). **Not implemented yet:** steps 1.5 (logos), 2.6 (marquee) and 3.8 (legal page) of the [redesign spec](../specs/2026-12-12-site-redesign.md) deliver it.
+Status: accepted (owner decision of 2026-12-12). The footer credit (step 1.4) and the logos (step 1.5) are built. **Not implemented yet:** steps 2.6 (marquee) and 3.8 (legal page) of the [redesign spec](../specs/2026-12-12-site-redesign.md) deliver it.
 
 ## Context
 

@@ -16,11 +16,13 @@ function symbol(svg, id, crop) {
   const match = /^<svg\b([^>]*)>([\s\S]*)<\/svg>$/.exec(svg.trim());
   const viewBox = crop ?? /\bviewBox="([^"]+)"/.exec(match?.[1] ?? '')?.[1];
   if (!match || !viewBox) throw new Error(`${id}: missing SVG or viewBox`);
-  if (/\s(?:style|on[\w:-]*)\s*=/i.test(svg)) {
+  if (/[\s/"'](?:style|on[\w:-]*)\s*=/i.test(svg)) {
     throw new Error(`${id}: inline style or event attribute`);
   }
 
   const inner = match[2].trim();
+  // The checks below read double-quoted attributes only.
+  if (/=\s*[^"\s]/.test(inner)) throw new Error(`${id}: attribute without double quotes`);
   const ids = new Set();
   for (const [, tag] of inner.matchAll(/<\/?([\w:-]+)/g)) {
     if (!SVG_TAGS.test(tag)) throw new Error(`${id}: unsupported <${tag}>`);

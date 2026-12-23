@@ -38,6 +38,11 @@
   color: var(--logo-fg);
 }
 
+/* The sprite keeps the paths of a mark and not the `fill` of its <svg>. A multicolour mark paints itself. */
+.catalog-logo:not(.catalog-logo--multicolor) {
+  fill: currentColor;
+}
+
 .catalog-logo--multicolor {
   padding: var(--spacing-0-5);
   border-radius: var(--radius-md);

@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { catalog, routes } from '../../content/catalog';
 import { catalogBadges as en } from '../../content/en';
 import { catalogBadges as pl } from '../../content/pl';
@@ -9,6 +9,16 @@ test.skip(Boolean(process.env.E2E_BASE_URL), 'Local fixture excluded from the de
 const labels = { en, pl };
 const widths = [320, 390, 768, 1024, 1440];
 const logoCount = catalog.filter(({ logo }) => logo).length + 1;
+
+/** The one-colour marks whose paint is not their own colour, which is the one the palette sets. */
+const wrongPaint = (page: Page) =>
+  page.locator('main .catalog-logo:not(.catalog-logo--multicolor)').evaluateAll((marks) => {
+    if (!marks.length) return ['no one-colour mark'];
+    return marks.flatMap((mark) => {
+      const { fill, color } = getComputedStyle(mark.querySelector('use')!);
+      return fill === color ? [] : [`${mark.getAttribute('class')}: ${fill}, not ${color}`];
+    });
+  });
 
 for (const locale of ['en', 'pl'] as const) {
   const fixture = `/${locale}/fixtures/logos/`;
@@ -57,6 +67,7 @@ for (const locale of ['en', 'pl'] as const) {
           }),
         );
         expect(broken).toEqual([]);
+        expect(await wrongPaint(page)).toEqual([]);
         const ids = await page.locator('[id]').evaluateAll((nodes) => nodes.map((node) => node.id));
         expect(new Set(ids).size).toBe(ids.length);
         await expect(main.getByRole('img', { name: 'Slack' })).toBeVisible();
@@ -128,6 +139,7 @@ for (const locale of ['en', 'pl'] as const) {
     await expect(badge).toHaveCSS('color', textColor);
     await expect(badge).toHaveCSS('border-top-color', textColor);
     await expect(main.getByRole('img', { name: 'Slack' })).toHaveCSS('color', textColor);
+    expect(await wrongPaint(page)).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       320,
     );
