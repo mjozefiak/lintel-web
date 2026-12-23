@@ -14,4 +14,8 @@ describe('the date of a release in the name check', () => {
       expect(unknownNames(date), date).toEqual([]);
     }
   });
+
+  it('has no unknown name in the checksum line', () => {
+    expect(unknownNames(`SHA-256 ${'1cf65f84'.repeat(8)}`)).toEqual([]);
+  });
 });
