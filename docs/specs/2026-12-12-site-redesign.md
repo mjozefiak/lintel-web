@@ -563,7 +563,7 @@ The step 0.7 status table reflects the final PR #26 evidence review of the publi
 | `suggest-recording`                                                      | `shipped-at-launch` | Stage 1 includes the Google Meet recording suggestion (#264, Q8)                                                                                                                                                                 |
 | `site-no-trackers`, `site-motion`                                        | `unreleased`        | Cite exact included tests in `verifiedIn` and record deployment and green CI in the PR. Trackers await check 10 on the deployed site. Motion awaits step 06c.                                                                    |
 | `competitor-registry`                                                    | `unreleased`        | Becomes `shipped` in step 4.1                                                                                                                                                                                                    |
-| `legal-placeholder`                                                      | `unreleased`        | Until the owner completes the legal page (Q10)                                                                                                                                                                                   |
+| `legal-placeholder`                                                      | `unreleased`        | Until the owner accepts the legal page (Q10)                                                                                                                                                                                     |
 | `no-telemetry`                                                           | `assumption`        | Until the owner confirms it (Q9)                                                                                                                                                                                                 |
 
 ### Catalog: 49 names, 49 claims
@@ -937,7 +937,7 @@ Publisher, contact, hosting, the site's own privacy statement (no cookies, no an
 - **llama.cpp credit**, as its licence requires: "llama.cpp logo: github.com/ggml-org/llama-brand (CC BY-NC 4.0, with BRAND-USAGE.md permission)".
 - The MIT licence of the app.
 
-Publisher fields stay in brackets until the owner supplies them; they block launch through `legal-placeholder`.
+No field stays in brackets, because the page is public before the launch (2026-12-23). `legal-placeholder` blocks the launch until the owner accepts the whole text.
 
 ### 404
 
