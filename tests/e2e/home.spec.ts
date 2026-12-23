@@ -186,6 +186,9 @@ for (const locale of locales) {
         await page.goto(`/${locale}/`);
         await scrollThrough(page);
         await page.waitForLoadState('networkidle');
+        // Back to the top: axe calls a link obscured while it lies under the sticky header. The links of
+        // the footer have a check of their own (target-size.spec.ts).
+        await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
         const results = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
           .analyze();
