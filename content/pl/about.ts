@@ -17,7 +17,7 @@ export const about = {
   },
   source: {
     text: 'Kod aplikacji może przeczytać każdy.',
-    link: 'Zobacz kod na GitHub',
+    link: 'Zobacz kod na GitHubie',
   },
   contact: {
     title: 'Kontakt',

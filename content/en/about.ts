@@ -1,5 +1,5 @@
 /**
- * The About page (step 3.5). Nothing here says more about who makes Lintel than the licence file of the app
+ * The About page (step 3.5). Nothing here says more about who makes Lintel than the license file of the app
  * repository does. The section of the source code has the anchor `#source` (`content/nav.ts`).
  */
 export const about = {

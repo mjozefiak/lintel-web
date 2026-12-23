@@ -471,7 +471,7 @@ it.each([
   ['Cohere Command R', ['Cohere', 'Command', 'R']],
   ['z DeepL-em', ['DeepL']],
   ['w Deepgramie', ['Deepgramie']],
-  ['MIT licence, on GitHub', []],
+  ['MIT license, on GitHub', []],
   ['Licencja MIT, na GitHubie', []],
   ['Lintel works on your Mac. Notes go to Obsidian.', []],
   ['Lintelem na Macu, z Kasią, we wtorek. Zapisz w Notionie.', []],

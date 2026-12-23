@@ -148,7 +148,7 @@ export const descriptions: Partial<Record<NavId, { text: Text; claims?: readonly
   security: { text: { en: 'Report a vulnerability', pl: 'Zgłoś lukę w zabezpieczeniach' } },
   legal: {
     text: {
-      en: 'Terms, privacy policy and licence',
+      en: 'Terms, privacy policy and license',
       pl: 'Warunki, polityka prywatności i licencja',
     },
   },
@@ -159,7 +159,7 @@ export const descriptions: Partial<Record<NavId, { text: Text; claims?: readonly
     },
   },
   source: {
-    text: { en: 'MIT licence, on GitHub', pl: 'Licencja MIT, na GitHubie' },
+    text: { en: 'MIT license, on GitHub', pl: 'Licencja MIT, na GitHubie' },
     claims: ['free-mit'],
   },
 };

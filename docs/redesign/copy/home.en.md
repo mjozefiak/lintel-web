@@ -122,11 +122,11 @@ Changed keys: `meta.title`, `nav.lang.hint`, `nav.page.dictation.desc`, `nav.pag
 | `nav.page.security.label`           | Security contact                               | UI                                                        |                                                                     |
 | `nav.page.security.desc`            | Report a vulnerability                         |                                                           |                                                                     |
 | `nav.page.legal.label`              | Legal                                          | UI                                                        |                                                                     |
-| `nav.page.legal.desc`               | Terms, privacy policy and licence              |                                                           |                                                                     |
+| `nav.page.legal.desc`               | Terms, privacy policy and license              |                                                           |                                                                     |
 | `nav.page.about.label`              | About                                          | UI                                                        |                                                                     |
 | `nav.page.about.desc`               | Who makes Lintel, and how to reach us          |                                                           |                                                                     |
 | `nav.page.source.label`             | Source code                                    | UI                                                        |                                                                     |
-| `nav.page.source.desc`              | MIT licence, on GitHub                         | `free-mit`\*                                              |                                                                     |
+| `nav.page.source.desc`              | MIT license, on GitHub                         | `free-mit`\*                                              |                                                                     |
 
 ## 5. Hero
 
