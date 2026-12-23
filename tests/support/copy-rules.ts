@@ -172,6 +172,12 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'What',
   ),
   ...ordinary(
+    'Sentence-initial word in the approved clipboard line (#27) and the key hint of the launcher picture.',
+    'Skips',
+    'Pomija',
+    'Następny',
+  ),
+  ...ordinary(
     'Shell controls and plain headings in the v7 look.',
     'Paused',
     'System',

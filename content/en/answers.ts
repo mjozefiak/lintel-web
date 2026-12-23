@@ -85,7 +85,36 @@ export const meetingActions: readonly Answer[] = [];
  * Launcher page (step 2.4).
  * ------------------------------------------------------------------
  */
-export const launcher: readonly Answer[] = [];
+export const launcher: readonly Answer[] = [
+  {
+    id: 'launcher-file-contents',
+    question: 'Does Lintel index file contents?',
+    answer: 'The index stores filenames only.',
+    faq: true,
+    claims: ['files'],
+  },
+  {
+    id: 'launcher-browse-folder',
+    question: 'How do I browse a folder?',
+    answer: 'Type ~/ to browse a folder.',
+    faq: true,
+    claims: ['files'],
+  },
+  {
+    id: 'launcher-files-add-on',
+    question: 'Where do I turn on file search?',
+    answer: 'Turn on the Files add-on in Settings.',
+    faq: true,
+    claims: ['files'],
+  },
+  {
+    id: 'clipboard-history-encrypted',
+    question: 'Is clipboard history encrypted?',
+    answer: 'Yes. Saved clipboard history is encrypted on disk.',
+    faq: true,
+    claims: ['encrypted-at-rest'],
+  },
+];
 
 /*
  * ------------------------------------------------------------------

@@ -54,6 +54,34 @@ const labelGroups = [
     ],
   },
   {
+    reason: 'This text names a card of the page. The statement under it carries the claim.',
+    paths: ['pages.launcher.details.0.title', 'pages.launcher.details.1.title'],
+  },
+  {
+    reason:
+      'This text names a part, a key or a control of the launcher picture, or belongs to its fictional search.',
+    paths: [
+      'pages.launcher.demo.caption',
+      'pages.launcher.demo.query',
+      'pages.launcher.demo.groupFiles',
+      'pages.launcher.demo.row1Name',
+      'pages.launcher.demo.row1Path',
+      'pages.launcher.demo.row2Name',
+      'pages.launcher.demo.row2Path',
+      'pages.launcher.demo.keyOpen',
+      'pages.launcher.demo.open',
+      'pages.launcher.demo.keyNext',
+      'pages.launcher.demo.next',
+      'pages.launcher.demo.skip',
+      'pages.launcher.demo.replay',
+    ],
+  },
+  {
+    reason:
+      'This text labels a number that the page reads from content/facts.ts (panel-open, file-search, memory) with its source and date; tests/unit/launcher.test.ts keeps the numbers and the date from those facts.',
+    paths: ['pages.launcher.demo.facts.*'],
+  },
+  {
     reason: 'This badge names how Lintel supports a catalogue product.',
     paths: ['catalogBadges.*'],
   },
