@@ -1,6 +1,9 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { comparisonFacts } from '../../content/competitors';
+import { comparisonFor, markWords, type CompareRow } from '../../content/compare-matrix';
+import { competitorForms } from '../../content/competitors';
 import { compareCopy, hubCopy, vsCopy } from '../../content/copy';
+import { shellText } from '../../content/nav';
 import { publishedPages } from '../../content/pages';
 import { locales, type Locale } from '../../lib/i18n';
 import { pathFor } from '../../lib/seo';
@@ -9,8 +12,11 @@ import { testOwnPage } from '../support/own-page';
 // The comparison hub and the Granola page (step 4.1). They have no demo; the file name is what puts them in
 // the WebKit and Firefox pass (`playwright.config.ts`).
 
-const granola = comparisonFacts('granola');
+const { highlights, groups } = comparisonFor('granola');
+const tableRows = groups.flatMap(({ rows }) => rows);
+const allRows = [...highlights, ...tableRows];
 const comparisons = publishedPages.filter((page) => page.template === 'vs');
+const them = competitorForms.granola![0]!;
 
 /** These pages have no seat in their content: Hum is in the back-to-top button from the start. */
 function testCorner(path: string) {
@@ -35,6 +41,40 @@ const sourceOf = async (page: Page, ref: string) => {
     day: await item.locator('time').getAttribute('datetime'),
   };
 };
+
+/** What one answer shows: its sign, its note, and the word a screen reader gets. */
+function answerText(locale: Locale, side: CompareRow['lintel']) {
+  const word =
+    side.mark === 'soon' ? shellText.soon[locale] : markWords[side.mark as 'yes'][locale];
+  return { word, note: side.note?.[locale] };
+}
+
+const overflowsSideways = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+/** Every box of text that is wider or taller than it may be: cut off, or a word broken in two. */
+const clipped = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll<HTMLElement>('main.vs :is(h1, h2, h3, p, li, th, td, span)')]
+      .filter((node) => !node.closest('.sr') && !node.classList.contains('sr'))
+      .filter((node) => {
+        const box = node.getBoundingClientRect();
+        return box.width > 0 && (box.right > innerWidth + 1 || box.left < -1);
+      })
+      .map((node) => `${node.tagName}.${node.className} ${node.textContent?.slice(0, 40)}`),
+  );
+
+/** The words "partly" that take more than one line. */
+const brokenWords = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('main.vs .vs-word')]
+      .filter((node) => {
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size > 1;
+      })
+      .map((node) => node.textContent),
+  );
 
 for (const locale of locales) {
   const hub = pathFor(locale, 'vs');
@@ -77,7 +117,7 @@ function granolaPage(locale: Locale) {
     testOwnPage(path);
     testCorner(path);
 
-    test('has its sections in the order of the spec', async ({ page }) => {
+    test('has its sections in the order of the owner', async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.title);
       expect(
@@ -85,14 +125,7 @@ function granolaPage(locale: Locale) {
           nodes.map((node) => node.getAttribute('data-section')),
         ),
         // No "related" section: there is no other published comparison to name.
-      ).toEqual(['top', 'why', 'table', 'choose', 'stronger', 'faq', 'sources', 'download']);
-    });
-
-    test('speaks for Lintel before the table', async ({ page }) => {
-      await page.goto(path);
-      const cards = page.locator('section[data-section="why"] li');
-      await expect(cards.locator('h3')).toHaveText(words.why.items.map(({ title }) => title));
-      await expect(cards.locator('p')).toHaveText(words.why.items.map(({ text }) => text));
+      ).toEqual(['top', 'cards', 'table', 'choose', 'faq', 'sources', 'download']);
       // The line under the title is about Lintel and sends nobody to the other app.
       await expect(page.locator('section[data-section="top"] .lead')).toHaveText(copy.answer);
       expect(copy.answer).toMatch(/^Lintel (?!.*Granol)/);
@@ -103,36 +136,95 @@ function granolaPage(locale: Locale) {
       ]);
     });
 
+    test('opens with the biggest differences as a list of cards', async ({ page }) => {
+      await page.goto(path);
+      const cards = page.getByRole('list', { name: words.cards }).locator(':scope > li');
+      await expect(cards).toHaveCount(highlights.length);
+      await expect(cards.locator('h3')).toHaveText(highlights.map(({ label }) => label[locale]));
+      for (const [i, row] of highlights.entries()) {
+        const sides = cards.nth(i).getByRole('listitem');
+        for (const [n, [name, side]] of [
+          ['Lintel', row.lintel],
+          [them, row.other],
+        ].entries() as IterableIterator<[number, [string, CompareRow['lintel']]]>) {
+          const { word, note } = answerText(locale, side);
+          const half = sides.nth(n);
+          await expect(half, row.id).toContainText(name);
+          await expect(half.locator('.sr, .soon, .vs-word'), row.id).toHaveText(word);
+          if (note) await expect(half.locator('.vs-note'), row.id).toHaveText(note);
+        }
+      }
+    });
+
+    test('has the rest of the rows in one table, and no row twice', async ({ page }) => {
+      await page.goto(path);
+      const table = page.getByRole('table', { name: words.table.title });
+      await expect(table).toHaveCount(1);
+      await expect(page.locator('main table')).toHaveCount(1);
+      await expect(table.getByRole('columnheader')).toHaveText([words.table.topic, 'Lintel', them]);
+      await expect(table.locator('tr.vs-group th')).toHaveText(
+        groups.map(({ title }) => title[locale]),
+      );
+      await expect(table.locator('tbody th[scope="row"]')).toHaveText(
+        tableRows.map(({ label }) => label[locale]),
+      );
+      for (const row of tableRows) {
+        const cells = table.locator(`tr[data-row="${row.id}"] td`);
+        for (const [n, side] of [row.lintel, row.other].entries()) {
+          const { word, note } = answerText(locale, side);
+          await expect(cells.nth(n).locator('.sr, .soon, .vs-word'), row.id).toHaveText(word);
+          if (note) await expect(cells.nth(n).locator('.vs-note'), row.id).toContainText(note);
+        }
+      }
+      // The four rows of the cards are not repeated.
+      for (const { id } of highlights)
+        await expect(table.locator(`tr[data-row="${id}"]`), id).toHaveCount(0);
+    });
+
+    test('says what Lintel lacks, and leads to the rows where the other app is stronger', async ({
+      page,
+    }) => {
+      await page.goto(path);
+      const line = page.locator('section[data-section="cards"] .vs-but');
+      await expect(line).toContainText(copy.strongerLead);
+      const devices = groups.find(({ id }) => id === 'devices')!;
+      const link = line.getByRole('link', { name: devices.title[locale] });
+      await expect(link).toHaveAttribute('href', '#group-devices');
+      await link.click();
+      const group = page.locator('#group-devices');
+      await expect(group).toBeInViewport();
+      // Below the column heads, not under them.
+      const head = page.locator('.vs-table thead th').first();
+      await expect
+        .poll(async () => {
+          const [at, above] = [(await group.boundingBox())!, (await head.boundingBox())!];
+          return at.y - (above.y + above.height);
+        })
+        .toBeGreaterThanOrEqual(-1);
+    });
+
     test('shows each fact about the other app with its source and check day (R9)', async ({
       page,
     }) => {
       await page.goto(path);
-      const rows = page.locator('section[data-section="table"] tbody tr');
-      await expect(rows.locator('th')).toHaveText(
-        granola.rows.map(({ field }) => words.table.rows[field].label),
+      for (const row of allRows) {
+        const at = highlights.includes(row)
+          ? page.locator(`.vs-card[data-row="${row.id}"] li[data-who="other"]`)
+          : page.locator(`tr[data-row="${row.id}"] td[data-who="other"]`);
+        const ref = await at.locator('a.fact-ref').getAttribute('href');
+        expect(await sourceOf(page, ref!), row.id).toEqual({
+          url: row.other.sourceUrl,
+          day: row.other.checkedOn,
+        });
+      }
+      // Numbered as the reader meets them, and every entry is used.
+      const used = await page.$$eval('main a.fact-ref', (links) =>
+        links.map((link) => Number(link.getAttribute('href')!.replace('#source-', ''))),
       );
-      for (const fact of granola.rows) {
-        const { label, lintel } = words.table.rows[fact.field];
-        const row = rows.filter({ has: page.getByRole('rowheader', { name: label, exact: true }) });
-        await expect(row.locator('td').first(), fact.id).toHaveText(lintel);
-        const cell = row.locator('td').nth(1);
-        await expect(cell, fact.id).toContainText(fact.value[locale]);
-        const ref = await cell.locator('a.fact-ref').getAttribute('href');
-        expect(await sourceOf(page, ref!), fact.id).toEqual({
-          url: fact.sourceUrl,
-          day: fact.checkedOn,
-        });
-      }
-      const points = page.locator('section[data-section="stronger"] li');
-      await expect(points).toHaveCount(granola.strengths.length);
-      for (const [i, fact] of granola.strengths.entries()) {
-        await expect(points.nth(i)).toContainText(fact.value[locale]);
-        const ref = await points.nth(i).locator('a.fact-ref').getAttribute('href');
-        expect(await sourceOf(page, ref!), fact.id).toEqual({
-          url: fact.sourceUrl,
-          day: fact.checkedOn,
-        });
-      }
+      expect([...new Set(used)]).toEqual(
+        [...new Set(allRows.map(({ other }) => other.sourceUrl))].map((_, i) => i + 1),
+      );
+      await expect(page.locator('.fact-sources li')).toHaveCount(new Set(used).size);
     });
 
     test('leads from a number to its source, by keyboard', async ({ page }) => {
@@ -145,55 +237,108 @@ function granolaPage(locale: Locale) {
       await expect(page.locator(`.fact-sources li${target}`)).toBeInViewport();
     });
 
-    test('scrolls the table in its own box on a phone, with the first column fixed', async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: 390, height: 844 });
-      await page.goto(path);
-      const box = page.locator('section[data-section="table"] .table-box');
-      await box.scrollIntoViewIfNeeded();
-      expect(await box.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeGreaterThan(0);
-      const head = box.locator('tbody th').first();
-      const before = (await head.boundingBox())!.x;
-      await box.evaluate((node) => node.scrollTo({ left: node.scrollWidth, behavior: 'instant' }));
-      expect((await head.boundingBox())!.x).toBeCloseTo(before, 0);
-      // The last source number of the row can be reached, and the page itself does not scroll sideways.
-      // The table is taller than the screen: scroll the page down to the number, never the box sideways.
-      const number = box.locator('a.fact-ref').first();
-      await number.evaluate((node) =>
-        window.scrollBy({
-          top: node.getBoundingClientRect().top - window.innerHeight / 2,
-          behavior: 'instant',
-        }),
-      );
-      await expect(number).toBeInViewport({ ratio: 1 });
-      expect(
-        await page.evaluate(
-          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        ),
-      ).toBe(0);
+    test('shows the cards in the first screen', async ({ page }) => {
+      for (const size of [
+        { width: 1440, height: 900 },
+        { width: 390, height: 844 },
+      ]) {
+        await page.setViewportSize(size);
+        await page.goto(path);
+        const last = (await page.locator('.vs-card').last().boundingBox())!;
+        expect(last.y + last.height, `${size.width}px`).toBeLessThanOrEqual(size.height);
+      }
     });
 
-    test('says outright on a phone that Lintel has no Windows or phone app', async ({ page }) => {
-      await page.setViewportSize({ width: 390, height: 844 });
+    for (const width of [320, 390, 768, 1024, 1440]) {
+      test(`fits a ${width}px screen, also with the text spacing of WCAG 1.4.12`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto(path);
+        expect(await overflowsSideways(page)).toBe(0);
+        expect(await clipped(page)).toEqual([]);
+        expect(await brokenWords(page)).toEqual([]);
+        // Added as a style element of the test, which the CSP of the page would refuse.
+        await page.evaluate(() => {
+          const sheet = new CSSStyleSheet();
+          sheet.replaceSync(
+            '* { line-height: 1.5 !important; letter-spacing: 0.12em !important;' +
+              ' word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }',
+          );
+          document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+        });
+        expect(await overflowsSideways(page)).toBe(0);
+        expect(await clipped(page)).toEqual([]);
+        expect(await brokenWords(page)).toEqual([]);
+      });
+    }
+
+    // The column of the other app is at the right, where the corner button waits.
+    test('keeps the signs of the other app clear of the corner button on a phone', async ({
+      page,
+    }) => {
+      for (const width of [320, 390]) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto(path);
+        const button = (await page.locator('.corner').boundingBox())!;
+        const right = await page.$$eval('td[data-who="other"] :is(.vs-mark, .vs-word)', (marks) =>
+          Math.max(...marks.map((mark) => mark.getBoundingClientRect().right)),
+        );
+        expect(right, `${width}px`).toBeLessThanOrEqual(button.x);
+      }
+    });
+
+    for (const scheme of ['light', 'dark'] as const) {
+      test(`has no axe violation (${scheme})`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme });
+        await page.goto(path);
+        const { violations } = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`),
+        ).toEqual([]);
+      });
+    }
+
+    test('keeps the signs apart in forced colours', async ({ page }) => {
+      await page.emulateMedia({ forcedColors: 'active' });
       await page.goto(path);
-      const cell = page
-        .locator('section[data-section="table"] tbody tr')
-        .filter({
-          has: page.getByRole('rowheader', { name: words.table.rows.platforms.label, exact: true }),
-        })
-        .locator('td')
-        .first();
-      // In Lintel's column, which the phone shows without scrolling the table: the cell ends inside the box.
-      await expect(cell).toContainText('Windows');
-      const box = page.locator('section[data-section="table"] .table-box');
-      expect(await box.evaluate((node) => node.scrollLeft)).toBe(0);
-      const [inner, outer] = [(await cell.boundingBox())!, (await box.boundingBox())!];
-      expect(inner.x).toBeGreaterThanOrEqual(outer.x);
-      expect(inner.x + inner.width).toBeLessThanOrEqual(outer.x + outer.width);
-      await expect(page.locator('section[data-section="stronger"] .lead')).toHaveText(
-        copy.strongerLead!,
+      // A circle keeps its edge, and a tick and a dash keep their shapes.
+      for (const mark of ['yes', 'no']) {
+        const sign = page.locator(`main td[data-mark="${mark}"] .vs-mark`).first();
+        await expect(sign.locator('svg')).toBeVisible();
+        const edge = await sign.evaluate((node) => getComputedStyle(node).borderTopWidth);
+        expect(parseFloat(edge), mark).toBeGreaterThan(0);
+      }
+      const shapes = await page.$$eval('main td .vs-mark path', (paths) => [
+        ...new Set(paths.map((node) => node.getAttribute('d'))),
+      ]);
+      expect(shapes).toHaveLength(2);
+    });
+
+    test('does not shift as it loads', async ({ page }) => {
+      await page.addInitScript(() => {
+        const state = window as unknown as { shift: number };
+        state.shift = 0;
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries() as unknown as {
+            value: number;
+            hadRecentInput: boolean;
+          }[])
+            if (!entry.hadRecentInput) state.shift += entry.value;
+        }).observe({ type: 'layout-shift', buffered: true });
+      });
+      await page.goto(path);
+      await page.waitForLoadState('networkidle');
+      await page.evaluate(
+        () =>
+          new Promise<void>((done) => {
+            window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' });
+            requestAnimationFrame(() => requestAnimationFrame(() => done()));
+          }),
       );
+      expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBe(0);
     });
 
     test('describes Lintel alone in its structured data', async ({ page }) => {
@@ -214,8 +359,12 @@ function granolaPage(locale: Locale) {
 
     test.describe('without JavaScript', () => {
       test.use({ javaScriptEnabled: false });
-      test('opens a question', async ({ page }) => {
+      test('shows the cards and the table, and opens a question', async ({ page }) => {
         await page.goto(path);
+        await expect(page.locator('.vs-card')).toHaveCount(highlights.length);
+        await expect(page.locator('main tbody th[scope="row"]')).toHaveCount(tableRows.length);
+        for (const sign of await page.locator('.vs-card .vs-mark').all())
+          await expect(sign).toBeVisible();
         const question = page.locator('main details').first();
         await question.locator('summary').click();
         await expect(question.locator('p')).toBeVisible();

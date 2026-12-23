@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { FactSources, FactTable } from '../../components/ui/FactTable';
+import { FactSources, SourceRef } from '../../components/ui/FactSources';
 import {
   compareRows,
   comparisonFacts,
@@ -189,24 +189,13 @@ describe('the scheduled freshness check (R8)', () => {
   });
 });
 
-describe('FactTable', () => {
+describe('the sources of a page', () => {
   const sources = [{ url: 'https://www.granola.ai/pricing', checkedOn: '2026-12-23' }];
-  const html = renderToStaticMarkup(
-    createElement(FactTable, {
-      id: 't',
-      caption: 'Compared',
-      columns: ['Topic', 'Lintel', 'Granola'],
-      rows: [{ label: 'Price', lintel: 'Free.', other: 'Free plan.', source: 1 }],
-      sourceLabel: 'Source',
-    }),
-  );
 
-  it('numbers the source of the other app’s cell, and only that one', () => {
-    expect(html).toContain('<th scope="row">Price</th><td>Free.</td>');
-    expect(html).toContain(
-      '<td>Free plan. <a class="fact-ref" href="#source-1" aria-label="Source 1">1</a></td>',
+  it('numbers a source with a link to its entry', () => {
+    expect(renderToStaticMarkup(createElement(SourceRef, { number: 1, label: 'Source' }))).toBe(
+      '<a class="fact-ref" href="#source-1" aria-label="Source 1">1</a>',
     );
-    expect(html.match(/class="fact-ref"/g)).toHaveLength(1);
   });
 
   it('shows each address and the day it was read, in the language of the page', () => {
