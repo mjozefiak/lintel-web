@@ -9,6 +9,7 @@ import { catalogBadges as en } from '@/content/en';
 import { catalogBadges as pl } from '@/content/pl';
 import { contrast } from '@/lib/contrast';
 import { generate, OUTPUT, STYLES, withPalette } from '../../scripts/logos.mjs';
+import { exportCopyIssues } from '../support/site-copy';
 
 const css = readFileSync(STYLES, 'utf8');
 const catalogCss = readFileSync(new URL('../../styles/catalog.css', import.meta.url), 'utf8');
@@ -149,14 +150,32 @@ describe('v7 catalogue items', () => {
       for (const product of catalog) {
         const html = renderToStaticMarkup(h(CatalogItem, { product, locale }));
         const name = locale === 'pl' ? (product.polishName ?? product.name) : product.name;
-        expect(html).toContain(`<span>${name}</span>`);
-        expect(html).toContain(`data-route="${product.route}">${labels[product.route]}</span>`);
+        // The badge right after the name, with no element between: what the name audit reads.
+        expect(html).toContain(
+          `${name}<span class="catalog-badge" data-route="${product.route}">${labels[product.route]}</span>`,
+        );
         expect(html).not.toMatch(/\sstyle\s*=/i);
         if (!product.logo) expect(html).not.toContain('<svg');
         badges.add(product.route);
       }
       expect(badges).toEqual(new Set(routes));
     }
+  });
+
+  it('lets a v7 page name every product that it shows as a CatalogItem (B1, R26)', () => {
+    const audit = exportCopyIssues();
+    for (const [file, locale] of [
+      ['en/models/index.html', 'en'],
+      ['pl/modele/index.html', 'pl'],
+    ] as const)
+      for (const product of catalog) {
+        const name = locale === 'pl' ? (product.polishName ?? product.name) : product.name;
+        const item = renderToStaticMarkup(h(CatalogItem, { product, locale }));
+        // The badge covers the name elsewhere on the same page too.
+        expect(audit(`<body><ul><li>${item}</li></ul><p>${name}</p></body>`, file, locale)).toEqual(
+          [],
+        );
+      }
   });
 
   it('uses badge tokens with at least 4.5:1 contrast on the page and card in each theme', () => {

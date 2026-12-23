@@ -7,6 +7,11 @@
   overflow-wrap: anywhere;
 }
 
+/* The name and its badge, from `CatalogName`, are items of this row like the mark. */
+.catalog-item > span {
+  display: contents;
+}
+
 .catalog-item .catalog-badge {
   display: inline-block;
   padding: var(--spacing-0-5) var(--spacing-2);
