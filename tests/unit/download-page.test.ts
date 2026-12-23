@@ -50,7 +50,7 @@ describe.each(locales)('the Download page (%s)', (locale) => {
   it('names a release: version, date, size, file, checksum and how to check it', async () => {
     const html = await page(locale, found);
     const content = main(html);
-    expect(content).toContain('Lintel 1.2.3 · ');
+    expect(content).toContain('<span class="fact">Lintel 1.2.3 ·</span>');
     expect(content).toContain(dates[locale]);
     expect(content).toContain('18 MB');
     expect(content).toContain(`<span class="sha">SHA-256 ${sha256}</span>`);
@@ -74,7 +74,7 @@ describe.each(locales)('the Download page (%s)', (locale) => {
 
   it('leaves out the checksum line and the check when the release has no usable one', async () => {
     const content = main(await page(locale, { ...found, sha256: null }));
-    expect(content).toContain('Lintel 1.2.3 · ');
+    expect(content).toContain('<span class="fact">Lintel 1.2.3 ·</span>');
     expect(content).not.toContain('SHA-256');
     expect(content).not.toContain('shasum');
     expect(content).not.toContain('data-section="check"');
