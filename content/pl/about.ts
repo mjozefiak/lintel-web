@@ -23,8 +23,8 @@ export const about = {
     title: 'Kontakt',
     issues: { title: 'Załóż zgłoszenie', hint: 'Pytania i problemy z aplikacją.' },
     security: {
-      title: 'Zgłoś lukę w zabezpieczeniach',
-      hint: 'Prywatnie, nie w publicznym zgłoszeniu.',
+      title: 'Zgłoś prywatnie lukę w zabezpieczeniach',
+      hint: 'Nie w publicznym zgłoszeniu.',
     },
   },
 };

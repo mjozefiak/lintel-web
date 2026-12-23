@@ -21,11 +21,11 @@ export const about = {
   },
   source: {
     text: 'Anyone can read the code of the app.',
-    link: 'Read the Source on GitHub',
+    link: 'Read the source on GitHub',
   },
   contact: {
     title: 'Contact',
-    issues: { title: 'Open an Issue', hint: 'For questions and problems with the app.' },
-    security: { title: 'Report a Vulnerability', hint: 'Privately, not in a public issue.' },
+    issues: { title: 'Open an issue', hint: 'For questions and problems with the app.' },
+    security: { title: 'Report a vulnerability privately', hint: 'Not in a public issue.' },
   },
 };

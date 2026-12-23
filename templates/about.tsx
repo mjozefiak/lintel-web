@@ -11,12 +11,14 @@ import { Header } from '@/components/shell/Header';
 import { MoreLink } from '@/components/ui/Button';
 import { GroupedRows } from '@/components/ui/GroupedRows';
 import { SectionHead } from '@/components/ui/SectionHead';
+import { Soon } from '@/components/ui/Soon';
 import { about as en } from '@/content/en/about';
-import { links } from '@/content/nav';
+import { links, shellText } from '@/content/nav';
 import { about as pl } from '@/content/pl/about';
 import { getMessages, type Locale } from '@/lib/i18n';
 import { aboutGraph } from '@/lib/jsonld';
 import { getRelease } from '@/lib/release';
+import { pendingKey } from '@/lib/soon';
 import { pageMetadata } from '@/lib/seo';
 import { siteUrl } from '@/lib/site';
 
@@ -55,7 +57,19 @@ async function AboutPage({ locale }: { locale: Locale }) {
       <main id="main">
         <section className="band about-top" data-section="top" aria-labelledby="h-page">
           <div className="wrap about-split">
-            <SectionHead level={1} id="h-page" title={copy.title} lead={copy.lead} />
+            <SectionHead
+              level={1}
+              id="h-page"
+              title={copy.title}
+              lead={copy.lead}
+              sign={
+                <Soon
+                  locale={locale}
+                  claims={pendingKey('pages.about.lead')}
+                  about={shellText.soonFollowUps[locale]}
+                />
+              }
+            />
             <PageSeat state="idle" />
           </div>
         </section>
