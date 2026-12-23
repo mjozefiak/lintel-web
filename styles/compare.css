@@ -60,3 +60,10 @@
   margin-top: 0;
   text-align: left;
 }
+
+/* The first column is fixed and narrow on a phone: with less padding „Przetwarzanie” stays one word. */
+@media (max-width: 639px) {
+  .table th:first-child {
+    padding-inline: var(--spacing-3);
+  }
+}
