@@ -88,7 +88,7 @@ const registry = [
     template: 'integrations',
     path: { en: 'integrations', pl: 'integracje' },
     label: { en: 'Integrations', pl: 'Integracje' },
-    published: false,
+    published: true,
   },
   {
     id: 'download',
