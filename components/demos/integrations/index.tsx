@@ -80,6 +80,7 @@ function Card({ product, locale }: { product: CatalogProduct; locale: Locale }) 
         <label className="int-connect" data-preview={product.notInRelease ? '' : undefined}>
           <input
             type="checkbox"
+            name="connect"
             value={product.id}
             aria-label={text.connectName.replace('{name}', nameOf(product, locale))}
             aria-describedby={product.notInRelease ? `int-${product.group}-soon` : undefined}

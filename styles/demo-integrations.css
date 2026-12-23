@@ -116,9 +116,12 @@
   line-height: var(--typography-style-callout-line-height);
   letter-spacing: normal;
 }
+/* As wide as its button from the start, so the title next to it never wraps anew when the button comes. */
 .int-controls {
   display: flex;
+  flex: none;
   justify-content: flex-end;
+  min-width: var(--spacing-32);
   min-height: var(--spacing-8);
 }
 /* Skip and Replay have one width and start at one place, so nothing moves when the word changes. */

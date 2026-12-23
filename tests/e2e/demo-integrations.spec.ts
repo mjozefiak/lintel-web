@@ -321,6 +321,28 @@ for (const locale of locales) {
       }
     });
 
+    test('keeps the height of its title when the button comes, also in a wide font', async ({
+      page,
+    }) => {
+      const head = demo(page).locator('[data-group="cards"] .int-group-head');
+      for (const width of [320, 412]) {
+        await page.setViewportSize({ width, height: 900 });
+        // Without motion there is no button, as in the HTML of the server.
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.goto(path);
+        await page.evaluate(() => {
+          const sheet = new CSSStyleSheet();
+          sheet.replaceSync('body, button { font-family: Verdana, sans-serif !important; }');
+          document.adoptedStyleSheets = [sheet];
+        });
+        await expect(head.getByRole('button')).toHaveCount(0);
+        const before = (await head.boundingBox())!.height;
+        await page.emulateMedia({ reducedMotion: 'no-preference' });
+        await expect(head.getByRole('button')).toBeVisible({ timeout: 15_000 });
+        expect((await head.boundingBox())!.height, `${width}px`).toBe(before);
+      }
+    });
+
     test('does not shift while it loads, plays and is scrolled through', async ({
       page,
       browserName,
