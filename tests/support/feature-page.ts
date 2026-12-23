@@ -155,3 +155,33 @@ export function testFeaturePage(id: FeatureId): void {
     });
   }
 }
+
+/**
+ * The outer HTML of one element as the server sent it. Read from the response and not from the page, where
+ * the story of a demo may have started already.
+ */
+export async function servedHtml(page: Page, path: string, selector: string) {
+  const html = await (await page.request.get(path)).text();
+  return page.evaluate(
+    ([source, query]) =>
+      new DOMParser().parseFromString(source!, 'text/html').querySelector(query!)!.outerHTML,
+    [html, selector],
+  );
+}
+
+/**
+ * Opens the page with the script of its demo held back, as on a slow line. The returned function lets it
+ * through. Scripts that the HTML names itself load as usual.
+ */
+export async function gotoWithHeldDemo(page: Page, path: string) {
+  const html = await (await page.request.get(path)).text();
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route('**/_next/static/**/*.js', async (route) => {
+    const file = new URL(route.request().url()).pathname.split('/').pop()!;
+    if (!html.includes(file)) await held;
+    await route.continue();
+  });
+  await page.goto(path);
+  return release;
+}

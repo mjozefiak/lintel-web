@@ -3,7 +3,12 @@ import { meetingNotes as en } from '../../content/en/meeting-notes';
 import { meetingNotes as pl } from '../../content/pl/meeting-notes';
 import { locales } from '../../lib/i18n';
 import { pathFor } from '../../lib/seo';
-import { layoutShift, testFeaturePage } from '../support/feature-page';
+import {
+  gotoWithHeldDemo,
+  layoutShift,
+  servedHtml,
+  testFeaturePage,
+} from '../support/feature-page';
 
 const text = { en: en.demo, pl: pl.demo };
 const demo = (page: Page) => page.locator('[data-demo="notes"]');
@@ -70,7 +75,7 @@ for (const locale of locales) {
       page,
     }) => {
       await page.goto(path);
-      const served = await windowOf(page);
+      const served = await servedHtml(page, path, '[data-demo="notes"] .notes-win');
       await expect(demo(page)).toHaveAttribute('data-phase', 'transcript', { timeout: 15_000 });
       await expect(demo(page)).toHaveAttribute('data-tab', 'transcript');
       await expect.poll(() => lit(page), { timeout: 10_000 }).toBeGreaterThan(0);
@@ -168,6 +173,57 @@ for (const locale of locales) {
       // Nothing starts over after the visitor chose a tab.
       await page.waitForTimeout(800);
       await expectFinal(page);
+    });
+
+    test('a tab keeps the focus when the demo takes the place of the server HTML', async ({
+      page,
+    }) => {
+      const release = await gotoWithHeldDemo(page, path);
+      const island = page.locator('[data-island="meeting-notes"]');
+      await tab(page, copy.tabNotes).focus();
+      await expect(island).toHaveAttribute('data-ready', 'false');
+      release();
+      await expect(island).toHaveAttribute('data-ready', 'true');
+      await expect(tab(page, copy.tabNotes)).toBeFocused();
+      await page.keyboard.press('ArrowRight');
+      await expect(tab(page, copy.tabTranscript)).toBeFocused();
+      await expect(demo(page)).toHaveAttribute('data-tab', 'transcript');
+    });
+
+    test('loses no text to wider text spacing (WCAG 1.4.12)', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(path);
+      await expect(page.locator('[data-island="meeting-notes"]')).toHaveAttribute(
+        'data-ready',
+        'true',
+      );
+      const cut = (name: 'notes' | 'transcript') =>
+        pane(page, name).evaluate((node) => node.scrollHeight - node.clientHeight);
+      expect(await cut('notes')).toBeLessThanOrEqual(0);
+      await page.evaluate(() => {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(
+          '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }',
+        );
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+      });
+      for (const [name, label] of [
+        ['notes', copy.tabNotes],
+        ['transcript', copy.tabTranscript],
+      ] as const) {
+        await tab(page, label).click();
+        expect(await cut(name)).toBeGreaterThan(0);
+        // The end can be reached with the keyboard alone.
+        await pane(page, name).focus();
+        await page.keyboard.press('End');
+        await expect
+          .poll(() =>
+            pane(page, name).evaluate(
+              (node) => node.scrollHeight - node.clientHeight - node.scrollTop,
+            ),
+          )
+          .toBeLessThanOrEqual(1);
+      }
     });
 
     test('choosing a tab while the story plays takes it over', async ({ page }) => {

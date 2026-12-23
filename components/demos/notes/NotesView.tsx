@@ -181,6 +181,7 @@ export function NotesView({
                 role="tabpanel"
                 id="notes-pane-notes"
                 aria-labelledby="notes-tab-notes"
+                tabIndex={0}
                 data-pane="notes"
               >
                 <div className="notes-doc">
@@ -206,6 +207,7 @@ export function NotesView({
                 role="tabpanel"
                 id="notes-pane-transcript"
                 aria-labelledby="notes-tab-transcript"
+                tabIndex={0}
                 data-pane="transcript"
               >
                 <div className="notes-tr">

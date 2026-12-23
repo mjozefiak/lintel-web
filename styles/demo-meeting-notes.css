@@ -193,7 +193,11 @@
   grid-area: 1 / 1;
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
+  /* Everything fits; a visitor's own text spacing (WCAG 1.4.12) can make it longer, and then it scrolls. */
+  overflow: hidden auto;
+}
+.notes-pane:focus-visible {
+  outline-offset: -2px;
 }
 :root[data-motion] .notes-demo[data-tab='notes'] .notes-pane[data-pane='transcript'],
 :root[data-motion] .notes-demo[data-tab='transcript'] .notes-pane[data-pane='notes'] {

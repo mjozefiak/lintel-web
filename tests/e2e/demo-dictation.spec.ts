@@ -3,7 +3,7 @@ import { dictation as en } from '../../content/en/dictation';
 import { dictation as pl } from '../../content/pl/dictation';
 import { locales } from '../../lib/i18n';
 import { pathFor } from '../../lib/seo';
-import { layoutShift, testFeaturePage } from '../support/feature-page';
+import { layoutShift, servedHtml, testFeaturePage } from '../support/feature-page';
 
 const text = { en: en.demo, pl: pl.demo };
 const demo = (page: Page) => page.locator('[data-demo="dictation"]');
@@ -67,7 +67,7 @@ for (const locale of locales) {
       page,
     }) => {
       await page.goto(path);
-      const served = await windowOf(page);
+      const served = await servedHtml(page, path, '[data-demo="dictation"] .compose');
       await expect(demo(page)).toHaveAttribute('data-phase', 'listen', { timeout: 15_000 });
       expect(await hidden(page, '[data-part="result"]')).toBeGreaterThan(0);
       await expectFinal(page);
