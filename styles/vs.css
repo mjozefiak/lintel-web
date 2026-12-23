@@ -131,12 +131,13 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (min-width: 720px) {
+/* Three or four in a row only where half a card holds a long note word, also in a wide font. */
+@media (min-width: 900px) {
   .vs-cards[data-count='3'] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (min-width: 1080px) {
+@media (min-width: 1120px) {
   .vs-cards[data-count='4'] {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -207,7 +208,7 @@
 }
 .vs-card .vs-note {
   max-width: 100%;
-  font-size: var(--typography-style-callout-font-size);
+  font-size: var(--typography-style-label-font-size);
   font-weight: var(--typography-font-weight-medium);
   overflow-wrap: anywhere;
 }
@@ -248,13 +249,13 @@
     align-content: center;
     align-items: center;
     gap: 0 var(--spacing-2);
-    padding: var(--spacing-2);
+    padding: var(--spacing-2) var(--spacing-1);
     text-align: left;
   }
   .vs-card li:is([data-mark='yes'], [data-mark='no']) .vs-mark {
     grid-area: 1 / 1 / span 2;
-    width: calc(var(--spacing-8) + var(--spacing-2));
-    height: calc(var(--spacing-8) + var(--spacing-2));
+    width: calc(var(--spacing-8) + var(--spacing-1));
+    height: calc(var(--spacing-8) + var(--spacing-1));
   }
   .vs-card li:is([data-mark='yes'], [data-mark='no']) .vs-name {
     justify-content: flex-start;
@@ -273,14 +274,6 @@
   .vs-card li {
     gap: var(--spacing-2);
     padding-bottom: var(--spacing-2);
-  }
-  .vs-card .vs-note {
-    font-size: var(--typography-style-label-font-size);
-  }
-}
-@media (max-width: 374px) {
-  .vs-card .vs-note {
-    font-size: var(--typography-style-label-font-size);
   }
 }
 
@@ -511,6 +504,11 @@
   .vs-table {
     --vs-topic: 36%;
     --vs-side: 32%;
+  }
+  .vs-group span {
+    max-width: var(--vs-topic);
+    font-size: var(--typography-mock-secondary-font-size);
+    letter-spacing: 0;
   }
   .vs-table th,
   .vs-table td {

@@ -82,16 +82,24 @@ const clipped = (page: Page) =>
   );
 
 /** The words "partly" that take more than one line. */
-const brokenWords = (page: Page) =>
-  page.evaluate(() =>
-    [...document.querySelectorAll('main.vs .vs-word')]
-      .filter((node) => {
-        const range = document.createRange();
-        range.selectNodeContents(node);
-        return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size > 1;
-      })
-      .map((node) => node.textContent),
-  );
+/** Words that stand on two lines inside the elements of a selector. */
+const brokenWords = (page: Page, selector: string) =>
+  page.evaluate((selector) => {
+    const broken: string[] = [];
+    for (const element of document.querySelectorAll(selector)) {
+      const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text) {
+        for (const match of node.data.matchAll(/\S+/g)) {
+          const range = document.createRange();
+          range.setStart(node, match.index);
+          range.setEnd(node, match.index + match[0].length);
+          const tops = [...range.getClientRects()].map((rect) => Math.round(rect.top));
+          if (new Set(tops).size > 1) broken.push(match[0]);
+        }
+      }
+    }
+    return broken;
+  }, selector);
 
 for (const locale of locales) {
   const hub = pathFor(locale, 'vs');
@@ -289,7 +297,7 @@ function fullTests(locale: Locale, id: PageId) {
       }
     });
 
-    for (const width of [320, 390, 768, 1024, 1440]) {
+    for (const width of [320, 375, 390, 768, 1024, 1120, 1440]) {
       test(`fits a ${width}px screen, also with the text spacing of WCAG 1.4.12`, async ({
         page,
       }) => {
@@ -297,7 +305,9 @@ function fullTests(locale: Locale, id: PageId) {
         await page.goto(path);
         expect(await overflowsSideways(page)).toBe(0);
         expect(await clipped(page)).toEqual([]);
-        expect(await brokenWords(page)).toEqual([]);
+        expect(await brokenWords(page, '.vs-word')).toEqual([]);
+        // No word of a card is cut in two; only the wider spacing below may force that.
+        expect(await brokenWords(page, '.vs-card :is(h3, .vs-name, .vs-note)')).toEqual([]);
         // Added as a style element of the test, which the CSP of the page would refuse.
         await page.evaluate(() => {
           const sheet = new CSSStyleSheet();
@@ -309,7 +319,7 @@ function fullTests(locale: Locale, id: PageId) {
         });
         expect(await overflowsSideways(page)).toBe(0);
         expect(await clipped(page)).toEqual([]);
-        expect(await brokenWords(page)).toEqual([]);
+        expect(await brokenWords(page, '.vs-word')).toEqual([]);
       });
     }
 
