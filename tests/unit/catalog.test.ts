@@ -768,10 +768,7 @@ describe('Models page', () => {
     const coming = names.filter(({ route }) => route === 'coming');
     expect(coming.length).toBeGreaterThan(0);
     expect(shippedCatalogNames(coming, verification)).toEqual([]);
-    for (const product of names)
-      expect(pickOf(product) === null, product.name).toBe(
-        product.route === 'coming' || Boolean(product.notInRelease),
-      );
+    for (const product of coming) expect(pickOf(product), product.name).toBeNull();
   });
 });
 

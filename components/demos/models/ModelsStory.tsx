@@ -8,8 +8,8 @@ import { playInView, type Beat } from '@/lib/sequence';
 import { mayMove, watchMayMove } from '@/lib/visible';
 
 /**
- * The models that the story chooses, one after another, before the built-in one comes back. One that
- * cannot be chosen yet has no radio and is left out.
+ * The models that the story chooses, one after another, before the built-in one comes back. One that no
+ * release has yet (`data-planned`) is left out: only a visitor chooses it.
  */
 const STORY = ['writer-claude', 'writer-endpoint'] as const;
 const BUILT_IN = 'writer-llama-cpp';
@@ -64,10 +64,9 @@ export default function ModelsStory({ skip, replay }: { skip: string; replay: st
             mark(true);
           },
         ],
-        ...STORY.filter((id) => radio(root(), id)).map((id, index): Beat => [
-          index === 0 ? 900 : 1600,
-          () => choose(id),
-        ]),
+        ...STORY.filter((id) => radio(root(), id)?.matches(':not([data-planned])')).map(
+          (id, index): Beat => [index === 0 ? 900 : 1600, () => choose(id)],
+        ),
         [
           1600,
           () => {

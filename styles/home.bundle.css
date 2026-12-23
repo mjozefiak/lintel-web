@@ -2381,6 +2381,11 @@ div.model-card {
 label.model-card {
   cursor: pointer;
 }
+/* A name that no release has yet: it can be tried in the picture, and it looks like what it is. */
+label.model-card:has(input[data-planned]) {
+  border-style: dashed;
+  background: transparent;
+}
 label.model-card:hover {
   border-color: var(--accent-fill);
 }
@@ -2530,6 +2535,11 @@ label.model-card:hover {
   margin-top: var(--spacing-0-5);
   color: var(--accent-text);
 }
+/* The sign goes under its sentence. */
+.models-where .soon {
+  display: table;
+  margin-top: var(--spacing-2);
+}
 .models-controls {
   display: flex;
   justify-content: flex-end;
@@ -2572,6 +2582,20 @@ label.model-card:hover {
 .models-demo:has(input[data-pick='writer-claude']:checked)
   .models-swap
   > [data-shows~='writer-claude'],
+.models-demo:has(input[data-pick='writer-chatgpt']:checked)
+  .models-swap
+  > [data-shows~='writer-chatgpt'],
+.models-demo:has(input[data-pick='writer-gemini']:checked)
+  .models-swap
+  > [data-shows~='writer-gemini'],
+.models-demo:has(input[data-pick='writer-groq']:checked) .models-swap > [data-shows~='writer-groq'],
+.models-demo:has(input[data-pick='writer-openrouter']:checked)
+  .models-swap
+  > [data-shows~='writer-openrouter'],
+.models-demo:has(input[data-pick='writer-mistral']:checked)
+  .models-swap
+  > [data-shows~='writer-mistral'],
+.models-demo:has(input[data-pick='writer-grok']:checked) .models-swap > [data-shows~='writer-grok'],
 .models-demo:has(input[data-pick='endpoint']:checked) .models-swap > [data-shows~='endpoint'] {
   visibility: visible;
 }

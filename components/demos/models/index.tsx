@@ -2,12 +2,12 @@ import { CatalogItem } from '@/components/ui/CatalogItem';
 import { GlobeIcon, LockIcon, ProcessorIcon, UpDownIcon } from '@/components/ui/icons';
 import { LogoSprite } from '@/components/ui/Logo';
 import { Soon } from '@/components/ui/Soon';
-import { catalog, catalogBadge, catalogClaim, type CatalogProduct } from '@/content/catalog';
+import { catalog, catalogClaim, catalogRoute, type CatalogProduct } from '@/content/catalog';
 import { models as en } from '@/content/en/models';
 import { models as pl } from '@/content/pl/models';
 import { shellText } from '@/content/nav';
 import type { Locale } from '@/lib/i18n';
-import { pendingKey } from '@/lib/soon';
+import { pendingClaims, pendingKey } from '@/lib/soon';
 import { ModelsIsland } from './Island';
 
 const copy = { en: en.demo, pl: pl.demo };
@@ -23,11 +23,12 @@ export const modelProducts = catalog.filter((product) =>
 const BUILT_IN = 'writer-llama-cpp';
 
 /**
- * What the settings picture shows after a model is chosen, or `null` for a name that nobody can choose yet.
+ * What the settings picture shows after a model is chosen, or `null` for a name that is only planned. A
+ * model that no release has yet can be chosen too: the picture then carries the sign (`PickSoon`).
  * A provider reached "via endpoint" is set up as an endpoint in the app, so the picture says so.
  */
 export function pickOf(product: CatalogProduct): string | null {
-  const route = catalogBadge(product, catalogClaim(product).status);
+  const route = catalogRoute(product, catalogClaim(product).status);
   if (route === 'coming') return null;
   return route === 'endpoint' || product.group === 'own' ? 'endpoint' : product.id;
 }
@@ -47,6 +48,25 @@ export function GroupSoon({
   // The account group has Claude, so there the sign names the part that is missing.
   const about = claims.includes('writer-api-key') ? shellText.soonApiKeys[locale] : undefined;
   return <Soon locale={locale} claims={claims} about={about} />;
+}
+
+/** The claims without a release behind a choice: the model itself, and the way it is reached. */
+function pendingPick(product: CatalogProduct): string[] {
+  const way = { mac: [], acc: ['to'], own: ['own'] }[product.group as (typeof modelGroups)[number]];
+  return [
+    ...pendingClaims([product.id]),
+    ...pendingKey(...way.map((key) => `pages.models.demo.where.${key}`)),
+  ];
+}
+
+/** The sign under a sentence of the settings picture, about the choice that the sentence is of. */
+function PickSoon({ locale, product }: { locale: Locale; product: CatalogProduct }) {
+  // A released model that lacks only its API key: the sign names the key.
+  const about =
+    product.group === 'acc' && !pendingClaims([product.id]).length
+      ? shellText.soonApiKeys[locale]
+      : undefined;
+  return <Soon locale={locale} claims={pendingPick(product)} about={about} />;
 }
 
 function ModelCard({
@@ -78,6 +98,7 @@ function ModelCard({
         name="notes-model"
         value={product.id}
         data-pick={pick}
+        data-planned={pendingClaims([product.id]).length ? '' : undefined}
         defaultChecked={product.id === BUILT_IN}
         // A browser must not bring back an earlier choice: the server's picture is the built-in model.
         autoComplete="off"
@@ -97,6 +118,7 @@ export function Models({ locale }: { locale: Locale }) {
   const about: Readonly<Record<string, string>> = text.about;
   const sentTo: Readonly<Record<string, string>> = text.where.to;
   const names = modelProducts.filter((product) => pickOf(product) === product.id);
+  const own = modelProducts.find(({ group }) => group === 'own')!;
   return (
     <div className="models-demo" data-demo="models" data-phase="done">
       <LogoSprite logos={modelProducts.flatMap(({ logo }) => (logo ? [{ slug: logo[0] }] : []))} />
@@ -167,10 +189,13 @@ export function Models({ locale }: { locale: Locale }) {
               <div className="models-swap">
                 {names.map((product) => (
                   <div key={product.id} data-shows={product.id}>
-                    {product.group === 'mac' ? text.where.local : sentTo[product.id]}
+                    {product.group === 'mac' ? text.where.local : sentTo[product.id]}{' '}
+                    <PickSoon locale={locale} product={product} />
                   </div>
                 ))}
-                <div data-shows="endpoint">{text.where.own}</div>
+                <div data-shows="endpoint">
+                  {text.where.own} <PickSoon locale={locale} product={own} />
+                </div>
               </div>
             </div>
           </div>

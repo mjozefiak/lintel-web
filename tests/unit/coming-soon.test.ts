@@ -97,7 +97,8 @@ function titleAbove(tree: Node, around: Node[]): Node | undefined {
 
 /**
  * The part of a page that a visitor reads at once, where the sign has to stand: a card, a step, a row of
- * the FAQ, a state of the pill, an entry of the menu, a group of models, or the section.
+ * the FAQ, a state of the pill, an entry of the menu, a group of models, the settings picture beside them,
+ * or the section.
  */
 function unit(around: Node[]): Node {
   return (
@@ -107,7 +108,9 @@ function unit(around: Node[]): Node {
     around.find(
       (node) =>
         ['li', 'details', 'section'].includes(node.tag) ||
-        ['pill-state', 'models-group', 'models-demo', 'foot-brand', 'mi', 'section-head'].some(
+        // The settings picture stands apart from the groups: a sign beside one of them says nothing about
+        // a sentence in the window.
+        ['pill-state', 'models-group', 'models-win', 'foot-brand', 'mi', 'section-head'].some(
           (name) => has(node, name),
         ),
     ) ??
@@ -265,6 +268,34 @@ describe.each(locales)('the sign in %s', (locale) => {
       ['automations', 1],
       ['also', 1],
     ]);
+  });
+
+  // The window holds one sentence for each choice and shows one at a time, so each needs its own sign.
+  it('stands by each sentence of the settings picture that is about something unreleased', async () => {
+    const { models } = await trees(locale);
+    const where = all(models!).find((node) => has(node, 'models-where'))!;
+    const blocks = all(where).filter((node) => node.attrs['data-shows']);
+    expect(
+      Object.fromEntries(
+        blocks.map((block) => [
+          block.attrs['data-shows'],
+          signs(block).flatMap((sign) => sign.attrs['data-soon']!.split(' ')),
+        ]),
+      ),
+    ).toEqual({
+      'writer-llama-cpp': [],
+      'writer-ollama': ['writer-ollama'],
+      'writer-lm-studio': ['writer-lm-studio'],
+      // Claude is released, its API key is not.
+      'writer-claude': ['writer-api-key'],
+      'writer-chatgpt': ['writer-chatgpt', 'writer-api-key'],
+      'writer-gemini': ['writer-gemini', 'writer-api-key'],
+      'writer-groq': ['writer-groq', 'writer-api-key'],
+      'writer-openrouter': ['writer-openrouter', 'writer-api-key'],
+      'writer-mistral': ['writer-mistral', 'writer-api-key'],
+      'writer-grok': ['writer-grok', 'writer-api-key'],
+      endpoint: ['writer-endpoint', 'writer-own-endpoint'],
+    });
   });
 
   it('stands on the home page where the brief wants it', async () => {

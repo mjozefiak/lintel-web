@@ -48,8 +48,15 @@ describe('the model picker', () => {
     expect(picks['writer-mlx']).toBeNull();
   });
 
-  it('offers no choice that the released app does not have', () => {
-    expect(modelProducts.filter((product) => pickOf(product)).map(({ id }) => id)).toEqual([
+  it('lets every name but a planned one be chosen', () => {
+    for (const product of modelProducts)
+      expect(pickOf(product) === null, product.name).toBe(product.route === 'coming');
+  });
+
+  it.each(locales)('marks each choice that the released app does not have (%s)', (locale) => {
+    const radios = [...served(locale).matchAll(/<input type="radio"[^>]*>/g)].map(([tag]) => tag);
+    const released = radios.filter((tag) => !tag.includes('data-planned'));
+    expect(released.map((tag) => /value="([^"]+)"/.exec(tag)![1])).toEqual([
       'writer-llama-cpp',
       'writer-claude',
     ]);

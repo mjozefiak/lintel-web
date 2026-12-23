@@ -16,8 +16,8 @@ const badges = { en: enBadges, pl: plBadges };
 const names = catalog.filter(({ group }) => ['mac', 'acc', 'own'].includes(group));
 const badgeOf = (product: (typeof catalog)[number]) =>
   catalogBadge(product, catalogClaim(product).status);
-/** The models that the released app can write with: the rest have no radio. */
-const choosable = names.filter((product) => badgeOf(product) !== 'coming').map(({ id }) => id);
+/** The models with a radio: every name but a planned one, also the ones that no release has yet. */
+const choosable = names.filter(({ route }) => route !== 'coming').map(({ id }) => id);
 const widths = [320, 390, 768, 1024, 1440];
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const BUILT_IN = 'writer-llama-cpp';
@@ -79,6 +79,10 @@ for (const locale of locales) {
   const text = copy.demo;
   const local = text.where.local;
   const cloud = text.where.to['writer-claude'];
+  /** The line under the rows: the sentence, and under it the sign of what no release has yet. */
+  const sign = locale === 'en' ? 'Coming soon' : 'Wkrótce';
+  const keySign = `${locale === 'en' ? 'API keys' : 'Klucze API'}: ${sign.toLowerCase()}`;
+  const cloudLine = `${cloud} ${keySign}`;
 
   test.describe(path, () => {
     test('has every section, one h1, one Hum and no link to a page that does not exist', async ({
@@ -241,7 +245,7 @@ for (const locale of locales) {
       await expect(demo(page)).toHaveAttribute('data-phase', 'playing', { timeout: 15_000 });
       await expect(chosen(page)).toHaveValue('writer-claude');
       await expect(notes(page)).toHaveText(['Claude']);
-      await expect(where(page)).toHaveText([cloud]);
+      await expect(where(page)).toHaveText([cloudLine]);
       await expectFinal(page);
       await expect(notes(page)).toHaveText([text.builtin]);
       await expect(where(page)).toHaveText([local]);
@@ -256,22 +260,19 @@ for (const locale of locales) {
       await page.goto(path);
       const tidy = demo(page).locator('[data-row="tidy"]');
       const before = await tidy.innerText();
-      expect(choosable).toEqual([BUILT_IN, 'writer-claude']);
-      for (const [id, value, line] of [
-        ['writer-claude', 'Claude', cloud],
-        [BUILT_IN, text.builtin, local],
-      ] as const) {
+      const to: Readonly<Record<string, string>> = text.where.to;
+      for (const product of [...names.filter(({ id }) => choosable.includes(id))].reverse()) {
+        const { id, group } = product;
+        const name = locale === 'pl' ? (product.polishName ?? product.name) : product.name;
+        const value = id === BUILT_IN ? text.builtin : group === 'own' ? text.endpoint : name;
+        const line = group === 'mac' ? local : group === 'own' ? text.where.own : to[id]!;
+        const lineSign = id === BUILT_IN ? '' : id === 'writer-claude' ? ` ${keySign}` : ` ${sign}`;
         await card(page, id).click();
         await expect(chosen(page)).toHaveValue(id);
         await expect(notes(page), id).toHaveText([value]);
-        await expect(where(page), id).toHaveText([line]);
+        await expect(where(page), id).toHaveText([`${line}${lineSign}`]);
       }
       expect(await tidy.innerText()).toBe(before);
-      // A name that is only coming has nothing to choose.
-      for (const { id } of names.filter((product) => !choosable.includes(product.id)))
-        await expect(demo(page).locator(`[data-product="${id}"] input`), id).toHaveCount(0);
-      await card(page, 'writer-ollama').click();
-      await expect(chosen(page)).toHaveValue(BUILT_IN);
     });
 
     test('the choice works with the keyboard, and where it is stays visible', async ({
@@ -287,16 +288,16 @@ for (const locale of locales) {
         });
       await demo(page).locator(`input[value="${BUILT_IN}"]`).focus();
       await page.keyboard.press('ArrowDown');
-      await expect(chosen(page)).toHaveValue('writer-claude');
+      const next = choosable[1]!;
+      await expect(chosen(page)).toHaveValue(next);
       await expect(chosen(page)).toBeFocused();
-      await expect(notes(page)).toHaveText(['Claude']);
+      await expect(notes(page)).toHaveText(['Ollama']);
       // The ring of the chosen card moves with the arrows.
-      expect((await ring('writer-claude')).boxShadow).not.toBe('none');
+      expect((await ring(next)).boxShadow).not.toBe('none');
       expect((await ring(BUILT_IN)).boxShadow).toBe('none');
       // WebKit does not count a radio reached with the arrows as `:focus-visible`, not even for its own
       // outline; there the ring above is what shows the place.
-      if (browserName !== 'webkit')
-        expect((await ring('writer-claude')).outlineStyle).toBe('solid');
+      if (browserName !== 'webkit') expect((await ring(next)).outlineStyle).toBe('solid');
     });
 
     test('Skip goes to the end at once and the focus stays on the button', async ({ page }) => {
@@ -375,7 +376,7 @@ for (const locale of locales) {
         // Also in a system font much wider than the one of a Mac, as on Linux.
         for (const font of ['', 'Verdana, sans-serif'])
           expect(await sticksOut(font), `${width}px ${font}`).toBe(0);
-        for (const id of ['writer-claude', BUILT_IN]) {
+        for (const id of [...choosable].reverse()) {
           await card(page, id).click();
           expect(await size(), `${width}px ${id}`).toEqual(before);
         }
@@ -491,7 +492,7 @@ for (const locale of locales) {
         await expect(demo(page).getByRole('button')).toHaveCount(0);
         await card(page, 'writer-claude').click();
         await expect(notes(page)).toHaveText(['Claude']);
-        await expect(where(page)).toHaveText([cloud]);
+        await expect(where(page)).toHaveText([cloudLine]);
         const question = page.locator('main details').first();
         await question.locator('summary').click();
         await expect(question.locator('p')).toBeVisible();
