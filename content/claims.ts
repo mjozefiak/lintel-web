@@ -159,6 +159,7 @@ export const productClaims: readonly Claim[] = [
       'pages.integrations.demo.about.capture-zoom',
       'pages.integrations.demo.about.capture-google-meet',
       'pages.integrations.demo.about.capture-microsoft-teams',
+      'pages.download.access.call.text',
     ],
     source:
       'app repo .ai/specs/2026-11-03-meeting-notes.md, steps 1.4 and 1.10 (Meetings not registered yet)',
@@ -223,6 +224,8 @@ export const productClaims: readonly Claim[] = [
       'pages.home.dictation.title',
       'pages.home.dictation.text',
       'pages.about.lead',
+      'pages.download.access.microphone.text',
+      'pages.download.access.typing.text',
     ],
     source:
       'v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701): paste Sources/DictationPlugin/TextPaster.swift:99 and Tests/DictationPluginTests/ControllerTests.swift:189; tidying is off by default, Sources/DictationPlugin/DictationSettings.swift:139 with Tests/DictationPluginTests/FormattingSettingsTests.swift:24, and CHANGELOG.md:14 and :16; saved as notes by default, DictationSettings.swift:243 (switch, 30 days and 500 entries by default at :31-32) with Tests/DictationPluginTests/PluginAndSettingsTests.swift:324-332 and DictationNoteSourceTests.swift:86 (DictationPlugin.swift:538).',
@@ -494,6 +497,7 @@ export const productClaims: readonly Claim[] = [
       'pages.home.download.text',
       'pages.about.who.account.title',
       'pages.about.who.account.text',
+      'pages.download.answer',
     ],
     items: [5],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
@@ -510,7 +514,14 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'requirements',
-    keys: ['faq.items'],
+    keys: [
+      'faq.items',
+      'pages.download.meta.title',
+      'pages.download.meta.description',
+      'pages.download.name',
+      'pages.download.title',
+      'pages.download.requirements.title',
+    ],
     items: [6],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10 and app README',
     status: 'unreleased',
@@ -518,7 +529,11 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'requirements-system',
-    keys: ['discovery.operatingSystem', 'hero.requirements'],
+    keys: [
+      'discovery.operatingSystem',
+      'hero.requirements',
+      'pages.download.requirements.system.text',
+    ],
     source: 'App release v0.1.0-beta.2, Package.swift and Resources/Info.plist',
     status: 'shipped',
     statedBy: 'file',
@@ -527,7 +542,12 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'requirements-processor',
-    keys: ['discovery.processorRequirements', 'hero.requirements', 'pages.shared.requirements'],
+    keys: [
+      'discovery.processorRequirements',
+      'hero.requirements',
+      'pages.shared.requirements',
+      'pages.download.requirements.processor.text',
+    ],
     source: 'App release v0.1.0-beta.2, scripts/make-app.sh (packaging the release)',
     status: 'shipped',
     statedBy: 'file',

@@ -197,8 +197,31 @@ const labelGroups = [
   },
   {
     reason:
+      'This text heads a part of the Download page or a row of its requirements, or names a permission as the app does.',
+    paths: [
+      'pages.download.requirements.system.title',
+      'pages.download.requirements.processor.title',
+      'pages.download.install.title',
+      'pages.download.access.title',
+      'pages.download.access.microphone.title',
+      'pages.download.access.typing.title',
+      'pages.download.access.call.title',
+      'pages.download.check.title',
+    ],
+  },
+  {
+    reason:
       'This text heads a part of the About page, or says where a question or a security report goes. It promises nothing about the app.',
     paths: ['pages.about.who.title', 'pages.about.who.makers.title', 'pages.about.contact.*'],
+  },
+  {
+    reason:
+      'This text is an instruction: a step of the installation, a way to check the file, or where to get it.',
+    paths: [
+      'pages.download.releasesHint',
+      'pages.download.install.steps.*',
+      'pages.download.check.text',
+    ],
   },
   {
     reason: 'This badge names how Lintel supports a catalogue product.',

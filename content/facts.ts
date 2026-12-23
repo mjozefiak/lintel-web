@@ -82,6 +82,16 @@ export const facts = [
     note: '510,000 index entries, MallocLargeCache=0.',
   },
   {
+    id: 'model-download-space',
+    keys: ['pages.download.requirements.space'],
+    value: '3.5',
+    unit: 'GB',
+    source:
+      'app v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701), Sources/LintelSpeech/ModelCatalog.swift (parakeetUltra with sileroVAD 633,226,389 B and diarizationCommunity1 21,599,417 B), Sources/LintelSpeech/LLMModelCatalog.swift (qwen3Small, the default notes model, 2,497,281,120 B), Sources/LintelSpeech/ModelManager.swift (spaceCheck: the missing bytes plus 10%)',
+    measuredOn: '2026-12-23',
+    note: 'The default models for English and Polish: 3,152,106,926 B, with the 10% margin 3.47 GB (decimal, as macOS counts). Whisper (other languages, 0.65 GB) and the larger notes model (18.6 GB, Macs with 32 GB or more) are optional downloads on top.',
+  },
+  {
     id: 'local-follow-up-memory',
     keys: ['pages.models.followUps'],
     value: '48',

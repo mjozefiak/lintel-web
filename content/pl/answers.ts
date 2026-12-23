@@ -184,6 +184,35 @@ export const home: readonly Answer[] = [
 
 /*
  * ------------------------------------------------------------------
+ * Strona Pobierz (krok 3.2).
+ * ------------------------------------------------------------------
+ */
+export const download: readonly Answer[] = [
+  {
+    id: 'download-account',
+    question: 'Czy potrzebuję konta?',
+    answer: 'Nie. Bez konta i bez subskrypcji.',
+    faq: true,
+    claims: ['no-account', 'free-mit'],
+  },
+  {
+    id: 'download-models',
+    question: 'Czy modele są w pobieranym pliku?',
+    answer: 'Nie. Lintel pobiera swoje modele osobno.',
+    faq: true,
+    claims: ['network-housekeeping'],
+  },
+  {
+    id: 'download-updates',
+    question: 'Czy Lintel sprawdza aktualizacje?',
+    answer: 'Tylko jeśli się zgodzisz.',
+    faq: true,
+    claims: ['network-housekeeping'],
+  },
+];
+
+/*
+ * ------------------------------------------------------------------
  * Answers that only the FAQ page shows.
  * ------------------------------------------------------------------
  */

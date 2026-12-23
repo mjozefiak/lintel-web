@@ -1,0 +1,18 @@
+/* The Download page (`templates/download.tsx`). The other blocks are in styles/base.css and feature.css. */
+.download-release {
+  margin-top: var(--spacing-4);
+}
+.download-command {
+  max-width: var(--size-text-max);
+  /* Not the top margin: `.stack` sets the space under the heading. */
+  margin-inline: 0;
+  margin-bottom: 0;
+  padding: var(--spacing-4) var(--spacing-5);
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  font: var(--typography-style-mono-font-weight) var(--typography-style-mono-font-size) / 1.6
+    var(--typography-font-family-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

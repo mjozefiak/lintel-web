@@ -95,7 +95,7 @@ const registry = [
     template: 'download',
     path: { en: 'download', pl: 'pobierz' },
     label: { en: 'Download', pl: 'Pobierz' },
-    published: false,
+    published: true,
   },
   {
     id: 'changelog',
