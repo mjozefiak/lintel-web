@@ -197,6 +197,40 @@ const labelGroups = [
   },
   {
     reason:
+      'This text heads the Docs page or one of its sections, or names a setting, a permission or a shortcut as the app does.',
+    paths: [
+      'pages.docs.toc',
+      'pages.docs.sections.install.title',
+      'pages.docs.sections.permissions.title',
+      'pages.docs.sections.permissions.rows.0.name',
+      'pages.docs.sections.permissions.rows.1.name',
+      'pages.docs.sections.permissions.rows.2.name',
+      'pages.docs.sections.permissions.rows.3.name',
+      'pages.docs.sections.record.title',
+      'pages.docs.sections.dictate.title',
+      'pages.docs.sections.models.title',
+      'pages.docs.sections.shortcuts.title',
+      'pages.docs.sections.shortcuts.rows.0.name',
+      'pages.docs.sections.shortcuts.rows.0.keys',
+      'pages.docs.sections.shortcuts.rows.1.name',
+      'pages.docs.sections.shortcuts.rows.1.keys',
+      'pages.docs.sections.shortcuts.rows.2.name',
+      'pages.docs.sections.shortcuts.rows.2.keys',
+      'pages.docs.sections.shortcuts.rows.3.name',
+      'pages.docs.sections.shortcuts.rows.3.keys',
+      'pages.docs.sections.data.title',
+      'pages.docs.sections.data.rows.0.name',
+      'pages.docs.sections.data.rows.1.name',
+      'pages.docs.sections.data.rows.2.name',
+      'pages.docs.sections.data.rows.3.name',
+      'pages.docs.sections.data.rows.4.name',
+      'pages.docs.sections.updates.title',
+      'pages.docs.sections.troubleshooting.title',
+      'pages.docs.sections.troubleshooting.report',
+    ],
+  },
+  {
+    reason:
       'This text heads a part of the Download page or a row of its requirements, or names a permission as the app does.',
     paths: [
       'pages.download.requirements.system.title',
@@ -227,6 +261,21 @@ const labelGroups = [
     reason:
       'This text of the Changelog page says that there are no release notes yet, or leads to the list of releases.',
     paths: ['pages.changelog.empty', 'pages.changelog.releases', 'pages.changelog.notes'],
+  },
+  {
+    reason:
+      'This text is an instruction or says where to find a setting of the released app. It promises nothing more.',
+    paths: [
+      'pages.docs.lead',
+      'pages.docs.sections.install.steps.*',
+      'pages.docs.sections.install.notes.*',
+      'pages.docs.sections.permissions.intro',
+      'pages.docs.sections.models.steps.*',
+      'pages.docs.sections.shortcuts.intro',
+      'pages.docs.sections.data.notes.0.text',
+      'pages.docs.sections.troubleshooting.rows.*',
+      'pages.docs.sections.troubleshooting.notes.*',
+    ],
   },
   {
     reason: 'This badge names how Lintel supports a catalogue product.',

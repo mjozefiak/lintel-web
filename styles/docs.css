@@ -1,0 +1,79 @@
+/* The Docs page (templates/docs.tsx): the table of contents beside the sections. */
+.docs-top {
+  padding-top: var(--spacing-16);
+}
+.docs-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(0, var(--size-text-max));
+  gap: var(--spacing-16);
+  align-items: start;
+}
+/* It stays in view beside the long column. */
+.docs-toc {
+  position: sticky;
+  top: calc(var(--nav-height) + var(--spacing-6));
+}
+.docs-toc ul {
+  margin-top: var(--spacing-4);
+}
+.docs-toc a {
+  display: flex;
+  align-items: center;
+  min-height: var(--spacing-8);
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+.docs-toc a:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+.docs-body > * + * {
+  margin-top: var(--spacing-16);
+}
+.docs-body h2 {
+  text-wrap: balance;
+}
+.docs-body h2 + * {
+  margin-top: var(--spacing-6);
+}
+.docs-intro {
+  color: var(--text-secondary);
+}
+.docs-intro + * {
+  margin-top: var(--spacing-5);
+}
+.docs-note {
+  margin-top: var(--spacing-4);
+  color: var(--text-secondary);
+}
+/* A long path breaks rather than widens the page. */
+.docs-body p,
+.docs-body .row-text {
+  overflow-wrap: anywhere;
+}
+/* The explanation goes under its name, so the rows read alike whatever their length. */
+.docs-body .row-text {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-1);
+}
+.docs-body .row-hint kbd {
+  margin-right: var(--spacing-2);
+}
+@media (max-width: 1023px) {
+  .docs-layout {
+    grid-template-columns: minmax(0, var(--size-text-max));
+    gap: var(--spacing-12);
+  }
+  .docs-toc {
+    position: static;
+  }
+}
+@media (max-width: 639px) {
+  .docs-top {
+    padding-top: var(--spacing-12);
+  }
+  .docs-body > * + * {
+    margin-top: var(--spacing-12);
+  }
+}

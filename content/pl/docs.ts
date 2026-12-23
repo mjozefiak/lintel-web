@@ -1,0 +1,169 @@
+import type { docs as en } from '../en/docs';
+
+/** Strona Dokumentacja (krok 3.6). Nazwy ustawień i przycisków są takie, jak w polskiej aplikacji. */
+export const docs: typeof en = {
+  meta: {
+    title: 'Dokumentacja Lintela: instalacja i start',
+    description:
+      'Jak zainstalować Lintela i na co zezwolić. Spotkania, dyktowanie, modele, skróty i Twoje dane.',
+  },
+  title: 'Dokumentacja',
+  lead: 'Instalacja Lintela, codzienne użycie i rozwiązywanie kłopotów. Nazwy ustawień są jak w aplikacji.',
+  toc: 'Na tej stronie',
+  sections: {
+    install: {
+      title: 'Instalacja i pierwsze uruchomienie',
+      intro: 'Lintel wymaga systemu macOS 26 i Maca z procesorem Apple silicon.',
+      steps: [
+        { text: 'Pobierz plik Lintel.dmg i otwórz go.' },
+        { text: 'Przeciągnij Lintela do folderu Aplikacje.' },
+        { text: 'Otwórz Lintela z folderu Aplikacje.' },
+        { text: 'Przejdź przez ekran powitalny. Każdy krok można pominąć.' },
+      ],
+      notes: [
+        { text: 'Ikona Lintela pojawi się na pasku menu.' },
+        {
+          text: 'Ekran powitalny wróci po kliknięciu „Pokaż ponownie” w Ustawienia → Zaawansowane.',
+        },
+      ],
+    },
+    permissions: {
+      title: 'Uprawnienia',
+      intro: 'Zezwalaj, gdy Lintel o to prosi. Listę zawiera Ustawienia → Uprawnienia.',
+      rows: [
+        { name: 'Mikrofon', text: 'Do dyktowania i nagrywania spotkań.' },
+        { name: 'Nagrywanie dźwięku systemu', text: 'Do nagrania drugiej strony rozmowy.' },
+        {
+          name: 'Dostępność',
+          text: 'Do wklejania w Twojej aplikacji. Bez tego Lintel tylko kopiuje.',
+        },
+        {
+          name: 'Pełny dostęp do dysku',
+          text: 'Do szukania w folderach Biurko, Dokumenty i Pobrane rzeczy.',
+        },
+      ],
+    },
+    record: {
+      title: 'Nagrywanie spotkania',
+      steps: [
+        { text: 'Uprzedź rozmówców, że nagrywasz. Lintel Ci o tym przypomni.' },
+        { text: 'Naciśnij ⌃⌥M albo wybierz „Nagrywaj spotkanie / Zakończ nagrywanie” w menu.' },
+        { text: 'Aby zakończyć, naciśnij ⌃⌥M jeszcze raz.' },
+        { text: 'Otwórz Lintela i przeczytaj notatki.' },
+      ],
+      notes: [
+        {
+          text: 'Notatki powstają po każdym spotkaniu. Przełącznik jest w Ustawienia → Spotkania.',
+        },
+        { text: 'Po 3 godzinach nagranie kończy się samo.' },
+      ],
+    },
+    dictate: {
+      title: 'Dyktowanie',
+      steps: [
+        { text: 'Ustaw kursor tam, gdzie ma trafić tekst.' },
+        {
+          text: 'Przytrzymaj ⌥\u00a0Space, mów i puść. Albo naciśnij raz, by zacząć, i drugi, by skończyć.',
+        },
+        { text: 'Tekst ląduje tam, gdzie kursor.' },
+      ],
+      notes: [
+        {
+          text: 'Bez „yyy”: ustaw „Porządkuj mój tekst” na „Lekkie” w Ustawienia → Dyktowanie.',
+        },
+        {
+          text: 'Tekst bez poprawek wklei „Wklej surową wersję ostatniego dyktowania” z paska menu.',
+        },
+      ],
+    },
+    models: {
+      title: 'Ustawienie modelu',
+      steps: [
+        { text: 'Otwórz Ustawienia → Modele.' },
+        { text: 'Przy potrzebnym modelu kliknij „Pobierz”.' },
+        { text: 'W Ustawienia → Spotkania wybierz w polu „Notatki pisze”, kto je tworzy.' },
+      ],
+      notes: [
+        { text: 'Przerwane pobieranie zaczyna od miejsca przerwania.' },
+        {
+          text: '„Lokalnie” pisze na tym Macu. Model w chmurze dostaje transkrypt z imionami, nigdy dźwięk.',
+        },
+      ],
+    },
+    shortcuts: {
+      title: 'Skróty klawiszowe',
+      intro: 'Każdy skrót można zmienić w Ustawieniach.',
+      rows: [
+        {
+          name: 'Otwórz Lintel',
+          keys: '⌘\u00a0Space',
+          text: 'Gdy zajmuje go Spotlight: ⌃⌥\u00a0Space.',
+        },
+        { name: 'Dyktuj', keys: '⌥\u00a0Space', text: 'Gdy jest zajęty: ⌃⌥D.' },
+        { name: 'Nagraj spotkanie', keys: '⌃⌥M', text: 'Ten sam skrót kończy nagranie.' },
+        {
+          name: 'Historia schowka',
+          keys: '⌘⇧V',
+          text: 'Najpierw włącz ją w Ustawienia → Funkcje.',
+        },
+      ],
+    },
+    data: {
+      title: 'Gdzie są dane',
+      intro:
+        'Dane Lintela są w ~/Library/Application Support/Lintel. Nagrania, notatki i dyktowania są zaszyfrowane.',
+      rows: [
+        {
+          name: 'Dźwięk spotkań',
+          text: 'Znika po transkrypcji. Z włączonym „Zachowuj nagrania” zostaje 30 dni.',
+        },
+        { name: 'Przerwane spotkania', text: 'Ich dźwięk czeka 7 dni.' },
+        {
+          name: 'Spotkania',
+          text: 'Przechowywane 90 dni. Czas zmienisz w „Przechowuj spotkania przez”.',
+        },
+        { name: 'Historia dyktowania', text: '30 dni, najwyżej 500 wpisów.' },
+        { name: 'Historia schowka', text: '30 dni, najwyżej 1000 wpisów.' },
+      ],
+      notes: [
+        {
+          text: 'Usuwanie: „Wyczyść bibliotekę…”, „Wyczyść historię…” albo „Usuń dane…” w Ustawienia → Funkcje → Zaawansowane.',
+        },
+        { text: 'Kopie edytowane lub skomentowane w Notatkach zostają.' },
+      ],
+    },
+    updates: {
+      title: 'Aktualizacje',
+      steps: [
+        { text: 'Lintel raz zapyta, czy sprawdzać aktualizacje.' },
+        { text: 'Ustawienia → Ogólne → Aktualizacje: sprawdzanie automatyczne i „Sprawdź teraz”.' },
+        { text: 'Możesz też wybrać „Sprawdź aktualizacje…” na pasku menu.' },
+      ],
+    },
+    troubleshooting: {
+      title: 'Gdy coś nie działa',
+      rows: [
+        {
+          name: 'Dyktowany tekst się nie wkleja',
+          text: 'Włącz Lintela w Ustawienia → Uprawnienia → Dostępność.',
+        },
+        {
+          name: 'Brakuje drugiej strony rozmowy',
+          text: 'Zezwól na dźwięk systemu. Potem „Przetestuj dźwięk systemu” w Ustawienia → Spotkania.',
+        },
+        {
+          name: 'Szukanie pomija pliki',
+          text: 'Włącz Pliki w Ustawienia → Funkcje. Zezwól na pełny dostęp do dysku.',
+        },
+        { name: 'Skrót nic nie robi', text: 'Ustaw inny w Ustawieniach.' },
+      ],
+      notes: [
+        {
+          text: 'Nadal nie działa? Dodaj zgłoszenie w repozytorium projektu. Podaj wersję macOS, model Maca i wersję Lintela.',
+        },
+        { text: 'Nie wklejaj tekstu ze schowka, transkryptów ani notatek.' },
+      ],
+      report: 'Zgłoś problem',
+    },
+  },
+};

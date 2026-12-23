@@ -74,6 +74,13 @@ const table: readonly PublicPage[] = [
     built: true,
   },
   {
+    page: 'docs',
+    en: '/en/docs/',
+    pl: '/pl/dokumentacja/',
+    legacy: false,
+    built: true,
+  },
+  {
     page: 'legal',
     en: '/en/legal/',
     pl: '/pl/informacje-prawne/',

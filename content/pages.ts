@@ -248,7 +248,7 @@ const registry = [
     template: 'docs',
     path: { en: 'docs', pl: 'dokumentacja' },
     label: { en: 'Docs', pl: 'Dokumentacja' },
-    published: false,
+    published: true,
   },
   {
     id: 'faq',

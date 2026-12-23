@@ -232,14 +232,14 @@ describe('navigation', () => {
       {
         id: 'resources',
         hub: undefined,
-        items: v7 ? ['security', 'legal', 'about', 'source'] : ['security', 'legal'],
+        items: v7 ? ['docs', 'security', 'legal', 'about', 'source'] : ['security', 'legal'],
       },
     ]);
     expect(visibleFooter().map((c) => ({ id: c.id, items: c.items }))).toEqual([
       ...(inFooter ? [{ id: 'prod', items: inFooter }] : []),
       {
         id: 'res',
-        items: v7 ? ['security', 'legal', 'about', 'source'] : ['security', 'legal'],
+        items: v7 ? ['docs', 'security', 'legal', 'about', 'source'] : ['security', 'legal'],
       },
     ]);
     expect(direct).toEqual(['privacy']);
