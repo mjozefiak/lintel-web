@@ -139,7 +139,11 @@ for (const locale of ['en', 'pl'] as const) {
     await expect(badge).toHaveCSS('color', textColor);
     await expect(badge).toHaveCSS('border-top-color', textColor);
     await expect(main.getByRole('img', { name: 'Slack' })).toHaveCSS('color', textColor);
-    expect(await wrongPaint(page)).toEqual([]);
+    // On a dark system palette black, the default paint, is not the text colour.
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ forcedColors: 'active', colorScheme });
+      expect(await wrongPaint(page), colorScheme).toEqual([]);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       320,
     );
