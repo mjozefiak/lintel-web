@@ -449,6 +449,11 @@ export const catalog: readonly CatalogProduct[] = [
         reason: 'Link to the open source code in Polish.',
       },
       {
+        word: 'GitHubie',
+        inText: 'zobacz kod na githubie',
+        reason: 'Link to the open source code on the About page in Polish.',
+      },
+      {
         word: 'GitHuba',
         inText: 'polityka prywatności GitHuba',
         reason: 'The legal notice refers to the policy of the release host.',
