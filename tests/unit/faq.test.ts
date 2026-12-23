@@ -43,6 +43,7 @@ afterEach(() => {
 });
 
 const { answerBlocks } = await vi.importActual<typeof import('@/content/copy')>('@/content/copy');
+const aboutSite = (id: string) => claims.find((claim) => claim.id === id)?.subject === 'site';
 const written = (locale: Locale) => Object.values(answerBlocks[locale]).flat();
 const answer = (id: string, claim: string, faq = true): Answer => ({
   id,
@@ -106,7 +107,8 @@ describe.each(locales)('the FAQ page in %s', (locale) => {
     state.later = [answer('later-one', 'no-bot'), answer('later-two', 'record', false)];
     const questions = shown(await page(locale)).map(([question]) => question);
     const expected = [...written(locale), state.later[0]!]
-      .filter(({ faq }) => faq)
+      // A question about this website, as on the home page, is not for the FAQ (see above).
+      .filter(({ faq, claims: ids }) => faq && !ids.every((id) => aboutSite(id)))
       .map(({ question }) => question);
     expect([...questions].sort()).toEqual([...expected].sort());
   });
