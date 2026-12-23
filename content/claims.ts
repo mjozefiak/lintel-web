@@ -34,6 +34,12 @@ export type Claim = {
    * do not depend on it. Delete it when a release has the feature, and the sign goes everywhere.
    */
   notInRelease?: string;
+  /**
+   * The text was checked for this published app release, and a decided change of the app will make it
+   * wrong. `launch-gate.mjs --freshness` lists the sentences once a newer release is published; a deploy
+   * is never stopped by it.
+   */
+  recheck?: { release: string; change: string };
   /** FAQ indexes the claim covers when it has the `faq.items` key; required to cover a FAQ item. */
   items?: readonly number[];
 };
@@ -171,6 +177,7 @@ export const productClaims: readonly Claim[] = [
     source:
       'app repo .ai/specs/2026-11-03-meeting-notes.md, Q7 (temporary audio deleted after processing)',
     status: 'unreleased',
+    recheck: { release: 'v0.1.0-beta.2', change: 'LIN-140' },
     note: 'L0 decision 2026-12-18 (PR #26): stays unreleased until `verifiedIn` names a published app release. The text says the audio is encrypted and, by default, deleted after transcription (the user can keep recordings). Candidate evidence on v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701), not yet a verification: Sources/MeetingsPlugin/Recording/MeetingSession.swift:1367-1390 (deleted after the status is ready), Sources/MeetingsPlugin/MeetingsSettings.swift:246 (keepAudio, off by default), Sources/LintelApp/Settings/PermissionsPane.swift:141 (the app says the same), Tests/MeetingsPluginTests/Recording/SessionTests.swift:58. Not covered: an interrupted meeting keeps its audio for 7 days (MeetingsSettings.swift:48), and the first bullet ("every point links to the moment it was said") has no evidence yet.',
   },
   {

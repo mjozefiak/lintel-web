@@ -16,6 +16,7 @@ import { pl, catalogBadges as plBadges } from '../content/pl.ts';
 import { verifyEvidence } from '../content/evidence.ts';
 import { appRepo, configuredAppRepo } from './lib/app-repo.mjs';
 import { loadClaimEvidence } from './lib/claim-evidence.mjs';
+import { publishedNewestFirst, releasePages } from './lib/releases.mjs';
 
 const legal = { en: en.legal, pl: pl.legal };
 const badges = { en: enBadges, pl: plBadges };
@@ -119,7 +120,55 @@ async function checkLaunch() {
   }
 }
 
-function checkFreshness() {
+const strings = (value) =>
+  typeof value === 'string' ? [value] : Object.values(value ?? {}).flatMap(strings);
+const at = (value, path) => path.reduce((node, part) => node?.[part], value);
+
+/** The texts of a claim in both languages, for a person to read again. */
+async function claimSentences(claim) {
+  const demos = await import('../content/demos.ts');
+  const lines = [];
+  for (const key of claim.keys) {
+    const path = key.split('.');
+    if (path[0] === 'demos') {
+      lines.push(...strings(at(demos, path.slice(1))).map((text) => `${key}: "${text}"`));
+      continue;
+    }
+    for (const [locale, messages] of Object.entries({ en, pl })) {
+      const [source, rest] =
+        path[0] === 'pages'
+          ? [Object.values(await import(`../content/${locale}/${path[1]}.ts`))[0], path.slice(2)]
+          : [messages, path];
+      lines.push(...strings(at(source, rest)).map((text) => `${locale} ${key}: "${text}"`));
+    }
+  }
+  // The answers of the v7 pages name their claims themselves.
+  for (const locale of ['en', 'pl']) {
+    const blocks = await import(`../content/${locale}/answers.ts`);
+    for (const answer of Object.values(blocks).flat())
+      if (answer.claims.includes(claim.id))
+        lines.push(`${locale} answer ${answer.id}: "${answer.answer}"`);
+  }
+  return lines;
+}
+
+/** One entry for each claim that the newest published app release is past (`Claim.recheck`). */
+export async function recheckIssues(releases, claims = productClaims) {
+  const [newest] = publishedNewestFirst(releases);
+  if (!newest) return [];
+  const tag = newest.release.tag_name;
+  const due = claims.filter(({ recheck }) => recheck && recheck.release !== tag);
+  return Promise.all(
+    due.map(async (claim) =>
+      [
+        `Review ${claim.id}: checked for ${claim.recheck.release}, changes with ${claim.recheck.change}; ${tag} is published.`,
+        ...(await claimSentences(claim)).map((line) => `  ${line}`),
+      ].join('\n'),
+    ),
+  );
+}
+
+async function checkFreshness(env = process.env) {
   const overdue = overdueFacts(new Date().toISOString().slice(0, 10));
   if (overdue.length) {
     console.error(
@@ -129,10 +178,26 @@ function checkFreshness() {
   } else {
     console.log('All scheduled fact reviews are current.');
   }
+  const releases = [];
+  try {
+    const pages = releasePages({ repo: appRepo(env), token: env.GITHUB_TOKEN });
+    for await (const page of pages) releases.push(...page);
+  } catch (error) {
+    console.error(`Could not read the app releases: ${error.message}`);
+    process.exitCode = 1;
+    return;
+  }
+  const due = await recheckIssues(releases);
+  if (due.length) {
+    console.error(due.join('\n'));
+    process.exitCode = 1;
+  } else {
+    console.log('No claim is past the app release it was checked for.');
+  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  if (process.argv[2] === '--freshness') checkFreshness();
+  if (process.argv[2] === '--freshness') await checkFreshness();
   else if (process.env.SITE_LIVE === '1') await checkLaunch();
   else console.log('Launch gate skipped (SITE_LIVE is off).');
 }
