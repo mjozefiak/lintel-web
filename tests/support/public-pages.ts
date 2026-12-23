@@ -22,7 +22,7 @@ const table: readonly PublicPage[] = [
     en: '/en/meeting-actions/',
     pl: '/pl/akcje-po-spotkaniu/',
     legacy: false,
-    built: false,
+    built: true,
   },
   {
     page: 'meeting-notes',

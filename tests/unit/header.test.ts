@@ -146,8 +146,9 @@ describe('menu descriptions', () => {
   });
 
   it('promise only what a claim covers as soon as they are shown', () => {
+    // A preview may show what ships at the launch; such a claim stops `SITE_LIVE` (launch gate).
     const known = claims
-      .filter(({ status }) => status === 'shipped' || status === 'unreleased')
+      .filter(({ status }) => ['shipped', 'unreleased', 'shipped-at-launch'].includes(status))
       .map(({ id }) => id);
     for (const id of entries.filter(isVisible))
       for (const claim of descriptions[id]?.claims ?? []) expect(known, id).toContain(claim);
