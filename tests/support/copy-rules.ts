@@ -150,6 +150,8 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Dokumentach',
     'Pobranych',
     'Biurku',
+  ),
+  ...ordinary(
     'Words of the "Coming soon" sign (content/nav.ts, shellText.soon*).',
     'Wkrótce',
     'Własny',

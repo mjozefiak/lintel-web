@@ -1282,6 +1282,20 @@ figure figcaption {
   }
 }
 
+@media (max-width: 479px) {
+  /* With a visitor's own text spacing the status and the buttons go on to a second line. */
+  .hero-bar,
+  .hero-go {
+    flex-wrap: wrap;
+  }
+  .hero-title {
+    min-width: min-content;
+  }
+  .hero-slot {
+    margin-left: auto;
+  }
+}
+
 @media (forced-colors: active) {
   .hero-card[data-state='approved'],
   .hero-card[data-state='done'],
@@ -1303,7 +1317,8 @@ figure figcaption {
 .compose {
   display: flex;
   flex-direction: column;
-  height: 380px;
+  /* It can grow, so that a visitor's own text spacing cuts nothing off. */
+  min-height: 380px;
   line-height: var(--typography-mock-row-line-height);
 }
 .compose-bar {
@@ -1466,7 +1481,7 @@ figure figcaption {
 
 @media (max-width: 479px) {
   .compose {
-    height: 440px;
+    min-height: 440px;
   }
   .compose-field,
   .compose-body {
@@ -2042,9 +2057,17 @@ figure figcaption {
   }
 }
 @media (max-width: 479px) {
-  /* Room for the longest name at 320 px. */
+  /* Room for the longest name at 320 px. With a visitor's own text spacing it goes on to a second line. */
   .launch-row {
     gap: var(--spacing-2);
+    height: auto;
+    min-height: calc(var(--size-launcher-row) + var(--spacing-3));
+    padding-block: var(--spacing-1);
+  }
+  .launch-name,
+  .launch-path {
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 }
 
@@ -2055,6 +2078,10 @@ figure figcaption {
   }
   .launch-foot kbd[data-pressed] {
     border-color: Highlight;
+  }
+  /* A colour set on an SVG is not replaced. */
+  .launch-field .ic {
+    color: inherit;
   }
 }
 /* ===== styles/logos.css ===== */
