@@ -5,6 +5,7 @@ import type { Metadata, Viewport } from 'next';
 import { afterEach, expect, it, vi } from 'vitest';
 import { catalog } from '@/content/catalog';
 import { allowedInDiscovery, claimsForKey, discoveryClaims } from '@/content/claims';
+import { homeCopy } from '@/content/copy';
 import { pagesOf } from '@/content/pages';
 import { ogCopyKeys } from '@/content/og';
 import { getMessages, locales, type Locale } from '@/lib/i18n';
@@ -118,7 +119,11 @@ async function collectDiscovery(verification: EvidenceContext): Promise<Text[]> 
         const stream = await renderToReadableStream(createElement(route.default));
         await stream.allReady;
         const html = await new Response(stream).text();
-        if (path === `/app${pathFor(locale, 'home')}page.tsx`) {
+        // The old home shows no product name yet. The v7 home shows the catalogue (B1, ADR 0010).
+        if (
+          process.env.NEXT_PUBLIC_SITE_DESIGN !== 'v7' &&
+          path === `/app${pathFor(locale, 'home')}page.tsx`
+        ) {
           const issues = visibleHtmlText(`<body>${html}</body>`).flatMap((text) =>
             visibleNames(text).map((name) => `visible name ${name} in ${JSON.stringify(text)}`),
           );
@@ -181,6 +186,10 @@ it.each(modes)('binds every discovery string in $name', async ({ design, live, r
   state.tagged = release.source === 'github';
   // Re-evaluate the route graph and the other discovery producers after setting the mode.
   vi.resetModules();
+  // As `next.config.ts` does at build time: a v7 build takes the v7 home.
+  vi.doMock('@/templates/home-route', () =>
+    design === 'v7' ? import('@/templates/home') : import('@/templates/home-v5'),
+  );
   const { getClaimEvidence } = await import('@/scripts/lib/claim-evidence.mjs');
   const verification = await getClaimEvidence();
   const claims = discoveryClaims(verification);
@@ -210,7 +219,9 @@ it.each(modes)('binds every discovery string in $name', async ({ design, live, r
       // Every other descriptive graph field is limited to verified shipped claims.
       const pinned =
         (entry.field === 'SoftwareApplication.description' &&
-          value === getMessages(locale).meta.description) ||
+          // The v7 home describes itself with sentences of the same approved description.
+          (value === getMessages(locale).meta.description ||
+            value === homeCopy[locale].meta.description)) ||
         (/^(?:Organization|WebSite|SoftwareApplication|ListItem)\.name$/.test(entry.field ?? '') &&
           value === getMessages(locale).nav.brand) ||
         (entry.field === 'ListItem.name' &&
