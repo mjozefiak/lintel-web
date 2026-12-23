@@ -50,3 +50,13 @@
 .compare-choose li + li {
   margin-top: var(--spacing-2);
 }
+
+/* Four short statements: two in a row, so none is left alone. */
+.compare-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+}
+/* The caption names what the table holds, so it stands above it at the left, not under a picture. */
+.table figcaption {
+  margin-top: 0;
+  text-align: left;
+}

@@ -153,7 +153,7 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
         <section className="band" data-section="stronger" aria-labelledby="h-stronger">
           <div className="wrap stack">
             <SectionHead id="h-stronger" title={copy.strongerTitle} />
-            <ul className="feature-cards" aria-labelledby="h-stronger">
+            <ul className="feature-cards compare-grid" aria-labelledby="h-stronger">
               {facts.strengths.map(({ id, value, sourceUrl }) => (
                 <li key={id}>
                   <p>
@@ -240,7 +240,7 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
           </div>
         </section>
       </main>
-      <Footer locale={locale} page={page} cornerSeat={<CornerHum />} />
+      <Footer locale={locale} page={page} cornerSeat={<CornerHum />} journey />
       <Boot />
     </>
   );

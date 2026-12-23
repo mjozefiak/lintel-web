@@ -71,7 +71,7 @@ async function VsHubPage({ locale }: { locale: Locale }) {
         <section className="band" data-section="method" aria-labelledby="h-method">
           <div className="wrap stack">
             <SectionHead id="h-method" title={copy.method.title} />
-            <ul className="feature-cards" aria-labelledby="h-method">
+            <ul className="feature-cards compare-grid" aria-labelledby="h-method">
               {copy.method.points.map((point) => (
                 <li key={point}>
                   <p>{point}</p>
@@ -112,7 +112,7 @@ async function VsHubPage({ locale }: { locale: Locale }) {
           </div>
         </section>
       </main>
-      <Footer locale={locale} page="vs" cornerSeat={<CornerHum />} />
+      <Footer locale={locale} page="vs" cornerSeat={<CornerHum />} journey />
       <Boot />
     </>
   );
