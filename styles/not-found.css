@@ -1,0 +1,43 @@
+/* The 404 page of the v7 look (`templates/not-found.tsx`): both languages in one centred column. The blocks
+   are in styles/base.css, the pose of Hum in styles/hum.css. */
+.nf {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: var(--spacing-12);
+  padding-bottom: var(--spacing-12);
+  text-align: center;
+}
+/* Above the title on screen, after it in the HTML. */
+.nf-hum {
+  order: -1;
+  margin-bottom: var(--spacing-6);
+}
+.nf p {
+  margin-top: var(--spacing-3);
+  color: var(--text-secondary);
+  font-size: var(--typography-style-lead-font-size);
+  line-height: var(--typography-style-lead-line-height);
+}
+.nf-ways {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--spacing-6);
+  margin-top: var(--spacing-2);
+}
+.nf-ways a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-hit-target);
+  font-weight: var(--typography-font-weight-semibold);
+}
+.nf-other {
+  width: min(100%, var(--size-text-max));
+  margin-top: var(--spacing-8);
+  padding-top: var(--spacing-12);
+  border-top: var(--border-hairline);
+}
