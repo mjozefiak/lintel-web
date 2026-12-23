@@ -178,6 +178,10 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Następny',
   ),
   ...ordinary(
+    'First word of the approved menu line of the Launcher page, shown in the shell once it is published.',
+    'Aplikacje',
+  ),
+  ...ordinary(
     'Shell controls and plain headings in the v7 look.',
     'Paused',
     'System',

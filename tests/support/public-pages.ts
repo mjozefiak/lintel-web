@@ -43,7 +43,7 @@ const table: readonly PublicPage[] = [
     en: '/en/launcher/',
     pl: '/pl/launcher/',
     legacy: false,
-    built: false,
+    built: true,
   },
   {
     page: 'models',
