@@ -1,0 +1,25 @@
+/* The layout of the Models page (templates/models.tsx) on top of styles/feature.css. The picker and the
+   settings picture are in styles/demo-models.css. */
+.models-top .actions {
+  margin-top: var(--spacing-8);
+}
+.models-picker .section-head h2 {
+  text-wrap: balance;
+}
+/* The legend of the badges: each badge stands alone, without a name. */
+.models-badges .catalog-item {
+  justify-self: start;
+}
+.models-badges .row-text {
+  justify-content: flex-start;
+}
+.models-badges .row-title {
+  min-width: calc(var(--spacing-32) + var(--spacing-4));
+}
+/* On a phone every explanation goes under its badge, so the rows look alike. */
+@media (max-width: 639px) {
+  .models-badges .row-text {
+    flex-direction: column;
+    gap: var(--spacing-2);
+  }
+}

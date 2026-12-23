@@ -1,0 +1,344 @@
+/* The model picker and the settings picture (components/demos/models). Ported from
+   docs/redesign/prototypes/v7/src/style.css. The radios drive the picture through :has(), so no script is
+   needed; every text of the picture shares one grid cell, so a choice moves nothing. */
+.models-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: var(--spacing-12);
+  align-items: start;
+}
+.models-list {
+  display: grid;
+  gap: var(--spacing-8);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.models-list > legend {
+  margin-bottom: var(--spacing-5);
+  padding: 0;
+  color: var(--text-secondary);
+  font-size: var(--typography-style-callout-font-size);
+  font-weight: var(--typography-font-weight-semibold);
+}
+.models-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-1) var(--spacing-3);
+}
+.models-group-head h3 {
+  font-size: var(--typography-style-callout-font-size);
+  line-height: var(--typography-style-callout-line-height);
+}
+.models-group-head p {
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+}
+.models-group ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-3);
+  margin-top: var(--spacing-3);
+}
+.models-group[data-group='own'] ul {
+  grid-template-columns: minmax(0, 1fr);
+}
+.models-group li {
+  display: grid;
+}
+
+/* ---------- a name ---------- */
+.model-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--spacing-2);
+  min-width: 0;
+  padding: var(--spacing-3) var(--spacing-8) var(--spacing-3) var(--spacing-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+}
+/* A name that cannot be chosen yet. */
+div.model-card {
+  border-style: dashed;
+  background: transparent;
+}
+label.model-card {
+  cursor: pointer;
+}
+label.model-card:hover {
+  border-color: var(--accent-fill);
+}
+.model-card:has(input:checked) {
+  border-color: var(--accent-fill);
+  box-shadow: inset 0 0 0 1px var(--accent-fill);
+}
+.model-card:has(input:focus-visible) {
+  outline: var(--border-focus);
+  outline-offset: var(--border-width-focus-offset);
+}
+.model-card input {
+  position: absolute;
+  top: var(--spacing-3);
+  right: var(--spacing-3);
+  width: var(--spacing-4);
+  height: var(--spacing-4);
+  margin: 0;
+  accent-color: var(--accent-fill);
+  cursor: pointer;
+}
+/* Mark on the left, the name with its badge under it beside the mark. */
+.models-demo .catalog-item {
+  display: grid;
+  grid-template-columns: var(--size-icon-tile) minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--spacing-1) var(--spacing-3);
+  font-weight: var(--typography-font-weight-semibold);
+  font-size: var(--typography-style-callout-font-size);
+  line-height: var(--typography-style-label-line-height);
+}
+.models-demo .catalog-item > svg {
+  grid-row: 1 / 3;
+  grid-column: 1;
+}
+.models-demo .catalog-item:not(:has(> svg))::before {
+  content: '';
+  grid-row: 1 / 3;
+  grid-column: 1;
+  width: var(--size-icon-tile);
+  height: var(--size-icon-tile);
+  align-self: start;
+}
+.model-glyph {
+  position: absolute;
+  top: var(--spacing-3);
+  left: var(--spacing-3);
+  display: grid;
+  place-items: center;
+  width: var(--size-icon-tile);
+  height: var(--size-icon-tile);
+}
+/* A card with a mark that is drawn over it starts at the top, so the two stay together. */
+.model-card:has(.model-glyph) {
+  justify-content: flex-start;
+}
+.model-about {
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+  line-height: var(--typography-style-callout-line-height);
+}
+
+/* A mark takes its colour from `color` (styles/logos.css). Without this its shapes fill black, also on the
+   dark theme. Multicolour marks bring their own fills. */
+.models-demo .catalog-logo:not(.catalog-logo--multicolor) {
+  fill: currentColor;
+}
+
+/* The tile behind a mark, as in v7; the chosen one is tinted. Multicolour marks keep their own chip. */
+.models-demo .catalog-logo {
+  padding: var(--spacing-1);
+  border-radius: var(--radius-md);
+}
+.models-demo .catalog-logo:not(.catalog-logo--multicolor),
+.model-glyph {
+  border-radius: var(--radius-md);
+  background: var(--fill-default);
+}
+.models-demo .model-card:has(input:checked) .catalog-logo:not(.catalog-logo--multicolor),
+.model-card:has(input:checked) .model-glyph {
+  background: var(--tint-window);
+}
+
+/* ---------- the settings picture ---------- */
+.models-settings {
+  position: sticky;
+  top: calc(var(--spacing-24) + var(--spacing-2));
+  min-width: 0;
+}
+.models-win {
+  overflow: hidden;
+  border: var(--border-hairline);
+  border-radius: var(--radius-xl);
+  background: var(--surface-window);
+  box-shadow: var(--shadow-mock);
+  font-size: var(--typography-mock-row-font-size);
+  line-height: var(--typography-style-callout-line-height);
+}
+.models-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3);
+  border-bottom: var(--border-hairline);
+  background: var(--surface-sidebar);
+  font-size: var(--typography-style-label-font-size);
+  font-weight: var(--typography-font-weight-semibold);
+}
+.models-dots {
+  display: flex;
+  gap: var(--spacing-2);
+}
+.models-dots i {
+  width: var(--spacing-3);
+  height: var(--spacing-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-capsule);
+  background: var(--fill-default);
+}
+.models-rows {
+  display: grid;
+  gap: var(--spacing-2);
+  padding: var(--spacing-4);
+}
+.models-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-3);
+  padding: var(--spacing-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-lg);
+  background: var(--surface-card);
+  font-weight: var(--typography-font-weight-semibold);
+}
+.models-help {
+  color: var(--text-secondary);
+  font-size: var(--typography-mock-secondary-font-size);
+  font-weight: var(--typography-font-weight-regular);
+}
+.models-popup {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--spacing-1);
+  padding: var(--spacing-1) var(--spacing-2);
+  border: var(--border-width-hairline) solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--fill-default);
+  font-weight: var(--typography-font-weight-medium);
+  white-space: nowrap;
+}
+.models-popup .ic {
+  width: var(--spacing-3);
+  height: var(--spacing-3);
+  color: var(--text-secondary);
+}
+.models-where {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-1);
+  padding: var(--spacing-3);
+  border: var(--border-width-hairline) solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--fill-default);
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+}
+.models-where .ic {
+  margin-top: var(--spacing-0-5);
+  color: var(--accent-text);
+}
+.models-controls {
+  display: flex;
+  justify-content: flex-end;
+  min-height: var(--spacing-8);
+  margin-top: var(--spacing-3);
+}
+/* Skip and Replay have one width and start at one place, so nothing moves when the word changes. */
+.models-controls > button {
+  justify-content: flex-start;
+  min-width: var(--spacing-32);
+}
+
+/* ---------- which text of the picture shows ---------- */
+.models-swap {
+  display: grid;
+  min-width: 0;
+}
+.models-popup .models-swap {
+  justify-items: end;
+}
+.models-swap > * {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+/* The built-in model, as the server renders it. */
+.models-swap > [data-shows~='writer-llama-cpp'] {
+  visibility: visible;
+}
+.models-demo:has(input:checked:not([data-pick='writer-llama-cpp']))
+  .models-swap
+  > [data-shows~='writer-llama-cpp'] {
+  visibility: hidden;
+}
+.models-demo:has(input[data-pick='writer-ollama']:checked)
+  .models-swap
+  > [data-shows~='writer-ollama'],
+.models-demo:has(input[data-pick='writer-lm-studio']:checked)
+  .models-swap
+  > [data-shows~='writer-lm-studio'],
+.models-demo:has(input[data-pick='writer-claude']:checked)
+  .models-swap
+  > [data-shows~='writer-claude'],
+.models-demo:has(input[data-pick='endpoint']:checked) .models-swap > [data-shows~='endpoint'] {
+  visibility: visible;
+}
+
+@media (max-width: 1023px) {
+  .models-demo {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-8);
+  }
+  .models-settings {
+    position: static;
+    width: 100%;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+}
+@media (max-width: 639px) {
+  .models-group ul {
+    gap: var(--spacing-2);
+  }
+  .models-group[data-group='mac'] ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .model-card {
+    padding-right: var(--spacing-3);
+  }
+  .model-card input {
+    right: var(--spacing-2);
+  }
+  .models-demo .catalog-item {
+    gap: var(--spacing-1) var(--spacing-2);
+    padding-right: var(--spacing-4);
+  }
+  /* The badge goes under the mark and the name, so a long one stays on one line. */
+  .models-demo .catalog-item > svg,
+  .models-demo .catalog-item:not(:has(> svg))::before {
+    grid-row: 1;
+  }
+  .models-demo .catalog-item .catalog-badge {
+    grid-column: 1 / -1;
+    margin-right: calc(-1 * var(--spacing-4));
+    white-space: nowrap;
+  }
+}
+/* Too narrow for two names beside each other. */
+@media (max-width: 379px) {
+  .models-group ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (forced-colors: active) {
+  .model-card:has(input:checked) {
+    border-color: Highlight;
+    box-shadow: inset 0 0 0 1px Highlight;
+  }
+}
