@@ -55,7 +55,7 @@ export const models: ModelsCopy = {
     endpoint: 'Twój endpoint',
     where: {
       local: 'Transkrypt zostaje na tym Macu. Model działa tutaj.',
-      own: 'Transkrypt trafia tylko pod adres, który podasz. Jeśli to adres na tym Macu, zostaje tutaj.',
+      own: 'Transkrypt trafia tylko pod adres, który podasz. Jeśli to adres na tym Macu, transkrypt zostaje tutaj.',
       to: {
         'writer-claude': 'Transkrypt trafia do Claude’a przez Twoje własne konto.',
         'writer-chatgpt':

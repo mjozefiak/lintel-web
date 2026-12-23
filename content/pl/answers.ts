@@ -125,7 +125,7 @@ export const models: readonly Answer[] = [
   {
     id: 'models-choose',
     question: 'Czy mogę wybrać model?',
-    answer: 'Tak. Pobierz go na Maca albo podłącz chmurę przez własne konto.',
+    answer: 'Tak. Pobierz go na Maca albo podłącz model w chmurze przez własne konto.',
     faq: true,
     claims: ['writer-choice', 'cloud-models'],
   },
