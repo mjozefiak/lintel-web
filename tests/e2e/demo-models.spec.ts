@@ -263,22 +263,29 @@ for (const locale of locales) {
       await expect(chosen(page)).toHaveValue(BUILT_IN);
     });
 
-    test('the choice works with the keyboard, and the focus is drawn on the card', async ({
+    test('the choice works with the keyboard, and where it is stays visible', async ({
       page,
       browserName,
     }) => {
-      // Arrow keys in a radio group are the browser's own; WebKit needs a setting for Tab, not for these.
-      test.skip(browserName === 'firefox', 'covered by Chromium and WebKit');
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(path);
+      const ring = (id: string) =>
+        card(page, id).evaluate((node) => {
+          const { boxShadow, outlineStyle } = getComputedStyle(node);
+          return { boxShadow, outlineStyle };
+        });
       await demo(page).locator(`input[value="${BUILT_IN}"]`).focus();
       await page.keyboard.press('ArrowDown');
       await expect(chosen(page)).toHaveValue('writer-ollama');
+      await expect(chosen(page)).toBeFocused();
       await expect(notes(page)).toHaveText(['Ollama']);
-      const outline = await card(page, 'writer-ollama').evaluate(
-        (node) => getComputedStyle(node).outlineStyle,
-      );
-      expect(outline).toBe('solid');
+      // The ring of the chosen card moves with the arrows.
+      expect((await ring('writer-ollama')).boxShadow).not.toBe('none');
+      expect((await ring(BUILT_IN)).boxShadow).toBe('none');
+      // WebKit does not count a radio reached with the arrows as `:focus-visible`, not even for its own
+      // outline; there the ring above is what shows the place.
+      if (browserName !== 'webkit')
+        expect((await ring('writer-ollama')).outlineStyle).toBe('solid');
     });
 
     test('Skip goes to the end at once and the focus stays on the button', async ({ page }) => {
