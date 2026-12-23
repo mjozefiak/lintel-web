@@ -125,6 +125,11 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
   ...ordinary('macOS file-system events API named in the approved launcher copy.', 'FSEvents'),
   ...ordinary('Sentence-initial verb about turning add-ons on, on the Launcher page.', 'Włączysz'),
   ...ordinary(
+    'Sentence-initial noun about the fields of a card, on Meeting actions.',
+    'Card',
+    'Pola',
+  ),
+  ...ordinary(
     'Folders and the permission of macOS, and the verb before them, on the Launcher page.',
     'Allow',
     'Daj',

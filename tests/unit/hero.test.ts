@@ -44,8 +44,14 @@ describe('the hero story', () => {
     for (const line of [copy.line1, copy.line2, copy.line3, copy.line4, copy.line5])
       expect(html).toContain(line);
     // Every card shows the sentence it came from (U10).
-    for (const quote of [copy.mailQuote, copy.calQuote, copy.jiraQuote])
+    for (const [quote, line] of [
+      [copy.mailQuote, copy.line5],
+      [copy.calQuote, copy.line4],
+      [copy.jiraQuote, copy.line3],
+    ] as const) {
       expect(html).toContain(quote);
+      expect(quote.replace(/^[“„]|[”]$/g, '')).toBe(line);
+    }
     expect(shown(html, 'hero-approve')).toBe(0);
     expect(shown(html, 'hero-undo')).toBe(0);
     expect(shown(html, 'hero-done')).toBe(3);

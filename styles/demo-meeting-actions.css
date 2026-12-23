@@ -382,6 +382,13 @@
   .hero-line[data-lit] .hero-said {
     border-color: Highlight;
   }
+  /* A transparent border would show here, and mark every line of the transcript. */
+  .hero-line:not([data-lit]) .hero-said {
+    border-bottom-color: Canvas;
+  }
+  .hero-approve {
+    border: var(--border-width-hairline) solid ButtonText;
+  }
   .hero-live,
   .hero-ring {
     border-color: CanvasText;

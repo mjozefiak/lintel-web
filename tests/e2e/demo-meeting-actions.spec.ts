@@ -210,6 +210,7 @@ for (const locale of locales) {
     });
 
     test('approving a card while the story plays takes it over', async ({ page }) => {
+      await page.clock.install();
       await page.goto(path);
       // The button is there as soon as the story has made the card, well before its own pointer.
       await inCard(page, 'mail', copy.mailApprove).click({ timeout: 20_000 });
@@ -218,7 +219,9 @@ for (const locale of locales) {
       await expect(demo(page).locator('.hero-line[data-off], .hero-card[data-off]')).toHaveCount(0);
       await expect(card(page, 'mail')).toHaveAttribute('data-state', 'approved');
       await expect(shown(page, 'hint')).toHaveText(copy.hintLeft.replace('{n}', '2'));
-      await page.waitForTimeout(1500);
+      // Longer than the rest of the story: it would undo the mail and approve all three.
+      await page.clock.runFor(15_000);
+      await expect(card(page, 'mail')).toHaveAttribute('data-state', 'done');
       await expect(card(page, 'cal')).toHaveAttribute('data-state', 'waiting');
       await expect(card(page, 'jira')).toHaveAttribute('data-state', 'waiting');
     });
@@ -255,6 +258,30 @@ for (const locale of locales) {
         expect(await size(), `${width}px replayed`).toEqual(before);
         if (browserName === 'chromium') expect(await layoutShift(page), `${width}px`).toBe(0);
       }
+    });
+
+    test('in forced colours the buttons have an edge and no line looks marked', async ({
+      page,
+      browserName,
+    }) => {
+      test.skip(browserName !== 'chromium', 'only Chromium emulates forced colours');
+      await page.goto(path);
+      await button(page, copy.skip).click({ timeout: 15_000 });
+      await inCard(page, 'cal', copy.undo).click();
+      await page.emulateMedia({ forcedColors: 'active' });
+      const approve = inCard(page, 'cal', copy.calApprove);
+      await expect(approve).toHaveCSS('border-top-style', 'solid');
+      await expect(approve).not.toHaveCSS('border-top-width', '0px');
+      const lines = await demo(page)
+        .locator('.hero-said')
+        .evaluateAll((nodes) => {
+          const probe = document.body.appendChild(document.createElement('i'));
+          probe.style.setProperty('color', 'Canvas');
+          const canvas = getComputedStyle(probe).color;
+          probe.remove();
+          return nodes.filter((node) => getComputedStyle(node).borderBottomColor !== canvas).length;
+        });
+      expect(lines).toBe(0);
     });
 
     test('cuts and covers no text at 320 pixels, also with wide text spacing (WCAG 1.4.12) or a wide font', async ({

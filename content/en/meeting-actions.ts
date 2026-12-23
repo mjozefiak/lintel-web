@@ -25,6 +25,7 @@ export const meetingActions = {
   ],
   leaves: [
     'Local until you choose otherwise. A cloud model gets the transcript with names, never the audio.',
+    'Card fields go to the connected app after approval.',
   ],
   faq: ['meeting-notes-encrypted', 'meeting-recording-encrypted', 'mac', 'free'],
   demo: {

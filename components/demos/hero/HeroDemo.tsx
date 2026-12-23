@@ -206,7 +206,9 @@ export default function HeroDemo({
   };
 
   const hint: Hint | null = (() => {
-    if (mode === 'story' || mode === 'undone') return story.approved.length === 3 ? null : 'try';
+    // There is a card to try once the story has made one.
+    if (mode === 'story' || mode === 'undone')
+      return story.cards === 0 || story.approved.length === 3 ? null : 'try';
     if (mode === 'approved' && story.approved.length < CARDS.length) return 'left';
     // These two name Replay, which is only there where motion is allowed.
     if (!controllable) return null;

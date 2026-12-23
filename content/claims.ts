@@ -524,6 +524,7 @@ export const productClaims: readonly Claim[] = [
       'pages.meeting-actions.demo.calApprove',
       'pages.meeting-actions.demo.jiraApprove',
       'pages.meeting-actions.demo.trust',
+      'pages.meeting-actions.leaves.1',
       'pages.meeting-actions.demo.caption',
     ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P3',
