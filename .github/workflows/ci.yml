@@ -60,14 +60,22 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # A job of its own, so each job stays under 20 minutes.
+  # Jobs of their own, one per Playwright project, so each stays under 20 minutes as pages are added.
   engines:
-    name: Cross-engine e2e (WebKit and Firefox)
+    name: Cross-engine e2e (${{ matrix.project }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
       NEXT_PUBLIC_SITE_DESIGN: v7
       E2E_DESIGN: v7
+      PW_ENGINES: all
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: webkit, browser: webkit }
+          - { project: firefox, browser: firefox }
+          - { project: webkit-mobile, browser: webkit }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -77,15 +85,15 @@ jobs:
         run: corepack enable
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - name: Cross-engine pass (WebKit and Firefox, layout, header, demos, band and journey)
-        run: |
-          pnpm exec playwright install --with-deps webkit firefox
-          pnpm test:e2e:engines
+      - name: Install the Playwright browser
+        run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
+      - name: Cross-engine pass (layout, header, demos, band and journey)
+        run: pnpm test:e2e --project=${{ matrix.project }}
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: reports-engines
+          name: reports-engines-${{ matrix.project }}
           path: |
             playwright-report
             test-results
