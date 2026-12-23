@@ -56,7 +56,7 @@ The first run scored Best Practices 96: `/favicon.ico` returned 404, which logs 
 | Eager CSS, gzip                                                     | at most 20 KB                                                                                                                                | 1.2 KB                                             |
 | Third-party requests, cookies, inline `style` attributes in content | 0                                                                                                                                            | 0                                                  |
 
-The verify job runs `pnpm size` on all published URLs in both locales. The WebKit and Firefox pass runs in its own `engines` jobs, one per Playwright project, so that each job stays under 20 minutes. Lighthouse runs in separate mobile and desktop lanes on an indexable export. Each uses the median run from five runs on both homes, three on one English URL per other published template, and three on Polish Granola once published. Both URL lists come from `content/pages.ts`.
+The verify job runs `pnpm size` on all published URLs in both locales. The WebKit and Firefox pass runs in its own `engines` jobs, one per Playwright project, each with a limit of 30 minutes. Lighthouse runs in separate mobile and desktop lanes on an indexable export. Each uses the median run from five runs on both homes, three on one English URL per other published template, and three on Polish Granola once published. Both URL lists come from `content/pages.ts`.
 
 ## How to reproduce and verify
 

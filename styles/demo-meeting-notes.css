@@ -1,0 +1,341 @@
+/* The meeting notes demo (components/demos/notes). Ported from docs/redesign/prototypes/v7/src/style.css.
+   The window has one size in every state; the story changes a highlight only. With JavaScript (the head
+   script sets data-motion on <html>) the two panes share one grid cell and the selected tab decides which
+   one shows. Without JavaScript the panes follow one another in the window, so both stay readable. */
+.notes {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.notes-win {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: var(--border-hairline);
+  border-radius: var(--radius-xl);
+  background: var(--surface-window);
+  box-shadow: var(--shadow-mock);
+  font-size: var(--typography-mock-row-font-size);
+  line-height: var(--typography-style-callout-line-height);
+}
+:root[data-motion] .notes-win {
+  height: 560px;
+}
+.notes-body {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+
+/* ---------- the list of meetings ---------- */
+.notes-list {
+  min-width: 0;
+  overflow: hidden;
+  padding: var(--spacing-3) var(--spacing-2);
+  border-right: var(--border-hairline);
+  background: var(--surface-sidebar);
+}
+.notes-dots {
+  display: flex;
+  gap: var(--spacing-2);
+  height: calc(var(--spacing-3) + var(--spacing-1));
+  margin: 0 0 var(--spacing-2) var(--spacing-1);
+}
+.notes-dots i {
+  width: var(--spacing-3);
+  height: var(--spacing-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-capsule);
+  background: var(--fill-default);
+}
+.notes-list-title {
+  padding: 0 var(--spacing-1) var(--spacing-2);
+  font: 700 var(--typography-mock-title-font-size) / var(--typography-mock-title-line-height)
+    var(--typography-font-family-sans);
+}
+.notes-day {
+  padding: var(--spacing-2) var(--spacing-1) var(--spacing-1);
+  color: var(--text-secondary);
+  font-size: var(--typography-mock-secondary-font-size);
+  font-weight: var(--typography-font-weight-semibold);
+}
+.notes-row {
+  display: grid;
+  grid-template-areas:
+    'mark title'
+    'mark time'
+    '. meta';
+  grid-template-columns: 12px minmax(0, 1fr);
+  gap: 0 var(--spacing-2);
+  padding: var(--spacing-2);
+  border-radius: var(--radius-md);
+}
+.notes-row[data-current] {
+  background: var(--tint-window);
+}
+.notes-mark {
+  grid-area: mark;
+  justify-self: center;
+  width: var(--spacing-2);
+  height: var(--spacing-2);
+  margin-top: var(--spacing-1);
+  border: var(--border-width-selected) solid var(--accent-fill);
+  border-radius: var(--radius-capsule);
+}
+.notes-row-title {
+  grid-area: title;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--typography-font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.notes-row-time {
+  grid-area: time;
+  color: var(--text-secondary);
+  font-size: var(--typography-mock-secondary-font-size);
+}
+.notes-row-meta {
+  grid-area: meta;
+  color: var(--text-secondary);
+  font-size: var(--typography-mock-secondary-font-size);
+}
+.notes-row[data-current] .notes-row-time,
+.notes-row[data-current] .notes-row-meta {
+  color: var(--text-primary);
+}
+
+/* ---------- the open meeting ---------- */
+.notes-det {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--spacing-4) var(--spacing-5) var(--spacing-4);
+}
+.notes-title {
+  font: 700 var(--typography-mock-title-font-size) / var(--typography-mock-title-line-height)
+    var(--typography-font-family-sans);
+}
+.notes-meta {
+  margin-top: var(--spacing-1);
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+}
+.notes-spk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-2);
+  margin-top: var(--spacing-3);
+}
+.notes-spk li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  height: var(--spacing-6);
+  padding: 0 var(--spacing-2) 0 var(--spacing-1);
+  border-radius: var(--radius-capsule);
+  background: var(--fill-default);
+  font-size: var(--typography-mock-secondary-font-size);
+}
+.notes-av {
+  display: grid;
+  place-items: center;
+  width: var(--spacing-5);
+  height: var(--spacing-5);
+  border-radius: var(--radius-capsule);
+  background: var(--tint-window);
+  font-size: var(--typography-mock-secondary-font-size);
+  font-weight: var(--typography-font-weight-bold);
+  line-height: 1;
+}
+
+/* ---------- the tabs ---------- */
+.notes-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: var(--spacing-0-5);
+  margin: var(--spacing-3) 0;
+  padding: var(--spacing-0-5);
+  border-radius: var(--radius-md);
+  background: var(--fill-default);
+}
+.notes-tab {
+  min-height: var(--size-pill-height);
+  padding: 0 var(--spacing-3);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-primary);
+  font: var(--typography-style-label-font-weight) var(--typography-style-label-font-size) / 1.4
+    var(--typography-font-family-sans);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.notes-tab:hover {
+  background: var(--fill-default);
+}
+.notes-tab[aria-selected='true'] {
+  background: var(--tint-window);
+  font-weight: var(--typography-font-weight-semibold);
+}
+
+/* ---------- the two panes ---------- */
+.notes-panes {
+  flex: 1;
+  min-height: 0;
+}
+:root[data-motion] .notes-panes {
+  display: grid;
+}
+:root[data-motion] .notes-pane {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+  /* Everything fits; a visitor's own text spacing (WCAG 1.4.12) can make it longer, and then it scrolls. */
+  overflow: hidden auto;
+}
+.notes-pane:focus-visible {
+  outline-offset: -2px;
+}
+:root[data-motion] .notes-demo[data-tab='notes'] .notes-pane[data-pane='transcript'],
+:root[data-motion] .notes-demo[data-tab='transcript'] .notes-pane[data-pane='notes'] {
+  opacity: 0;
+  visibility: hidden;
+}
+:root:not([data-motion]) .notes-pane + .notes-pane {
+  margin-top: var(--spacing-4);
+  padding-top: var(--spacing-4);
+  border-top: var(--border-hairline);
+}
+
+.notes-doc {
+  padding: 0 var(--spacing-2) 0 var(--spacing-1);
+}
+.notes-h {
+  margin: var(--spacing-3) 0 var(--spacing-1);
+  font-weight: var(--typography-font-weight-semibold);
+  line-height: var(--typography-style-label-line-height);
+}
+.notes-doc > .notes-h:first-child {
+  margin-top: 0;
+}
+.notes-ul li {
+  position: relative;
+  margin: var(--spacing-0-5) 0;
+  padding: 0 var(--spacing-1) 0 var(--spacing-4);
+  border-radius: var(--radius-sm);
+}
+.notes-ul li::before {
+  content: '';
+  position: absolute;
+  left: var(--spacing-1);
+  top: 0.62em;
+  width: var(--spacing-1);
+  height: var(--spacing-1);
+  border-radius: var(--radius-capsule);
+  background: var(--text-secondary);
+}
+.notes-todo li {
+  position: relative;
+  margin: var(--spacing-0-5) 0;
+  padding: 0 var(--spacing-1) 0 calc(var(--spacing-4) + var(--spacing-2));
+  border-radius: var(--radius-sm);
+}
+.notes-todo li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.18em;
+  width: calc(var(--spacing-3) + 1px);
+  height: calc(var(--spacing-3) + 1px);
+  border: var(--border-hairline);
+  border-radius: var(--radius-sm);
+}
+
+.notes-tr {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-2);
+  padding: 0 var(--spacing-2) 0 var(--spacing-1);
+}
+.notes-tr-row {
+  display: grid;
+  grid-template-areas: 'who time said';
+  grid-template-columns: 56px 44px minmax(0, 1fr);
+  gap: 0 var(--spacing-3);
+  align-items: baseline;
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--radius-sm);
+}
+.notes-who {
+  grid-area: who;
+  font-weight: var(--typography-font-weight-semibold);
+}
+.notes-time {
+  grid-area: time;
+  color: var(--text-secondary);
+  font-family: var(--typography-font-family-mono);
+  font-size: var(--typography-style-label-font-size);
+}
+.notes-said {
+  grid-area: said;
+  min-width: 0;
+}
+
+/* What the story reads or checks for the moment. Nothing moves when it changes. */
+.notes-demo [data-lit] {
+  background: var(--tint-window);
+}
+
+/* The row is there without its buttons too, so they can appear without moving anything. */
+.notes-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-height: var(--size-hit-target);
+  margin-top: var(--spacing-4);
+}
+
+@media (max-width: 639px) {
+  .notes-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .notes-list {
+    border-right: 0;
+    border-bottom: var(--border-hairline);
+  }
+  :root[data-motion] .notes-list {
+    display: none;
+  }
+  :root[data-motion] .notes-win {
+    height: 600px;
+  }
+  .notes-det {
+    padding: var(--spacing-3) var(--spacing-3) var(--spacing-3);
+  }
+  .notes-tr-row {
+    grid-template-areas:
+      'who time'
+      'said said';
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 var(--spacing-2);
+  }
+  .notes-time {
+    justify-self: end;
+  }
+}
+
+@media (forced-colors: active) {
+  .notes-mark {
+    border-color: CanvasText;
+  }
+  .notes-tab[aria-selected='true'],
+  .notes-row[data-current],
+  .notes-demo [data-lit] {
+    outline: var(--border-width-focus) solid Highlight;
+    outline-offset: calc(-1 * var(--border-width-focus));
+  }
+}

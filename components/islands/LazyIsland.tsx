@@ -1,6 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
 import type { Locale } from '@/lib/i18n';
 
 export type IslandName = 'notes' | 'record' | 'dictate' | 'launcher' | 'files' | 'clipboard';
@@ -21,7 +28,8 @@ const loaders: Record<IslandName, Loader<Own>> = {
  * Renders the server-rendered final state (`children`) and swaps in the interactive demo once its
  * chunk has loaded. `idle` loads after the page settled (or on the first touch), `view` loads when
  * the box is about to scroll into view. The box has a fixed size in CSS, so the swap cannot move
- * anything; if the chunk fails to load the static state simply stays.
+ * anything; if the chunk fails to load the static state simply stays. A control of the static state that
+ * has the focus hands it to the one with the same `id` in the demo.
  *
  * A new demo passes its own `load`, and the `props` its component needs besides `locale`, from a client
  * wrapper (`components/demos/<name>/Island.tsx`); it does not touch this file. Without `load` the `name`
@@ -46,6 +54,7 @@ export function LazyIsland<P extends object = object>({
   const [Demo, setDemo] = useState<ComponentType<Own & P> | null>(null);
   // Read when the chunk is wanted, so a loader that is a new function on each render starts nothing again.
   const loader = useRef<Loader<Own & P>>(undefined);
+  const focused = useRef('');
   useEffect(() => {
     loader.current = ownLoader ?? (loaders[name as IslandName] as Loader<Own & P>);
   });
@@ -61,7 +70,10 @@ export function LazyIsland<P extends object = object>({
       loader
         .current?.()
         .then((module) => {
-          if (!cancelled) setDemo(() => module.default);
+          if (cancelled) return;
+          const active = document.activeElement;
+          focused.current = active && node?.contains(active) ? active.id : '';
+          setDemo(() => module.default);
         })
         .catch(() => {
           /* keep the static state */
@@ -109,6 +121,13 @@ export function LazyIsland<P extends object = object>({
       for (const fn of cleanups) fn();
     };
   }, [name, trigger]);
+
+  // The swap removes the element that has the focus; without this the keyboard starts again at the top.
+  useLayoutEffect(() => {
+    if (Demo && focused.current)
+      document.getElementById(focused.current)?.focus({ preventScroll: true });
+    focused.current = '';
+  }, [Demo]);
 
   return (
     <div ref={ref} className="island" data-island={name} data-ready={Demo ? 'true' : 'false'}>

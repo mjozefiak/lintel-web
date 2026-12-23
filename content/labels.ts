@@ -23,6 +23,20 @@ const labelGroups = [
   },
   {
     reason:
+      'This text points at the example on the page or says what the example shows. It promises nothing about the app.',
+    paths: [
+      'pages.meeting-notes.answer',
+      'pages.meeting-notes.steps.*',
+      'pages.meeting-notes.details.0.title',
+    ],
+  },
+  {
+    reason:
+      'This text names a part, a field or a control of the meeting notes window, or belongs to its fictional meeting.',
+    paths: ['pages.meeting-notes.demo.*'],
+  },
+  {
+    reason:
       'This text names a part, a field or a control of the dictation simulation, or belongs to its fictional email.',
     paths: [
       'pages.dictation.demo.caption',

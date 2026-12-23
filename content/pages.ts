@@ -60,7 +60,7 @@ const registry = [
     template: 'feature',
     path: { en: 'meeting-notes', pl: 'notatki-ze-spotkan' },
     label: { en: 'Meeting notes', pl: 'Notatki ze spotkań' },
-    published: false,
+    published: true,
   },
   {
     id: 'dictation',
