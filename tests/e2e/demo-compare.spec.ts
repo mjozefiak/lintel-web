@@ -482,7 +482,10 @@ function shortTests(locale: Locale, id: PageId) {
         await page.goto(path);
         expect(await overflowsSideways(page), `${width}px`).toBe(0);
         expect(await clipped(page), `${width}px`).toEqual([]);
-        expect(await brokenWords(page), `${width}px`).toEqual([]);
+        expect(
+          await brokenWords(page, '.vs-word, .vs-card :is(h3, .vs-name, .vs-note)'),
+          `${width}px`,
+        ).toEqual([]);
         if (first) await expectCardsAtOnce(page, id);
       }
     });
