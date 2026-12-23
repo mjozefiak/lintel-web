@@ -64,7 +64,9 @@ jobs:
   engines:
     name: Cross-engine e2e (${{ matrix.project }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The tests take 4 to 10 minutes. WebKit needs 140 MB of system packages, and on 2026-12-23 the Ubuntu
+    # mirror took 12 and 16 minutes for them, which cancelled a green run at 20.
+    timeout-minutes: 30
     env:
       NEXT_PUBLIC_SITE_DESIGN: v7
       E2E_DESIGN: v7
