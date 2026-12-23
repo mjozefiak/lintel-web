@@ -9,6 +9,7 @@ import { badEvidence, testProof, manualProof, verification } from './evidence-fi
 import { loadClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
 import { siteEvidenceReport } from '@/scripts/lib/site-evidence.mjs';
 import { en } from '@/content/en';
+import { pl } from '@/content/pl';
 import { launchIssues, overdueFacts } from '../../scripts/launch-gate.mjs';
 
 const empty = { claims: [], products: [], registry: [] };
@@ -355,15 +356,24 @@ describe('launch gate', () => {
     }
   });
 
-  it('lists missing release evidence, remaining pages and placeholders in both languages', () => {
+  it('lists missing release evidence and remaining pages, and the legal pages have no empty field', () => {
     const issues = launchIssues();
     expect(issues).toContain('Claim hero-notes: unreleased');
     expect(issues).toContain('Claim record: unreleased');
     expect(issues).toContain('Claim record-audio-deleted: unreleased');
     expect(issues).toContain('Claude (writer-claude): shipped-at-launch');
     expect(issues).toContain('Page privacy: unpublished');
-    expect(issues).toContain('Legal page (en): bracketed placeholders');
-    expect(issues).toContain('Legal page (pl): bracketed placeholders');
+    expect(issues.filter((issue) => issue.startsWith('Legal page'))).toEqual([]);
+  });
+
+  it('stops on a bracketed field of the legal page, in either language', () => {
+    for (const locale of ['en', 'pl'] as const) {
+      const texts = structuredClone({ en: en.legal, pl: pl.legal });
+      texts[locale].sections[0]!.text = '[Publisher name: to be completed]';
+      expect(launchIssues({ ...ready, legalCopy: texts })).toEqual([
+        `Legal page (${locale}): bracketed placeholders`,
+      ]);
+    }
   });
 
   it('lists a coming name whose badge has no translation', () => {

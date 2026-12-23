@@ -195,8 +195,8 @@ export const pl = {
         text: 'Pobierz DMG.',
       },
       {
-        title: 'Przeciągnij do Programów',
-        text: 'Otwórz DMG i upuść Lintel do folderu Programy.',
+        title: 'Przeciągnij do Aplikacji',
+        text: 'Otwórz DMG i upuść Lintela na folder Aplikacje.',
       },
       {
         title: 'Naciśnij skrót',
@@ -228,7 +228,7 @@ export const pl = {
           'Tylko bloki, które skomentowałeś. Nigdy nie nadpisze bloku, który edytowałeś, a dokument jest tylko do odczytu, gdy agent pisze.',
       },
       {
-        question: 'Czy mogę wybrać modele?',
+        question: 'Czy mogę wybrać model?',
         answer: 'Tak. Pobierz go na Maca albo podłącz chmurę przez własne konto.',
       },
       {
@@ -267,12 +267,11 @@ export const pl = {
     title: 'Informacje prawne',
     description: 'Wydawca, prywatność tej strony i licencja Lintel.',
     eyebrow: 'prawne',
-    intro:
-      'Wersja robocza do akceptacji. Dane wydawcy w nawiasach zostaną uzupełnione, a tekst zaakceptowany przed uruchomieniem strony.',
+    intro: 'Kto wydaje tę stronę, co ona zapisuje i na jakiej licencji jest Lintel.',
     sections: [
       {
         heading: 'Wydawca',
-        text: '[Nazwa wydawcy: do uzupełnienia] · [Adres siedziby: do uzupełnienia] · [E-mail kontaktowy: do uzupełnienia]',
+        text: 'Mikołaj Józefiak, autor Lintela.',
       },
       {
         heading: 'Ta strona',
@@ -280,7 +279,7 @@ export const pl = {
       },
       {
         heading: 'Logi serwera',
-        text: 'Nasz hosting może przechowywać standardowe logi serwera (adres IP, żądany adres, czas) w celu zapewnienia bezpieczeństwa i działania usługi. Dostawca hostingu: [do uzupełnienia].',
+        text: 'Nasz hosting może przechowywać standardowe logi serwera (adres IP, żądany adres, czas) w celu zapewnienia bezpieczeństwa i działania usługi. Dostawca hostingu: Cloudflare, Inc. (Cloudflare Pages).',
       },
       {
         heading: 'Pobieranie aplikacji',
@@ -296,7 +295,7 @@ export const pl = {
       },
       {
         heading: 'Kontakt',
-        text: 'Pytania o prywatność lub tę informację: [e-mail kontaktowy: do uzupełnienia].',
+        text: 'Pytania o prywatność lub tę informację: załóż zgłoszenie w repozytorium projektu na GitHubie. Zgłoszenia są publiczne, więc nie podawaj w nich prywatnych danych.',
       },
     ],
     notices: 'Licencje komponentów',

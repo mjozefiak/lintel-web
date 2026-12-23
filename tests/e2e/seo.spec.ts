@@ -750,7 +750,9 @@ for (const locale of ['en', 'pl'] as const) {
     await link.click();
     await expect(page).toHaveURL(new RegExp(`${legal[locale]}$`));
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await expect(page.locator('main a[href$="THIRD_PARTY_NOTICES.txt"]')).toBeVisible();
+    await expect(
+      page.locator('main a[href$="/blob/main/Resources/THIRD_PARTY_NOTICES.txt"]'),
+    ).toBeVisible();
     // the nav on this page links back to the home sections and to the same page in the other language
     await expect(page.locator(`header a[href="/${locale}/#faq"]`)).toHaveCount(1);
     const other = locale === 'en' ? 'pl' : 'en';

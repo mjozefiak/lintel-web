@@ -27,7 +27,7 @@ export function Footer({
           <a href={`${base}/blob/main/LICENSE`} rel="noopener">
             {footer.license}
           </a>
-          <a href={`${base}/blob/main/THIRD_PARTY_NOTICES.txt`} rel="noopener">
+          <a href={`${base}/blob/main/Resources/THIRD_PARTY_NOTICES.txt`} rel="noopener">
             {footer.notices}
           </a>
           <a href={`${pathFor(locale, 'home')}#privacy`}>{footer.privacy}</a>

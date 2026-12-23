@@ -345,7 +345,7 @@ export const productClaims: readonly Claim[] = [
     source:
       'docs/specs/2026-11-06-landing-page.md, step 1.9 (placeholder; real text is a Phase 3.1 gate item)',
     status: 'unreleased',
-    note: 'EN/PL draft is in place (2026-11-06). Publisher name, address, contact and hosting provider are bracketed fields; the owner completes and accepts the text, then this claim becomes shipped.',
+    note: 'EN/PL text without empty fields since 2026-12-23: publisher, hosting provider and contact are filled in. The claim becomes shipped when the owner accepts the whole text.',
   },
   {
     id: 'gatekeeper',

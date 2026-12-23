@@ -1,26 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { claims } from '@/content/claims';
 import { en } from '@/content/en';
 import { pl } from '@/content/pl';
 
 const FIELD = /\[[^\]]+\]/g;
 
-describe('legal draft', () => {
-  it('has the same sections in both languages, with the same number of publisher fields', () => {
+describe('legal text', () => {
+  it('has the same sections in both languages', () => {
     expect(pl.legal.sections.length).toBe(en.legal.sections.length);
-    const count = (m: typeof en | typeof pl) =>
-      m.legal.sections.map((s) => (s.text.match(FIELD) ?? []).length);
-    expect(count(pl)).toEqual(count(en));
   });
 
-  it('keeps bracketed publisher fields only while the claim is not shipped', () => {
-    const claim = claims.find((c) => c.id === 'legal-placeholder');
-    expect(claim).toBeDefined();
-    const fields = [en, pl].flatMap((m) =>
-      m.legal.sections.flatMap((s) => s.text.match(FIELD) ?? []),
-    );
-    if (claim?.status === 'shipped') expect(fields).toEqual([]);
-    else expect(fields.length).toBeGreaterThan(0);
+  it('leaves no field to be completed, whatever the status of the claim', () => {
+    // The page is public before the owner accepts the text, so an empty field would be public too.
+    for (const m of [en, pl]) {
+      const text = [m.legal.intro, ...m.legal.sections.map((s) => s.text)].join(' ');
+      expect(text.match(FIELD)).toBeNull();
+      expect(text).not.toMatch(/to be completed|do uzupełnienia|draft|wersja robocza/i);
+    }
   });
 
   it('asserts no telemetry statement and names the MIT license', () => {
