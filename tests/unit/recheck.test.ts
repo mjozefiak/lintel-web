@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { claims } from '@/content/claims';
 import { locales, type Locale } from '@/lib/i18n';
-import { recheckIssues } from '../../scripts/launch-gate.mjs';
+import { checkFreshness, recheckIssues } from '../../scripts/launch-gate.mjs';
 import { claimsOfKey, translatedCopy } from '../support/discovery-copy';
 
 /** A sentence that says the audio of a recording is not kept. */
@@ -59,5 +59,35 @@ describe('claims that a decided app change will make wrong', () => {
       'pl pages.meeting-notes.details.0.text: "Zaszyfrowane. Domyślnie znika po transkrypcji."',
     ])
       expect(issues[0]).toContain(line);
+  });
+});
+
+describe('the freshness check', () => {
+  const run = async (pages: () => AsyncGenerator<never[]>) => {
+    const errors: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation((line: string) => void errors.push(line));
+    const before = process.exitCode;
+    process.exitCode = 0;
+    try {
+      await checkFreshness({ GITHUB_REPO: 'example/app' } as unknown as NodeJS.ProcessEnv, pages);
+      return { code: process.exitCode, errors: errors.join('\n') };
+    } finally {
+      process.exitCode = before;
+      vi.restoreAllMocks();
+    }
+  };
+
+  it('fails when GitHub does not answer, and when the repository has no release', async () => {
+    const down = await run(async function* () {
+      throw new Error('GitHub answered 404');
+    });
+    expect(down.code).toBe(1);
+    expect(down.errors).toContain('GitHub answered 404');
+    const empty = await run(async function* () {
+      yield [];
+    });
+    expect(empty.code).toBe(1);
+    expect(empty.errors).toContain('no release');
   });
 });

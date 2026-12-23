@@ -15,7 +15,7 @@ export const home: HomeCopy = {
     steps: [
       {
         title: 'Słucha na Twoim Macu',
-        text: 'Włącz nagrywanie sam albo za podpowiedzią Lintela. Żaden bot nie dołącza do rozmowy.',
+        text: 'Włącz nagrywanie samodzielnie albo za podpowiedzią Lintela. Żaden bot nie dołącza do rozmowy.',
       },
       {
         title: 'Pisze notatki',

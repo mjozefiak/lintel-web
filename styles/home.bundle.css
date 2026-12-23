@@ -825,6 +825,17 @@ figure figcaption {
   background: var(--fill-default);
   font-weight: var(--typography-font-weight-semibold);
 }
+/* On a narrow phone the words may take two lines, so wide text spacing never pushes the pill off its card. */
+@media (max-width: 479px) {
+  .pill {
+    gap: var(--spacing-1);
+    padding: var(--spacing-1) var(--spacing-2);
+    white-space: normal;
+  }
+  .pill-open {
+    padding: var(--spacing-1) var(--spacing-2);
+  }
+}
 .pill-state > .soon {
   margin-top: var(--spacing-2);
 }

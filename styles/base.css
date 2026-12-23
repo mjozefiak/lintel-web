@@ -312,6 +312,9 @@ a.row:hover .ic {
 p + .soon {
   margin-top: var(--spacing-2);
 }
+.eyebrow + .soon {
+  margin-left: var(--spacing-3);
+}
 /* The entry of the menu is a grid: the sign keeps the width of its words. */
 .mi-text > .soon {
   justify-self: start;

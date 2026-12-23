@@ -168,7 +168,7 @@ export async function recheckIssues(releases, claims = productClaims) {
   );
 }
 
-async function checkFreshness(env = process.env) {
+export async function checkFreshness(env = process.env, pagesOf = releasePages) {
   const overdue = overdueFacts(new Date().toISOString().slice(0, 10));
   if (overdue.length) {
     console.error(
@@ -180,8 +180,10 @@ async function checkFreshness(env = process.env) {
   }
   const releases = [];
   try {
-    const pages = releasePages({ repo: appRepo(env), token: env.GITHUB_TOKEN });
+    const pages = pagesOf({ repo: appRepo(env), token: env.GITHUB_TOKEN });
     for await (const page of pages) releases.push(...page);
+    // A wrong repository must not pass as "nothing to review".
+    if (!releases.length) throw new Error('the repository has no release');
   } catch (error) {
     console.error(`Could not read the app releases: ${error.message}`);
     process.exitCode = 1;

@@ -7,8 +7,7 @@ import { getClaimEvidence } from '../../scripts/lib/claim-evidence.mjs';
 /** The home page of v7 (step 2.7). A build without the design flag keeps the old home (legacy.spec.ts). */
 const locales = ['en', 'pl'] as const;
 
-/** The sections in the order of the spec. Integrations follows Models once it is on home; comparisons
- *  once one is published. */
+/** The sections in the order of the spec; comparisons join them once one is published. */
 const SECTIONS = [
   'top',
   'band',
@@ -78,6 +77,30 @@ for (const locale of locales) {
       expect(after).toBe(true);
       // The headline does not change when the page has loaded.
       await expect(page.locator('h1')).toHaveText(copy.title);
+    });
+
+    test('does not scroll sideways with the text spacing of WCAG 1.4.12', async ({ page }) => {
+      for (const width of [320, 390]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(`/${locale}/`);
+        await page.evaluate(() => {
+          const sheet = new CSSStyleSheet();
+          sheet.replaceSync(
+            '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }',
+          );
+          document.adoptedStyleSheets = [sheet];
+        });
+        const pill = page.locator('.pill').last();
+        await pill.scrollIntoViewIfNeeded();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        const over = await page
+          .locator('.home-how .pill')
+          .evaluateAll(
+            (pills) =>
+              pills.filter((node) => node.getBoundingClientRect().right > innerWidth).length,
+          );
+        expect(over, `${width}`).toBe(0);
+      }
     });
 
     test('paints the headline as its largest first content', async ({ page, browserName }) => {
