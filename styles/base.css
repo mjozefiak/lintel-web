@@ -506,6 +506,9 @@ summary.row:hover {
   font: var(--typography-style-label-font-weight) var(--typography-style-label-font-size) /
     var(--typography-style-callout-line-height) var(--typography-font-family-sans);
 }
+.release .fact {
+  white-space: nowrap;
+}
 .sha {
   display: inline-block;
   max-width: 100%;
