@@ -85,7 +85,36 @@ export const meetingActions: readonly Answer[] = [];
  * Launcher page (step 2.4).
  * ------------------------------------------------------------------
  */
-export const launcher: readonly Answer[] = [];
+export const launcher: readonly Answer[] = [
+  {
+    id: 'launcher-file-contents',
+    question: 'Czy Lintel indeksuje zawartość plików?',
+    answer: 'Indeks zawiera tylko nazwy plików.',
+    faq: true,
+    claims: ['files'],
+  },
+  {
+    id: 'launcher-browse-folder',
+    question: 'Jak przejrzeć folder?',
+    answer: 'Wpisz ~/, by przeglądać folder.',
+    faq: true,
+    claims: ['files'],
+  },
+  {
+    id: 'launcher-files-add-on',
+    question: 'Gdzie włączę wyszukiwanie plików?',
+    answer: 'Włącz dodatek Pliki w Ustawieniach.',
+    faq: true,
+    claims: ['files'],
+  },
+  {
+    id: 'clipboard-history-encrypted',
+    question: 'Czy historia schowka jest szyfrowana?',
+    answer: 'Tak. Zapisana historia schowka jest szyfrowana na dysku.',
+    faq: true,
+    claims: ['encrypted-at-rest'],
+  },
+];
 
 /*
  * ------------------------------------------------------------------

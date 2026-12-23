@@ -227,6 +227,8 @@ export const productClaims: readonly Claim[] = [
       'demos.panel.shortcuts',
       'demos.panel.keyOpen',
       'demos.panel.keyClip',
+      'pages.launcher.details.2.text',
+      'pages.launcher.steps.1.text',
     ],
     source:
       'content/en.ts and content/pl.ts, launcher section; content/demos.ts, launcher examples',
@@ -242,14 +244,40 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'files',
-    keys: ['around.files.note', 'demos.panel.filenamesOnly', 'demos.panel.checkSpelling'],
+    keys: [
+      'around.files.note',
+      'demos.panel.filenamesOnly',
+      'demos.panel.checkSpelling',
+      'pages.launcher.meta.title',
+      'pages.launcher.meta.description',
+      'pages.launcher.title',
+      'pages.launcher.answer',
+      'pages.launcher.steps.0.text',
+      'pages.launcher.steps.1.text',
+      'pages.launcher.steps.2.text',
+      'pages.launcher.details.0.text',
+      'pages.launcher.leaves.0',
+    ],
     source: 'app repo AGENTS.md, FilesPlugin (own index, FSEvents)',
     status: 'unreleased',
     note: "Recorded earlier: lintel#505, 40 passing tests. The named FilenamesOnlyPrivacyTests.swift is missing from the actual v0.1.0-beta.2 tag, so the tag does not establish the entire sentence. Prior record: v0.1.0-beta.2: kod i testy na tagu. Zdanie „Filenames only, from its own index kept fresh by FSEvents. Type ~/ to browse a folder.”: (1) „Filenames only”: lintel#505 (merge commit 2ecd3345), Tests/FilesPluginTests/FilenamesOnlyPrivacyTests.swift (aWordOnlyInsideFilesIsNotInTheIndexOrTheSnapshot: słowo, które jest tylko w treści trzech plików, nie ma go w indeksie w pamięci (NameStore: pula nazw i pula złożonych), w migawce zapisanej na dysku (surowo i po dekompresji) ani w indeksie wczytanym z niej; wyszukanie słowa niczego nie znajduje, a wyszukanie nazwy pliku go znajduje; prawdziwy folder tymczasowy i prawdziwy przebieg indeksowania IndexController); (2) „kept fresh by FSEvents”: IndexControllerTests.swift:99 createRenameAndDeleteShowUpInTheIndex (prawdziwe FSEvents na katalogu tymczasowym: dodanie, zmiana nazwy i usunięcie widać w indeksie); (3) „~/ to browse”: PathSearchSourceTests.swift:19 i :36 (pastedPathThroughHiddenFoldersListsTheFolderAndItsContents, textAfterTheLastSlashFiltersAndAnExactNameComesFirst) i PathQueryTests.swift:27 (tildeAloneAndRoot). Czysty worktree tagu 15c7768d, plik FilenamesOnlyPrivacyTests.swift z merge commita 2ecd3345 (identyczny z head PR-a c33290d8, bez dopasowań). Polecenie: LIBDISPATCH_COOPERATIVE_POOL_STRICT=1 lintel-build-slot -- swift test --filter 'IndexControllerTests|PathSearchSourceTests|PathQueryTests|FilenamesOnlyPrivacyTests'. Wynik: exit 0, 40 testów w 8 zestawach przeszło (FilenamesOnlyPrivacyTests przeszedł też w większym przebiegu, 79 testów, exit 0). Nie sprawdzono w działającej aplikacji ani na prawdziwym katalogu domowym; to, że dodatek jest wyłączony na nowej instalacji, nie należy do zdania.",
   },
   {
+    id: 'files-full-disk-access',
+    keys: ['pages.launcher.details.3.text'],
+    source:
+      'v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701): without Full Disk Access the index skips Desktop, Documents, Downloads and iCloud Drive unless the user adds them one at a time, Sources/FilesPlugin/FilesPlugin.swift:20-23, and the panel says so, :282.',
+    status: 'unreleased',
+    note: 'Read in the code of the tag. Missing: search a file in Documents in the released app, without and with Full Disk Access.',
+  },
+  {
     id: 'clipboard',
-    keys: ['around.clipboard.note'],
+    keys: [
+      'around.clipboard.note',
+      'pages.launcher.details.1.text',
+      'pages.launcher.leaves.1',
+      'pages.launcher.leaves.0',
+    ],
     source:
       'v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701): SQLCipher Sources/ClipboardPlugin/ClipStore.swift:47 with Tests/ClipboardPluginTests/ClipStoreTests.swift:82 and :175; entries with a marker type are skipped, Sources/ClipboardPlugin/CaptureFilter.swift:44 and Sources/LintelKit/Ports.swift:50, with Tests/ClipboardPluginTests/CaptureTests.swift:62-72; CHANGELOG.md [0.1.0-beta.1].',
     status: 'unreleased',
@@ -266,6 +294,7 @@ export const productClaims: readonly Claim[] = [
       'nav.description.meeting-notes',
       'pages.dictation.leaves.0',
       'pages.meeting-notes.leaves.0',
+      'pages.launcher.leaves.0',
     ],
     items: [0],
     source:

@@ -160,6 +160,7 @@ describe('launch gate', () => {
       'download-price',
       'encrypted-at-rest',
       'files',
+      'files-full-disk-access',
       'free-mit',
       'gatekeeper',
       'hero-notes',

@@ -74,7 +74,7 @@ const registry = [
     template: 'feature',
     path: { en: 'launcher', pl: 'launcher' },
     label: { en: 'Launcher', pl: 'Launcher' },
-    published: false,
+    published: true,
   },
   {
     id: 'models',
