@@ -14,6 +14,10 @@ export const dictation = {
   ],
   details: [
     { title: 'Co zmienia się w wiadomości', text: 'W gotowej wiadomości przegląd wypada w środę.' },
+    { text: '„Porządkuj mój tekst” ustawisz na Wyłączone, Lekkie albo Standardowe.' },
+    {
+      text: 'Zezwól na Dostępność, aby Lintel mógł wklejać za Ciebie; bez tego tekst tylko się kopiuje.',
+    },
   ],
   leaves: [
     'Lokalnie, dopóki nie wybierzesz inaczej. Wolisz model w chmurze? Dostanie tekst, nigdy dźwięk.',

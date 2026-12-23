@@ -171,6 +171,7 @@ describe('launch gate', () => {
       'legal-placeholder',
       'license-mit',
       'local-first',
+      'local-follow-up-memory',
       'manifesto',
       'network-housekeeping',
       'no-account',

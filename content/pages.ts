@@ -81,7 +81,7 @@ const registry = [
     template: 'models',
     path: { en: 'models', pl: 'modele' },
     label: { en: 'Models', pl: 'Modele' },
-    published: false,
+    published: true,
   },
   {
     id: 'integrations',

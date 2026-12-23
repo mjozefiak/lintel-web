@@ -179,6 +179,7 @@ export const productClaims: readonly Claim[] = [
       'pages.dictation.title',
       'pages.dictation.steps.0.text',
       'pages.dictation.steps.1.text',
+      'pages.dictation.details.2.text',
       'pages.dictation.demo.heard',
       'pages.dictation.demo.result',
       'pages.dictation.demo.shortcut',
@@ -298,6 +299,9 @@ export const productClaims: readonly Claim[] = [
       'pages.meeting-notes.leaves.0',
       'pages.launcher.leaves.0',
       'pages.meeting-actions.leaves.0',
+      'pages.models.answer',
+      'pages.models.demo.groups.mac.note',
+      'pages.models.demo.where.local',
     ],
     items: [0],
     source:
@@ -312,6 +316,8 @@ export const productClaims: readonly Claim[] = [
       'privacy.items.1',
       'pages.dictation.leaves.0',
       'pages.meeting-notes.leaves.0',
+      'pages.models.answer',
+      'pages.models.leavesCloud',
     ],
     items: [0, 3],
     source:
@@ -385,6 +391,7 @@ export const productClaims: readonly Claim[] = [
       'pages.dictation.demo.result',
       'pages.dictation.demo.tidying',
       'pages.dictation.steps.2.text',
+      'pages.dictation.details.1.text',
     ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P9, P10',
     status: 'unreleased',
@@ -488,6 +495,14 @@ export const productClaims: readonly Claim[] = [
     note: 'Unreleased 2026-12-18 (partial, subject: site). Reduced motion is implemented and tested, but the Pause button and its memory across pages (R15) do not exist, and tests/e2e/motion.spec.ts is missing. Stays unreleased until step 06c; then cite the exact passing test title and record the deployed commit and passing CI. Manual check 10 in docs/launch/manual-checks-before-launch.md.',
   },
   {
+    id: 'local-follow-up-memory',
+    keys: ['pages.models.followUps'],
+    source:
+      'docs/redesign/STAGES-PROPOSAL.md, owner decisions of 2026-12-18 (Model na Macu); the number is the fact `local-follow-up-memory`',
+    status: 'unreleased',
+    note: 'Apart from the actions claims, so that it cannot go live with them unproven. Missing: local follow-ups in a released app on a Mac with 48 GB, and what the app does on a Mac with less.',
+  },
+  {
     id: 'actions-prepare',
     keys: [
       'pages.meeting-actions.meta.title',
@@ -499,6 +514,7 @@ export const productClaims: readonly Claim[] = [
       'pages.meeting-actions.demo.calTitle',
       'pages.meeting-actions.demo.jiraTitle',
       'pages.meeting-actions.demo.caption',
+      'pages.models.followUps',
     ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P1 and P2',
     status: 'shipped-at-launch',
@@ -538,7 +554,18 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'writer-choice',
-    keys: [],
+    keys: [
+      'pages.models.meta.title',
+      'pages.models.meta.description',
+      'pages.models.title',
+      'pages.models.answer',
+      'pages.models.leavesCloud',
+      'pages.models.demo.groups.mac.note',
+      'pages.models.demo.groups.acc.note',
+      'pages.models.demo.groups.own.note',
+      'pages.models.demo.about',
+      'pages.models.demo.where',
+    ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, F9',
     status: 'shipped-at-launch',
   },

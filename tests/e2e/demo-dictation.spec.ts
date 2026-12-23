@@ -62,6 +62,21 @@ for (const locale of locales) {
   const path = pathFor(locale, 'dictation');
   const copy = text[locale];
 
+  // The names of the settings and of the permission, as the app writes them in each language.
+  test(`${path} names the tidy-up settings and the Accessibility permission`, async ({ page }) => {
+    await page.goto(path);
+    const cards = page.locator('[data-section="details"] .feature-cards > li');
+    await expect(cards).toHaveCount(3);
+    await expect(cards.nth(1)).toContainText(
+      locale === 'en'
+        ? '“Tidy up my text” to Off, Light or Standard'
+        : '„Porządkuj mój tekst” ustawisz na Wyłączone, Lekkie albo Standardowe',
+    );
+    await expect(cards.nth(2)).toContainText(
+      locale === 'en' ? 'Allow Accessibility' : 'Zezwól na Dostępność',
+    );
+  });
+
   test.describe(`the demo on ${path}`, () => {
     test('plays once by itself, ends in the state of the server and can be replayed', async ({
       page,
@@ -184,6 +199,24 @@ for (const locale of locales) {
         await button(page, copy.skip).click();
         expect(await size(), `${width}px`).toEqual(before);
         if (browserName === 'chromium') expect(await layoutShift(page), `${width}px`).toBe(0);
+      }
+    });
+
+    test('cuts no text with the text spacing of WCAG 1.4.12', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      for (const width of [320, 390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        const cut = await page.evaluate(() => {
+          const sheet = new CSSStyleSheet();
+          sheet.replaceSync(
+            '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }',
+          );
+          document.adoptedStyleSheets = [sheet];
+          const box = document.querySelector('.compose')!;
+          return [box.scrollHeight - box.clientHeight, box.scrollWidth - box.clientWidth];
+        });
+        expect(cut, `${width}px`).toEqual([0, 0]);
       }
     });
 

@@ -1,9 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { CatalogName } from '@/components/CatalogName';
-import { catalog, catalogClaim, catalogDiscoveryNames, routes } from '@/content/catalog';
+import { Models, pickOf } from '@/components/demos/models';
+import {
+  catalog,
+  catalogBadge,
+  catalogClaim,
+  catalogDiscoveryNames,
+  routes,
+} from '@/content/catalog';
 import { claims, shippedCatalogNames, type Claim } from '@/content/claims';
 import * as demos from '@/content/demos';
 import { answerBlocks, pageCopy } from '@/content/copy';
@@ -14,6 +21,7 @@ import { catalogBadges as plBadges, pl } from '@/content/pl';
 import { llmsText } from '@/lib/crawl';
 import { catalogNameMatcher, unshippedCatalogNames } from '@/lib/discovery-names';
 import { locales } from '@/lib/i18n';
+import { pathFor } from '@/lib/seo';
 import { unknownNames } from '../support/copy-rules';
 import { copy, translatedCopy } from '../support/discovery-copy';
 import { exportCopyIssues, visibleNameMatcher } from '../support/site-copy';
@@ -662,4 +670,80 @@ it('allows name exceptions only in visible copy and catches the legacy model spe
   expect(match('Runs Qwen and Claude.')).toEqual(expect.arrayContaining(['Qwen', 'Claude']));
   expect(match('macwhisper and autogpt use Phi-3').sort()).toEqual(['GPT', 'MacWhisper', 'Phi']);
   expect(unshippedCatalogNames('Zoom, Slack', catalog, () => false)).toEqual(['Zoom', 'Slack']);
+});
+
+describe('Models page', () => {
+  const names = catalog.filter(({ group }) => ['mac', 'acc', 'own'].includes(group));
+
+  it.each([
+    ['en', enBadges],
+    ['pl', plBadges],
+  ] as const)(
+    'shows exactly the 17 model names in %s, in catalogue order, each with the badge of its route',
+    (locale, labels) => {
+      expect(names).toHaveLength(17);
+      const html = renderToStaticMarkup(createElement(Models, { locale }));
+      const shown = [
+        ...html.matchAll(
+          /([^<>]+)<span class="catalog-badge" data-route="([\w-]+)">([^<]*)<\/span>/g,
+        ),
+      ].map(([, name, route, badge]) => [name, route, badge]);
+      expect(shown).toEqual(
+        names.map((product) => {
+          const route = catalogBadge(product, catalogClaim(product).status);
+          return [
+            locale === 'pl' ? (product.polishName ?? product.name) : product.name,
+            route,
+            labels[route],
+          ];
+        }),
+      );
+    },
+  );
+
+  it('names Anthropic and OpenAI in the two approved descriptions and nowhere else', () => {
+    const match = catalogNameMatcher(catalog, () => true);
+    for (const [id, company] of [
+      ['writer-claude', 'Anthropic'],
+      ['writer-chatgpt', 'OpenAI'],
+    ] as const) {
+      const { en: english, pl: polish } = catalog.find(
+        (product) => product.id === id,
+      )!.description!;
+      for (const sentence of [english, polish]) {
+        expect(sentence).toContain(company);
+        expect(match(sentence), sentence).toEqual([]);
+        // The same words in another sentence, a changed sentence and a second mention are all flagged.
+        expect(match(`${sentence} ${company}.`), sentence).toEqual([company]);
+        expect(match(sentence.replace('API', 'api-key')), sentence).toEqual([company]);
+      }
+    }
+    expect(match('Bring an Anthropic or OpenAI key.').sort()).toEqual(['Anthropic', 'OpenAI']);
+    expect(match('Z kluczem API Anthropic.')).toEqual(['Anthropic']);
+  });
+
+  it.each(locales)(
+    'passes the audit of the export with its cards, and no other mention of a company (%s)',
+    (locale) => {
+      const audit = exportCopyIssues(verification);
+      const file = `${pathFor(locale, 'models').slice(1)}index.html`;
+      const demo = renderToStaticMarkup(createElement(Models, { locale }));
+      const companies = (html: string) =>
+        audit(`<body><main>${html}</main></body>`, file, locale).filter((issue) =>
+          /Anthropic|OpenAI/.test(issue.split(' in "')[0]!),
+        );
+      expect(demo).toMatch(/Anthropic[^]*OpenAI/);
+      expect(companies(demo)).toEqual([]);
+      expect(companies(`${demo}<p>Anthropic</p>`)).not.toEqual([]);
+      expect(companies(`${demo}<p>OpenAI API.</p>`)).not.toEqual([]);
+    },
+  );
+
+  it('keeps every coming model out of the structured data and llms.txt, and out of the choice', () => {
+    const coming = names.filter(({ route }) => route === 'coming');
+    expect(coming.length).toBeGreaterThan(0);
+    expect(shippedCatalogNames(coming, verification)).toEqual([]);
+    for (const product of names)
+      expect(pickOf(product) === null, product.name).toBe(product.route === 'coming');
+  });
 });

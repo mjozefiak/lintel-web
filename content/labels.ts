@@ -134,6 +134,30 @@ const labelGroups = [
     ],
   },
   {
+    reason:
+      'This text heads a part of the Models page, explains a route badge, or points at the picker on the same page.',
+    paths: ['pages.models.browse', 'pages.models.steps.*', 'pages.models.routes.*'],
+  },
+  {
+    reason:
+      'This text names a part, a field, a value or a control of the model picker and the settings picture.',
+    paths: [
+      'pages.models.demo.legend',
+      'pages.models.demo.groups.mac.title',
+      'pages.models.demo.groups.acc.title',
+      'pages.models.demo.groups.own.title',
+      'pages.models.demo.window',
+      'pages.models.demo.notesLabel',
+      'pages.models.demo.tidyLabel',
+      'pages.models.demo.tidyHelp',
+      'pages.models.demo.builtin',
+      'pages.models.demo.endpoint',
+      'pages.models.demo.cloudModel',
+      'pages.models.demo.skip',
+      'pages.models.demo.replay',
+    ],
+  },
+  {
     reason: 'This badge names how Lintel supports a catalogue product.',
     paths: ['catalogBadges.*'],
   },

@@ -50,7 +50,7 @@ const table: readonly PublicPage[] = [
     en: '/en/models/',
     pl: '/pl/modele/',
     legacy: false,
-    built: false,
+    built: true,
   },
   {
     page: 'integrations',

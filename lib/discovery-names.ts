@@ -55,7 +55,14 @@ export function catalogNameMatcher(
     ignores: NonNullable<CatalogProduct['ignoreWords']>;
   };
   const names = new Map<string, Named>(
-    otherModelNames.map((name) => [normalize(name), { name, allowed: false, ignores: [] }]),
+    otherModelNames.map((name) => {
+      const key = normalize(name);
+      // Such a name stands only in a sentence that a product registers for it (`ignoreWords`).
+      const ignores = products.flatMap(({ ignoreWords = [] }) =>
+        ignoreWords.filter(({ word }) => normalize(word) === key),
+      );
+      return [key, { name, allowed: false, ignores }];
+    }),
   );
   const stems = new Map<string, Named>();
   const wildcardStems: { source: string; entry: Named }[] = [];

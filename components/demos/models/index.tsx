@@ -1,0 +1,170 @@
+import '@/styles/logos.css';
+import '@/styles/catalog.css';
+import '@/styles/demo-models.css';
+import { CatalogItem } from '@/components/ui/CatalogItem';
+import { GlobeIcon, LockIcon, ProcessorIcon, UpDownIcon } from '@/components/ui/icons';
+import { LogoSprite } from '@/components/ui/Logo';
+import { catalog, catalogBadge, catalogClaim, type CatalogProduct } from '@/content/catalog';
+import { models as en } from '@/content/en/models';
+import { models as pl } from '@/content/pl/models';
+import type { Locale } from '@/lib/i18n';
+import { ModelsIsland } from './Island';
+
+const copy = { en: en.demo, pl: pl.demo };
+
+/** The groups of the picker, in the order of the catalogue. */
+export const modelGroups = ['mac', 'acc', 'own'] as const;
+
+/** Every name of the Models page, in the order of the catalogue. */
+export const modelProducts = catalog.filter((product) =>
+  (modelGroups as readonly string[]).includes(product.group),
+);
+
+const BUILT_IN = 'writer-llama-cpp';
+const CLOUD = 'writer-claude';
+
+/**
+ * What the settings picture shows after a model is chosen, or `null` for a name that nobody can choose yet.
+ * A provider reached "via endpoint" is set up as an endpoint in the app, so the picture says so.
+ */
+export function pickOf(product: CatalogProduct): string | null {
+  const route = catalogBadge(product, catalogClaim(product).status);
+  if (route === 'coming') return null;
+  return route === 'endpoint' || product.group === 'own' ? 'endpoint' : product.id;
+}
+
+function ModelCard({
+  product,
+  locale,
+  about,
+}: {
+  product: CatalogProduct;
+  locale: Locale;
+  about?: string;
+}) {
+  const pick = pickOf(product);
+  const body = (
+    <>
+      {product.logo ? null : (
+        <span className="model-glyph">
+          {product.group === 'own' ? <GlobeIcon /> : <ProcessorIcon />}
+        </span>
+      )}
+      <CatalogItem product={product} locale={locale} />
+      {about ? <span className="model-about">{about}</span> : null}
+    </>
+  );
+  if (!pick) return <div className="model-card">{body}</div>;
+  return (
+    <label className="model-card">
+      <input
+        type="radio"
+        name="notes-model"
+        value={product.id}
+        data-pick={pick}
+        defaultChecked={product.id === BUILT_IN}
+        // A browser must not bring back an earlier choice: the server's picture is the built-in model.
+        autoComplete="off"
+      />
+      {body}
+    </label>
+  );
+}
+
+/**
+ * The model picker and the settings picture, for the Models page and home. The radios drive the picture
+ * through CSS alone (`styles/demo-models.css`), so choosing works without a script; the script only plays a
+ * short story once. It renders one logo sprite, so a page uses it once.
+ */
+export function Models({ locale }: { locale: Locale }) {
+  const text = copy[locale];
+  const about: Readonly<Record<string, string>> = text.about;
+  const cloud = modelProducts.find(({ id }) => id === CLOUD)!;
+  const names = modelProducts.filter((product) => pickOf(product) === product.id);
+  return (
+    <div className="models-demo" data-demo="models" data-phase="done">
+      <LogoSprite logos={modelProducts.flatMap(({ logo }) => (logo ? [{ slug: logo[0] }] : []))} />
+      <fieldset className="models-list">
+        <legend>{text.legend}</legend>
+        {modelGroups.map((group) => (
+          <div key={group} className="models-group" data-group={group}>
+            <div className="models-group-head">
+              <h3 id={`models-${group}`}>{text.groups[group].title}</h3>
+              <p>{text.groups[group].note}</p>
+            </div>
+            <ul aria-labelledby={`models-${group}`}>
+              {modelProducts
+                .filter((product) => product.group === group)
+                .map((product) => (
+                  <li key={product.id} data-product={product.id}>
+                    <ModelCard product={product} locale={locale} about={about[product.id]} />
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ))}
+      </fieldset>
+      <div className="models-settings">
+        <div className="models-win">
+          <div className="models-bar">
+            <span className="models-dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <p>{text.window}</p>
+          </div>
+          <div className="models-rows">
+            <div className="models-row" data-row="notes">
+              <p>{text.notesLabel}</p>
+              <div className="models-popup">
+                {/* One block each, so that no two names run together as one word of text. */}
+                <div className="models-swap">
+                  {names.map((product) => (
+                    <div key={product.id} data-shows={product.id}>
+                      {product.id === BUILT_IN
+                        ? text.builtin
+                        : locale === 'pl'
+                          ? (product.polishName ?? product.name)
+                          : product.name}
+                    </div>
+                  ))}
+                  <div data-shows="endpoint">{text.endpoint}</div>
+                </div>
+                <UpDownIcon />
+              </div>
+            </div>
+            <div className="models-row" data-row="tidy">
+              <div>
+                <p>{text.tidyLabel}</p>
+                <p className="models-help">{text.tidyHelp}</p>
+              </div>
+              <div className="models-popup">
+                <span>{text.builtin}</span>
+                <UpDownIcon />
+              </div>
+            </div>
+            <div className="models-where" aria-live="polite">
+              <LockIcon />
+              <div className="models-swap">
+                <div
+                  data-shows={names
+                    .filter(({ id }) => id !== cloud.id && id !== 'writer-endpoint')
+                    .map(({ id }) => id)
+                    .join(' ')}
+                >
+                  {text.where.local}
+                </div>
+                <div data-shows={cloud.id}>
+                  {text.where.cloud.replace('{model}', text.cloudModel)}
+                </div>
+                <div data-shows="endpoint">{text.where.own}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <ModelsIsland locale={locale} skip={text.skip} replay={text.replay} />
+      </div>
+    </div>
+  );
+}
