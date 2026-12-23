@@ -220,6 +220,14 @@ for (const locale of locales) {
             overflow: 0,
             twice: [],
           });
+          // The system font of a visitor can be much wider than the one of a Mac, as on Linux.
+          const wide = await page.evaluate(() => {
+            for (const node of document.querySelectorAll<HTMLElement>('main, main *'))
+              if (!getComputedStyle(node).fontFamily.includes('mono'))
+                node.style.fontFamily = 'Verdana, sans-serif';
+            return document.documentElement.scrollWidth - document.documentElement.clientWidth;
+          });
+          expect(wide, `${width}px, wide font`).toBe(0);
         }
       }
     });
