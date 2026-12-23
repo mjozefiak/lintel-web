@@ -174,11 +174,6 @@ export const routeFacts: readonly RouteFact[] = [
     'https://zapier.com/apps/pipedrive/integrations',
   ),
   routeFact('actions-connector-github', 'zapier', 'https://zapier.com/apps/github/integrations'),
-  routeFact(
-    'writer-aws-bedrock',
-    'endpoint',
-    'https://docs.aws.amazon.com/bedrock/latest/userguide/inference-chat-completions.html',
-  ),
 
   routeFact('actions-connector-make', 'webhook', 'https://help.make.com/webhooks'),
   routeFact(

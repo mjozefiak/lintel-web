@@ -177,7 +177,9 @@ describe('v7 catalogue items', () => {
       ['pl', typeof pl],
     ]) {
       const badges = new Set();
-      for (const product of catalog) {
+      // No name is reached through an endpoint since 2026-12-23, so one stands in for that badge.
+      const viaEndpoint = { ...catalog[0]!, route: 'endpoint' as const };
+      for (const product of [...catalog, viaEndpoint]) {
         // The five routes, as each entry will show once a release has it.
         const { notInRelease, ...released } = product;
         const html = renderToStaticMarkup(h(CatalogItem, { product: released, locale }));

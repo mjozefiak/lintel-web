@@ -606,12 +606,7 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
   // Owner decision 8A: `lib/discovery-names.ts` checks that the name stands only in its approved sentences.
   ...ordinary('Company named in the approved description of the Claude card.', 'Anthropic'),
   ...ordinary('Command-line abbreviation in the approved description of the Claude card.', 'CLI'),
-  ...ordinary(
-    'Sentence starts in the descriptions of the model cards.',
-    'With',
-    'Przekazuje',
-    'Twoją',
-  ),
+  ...ordinary('Sentence starts in the descriptions of the model cards.', 'With', 'Przekazuje'),
   ...ordinary('Plans of ChatGPT in the description of its card.', 'Plus', 'Pro'),
   ...ordinary(
     'Sentence starts of the audit of the promises.',

@@ -380,7 +380,7 @@ describe('launch gate', () => {
   });
 
   it('lists a coming name whose badge has no translation', () => {
-    const product = catalog.find(({ name }) => name === 'OpenCode')!;
+    const product = catalog.find(({ name }) => name === 'Things')!;
     const labels = { native: '', zapier: '', webhook: '', endpoint: '', coming: '' };
     expect(
       launchIssues({
@@ -388,7 +388,7 @@ describe('launch gate', () => {
         products: [product],
         badgeLabels: { en: { ...labels, coming: 'Coming' }, pl: labels },
       }),
-    ).toEqual(['OpenCode (writer-opencode): missing pl badge for coming']);
+    ).toEqual(['Things (actions-connector-things): missing pl badge for coming']);
   });
 
   it('checks overdue facts separately and keeps old dates out of the launch calculation', () => {

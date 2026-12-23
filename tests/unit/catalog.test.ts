@@ -46,10 +46,13 @@ it('gives each launch-scope name one catalogue claim, route and native stage', (
   const scope = readFileSync('docs/redesign/APP-LAUNCH-SCOPE.md', 'utf8')
     .split('## 4. AI models')[1]!
     .split('## 8. Product claims')[0]!;
-  const names = [...scope.matchAll(/^### (?!6\.[12] )(.+)$/gm)].map(([, name]) => name);
-  expect(names).toHaveLength(49);
+  // The scope names 49; six left the catalogue by an owner decision of 2026-12-23.
+  const dropped = ['MLX', 'OpenCode', 'DeepSeek', 'Perplexity', 'Azure OpenAI', 'AWS Bedrock'];
+  const scoped = [...scope.matchAll(/^### (?!6\.[12] )(.+)$/gm)].map(([, name]) => name!);
+  expect(scoped).toHaveLength(49);
+  const names = scoped.filter((name) => !dropped.includes(name));
   expect(catalog.map(({ name }) => name).sort()).toEqual(names.sort());
-  expect(new Set(catalog.map(({ id }) => id)).size).toBe(49);
+  expect(new Set(catalog.map(({ id }) => id)).size).toBe(43);
   expect(claims.filter(({ catalogId }) => catalogId).map(({ id }) => id)).toEqual(
     catalog.map(({ id }) => id),
   );
@@ -60,13 +63,13 @@ it('gives each launch-scope name one catalogue claim, route and native stage', (
   }
 });
 
-it('matches the approved name, claim id, route and native stage of all 49 catalogue entries', () => {
+it('matches the approved name, claim id, route and native stage of all 43 catalogue entries', () => {
   const spec = readFileSync('docs/specs/2026-12-12-site-redesign.md', 'utf8');
-  const section = spec.split('### Catalog: 49 names, 49 claims\n')[1]!.split('\n###')[0]!;
+  const section = spec.split('### Catalog: 43 names, 43 claims\n')[1]!.split('\n###')[0]!;
   const approved = [
     ...section.matchAll(/^\| ([^|]+)\| `([\w-]+)`\s*\| ([123])\s*\| `(\w+)`/gm),
   ].map(([, name, id, stage, route]) => ({ name: name!.trim(), id, stage: Number(stage), route }));
-  expect(approved).toHaveLength(49);
+  expect(approved).toHaveLength(43);
   expect(catalog.map(({ name, id, stage, route }) => ({ name, id, stage, route }))).toEqual(
     approved,
   );
@@ -687,11 +690,7 @@ it('applies a name exception only with a nonblank reason', () => {
 it('allows name exceptions only in visible copy and catches the legacy model spellings', () => {
   const match = visibleNameMatcher();
   expect(match('Zoomem, Teams, Google Meet, Slack and GitHub')).toEqual([]);
-  expect(match('Works with OpenCode, Gmail and Obsidian.')).toEqual([
-    'OpenCode',
-    'Gmail',
-    'Obsidian',
-  ]);
+  expect(match('Works with Trello, Gmail and Obsidian.')).toEqual(['Trello', 'Gmail', 'Obsidian']);
   expect(match('Runs Qwen and Claude.')).toEqual(expect.arrayContaining(['Qwen', 'Claude']));
   expect(match('macwhisper and autogpt use Phi-3').sort()).toEqual(['GPT', 'MacWhisper', 'Phi']);
   expect(unshippedCatalogNames('Zoom, Slack', catalog, () => false)).toEqual(['Zoom', 'Slack']);
@@ -704,9 +703,9 @@ describe('Models page', () => {
     ['en', enBadges],
     ['pl', plBadges],
   ] as const)(
-    'shows exactly the 17 model names in %s, in catalogue order, each with the badge of its route',
+    'shows exactly the 11 model names in %s, in catalogue order, each with the badge of its route',
     (locale, labels) => {
-      expect(names).toHaveLength(17);
+      expect(names).toHaveLength(11);
       const html = renderToStaticMarkup(createElement(Models, { locale }));
       const shown = [
         ...html.matchAll(
@@ -764,11 +763,10 @@ describe('Models page', () => {
     },
   );
 
-  it('keeps every coming model out of the structured data and llms.txt, and out of the choice', () => {
-    const coming = names.filter(({ route }) => route === 'coming');
-    expect(coming.length).toBeGreaterThan(0);
-    expect(shippedCatalogNames(coming, verification)).toEqual([]);
-    for (const product of coming) expect(pickOf(product), product.name).toBeNull();
+  it('keeps every model that no release has out of the structured data and llms.txt', () => {
+    const unreleased = names.filter(({ notInRelease }) => notInRelease);
+    expect(unreleased.length).toBeGreaterThan(0);
+    expect(shippedCatalogNames(unreleased, verification)).toEqual([]);
   });
 });
 

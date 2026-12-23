@@ -42,13 +42,11 @@ export const models: ModelsCopy = {
       'writer-llama-cpp': 'Wbudowany. Pobiera się i działa na tym Macu.',
       'writer-ollama': 'Lokalne modele, których już używasz.',
       'writer-lm-studio': 'Modele, które masz w LM Studio.',
-      'writer-mlx': 'Modele przygotowane dla Apple silicon.',
       'writer-claude':
         'Przez własne konto Claude w zalogowanym programie claude albo z kluczem API Anthropic.',
       'writer-chatgpt': 'Z kluczem API OpenAI albo planem ChatGPT Plus lub Pro.',
       'writer-openrouter':
         'Z własnym kluczem API. Przekazuje tekst dalej firmie od wybranego modelu.',
-      'writer-opencode': 'Przez Twoją konfigurację OpenCode.',
       'writer-endpoint': 'Twój serwer albo dowolna usługa z tym API. Podaj adres i swój klucz.',
     },
     keys: 'Gemini, Groq, Mistral i Grok łączysz własnym kluczem API.',

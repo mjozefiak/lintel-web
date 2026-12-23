@@ -2120,8 +2120,6 @@ figure figcaption {
   --logo-jira: light-dark(#0052cc, #4d8dff);
   --logo-linear: light-dark(#5e6ad2, #7e88db);
   --logo-zoom: light-dark(#0b5cff, #548dff);
-  --logo-deepseek: #5786fe;
-  --logo-perplexity: light-dark(#178898, #1fb8cd);
   --logo-asana: light-dark(#ca5959, #f06a6a);
   --logo-hubspot: light-dark(#c45e45, #ff7a59);
   --logo-salesforce: light-dark(#0086ba, #00a1e0);
@@ -2174,12 +2172,6 @@ figure figcaption {
 .catalog-logo--brand.logo-zoom {
   color: var(--logo-zoom);
 }
-.catalog-logo--brand.logo-deepseek {
-  color: var(--logo-deepseek);
-}
-.catalog-logo--brand.logo-perplexity {
-  color: var(--logo-perplexity);
-}
 .catalog-logo--brand.logo-asana {
   color: var(--logo-asana);
 }
@@ -2231,56 +2223,44 @@ figure figcaption {
 
 /* Generated SVG paint values. Run pnpm logos to update. */
 :root {
-  --logo-paint-1: light-dark(#252f3e, #ffffff);
-  --logo-paint-2: #f90;
-  --logo-paint-3: #114a8b;
-  --logo-paint-4: #0669bc;
-  --logo-paint-5: #3ccbf4;
-  --logo-paint-6: #2892df;
-  --logo-paint-7: #0078d4;
-  --logo-paint-8: #6647f0;
-  --logo-paint-9: #0091ff;
-  --logo-paint-10: #ff02f0;
-  --logo-paint-11: #f76808;
-  --logo-paint-12: #fc413d;
-  --logo-paint-13: #60d673;
-  --logo-paint-14: #42c868;
-  --logo-paint-15: #0ebc5f;
-  --logo-paint-16: #00a9bb;
-  --logo-paint-17: #3c90ff;
-  --logo-paint-18: #3186ff;
-  --logo-paint-19: #ff63a0;
-  --logo-paint-20: #fc5c30;
-  --logo-paint-21: #feb10c;
-  --logo-paint-22: #fec700;
-  --logo-paint-23: #ffdb0f;
-  --logo-paint-24: #b43333;
-  --logo-paint-25: #ffe921;
-  --logo-paint-26: #a9a8ff;
-  --logo-paint-27: #6d97ff;
-  --logo-paint-28: #78c9ff;
-  --logo-paint-29: #fff;
-  --logo-paint-30: #f6a100;
-  --logo-paint-31: #ffbe00;
-  --logo-paint-32: #ffb5e8;
-  --logo-paint-33: #ffdbf5;
-  --logo-paint-34: #f54f35;
-  --logo-paint-35: #fefbfb;
-  --logo-paint-36: #f7d046;
-  --logo-paint-37: #f2a73b;
-  --logo-paint-38: #ee792f;
-  --logo-paint-39: #eb5829;
-  --logo-paint-40: #ea3326;
-  --logo-paint-41: #6c31e3;
-  --logo-paint-42: #36c5f0;
-  --logo-paint-43: #2eb67d;
-  --logo-paint-44: #ecb22e;
-  --logo-paint-45: #e01e5a;
-}
-@media (forced-colors: active) {
-  .catalog-logo--multicolor {
-    --logo-paint-1: #252f3e;
-  }
+  --logo-paint-1: #6647f0;
+  --logo-paint-2: #0091ff;
+  --logo-paint-3: #ff02f0;
+  --logo-paint-4: #f76808;
+  --logo-paint-5: #fc413d;
+  --logo-paint-6: #60d673;
+  --logo-paint-7: #42c868;
+  --logo-paint-8: #0ebc5f;
+  --logo-paint-9: #00a9bb;
+  --logo-paint-10: #3c90ff;
+  --logo-paint-11: #3186ff;
+  --logo-paint-12: #ff63a0;
+  --logo-paint-13: #fc5c30;
+  --logo-paint-14: #feb10c;
+  --logo-paint-15: #fec700;
+  --logo-paint-16: #ffdb0f;
+  --logo-paint-17: #b43333;
+  --logo-paint-18: #ffe921;
+  --logo-paint-19: #a9a8ff;
+  --logo-paint-20: #6d97ff;
+  --logo-paint-21: #78c9ff;
+  --logo-paint-22: #fff;
+  --logo-paint-23: #f6a100;
+  --logo-paint-24: #ffbe00;
+  --logo-paint-25: #ffb5e8;
+  --logo-paint-26: #ffdbf5;
+  --logo-paint-27: #f54f35;
+  --logo-paint-28: #fefbfb;
+  --logo-paint-29: #f7d046;
+  --logo-paint-30: #f2a73b;
+  --logo-paint-31: #ee792f;
+  --logo-paint-32: #eb5829;
+  --logo-paint-33: #ea3326;
+  --logo-paint-34: #6c31e3;
+  --logo-paint-35: #36c5f0;
+  --logo-paint-36: #2eb67d;
+  --logo-paint-37: #ecb22e;
+  --logo-paint-38: #e01e5a;
 }
 /* End generated SVG paint values. */
 /* ===== styles/catalog.css ===== */

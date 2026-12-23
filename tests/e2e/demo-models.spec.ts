@@ -105,10 +105,10 @@ for (const locale of locales) {
 
     testCornerButton(path);
 
-    test('shows the 17 model names, each with one visible badge of its route', async ({ page }) => {
+    test('shows the 11 model names, each with one visible badge of its route', async ({ page }) => {
       await page.goto(path);
       const items = demo(page).locator('.catalog-item');
-      await expect(items).toHaveCount(17);
+      await expect(items).toHaveCount(11);
       for (const [index, product] of names.entries()) {
         const route = badgeOf(product);
         const name = locale === 'pl' ? (product.polishName ?? product.name) : product.name;
@@ -485,7 +485,7 @@ for (const locale of locales) {
             .map((n) => `${n.tagName} ${n.className}`),
         );
         expect(hidden).toEqual([]);
-        await expect(demo(page).locator('.catalog-item')).toHaveCount(17);
+        await expect(demo(page).locator('.catalog-item')).toHaveCount(11);
         await expectFinal(page);
         await expect(notes(page)).toHaveText([text.builtin]);
         await expect(where(page)).toHaveText([local]);

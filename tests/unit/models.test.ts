@@ -45,12 +45,12 @@ describe('the model picker', () => {
     expect(picks['writer-claude']).toBe('writer-claude');
     expect(picks['writer-chatgpt']).toBe('writer-chatgpt');
     expect(picks['writer-endpoint']).toBe('endpoint');
-    expect(picks['writer-mlx']).toBeNull();
+    const planned = { ...modelProducts[0]!, route: 'coming' as const };
+    expect(pickOf(planned)).toBeNull();
   });
 
-  it('lets every name but a planned one be chosen', () => {
-    for (const product of modelProducts)
-      expect(pickOf(product) === null, product.name).toBe(product.route === 'coming');
+  it('lets every name of the page be chosen', () => {
+    expect(modelProducts.filter((product) => !pickOf(product))).toEqual([]);
   });
 
   it.each(locales)('marks each choice that the released app does not have (%s)', (locale) => {

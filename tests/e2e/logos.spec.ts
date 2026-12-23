@@ -154,18 +154,6 @@ for (const locale of ['en', 'pl'] as const) {
     for (const colorScheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ forcedColors: 'active', colorScheme });
       expect(await wrongPaint(page), colorScheme).toEqual([]);
-      // The letters of AWS have a paint for each theme, and the chip under them stays white.
-      const aws = main.locator('.catalog-logo--multicolor.logo-aws-bedrock').first();
-      await expect(aws).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-      const letters = await aws.evaluate((mark) => {
-        const probe = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        probe.setAttribute('fill', 'var(--logo-paint-1)');
-        mark.append(probe);
-        const { fill } = getComputedStyle(probe);
-        probe.remove();
-        return fill;
-      });
-      expect(letters, colorScheme).toBe('rgb(37, 47, 62)');
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       320,

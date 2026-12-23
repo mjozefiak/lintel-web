@@ -13,6 +13,9 @@ export const MARKS = new URL('../components/ui/marks/', import.meta.url);
 // of the page.
 export const FILE_MARKS = ['gemini', 'google-calendar', 'microsoft-outlook', 'microsoft-teams'];
 
+// Marks of the prototype whose names left the catalogue (owner decision 2026-12-23).
+const DROPPED = ['aws-bedrock', 'azure-openai', 'deepseek', 'opencode', 'perplexity'];
+
 const PALETTE_START = '/* Generated SVG paint values. Run pnpm logos to update. */';
 const PALETTE_END = '/* End generated SVG paint values. */';
 const SVG_TAGS =
@@ -63,7 +66,7 @@ export function generate(source = SOURCE) {
   for (const { slug, kind, files } of logos.toSorted((a, b) =>
     a.slug.localeCompare(b.slug, 'en'),
   )) {
-    if (kind === 'text-only') continue;
+    if (kind === 'text-only' || DROPPED.includes(slug)) continue;
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || Object.hasOwn(entries, slug)) {
       throw new Error(`Invalid or duplicate logo slug: ${slug}`);
     }
@@ -112,11 +115,9 @@ export function generate(source = SOURCE) {
     ':root {',
     ...declarations,
     '}',
-    '@media (forced-colors: active) {',
-    '  .catalog-logo--multicolor {',
-    ...light,
-    '  }',
-    '}',
+    ...(light.length
+      ? ['@media (forced-colors: active) {', '  .catalog-logo--multicolor {', ...light, '  }', '}']
+      : []),
     PALETTE_END,
   ].join('\n');
   return { entries, marks, sprite: JSON.stringify(entries, null, 2) + '\n', palette };

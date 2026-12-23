@@ -194,8 +194,8 @@ describe('home JSON-LD', () => {
     // Zoom, Google Meet and Teams are not shipped without a real call (L0 decision 2026-12-18).
     for (const name of ['Google Meet', 'Zoom', 'Microsoft Teams'])
       expect(graph).not.toContain(name);
-    expect(graph).not.toContain('OpenCode');
-    expect(graph).not.toContain('MLX');
+    expect(graph).not.toContain('Things');
+    expect(graph).not.toContain('MCP');
     expect(graph).not.toContain('ChatGPT');
   });
 

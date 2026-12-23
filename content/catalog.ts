@@ -132,13 +132,6 @@ export const catalog: readonly CatalogProduct[] = [
     logo: ['lm-studio', 'logo-themed'],
     description: { en: 'The models you keep in LM Studio.', pl: 'Modele, które masz w LM Studio.' },
   }),
-  product('MLX', 'writer-mlx', 'mac', 'coming', 3, {
-    text: 'MLX',
-    description: {
-      en: 'Models made for Apple silicon.',
-      pl: 'Modele przygotowane dla Apple silicon.',
-    },
-  }),
   product('Claude', 'writer-claude', 'acc', 'native', 1, {
     forms: ['Claude’a', 'Claude’em', 'Claudzie'],
     logo: ['claude', 'logo-claude'],
@@ -189,30 +182,6 @@ export const catalog: readonly CatalogProduct[] = [
     ...ABSENT,
     forms: ['Grok', 'Groka', 'Grokiem', 'Groku'],
     logo: ['grok', 'logo-themed'],
-  }),
-  product('OpenCode', 'writer-opencode', 'acc', 'coming', 2, {
-    forms: ['Open Code', 'OpenCode’a', 'OpenCode’em'],
-    logo: ['opencode', 'logo-themed'],
-    description: {
-      en: 'Through your own OpenCode setup.',
-      pl: 'Przez Twoją konfigurację OpenCode.',
-    },
-  }),
-  product('DeepSeek', 'writer-deepseek', 'acc', 'coming', 2, {
-    forms: ['Deep Seek', 'DeepSeeka', 'DeepSeekiem'],
-    logo: ['deepseek', 'logo-deepseek'],
-  }),
-  product('Perplexity', 'writer-perplexity', 'acc', 'coming', 3, {
-    logo: ['perplexity', 'logo-perplexity'],
-  }),
-  product('Azure OpenAI', 'writer-azure-openai', 'acc', 'coming', 2, {
-    forms: ['Azure Open AI'],
-    logo: ['azure-openai', 'mc'],
-  }),
-  product('AWS Bedrock', 'writer-aws-bedrock', 'acc', 'endpoint', 2, {
-    ...ABSENT,
-    forms: ['Bedrock'],
-    logo: ['aws-bedrock', 'mc'],
   }),
   product('OpenAI-compatible endpoint', 'writer-endpoint', 'own', 'native', 1, {
     ...ABSENT,

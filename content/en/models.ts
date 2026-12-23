@@ -46,13 +46,11 @@ export const models = {
       'writer-llama-cpp': 'Built in. Downloads and runs on this Mac.',
       'writer-ollama': 'The local models you already run.',
       'writer-lm-studio': 'The models you keep in LM Studio.',
-      'writer-mlx': 'Models made for Apple silicon.',
       'writer-claude':
         'Through your own Claude account in the signed-in claude CLI, or with an Anthropic API key.',
       'writer-chatgpt': 'With an OpenAI API key, or a ChatGPT Plus or Pro plan.',
       'writer-openrouter':
         'With your own API key. It passes the text on to the chosen model’s company.',
-      'writer-opencode': 'Through your own OpenCode setup.',
       'writer-endpoint':
         'Your own server, or any service with this API. Add its address and your key.',
     },
