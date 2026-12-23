@@ -8,7 +8,8 @@
 .compose {
   display: flex;
   flex-direction: column;
-  height: 380px;
+  /* It can grow, so that a visitor's own text spacing cuts nothing off. */
+  min-height: 380px;
   overflow: hidden;
   border: var(--border-hairline);
   border-radius: var(--radius-xl);
@@ -193,7 +194,7 @@
 
 @media (max-width: 479px) {
   .compose {
-    height: 440px;
+    min-height: 440px;
   }
   .compose-field,
   .compose-body {

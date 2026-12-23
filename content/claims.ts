@@ -495,6 +495,14 @@ export const productClaims: readonly Claim[] = [
     note: 'Unreleased 2026-12-18 (partial, subject: site). Reduced motion is implemented and tested, but the Pause button and its memory across pages (R15) do not exist, and tests/e2e/motion.spec.ts is missing. Stays unreleased until step 06c; then cite the exact passing test title and record the deployed commit and passing CI. Manual check 10 in docs/launch/manual-checks-before-launch.md.',
   },
   {
+    id: 'local-follow-up-memory',
+    keys: ['pages.models.followUps'],
+    source:
+      'docs/redesign/STAGES-PROPOSAL.md, owner decisions of 2026-12-18 (Model na Macu); the number is the fact `local-follow-up-memory`',
+    status: 'unreleased',
+    note: 'Apart from the actions claims, so that it cannot go live with them unproven. Missing: local follow-ups in a released app on a Mac with 48 GB, and what the app does on a Mac with less.',
+  },
+  {
     id: 'actions-prepare',
     keys: [
       'pages.meeting-actions.meta.title',

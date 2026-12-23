@@ -202,6 +202,24 @@ for (const locale of locales) {
       }
     });
 
+    test('cuts no text with the text spacing of WCAG 1.4.12', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      for (const width of [320, 390, 768, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        const cut = await page.evaluate(() => {
+          const sheet = new CSSStyleSheet();
+          sheet.replaceSync(
+            '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }',
+          );
+          document.adoptedStyleSheets = [sheet];
+          const box = document.querySelector('.compose')!;
+          return [box.scrollHeight - box.clientHeight, box.scrollWidth - box.clientWidth];
+        });
+        expect(cut, `${width}px`).toEqual([0, 0]);
+      }
+    });
+
     test('Pause in the footer ends it in the final state and takes the buttons away', async ({
       page,
     }) => {
