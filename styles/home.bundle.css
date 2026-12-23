@@ -2592,7 +2592,7 @@ label.model-card:hover {
     margin: 0 auto;
   }
 }
-@media (max-width: 379px) {
+@media (max-width: 399px) {
   /* The popup goes under its label, so the Polish names fit at 320 px. */
   .models-row {
     flex-direction: column;
@@ -2632,7 +2632,7 @@ label.model-card:hover {
   }
 }
 /* Too narrow for two names beside each other. */
-@media (max-width: 379px) {
+@media (max-width: 399px) {
   .models-group ul {
     grid-template-columns: minmax(0, 1fr);
   }
