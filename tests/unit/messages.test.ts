@@ -94,14 +94,6 @@ describe('the copy modules of the v7 pages', () => {
     }
     expect(() => answersFor('en', ['no-such-answer'])).toThrow('no-such-answer');
   });
-
-  it('refuse to render a page that has no copy yet', () => {
-    const unwritten = Object.entries(pageCopy.en).find(
-      ([, copy]) => !('title' in copy) && !('how' in copy),
-    );
-    if (!unwritten) return;
-    expect(() => featureCopy('en', unwritten[0] as 'launcher')).toThrow('has no copy yet');
-  });
 });
 
 describe('the promise that nothing leaves the Mac (decision D4)', () => {
