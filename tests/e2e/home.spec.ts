@@ -338,6 +338,73 @@ for (const locale of locales) {
       });
     }
 
+    const step = (page: Page) => page.locator('.how-pill').getAttribute('data-step');
+    /** The step's middle to the middle of the screen. */
+    const reach = (page: Page, index: number) =>
+      page
+        .locator('#how .step')
+        .nth(index)
+        .evaluate((node) => {
+          node.scrollIntoView({ behavior: 'instant', block: 'center' });
+          window.scrollBy({ top: -40, behavior: 'instant' });
+        });
+    /** Which state shows, and the size of the box. */
+    const pill = (page: Page) =>
+      page.locator('.how-pill').evaluate((box) => ({
+        shown: [...box.querySelectorAll('.pill-state')]
+          .filter((state) => getComputedStyle(state).visibility === 'visible')
+          .map((state) => state.getAttribute('data-n')),
+        size: [box.clientWidth, box.clientHeight],
+      }));
+
+    test('has the pill follow the steps, in a box of one size', async ({ page }) => {
+      await page.goto(`/${locale}/`);
+      await page.waitForLoadState('networkidle');
+      // The server renders the last state.
+      expect((await pill(page)).shown).toEqual(['4']);
+      const { size } = await pill(page);
+      for (const index of [0, 1, 2, 3, 1]) {
+        await reach(page, index);
+        await expect.poll(() => step(page), `step ${index + 1}`).toBe(String(index + 1));
+        expect(await pill(page)).toEqual({ shown: [String(index + 1)], size });
+        // The states that speak of follow-ups keep their sign.
+        await expect(page.locator(`.pill-state[data-n="${index + 1}"] .soon`)).toHaveCount(
+          index < 2 ? 0 : 1,
+        );
+      }
+    });
+
+    test('keeps the pill in its final state for reduced motion and after Pause', async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.goto(`/${locale}/`);
+      await reach(page, 1);
+      await page.waitForLoadState('networkidle');
+      await expect(page.locator('.how-pill .island[data-ready="true"]')).toHaveCount(1);
+      expect((await pill(page)).shown).toEqual(['4']);
+
+      // Motion on again: it follows. Pause: it goes back to the end.
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await reach(page, 0);
+      await expect.poll(() => step(page)).toBe('1');
+      await page
+        .getByRole('contentinfo')
+        .getByRole('button', { name: locale === 'en' ? 'Paused' : 'Wstrzymane' })
+        .click();
+      await reach(page, 0);
+      await expect.poll(() => step(page)).toBe('4');
+    });
+
+    test('has the pill in its final state without JavaScript', async ({ browser }) => {
+      const context = await browser.newContext({ javaScriptEnabled: false });
+      const page = await context.newPage();
+      await page.goto(`/${locale}/`);
+      await reach(page, 0);
+      expect((await pill(page)).shown).toEqual(['4']);
+      await context.close();
+    });
+
     test('is complete without JavaScript', async ({ browser }) => {
       const context = await browser.newContext({ javaScriptEnabled: false });
       const page = await context.newPage();

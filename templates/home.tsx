@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import '@/styles/base.css';
 import '@/styles/shell.css';
 import '@/styles/home.bundle.css';
@@ -8,19 +9,31 @@ import { HeroStory } from '@/components/demos/hero';
 import { Launcher } from '@/components/demos/launcher';
 import { Models } from '@/components/demos/models';
 import { Notes } from '@/components/demos/notes';
+import { HowPill } from '@/components/demos/pill';
 import { Hum } from '@/components/hum/Hum';
 import { Boot } from '@/components/islands/Boot';
 import { JsonLd } from '@/components/JsonLd';
 import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
 import { DownloadButton, LinkButton, MoreLink } from '@/components/ui/Button';
+import { Chip } from '@/components/ui/Chip';
 import { Faq } from '@/components/ui/Faq';
 import { HeroHum } from '@/components/ui/HeroHum';
 import { ReleaseLine } from '@/components/ui/ReleaseLine';
 import { SectionHead } from '@/components/ui/SectionHead';
 import { Soon, withSoon } from '@/components/ui/Soon';
 import { StepRail } from '@/components/ui/StepRail';
+import {
+  CalendarIcon,
+  CheckCircleIcon,
+  LockIcon,
+  MailIcon,
+  MicrophoneIcon,
+  PeopleIcon,
+  TicketIcon,
+} from '@/components/ui/icons';
 import { answersFor, featureCopy, homeCopy, sharedCopy } from '@/content/copy';
+import type { HowChip } from '@/content/en/home';
 import { pageById, type PageId } from '@/content/pages';
 import { getMessages, type Locale } from '@/lib/i18n';
 import { homeGraph } from '@/lib/jsonld';
@@ -41,6 +54,27 @@ const NUMBERED = [
   'faq',
   'download',
 ] as const;
+
+/** The short facts under each step of "How it works"; the keys of the last step are pictures. */
+const STEP_CHIPS: readonly (readonly (readonly [HowChip, ReactNode])[])[] = [
+  [
+    ['audio', <MicrophoneIcon key="icon" />],
+    ['languages', <CheckCircleIcon key="icon" />],
+  ],
+  [
+    ['speakers', <PeopleIcon key="icon" />],
+    ['encrypted', <LockIcon key="icon" />],
+  ],
+  [
+    ['mail', <MailIcon key="icon" />],
+    ['invite', <CalendarIcon key="icon" />],
+    ['ticket', <TicketIcon key="icon" />],
+  ],
+  [
+    ['approve', <kbd key="icon">⌘↩</kbd>],
+    ['dismiss', <kbd key="icon">⌘⌫</kbd>],
+  ],
+];
 
 /**
  * The home page of the v7 design (step 2.7). A build without the design flag takes `home-v5.tsx` instead
@@ -76,8 +110,24 @@ async function HomePage({ locale }: { locale: Locale }) {
     `${String(NUMBERED.indexOf(section) + 1).padStart(2, '0')} / ${name}`;
   const download = <DownloadButton href={release.dmgUrl} label={shared.download} />;
   const steps = copy.how.steps.map((step, index) => {
-    const claims = pendingKey(`pages.home.how.steps.${index}`);
-    return { ...step, extra: claims.length ? <Soon locale={locale} claims={claims} /> : undefined };
+    const chips = STEP_CHIPS[index] ?? [];
+    const claims = pendingKey(
+      `pages.home.how.steps.${index}`,
+      ...chips.map(([chip]) => `pages.home.how.chips.${chip}`),
+    );
+    return {
+      ...step,
+      extra: (
+        <>
+          <Soon locale={locale} claims={claims} />
+          {chips.map(([chip, icon]) => (
+            <Chip key={chip} icon={icon}>
+              {copy.how.chips[chip]}
+            </Chip>
+          ))}
+        </>
+      ),
+    };
   });
   const date = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pl-PL', {
     dateStyle: 'long',
@@ -141,9 +191,12 @@ async function HomePage({ locale }: { locale: Locale }) {
 
         <section className="band" id="how" data-section="how" aria-labelledby="h-how">
           <span className="home-anchor" id="features" />
-          <div className="wrap feature-split">
+          <div className="wrap stack">
             <SectionHead id="h-how" eyebrow={eyebrow('how', shared.how)} title={copy.how.title} />
-            <StepRail steps={steps} labelledBy="h-how" />
+            <div className="home-how">
+              <HowPill locale={locale} />
+              <StepRail steps={steps} labelledBy="h-how" />
+            </div>
           </div>
         </section>
 

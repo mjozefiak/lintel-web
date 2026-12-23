@@ -234,6 +234,8 @@ describe.each(locales)('the sign in %s', (locale) => {
       story.children.some((child) => typeof child !== 'string' && child.attrs['data-soon']),
     ).toBe(true);
     expect(signs(sections('privacy')).length).toBeGreaterThan(0);
+    const pill = all(home!).filter((node) => has(node, 'pill-state'));
+    expect(pill.map((state) => signs(state).length)).toEqual([0, 0, 1, 1]);
     const head = all(pages['meeting-actions']!).find((node) => has(node, 'section-head'))!;
     expect(signed(head, 'actions-prepare')).toBe(true);
     const otherHead = all(pages['meeting-notes']!).find((node) => has(node, 'section-head'))!;

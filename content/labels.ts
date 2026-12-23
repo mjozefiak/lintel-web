@@ -6,6 +6,8 @@ const labelGroups = [
     paths: [
       'pages.home.howLink',
       'pages.home.how.title',
+      'pages.home.how.pill.open',
+      'pages.home.how.pill.caption',
       'pages.home.dictation.link',
       'pages.home.notes.link',
       'pages.home.models.link',

@@ -15,9 +15,12 @@ export const home: HomeCopy = {
     steps: [
       {
         title: 'Słucha na Twoim Macu',
-        text: 'Włącz nagrywanie sam albo za podpowiedzią Lintela.',
+        text: 'Włącz nagrywanie sam albo za podpowiedzią Lintela. Żaden bot nie dołącza do rozmowy.',
       },
-      { title: 'Pisze notatki', text: 'Tematy, decyzje i zadania. Widać, kto co powiedział.' },
+      {
+        title: 'Pisze notatki',
+        text: 'Tematy, decyzje i zadania. Widać, kto co powiedział. Domyślnie na tym Macu albo modelem, który wybierzesz.',
+      },
       {
         title: 'Przygotowuje dalsze kroki',
         text: 'Mail, zaproszenie i zgłoszenie jako gotowe karty.',
@@ -27,6 +30,25 @@ export const home: HomeCopy = {
         text: 'Sprawdź kartę, zmień, co chcesz, i kliknij. Bez tego nic nie zostanie wysłane, umówione ani założone.',
       },
     ],
+    chips: {
+      audio: 'Mikrofon i dźwięk rozmowy',
+      languages: 'Polski i angielski',
+      speakers: 'Imiona rozmówców',
+      encrypted: 'Zapisane na tym Macu, zaszyfrowane',
+      mail: 'Mail',
+      invite: 'Zaproszenie',
+      ticket: 'Zgłoszenie',
+      approve: 'Zatwierdź',
+      dismiss: 'Odrzuć',
+    },
+    pill: {
+      recording: 'Nagrywanie',
+      writing: 'Piszę notatki…',
+      finding: 'Szukam akcji…',
+      ready: 'Gotowe · 3 akcje',
+      open: 'Otwórz',
+      caption: 'Wskaźnik Lintela u góry ekranu',
+    },
   },
   dictation: {
     title: 'Przytrzymaj klawisz, mów, puść.',

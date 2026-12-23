@@ -6,6 +6,16 @@ import type { Summary, Titled } from '../copy';
  * labels of `content/pages.ts`.
  */
 type Section = { title: string; text: string; link: string };
+export type HowChip =
+  | 'audio'
+  | 'languages'
+  | 'speakers'
+  | 'encrypted'
+  | 'mail'
+  | 'invite'
+  | 'ticket'
+  | 'approve'
+  | 'dismiss';
 
 export type HomeCopy = {
   /** Shorter than the description of the old home, which is over 160 characters. */
@@ -14,7 +24,14 @@ export type HomeCopy = {
   title: string;
   lead: string;
   howLink: string;
-  how: { title: string; steps: readonly Titled[] };
+  how: {
+    title: string;
+    steps: readonly Titled[];
+    /** The short facts under the steps; the last two stand beside pictures of keys. */
+    chips: Record<HowChip, string>;
+    /** The words of the small Lintel pill beside the steps, a picture and not a control. */
+    pill: Record<'recording' | 'writing' | 'finding' | 'ready' | 'open' | 'caption', string>;
+  };
   dictation: Section;
   notes: Section;
   models: Section;
@@ -40,11 +57,11 @@ export const home: HomeCopy = {
     steps: [
       {
         title: 'It listens on your Mac',
-        text: 'Start recording yourself, or when Lintel suggests it.',
+        text: 'Start recording yourself, or when Lintel suggests it. No bot joins the call.',
       },
       {
         title: 'It writes the notes',
-        text: 'Topics, decisions and next steps, with who said what.',
+        text: 'Topics, decisions and next steps, with who said what. On this Mac by default, or with the model you choose.',
       },
       {
         title: 'It prepares the follow-ups',
@@ -55,6 +72,25 @@ export const home: HomeCopy = {
         text: 'Check the card, change anything, click. Nothing is sent, booked or created until you do.',
       },
     ],
+    chips: {
+      audio: 'Microphone and call audio',
+      languages: 'Polish and English',
+      speakers: 'Speakers by name',
+      encrypted: 'Saved on this Mac, encrypted',
+      mail: 'Email',
+      invite: 'Invite',
+      ticket: 'Ticket',
+      approve: 'Approve',
+      dismiss: 'Dismiss',
+    },
+    pill: {
+      recording: 'Recording',
+      writing: 'Writing notes…',
+      finding: 'Finding actions…',
+      ready: 'Ready · 3 actions',
+      open: 'Open',
+      caption: 'The Lintel pill, at the top of your screen',
+    },
   },
   dictation: {
     title: 'Hold a key, speak, let go.',

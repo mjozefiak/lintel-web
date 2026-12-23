@@ -12,7 +12,7 @@ describe('the one sheet of the home page', () => {
   // A sheet that the home page also took on its own would arrive twice.
   it('is the only way the home page takes these sheets', () => {
     const sources = ['templates/home.tsx'].concat(
-      ['dictation', 'hero', 'launcher', 'models', 'notes'].map(
+      ['dictation', 'hero', 'launcher', 'models', 'notes', 'pill'].map(
         (demo) => `components/demos/${demo}/index.tsx`,
       ),
     );

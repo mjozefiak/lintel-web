@@ -99,6 +99,7 @@ export const productClaims: readonly Claim[] = [
   {
     id: 'hero-notes',
     keys: [
+      'pages.home.how.pill.writing',
       'hero.lead',
       'faq.items',
       'hero.demoSummary',
@@ -135,6 +136,8 @@ export const productClaims: readonly Claim[] = [
   {
     id: 'record',
     keys: [
+      'pages.home.how.chips.audio',
+      'pages.home.how.pill.recording',
       'features.record.text',
       'features.record.note',
       'demos.record.lines',
@@ -316,6 +319,7 @@ export const productClaims: readonly Claim[] = [
   {
     id: 'local-first',
     keys: [
+      'pages.home.how.steps.1',
       'stats.3',
       'faq.items',
       'privacy.items.1',
@@ -344,6 +348,7 @@ export const productClaims: readonly Claim[] = [
   {
     id: 'cloud-models',
     keys: [
+      'pages.home.how.steps.1',
       'faq.items',
       'privacy.items.1',
       'pages.dictation.leaves.0',
@@ -389,7 +394,11 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'no-bot',
-    keys: ['pages.meeting-notes.details.1.text', 'pages.home.privacy.items.3'],
+    keys: [
+      'pages.home.how.steps.0',
+      'pages.meeting-notes.details.1.text',
+      'pages.home.privacy.items.3',
+    ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'unreleased',
     note: 'Unreleased 2026-12-18 (needs a run). The code supports it (system audio from a local process tap, no meeting-join code), but no test or run shows the participant list stays unchanged. Missing: a test call in Zoom, Google Meet and Teams. See manual check 2 in docs/launch/manual-checks-before-launch.md.',
@@ -397,6 +406,7 @@ export const productClaims: readonly Claim[] = [
   {
     id: 'languages',
     keys: [
+      'pages.home.how.chips.languages',
       'faq.items',
       'features.record.text',
       'pages.meeting-notes.details.3.text',
@@ -417,6 +427,7 @@ export const productClaims: readonly Claim[] = [
   {
     id: 'speakers',
     keys: [
+      'pages.home.how.chips.speakers',
       'features.record.text',
       'pages.meeting-notes.details.2.text',
       'pages.home.meta.description',
@@ -446,6 +457,7 @@ export const productClaims: readonly Claim[] = [
   {
     id: 'encrypted-at-rest',
     keys: [
+      'pages.home.how.chips.encrypted',
       'privacy.items.2',
       'demos.record.encrypted',
       'demos.ui.encrypted',
@@ -558,6 +570,11 @@ export const productClaims: readonly Claim[] = [
   {
     id: 'actions-prepare',
     keys: [
+      'pages.home.how.chips.mail',
+      'pages.home.how.chips.invite',
+      'pages.home.how.chips.ticket',
+      'pages.home.how.pill.finding',
+      'pages.home.how.pill.ready',
       'pages.meeting-actions.meta.title',
       'pages.meeting-actions.meta.description',
       'pages.meeting-actions.title',
@@ -591,6 +608,8 @@ export const productClaims: readonly Claim[] = [
   {
     id: 'actions-approve',
     keys: [
+      'pages.home.how.chips.approve',
+      'pages.home.how.chips.dismiss',
       'pages.meeting-actions.demo.statusDone',
       'pages.meeting-actions.demo.mailApprove',
       'pages.meeting-actions.demo.calApprove',

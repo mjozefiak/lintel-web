@@ -129,6 +129,13 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Sentence-initial noun about the fields of a card, on Meeting actions.',
     'Card',
     'Pola',
+    'Ordinary words of the chips and the pill under "How it works" (deck how.*).',
+    'Microphone',
+    'Mikrofon',
+    'Dismiss',
+    'Odrzuć',
+    'Imiona',
+    'Wskaźnik',
   ),
   ...ordinary(
     'Folders and the permission of macOS, and the verb before them, on the Launcher page.',

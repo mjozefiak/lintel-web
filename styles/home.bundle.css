@@ -728,6 +728,108 @@ figure figcaption {
   width: 92px;
   height: 92px;
 }
+/* "How it works": the pill stays in view beside the steps, in a box of one size. */
+.home-how {
+  display: grid;
+  grid-template-columns: 420px minmax(0, 1fr);
+  gap: calc(var(--spacing-12) + var(--spacing-2));
+}
+.how-pill {
+  position: sticky;
+  z-index: 2;
+  top: var(--spacing-32);
+  align-self: start;
+  display: grid;
+  place-items: center;
+  height: 360px;
+  border: var(--border-hairline);
+  border-radius: var(--radius-2xl);
+  background: var(--surface-card);
+}
+/* All states share one cell; the box says which one shows. */
+.pill-state {
+  grid-area: 1 / 1;
+  display: grid;
+  justify-items: center;
+  visibility: hidden;
+  transform: translateY(var(--spacing-2));
+  transition: transform var(--motion-duration-base) var(--motion-easing-spring-approx);
+}
+[data-step='1'] > [data-n='1'],
+[data-step='2'] > [data-n='2'],
+[data-step='3'] > [data-n='3'],
+[data-step='4'] > [data-n='4'] {
+  visibility: visible;
+  transform: none;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-height: var(--size-hit-target);
+  padding: 0 var(--spacing-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-capsule);
+  background: var(--surface-window);
+  box-shadow: var(--shadow-mock);
+  font-weight: var(--typography-font-weight-medium);
+  white-space: nowrap;
+}
+.pill > svg {
+  width: var(--spacing-5);
+  height: var(--spacing-5);
+  color: var(--accent-text);
+}
+.pill-ring circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 46;
+}
+.pill-ring circle + circle {
+  fill: currentColor;
+  stroke: none;
+}
+:root[data-motion='on'] [data-step]:not([data-step='4']) .pill-ring {
+  animation: pill-turn 2.4s linear infinite;
+}
+@keyframes pill-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.pill-bars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: var(--spacing-4);
+}
+.pill-bars i {
+  width: 3px;
+  height: 50%;
+  border-radius: var(--spacing-0-5);
+  background: var(--accent-fill);
+}
+.pill-bars i:nth-child(2n) {
+  height: 100%;
+}
+.pill-open {
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-capsule);
+  background: var(--fill-default);
+  font-weight: var(--typography-font-weight-semibold);
+}
+.pill-state > .soon {
+  margin-top: var(--spacing-2);
+}
+.pill-cap {
+  position: absolute;
+  bottom: var(--spacing-5);
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+}
+.how-pill .island {
+  position: absolute;
+}
 .home-more {
   margin-top: var(--spacing-6);
 }
@@ -773,6 +875,24 @@ figure figcaption {
 /* The anchors that the header of the old legal page links to (until step 3.8). */
 .home-anchor {
   display: block;
+}
+@media (max-width: 959px) {
+  .home-how {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-6);
+  }
+  .how-pill {
+    top: calc(var(--spacing-16) + var(--spacing-2));
+    height: 120px;
+  }
+  .pill-cap {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .pill-bars i {
+    background: CanvasText;
+  }
 }
 @media (max-width: 1079px) {
   .home-hero-grid,
