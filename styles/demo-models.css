@@ -51,11 +51,11 @@
 }
 
 /* ---------- a name ---------- */
+/* Names stand at the top, so they line up across a row when one description is longer. */
 .model-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: var(--spacing-2);
   min-width: 0;
   padding: var(--spacing-3) var(--spacing-8) var(--spacing-3) var(--spacing-3);
