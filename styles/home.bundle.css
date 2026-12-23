@@ -1658,7 +1658,11 @@ figure figcaption {
   grid-area: 1 / 1;
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
+  /* Everything fits; a visitor's own text spacing (WCAG 1.4.12) can make it longer, and then it scrolls. */
+  overflow: hidden auto;
+}
+.notes-pane:focus-visible {
+  outline-offset: -2px;
 }
 :root[data-motion] .notes-demo[data-tab='notes'] .notes-pane[data-pane='transcript'],
 :root[data-motion] .notes-demo[data-tab='transcript'] .notes-pane[data-pane='notes'] {
@@ -2084,6 +2088,11 @@ figure figcaption {
   color: var(--logo-fg);
 }
 
+/* The sprite keeps the paths of a mark and not the `fill` of its <svg>. A multicolour mark paints itself. */
+.catalog-logo:not(.catalog-logo--multicolor) {
+  fill: currentColor;
+}
+
 .catalog-logo--multicolor {
   padding: var(--spacing-0-5);
   border-radius: var(--radius-md);
@@ -2279,11 +2288,11 @@ figure figcaption {
 }
 
 /* ---------- a name ---------- */
+/* Names stand at the top, so they line up across a row when one description is longer. */
 .model-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: var(--spacing-2);
   min-width: 0;
   padding: var(--spacing-3) var(--spacing-8) var(--spacing-3) var(--spacing-3);

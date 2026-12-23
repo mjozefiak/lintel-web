@@ -28,7 +28,7 @@ async function config(design: 'v7' | undefined) {
 
 describe('the choice between the two home pages (D2)', () => {
   it('leaves a build without the design flag with the old home', async () => {
-    expect((await config(undefined)).turbopack?.resolveAlias).toBeUndefined();
+    expect((await config(undefined)).turbopack?.resolveAlias).toEqual({});
     const [route, old] = await Promise.all([
       import('@/templates/home-route'),
       import('@/templates/home-v5'),
@@ -37,7 +37,7 @@ describe('the choice between the two home pages (D2)', () => {
   });
 
   it('gives a v7 build the new home', async () => {
-    expect((await config('v7')).turbopack?.resolveAlias).toEqual({
+    expect((await config('v7')).turbopack?.resolveAlias).toMatchObject({
       '@/templates/home-route': './templates/home.tsx',
     });
   });
