@@ -161,7 +161,7 @@
   line-height: var(--typography-style-label-line-height);
 }
 /* A card with no mark of its own keeps the room of one, so the names of a row stay level. */
-.int-group:not([data-group='also']) .catalog-item:not(:has(> svg))::before {
+.int-group:not([data-group='also']) .catalog-item:not(:has(> .catalog-logo))::before {
   content: '';
   width: var(--size-action-icon-tile);
   height: var(--size-action-icon-tile);
@@ -201,7 +201,7 @@
 .int-group[data-group='calls'] .catalog-item {
   grid-template-columns: var(--size-action-icon-tile) minmax(0, 1fr);
 }
-.int-group[data-group='calls'] .catalog-item > svg {
+.int-group[data-group='calls'] .catalog-item > .catalog-logo {
   grid-row: 1 / 3;
 }
 .int-group[data-group='calls'] .int-about {

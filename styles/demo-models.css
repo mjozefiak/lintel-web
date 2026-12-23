@@ -102,11 +102,11 @@ label.model-card:hover {
   font-size: var(--typography-style-callout-font-size);
   line-height: var(--typography-style-label-line-height);
 }
-.models-demo .catalog-item > svg {
+.models-demo .catalog-item > .catalog-logo {
   grid-row: 1 / 3;
   grid-column: 1;
 }
-.models-demo .catalog-item:not(:has(> svg))::before {
+.models-demo .catalog-item:not(:has(> .catalog-logo))::before {
   content: '';
   grid-row: 1 / 3;
   grid-column: 1;
@@ -307,8 +307,8 @@ label.model-card:hover {
     padding-right: var(--spacing-4);
   }
   /* The badge goes under the mark and the name, so a long one stays on one line. */
-  .models-demo .catalog-item > svg,
-  .models-demo .catalog-item:not(:has(> svg))::before {
+  .models-demo .catalog-item > .catalog-logo,
+  .models-demo .catalog-item:not(:has(> .catalog-logo))::before {
     grid-row: 1;
   }
   .models-demo .catalog-item .catalog-badge {

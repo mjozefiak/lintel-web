@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { globSync, readFileSync } from 'node:fs';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -8,7 +8,7 @@ import { catalog, routes } from '@/content/catalog';
 import { catalogBadges as en } from '@/content/en';
 import { catalogBadges as pl } from '@/content/pl';
 import { contrast } from '@/lib/contrast';
-import { generate, OUTPUT, STYLES, withPalette } from '../../scripts/logos.mjs';
+import { FILE_MARKS, generate, MARKS, OUTPUT, STYLES, withPalette } from '../../scripts/logos.mjs';
 import { exportCopyIssues } from '../support/site-copy';
 
 const css = readFileSync(STYLES, 'utf8');
@@ -37,6 +37,11 @@ describe('logo sprite', () => {
     for (const { logo } of catalog) {
       if (!logo) continue;
       const svg = renderToStaticMarkup(h(Logo, { slug: logo[0], className: logo[1] }));
+      if (FILE_MARKS.includes(logo[0])) {
+        expect(svg, logo[0]).toMatch(/^<img [^>]*alt="" [^>]*loading="lazy"/);
+        expect(ids, logo[0]).not.toContain(`lg-${logo[0]}`);
+        continue;
+      }
       const ref = /href="#([^"]+)"/.exec(svg)?.[1];
       expect(ids, logo[0]).toContain(ref);
     }
@@ -48,20 +53,44 @@ describe('logo sprite', () => {
     expect(css).toBe(withPalette(css, palette));
   });
 
+  // An <img> does not see the page's `light-dark`, its ids or its scripts: the file must stand alone.
+  it('keeps the largest colour marks in files that match their sources', () => {
+    const { marks, entries } = generate();
+    expect(Object.keys(marks).toSorted()).toEqual([...FILE_MARKS]);
+    for (const [slug, svg] of Object.entries(marks)) {
+      expect(readFileSync(new URL(`${slug}.svg`, MARKS), 'utf8'), slug).toBe(svg);
+      expect(svg, slug).toContain('xmlns="http://www.w3.org/2000/svg"');
+      expect(svg, slug).not.toMatch(/<script|<style|\son\w+=|currentColor|href="(?!#)/i);
+      expect((entries as Record<string, unknown>)[slug], slug).toMatchObject({
+        brand: null,
+        file: true,
+      });
+      expect(renderToStaticMarkup(h(Logo, { slug, title: 'Name' })), slug).toContain('alt="Name"');
+      expect(renderToStaticMarkup(h(Logo, { slug, variant: 'mono' })), slug).toContain('<use');
+    }
+  });
+
+  // A mark is an <svg> or, for the largest ones, an <img>: a rule for `svg` would miss the second kind.
+  it('is styled by its class, never by its element', () => {
+    for (const file of globSync('styles/*.css'))
+      expect(readFileSync(file, 'utf8'), file).not.toMatch(/\.catalog-item[^{,]*> svg/);
+  });
+
   it('includes only used symbols with unique ids and valid local references', () => {
     const logos = [
-      { slug: 'microsoft-outlook' },
-      { slug: 'microsoft-teams' },
+      { slug: 'gmail' },
+      { slug: 'google-drive' },
       { slug: 'google-meet' },
       { slug: 'google-meet', variant: 'mono' as const },
+      { slug: 'google-drive' },
       { slug: 'microsoft-teams' },
     ];
     const html = renderToStaticMarkup(h(LogoSprite, { logos }));
     const ids = assetIds(html);
     expect(new Set(ids).size).toBe(ids.length);
     expect([...html.matchAll(/<symbol id="([^"]+)"/g)].map(([, id]) => id)).toEqual([
-      'lg-microsoft-outlook--brand',
-      'lg-microsoft-teams--brand',
+      'lg-gmail--brand',
+      'lg-google-drive--brand',
       'lg-google-meet--brand',
       'lg-google-meet',
     ]);

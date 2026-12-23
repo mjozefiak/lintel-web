@@ -40,3 +40,5 @@ Measured on both v7 static fixtures with all 49 catalogue names and badges, incl
 | Of the 80 KiB home budget, left for all other HTML | 41.81 | 41.59 |
 
 A separate file would add 17.42 KiB gzip on a cold load with the fixture's symbols, or 27.33 KiB with all generated variants. Inline fits the 60 KiB logo allowance and leaves over 41 KiB for the rest of the home HTML without an extra request. The redesigned home still needs its own size check in step 2.7.
+
+**The largest colour marks are files (step 2.8).** Home shows both catalogue demos, and with every mark inline its HTML was 83.0 KB (EN) and 85.2 KB (PL) of the 80 KB budget: each symbol is in the page twice, as markup and as React data. The four heaviest marks in use (`FILE_MARKS` in `scripts/logos.mjs`: Gemini, Google Calendar, Outlook, Teams) are now `<img loading="lazy">` files of this site, copied unchanged from the v7 sources. None of them changes with the theme; the generator refuses one that does. Their one-colour versions stay in the sprite.
