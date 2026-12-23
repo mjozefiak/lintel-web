@@ -18,6 +18,10 @@ export const dictation = {
       title: 'What changes in the message',
       text: 'In the finished email, the review is on Wednesday.',
     },
+    { text: 'Set “Tidy up my text” to Off, Light or Standard.' },
+    {
+      text: 'Allow Accessibility so Lintel can paste for you; without it, the text is only copied.',
+    },
   ],
   leaves: [
     'Local until you choose otherwise. Prefer a cloud model? It gets the text, never the audio.',

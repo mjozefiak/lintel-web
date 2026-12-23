@@ -557,6 +557,23 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
   ...ordinary('Company named in the approved description of the Claude card.', 'Anthropic'),
   ...ordinary('Command-line abbreviation in the approved description of the Claude card.', 'CLI'),
   ...ordinary('Sentence starts in the approved descriptions of the model cards.', 'With', 'Twoją'),
+  // Step 2.5, decision 10A: the app's own names, as on the tag v0.1.0-beta.2.
+  ...ordinary(
+    'Values of “Tidy up my text” in the app settings, named on the Dictation page.',
+    'Off',
+    'Lekkie',
+    'Standardowe',
+    'Wyłączone',
+    'Porządkuj',
+  ),
+  ...ordinary('Name of the macOS permission.', 'Accessibility', 'Dostępność'),
+  ...ordinary(
+    'Words of the two sentences about tidying up and the permission.',
+    'Set',
+    'Allow',
+    'Zezwól',
+    'Ciebie',
+  ),
 ];
 // Polish nouns by stem; the endings are those of the cases.
 const ordinaryStems: readonly { stem: string; reason: string }[] = [
