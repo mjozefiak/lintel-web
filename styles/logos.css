@@ -114,8 +114,6 @@
     forced-color-adjust: none;
     color-scheme: light;
     --logo-chip: #fff;
-    /* The light value of --logo-fg: a part in the text colour stays dark on the white chip. */
-    --logo-fg: #111111;
   }
 }
 
@@ -166,5 +164,10 @@
   --logo-paint-43: #2eb67d;
   --logo-paint-44: #ecb22e;
   --logo-paint-45: #e01e5a;
+}
+@media (forced-colors: active) {
+  .catalog-logo--multicolor {
+    --logo-paint-1: #252f3e;
+  }
 }
 /* End generated SVG paint values. */

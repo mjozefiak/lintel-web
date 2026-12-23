@@ -101,7 +101,24 @@ export function generate(source = SOURCE) {
   }
 
   const declarations = [...paints].map(([value, name]) => `  ${name}: ${value};`);
-  const palette = [PALETTE_START, ':root {', ...declarations, '}', PALETTE_END].join('\n');
+  // Forced colours take the dark side of light-dark() on a dark system, whatever `color-scheme` says, and
+  // the chip of these marks stays white there. So a paint with two sides is set to its light one.
+  const light = [...paints].flatMap(([value, name]) => {
+    const side = /^light-dark\(([^,]+), /.exec(value);
+    return side ? [`    ${name}: ${side[1]};`] : [];
+  });
+  const palette = [
+    PALETTE_START,
+    ':root {',
+    ...declarations,
+    '}',
+    '@media (forced-colors: active) {',
+    '  .catalog-logo--multicolor {',
+    ...light,
+    '  }',
+    '}',
+    PALETTE_END,
+  ].join('\n');
   return { entries, marks, sprite: JSON.stringify(entries, null, 2) + '\n', palette };
 }
 
