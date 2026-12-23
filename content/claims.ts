@@ -87,7 +87,6 @@ export const productClaims: readonly Claim[] = [
       'hero.line2',
       'discovery.summary',
       'pages.home.meta',
-      'pages.home.title',
     ],
     source: 'content/en.ts and content/pl.ts; docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'unreleased',
@@ -121,7 +120,6 @@ export const productClaims: readonly Claim[] = [
       'pages.meeting-actions.demo.statusWriting',
       'pages.meeting-actions.demo.caption',
       'pages.home.meta.description',
-      'pages.home.title',
       'pages.home.lead',
       'pages.home.how.steps.1',
       'pages.home.notes.text',
@@ -345,7 +343,6 @@ export const productClaims: readonly Claim[] = [
       'pages.models.demo.groups.mac.note',
       'pages.models.demo.where.local',
       'pages.home.meta.description',
-      'pages.home.title',
       'pages.home.lead',
       'pages.home.models.title',
       'pages.home.privacy.title',
@@ -582,6 +579,8 @@ export const productClaims: readonly Claim[] = [
   {
     id: 'actions-prepare',
     keys: [
+      // Owner decision of 2026-12-23: the heading of the v7 mock-up.
+      'pages.home.title',
       'pages.home.how.chips.mail',
       'pages.home.how.chips.invite',
       'pages.home.how.chips.ticket',

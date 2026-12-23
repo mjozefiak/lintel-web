@@ -274,6 +274,9 @@ describe.each(locales)('the sign in %s', (locale) => {
     const steps = all(home!).filter((node) => has(node, 'step'));
     expect(steps.map((step) => signs(step).length)).toEqual([0, 0, 1, 1]);
     for (const step of steps.slice(2)) expect(textOf(signs(step)[0]!)).toMatch(word[locale]);
+    // Over the heading, which speaks of the follow-ups (owner decision of 2026-12-23).
+    const top = all(sections('top')).find((node) => has(node, 'section-head'))!;
+    expect(signed(top, 'actions-prepare')).toBe(true);
     // On the window of the hero, outside the part that the script replays.
     const story = all(home!).find((node) => has(node, 'hero-story'))!;
     expect(

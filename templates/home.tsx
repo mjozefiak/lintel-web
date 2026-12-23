@@ -170,7 +170,13 @@ async function HomePage({ locale }: { locale: Locale }) {
           <div className="wrap home-hero-grid">
             {/* The headline stands before Hum in the markup: it is the largest first paint. */}
             <div>
-              <SectionHead level={1} id="h-page" title={copy.title} lead={copy.lead} />
+              <SectionHead
+                level={1}
+                id="h-page"
+                title={copy.title}
+                lead={copy.lead}
+                sign={<Soon locale={locale} claims={pendingKey('pages.home.title')} />}
+              />
               <div className="actions home-actions">
                 {download}
                 <LinkButton href="#how" variant="secondary">

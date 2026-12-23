@@ -7,7 +7,7 @@ export const home: HomeCopy = {
     description:
       'Lintel nagrywa spotkania na Twoim Macu, rozróżnia mówców i pisze notatki. Najpierw lokalnie, decyzja jest Twoja.',
   },
-  title: 'Notatki ze spotkań. Najpierw lokalnie.',
+  title: 'Spotkanie się kończy. Dalsze kroki są gotowe.',
   lead: 'Nagrywa, rozróżnia mówców, pisze notatki. Domyślnie wszystko na Twoim Macu.',
   howLink: 'Zobacz, jak to działa',
   how: {

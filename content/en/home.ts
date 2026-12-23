@@ -51,7 +51,7 @@ export const home: HomeCopy = {
     description:
       'Lintel records your meetings on your Mac, tells speakers apart and writes notes. Local first, your call.',
   },
-  title: 'Meeting notes. Local first.',
+  title: 'The meeting ends. The follow-ups are ready.',
   lead: 'Records, tells speakers apart, writes notes. By default, everything stays on your Mac.',
   howLink: 'See How It Works',
   how: {
