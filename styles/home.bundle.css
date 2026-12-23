@@ -2404,6 +2404,7 @@ label.model-card:hover {
 }
 .models-rows {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-2);
   padding: var(--spacing-4);
 }
@@ -2512,6 +2513,17 @@ label.model-card:hover {
     width: 100%;
     max-width: 520px;
     margin: 0 auto;
+  }
+}
+@media (max-width: 379px) {
+  /* The popup goes under its label, so the Polish names fit at 320 px. */
+  .models-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-2);
+  }
+  .models-popup .models-swap {
+    justify-items: start;
   }
 }
 @media (max-width: 639px) {
