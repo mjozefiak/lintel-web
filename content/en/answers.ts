@@ -225,11 +225,32 @@ export const comparisons: readonly Answer[] = [
     faq: true,
     claims: ['no-bot', 'record', 'consent-reminder'],
   },
+  {
+    id: 'compare-dictation-cloud',
+    question: 'Does my dictation go to the cloud?',
+    answer: 'Not by default. A cloud model you choose gets text, never audio.',
+    faq: true,
+    claims: ['local-first', 'cloud-models', 'dictate'],
+  },
+  {
+    id: 'compare-notes-where',
+    question: 'Where does Lintel keep meeting notes?',
+    answer: 'On your Mac, encrypted on disk.',
+    faq: true,
+    claims: ['encrypted-at-rest', 'local-first'],
+  },
+  {
+    id: 'compare-polish-dictation',
+    question: 'Can I dictate in Polish without sending audio?',
+    answer: 'Yes. Lintel turns Polish speech into text on your Mac.',
+    faq: true,
+    claims: ['dictate', 'languages', 'local-first'],
+  },
 ];
 
 /*
  * ------------------------------------------------------------------
- * Answers that only the FAQ page shows.
+ * Answers written for the FAQ page. A comparison may show one of them too.
  * ------------------------------------------------------------------
  */
 export const faqOnly: readonly Answer[] = [

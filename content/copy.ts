@@ -16,6 +16,15 @@ import { models as enModels } from './en/models';
 import { shared as enShared } from './en/shared';
 import { about as plAbout } from './pl/about';
 import { vsGranola as enVsGranola } from './en/vs/granola';
+import { vsOtter as enVsOtter } from './en/vs/otter';
+import { vsFireflies as enVsFireflies } from './en/vs/fireflies';
+import { vsCircleback as enVsCircleback } from './en/vs/circleback';
+import { vsWisprFlow as enVsWisprFlow } from './en/vs/wispr-flow';
+import { vsSuperwhisper as enVsSuperwhisper } from './en/vs/superwhisper';
+import { vsMacWhisper as enVsMacWhisper } from './en/vs/macwhisper';
+import { vsAquaVoice as enVsAquaVoice } from './en/vs/aqua-voice';
+import { vsAppleDictation as enVsAppleDictation } from './en/vs/apple-dictation';
+import { vsRaycast as enVsRaycast } from './en/vs/raycast';
 import { vsHub as enVsHub } from './en/vs/hub';
 import { compare as enCompare } from './en/vs/shared';
 import * as plAnswers from './pl/answers';
@@ -32,6 +41,15 @@ import { meetingNotes as plMeetingNotes } from './pl/meeting-notes';
 import { models as plModels } from './pl/models';
 import { shared as plShared } from './pl/shared';
 import { vsGranola as plVsGranola } from './pl/vs/granola';
+import { vsOtter as plVsOtter } from './pl/vs/otter';
+import { vsFireflies as plVsFireflies } from './pl/vs/fireflies';
+import { vsCircleback as plVsCircleback } from './pl/vs/circleback';
+import { vsWisprFlow as plVsWisprFlow } from './pl/vs/wispr-flow';
+import { vsSuperwhisper as plVsSuperwhisper } from './pl/vs/superwhisper';
+import { vsMacWhisper as plVsMacWhisper } from './pl/vs/macwhisper';
+import { vsAquaVoice as plVsAquaVoice } from './pl/vs/aqua-voice';
+import { vsAppleDictation as plVsAppleDictation } from './pl/vs/apple-dictation';
+import { vsRaycast as plVsRaycast } from './pl/vs/raycast';
 import { vsHub as plVsHub } from './pl/vs/hub';
 import { compare as plCompare } from './pl/vs/shared';
 
@@ -174,6 +192,15 @@ export const pageCopy: Record<Locale, Readonly<Record<string, object>>> = {
     compare: { ...enCompare, matrix: matrixWords('en') },
     vs: enVsHub,
     'vs-granola': enVsGranola,
+    'vs-otter': enVsOtter,
+    'vs-fireflies': enVsFireflies,
+    'vs-circleback': enVsCircleback,
+    'vs-wispr-flow': enVsWisprFlow,
+    'vs-superwhisper': enVsSuperwhisper,
+    'vs-macwhisper': enVsMacWhisper,
+    'vs-aqua-voice': enVsAquaVoice,
+    'vs-apple-dictation': enVsAppleDictation,
+    'vs-raycast': enVsRaycast,
   },
   pl: {
     shared: plShared,
@@ -189,6 +216,15 @@ export const pageCopy: Record<Locale, Readonly<Record<string, object>>> = {
     compare: { ...plCompare, matrix: matrixWords('pl') },
     vs: plVsHub,
     'vs-granola': plVsGranola,
+    'vs-otter': plVsOtter,
+    'vs-fireflies': plVsFireflies,
+    'vs-circleback': plVsCircleback,
+    'vs-wispr-flow': plVsWisprFlow,
+    'vs-superwhisper': plVsSuperwhisper,
+    'vs-macwhisper': plVsMacWhisper,
+    'vs-aqua-voice': plVsAquaVoice,
+    'vs-apple-dictation': plVsAppleDictation,
+    'vs-raycast': plVsRaycast,
   },
 };
 
@@ -196,8 +232,30 @@ export const compareCopy: Record<Locale, CompareCopy> = { en: enCompare, pl: plC
 export const hubCopy: Record<Locale, HubCopy> = { en: enVsHub, pl: plVsHub };
 /** By page id. A comparison page without copy here fails the build. */
 export const vsCopy: Record<Locale, Partial<Record<PageId, VsCopy>>> = {
-  en: { 'vs-granola': enVsGranola },
-  pl: { 'vs-granola': plVsGranola },
+  en: {
+    'vs-granola': enVsGranola,
+    'vs-otter': enVsOtter,
+    'vs-fireflies': enVsFireflies,
+    'vs-circleback': enVsCircleback,
+    'vs-wispr-flow': enVsWisprFlow,
+    'vs-superwhisper': enVsSuperwhisper,
+    'vs-macwhisper': enVsMacWhisper,
+    'vs-aqua-voice': enVsAquaVoice,
+    'vs-apple-dictation': enVsAppleDictation,
+    'vs-raycast': enVsRaycast,
+  },
+  pl: {
+    'vs-granola': plVsGranola,
+    'vs-otter': plVsOtter,
+    'vs-fireflies': plVsFireflies,
+    'vs-circleback': plVsCircleback,
+    'vs-wispr-flow': plVsWisprFlow,
+    'vs-superwhisper': plVsSuperwhisper,
+    'vs-macwhisper': plVsMacWhisper,
+    'vs-aqua-voice': plVsAquaVoice,
+    'vs-apple-dictation': plVsAppleDictation,
+    'vs-raycast': plVsRaycast,
+  },
 };
 
 export function featureCopy(locale: Locale, page: FeatureId): FeatureCopy {

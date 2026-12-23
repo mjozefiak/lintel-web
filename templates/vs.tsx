@@ -19,7 +19,7 @@ import { ReleaseLine } from '@/components/ui/ReleaseLine';
 import { SectionHead } from '@/components/ui/SectionHead';
 import { withSoon } from '@/components/ui/Soon';
 import { comparisonFor } from '@/content/compare-matrix';
-import { competitorForms, type CompetitorId } from '@/content/competitors';
+import { competitorName, type CompetitorId } from '@/content/competitors';
 import { answersFor, compareCopy, sharedCopy, vsCopy } from '@/content/copy';
 import { pageById, pagesOf, type PageId } from '@/content/pages';
 import { getMessages, type Locale } from '@/lib/i18n';
@@ -83,7 +83,7 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
   const shared = sharedCopy[locale];
   const { brand } = getMessages(locale).nav;
   const competitor = page.replace(/^vs-/, '') as CompetitorId;
-  const name = competitorForms[competitor]?.[0];
+  const name = competitorName(competitor, locale);
   if (!name) throw new Error(`content/competitors.ts has no name for ${competitor}`);
   const { highlights, groups } = comparisonFor(competitor);
   // Throws, so the build fails, without the cards, and without a row where the other app is stronger.

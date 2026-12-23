@@ -1,22 +1,39 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { comparisonFor, markWords, type CompareRow } from '../../content/compare-matrix';
-import { competitorForms } from '../../content/competitors';
+import { competitorForms, competitorName, type CompetitorId } from '../../content/competitors';
 import { compareCopy, hubCopy, vsCopy } from '../../content/copy';
 import { shellText } from '../../content/nav';
-import { publishedPages } from '../../content/pages';
+import { publishedPages, type PageId } from '../../content/pages';
 import { locales, type Locale } from '../../lib/i18n';
 import { pathFor } from '../../lib/seo';
 import { testOwnPage } from '../support/own-page';
 
-// The comparison hub and the Granola page (step 4.1). They have no demo; the file name is what puts them in
-// the WebKit and Firefox pass (`playwright.config.ts`).
+// The comparison hub and the one-to-one comparisons (step 4.1). They have no demo; the file name is what puts
+// them in the WebKit and Firefox pass (`playwright.config.ts`). One template makes all ten, so two pages get
+// every test: Granola, the pattern the owner chose, and the dictation of macOS, with the fewest cards and
+// rows. The others get what depends on their own words and data (`shortTests`).
 
-const { highlights, groups } = comparisonFor('granola');
-const tableRows = groups.flatMap(({ rows }) => rows);
-const allRows = [...highlights, ...tableRows];
 const comparisons = publishedPages.filter((page) => page.template === 'vs');
-const them = competitorForms.granola![0]!;
+const inFull: readonly PageId[] = ['vs-granola', 'vs-apple-dictation'];
+
+/** What a comparison page is made of. */
+function partsOf(locale: Locale, id: PageId) {
+  const competitor = id.replace(/^vs-/, '') as CompetitorId;
+  const { highlights, groups } = comparisonFor(competitor);
+  const tableRows = groups.flatMap(({ rows }) => rows);
+  return {
+    path: pathFor(locale, id),
+    copy: vsCopy[locale][id]!,
+    them: competitorName(competitor, locale)!,
+    /** The name and its Polish cases, none of which the line under the title says. */
+    forms: competitorForms[competitor]!,
+    highlights,
+    groups,
+    tableRows,
+    allRows: [...highlights, ...tableRows],
+  };
+}
 
 /** These pages have no seat in their content: Hum is in the back-to-top button from the start. */
 function testCorner(path: string) {
@@ -105,13 +122,27 @@ for (const locale of locales) {
     });
   });
 
-  granolaPage(locale);
+  for (const { id } of comparisons)
+    if (inFull.includes(id)) fullTests(locale, id);
+    else shortTests(locale, id);
 }
 
-function granolaPage(locale: Locale) {
-  const path = pathFor(locale, 'vs-granola');
+const sectionsOf = (page: Page) =>
+  page.$$eval('main > section', (nodes) => nodes.map((node) => node.getAttribute('data-section')));
+const sections = [
+  'top',
+  'cards',
+  'table',
+  'choose',
+  'faq',
+  'sources',
+  ...(comparisons.length > 1 ? ['related'] : []),
+  'download',
+];
+
+function fullTests(locale: Locale, id: PageId) {
+  const { path, copy, them, forms, highlights, groups, tableRows, allRows } = partsOf(locale, id);
   const words = compareCopy[locale];
-  const copy = vsCopy[locale]['vs-granola']!;
 
   test.describe(path, () => {
     testOwnPage(path);
@@ -120,15 +151,11 @@ function granolaPage(locale: Locale) {
     test('has its sections in the order of the owner', async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.title);
-      expect(
-        await page.$$eval('main > section', (nodes) =>
-          nodes.map((node) => node.getAttribute('data-section')),
-        ),
-        // No "related" section: there is no other published comparison to name.
-      ).toEqual(['top', 'cards', 'table', 'choose', 'faq', 'sources', 'download']);
+      expect(await sectionsOf(page)).toEqual(sections);
       // The line under the title is about Lintel and sends nobody to the other app.
       await expect(page.locator('section[data-section="top"] .lead')).toHaveText(copy.answer);
-      expect(copy.answer).toMatch(/^Lintel (?!.*Granol)/);
+      expect(copy.answer).toMatch(/^Lintel /);
+      for (const form of forms) expect(copy.answer).not.toContain(form);
       // Lintel's list comes first in "Which one to choose".
       await expect(page.locator('section[data-section="choose"] h3')).toHaveText([
         copy.choose.usTitle,
@@ -382,6 +409,70 @@ function granolaPage(locale: Locale) {
         await question.locator('summary').click();
         await expect(question.locator('p')).toBeVisible();
       });
+    });
+  });
+}
+
+/** For the pages that only bring their own words and data to the template. */
+function shortTests(locale: Locale, id: PageId) {
+  const { path, copy, them, forms, highlights, tableRows, allRows } = partsOf(locale, id);
+  const words = compareCopy[locale];
+
+  test.describe(path, () => {
+    test('has its sections, its cards, its rows and a source for each fact', async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.title);
+      expect(await sectionsOf(page)).toEqual(sections);
+      await expect(page.locator('section[data-section="top"] .lead')).toHaveText(copy.answer);
+      for (const form of forms) expect(copy.answer).not.toContain(form);
+      await expect(page.locator('.vs-card h3')).toHaveText(
+        highlights.map(({ label }) => label[locale]),
+      );
+      const table = page.getByRole('table', { name: words.table.title });
+      await expect(table.getByRole('columnheader')).toHaveText([words.table.topic, 'Lintel', them]);
+      await expect(table.locator('tbody th[scope="row"]')).toHaveText(
+        tableRows.map(({ label }) => label[locale]),
+      );
+      for (const row of allRows) {
+        const at = highlights.includes(row)
+          ? page.locator(`.vs-card[data-row="${row.id}"] li[data-who="other"]`)
+          : page.locator(`tr[data-row="${row.id}"] td[data-who="other"]`);
+        await expect(at.locator('.sr, .soon, .vs-word'), row.id).toHaveText(
+          answerText(locale, row.other).word,
+        );
+        const ref = await at.locator('a.fact-ref').getAttribute('href');
+        expect(await sourceOf(page, ref!), row.id).toEqual({
+          url: row.other.sourceUrl,
+          day: row.other.checkedOn,
+        });
+      }
+    });
+
+    test('shows the cards in the first screen and fits every width', async ({ page }) => {
+      for (const { width, height, first } of [
+        { width: 320, height: 844, first: false },
+        { width: 390, height: 844, first: true },
+        { width: 768, height: 900, first: false },
+        { width: 1440, height: 900, first: true },
+      ]) {
+        await page.setViewportSize({ width, height });
+        await page.goto(path);
+        expect(await overflowsSideways(page), `${width}px`).toBe(0);
+        expect(await clipped(page), `${width}px`).toEqual([]);
+        expect(await brokenWords(page), `${width}px`).toEqual([]);
+        const last = (await page.locator('.vs-card').last().boundingBox())!;
+        if (first) expect(last.y + last.height, `${width}px`).toBeLessThanOrEqual(height);
+      }
+    });
+
+    test('has no axe violation', async ({ page }) => {
+      await page.goto(path);
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(', ')}`)).toEqual(
+        [],
+      );
     });
   });
 }

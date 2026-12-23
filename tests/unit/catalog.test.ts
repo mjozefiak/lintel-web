@@ -453,7 +453,8 @@ it('names no model, vendor or competitor outside the catalogue in the copy of th
   expect(match('Runs Qwen next to Claude and Obsidian.')).toEqual(['Qwen']);
   // Step 4.1: only the hub and the comparison pages name a competitor of the registry.
   const compared = catalogNameMatcher(catalog, () => true, Object.values(competitorForms));
-  expect(compared('Granola i Granoli, not Otter.')).toEqual(['Otter']);
+  const granola = catalogNameMatcher(catalog, () => true, [competitorForms.granola!]);
+  expect(granola('Granola i Granoli, not Otter.')).toEqual(['Otter']);
   const issues = locales.flatMap((locale) =>
     copy({ pages: pageCopy[locale], answers: answerBlocks[locale] }, locale).flatMap(
       ({ path, value }) =>

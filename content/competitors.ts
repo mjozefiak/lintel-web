@@ -79,7 +79,29 @@ export const reviewAfterDays = 90;
  */
 export const competitorForms: Partial<Record<CompetitorId, readonly string[]>> = {
   granola: ['Granola', 'Granoli', 'Granolę', 'Granolą'],
+  otter: ['Otter', 'Ottera', 'Otterowi', 'Otterem', 'Otterze'],
+  fireflies: ['Fireflies'],
+  circleback: ['Circleback', 'Circlebacka', 'Circlebackowi', 'Circlebackiem', 'Circlebacku'],
+  'wispr-flow': ['Wispr Flow'],
+  superwhisper: [
+    'Superwhisper',
+    'Superwhispera',
+    'Superwhisperowi',
+    'Superwhisperem',
+    'Superwhisperze',
+  ],
+  macwhisper: ['MacWhisper', 'MacWhispera', 'MacWhisperowi', 'MacWhisperem', 'MacWhisperze'],
+  'aqua-voice': ['Aqua Voice'],
+  'apple-dictation': ['Apple Dictation'],
+  raycast: ['Raycast', 'Raycasta', 'Raycastowi', 'Raycastem', 'Raycaście'],
 };
+
+/** The name in the texts of a language: the first form, except for the dictation built into macOS. */
+export function competitorName(id: CompetitorId, locale: 'en' | 'pl'): string | undefined {
+  return id === 'apple-dictation' && locale === 'pl'
+    ? 'Dyktowanie w macOS'
+    : competitorForms[id]?.[0];
+}
 
 const granolaFact = (
   field: CompetitorField,
