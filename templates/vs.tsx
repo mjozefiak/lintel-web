@@ -3,19 +3,23 @@ import '@/styles/base.css';
 import '@/styles/shell.css';
 import '@/styles/hum.css';
 import '@/styles/feature.css';
-import '@/styles/compare.css';
+import '@/styles/vs.css';
 import { JsonLd } from '@/components/JsonLd';
 import { CornerHum } from '@/components/hum/Seat';
 import { Boot } from '@/components/islands/Boot';
 import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
 import { DownloadButton, MoreLink } from '@/components/ui/Button';
-import { FactSources, FactTable, SourceRef, factDay } from '@/components/ui/FactTable';
+import { CompareCards, CompareTable, sourcesOf, type Sides } from '@/components/ui/Comparison';
+import { FactSources, factDay } from '@/components/ui/FactSources';
 import { Faq } from '@/components/ui/Faq';
+import { CheckIcon } from '@/components/ui/icons';
 import { GroupedRows } from '@/components/ui/GroupedRows';
 import { ReleaseLine } from '@/components/ui/ReleaseLine';
 import { SectionHead } from '@/components/ui/SectionHead';
-import { comparisonFacts, competitorForms, type CompetitorId } from '@/content/competitors';
+import { withSoon } from '@/components/ui/Soon';
+import { comparisonFor } from '@/content/compare-matrix';
+import { competitorForms, type CompetitorId } from '@/content/competitors';
 import { answersFor, compareCopy, sharedCopy, vsCopy } from '@/content/copy';
 import { pageById, pagesOf, type PageId } from '@/content/pages';
 import { getMessages, type Locale } from '@/lib/i18n';
@@ -81,15 +85,25 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
   const competitor = page.replace(/^vs-/, '') as CompetitorId;
   const name = competitorForms[competitor]?.[0];
   if (!name) throw new Error(`content/competitors.ts has no name for ${competitor}`);
-  // Throws, so the build fails, without a sourced point on where the other app is stronger.
-  const facts = comparisonFacts(competitor);
-  const number = (url: string) => facts.sources.findIndex((source) => source.url === url) + 1;
-  const rows = facts.rows.map(({ field, value, sourceUrl }) => ({
-    ...words.table.rows[field],
-    other: value[locale],
-    source: number(sourceUrl),
-  }));
-  const oldest = facts.sources.map(({ checkedOn }) => checkedOn).sort()[0]!;
+  const { highlights, groups } = comparisonFor(competitor);
+  // Throws, so the build fails, without the cards, and without a row where the other app is stronger.
+  if (!highlights.length)
+    throw new Error(`content/compare-matrix.ts has no cards for ${competitor}`);
+  const behind = groups.filter(({ rows }) =>
+    rows.some(({ lintel, other }) => lintel.mark === 'no' && other.mark === 'yes'),
+  );
+  const stronger = behind.find(({ id }) => id === 'devices') ?? behind[0];
+  if (!stronger)
+    throw new Error(`content/compare-matrix.ts has no row where ${name} has what Lintel lacks`);
+  const sources = sourcesOf([...highlights, ...groups.flatMap(({ rows }) => rows)]);
+  const sides: Sides = {
+    locale,
+    us: brand,
+    them: name,
+    sourceLabel: words.table.source,
+    numberOf: (url) => sources.findIndex((source) => source.url === url) + 1,
+  };
+  const oldest = sources.map(({ checkedOn }) => checkedOn).sort()[0]!;
   const answers = answersFor(locale, copy.faq);
   const [release, verification] = await Promise.all([getRelease(), getClaimEvidence()]);
   const label = (id: PageId) => pageById(id).label[locale];
@@ -114,45 +128,49 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
         })}
       />
       <Header locale={locale} page={page} download={{ href: release.dmgUrl }} />
-      <main id="main">
-        <section className="band feature-top" data-section="top" aria-labelledby="h-page">
+      <main id="main" className="vs">
+        <section className="band vs-top" data-section="top" aria-labelledby="h-page">
           <div className="wrap">
             <SectionHead level={1} id="h-page" title={copy.title} lead={copy.answer} />
-            <div className="actions feature-actions">{download}</div>
+            <div className="actions">{download}</div>
           </div>
         </section>
 
-        <section className="band" data-section="why" aria-labelledby="h-why">
-          <div className="wrap stack">
-            <SectionHead id="h-why" title={words.why.title} />
-            <ul className="feature-cards" aria-labelledby="h-why">
-              {words.why.items.map(({ title, text }) => (
-                <li key={title}>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
-                </li>
-              ))}
-            </ul>
+        <section className="band vs-poster" data-section="cards" aria-labelledby="h-cards">
+          <div className="wrap">
+            <h2 id="h-cards" className="sr">
+              {words.cards}
+            </h2>
+            <CompareCards {...sides} rows={highlights} labelledBy="h-cards" />
+            {/* What Lintel lacks, said right under what speaks for it. */}
+            <p className="vs-but">
+              {copy.strongerLead} <a href={`#group-${stronger.id}`}>{stronger.title[locale]}</a>
+            </p>
           </div>
         </section>
 
         <section className="band" data-section="table" aria-labelledby="h-table">
-          <div className="wrap stack">
+          <div className="wrap vs-column stack">
             <SectionHead id="h-table" title={words.table.title} />
-            <FactTable
-              id="t-compare"
-              caption={copy.caption.replace('{date}', factDay(locale, oldest))}
-              columns={[words.table.topic, brand, name]}
-              rows={rows}
-              sourceLabel={words.table.source}
-            />
+            <div>
+              <CompareTable
+                {...sides}
+                groups={groups}
+                topic={words.table.topic}
+                labelledBy="h-table"
+                describedBy="vs-checked"
+              />
+              <p className="vs-checked" id="vs-checked">
+                {copy.caption.replace('{date}', factDay(locale, oldest))}
+              </p>
+            </div>
           </div>
         </section>
 
         <section className="band" data-section="choose" aria-labelledby="h-choose">
-          <div className="wrap stack">
+          <div className="wrap vs-column stack">
             <SectionHead id="h-choose" title={copy.choose.title} />
-            <div className="compare-choose">
+            <div className="vs-choose">
               {[
                 { id: 'us', title: copy.choose.usTitle, items: copy.choose.us },
                 { id: 'them', title: copy.choose.themTitle, items: copy.choose.them },
@@ -161,7 +179,10 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
                   <h3 id={`h-choose-${id}`}>{title}</h3>
                   <ul aria-labelledby={`h-choose-${id}`}>
                     {items.map((item) => (
-                      <li key={item}>{item}</li>
+                      <li key={item}>
+                        <CheckIcon />
+                        <span>{item}</span>
+                      </li>
                     ))}
                   </ul>
                 </div>
@@ -170,36 +191,20 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
           </div>
         </section>
 
-        <section className="band" data-section="stronger" aria-labelledby="h-stronger">
-          <div className="wrap stack">
-            <SectionHead id="h-stronger" title={copy.strongerTitle} lead={copy.strongerLead} />
-            <ul className="feature-cards compare-grid" aria-labelledby="h-stronger">
-              {facts.strengths.map(({ id, value, sourceUrl }) => (
-                <li key={id}>
-                  <p>
-                    {value[locale]}{' '}
-                    <SourceRef number={number(sourceUrl)} label={words.table.source} />
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
         <section className="band" data-section="faq" aria-labelledby="h-faq">
-          <div className="wrap stack">
+          <div className="wrap vs-column stack">
             <SectionHead id="h-faq" title={shared.faq} />
-            <Faq items={answers} />
+            <Faq items={withSoon(locale, answers)} />
           </div>
         </section>
 
         <section className="band" data-section="sources" aria-labelledby="h-sources">
-          <div className="wrap stack">
+          <div className="wrap vs-column stack">
             <SectionHead id="h-sources" title={words.sources.title} />
             <div>
               <FactSources
                 locale={locale}
-                sources={facts.sources}
+                sources={sources}
                 checked={words.sources.checked}
                 labelledBy="h-sources"
               />
@@ -210,7 +215,7 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
 
         {related.length > 0 ? (
           <section className="band" data-section="related" aria-labelledby="h-related">
-            <div className="wrap stack">
+            <div className="wrap vs-column stack">
               <SectionHead id="h-related" title={words.related} />
               <GroupedRows
                 labelledBy="h-related"

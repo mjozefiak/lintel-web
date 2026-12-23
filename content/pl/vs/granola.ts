@@ -7,10 +7,8 @@ export const vsGranola: VsCopy = {
       'Lintel i Granola obok siebie: przetwarzanie, cena, urządzenia i polski. Ze źródłami i datami.',
   },
   title: 'Lintel vs Granola',
-  answer:
-    'Lintel domyślnie robi notatki ze spotkań na Twoim Macu. Za darmo, bez konta, z otwartym kodem.',
+  answer: 'Lintel domyślnie robi notatki ze spotkań na Twoim Macu, za darmo.',
   caption: 'Przy każdym fakcie o Granoli jest numer źródła. Sprawdzone {date}.',
-  strongerTitle: 'Gdzie Granola ma przewagę',
   strongerLead: 'Lintel nie ma wersji na Windows ani na telefon.',
   choose: {
     title: 'Którą aplikację wybrać',

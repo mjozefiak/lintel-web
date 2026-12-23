@@ -132,7 +132,10 @@ async function pageModule(locale, page) {
   const copy = own
     ? await import(`../content/${locale}/vs/${own}.ts`)
     : await import(`../content/${locale}/${page}.ts`);
-  return Object.values(copy)[0];
+  const words = Object.values(copy)[0];
+  if (page !== 'compare') return words;
+  const { matrixWords } = await import('../content/compare-words.ts');
+  return { ...words, matrix: matrixWords(locale) };
 }
 
 /** The texts of a claim in both languages, for a person to read again. */

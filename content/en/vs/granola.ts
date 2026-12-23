@@ -7,10 +7,8 @@ export const vsGranola: VsCopy = {
       'Lintel and Granola side by side: processing, price, devices and Polish. With sources and dates.',
   },
   title: 'Lintel vs Granola',
-  answer:
-    'Lintel creates meeting notes on your Mac by default. Free, open source, without an account.',
+  answer: 'Lintel writes meeting notes on your Mac by default, for free.',
   caption: 'Each fact about Granola has a numbered source. Checked {date}.',
-  strongerTitle: 'Where Granola is stronger',
   strongerLead: 'Lintel has no Windows or phone version.',
   choose: {
     title: 'Which app to choose',

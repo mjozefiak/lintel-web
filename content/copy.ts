@@ -1,4 +1,4 @@
-import type { CompareRow } from './competitors';
+import { matrixWords } from './compare-words';
 import type { Locale, PageId } from './pages';
 import { about as enAbout } from './en/about';
 import * as enAnswers from './en/answers';
@@ -88,37 +88,32 @@ export type Answer = {
   claims: readonly string[];
 };
 
-/** A row of the comparison table that both apps can be read for: every field but `strength`. */
-export type { CompareRow };
-
-/** The words that the one-to-one comparisons share, with what Lintel says in each row (`compare`). */
+/** The words that the one-to-one comparisons share (`compare`); the rows are in `compare-matrix.ts`. */
 export type CompareCopy = {
+  /** The heading of the cards, for a screen reader. */
+  cards: string;
   table: {
     title: string;
     topic: string;
     /** Before the number of a source, for a screen reader. */
     source: string;
-    rows: Record<CompareRow, { label: string; lintel: string }>;
   };
-  /** What speaks for Lintel, one card each, above the table of every comparison. */
-  why: { title: string; items: readonly { title: string; text: string }[] };
   sources: { title: string; checked: string };
   related: string;
   /** The name of the hub, on the link back to it. */
   all: string;
 };
 
-/** One comparison page (`vs-<competitor>`); the facts about the other app are in `competitors.ts`. */
+/** One comparison page (`vs-<competitor>`); who has what is in `compare-matrix.ts`. */
 export type VsCopy = {
   meta: Summary;
   title: string;
   /** The line under the title. It speaks of Lintel alone; who should pick which is in `choose`. */
   answer: string;
-  /** `{date}` is the oldest check of the facts in the table. */
+  /** `{date}` is the oldest check of the facts about the other app. */
   caption: string;
-  strongerTitle: string;
-  /** What Lintel lacks, said outright above the points where the other app is stronger. */
-  strongerLead?: string;
+  /** What Lintel lacks, said under the cards, before the link to the rows where the other app is stronger. */
+  strongerLead: string;
   choose: {
     title: string;
     themTitle: string;
@@ -176,7 +171,7 @@ export const pageCopy: Record<Locale, Readonly<Record<string, object>>> = {
     changelog: enChangelog,
     docs: enDocs,
     faq: enFaq,
-    compare: enCompare,
+    compare: { ...enCompare, matrix: matrixWords('en') },
     vs: enVsHub,
     'vs-granola': enVsGranola,
   },
@@ -191,7 +186,7 @@ export const pageCopy: Record<Locale, Readonly<Record<string, object>>> = {
     changelog: plChangelog,
     docs: plDocs,
     faq: plFaq,
-    compare: plCompare,
+    compare: { ...plCompare, matrix: matrixWords('pl') },
     vs: plVsHub,
     'vs-granola': plVsGranola,
   },

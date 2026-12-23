@@ -1,7 +1,9 @@
 // Who has what: Lintel and each other app, row by row, for the comparison pages. Owner decision of
 // 2026-12-23: four big differences on top, then one table with the rest of the rows. What another app does
 // comes from its own pages, with the day they were read (as in `content/competitors.ts`).
-import { pendingClaims } from '@/lib/soon';
+// Imports by path and erasable types only: `scripts/launch-gate.mjs --freshness` reads this file with plain Node.
+// @ts-expect-error TS5097: The plain Node launch gate resolves this TypeScript file by extension.
+import { claims } from './claims.ts';
 import type { CompetitorId } from './competitors';
 
 /** `partly` needs a note that says which part. `soon` is only Lintel's, and comes from the claims. */
@@ -38,7 +40,7 @@ const cell = (mark: Mark, url: string, note?: Text): Cell => ({
 });
 /** Lintel's side: a claim that no release has turns "yes" into "coming soon". */
 const lintel = (claim: string, note?: Text): MatrixRow['lintel'] => ({
-  mark: pendingClaims([claim]).length ? 'soon' : 'yes',
+  mark: claims.some(({ id, notInRelease }) => id === claim && notInRelease) ? 'soon' : 'yes',
   claim,
   ...(note ? { note } : {}),
 });
