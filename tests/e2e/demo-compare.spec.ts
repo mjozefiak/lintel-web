@@ -82,14 +82,14 @@ const clipped = (page: Page) =>
   );
 
 /** The words "partly" that take more than one line. */
-/** Words that stand on two lines inside the elements of a selector. */
+/** Words that stand on two lines inside the elements of a selector. A line may end after a hyphen. */
 const brokenWords = (page: Page, selector: string) =>
   page.evaluate((selector) => {
     const broken: string[] = [];
     for (const element of document.querySelectorAll(selector)) {
       const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text) {
-        for (const match of node.data.matchAll(/\S+/g)) {
+        for (const match of node.data.matchAll(/[^\s-]+/g)) {
           const range = document.createRange();
           range.setStart(node, match.index);
           range.setEnd(node, match.index + match[0].length);

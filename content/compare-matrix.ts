@@ -542,7 +542,7 @@ export const matrix: readonly MatrixGroup[] = [
           circleback: cell('yes', circleback.pricing),
           'wispr-flow': cell('yes', wispr.pricing),
           'aqua-voice': cell('yes', aqua.pricing, t('Business plan', 'Plan Business')),
-          raycast: cell('yes', raycast.pricing, t('Teams plans', 'Plany Teams')),
+          raycast: cell('yes', raycast.pricing, t('Team plans', 'Plany dla zespołów')),
         },
       },
     ],

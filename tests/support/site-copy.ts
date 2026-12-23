@@ -44,6 +44,10 @@ export function visibleNameMatcher(verification: EvidenceContext = {}) {
 
 // What `components/CatalogName.tsx` renders: the name, and the badge right after it.
 const badge = /<span class="catalog-badge" data-route="[\w-]+">[^<]*<\/span>/g;
+// The number of a source runs into the name before it (“MacWhisper1”), and an address that is shown word for
+// word as its own link is where a fact comes from, not a name that the page uses.
+const sourceNumber = /<a class="fact-ref"[^>]*>\d+<\/a>/g;
+const sourceAddress = /<a href="https:\/\/(?:www\.)?([^"]+)">\1<\/a>/g;
 const named = /([^<>]+)<span class="catalog-badge" data-route="([\w-]+)">([^<]*)<\/span>/g;
 const badgeText = { en: enBadges, pl: plBadges };
 
@@ -156,7 +160,7 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
     const badged = badgedProducts(html, locale, demoPages.has(file));
     const named = (id: string) => allowed.has(id) || badged.has(id);
     // Without its badge, which would run into the name (“ObsidianComing”).
-    const page = html.replace(badge, ' ');
+    const page = html.replace(badge, ' ').replace(sourceNumber, ' ').replace(sourceAddress, ' ');
     const frame = (page.match(shell) ?? []).join('\n');
     const body = page.replace(shell, '\n');
     const links = compared.files.has(file) ? [] : (body.match(compareSection) ?? []);
