@@ -143,21 +143,27 @@ for (const locale of locales) {
       page,
       browserName,
     }) => {
-      const size = () =>
+      const size = (font = '') =>
         // Found and measured in one step: the island swaps the node when its script has loaded.
-        page.evaluate(() => {
-          const panel = document.querySelector('[data-demo="launcher"] .launch-panel')!;
+        page.evaluate((family) => {
+          const panel = document.querySelector<HTMLElement>(
+            '[data-demo="launcher"] .launch-panel',
+          )!;
+          panel.style.fontFamily = family;
           const { width, height } = panel.getBoundingClientRect();
           const cut = [
             ...panel.querySelectorAll('.launch-name, .launch-path, .launch-foot'),
           ].filter((node) => node.scrollWidth > node.clientWidth).length;
+          panel.style.fontFamily = '';
           return { width, height, cut };
-        });
+        }, font);
       for (const width of [320, 390, 768, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(path);
         const before = await size();
         expect(before.cut, `${width}px`).toBe(0);
+        // The system font of a visitor can be much wider than the one of a Mac, as on Linux.
+        expect((await size('Verdana, sans-serif')).cut, `${width}px, wide font`).toBe(0);
         await button(page, copy.skip).waitFor({ timeout: 15_000 });
         expect(await size(), `${width}px`).toEqual(before);
         await button(page, copy.skip).click();

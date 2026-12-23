@@ -37,7 +37,7 @@ export const launcher = {
     groupFiles: 'Pliki',
     row1Name: 'harbor-lista-zmian.md',
     row1Path: '~/Documents/Harbor',
-    row2Name: 'Harbor zgłoszenia awarii.pdf',
+    row2Name: 'Harbor raporty awarii.pdf',
     row2Path: '~/Downloads',
     keyOpen: '↩',
     open: 'Otwórz',
