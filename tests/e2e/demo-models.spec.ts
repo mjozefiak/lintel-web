@@ -348,10 +348,25 @@ for (const locale of locales) {
           const { width, height } = node.getBoundingClientRect();
           return { width, height };
         });
+      /** How many parts of the picture end outside it, where the window cuts them off. */
+      const sticksOut = (font: string) =>
+        picture(page).evaluate((node, family) => {
+          const win = node as HTMLElement;
+          win.style.fontFamily = family;
+          const { right } = win.getBoundingClientRect();
+          const out = [...win.querySelectorAll('*')].filter(
+            (part) => part.getBoundingClientRect().right > right,
+          ).length;
+          win.style.fontFamily = '';
+          return out;
+        }, font);
       for (const width of widths) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(path);
         const before = await size();
+        // Also in a system font much wider than the one of a Mac, as on Linux.
+        for (const font of ['', 'Verdana, sans-serif'])
+          expect(await sticksOut(font), `${width}px ${font}`).toBe(0);
         for (const id of ['writer-claude', 'writer-endpoint', 'writer-lm-studio', BUILT_IN]) {
           await card(page, id).click();
           expect(await size(), `${width}px ${id}`).toEqual(before);
