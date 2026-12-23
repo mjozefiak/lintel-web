@@ -21,6 +21,10 @@
   margin-inline: auto;
   text-wrap: balance;
 }
+/* A long name takes two even lines, without one word alone on the second. */
+.vs-top h1 {
+  text-wrap: balance;
+}
 .vs-top .actions {
   justify-content: center;
   margin-top: var(--spacing-6);

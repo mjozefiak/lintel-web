@@ -140,6 +140,20 @@ const sections = [
   'download',
 ];
 
+/**
+ * The first screen shows the cards. On a phone an answer "partly" takes a line more, so there a page may show
+ * two whole cards and the start of the third; Granola, the pattern, shows all four.
+ */
+async function expectCardsAtOnce(page: Page, id: PageId) {
+  const { width, height } = page.viewportSize()!;
+  const cards = page.locator('.vs-card');
+  const all = width >= 640 || id === 'vs-granola';
+  const whole = (await (all ? cards.last() : cards.nth(1)).boundingBox())!;
+  expect(whole.y + whole.height, `${width}px`).toBeLessThanOrEqual(height);
+  const title = (await cards.nth(2).locator('h3').boundingBox())!;
+  expect(title.y + title.height, `${width}px`).toBeLessThanOrEqual(height);
+}
+
 function fullTests(locale: Locale, id: PageId) {
   const { path, copy, them, forms, highlights, groups, tableRows, allRows } = partsOf(locale, id);
   const words = compareCopy[locale];
@@ -271,8 +285,7 @@ function fullTests(locale: Locale, id: PageId) {
       ]) {
         await page.setViewportSize(size);
         await page.goto(path);
-        const last = (await page.locator('.vs-card').last().boundingBox())!;
-        expect(last.y + last.height, `${size.width}px`).toBeLessThanOrEqual(size.height);
+        await expectCardsAtOnce(page, id);
       }
     });
 
@@ -460,8 +473,7 @@ function shortTests(locale: Locale, id: PageId) {
         expect(await overflowsSideways(page), `${width}px`).toBe(0);
         expect(await clipped(page), `${width}px`).toEqual([]);
         expect(await brokenWords(page), `${width}px`).toEqual([]);
-        const last = (await page.locator('.vs-card').last().boundingBox())!;
-        if (first) expect(last.y + last.height, `${width}px`).toBeLessThanOrEqual(height);
+        if (first) await expectCardsAtOnce(page, id);
       }
     });
 
