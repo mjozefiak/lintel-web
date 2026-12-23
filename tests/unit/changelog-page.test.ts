@@ -57,7 +57,7 @@ describe.each(locales)('the Changelog page (%s)', (locale) => {
     expect(shown.map(({ id }) => id)).toEqual(['0.1.0-beta.2', '0.1.0-beta.1']);
     for (const { id, points } of shown) expect(points).toEqual(copy[locale].summaries[id]);
     expect(content).toContain(
-      `<time dateTime="2026-12-10">${locale === 'en' ? '10 December 2026' : '10 grudnia 2026'}</time>`,
+      `<time dateTime="2026-12-13">${locale === 'en' ? '13 December 2026' : '13 grudnia 2026'}</time>`,
     );
     expect(content).not.toContain(copy[locale].empty);
     // The version names a beta; there is no label beside it.

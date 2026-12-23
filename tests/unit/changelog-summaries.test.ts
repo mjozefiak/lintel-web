@@ -4,6 +4,7 @@ import {
   checkSummaries,
   missingSummaries,
   publishedVersions,
+  wrongDays,
 } from '@/scripts/lib/changelog-summaries.mjs';
 import type { ReleaseFetch } from '@/scripts/lib/releases.mjs';
 
@@ -14,7 +15,7 @@ const release = (tag_name: string, published_at: string, draft = false) => ({
 });
 const written = [
   release('v0.1.0-beta.1', '2026-11-23T06:00:00Z'),
-  release('v0.1.0-beta.2', '2026-12-10T14:00:00Z'),
+  release('v0.1.0-beta.2', '2026-12-13T16:52:09Z'),
 ];
 const github = (releases: object[]) => vi.fn<ReleaseFetch>(async () => Response.json(releases));
 const logger = () => ({ log: vi.fn(), error: vi.fn() });
@@ -32,7 +33,8 @@ describe('the changelog summaries check', () => {
     await expect(checkSummaries({}, { fetchImpl: github(releases), log })).resolves.toBe(false);
     expect(log.error).toHaveBeenCalledExactlyOnceWith(
       'No changelog summary: 0.2.0 in content/en/changelog.ts\n' +
-        'No changelog summary: 0.2.0 in content/pl/changelog.ts',
+        'No changelog summary: 0.2.0 in content/pl/changelog.ts\n' +
+        'Changelog release day: 0.2.0 was published on 2027-01-05',
     );
   });
 
@@ -42,6 +44,18 @@ describe('the changelog summaries check', () => {
     ).toEqual(['No changelog summary: 0.1.0-beta.2 in content/pl/changelog.ts']);
   });
 
+  it('names a release day that is not written or differs from GitHub', () => {
+    const releases = [
+      { version: '0.1.0-beta.2', day: '2026-12-13' },
+      { version: '0.1.0-beta.1', day: '2026-11-22' },
+      { version: '0.2.0', day: '2027-01-05' },
+    ];
+    expect(wrongDays(releases)).toEqual([
+      'Changelog release day: 0.1.0-beta.1 was published on 2026-11-22',
+      'Changelog release day: 0.2.0 was published on 2027-01-05',
+    ]);
+  });
+
   it('asks the configured app repository, and leaves out drafts and other tags', async () => {
     const fetchImpl = github([
       release('v9.0.0', '2027-02-01T00:00:00Z', true),
@@ -49,8 +63,8 @@ describe('the changelog summaries check', () => {
       ...written,
     ]);
     await expect(publishedVersions({ GITHUB_REPO: 'o/r' }, fetchImpl)).resolves.toEqual([
-      '0.1.0-beta.2',
-      '0.1.0-beta.1',
+      { version: '0.1.0-beta.2', day: '2026-12-13' },
+      { version: '0.1.0-beta.1', day: '2026-11-23' },
     ]);
     expect(fetchImpl.mock.calls[0]![0]).toContain('/repos/o/r/releases');
   });

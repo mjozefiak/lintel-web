@@ -11,7 +11,7 @@ import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
 import { MoreLink } from '@/components/ui/Button';
 import { SectionHead } from '@/components/ui/SectionHead';
-import { changelog as en } from '@/content/en/changelog';
+import { changelog as en, releasedOn } from '@/content/en/changelog';
 import { changelog as pl } from '@/content/pl/changelog';
 import { getChangelog } from '@/lib/changelog';
 import { getMessages, type Locale } from '@/lib/i18n';
@@ -30,8 +30,8 @@ const languages = { en: 'en-GB', pl: 'pl-PL' } as const;
 export const SHOWN_VERSIONS = 10;
 
 /**
- * The routes of the Changelog page (step 3.3). The versions and their dates come from `lib/changelog.ts`,
- * the summary of each version from `content/<locale>/changelog.ts`.
+ * The routes of the Changelog page (step 3.3). The versions come from `lib/changelog.ts`, the
+ * summary and the release day of each from `content/<locale>/changelog.ts`.
  */
 export function changelogRoute(locale: Locale) {
   return {
@@ -92,11 +92,12 @@ async function ChangelogPage({ locale }: { locale: Locale }) {
             <div className="wrap changelog-list">
               {shown.map((entry) => {
                 const heading = `v${entry.version}`;
+                const day = releasedOn[entry.version] ?? entry.date;
                 return (
                   <article key={entry.version} aria-labelledby={heading}>
                     <h2 id={heading}>{entry.version}</h2>
                     <p className="changelog-date">
-                      <time dateTime={entry.date}>{date.format(new Date(entry.date))}</time>
+                      <time dateTime={day}>{date.format(new Date(day))}</time>
                     </p>
                     {/* A release without a summary still has its date and its notes. */}
                     {copy.summaries[entry.version] ? (

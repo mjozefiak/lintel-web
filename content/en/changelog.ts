@@ -1,5 +1,14 @@
 /**
- * The Changelog page (step 3.3). The versions and their dates come from the app's `CHANGELOG.md`
+ * The day each version was published on GitHub, the one the Download page shows. The date in the app's
+ * `CHANGELOG.md` can be some days older; a version that is not here falls back to it.
+ */
+export const releasedOn: Readonly<Record<string, string>> = {
+  '0.1.0-beta.2': '2026-12-13',
+  '0.1.0-beta.1': '2026-11-23',
+};
+
+/**
+ * The Changelog page (step 3.3). The versions come from the app's `CHANGELOG.md`
  * (`lib/changelog.ts`). What each version brought is written here, under the version number (owner decision of
  * 2026-12-23): three to six sentences of up to 12 words about what the user notices, and only what works in
  * that version. A version without an entry shows its date and the link to its notes, and
