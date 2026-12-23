@@ -29,6 +29,9 @@ const published = publicPages(v7);
 const legal = published.find(({ page }) => page === 'legal')!;
 /** The pages that only v7 has: they end in questions (JSON-LD: breadcrumbs and FAQ). */
 const newPages = v7 ? v7Pages : [];
+const comparisonUrls = registry
+  .filter(({ template }) => template === 'vs')
+  .flatMap(({ id }) => locales.map((locale) => pathFor(locale, id)));
 const publicUrls = published.flatMap(({ en, pl }) => [
   { locale: 'en' as const, url: en, other: pl, en, pl },
   { locale: 'pl' as const, url: pl, other: en, en, pl },
@@ -155,8 +158,12 @@ test.describe('built output', () => {
           page === download?.en || page === download?.pl
             ? types.filter((type) => type !== 'SoftwareApplication')
             : types;
+        // A one-to-one comparison also describes Lintel (`comparisonGraph`).
+        const base = comparisonUrls.includes(page)
+          ? ['BreadcrumbList', 'SoftwareApplication']
+          : ['BreadcrumbList'];
         // FAQPage only with a verified answer, which a build without the release data does not have.
-        expect([['BreadcrumbList'], ['BreadcrumbList', 'FAQPage']]).toContainEqual(rest);
+        expect([base, [...base, 'FAQPage']]).toContainEqual(rest);
       } else {
         const home = ['Organization', 'WebSite', 'SoftwareApplication', 'BreadcrumbList'];
         // FAQPage only with a verified answer, which a build without the release data does not have.
@@ -756,8 +763,8 @@ test(
       '/pl/vs/',
       '/en/porownania/',
       '/en/informacje-prawne/',
-      '/en/vs/',
-      '/pl/porownania/',
+      '/en/vs/otter/',
+      '/pl/porownania/otter/',
       '/en/privacy/',
       '/en/privacy/index.html',
       '/pl/prywatnosc/',
