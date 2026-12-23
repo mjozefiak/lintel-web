@@ -17,9 +17,9 @@ concurrency:
 # gets. E2E_DESIGN makes Playwright stop when an export has the other look than the job meant to build.
 jobs:
   verify:
-    name: Lint, test, build, e2e
+    name: Lint, test, build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     env:
       NEXT_PUBLIC_SITE_DESIGN: v7
       E2E_DESIGN: v7
@@ -39,9 +39,14 @@ jobs:
           GITHUB_REPO: ${{ vars.SITE_LIVE == '1' && vars.RELEASE_REPO || '' }}
       - name: Byte budgets (eager JS and CSS, HTML, lazy chunks)
         run: pnpm size
-      - name: Install the Playwright browser
-        run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      # The launch gate wants one report with every cited test in both projects, and the `e2e` jobs have a
+      # part each. So once the site is live, the cited tests also run here, as in deploy.yml.
+      - if: vars.SITE_LIVE == '1'
+        name: Site evidence tests
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pattern="$(node scripts/site-evidence-grep.mjs)"
+          pnpm exec playwright test --grep "$pattern"
       - if: vars.SITE_LIVE == '1'
         name: Check launch readiness
         run: node scripts/launch-gate.mjs
@@ -60,11 +65,50 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # Jobs of their own, one per Playwright project, so each stays within its limit as pages are added.
-  engines:
-    name: Cross-engine e2e (${{ matrix.project }})
+  # Every test in Chromium. Each project is cut into parts that run side by side, so a job stays short as
+  # pages are added. The number after the slash is the length of `shard` (tests/unit/workflows.test.ts).
+  e2e:
+    name: E2e (${{ matrix.project }}, part ${{ matrix.shard }})
     runs-on: ubuntu-latest
-    # The tests take 4 to 10 minutes. WebKit needs 140 MB of system packages, and on 2026-12-23 the Ubuntu
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SITE_DESIGN: v7
+      E2E_DESIGN: v7
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop, mobile]
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+      - name: Enable pnpm (version pinned by packageManager)
+        run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+        env:
+          GITHUB_REPO: ${{ vars.SITE_LIVE == '1' && vars.RELEASE_REPO || '' }}
+      - name: Install the Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.shard }}/2
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports-e2e-${{ matrix.project }}-${{ matrix.shard }}
+          path: |
+            playwright-report
+            test-results
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # One Playwright project each, cut into parts like `e2e`.
+  engines:
+    name: Cross-engine e2e (${{ matrix.project }}, part ${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    # The tests take 4 to 7 minutes. WebKit needs 140 MB of system packages, and on 2026-12-23 the Ubuntu
     # mirror took 12 and 16 minutes for them, which cancelled a run at 20.
     timeout-minutes: 30
     env:
@@ -74,6 +118,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        project: [webkit, firefox, webkit-mobile]
+        shard: [1, 2]
+        # Adds the browser to install to each project above.
         include:
           - { project: webkit, browser: webkit }
           - { project: firefox, browser: firefox }
@@ -90,12 +137,12 @@ jobs:
       - name: Install the Playwright browser
         run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
       - name: Cross-engine pass (layout, header, demos, band and journey)
-        run: pnpm test:e2e --project=${{ matrix.project }}
+        run: pnpm test:e2e --project=${{ matrix.project }} --shard=${{ matrix.shard }}/2
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: reports-engines-${{ matrix.project }}
+          name: reports-engines-${{ matrix.project }}-${{ matrix.shard }}
           path: |
             playwright-report
             test-results
@@ -168,7 +215,7 @@ jobs:
 
   gate:
     name: Lint, test, build, e2e, Lighthouse
-    needs: [verify, engines, legacy, lighthouse]
+    needs: [verify, e2e, engines, legacy, lighthouse]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { siteEvidenceProjects } from '@/scripts/lib/site-evidence.mjs';
 
 const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
 const deploy = readFileSync('.github/workflows/deploy.yml', 'utf8');
@@ -66,12 +67,12 @@ describe('ci workflow, the check the main ruleset requires', () => {
   });
 
   it('builds the redesign with the flag and pins the look in the other jobs', () => {
-    for (const id of ['verify', 'engines'])
+    for (const id of ['verify', 'e2e', 'engines'])
       expect(job(ci, id), id).toContain(
         '\n    env:\n      NEXT_PUBLIC_SITE_DESIGN: v7\n      E2E_DESIGN: v7\n',
       );
     expect(job(ci, 'lighthouse')).toContain('\n    env:\n      NEXT_PUBLIC_SITE_DESIGN: v7\n');
-    expect(ci.match(/NEXT_PUBLIC_SITE_DESIGN: v7/g)).toHaveLength(3);
+    expect(ci.match(/NEXT_PUBLIC_SITE_DESIGN: v7/g)).toHaveLength(4);
   });
 
   it('passes toJSON(needs) through env, never into the script', () => {
@@ -216,33 +217,71 @@ describe('launch and freshness workflows', () => {
     expect(buildIndex).toBeLessThan(deploy.indexOf('wrangler@'));
   });
 
-  it('checks launch in CI once, after the e2e report, and still before the cross-engine pass', () => {
+  it('checks launch in CI once, in the job that has just run the cited tests in both projects', () => {
+    const verify = job(ci, 'verify');
     const guard = step(ci, 'Check launch readiness');
     expect(guard.split('\n')).toContain("      - if: vars.SITE_LIVE == '1'");
     expect(guard.split('\n')).toContain('          GITHUB_TOKEN: ${{ github.token }}');
     expect(guard).toContain('run: node scripts/launch-gate.mjs');
     expect(guard).toContain('SITE_LIVE: ${{ vars.SITE_LIVE }}');
     expect(guard).toContain('GITHUB_REPO: ${{ vars.RELEASE_REPO }}');
+    expect(guard).not.toMatch(/^ +(?:- +)?continue-on-error\s*:/m);
     expect(ci.match(/run: node scripts\/launch-gate\.mjs/g)).toHaveLength(1);
-    expect(ci.indexOf('run: pnpm build')).toBeLessThan(ci.indexOf(guard));
-    expect(ci.indexOf('run: pnpm test:e2e\n')).toBeLessThan(ci.indexOf(guard));
-    expect(ci.match(/^ +- run: pnpm test:e2e\s*$/m)).not.toBeNull();
-    expect(ci).toContain('name: Cross-engine pass');
-    expect(ci.indexOf(guard)).toBeLessThan(ci.indexOf('name: Cross-engine pass'));
+    const evidence = step(ci, 'Site evidence tests');
+    expect(evidence.split('\n')).toContain("      - if: vars.SITE_LIVE == '1'");
+    expect(evidence).toContain('pnpm exec playwright install --with-deps chromium');
+    expect(evidence).toContain('node scripts/site-evidence-grep.mjs');
+    expect(evidence).toContain('pnpm exec playwright test --grep "$pattern"');
+    // The gate wants both projects in the one report, so this run is neither narrowed nor cut into parts.
+    expect(evidence).not.toMatch(/--project|--shard/);
+    expect(evidence).not.toMatch(/^ +(?:- +)?continue-on-error\s*:/m);
+    // `indexOf` is -1 when the step is in another job, so each has to be found in `verify` first.
+    const order = ['- run: pnpm build\n', evidence, guard].map((part) => verify.indexOf(part));
+    expect(order).not.toContain(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
-  it('runs every project of `pnpm test:e2e:engines` in a cross-engine job of its own', () => {
+  /** The values of a list in the matrix of a job. */
+  const listed = (block: string, key: string) =>
+    (block.match(new RegExp(`^ {8}${key}: \\[([^\\]]*)\\]$`, 'm'))?.[1] ?? '').split(', ');
+
+  // `--shard=n/total` with a part missing would leave its tests out, and the run would still be green.
+  it.each(['e2e', 'engines'])('runs every part of every project in `%s` exactly once', (id) => {
+    const block = job(ci, id);
+    const shards = listed(block, 'shard');
+    expect(shards.length).toBeGreaterThan(1);
+    expect(shards).toEqual(shards.map((_, i) => String(i + 1)));
+    expect(block.match(/pnpm test:e2e.*/g)).toEqual([
+      `pnpm test:e2e --project=\${{ matrix.project }} --shard=\${{ matrix.shard }}/${shards.length}`,
+    ]);
+    expect(block).toContain('      fail-fast: false\n');
+    expect(block).not.toMatch(/^ +exclude:/m);
+    expect(block).toMatch(
+      /^ {10}name: reports-[\w-]+-\$\{\{ matrix\.project \}\}-\$\{\{ matrix\.shard \}\}$/m,
+    );
+  });
+
+  it('runs both projects that the launch gate wants in `e2e`, on the build of `verify`', () => {
+    expect(listed(job(ci, 'e2e'), 'project')).toEqual(siteEvidenceProjects);
+    // They test the download that `verify` builds, also once the site is live.
+    const build = /- run: pnpm build\n {8}env:\n {10}GITHUB_REPO: .*\n/;
+    expect(job(ci, 'e2e').match(build)?.[0]).toBeDefined();
+    expect(job(ci, 'e2e').match(build)?.[0]).toBe(job(ci, 'verify').match(build)?.[0]);
+  });
+
+  it('runs every project of `pnpm test:e2e:engines` in cross-engine jobs of its own', () => {
     const { scripts } = JSON.parse(readFileSync('package.json', 'utf8')) as {
       scripts: Record<string, string>;
     };
     const projects = scripts['test:e2e:engines']!.match(/(?<=--project=)[\w-]+/g)!;
     const engines = job(ci, 'engines');
     expect(projects).toHaveLength(3);
+    expect(listed(engines, 'project')).toEqual(projects);
+    // An `include` with a project of the list adds the browser to it; any other would be a job without a part.
     expect(
       [...engines.matchAll(/\{ project: ([\w-]+), browser: \w+ \}/g)].map((m) => m[1]),
     ).toEqual(projects);
     expect(engines).toContain('\n      PW_ENGINES: all\n');
-    expect(engines).toContain('run: pnpm test:e2e --project=${{ matrix.project }}\n');
   });
 
   it('keeps overdue facts out of the deploy and reports them in their own workflow', () => {
