@@ -135,12 +135,15 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
     const page = html.replace(badge, ' ');
     const frame = (page.match(shell) ?? []).join('\n');
     check(page.replace(shell, '\n'), catalogNameMatcher(catalog, named));
-    // The source link in the shell names the host; only its exact approved text may stay unbadged.
-    const source = descriptions.source?.text[locale] ?? '';
+    // Two approved menu lines read as a name to the audit: the source link names the host, and the About
+    // line says “Who makes Lintel” (the verb, not the product Make). Only their exact text may stay.
+    const approved = [descriptions.source, descriptions.about].flatMap((entry) =>
+      entry ? [entry.text[locale]] : [],
+    );
     const shellNames = catalogNameMatcher(catalog, named);
     check(
       `<body>${frame}</body>`,
-      (text) => shellNames(source ? text.replaceAll(source, '') : text),
+      (text) => shellNames(approved.reduce((rest, line) => rest.replaceAll(line, ''), text)),
       credits,
     );
     for (const { value } of bodyText) {

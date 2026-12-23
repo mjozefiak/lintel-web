@@ -24,7 +24,15 @@ describe.each(locales)('the footer in %s', (locale) => {
       const found = anchors(footer(locale, id)).map(href);
       const published = publishedPages.map((page) => pathFor(locale, page.id));
       for (const address of published) expect(found).toContain(address);
-      const allowed = [...published, pathFor(otherLocale(locale), id), links.security.href, '#top'];
+      // An anchor exists when its page does.
+      const anchored = isVisible('source') ? [navItem(locale, 'source').href] : [];
+      const allowed = [
+        ...published,
+        ...anchored,
+        pathFor(otherLocale(locale), id),
+        links.security.href,
+        '#top',
+      ];
       expect(found.filter((address) => !allowed.includes(address))).toEqual([]);
     }
   });

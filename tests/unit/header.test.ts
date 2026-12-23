@@ -26,6 +26,8 @@ describe.each(locales)('the header in %s', (locale) => {
       '#main',
       download.href,
       links.security.href,
+      // An anchor exists when its page does.
+      ...(isVisible('source') ? [navItem(locale, 'source').href] : []),
       ...locales.flatMap((l) => publishedPages.map((page) => pathFor(l, page.id))),
     ];
     const found = anchors(header(locale, 'home')).map(href);

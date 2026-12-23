@@ -134,6 +134,8 @@ test.describe('built output', () => {
         .flatMap((d) => d['@graph'] ?? [d])
         .map((n: { '@type': string }) => n['@type']);
       if (page === legal.en || page === legal.pl) expect(types).toEqual(['BreadcrumbList']);
+      else if (/\/(about|o-lintelu)\/$/.test(page))
+        expect(types).toEqual(['BreadcrumbList', 'Organization']);
       else if (newPages.some(({ en, pl }) => page === en || page === pl))
         // FAQPage only with a verified answer, which a build without the release data does not have.
         expect([['BreadcrumbList'], ['BreadcrumbList', 'FAQPage']]).toContainEqual(types);
@@ -149,15 +151,17 @@ test.describe('built output', () => {
     const { answerAllowed } = await import('../../lib/jsonld');
     const { answersFor, pageCopy } = await import('../../content/copy');
     const verification = await getClaimEvidence();
+    const faqOf = (locale: 'en' | 'pl', page: string) =>
+      (pageCopy[locale] as Record<string, { faq?: readonly string[] }>)[page]!.faq;
     for (const { page, locale, url } of newPages.flatMap(({ page, en, pl }) => [
       { page, locale: 'en' as const, url: en },
       { page, locale: 'pl' as const, url: pl },
     ])) {
+      // A page without questions (About) has no FAQPage; `about.spec.ts` checks its graph.
+      const ids = faqOf(locale, page);
+      if (!ids) continue;
       const html = read(url);
-      const answers = answersFor(
-        locale,
-        (pageCopy[locale] as Record<string, { faq: readonly string[] }>)[page]!.faq,
-      );
+      const answers = answersFor(locale, ids);
       const shown = [
         ...html.matchAll(/<summary class="row">([^<]+)<svg[\s\S]*?<\/summary><p>([^<]+)<\/p>/g),
       ].map(([, question, answer]) => [question, answer]);
