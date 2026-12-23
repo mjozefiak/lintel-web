@@ -9,7 +9,7 @@ export const download: DownloadCopy = {
   name: 'Pobierz',
   title: 'Pobierz Lintela na Maca',
   answer:
-    'Pobierz DMG, przeciągnij Lintela do folderu Programy i otwórz go. Bez konta i bez rejestracji.',
+    'Pobierz DMG, przeciągnij Lintela do folderu Aplikacje i otwórz go. Bez konta i bez rejestracji.',
   releasesHint: 'Wybierz plik DMG na stronie wydań.',
   requirements: {
     title: 'Wymagania',
@@ -21,7 +21,10 @@ export const download: DownloadCopy = {
     title: 'Instalacja w trzech krokach',
     steps: [
       { title: 'Pobierz', text: 'Pobierz DMG.' },
-      { title: 'Przeciągnij do Programów', text: 'Otwórz DMG i upuść Lintel do folderu Programy.' },
+      {
+        title: 'Przeciągnij do Aplikacji',
+        text: 'Otwórz DMG i upuść Lintela na folder Aplikacje.',
+      },
       { title: 'Otwórz Lintela', text: 'Przejdź przez ekran powitalny.' },
     ],
   },
