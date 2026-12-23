@@ -10,7 +10,7 @@ export const launcher = {
   answer: 'Szukaj plików po nazwie. Lintel ma własny indeks plików.',
   steps: [
     { text: 'Włącz dodatek Pliki w Ustawieniach.' },
-    { text: 'Wpisz nazwę pliku.' },
+    { text: 'Otwórz panel skrótem i wpisz nazwę pliku.' },
     { text: 'Wpisz ~/, by przeglądać folder.' },
   ],
   details: [
@@ -20,6 +20,7 @@ export const launcher = {
     },
     { title: 'Schowek', text: 'Zaszyfrowany. Pomija hasła ukryte przez menedżer haseł.' },
     { text: 'Aplikacje, pliki i schowek to dodatki. Włączysz je w Ustawieniach.' },
+    { text: 'Daj pełny dostęp do dysku, by szukać też w Dokumentach, Pobranych i na Biurku.' },
   ],
   leaves: [
     'Indeks plików i historia schowka zostają na tym Macu.',

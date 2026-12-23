@@ -129,7 +129,7 @@ for (const locale of locales) {
         return `${fact.value} ${fact.unit}`;
       });
       await expect(facts.locator('b')).toHaveText(numbers);
-      const day = new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'pl-PL', {
+      const day = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pl-PL', {
         dateStyle: 'long',
         timeZone: 'UTC',
       }).format(new Date(getFact('panel-open').measuredOn));
@@ -170,6 +170,33 @@ for (const locale of locales) {
         expect(await size(), `${width}px`).toEqual(before);
         if (browserName === 'chromium') expect(await layoutShift(page), `${width}px`).toBe(0);
       }
+    });
+
+    test('loses no text to wider text spacing at 320 pixels (WCAG 1.4.12)', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.setViewportSize({ width: 320, height: 900 });
+      await page.goto(path);
+      await expect(page.locator('[data-island="launcher"]')).toHaveAttribute('data-ready', 'true');
+      await page.evaluate(() => {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(
+          '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }',
+        );
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+      });
+      const cut = await demo(page)
+        .locator('.launch-panel, .launch-panel *')
+        .evaluateAll((nodes) =>
+          nodes
+            .filter(
+              (node) =>
+                getComputedStyle(node).overflowX === 'hidden' &&
+                !node.classList.contains('sr') &&
+                (node.scrollWidth > node.clientWidth || node.scrollHeight > node.clientHeight),
+            )
+            .map((node) => `${node.className}: ${node.textContent}`),
+        );
+      expect(cut).toEqual([]);
     });
 
     test('Pause in the footer ends it in the final state and takes the buttons away', async ({

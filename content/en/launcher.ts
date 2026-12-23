@@ -9,7 +9,7 @@ export const launcher = {
   answer: 'Find files by name. Lintel keeps its own file index.',
   steps: [
     { text: 'Turn on the Files add-on in Settings.' },
-    { text: 'Type a filename.' },
+    { text: 'Open the panel with your shortcut and type a filename.' },
     { text: 'Type ~/ to browse a folder.' },
   ],
   details: [
@@ -19,6 +19,7 @@ export const launcher = {
     },
     { title: 'Clipboard', text: 'Encrypted. Skips passwords hidden by a password manager.' },
     { text: 'Apps, files and the clipboard are add-ons. Turn them on in Settings.' },
+    { text: 'Allow Full Disk Access to search Documents, Downloads and Desktop too.' },
   ],
   leaves: [
     'The file index and clipboard history stay on this Mac.',

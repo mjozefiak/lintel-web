@@ -41,6 +41,7 @@ describe('the launcher demo', () => {
     expect(html).toContain(`<span class="sr">${copy.query}</span>`);
     expect(html.match(/class="launch-row"/g)).toHaveLength(2);
     expect(html.match(/data-selected="true"/g)).toHaveLength(1);
+    expect(html).toMatch(/<ul class="launch-rows"><li class="launch-row" data-selected="true">/);
     expect(html).toContain(`<span class="launch-name">${copy.row1Name}</span>`);
     expect(html).not.toMatch(/\shidden[=\s>]|style=|data-pressed|class="c h"/);
     expect(html).toContain('<div class="launch-controls"></div>');
@@ -75,7 +76,7 @@ describe('the measured facts of the launcher', () => {
         expect(html).toContain(`value-of-${id} <small>unit-of-${id}</small>`);
       }
       expect(html).toContain(
-        locale === 'en' ? 'Measured January 5, 2026' : 'Pomiar z 5 stycznia 2026',
+        locale === 'en' ? 'Measured 5 January 2026' : 'Pomiar z 5 stycznia 2026',
       );
       expect(html).not.toContain('October');
     }
@@ -92,7 +93,7 @@ describe('the measured facts of the launcher', () => {
     expect(html).toContain('16 <small>ms</small>');
     expect(html).toContain('7 <small>ms</small>');
     expect(html).toContain('36 <small>MB</small>');
-    expect(html).toContain('Measured October 31, 2026');
+    expect(html).toContain('Measured 31 October 2026');
   });
 });
 

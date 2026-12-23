@@ -83,17 +83,6 @@ export default function LauncherDemo({ copy }: { copy: LauncherCopy }) {
     return () => stop.current();
   }, [play]);
 
-  useEffect(
-    () =>
-      // A story that has begun and waits (half played) for the demo to come back into view cannot
-      // finish itself. One that has never begun is still in the final state the server rendered: motion
-      // stopping leaves it to play later, when motion is back and the demo is in view.
-      watchMayMove(() => {
-        if (!mayMove() && box.current?.dataset.phase !== 'done') finish();
-      }),
-    [finish],
-  );
-
   return (
     <LauncherView
       copy={copy}

@@ -24,7 +24,7 @@ export function LauncherFacts({ locale, copy }: { locale: Locale; copy: Launcher
   const [date, ...others] = [...new Set(measured.map(({ fact }) => fact.measuredOn))];
   if (!date || others.length)
     throw new Error('The launcher facts have different measurement dates');
-  const day = new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'pl-PL', {
+  const day = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pl-PL', {
     dateStyle: 'long',
     timeZone: 'UTC',
   }).format(new Date(date));
