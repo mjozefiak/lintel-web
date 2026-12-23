@@ -8,7 +8,7 @@ import { catalogBadges as plBadges } from '../../content/pl';
 import { models as pl } from '../../content/pl/models';
 import { locales } from '../../lib/i18n';
 import { pathFor } from '../../lib/seo';
-import { layoutShift } from '../support/feature-page';
+import { layoutShift, testCornerButton } from '../support/feature-page';
 
 const pages = { en, pl };
 const badges = { en: enBadges, pl: plBadges };
@@ -94,6 +94,8 @@ for (const locale of locales) {
       );
       for (const link of new Set(links)) expect((await request.get(link)).status(), link).toBe(200);
     });
+
+    testCornerButton(path);
 
     test('shows the 17 model names, each with one visible badge of its route', async ({ page }) => {
       await page.goto(path);

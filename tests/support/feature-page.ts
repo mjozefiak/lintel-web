@@ -25,6 +25,21 @@ export const layoutShift = (page: Page) =>
       }),
   );
 
+/** For every page with a seat of its own: the corner button waits for Hum (`journey` of `Footer`). */
+export function testCornerButton(path: string): void {
+  test('has the back-to-top button only while Hum is in the corner', async ({ page }) => {
+    await page.goto(path);
+    const button = page.locator('.corner .corner-button');
+    await expect(page.locator('#page-seat .hum')).toHaveCount(1);
+    await expect(button).toBeHidden();
+    await page.evaluate(() =>
+      window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }),
+    );
+    await expect(page.locator('#corner-seat .hum')).toHaveCount(1);
+    await expect(button).toBeVisible();
+  });
+}
+
 /**
  * What every feature page has to pass (spec, "Rules for every page"), for `tests/e2e/demo-<name>.spec.ts`.
  * The demo itself is tested there.
@@ -55,17 +70,7 @@ export function testFeaturePage(id: FeatureId): void {
           expect((await request.get(link)).status(), link).toBe(200);
       });
 
-      test('has the back-to-top button only while Hum is in the corner', async ({ page }) => {
-        await page.goto(path);
-        const button = page.locator('.corner .corner-button');
-        await expect(page.locator('#page-seat .hum')).toHaveCount(1);
-        await expect(button).toBeHidden();
-        await page.evaluate(() =>
-          window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }),
-        );
-        await expect(page.locator('#corner-seat .hum')).toHaveCount(1);
-        await expect(button).toBeVisible();
-      });
+      testCornerButton(path);
 
       for (const theme of themes)
         test(`fits and is accessible at every width (${theme})`, async ({

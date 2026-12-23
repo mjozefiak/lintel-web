@@ -185,7 +185,7 @@ async function ModelsPage({ locale }: { locale: Locale }) {
           </div>
         </section>
       </main>
-      <Footer locale={locale} page="models" />
+      <Footer locale={locale} page="models" journey />
       <Boot />
     </>
   );
