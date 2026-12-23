@@ -1,0 +1,326 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { answersFor, homeCopy } from '../../content/copy';
+import { answerAllowed } from '../../lib/jsonld';
+import { getClaimEvidence } from '../../scripts/lib/claim-evidence.mjs';
+
+/** The home page of v7 (step 2.7). A build without the design flag keeps the old home (legacy.spec.ts). */
+const locales = ['en', 'pl'] as const;
+
+/** The sections in the order of the spec. Integrations follows Models once it is on home; comparisons
+ *  once one is published. */
+const SECTIONS = [
+  'top',
+  'band',
+  'how',
+  'dictation',
+  'notes',
+  'models',
+  'privacy',
+  'launcher',
+  'faq',
+  'download',
+];
+
+const hum = (page: Page) =>
+  page.evaluate(() => {
+    const nodes = document.querySelectorAll('.hum');
+    return {
+      count: nodes.length,
+      seat: nodes[0]?.parentElement?.id ?? null,
+      air: nodes[0]?.classList.contains('is-air') ?? false,
+    };
+  });
+
+async function toTop(page: Page, selector: string) {
+  await page.evaluate((s) => {
+    document.querySelector(s)!.scrollIntoView({ behavior: 'instant', block: 'center' });
+  }, selector);
+}
+
+/** Scrolls through the whole page, so every lazy demo loads. */
+async function scrollThrough(page: Page) {
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y <= height; y += 400) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
+    await page.waitForTimeout(40);
+  }
+}
+
+for (const locale of locales) {
+  test.describe(`/${locale}/`, () => {
+    const copy = homeCopy[locale];
+
+    test('has the sections of the spec, in order', async ({ page }) => {
+      await page.goto(`/${locale}/`);
+      const found = await page
+        .locator('main > section[id], main > .sb-slot')
+        .evaluateAll((nodes) => nodes.map((node) => node.id || 'band'));
+      expect(found).toEqual(SECTIONS);
+    });
+
+    test('starts with the headline, and one Hum after it in the seat of the hero', async ({
+      page,
+    }) => {
+      await page.goto(`/${locale}/`);
+      await expect(page.locator('h1')).toHaveText(copy.title);
+      await page.waitForLoadState('networkidle');
+      expect(await hum(page)).toMatchObject({ count: 1, seat: 'mascot-slot' });
+      // In the markup Hum comes after the headline, so it cannot be painted before it.
+      const after = await page.evaluate(
+        () =>
+          !!(
+            document.querySelector('h1')!.compareDocumentPosition(document.querySelector('.hum')!) &
+            Node.DOCUMENT_POSITION_FOLLOWING
+          ),
+      );
+      expect(after).toBe(true);
+      // The headline does not change when the page has loaded.
+      await expect(page.locator('h1')).toHaveText(copy.title);
+    });
+
+    test('paints the headline as its largest first content', async ({ page, browserName }) => {
+      test.skip(browserName !== 'chromium', 'the budget is measured in Chromium');
+      await page.addInitScript(() => {
+        const w = window as unknown as { lcp: string };
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries())
+            w.lcp = (entry as unknown as { element?: Element }).element?.tagName ?? '';
+        }).observe({ type: 'largest-contentful-paint', buffered: true });
+      });
+      await page.goto(`/${locale}/`);
+      await page.waitForLoadState('networkidle');
+      expect(await page.evaluate(() => (window as unknown as { lcp: string }).lcp)).toBe('H1');
+    });
+
+    test('takes Hum to the band, to the corner and back', async ({ page }) => {
+      await page.goto(`/${locale}/`);
+      await page.waitForLoadState('networkidle');
+      for (const [target, seat] of [
+        ['.sb-slot', 'band-seat'],
+        ['#privacy', 'corner-seat'],
+        ['#top h1', 'mascot-slot'],
+      ] as const) {
+        await toTop(page, target);
+        await expect.poll(() => hum(page), target).toEqual({ count: 1, seat, air: false });
+      }
+    });
+
+    test('has Hum listen and think along with the story in the hero', async ({ page }) => {
+      await page.addInitScript(() => {
+        const w = window as unknown as { poses: string[] };
+        w.poses = [];
+        new MutationObserver((records) => {
+          for (const { target } of records) {
+            const node = target as Element;
+            if (node.matches('#mascot-slot .mx-hum'))
+              w.poses.push(node.getAttribute('data-state')!);
+          }
+        }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-state'] });
+      });
+      await page.goto(`/${locale}/`);
+      // The story starts when its window is on screen: on a small phone that takes a scroll.
+      // The demo replaces the server's markup once it has loaded, so wait for that before scrolling to it.
+      await page.waitForLoadState('networkidle');
+      await page.evaluate(() =>
+        document.querySelector('[data-demo="hero"]')?.scrollIntoView({ block: 'center' }),
+      );
+      await expect
+        .poll(() => page.evaluate(() => (window as unknown as { poses: string[] }).poses), {
+          timeout: 30_000,
+        })
+        .toEqual(expect.arrayContaining(['listening', 'thinking', 'acting']));
+    });
+
+    test('shows eight questions, and only those in its structured data', async ({ page }) => {
+      const answers = answersFor(locale, copy.faq);
+      expect(answers).toHaveLength(8);
+      await page.goto(`/${locale}/`);
+      const shown = await page
+        .locator('#faq details')
+        .evaluateAll((nodes) =>
+          nodes.map((node) => [
+            node.querySelector('summary')!.textContent,
+            node.querySelector('p')!.textContent,
+          ]),
+        );
+      expect(shown).toEqual(answers.map(({ question, answer }) => [question, answer]));
+
+      const json = await page.locator('script[type="application/ld+json"]').textContent();
+      const graph = JSON.parse(json!)['@graph'] as { '@type': string; mainEntity?: unknown }[];
+      expect(graph.map((node) => node['@type'])).toEqual(
+        expect.arrayContaining([
+          'Organization',
+          'WebSite',
+          'SoftwareApplication',
+          'BreadcrumbList',
+        ]),
+      );
+      type Question = { name: string; acceptedAnswer: { text: string } };
+      const faq = graph.find((node) => node['@type'] === 'FAQPage')?.mainEntity as
+        Question[] | undefined;
+      const verification = await getClaimEvidence();
+      expect((faq ?? []).map(({ name, acceptedAnswer }) => [name, acceptedAnswer.text])).toEqual(
+        answers
+          .filter((answer) => answerAllowed(answer, verification))
+          .map(({ question, answer }) => [question, answer]),
+      );
+    });
+
+    test('has no Beta label on a download, and no upload counter', async ({ page }) => {
+      await page.goto(`/${locale}/`);
+      const downloads = page.locator('a[href$=".dmg"]');
+      // The header, the hero and the last section; the header has one more in its phone menu.
+      expect(await downloads.count()).toBeGreaterThanOrEqual(3);
+      for (const link of await downloads.all())
+        expect(await link.textContent()).not.toMatch(/beta/i);
+      const text = await page.locator('main').textContent();
+      expect(text).not.toMatch(locale === 'en' ? /\b0 uploads\b/i : /\b0 wysyłek\b/i);
+    });
+
+    for (const colorScheme of ['dark', 'light'] as const) {
+      test(`has no axe violations with a ${colorScheme} system (WCAG 2.2 AA)`, async ({ page }) => {
+        test.setTimeout(90_000);
+        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+        await page.goto(`/${locale}/`);
+        await scrollThrough(page);
+        await page.waitForLoadState('networkidle');
+        const results = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          results.violations.map(
+            (v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`,
+          ),
+        ).toEqual([]);
+      });
+    }
+
+    test('has no sideways scroll and no id twice, from 320 to 1440 pixels', async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(isMobile, 'sets its own widths');
+      test.setTimeout(120_000);
+      for (const width of [320, 390, 768, 1024, 1440]) {
+        for (const forcedColors of ['none', 'active'] as const) {
+          await page.setViewportSize({ width, height: 900 });
+          await page.emulateMedia({ forcedColors });
+          await page.goto(`/${locale}/`);
+          await scrollThrough(page);
+          await page.waitForLoadState('networkidle');
+          const found = await page.evaluate(() => ({
+            overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            twice: [...document.querySelectorAll('[id]')]
+              .map((node) => node.id)
+              .filter((id, i, all) => all.indexOf(id) !== i),
+          }));
+          expect(found, `${width}px, forced colours ${forcedColors}`).toEqual({
+            overflow: 0,
+            twice: [],
+          });
+        }
+      }
+    });
+
+    test('moves nothing while it is scrolled through', async ({ page }) => {
+      test.setTimeout(60_000);
+      await page.addInitScript(() => {
+        const w = window as unknown as { shifts: string[] };
+        w.shifts = [];
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            const { value, hadRecentInput, sources } = entry as unknown as {
+              value: number;
+              hadRecentInput: boolean;
+              sources: { node: Element | null }[];
+            };
+            if (!hadRecentInput)
+              w.shifts.push(
+                `${value}: ${sources.map((s) => `${s.node?.nodeName}.${s.node?.className}`).join(', ')}`,
+              );
+          }
+        }).observe({ type: 'layout-shift', buffered: true });
+      });
+      await page.goto(`/${locale}/`);
+      await page.waitForLoadState('networkidle');
+      await scrollThrough(page);
+      await page.waitForLoadState('networkidle');
+      await page.waitForTimeout(1500);
+      expect(await page.evaluate(() => (window as unknown as { shifts: string[] }).shifts)).toEqual(
+        [],
+      );
+    });
+
+    test('runs no animation while motion is paused', async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem('lintel-motion', 'paused'));
+      await page.goto(`/${locale}/`);
+      await expect(page.locator('html')).toHaveAttribute('data-motion', 'paused');
+      await scrollThrough(page);
+      await toTop(page, '#how');
+      await page.waitForLoadState('networkidle');
+      const running = await page.evaluate(() =>
+        document
+          .getAnimations()
+          .filter((animation) => animation.playState === 'running')
+          .map((animation) => (animation as CSSAnimation).animationName ?? 'transition'),
+      );
+      expect(running).toEqual([]);
+    });
+
+    test('never lets Hum cover the control that has the focus', async ({ page, browserName }) => {
+      test.setTimeout(120_000);
+      await page.goto(`/${locale}/`);
+      await page.waitForLoadState('networkidle');
+      // WebKit, like Safari, tabs to form controls only; Option+Tab (Alt+Tab here) goes to links as well.
+      const key = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+      const covered: string[] = [];
+      for (let i = 0; i < 150; i++) {
+        await page.keyboard.press(key);
+        await expect.poll(async () => (await hum(page)).air).toBe(false);
+        const hit = await page.evaluate(() => {
+          const focus = document.activeElement;
+          const sq = document.querySelector('.hum-sq');
+          if (!focus || focus === document.body || !sq || focus.closest('.corner, .hum'))
+            return null;
+          const f = focus.getBoundingClientRect();
+          const h = sq.getBoundingClientRect();
+          return f.width > 0 &&
+            h.left < f.right &&
+            h.right > f.left &&
+            h.top < f.bottom &&
+            h.bottom > f.top
+            ? focus.outerHTML.slice(0, 80)
+            : null;
+        });
+        if (hit) covered.push(hit);
+      }
+      expect(covered).toEqual([]);
+    });
+
+    test('is complete without JavaScript', async ({ browser }) => {
+      const context = await browser.newContext({ javaScriptEnabled: false });
+      const page = await context.newPage();
+      await page.goto(`/${locale}/`);
+      for (const id of SECTIONS.filter((id) => id !== 'band'))
+        await expect(page.locator(`section#${id}`), id).toBeVisible();
+      await expect(page.locator('#faq details')).toHaveCount(8);
+      for (const demo of ['.hero-story', '.dict', '.notes', '.launch'])
+        await expect(page.locator(demo), demo).toBeVisible();
+      await context.close();
+    });
+  });
+}
+
+// Until step 3.8 the legal page has the header of the old design, which links to places on home.
+for (const locale of locales) {
+  test(`every link of the old header leads to a place on /${locale}/`, async ({ page }) => {
+    await page.goto(locale === 'en' ? '/en/legal/' : '/pl/informacje-prawne/');
+    const targets = await page
+      .locator(`header a[href^="/${locale}/#"]`)
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href')!.split('#')[1]!));
+    expect(targets.length).toBeGreaterThan(3);
+    await page.goto(`/${locale}/`);
+    for (const id of targets) await expect(page.locator(`#${id}`), id).toHaveCount(1);
+  });
+}

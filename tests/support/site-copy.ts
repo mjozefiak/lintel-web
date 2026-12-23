@@ -4,6 +4,7 @@ import { catalogBadges as enBadges } from '@/content/en';
 import type { EvidenceContext } from '@/content/evidence';
 import { descriptions, shellText } from '@/content/nav';
 import { pagesOf, pathFor } from '@/content/pages';
+import { isV7 } from '@/lib/design';
 import { catalogBadges as plBadges } from '@/content/pl';
 import { catalogNameMatcher } from '@/lib/discovery-names';
 import { locales, type Locale } from '@/lib/i18n';
@@ -74,7 +75,8 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
   // stand alone, as in a demo, needs an entry with its exact text and a reason in `ignoreWords`.
   const newPages = new Set(
     pagesOf('v7')
-      .filter((page) => !page.legacy)
+      // Home is in both looks (`legacy`), and a v7 build renders its new one (step 2.7).
+      .filter((page) => !page.legacy || (isV7 && page.id === 'home'))
       .flatMap(({ id }) => locales.map((lang) => `${pathFor(lang, id).slice(1)}index.html`)),
   );
   return (html: string, file: string, locale: Locale) => {

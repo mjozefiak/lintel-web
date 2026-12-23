@@ -12,10 +12,11 @@ for (const locale of ['en', 'pl'] as const) {
     test('links to the other language with a real anchor', async ({ page }) => {
       await page.goto(`/${locale}/`);
       const other = locale === 'en' ? 'pl' : 'en';
-      const link = page.locator(`a[href="/${other}/"]`).first();
+      // v7 has the link in the bar, in the closed phone menu and in the footer: take one that is shown.
+      const link = page.locator(`a[href="/${other}/"]`).filter({ visible: true }).first();
       await expect(link).toBeVisible();
-      // WCAG 2.5.3 Label in Name: the visible text ("PL" or "EN") must be part of the accessible name.
-      await expect(link).toHaveAccessibleName(new RegExp(`^${other.toUpperCase()}`));
+      // WCAG 2.5.3 Label in Name: the visible text ("PL", or "EN | PL" in v7) is part of the accessible name.
+      await expect(link).toHaveAccessibleName(new RegExp(`(^|\\s)${other.toUpperCase()}\\b`));
     });
 
     test('every form field has a name or an id (Chrome form-field issue)', async ({ page }) => {
@@ -109,11 +110,22 @@ async function staysFirstParty(page: Page, path: string, baseURL: string | undef
   await page.waitForLoadState('networkidle');
   expect(external).toEqual([]);
   // Next injects <next-route-announcer style="position:absolute"> at runtime (framework, set through the
-  // CSSOM, allowed by `style-src 'self'`, see ADR 0001). Page content must have none.
-  const inline = await page.evaluate(
-    () => document.querySelectorAll('[style]:not(next-route-announcer)').length,
+  // CSSOM, allowed by `style-src 'self'`, see ADR 0001). The other exception is the four custom properties
+  // that Hum's engine sets on its drawing (ADR 0008). Page content must have no other.
+  const inline = await page.evaluate(() =>
+    [...document.querySelectorAll('[style]:not(next-route-announcer)')]
+      .filter(
+        (node) =>
+          !(
+            node.matches('.hum svg.mx-hum') &&
+            [...(node as SVGElement).style].every((name) =>
+              ['--amp', '--bd', '--lx', '--ly'].includes(name),
+            )
+          ),
+      )
+      .map((node) => node.outerHTML.slice(0, 120)),
   );
-  expect(inline).toBe(0);
+  expect(inline).toEqual([]);
 }
 
 test.describe('/en/', () => {

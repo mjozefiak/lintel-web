@@ -72,7 +72,8 @@ test.describe('built output', () => {
       const otherLocale = locale === 'en' ? 'pl' : 'en';
       const language = [...html.matchAll(/<a\b[^>]*\bhrefLang="([^"]+)"[^>]*>/g)];
       // An old page has one; a v7 page has one in the bar, in the phone menu and in the footer.
-      const isNew = newPages.some((page) => page[locale] === url);
+      // Home is in both looks, and a v7 build has the new one (step 2.7).
+      const isNew = newPages.some((page) => page[locale] === url) || (v7 && url === `/${locale}/`);
       expect(language, url).toHaveLength(isNew ? 3 : 1);
       for (const [link, lang] of language) {
         expect(lang, url).toBe(otherLocale);
@@ -136,8 +137,11 @@ test.describe('built output', () => {
       else if (newPages.some(({ en, pl }) => page === en || page === pl))
         // FAQPage only with a verified answer, which a build without the release data does not have.
         expect([['BreadcrumbList'], ['BreadcrumbList', 'FAQPage']]).toContainEqual(types);
-      else
-        expect(types).toEqual(['Organization', 'WebSite', 'SoftwareApplication', 'BreadcrumbList']);
+      else {
+        const home = ['Organization', 'WebSite', 'SoftwareApplication', 'BreadcrumbList'];
+        // FAQPage only with a verified answer, which a build without the release data does not have.
+        expect([home, [...home.slice(0, 3), 'FAQPage', 'BreadcrumbList']]).toContainEqual(types);
+      }
     }
   });
 
@@ -226,14 +230,14 @@ test.describe('built output', () => {
 
   test("links no other template's stylesheet", () => {
     // The stylesheets of the old pages, each with a rule that only it has.
-    const marker = { home: '.nw .lights', legal: '.legal .lead' };
+    const marker = { home: v7 ? '.home-stage' : '.nw .lights', legal: '.legal .lead' };
     const css = (page: string) =>
       [...read(page).matchAll(/href="(\/_next\/static\/[^"]+\.css)"/g)]
         .map((m) => readFileSync(join(out, m[1] ?? ''), 'utf8'))
         .join('\n');
     for (const locale of ['en', 'pl'] as const) {
       expect(css(`/${locale}/`)).toContain(marker.home);
-      // both old pages share app/globals.css, which holds the legal rules; only home has the demos
+      // the old pages share app/globals.css, which holds the legal rules; only home has the demos
       expect(css(legal[locale])).toContain(marker.legal);
       expect(css(legal[locale])).not.toContain(marker.home);
     }
