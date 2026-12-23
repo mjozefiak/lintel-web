@@ -135,10 +135,10 @@ export const catalog: readonly CatalogProduct[] = [
   product('Claude', 'writer-claude', 'acc', 'native', 1, {
     forms: ['Claude’a', 'Claude’em', 'Claudzie'],
     logo: ['claude', 'logo-claude'],
-    ...namesCompany('Anthropic', {
-      en: 'Through your own Claude account in the signed-in claude CLI, or with an Anthropic API key.',
-      pl: 'Przez własne konto Claude w zalogowanym programie claude albo z kluczem API Anthropic.',
-    }),
+    description: {
+      en: 'Through your own Claude account in the signed-in claude CLI.',
+      pl: 'Przez własne konto Claude w zalogowanym programie claude.',
+    },
   }),
   product('ChatGPT', 'writer-chatgpt', 'acc', 'native', 1, {
     ...ABSENT,

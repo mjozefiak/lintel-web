@@ -44,8 +44,7 @@ export const models = {
       'writer-llama-cpp': 'Built in. Downloads and runs on this Mac.',
       'writer-ollama': 'The local models you already run.',
       'writer-lm-studio': 'The models you keep in LM Studio.',
-      'writer-claude':
-        'Through your own Claude account in the signed-in claude CLI, or with an Anthropic API key.',
+      'writer-claude': 'Through your own Claude account in the signed-in claude CLI.',
       'writer-chatgpt': 'With an OpenAI API key, or a ChatGPT Plus or Pro plan.',
       'writer-openrouter':
         'With your own API key. It passes the text on to the chosen model’s company.',

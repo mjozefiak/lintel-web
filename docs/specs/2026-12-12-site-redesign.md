@@ -624,7 +624,7 @@ The ids are the ones the copy deck uses (`docs/redesign/copy/home.en.md`), with 
 
 The catalog keeps the prototype's fields (logo, description, group). The texts are the copy deck's, except where the app scope shows that they are wrong. **Step 0.7 settles the model texts, because it is the first to publish them in code**, and updates both decks:
 
-- **Claude.** “Through your own Claude account” uses the existing signed-in `claude` CLI installed by the user. An Anthropic API key is also supported in stage 1. Launch has no Anthropic approval dependency (Q7).
+- **Claude.** “Through your own Claude account” uses the existing signed-in `claude` CLI installed by the user. An Anthropic API key is also supported in stage 1, but the card does not name it (2026-12-23): the app has no field for a key yet. Launch has no Anthropic approval dependency (Q7).
 - **ChatGPT, Gemini, Groq, OpenRouter, Mistral and Grok** (owner decision 2026-12-23). The app will have a ready entry for each, so all six are `native`: ChatGPT with an OpenAI API key or a ChatGPT Plus or Pro plan, the others with the user’s API key. Until a release has them they carry the “Coming” badge.
 - **Group title.** "Your account or API key", „Twoje konto lub klucz API”. This is the default of Q4; the owner can change it.
 - **Also to revise:** `faq.models.a` lists Google Gemini under "Through your own account", and `models.where.cloud` says the transcript goes "through your own account".

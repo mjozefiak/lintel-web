@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -27,6 +28,16 @@ describe('the model picker', () => {
         .map(({ id }) => id),
     );
     expect(new Set(Object.values(to)).size).toBe(Object.keys(to).length);
+  });
+
+  // A choice without its selector would show an empty line in the window: the styles drive the picture.
+  it('has a style rule that shows the texts of each choice', () => {
+    const css = readFileSync('styles/demo-models.css', 'utf8');
+    for (const product of modelProducts) {
+      const pick = pickOf(product)!;
+      if (pick === 'writer-llama-cpp') continue;
+      expect(css, pick).toContain(`input[data-pick='${pick}']:checked`);
+    }
   });
 
   it.each(locales)('says about a model what the catalogue says (%s)', (locale) => {

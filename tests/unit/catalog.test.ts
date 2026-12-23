@@ -27,6 +27,8 @@ import { answerBlocks, pageCopy } from '@/content/copy';
 import { integrations as integrationsEn } from '@/content/en/integrations';
 import { catalogBadges as enBadges, en } from '@/content/en';
 import { findRouteFact, routeFacts } from '@/content/facts';
+import { models as modelsEn } from '@/content/en/models';
+import { models as modelsPl } from '@/content/pl/models';
 import { descriptions } from '@/content/nav';
 import { catalogBadges as plBadges, pl } from '@/content/pl';
 import { integrations as integrationsPl } from '@/content/pl/integrations';
@@ -725,23 +727,20 @@ describe('Models page', () => {
     },
   );
 
-  it('names Anthropic and OpenAI in the two approved descriptions and nowhere else', () => {
+  it('names OpenAI in the approved texts about ChatGPT and nowhere else', () => {
     const match = catalogNameMatcher(catalog, () => true);
-    for (const [id, company] of [
-      ['writer-claude', 'Anthropic'],
-      ['writer-chatgpt', 'OpenAI'],
-    ] as const) {
-      const { en: english, pl: polish } = catalog.find(
-        (product) => product.id === id,
-      )!.description!;
-      for (const sentence of [english, polish]) {
-        expect(sentence).toContain(company);
-        expect(match(sentence), sentence).toEqual([]);
-        // The same words in another sentence, a changed sentence and a second mention are all flagged.
-        expect(match(`${sentence} ${company}.`), sentence).toEqual([company]);
-        expect(match(sentence.replace('API', 'api-key')), sentence).toEqual([company]);
-      }
+    const chatgpt = catalog.find(({ id }) => id === 'writer-chatgpt')!;
+    const { en: english, pl: polish } = chatgpt.description!;
+    // The card, and the sentence of the settings picture that says who gets the transcript.
+    const picture = [modelsEn, modelsPl].map((copy) => copy.demo.where.to['writer-chatgpt']);
+    for (const sentence of [english, polish, ...picture]) {
+      expect(sentence).toContain('OpenAI');
+      expect(match(sentence), sentence).toEqual([]);
+      // The same words in another sentence, a changed sentence and a second mention are all flagged.
+      expect(match(`${sentence} OpenAI.`), sentence).toEqual(['OpenAI']);
+      expect(match(sentence.replace('API', 'api-key')), sentence).toEqual(['OpenAI']);
     }
+    // Since 2026-12-23 no card names Anthropic: a key field of its own is not in the app.
     expect(match('Bring an Anthropic or OpenAI key.').sort()).toEqual(['Anthropic', 'OpenAI']);
     expect(match('Z kluczem API Anthropic.')).toEqual(['Anthropic']);
   });
@@ -756,7 +755,8 @@ describe('Models page', () => {
         audit(`<body><main>${html}</main></body>`, file, locale).filter((issue) =>
           /Anthropic|OpenAI/.test(issue.split(' in "')[0]!),
         );
-      expect(demo).toMatch(/Anthropic[^]*OpenAI/);
+      expect(demo).toContain('OpenAI');
+      expect(demo).not.toContain('Anthropic');
       expect(companies(demo)).toEqual([]);
       expect(companies(`${demo}<p>Anthropic</p>`)).not.toEqual([]);
       expect(companies(`${demo}<p>OpenAI API.</p>`)).not.toEqual([]);
