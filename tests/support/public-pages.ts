@@ -95,6 +95,13 @@ const table: readonly PublicPage[] = [
     built: true,
   },
   {
+    page: 'vs-granola',
+    en: '/en/vs/granola/',
+    pl: '/pl/porownania/granola/',
+    legacy: false,
+    built: true,
+  },
+  {
     page: 'legal',
     en: '/en/legal/',
     pl: '/pl/informacje-prawne/',

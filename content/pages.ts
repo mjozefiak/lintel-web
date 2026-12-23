@@ -116,7 +116,7 @@ const registry = [
     template: 'vs',
     path: { en: 'vs/granola', pl: 'porownania/granola' },
     label: { en: 'Lintel vs Granola', pl: 'Lintel vs Granola' },
-    published: false,
+    published: true,
   },
   {
     id: 'vs-otter',

@@ -78,11 +78,12 @@ const shell = /<(header|footer) class="(?:nav|foot)"[^]*?<\/\1>/g;
 // in the header and the footer, and the "Compare" section of a page.
 const compareSection = /<section class="band" data-section="compare"[^]*?<\/section>/g;
 
-function comparisons() {
+export function comparisons() {
   const registered = pagesOf('v7').filter(
     ({ template, published }) => published && (template === 'vs' || template === 'vs-hub'),
   );
   return {
+    pages: registered,
     files: new Set(
       registered.flatMap(({ id }) => locales.map((l) => `${pathFor(l, id).slice(1)}index.html`)),
     ),
