@@ -1,7 +1,8 @@
 // Who has what: Lintel and each other app, row by row, for the comparison pages. Owner decision of
 // 2026-12-23: four big differences on top, then one table with the rest of the rows. What another app does
-// comes from its own pages, with the day they were read (as in `content/competitors.ts`).
-// Imports by path and erasable types only: `scripts/launch-gate.mjs --freshness` reads this file with plain Node.
+// comes from its own pages, with the day they were read (as in `content/competitors.ts`). Imports by file
+// name and erasable types only, so the freshness check (`scripts/launch-gate.mjs --freshness`) reads this
+// file with plain Node.
 // @ts-expect-error TS5097: The plain Node launch gate resolves this TypeScript file by extension.
 import { claims } from './claims.ts';
 import type { CompetitorId } from './competitors';
@@ -162,7 +163,7 @@ export const matrix: readonly MatrixGroup[] = [
   },
   {
     id: 'devices',
-    title: t('Devices and teams', 'Urządzenia i zespół'),
+    title: t('Devices and teamwork', 'Urządzenia i zespół'),
     rows: [
       {
         id: 'windows',

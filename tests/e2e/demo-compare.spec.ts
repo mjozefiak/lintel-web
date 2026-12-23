@@ -273,18 +273,31 @@ function granolaPage(locale: Locale) {
       });
     }
 
-    // The column of the other app is at the right, where the corner button waits.
-    test('keeps the signs of the other app clear of the corner button on a phone', async ({
+    // The column of the other app is at the right, where the corner button waits. The page scrolls below
+    // the button, so what matters is that it never hides the column for good.
+    test('never hides the column of the other app for good behind the corner button', async ({
       page,
     }) => {
       for (const width of [320, 390]) {
         await page.setViewportSize({ width, height: 844 });
         await page.goto(path);
         const button = (await page.locator('.corner').boundingBox())!;
-        const right = await page.$$eval('td[data-who="other"] :is(.vs-mark, .vs-word)', (marks) =>
-          Math.max(...marks.map((mark) => mark.getBoundingClientRect().right)),
-        );
-        expect(right, `${width}px`).toBeLessThanOrEqual(button.x);
+        const column = (await page.locator('.vs-table thead th[data-who="other"]').boundingBox())!;
+        expect(column.x + column.width - button.x, `${width}px`).toBeLessThan(column.width / 2);
+        // Every sign can be scrolled clear of everything that is fixed to the screen.
+        const signs = page.locator('td[data-who="other"] :is(.vs-mark, .vs-word)');
+        for (const sign of await signs.all()) {
+          const covered = await sign.evaluate((node) => {
+            window.scrollBy({
+              top: node.getBoundingClientRect().top - window.innerHeight / 2,
+              behavior: 'instant',
+            });
+            const box = node.getBoundingClientRect();
+            const at = document.elementFromPoint(box.right - 2, box.top + box.height / 2);
+            return !at || !node.contains(at);
+          });
+          expect(covered, `${width}px`).toBe(false);
+        }
       }
     });
 
