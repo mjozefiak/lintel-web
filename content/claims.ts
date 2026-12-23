@@ -504,6 +504,7 @@ export const productClaims: readonly Claim[] = [
       'pages.meeting-actions.demo.calTitle',
       'pages.meeting-actions.demo.jiraTitle',
       'pages.meeting-actions.demo.caption',
+      'pages.models.followUps',
     ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P1 and P2',
     status: 'shipped-at-launch',

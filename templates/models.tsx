@@ -21,6 +21,7 @@ import { catalogBadge, catalogClaim, routes } from '@/content/catalog';
 import { answersFor, sharedCopy } from '@/content/copy';
 import { catalogBadges as enBadges } from '@/content/en';
 import { models as en } from '@/content/en/models';
+import { getFact } from '@/content/facts';
 import { pageById, type PageId } from '@/content/pages';
 import { catalogBadges as plBadges } from '@/content/pl';
 import { models as pl } from '@/content/pl/models';
@@ -81,6 +82,7 @@ async function ModelsPage({ locale }: { locale: Locale }) {
     own: copy.demo.where.own,
   };
   const routeText: Readonly<Record<string, string>> = copy.routes;
+  const memory = getFact('local-follow-up-memory');
   return (
     <>
       <JsonLd
@@ -110,6 +112,9 @@ async function ModelsPage({ locale }: { locale: Locale }) {
           <div className="wrap stack models-picker">
             <SectionHead id="h-models" title={copy.browse} />
             <Models locale={locale} />
+            <p className="models-note">
+              {copy.followUps.replace('{memory}', `${memory.value} ${memory.unit}`)}
+            </p>
           </div>
         </section>
 

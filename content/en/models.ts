@@ -22,6 +22,8 @@ export const models = {
     endpoint: 'Through the service’s URL.',
     coming: 'On the list of planned options.',
   },
+  /** Under the picker, on this page only. `{memory}` is the fact `local-follow-up-memory`. */
+  followUps: 'Local follow-ups require {memory} of memory.',
   /** What a cloud account or key receives. The other two groups repeat the lines of the picture. */
   leavesCloud: 'A cloud model, if you choose one, gets the text, never the audio.',
   faq: [

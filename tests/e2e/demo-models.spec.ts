@@ -4,6 +4,7 @@ import { catalog, catalogBadge, catalogClaim } from '../../content/catalog';
 import { answersFor } from '../../content/copy';
 import { catalogBadges as enBadges } from '../../content/en';
 import { models as en } from '../../content/en/models';
+import { getFact } from '../../content/facts';
 import { catalogBadges as plBadges } from '../../content/pl';
 import { models as pl } from '../../content/pl/models';
 import { locales } from '../../lib/i18n';
@@ -116,6 +117,21 @@ for (const locale of locales) {
         badges[locale].endpoint,
         badges[locale].coming,
       ]);
+    });
+
+    test('says under the list how much memory local follow-ups need, outside the demo', async ({
+      page,
+    }) => {
+      await page.goto(path);
+      const { value, unit } = getFact('local-follow-up-memory');
+      const note = page.locator('[data-section="demo"] .models-note');
+      await expect(note).toHaveText(copy.followUps.replace('{memory}', `${value} ${unit}`));
+      await expect(note).toBeVisible();
+      // Home shows the demo too, so the line is not part of it.
+      await expect(demo(page).locator('.models-note')).toHaveCount(0);
+      const list = await demo(page).locator('.models-list').boundingBox();
+      const box = await note.boundingBox();
+      expect(box!.y).toBeGreaterThanOrEqual(list!.y + list!.height);
     });
 
     test('keeps the coming names out of the structured data and llms.txt', async ({

@@ -21,6 +21,7 @@ export const models: ModelsCopy = {
     endpoint: 'Przez adres usługi.',
     coming: 'Na liście planowanych pozycji.',
   },
+  followUps: 'Lokalne akcje po spotkaniu wymagają {memory} pamięci.',
   leavesCloud: 'Model w chmurze, jeśli go wybierzesz, dostanie tekst, nigdy dźwięk.',
   faq: [
     'models-choose',

@@ -53,8 +53,10 @@ describe('the model picker', () => {
     const page = copy[locale];
     const text = [...strings(page), ...strings(answersFor(locale, page.faq))].join(' ');
     const { value, unit } = getFact('local-follow-up-memory');
+    // The line under the picker takes the number from the fact, as the template fills it in.
+    const filled = text.replace('{memory}', `${value} ${unit}`);
     if (/follow-up|dalsz\p{L}* krok|akcj\p{L}* po spotkaniu/iu.test(text))
-      expect(text).toContain(`${value} ${unit}`);
-    for (const [, memory] of text.matchAll(/(\d+)\s*GB/g)) expect(memory).toBe(value);
+      expect(filled).toContain(`${value} ${unit}`);
+    for (const [, memory] of filled.matchAll(/(\d+)\s*GB/g)) expect(memory).toBe(value);
   });
 });

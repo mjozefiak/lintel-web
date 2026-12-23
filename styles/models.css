@@ -6,6 +6,12 @@
 .models-picker .section-head h2 {
   text-wrap: balance;
 }
+/* What local follow-ups need, under the list of models. */
+.models-note {
+  color: var(--text-secondary);
+  font-size: var(--typography-style-callout-font-size);
+  line-height: var(--typography-style-callout-line-height);
+}
 /* The legend of the badges: each badge stands alone, without a name. */
 .models-badges .catalog-item {
   justify-self: start;

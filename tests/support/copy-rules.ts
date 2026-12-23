@@ -120,6 +120,7 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'December',
   ),
   ...ordinary('Megabyte unit in the approved launcher measurement.', 'MB'),
+  ...ordinary('Gigabyte unit in the memory line of the Models page.', 'GB'),
   ...ordinary('Checksum name in the release line, shown when the release has one.', 'SHA'),
   ...ordinary('Technical abbreviation in approved models and integrations copy.', 'API', 'URL'),
   ...ordinary('macOS file-system events API named in the approved launcher copy.', 'FSEvents'),
