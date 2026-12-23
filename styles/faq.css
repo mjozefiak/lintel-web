@@ -1,0 +1,21 @@
+/* The FAQ page (templates/faq.tsx): one column of groups, each a card of questions. */
+.faq-top {
+  padding-top: var(--spacing-16);
+}
+.faq-groups section {
+  max-width: var(--size-text-max);
+}
+.faq-groups section + section {
+  margin-top: var(--spacing-12);
+}
+.faq-groups h2 {
+  margin-bottom: var(--spacing-5);
+}
+@media (max-width: 639px) {
+  .faq-top {
+    padding-top: var(--spacing-12);
+  }
+  .faq-groups section + section {
+    margin-top: var(--spacing-8);
+  }
+}

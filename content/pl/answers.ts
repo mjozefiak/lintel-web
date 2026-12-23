@@ -216,4 +216,47 @@ export const download: readonly Answer[] = [
  * Answers that only the FAQ page shows.
  * ------------------------------------------------------------------
  */
-export const faqOnly: readonly Answer[] = [];
+export const faqOnly: readonly Answer[] = [
+  {
+    id: 'faq-macos',
+    question: 'Jakiej wersji macOS potrzebuję?',
+    answer: 'macOS 26 lub nowszej.',
+    faq: true,
+    claims: ['requirements-system'],
+  },
+  {
+    id: 'faq-platforms',
+    question: 'Czy Lintel działa na Macu z Intelem, w Windows albo na iPhonie?',
+    answer: 'Nie. Komputery Mac z Intelem, Windows i iPhone nie są obsługiwane.',
+    faq: true,
+    claims: ['requirements', 'requirements-processor'],
+  },
+  {
+    id: 'faq-consent',
+    question: 'Czy uprzedzać o nagrywaniu?',
+    answer: 'Tak. Uprzedź rozmówców. Lintel Ci o tym przypomni.',
+    faq: true,
+    claims: ['consent-reminder'],
+  },
+  {
+    id: 'faq-length',
+    question: 'Jak długie może być nagranie?',
+    answer: 'Do 3 godzin. Potem kończy się samo.',
+    faq: true,
+    claims: ['record'],
+  },
+  {
+    id: 'faq-audio',
+    question: 'Czy dźwięk ze spotkań jest przechowywany?',
+    answer: 'Domyślnie nie. Po transkrypcji znika.',
+    faq: true,
+    claims: ['record-audio-deleted'],
+  },
+  {
+    id: 'faq-retention',
+    question: 'Jak długo są przechowywane spotkania?',
+    answer: 'Domyślnie 90 dni. Zmienisz to w Ustawieniach.',
+    faq: true,
+    claims: ['notes-retention'],
+  },
+];

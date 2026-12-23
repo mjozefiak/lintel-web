@@ -278,6 +278,10 @@ const labelGroups = [
     ],
   },
   {
+    reason: 'This text introduces the FAQ page or heads one of its groups of questions.',
+    paths: ['pages.faq.lead', 'pages.faq.groups.*'],
+  },
+  {
     reason: 'This badge names how Lintel supports a catalogue product.',
     paths: ['catalogBadges.*'],
   },

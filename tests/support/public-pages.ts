@@ -81,6 +81,13 @@ const table: readonly PublicPage[] = [
     built: true,
   },
   {
+    page: 'faq',
+    en: '/en/faq/',
+    pl: '/pl/pytania/',
+    legacy: false,
+    built: true,
+  },
+  {
     page: 'legal',
     en: '/en/legal/',
     pl: '/pl/informacje-prawne/',

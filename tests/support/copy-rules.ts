@@ -848,6 +848,26 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     // The title of the menu column of the Docs and FAQ pages.
     'Pomoc',
   ),
+  ...ordinary(
+    'FAQ page and its own questions: sentence starts, the group titles and the computers it does not support.',
+    'Price',
+    'Macs',
+    'Answers',
+    'Short',
+    'Which',
+    'Intel',
+    'Windows',
+    'Should',
+    'Odpowiedzi',
+    'Krótko',
+    'Cena',
+    'Komputery',
+    'Jakiej',
+    'Intelem',
+    'Zmienisz',
+    // The approved menu line of this page, shown in the header once it is published.
+    'Krótkie',
+  ),
 ];
 // Polish nouns by stem; the endings are those of the cases.
 const ordinaryStems: readonly { stem: string; reason: string }[] = [

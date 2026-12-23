@@ -255,7 +255,7 @@ const registry = [
     template: 'faq',
     path: { en: 'faq', pl: 'pytania' },
     label: { en: 'FAQ', pl: 'Pytania i odpowiedzi' },
-    published: false,
+    published: true,
   },
   {
     id: 'privacy',

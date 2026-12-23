@@ -23,7 +23,12 @@ export type Fact = {
 export const facts = [
   {
     id: 'meeting-length',
-    keys: ['stats.0.label', 'stats.0.caption', 'pages.docs.sections.record.notes.1.text'],
+    keys: [
+      'stats.0.label',
+      'stats.0.caption',
+      'pages.docs.sections.record.notes.1.text',
+      'answers.faqOnly.3',
+    ],
     value: '3',
     unit: 'h',
     source:
@@ -45,6 +50,7 @@ export const facts = [
       'stats.2.unit',
       'demos.ui.keptValue',
       'pages.docs.sections.data.rows.2.text',
+      'answers.faqOnly.5',
     ],
     value: '90',
     source: 'app repo .ai/specs/2026-11-03-meeting-notes.md, Q12 (default retention 90 days)',
