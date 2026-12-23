@@ -109,7 +109,9 @@ for (const locale of locales) {
         const w = window as unknown as { lcp: string };
         new PerformanceObserver((list) => {
           for (const entry of list.getEntries())
-            w.lcp = (entry as unknown as { element?: Element }).element?.tagName ?? '';
+            // Each sentence of the headline is an element of its own inside the h1.
+            w.lcp =
+              (entry as unknown as { element?: Element }).element?.closest('h1')?.tagName ?? '';
         }).observe({ type: 'largest-contentful-paint', buffered: true });
       });
       await page.goto(`/${locale}/`);
