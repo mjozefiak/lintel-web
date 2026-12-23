@@ -50,6 +50,18 @@ test.describe('the document the server sends', () => {
     // The head script is the only one that names the storage key.
     expect(html).not.toContain('lintel-theme');
   });
+
+  // Next gathers the stylesheets of every module the 404 page imports, a branch that never runs included.
+  test('the 404 page carries the stylesheet of the old look and no other', async ({ page }) => {
+    const html = await (await page.request.get('/missing/')).text();
+    const sheets = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(
+      ([, at]) => at!,
+    );
+    expect(sheets).toHaveLength(1);
+    const css = await (await page.request.get(sheets[0]!)).text();
+    expect(css).toContain('.legal .lead');
+    expect(css).not.toContain('.nf-other');
+  });
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {
