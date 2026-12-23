@@ -1,2 +1,88 @@
-/** Empty until its page step fills it. The shape is `FeatureCopy` in `content/copy.ts`. */
-export const meetingActions = {} as const;
+import type { FeatureCopy } from '../copy';
+
+/**
+ * The page texts are the rows of the approved copy table; `demo` holds the hero story of the v7 copy
+ * deck (`hero.demo.*`), which home shows too. The quotes of the invite and the ticket card are the
+ * lines of the transcript, so every card shows the sentence it came from (U10).
+ */
+export const meetingActions = {
+  meta: {
+    title: 'Meeting Actions | Lintel',
+    description: 'See sample follow-up cards for an email, a calendar invite, and a ticket.',
+  },
+  title: 'Meeting actions',
+  answer: 'An email, an invite, a ticket. See what each could look like after a meeting.',
+  steps: [
+    { text: 'Match each card to the line it came from.' },
+    { text: 'Approve a card in the demo.' },
+  ],
+  details: [
+    {
+      title: 'What’s on a sample card?',
+      text: 'The email card shows the subject and recipient. The invite card shows what the meeting is about. The ticket card names the bug to fix.',
+    },
+  ],
+  leaves: [
+    'Not by default. A cloud model, if you choose one, gets the transcript with names, never the audio.',
+  ],
+  faq: ['meeting-notes-encrypted', 'meeting-recording-encrypted', 'mac', 'free'],
+  demo: {
+    caption:
+      'A meeting in Lintel: the transcript fills in, the notes are written, and three follow-ups appear as cards (an email, a calendar invite and a Jira ticket), each waiting for a click.',
+    title: 'Harbor sprint planning',
+    statusRecording: 'Recording · 30 min',
+    statusWriting: 'Writing notes…',
+    statusFinding: 'Finding actions…',
+    statusReady: 'Ready · 3 actions',
+    statusDone: 'Done · 3 approved',
+    transcriptLabel: 'Transcript',
+    people: 'You, Ola, Piotr, Kasia',
+    speakerYou: 'You',
+    speakerOla: 'Ola',
+    speakerPiotr: 'Piotr',
+    line1Time: '10:04',
+    line1: 'The Harbor beta still has two open crash reports.',
+    line2Time: '10:06',
+    line2: 'Then we freeze the release on Friday.',
+    line3Time: '10:07',
+    line3: 'I’ll fix the two crash reports by Thursday.',
+    line4Time: '10:13',
+    line4: 'I’ll book the design review for the export.',
+    line5Time: '10:15',
+    line5: 'I’ll send the freeze notice to support today.',
+    actionsLabel: 'Actions',
+    countListening: 'Listening',
+    countWriting: 'Writing notes',
+    countFinding: 'Finding actions',
+    countReview: '{n} to review',
+    countAll: 'All approved',
+    mailTitle: 'Send the freeze notice to support',
+    mailWho: 'You:',
+    mailQuote: '“I’ll send the freeze notice to support today.”',
+    mailApprove: 'Send',
+    mailDone: 'Sent',
+    calTitle: 'Book the design review for the export',
+    calMeta: 'Google Calendar · Piotr, Kasia · Wed 14:00',
+    calWho: 'Piotr:',
+    calQuote: '“I’ll book the design review for the export.”',
+    calApprove: 'Add',
+    calDone: 'Added',
+    jiraTitle: 'Fix the two crash reports',
+    jiraMeta: 'Jira · HARBOR · Ola · due Thursday',
+    jiraWho: 'Ola:',
+    jiraQuote: '“I’ll fix the two crash reports by Thursday.”',
+    jiraApprove: 'Create',
+    jiraDone: 'Created',
+    chipMail: 'Email',
+    chipCal: 'Invite',
+    chipJira: 'Ticket',
+    trust: 'Nothing is sent, booked or created until you click.',
+    hint: 'Try it: approve a card.',
+    hintSkipped: 'Final state. Press Replay to watch again.',
+    hintLeft: 'Approved. {n} left.',
+    hintDone: 'All three approved. Replay to watch it again.',
+    undo: 'Undo in the demo',
+    skip: 'Skip',
+    replay: 'Replay',
+  },
+} as const satisfies FeatureCopy;

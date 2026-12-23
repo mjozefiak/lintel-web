@@ -57,7 +57,11 @@ describe('the copy modules of the v7 pages', () => {
     const answers = locales.flatMap((locale) => Object.entries(flatten(answerBlocks[locale])));
     for (const [key, value] of [...texts, ...answers]) {
       expect(value.trim(), key).not.toBe('');
-      expect(value, key).not.toMatch(/\bAI\b|!|"|'|\.\.\.|\bBeta\b/);
+      // The sample meeting of step 2.3 is about the beta of a fictional product (copy deck,
+      // `hero.demo.line1`). The rule is about a Beta label for Lintel (owner decision 2026-12-19).
+      const said =
+        key === 'meeting-actions.demo.line1' ? value.replace('Beta Harbora', 'Harbora') : value;
+      expect(said, key).not.toMatch(/\bAI\b|!|"|'|\.\.\.|\bBeta\b/);
       expect(value, key).not.toMatch(/nothing (?:ever )?leaves|nic nie opuszcza/i);
     }
   });
