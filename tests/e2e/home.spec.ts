@@ -105,6 +105,8 @@ for (const locale of locales) {
       const undo = page.locator('.hero-undo').first();
       // The button of the server HTML is hidden and takes no focus; the one of the demo does.
       await expect(undo).toBeVisible({ timeout: 15_000 });
+      // Then it waits to be seen, so the focus itself has to stop it (`onCardFocus`).
+      await page.waitForLoadState('networkidle');
       await undo.focus();
       await expect(undo).toBeInViewport();
       // Longer than the story needs to start and to take the cards away.
