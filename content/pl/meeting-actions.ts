@@ -50,7 +50,7 @@ export const meetingActions = {
     line4: 'Umówię przegląd projektu eksportu.',
     line5Time: '10:15',
     line5: 'Wyślę dziś supportowi informację o zamrożeniu.',
-    actionsLabel: 'Akcje',
+    actionsLabel: 'Dalsze kroki',
     countListening: 'Słucham',
     countWriting: 'Piszę notatki',
     countFinding: 'Szukam dalszych kroków',

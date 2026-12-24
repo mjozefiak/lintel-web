@@ -55,7 +55,7 @@ export const meetingActions = {
     line4: 'I’ll book the design review for the export.',
     line5Time: '10:15',
     line5: 'I’ll send the freeze notice to support today.',
-    actionsLabel: 'Actions',
+    actionsLabel: 'Follow-ups',
     countListening: 'Listening',
     countWriting: 'Writing notes',
     countFinding: 'Finding follow-ups',
