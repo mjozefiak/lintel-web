@@ -71,6 +71,8 @@
 .feature-text > .soon + * {
   margin-top: var(--spacing-6);
 }
+/* The caption of a demo stands right under its window, over the buttons (`demo-caption`, in its view). */
+.demo-caption,
 figure figcaption {
   margin-top: var(--spacing-3);
   color: var(--text-secondary);

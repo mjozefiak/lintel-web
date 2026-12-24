@@ -244,6 +244,9 @@ export function NotesView({
           </div>
         </div>
       </div>
+      <p className="demo-caption" id="cap-meeting-notes">
+        {copy.caption}
+      </p>
       <div className="notes-controls">{controls}</div>
     </div>
   );

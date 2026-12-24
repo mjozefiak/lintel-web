@@ -17,7 +17,6 @@ export function Launcher({ locale }: { locale: Locale }) {
         <LauncherIsland locale={locale} copy={text}>
           <LauncherView copy={text} />
         </LauncherIsland>
-        <figcaption id="cap-launcher">{text.caption}</figcaption>
       </figure>
       <LauncherFacts locale={locale} copy={facts} />
     </div>

@@ -15,7 +15,6 @@ export function Notes({ locale }: { locale: Locale }) {
       <NotesIsland locale={locale} copy={text}>
         <NotesView copy={text} />
       </NotesIsland>
-      <figcaption id="cap-meeting-notes">{text.caption}</figcaption>
     </figure>
   );
 }
