@@ -19,6 +19,7 @@ import { Header } from '@/components/shell/Header';
 import { DownloadButton, LinkButton, MoreLink } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { Faq } from '@/components/ui/Faq';
+import { GroupedRows } from '@/components/ui/GroupedRows';
 import { HeroHum } from '@/components/ui/HeroHum';
 import { ReleaseLine } from '@/components/ui/ReleaseLine';
 import { SectionHead } from '@/components/ui/SectionHead';
@@ -33,9 +34,9 @@ import {
   PeopleIcon,
   TicketIcon,
 } from '@/components/ui/icons';
-import { answersFor, featureCopy, homeCopy, sharedCopy } from '@/content/copy';
-import type { HowChip } from '@/content/en/home';
-import { shellText } from '@/content/nav';
+import { answersFor, compareCopy, featureCopy, homeCopy, sharedCopy } from '@/content/copy';
+import type { HomeComparison, HowChip } from '@/content/en/home';
+import { compareLabel, shellText } from '@/content/nav';
 import { pageById, type PageId } from '@/content/pages';
 import { getMessages, type Locale } from '@/lib/i18n';
 import { homeGraph } from '@/lib/jsonld';
@@ -54,9 +55,13 @@ const NUMBERED = [
   'integrations',
   'privacy',
   'launcher',
+  'compare',
   'faq',
   'download',
 ] as const;
+
+/** The comparisons that home names, in the order of the page. */
+const COMPARISONS: readonly HomeComparison[] = ['vs-granola', 'vs-wispr-flow', 'vs-raycast'];
 
 /** The short facts under each step of "How it works"; the keys of the last step are pictures. */
 const STEP_CHIPS: readonly (readonly (readonly [HowChip, ReactNode])[])[] = [
@@ -124,6 +129,16 @@ async function HomePage({ locale }: { locale: Locale }) {
   const eyebrow = (section: (typeof NUMBERED)[number], name: string) =>
     `${String(NUMBERED.indexOf(section) + 1).padStart(2, '0')} / ${name}`;
   const download = <DownloadButton href={release.dmgUrl} label={shared.download} />;
+  const comparisons = [
+    ...COMPARISONS.filter((id) => pageById(id).published).map((id) => ({
+      title: label(id),
+      hint: copy.compare.rows[id],
+      href: pathFor(locale, id),
+    })),
+    ...(pageById('vs').published
+      ? [{ title: compareCopy[locale].all, href: pathFor(locale, 'vs') }]
+      : []),
+  ];
   const steps = copy.how.steps.map((step, index) => {
     const chips = STEP_CHIPS[index] ?? [];
     const claims = pendingKey(
@@ -349,6 +364,20 @@ async function HomePage({ locale }: { locale: Locale }) {
             <Launcher locale={locale} />
           </div>
         </section>
+
+        {comparisons.length ? (
+          <section className="band" id="compare" data-section="compare" aria-labelledby="h-compare">
+            <div className="wrap home-two">
+              <SectionHead
+                id="h-compare"
+                eyebrow={eyebrow('compare', compareLabel[locale])}
+                title={copy.compare.title}
+                lead={copy.compare.lead}
+              />
+              <GroupedRows labelledBy="h-compare" rows={comparisons} />
+            </div>
+          </section>
+        ) : null}
 
         <section className="band" id="faq" data-section="faq" aria-labelledby="h-faq">
           <div className="wrap home-two">

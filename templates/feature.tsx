@@ -20,6 +20,7 @@ import { Soon, withSoon } from '@/components/ui/Soon';
 import { StepRail } from '@/components/ui/StepRail';
 import { answersFor, featureCopy, sharedCopy, type FeatureId } from '@/content/copy';
 import { getFact } from '@/content/facts';
+import { compareLabel } from '@/content/nav';
 import { pageById, type PageId } from '@/content/pages';
 import { getMessages, type Locale } from '@/lib/i18n';
 import { pageGraph } from '@/lib/jsonld';
@@ -163,7 +164,7 @@ async function FeaturePage({
         {comparisons.length > 0 ? (
           <section className="band" data-section="compare" aria-labelledby="h-compare">
             <div className="wrap stack">
-              <SectionHead id="h-compare" title={label('vs')} />
+              <SectionHead id="h-compare" title={compareLabel[locale]} />
               <GroupedRows
                 labelledBy="h-compare"
                 rows={comparisons.map((id) => ({ title: label(id), href: pathFor(locale, id) }))}

@@ -1067,6 +1067,7 @@ export const productClaims: readonly Claim[] = [
       'pages.compare.matrix.rows.snippets',
       'pages.compare.matrix.rows.linux',
       'pages.compare.matrix.rows.older-macos',
+      'pages.home.compare.lead',
     ],
     source: 'docs/specs/2026-12-12-site-redesign.md, spec step 4.1',
     status: 'unreleased',

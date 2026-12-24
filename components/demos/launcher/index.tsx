@@ -24,4 +24,8 @@ export function Launcher({ locale }: { locale: Locale }) {
   );
 }
 
-export const launcherParts: FeatureParts = { Demo: Launcher, pose: 'idle' };
+export const launcherParts: FeatureParts = {
+  Demo: Launcher,
+  pose: 'idle',
+  compare: ['vs-raycast'],
+};

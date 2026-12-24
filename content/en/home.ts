@@ -17,6 +17,9 @@ export type HowChip =
   | 'approve'
   | 'dismiss';
 
+/** The comparisons that home links to (copy deck, section 15). */
+export type HomeComparison = 'vs-granola' | 'vs-wispr-flow' | 'vs-raycast';
+
 export type HomeCopy = {
   /** Shorter than the description of the old home, which is over 160 characters. */
   meta: Summary;
@@ -40,6 +43,8 @@ export type HomeCopy = {
   privacy: { title: string; items: readonly Titled[]; consent: string };
   launcher: { title: string; link: string };
   questions: { eyebrow: string; title: string };
+  /** The links to three comparisons, each with what it compares, above the link to all of them. */
+  compare: { title: string; lead: string; rows: Record<HomeComparison, string> };
   download: { title: string; text: string };
   /** Ids of the eight answers in `answers.ts`, in the order of the page. */
   faq: readonly string[];
@@ -126,6 +131,15 @@ export const home: HomeCopy = {
   },
   launcher: { title: 'A few keystrokes faster.', link: 'See Launcher' },
   questions: { eyebrow: 'FAQ', title: 'Questions' },
+  compare: {
+    title: 'Compare Lintel',
+    lead: 'Side by side with other apps, with the date each fact was checked.',
+    rows: {
+      'vs-granola': 'Meeting notes and follow-ups',
+      'vs-wispr-flow': 'Dictation',
+      'vs-raycast': 'Launcher',
+    },
+  },
   download: { title: 'Try it in your next meeting', text: 'No account, no sign-up.' },
   faq: [
     'free',

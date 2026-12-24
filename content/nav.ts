@@ -22,6 +22,9 @@ export type Column = { title: Text; items: readonly NavId[] };
 export type MenuGroup = { id: string; label: Text; hub?: PageId; columns: readonly Column[] };
 
 /** The menu panels on desktop and the accordions on a phone. Read it through `visibleMenu`. */
+/** The name of the comparisons, in the menu and above their links on other pages. */
+export const compareLabel: Text = { en: 'Compare', pl: 'Porównania' };
+
 export const menu: readonly MenuGroup[] = [
   {
     id: 'product',
@@ -37,7 +40,7 @@ export const menu: readonly MenuGroup[] = [
   },
   {
     id: 'compare',
-    label: { en: 'Compare', pl: 'Porównania' },
+    label: compareLabel,
     hub: 'vs',
     columns: [
       {

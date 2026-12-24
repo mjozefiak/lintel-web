@@ -82,6 +82,15 @@ export const home: HomeCopy = {
   },
   launcher: { title: 'Kilka klawiszy szybciej.', link: 'Zobacz launcher' },
   questions: { eyebrow: 'Pytania', title: 'Pytania i odpowiedzi' },
+  compare: {
+    title: 'Porównaj Lintela',
+    lead: 'Zestawienie z innymi aplikacjami, z datą sprawdzenia każdego faktu.',
+    rows: {
+      'vs-granola': 'Notatki i akcje po spotkaniu',
+      'vs-wispr-flow': 'Dyktowanie',
+      'vs-raycast': 'Launcher',
+    },
+  },
   download: { title: 'Wypróbuj na następnym spotkaniu', text: 'Bez konta i bez rejestracji.' },
   faq: [
     'free',

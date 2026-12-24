@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { dictationParts } from '@/components/demos/dictation';
+import { meetingActionsParts } from '@/components/demos/hero';
+import { launcherParts } from '@/components/demos/launcher';
+import { notesParts } from '@/components/demos/notes';
 import { claims } from '@/content/claims';
 import {
   checkedSince,
@@ -524,5 +528,24 @@ describe('other comparisons', () => {
       ).toBe(true);
     }
     expect(relatedTo(['a', 'b', 'c'], 'c')).toEqual(['a', 'b']);
+  });
+});
+
+// Spec, feature pages: "Links to the published comparisons for this feature".
+describe('the comparisons of a feature page', () => {
+  it.each([
+    ['meeting actions', meetingActionsParts, ['actions', 'emails']],
+    ['meeting notes', notesParts, ['meeting-notes']],
+    ['dictation', dictationParts, ['dictation']],
+    ['the launcher', launcherParts, ['launcher']],
+  ] as const)('%s: each compares the feature itself', (_, { compare }, features) => {
+    expect(compare?.length).toBeGreaterThan(0);
+    for (const page of compare!) {
+      const { all } = shownTo(page.slice('vs-'.length) as CompetitorId);
+      expect(
+        all.some(({ id }) => (features as readonly string[]).includes(id)),
+        page,
+      ).toBe(true);
+    }
   });
 });
