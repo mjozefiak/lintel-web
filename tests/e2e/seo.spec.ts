@@ -187,7 +187,13 @@ test.describe('built output', () => {
   test('a v7 page has in its structured data only questions and answers that it shows', async () => {
     const { answerAllowed } = await import('../../lib/jsonld');
     const { answersFor, pageCopy } = await import('../../content/copy');
+    const { catalog } = await import('../../content/catalog');
     const verification = await getClaimEvidence();
+    // The Integrations page asks nothing until a release has a connection (`templates/integrations.tsx`).
+    const connects = catalog.some(
+      ({ group, notInRelease, route }) =>
+        (group === 'cards' || group === 'automations') && !notInRelease && route !== 'coming',
+    );
     const faqOf = (locale: 'en' | 'pl', page: string) =>
       (pageCopy[locale] as Record<string, { faq?: readonly string[] }>)[page]!.faq;
     for (const { page, locale, url } of newPages.flatMap(({ page, en, pl }) => [
@@ -200,7 +206,7 @@ test.describe('built output', () => {
       const html = read(url);
       // The hub shows questions but its structured data is its breadcrumbs only (spec, "Structured data").
       const inGraph = page !== 'vs';
-      const answers = answersFor(locale, ids);
+      const answers = page === 'integrations' && !connects ? [] : answersFor(locale, ids);
       const shown = [
         ...html.matchAll(/<summary class="row">([^<]+)<svg[\s\S]*?<\/summary><p>([^<]+)<\/p>/g),
       ].map(([, question, answer]) => [question, answer]);
