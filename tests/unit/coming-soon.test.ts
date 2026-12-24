@@ -128,7 +128,8 @@ function titleOfUnreleasedSteps(around: Node[], unreleased: readonly string[]): 
   const sentences = all(section)
     .filter((node) => has(node, 'step'))
     .flatMap((step) => all(step).filter((node) => node.tag === 'p'));
-  if (!sentences.every((node) => unreleased.some((copy) => shows(copy, textOf(node).trim())))) return;
+  if (!sentences.every((node) => unreleased.some((copy) => shows(copy, textOf(node).trim()))))
+    return;
   return all(section).find((node) => has(node, 'section-head'));
 }
 const planned = (node: Node) => all(node).some((child) => child.attrs['data-route'] === 'coming');
