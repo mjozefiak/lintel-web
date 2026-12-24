@@ -583,6 +583,9 @@
 }
 /* The narrowest phones give the answers more of the width, so their words stay whole. */
 @media (max-width: 359px) {
+  .vs-top h1 {
+    font-size: var(--typography-style-title1-font-size);
+  }
   .vs-table {
     --vs-topic: 36%;
     --vs-side: 32%;
