@@ -117,6 +117,22 @@
   text-decoration: none;
   vertical-align: top;
 }
+/* Two numbers of one answer read as "5,8": the first stands at the end of its box, and the second brings
+   the comma. Each keeps its own 24 px. */
+.vs .fact-ref:has(+ .fact-ref) {
+  justify-content: flex-end;
+  padding-left: 0;
+}
+.vs .fact-ref + .fact-ref {
+  padding-left: 0;
+}
+.vs .fact-ref + .fact-ref::before {
+  content: ',';
+}
+/* In the table the first box lies over the end of the words, so its number stays by them. */
+.vs .vs-answer .fact-ref:has(+ .fact-ref) {
+  margin-inline-start: calc(-1 * var(--spacing-3));
+}
 .vs .fact-ref:hover {
   background: var(--fill-default);
   color: var(--text-primary);
@@ -546,6 +562,10 @@
   }
   .vs-table .vs-note {
     font-size: var(--typography-mock-secondary-font-size);
+  }
+  /* The number takes its own room, and goes to the next line rather than out of the table. */
+  .vs-answer .vs-note > .fact-ref:last-child {
+    margin-inline-end: 0;
   }
 }
 /* A long name of an app stays whole in the head of its column, with a wide system font too. */
