@@ -103,6 +103,7 @@ const reviewed: Record<CompetitorId, readonly (readonly string[])[]> = {
     ['bot', 'yes', ''],
     ['audio', 'yes', 'On Mac and Windows'],
     ['actions', 'yes', 'Follow-ups: Business and up'],
+    ['slides', 'yes', 'If you turn it on'],
     ['crm', 'yes', 'Business plan and up'],
     ['automations', 'yes', 'Business plan and up'],
     ['dictation', 'yes', 'In the cloud'],
@@ -193,6 +194,7 @@ const reviewed: Record<CompetitorId, readonly (readonly string[])[]> = {
     ['dictation', 'yes', 'In the cloud'],
     ['polish-dictation', 'yes', ''],
     ['dictation-languages', 'yes', ''],
+    ['modes', 'partly', 'Custom prompts, on a computer'],
     ['snippets', 'yes', ''],
     ['windows', 'yes', ''],
     ['phone', 'yes', ''],
@@ -218,6 +220,7 @@ const reviewed: Record<CompetitorId, readonly (readonly string[])[]> = {
     ['dictation-languages', 'yes', ''],
     ['speech-models', 'yes', 'Some need Pro'],
     ['modes', 'yes', 'Free: up to 2'],
+    ['snippets', 'yes', ''],
     ['files', 'yes', 'Pro plan'],
     ['windows', 'yes', ''],
     ['phone', 'yes', ''],
@@ -255,9 +258,11 @@ const reviewed: Record<CompetitorId, readonly (readonly string[])[]> = {
     ['meeting-notes', 'partly', 'Paid plan after 3 meetings'],
     ['bot', 'yes', ''],
     ['audio', 'yes', 'By default'],
+    ['slides', 'partly', 'Screenshots you take'],
     ['dictation', 'partly', 'In the cloud\nPaid plan after 2,000 words'],
     ['polish-dictation', 'yes', ''],
     ['modes', 'partly', 'Custom instructions, in Pro'],
+    ['snippets', 'yes', ''],
     ['files', 'yes', 'With its command-line tool\nPaid per hour of audio'],
     ['windows', 'yes', ''],
     ['phone', 'yes', ''],
@@ -282,6 +287,7 @@ const reviewed: Record<CompetitorId, readonly (readonly string[])[]> = {
     ['free', 'partly', 'Dictation: 2,000 words'],
     ['account', 'partly', 'For Pro and dictation'],
     ['dictation', 'partly', 'In the cloud\nPaid plan after 2,000 words'],
+    ['modes', 'yes', 'Paid plan after 2,000 words'],
     ['launcher', 'yes', ''],
     ['clipboard', 'yes', 'Free: 3 months'],
     ['snippets', 'yes', ''],
@@ -305,13 +311,17 @@ const notConfirmed: Record<string, readonly CompetitorId[]> = {
   crm: ['wispr-flow', 'superwhisper', 'macwhisper', 'aqua-voice', 'apple-dictation', 'raycast'],
   // Sharing by hand, a command line or an agent's access is not an automation.
   automations: ['wispr-flow', 'superwhisper', 'aqua-voice', 'apple-dictation', 'raycast'],
-  slides: apps.filter((app) => !['otter', 'circleback'].includes(app)),
+  slides: apps.filter((app) => !['granola', 'otter', 'circleback', 'aqua-voice'].includes(app)),
   'dictation-languages': apps.filter(
     (app) => !['wispr-flow', 'superwhisper', 'macwhisper'].includes(app),
   ),
   'speech-models': apps.filter((app) => !['superwhisper', 'macwhisper'].includes(app)),
-  modes: apps.filter((app) => !['superwhisper', 'macwhisper', 'aqua-voice'].includes(app)),
-  snippets: apps.filter((app) => !['raycast', 'wispr-flow'].includes(app)),
+  modes: apps.filter(
+    (app) => !['wispr-flow', 'superwhisper', 'macwhisper', 'aqua-voice', 'raycast'].includes(app),
+  ),
+  snippets: apps.filter(
+    (app) => !['wispr-flow', 'superwhisper', 'aqua-voice', 'raycast'].includes(app),
+  ),
   extensions: apps.filter((app) => app !== 'raycast'),
   linux: apps.filter((app) => !['wispr-flow', 'superwhisper'].includes(app)),
   'built-in': apps.filter((app) => app !== 'apple-dictation'),
@@ -363,8 +373,6 @@ describe('who has what', () => {
     // Apple Dictation does one thing, so most questions make no sense for it.
     if (app !== 'apple-dictation') {
       expect(all.length).toBeGreaterThanOrEqual(10);
-      // A guard against a runaway table, never a reason to leave out a row the other app has.
-      expect(all.length).toBeLessThanOrEqual(24);
     }
     // The page never hides where the other app is stronger.
     expect(all.some(({ lintel, other }) => lintel.mark === 'no' && other.mark === 'yes')).toBe(

@@ -69,6 +69,7 @@ const fromMacOS = (version: string) => t(`macOS ${version} or later`, `Od macOS 
 // The pages that were read, by app.
 const granolaDocs = 'https://docs.granola.ai/help-center';
 const granola = {
+  screens: page(`${granolaDocs}/taking-notes/capture-shared-screens`, '2026-12-24'),
   security: page('https://www.granola.ai/security', '2026-12-24'),
   pricing: page('https://www.granola.ai/pricing', '2026-12-24'),
   terms: page('https://go.granola.ai/platform-tos-pdf', '2026-12-24'),
@@ -143,6 +144,7 @@ const circleback = {
 };
 const wisprDocs = 'https://docs.wisprflow.ai/articles';
 const wispr = {
+  transforms: page(`${wisprDocs}/8068950331-how-to-use-transforms-beta`, '2026-12-24'),
   dataControls: page('https://wisprflow.ai/data-controls', '2026-12-24'),
   pricing: page('https://wisprflow.ai/pricing', '2026-12-24'),
   terms: page('https://wisprflow.ai/terms-of-service', '2026-12-24'),
@@ -166,6 +168,7 @@ const wispr = {
 };
 const superwhisperDocs = 'https://superwhisper.com/docs';
 const superwhisper = {
+  vocabulary: page(`${superwhisperDocs}/get-started/interface-vocabulary`, '2026-12-24'),
   home: page('https://superwhisper.com/', '2026-12-24'),
   safe: page('https://superwhisper.com/is-superwhisper-safe', '2026-12-24'),
   terms: page('https://superwhisper.com/terms', '2026-12-24'),
@@ -187,6 +190,7 @@ const macwhisper = {
   meetings: page('https://docs.macwhisper.com/article/30-record-meetings', '2026-12-24'),
 };
 const aqua = {
+  replacements: page('https://aquavoice.com/guide/replacements', '2026-12-24'),
   summary: page('https://aquavoice.com/llms.txt', '2026-12-24'),
   privacy: page('https://aquavoice.com/info/privacy', '2026-12-24'),
   terms: page('https://aquavoice.com/info/terms', '2026-12-24'),
@@ -208,6 +212,7 @@ const apple = {
   iphone: page('https://support.apple.com/guide/iphone/dictate-text-iph2c0651d2/ios', '2026-12-24'),
 };
 const raycast = {
+  dictation: page('https://manual.raycast.com/ai/dictation', '2026-12-24'),
   home: page('https://www.raycast.com/', '2026-12-24'),
   pricing: page('https://www.raycast.com/pricing', '2026-12-24'),
   faq: page('https://www.raycast.com/faq', '2026-12-24'),
@@ -506,7 +511,16 @@ export const matrix: readonly MatrixGroup[] = [
         id: 'slides',
         label: t('Screen slides in notes', 'Slajdy z ekranu w notatkach'),
         lintel: missing,
-        others: { circleback: cell('yes', circleback.desktop), otter: cell('yes', otter.pricing) },
+        others: {
+          granola: cell('yes', granola.screens, t('If you turn it on', 'Gdy włączysz')),
+          otter: cell('yes', otter.pricing),
+          circleback: cell('yes', circleback.desktop),
+          'aqua-voice': cell(
+            'partly',
+            aqua.notetaker,
+            t('Screenshots you take', 'Zrzuty, które zrobisz'),
+          ),
+        },
       },
       {
         id: 'crm',
@@ -602,12 +616,22 @@ export const matrix: readonly MatrixGroup[] = [
         label: t('Your own dictation modes', 'Własne tryby dyktowania'),
         lintel: missing,
         others: {
+          'wispr-flow': cell(
+            'partly',
+            wispr.transforms,
+            t('Custom prompts, on a computer', 'Własne prompty, na komputerze'),
+          ),
           superwhisper: cell('yes', superwhisper.plans, t('Free: up to 2', 'Za darmo: do 2')),
           macwhisper: cell('yes', macwhisper.home, proPlan),
           'aqua-voice': cell(
             'partly',
             aqua.summary,
             t('Custom instructions, in Pro', 'Własne instrukcje, w Pro'),
+          ),
+          raycast: cell(
+            'yes',
+            raycast.dictation,
+            t('Paid plan after 2,000 words', 'Po 2000 słów płatny plan'),
           ),
         },
       },
@@ -635,7 +659,12 @@ export const matrix: readonly MatrixGroup[] = [
         id: 'snippets',
         label: t('Snippets', 'Snippety'),
         lintel: missing,
-        others: { raycast: cell('yes', raycast.faq), 'wispr-flow': cell('yes', wispr.pricing) },
+        others: {
+          'wispr-flow': cell('yes', wispr.pricing),
+          superwhisper: cell('yes', superwhisper.vocabulary),
+          'aqua-voice': cell('yes', aqua.replacements),
+          raycast: cell('yes', raycast.faq),
+        },
       },
       {
         id: 'files',

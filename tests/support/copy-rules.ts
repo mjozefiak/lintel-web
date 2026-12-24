@@ -103,6 +103,11 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
   ...ordinary('License name in the approved copy (MIT).', 'MIT'),
   ...ordinary('First word of a note in the comparison table (Some need Pro).', 'Some', 'Część'),
   ...ordinary(
+    'First word of a note in the comparison table (Screenshots you take).',
+    'Screenshots',
+    'Zrzuty',
+  ),
+  ...ordinary(
     'Names of the app and a sentence opener on the Polish Docs page.',
     'Dostęp',
     'Biblioteka',
