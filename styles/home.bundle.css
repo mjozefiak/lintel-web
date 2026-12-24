@@ -712,6 +712,11 @@ figure figcaption {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--spacing-8);
   }
+  /* In one column a window starts at the left, as wide as the text over it. */
+  .feature-split :is(.hero-story, .dict, .launch, .notes) {
+    max-width: var(--size-text-max);
+    margin-inline: 0;
+  }
 }
 @media (max-width: 639px) {
   .feature-top {
@@ -938,8 +943,14 @@ figure figcaption {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--spacing-8);
   }
+  /* The window starts at the left, as wide as the text over it, and Hum stays on it. */
   .home-stage {
+    max-width: var(--size-text-max);
     margin-top: var(--spacing-12);
+  }
+  .home-stage .hero-story {
+    max-width: none;
+    margin-inline: 0;
   }
 }
 @media (max-width: 639px) {
