@@ -1,6 +1,6 @@
 # ADR 0009: Accepted logo guideline risk, trademark note and llama.cpp credit
 
-Status: accepted (owner decision of 2026-12-12). The footer credit (step 1.4) and the logos (step 1.5) are built. **Not implemented yet:** steps 2.6 (marquee) and 3.8 (legal page) of the [redesign spec](../specs/2026-12-12-site-redesign.md) deliver it.
+Status: accepted (owner decision of 2026-12-12). The footer credit (step 1.4) and the logos (step 1.5) are built. Step 2.6 (marquee) and step 3.8 (legal page, in a v7 build) of the [redesign spec](../specs/2026-12-12-site-redesign.md) deliver it. The note on the legal page says that the names show what Lintel works with **or is planned to work with**, because the catalogue shows names that no release has yet.
 
 **Since 2026-12-23 the catalogue has 43 names, not 49:** DeepSeek, MLX, OpenCode, Perplexity, Azure OpenAI and AWS Bedrock left it (owner decision). The numbers below are from before that.
 

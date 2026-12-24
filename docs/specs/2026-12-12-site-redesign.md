@@ -1299,7 +1299,7 @@ Same shared tests as phase 2. All steps depend on 2.1 and can run side by side, 
 
 #### Step 3.8: Legal
 
-- **Build:** the legal page in the new design with the trademark note and the credit. Delete the old legal template, the old header and footer, and `app/globals.css`. The layout of `/` imports that file too; drop the import, because the page only redirects. **Files:** `templates/legal.tsx`, removal of `templates/legal-v5.tsx`, `content/{en,pl}/legal.ts`, route files, `app/(root)/layout.tsx`, `app/globals.css`, `components/{Nav,Footer}.tsx`, `tests/unit/{legal,content,contrast}.test.ts`, `tests/e2e/seo.spec.ts` (it looks for the old header's `/#faq` link).
+- **Build:** the legal page in the new design with the trademark note and the credit. Delete the old legal template, the old header and footer, and `app/globals.css`. The layout of `/` imports that file too; drop the import, because the page only redirects. **Files:** `templates/legal.tsx`, removal of `templates/legal-v5.tsx`, `content/{en,pl}/legal.ts`, route files, `app/(root)/layout.tsx`, `app/globals.css`, `components/{Nav,Footer}.tsx`, `tests/unit/{legal,content,contrast}.test.ts`, `tests/e2e/seo.spec.ts` (it looks for the old header's `/#faq` link). **Changed when the step was built (2026-12-24):** none of the removals happen here; they move to step 5.5, because production without the design flag and its 404 page still use the old template, header, footer and styles.
 - **Tests also:** both notes in both languages. **Depends also on:** 2.7b, 3.4. **Covers also:** R24.
 
 ### Phase 4: comparisons
