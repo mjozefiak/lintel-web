@@ -9,7 +9,7 @@ import { getRelease } from '@/lib/release';
 import { pageMetadata, pathFor } from '@/lib/seo';
 import { siteUrl } from '@/lib/site';
 
-/** The old legal page (design v5). Step 3.8 replaces it. */
+/** The old legal page (design v5), which a build without the v7 flag has (`legal-route.ts`). */
 export function legalRoute(locale: Locale) {
   return {
     generateMetadata: () => legalMetadata(locale),

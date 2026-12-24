@@ -207,9 +207,12 @@ it.each(modes)('binds every discovery string in $name', async ({ design, live, r
   state.tagged = release.source === 'github';
   // Re-evaluate the route graph and the other discovery producers after setting the mode.
   vi.resetModules();
-  // As `next.config.ts` does at build time: a v7 build takes the v7 home.
+  // As `next.config.ts` does at build time: a v7 build takes the v7 home and legal page.
   vi.doMock('@/templates/home-route', () =>
     design === 'v7' ? import('@/templates/home') : import('@/templates/home-v5'),
+  );
+  vi.doMock('@/templates/legal-route', () =>
+    design === 'v7' ? import('@/templates/legal') : import('@/templates/legal-v5'),
   );
   const { getClaimEvidence } = await import('@/scripts/lib/claim-evidence.mjs');
   const verification = await getClaimEvidence();

@@ -17,6 +17,9 @@ export const links = {
   },
 } as const;
 
+/** The anchor of the trademark note on the legal page, which a page with logos links to (ADR 0009). */
+export const trademarksAnchor = { en: 'trademarks', pl: 'znaki' } as const;
+
 export type NavId = PageId | keyof typeof links;
 export type Column = { title: Text; items: readonly NavId[] };
 export type MenuGroup = { id: string; label: Text; hub?: PageId; columns: readonly Column[] };
@@ -255,6 +258,11 @@ export const shellText = {
   credLlama: {
     en: 'llama.cpp logo: github.com/ggml-org/llama-brand',
     pl: 'Logo llama.cpp: github.com/ggml-org/llama-brand',
+  },
+  /** The credit in full, on the legal page (ADR 0009), as the licence of the logo words it. */
+  credLlamaFull: {
+    en: 'llama.cpp logo: github.com/ggml-org/llama-brand (CC BY-NC 4.0, with BRAND-USAGE.md permission)',
+    pl: 'Logo llama.cpp: github.com/ggml-org/llama-brand (CC BY-NC 4.0, z pozwoleniem z BRAND-USAGE.md)',
   },
   credMarks: {
     en: 'The ChatGPT logo is a mark of OpenAI. All other names and logos belong to their owners, who do not sponsor or endorse Lintel.',

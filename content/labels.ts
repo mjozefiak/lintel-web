@@ -473,7 +473,7 @@ const labelGroups = [
   },
   {
     reason: 'This legal-page label identifies a section or a navigation link.',
-    paths: ['legal.eyebrow', 'legal.notices', 'legal.back'],
+    paths: ['legal.eyebrow', 'legal.notices', 'legal.back', 'pages.legal.privacyLink'],
   },
   {
     reason: 'This error-page label describes the missing page or names the return link.',

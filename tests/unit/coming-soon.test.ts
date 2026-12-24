@@ -137,6 +137,7 @@ const PAGES = {
     changelog: () => import('@/app/en/changelog/page'),
     docs: () => import('@/app/en/docs/page'),
     faq: () => import('@/app/en/faq/page'),
+    legal: () => import('@/templates/legal').then((m) => m.legalRoute('en')),
   },
   pl: {
     home: () => import('@/templates/home').then((m) => m.homeRoute('pl')),
@@ -151,6 +152,7 @@ const PAGES = {
     changelog: () => import('@/app/pl/lista-zmian/page'),
     docs: () => import('@/app/pl/dokumentacja/page'),
     faq: () => import('@/app/pl/pytania/page'),
+    legal: () => import('@/templates/legal').then((m) => m.legalRoute('pl')),
   },
 };
 
@@ -375,6 +377,10 @@ describe.each(locales)('the sign in %s', (locale) => {
           new RegExp(`(?<![\\p{L}\\p{N}])${candidate}(?![\\p{L}\\p{N}])`, 'u').test(value),
         );
         if (!name || bareLink(around)) continue;
+        // The legal page shows the text of the old page, which names the release host and the repository:
+        // the reason that the catalogue records for them (`shownOnPage`) holds there.
+        const recorded = catalog.find((product) => product.name === 'GitHub')!.shownOnPage;
+        if (page === 'legal' && name === 'GitHub' && recorded) continue;
         const part = titleAbove(tree, around) ?? unit(around);
         if (!signs(part).length && !planned(part)) missing.push(`${page}: ${name}: "${value}"`);
       }

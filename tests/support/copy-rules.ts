@@ -1060,6 +1060,13 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Pomoc',
   ),
   ...ordinary(
+    'Sentence starts of the trademark note on the legal page (EN, PL).',
+    'They',
+    'None',
+    'Pokazują',
+    'Żadna',
+  ),
+  ...ordinary(
     'FAQ page and its own questions: sentence starts, the group titles and the computers it does not support.',
     'Price',
     'Macs',

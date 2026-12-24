@@ -10,6 +10,7 @@ import { docs as enDocs } from './en/docs';
 import { faq as enFaq } from './en/faq';
 import { integrations as enIntegrations } from './en/integrations';
 import { launcher as enLauncher } from './en/launcher';
+import { legal as enLegal } from './en/legal';
 import { meetingActions as enMeetingActions } from './en/meeting-actions';
 import { meetingNotes as enMeetingNotes } from './en/meeting-notes';
 import { models as enModels } from './en/models';
@@ -36,6 +37,7 @@ import { docs as plDocs } from './pl/docs';
 import { faq as plFaq } from './pl/faq';
 import { integrations as plIntegrations } from './pl/integrations';
 import { launcher as plLauncher } from './pl/launcher';
+import { legal as plLegal } from './pl/legal';
 import { meetingActions as plMeetingActions } from './pl/meeting-actions';
 import { meetingNotes as plMeetingNotes } from './pl/meeting-notes';
 import { models as plModels } from './pl/models';
@@ -190,6 +192,7 @@ export const pageCopy: Record<Locale, Readonly<Record<string, object>>> = {
     changelog: enChangelog,
     docs: enDocs,
     faq: enFaq,
+    legal: enLegal,
     compare: { ...enCompare, matrix: matrixWords('en') },
     vs: enVsHub,
     'vs-granola': enVsGranola,
@@ -214,6 +217,7 @@ export const pageCopy: Record<Locale, Readonly<Record<string, object>>> = {
     changelog: plChangelog,
     docs: plDocs,
     faq: plFaq,
+    legal: plLegal,
     compare: { ...plCompare, matrix: matrixWords('pl') },
     vs: plVsHub,
     'vs-granola': plVsGranola,
