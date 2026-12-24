@@ -3,9 +3,8 @@ name: Preview
 # Builds each pull request from this repository (never from a fork) and uploads the static export to
 # a preview deployment of the Cloudflare Pages project `lintel-web`, under the pull request's branch
 # name (docs/decisions/0002-hosting.md). Never the `main` branch, which is production. The build does
-# not get the launch variable, so a preview is always `noindex`. It does get NEXT_PUBLIC_SITE_DESIGN=v7, so
-# a preview shows the redesign while production (deploy.yml, which never sets it) keeps today's look
-# until the launch (lib/design.ts).
+# not get the launch variable, so a preview is always `noindex`. It does get NEXT_PUBLIC_SITE_DESIGN=v7,
+# the look of production (lib/design.ts), whatever the variable SITE_DESIGN of deploy.yml says.
 # Separate jobs, so that code from the pull request never shares a runner with the Cloudflare token:
 # `build` and `csp` have no Cloudflare secret, and `upload` runs no code of the repository.
 # `csp` then tests the security headers and the CSP of the deployed preview in a browser (ADR 0003).

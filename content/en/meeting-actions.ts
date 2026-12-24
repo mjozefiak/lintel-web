@@ -8,7 +8,8 @@ import type { FeatureCopy } from '../copy';
 export const meetingActions = {
   meta: {
     title: 'Meeting Follow-ups | Lintel',
-    description: 'See sample follow-up cards for an email, a calendar invite, and a ticket.',
+    description:
+      'Coming soon: an email, a calendar invite, and a ticket after a meeting. See sample cards.',
   },
   title: 'Follow-ups',
   answer: 'The email, the invite and the ticket, as ready cards.',

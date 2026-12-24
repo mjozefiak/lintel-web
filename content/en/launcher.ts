@@ -15,7 +15,7 @@ export const launcher = {
   details: [
     {
       title: 'Files',
-      text: 'Filenames only, from its own index kept fresh by FSEvents.',
+      text: 'File names and paths, not file contents, from its own index kept fresh by FSEvents.',
     },
     {
       title: 'Clipboard',

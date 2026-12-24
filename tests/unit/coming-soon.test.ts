@@ -251,6 +251,21 @@ describe('what the released app does not have', () => {
       );
   });
 
+  it('is marked in the menu of phones too, which has names only', async () => {
+    for (const locale of locales) {
+      const marked = all(await shell(locale))
+        .filter((node) => node.tag === 'a' && has(node, 'mnav-link'))
+        .filter((node) => all(node).some((child) => has(child, 'soon')))
+        .map((node) => textOf(node));
+      const sign = { en: 'Coming soon', pl: 'Wkrótce' }[locale];
+      const names = {
+        en: ['Follow-ups', 'Integrations'],
+        pl: ['Dalsze kroki', 'Integracje'],
+      };
+      expect(marked).toEqual(names[locale].map((name) => `${name}${sign}`));
+    }
+  });
+
   it('is never called shipped, and never reaches search engines or assistants', async () => {
     for (const claim of pending) {
       expect(claim.status, claim.id).not.toBe('shipped');

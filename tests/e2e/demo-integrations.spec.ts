@@ -18,8 +18,16 @@ const groups = { calls: 3, cards: 12, automations: 5, also: 12 } as const;
 const inGroup = (group: string) => catalog.filter((product) => product.group === group);
 const nameOf = (product: (typeof catalog)[number], locale: Locale) => catalogName(product, locale);
 const widths = [320, 390, 768, 1024, 1440];
+const CALLS = ['capture-zoom', 'capture-google-meet', 'capture-microsoft-teams'];
+/** What a card says about a connection, in either state of its control. */
+const connectWord = { en: /connect/i, pl: /połącz/i } as const;
+// No release can connect anything today, so the controls and the story are driven on a test page: the
+// Integrations page as it will be once a release has every name. A deployed export does not have it.
+const releasedPath = (locale: Locale) => `/${locale}/fixtures/integrations/`;
+const deployed = Boolean(process.env.E2E_BASE_URL);
+const noFixture = 'Local fixture excluded from the deployed export.';
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-/** The connections that the server renders as made, and that the story makes one after another. */
+/** The connections that the picture shows as made, and that the story makes one after another. */
 const MADE = [
   'actions-connector-gmail',
   'actions-connector-google-calendar',
@@ -38,6 +46,18 @@ const checked = (page: Page) =>
   demo(page)
     .locator('input:checked')
     .evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
+/** What a reader may not see on a page without motion or a script: nothing of the text is held back. */
+const hiddenText = (page: Page) =>
+  page.$$eval('main *', (nodes) =>
+    nodes
+      // Left out: what is hidden on purpose. The second copy of the strip is inside `aria-hidden`.
+      .filter((n) => !n.closest('.sr, .hum, [aria-hidden], details > :not(summary), input, svg'))
+      .filter((n) => {
+        const { opacity, visibility, display } = getComputedStyle(n);
+        return opacity !== '1' || visibility !== 'visible' || display === 'none';
+      })
+      .map((n) => `${n.tagName} ${n.className}`),
+  );
 const expectFinal = async (page: Page) => {
   await expect(demo(page)).toHaveAttribute('data-phase', 'done', { timeout: 15_000 });
   expect(await checked(page)).toEqual(MADE);
@@ -116,6 +136,7 @@ const loadWaiting = async (page: Page, path: string) => {
 
 for (const locale of locales) {
   const path = pathFor(locale, 'integrations');
+  const released = releasedPath(locale);
   const copy = pages[locale];
   const text = copy.demo;
   const titles = {
@@ -166,36 +187,86 @@ for (const locale of locales) {
         );
     });
 
-    test('shows the 32 names in four lists, each with one visible badge of its route', async ({
-      page,
-    }) => {
-      await page.goto(path);
-      await expect(demo(page).locator('.int-card')).toHaveCount(32);
-      for (const [group, count] of Object.entries(groups)) {
-        const list = demo(page).locator(`[data-group="${group}"]`);
-        await expect(list.getByRole('heading', { level: 2 })).toHaveText(
-          titles[group as keyof typeof titles],
-        );
-        const items = list.locator('.int-card');
-        await expect(items).toHaveCount(count);
-        for (const [index, product] of inGroup(group).entries()) {
-          const route = catalogRoute(product, catalogClaim(product).status);
-          const item = items.nth(index);
-          await expect(item).toHaveAttribute('data-product', product.id);
-          await expect(item.locator('.catalog-item')).toContainText(nameOf(product, locale));
-          const badge = item.locator('.catalog-badge');
-          await expect(badge).toHaveCount(1);
-          await expect(badge).toHaveText(badges[locale][route]);
-          await expect(badge).toBeVisible();
+    for (const state of ['today', 'after a release'] as const)
+      test(`shows the 32 names in four lists, each with one visible badge (${state})`, async ({
+        page,
+      }) => {
+        test.skip(state !== 'today' && deployed, noFixture);
+        await page.goto(state === 'today' ? path : released);
+        await expect(demo(page).locator('.int-card')).toHaveCount(32);
+        for (const [group, count] of Object.entries(groups)) {
+          const list = demo(page).locator(`[data-group="${group}"]`);
+          await expect(list.getByRole('heading', { level: 2 })).toHaveText(
+            titles[group as keyof typeof titles],
+          );
+          const items = list.locator('.int-card');
+          await expect(items).toHaveCount(count);
+          for (const [index, product] of inGroup(group).entries()) {
+            // "Native" would say that a name is in Lintel, so one that no release has is `coming`.
+            const route =
+              state === 'today' && product.route === 'native' && product.notInRelease
+                ? 'coming'
+                : catalogRoute(product, catalogClaim(product).status);
+            const item = items.nth(index);
+            await expect(item).toHaveAttribute('data-product', product.id);
+            await expect(item.locator('.catalog-item')).toContainText(nameOf(product, locale));
+            const badge = item.locator('.catalog-badge');
+            await expect(badge).toHaveCount(1);
+            await expect(badge).toHaveText(badges[locale][route]);
+            await expect(badge).toBeVisible();
+          }
         }
-      }
-      // Only the badges that stand beside a name are explained.
-      await expect(page.locator('[data-section="routes"] .catalog-badge')).toHaveText([
-        badges[locale].native,
-        badges[locale].zapier,
-        badges[locale].webhook,
-        badges[locale].coming,
-      ]);
+        // Only the badges that stand beside a name are explained.
+        await expect(page.locator('[data-section="routes"] .catalog-badge')).toHaveText([
+          badges[locale].native,
+          badges[locale].zapier,
+          badges[locale].webhook,
+          badges[locale].coming,
+        ]);
+      });
+
+    for (const url of [path, pathFor(locale, 'home')])
+      test(`offers nothing to connect and shows nothing as connected on ${url}`, async ({
+        page,
+      }) => {
+        await page.goto(url);
+        const cards = demo(page).locator('.int-card');
+        await cards.first().scrollIntoViewIfNeeded();
+        await settle(page);
+        // Every card is read, so a name that is added later is held to this too. `textContent` has the
+        // words that are hidden as well.
+        const shown = await cards.evaluateAll((nodes) =>
+          nodes.map((node) => ({
+            id: node.getAttribute('data-product')!,
+            text: node.textContent!,
+            route: node.querySelector('.catalog-badge')!.getAttribute('data-route'),
+            badge: node.querySelector('.catalog-badge')!.textContent,
+          })),
+        );
+        expect(shown.length).toBeGreaterThanOrEqual(32);
+        for (const { id, text: words } of shown) expect(words, id).not.toMatch(connectWord[locale]);
+        for (const native of [
+          shown.filter(({ route }) => route === 'native'),
+          shown.filter(({ badge }) => badge === badges[locale].native),
+        ])
+          expect(native.map(({ id }) => id)).toEqual(CALLS);
+        await expect(demo(page).locator('.int-card input, .int-connect')).toHaveCount(0);
+        await expect(page.locator('[data-island="integrations-connect"]')).toHaveCount(0);
+        await expect(demo(page).locator('.int-controls')).toHaveCount(0);
+        for (const name of [text.skip, text.replay])
+          await expect(button(page, name)).toHaveCount(0);
+        await expect(demo(page)).toHaveAttribute('data-phase', 'done');
+      });
+
+    test.describe('without JavaScript', () => {
+      test.use({ javaScriptEnabled: false });
+      test('shows all its text, with nothing to connect', async ({ page }) => {
+        await page.goto(path);
+        await expect(page.getByText(copy.answer)).toBeVisible();
+        expect(await hiddenText(page)).toEqual([]);
+        await expect(demo(page).locator('.catalog-item')).toHaveCount(32);
+        await expect(demo(page).locator('input, button')).toHaveCount(0);
+      });
     });
 
     test('describes the call apps as recording a call, never as something to connect', async ({
@@ -237,18 +308,21 @@ for (const locale of locales) {
       }
     });
 
-    for (const theme of ['light', 'dark'] as const)
-      test(`fits and is accessible at every width (${theme})`, async ({
+    for (const { state, theme } of (['today', 'after a release'] as const).flatMap((state) =>
+      (['light', 'dark'] as const).map((theme) => ({ state, theme })),
+    ))
+      test(`fits and is accessible at every width (${theme}, ${state})`, async ({
         page,
         browserName,
       }, info) => {
+        test.skip(state !== 'today' && deployed, noFixture);
         test.skip(browserName !== 'chromium' || info.project.name !== 'desktop', 'run once');
         test.slow();
         // Without motion, so no block is caught while it fades in.
         await page.emulateMedia({ colorScheme: theme, reducedMotion: 'reduce' });
         for (const width of widths) {
           await page.setViewportSize({ width, height: 900 });
-          await page.goto(path);
+          await page.goto(state === 'today' ? path : released);
           await page.waitForLoadState('networkidle');
           const over = await page.evaluate(
             () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -326,12 +400,13 @@ for (const locale of locales) {
     test('keeps the height of its title when the button comes, also in a wide font', async ({
       page,
     }) => {
+      test.skip(deployed, noFixture);
       const head = demo(page).locator('[data-group="cards"] .int-group-head');
       for (const width of [320, 412]) {
         await page.setViewportSize({ width, height: 900 });
         // Without motion there is no button, as in the HTML of the server.
         await page.emulateMedia({ reducedMotion: 'reduce' });
-        await page.goto(path);
+        await page.goto(released);
         await page.evaluate(() => {
           const sheet = new CSSStyleSheet();
           sheet.replaceSync('body, button { font-family: Verdana, sans-serif !important; }');
@@ -345,24 +420,28 @@ for (const locale of locales) {
       }
     });
 
-    test('does not shift while it loads, plays and is scrolled through', async ({
-      page,
-      browserName,
-    }) => {
-      test.skip(browserName !== 'chromium', 'layout-shift entries are Chromium only');
-      await page.goto(path);
-      await page.waitForLoadState('networkidle');
-      const height = await page.evaluate(() => document.documentElement.scrollHeight);
-      await bringIntoView(page);
-      await expect(demo(page)).toHaveAttribute('data-phase', 'playing', { timeout: 15_000 });
-      await expectFinal(page);
-      for (let y = 0; y <= height; y += 400) {
-        await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
-        await page.waitForTimeout(60);
-      }
-      expect(await layoutShift(page)).toBe(0);
-      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
-    });
+    for (const state of ['today', 'after a release'] as const)
+      test(`does not shift while it loads, plays and is scrolled through (${state})`, async ({
+        page,
+        browserName,
+      }) => {
+        test.skip(state !== 'today' && deployed, noFixture);
+        test.skip(browserName !== 'chromium', 'layout-shift entries are Chromium only');
+        await page.goto(state === 'today' ? path : released);
+        await page.waitForLoadState('networkidle');
+        const height = await page.evaluate(() => document.documentElement.scrollHeight);
+        await bringIntoView(page);
+        if (state !== 'today') {
+          await expect(demo(page)).toHaveAttribute('data-phase', 'playing', { timeout: 15_000 });
+          await expectFinal(page);
+        }
+        for (let y = 0; y <= height; y += 400) {
+          await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
+          await page.waitForTimeout(60);
+        }
+        expect(await layoutShift(page)).toBe(0);
+        expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height);
+      });
   });
 
   test.describe(`the strip on ${path}`, () => {
@@ -483,11 +562,22 @@ for (const locale of locales) {
       });
   });
 
-  test.describe(`the demo on ${path}`, () => {
+  test.describe(`the demo on ${released}`, () => {
+    test.skip(deployed, noFixture);
+
+    test('a coming name has nothing to connect, released or not', async ({ page }) => {
+      await page.goto(released);
+      await expect(demo(page).locator('.int-card input')).toHaveCount(16);
+      for (const product of catalog.filter(({ route }) => route === 'coming')) {
+        await expect(box(page, product.id)).toHaveCount(0);
+        await expect(strip(page)).not.toContainText(product.name);
+      }
+    });
+
     test('plays once by itself, ends in the state of the server and can be replayed', async ({
       page,
     }) => {
-      await page.goto(path);
+      await page.goto(released);
       await bringIntoView(page);
       await expect(demo(page)).toHaveAttribute('data-phase', 'playing', { timeout: 15_000 });
       // One connection after another. The default waits of `poll` are longer than a beat.
@@ -504,7 +594,7 @@ for (const locale of locales) {
       page,
     }) => {
       await page.setViewportSize({ width: 320, height: 568 });
-      await page.goto(path);
+      await page.goto(released);
       await bringIntoView(page);
       // The story that plays by itself has to be over, or it waits off screen with Skip in this place.
       await button(page, text.skip).click({ timeout: 15_000 });
@@ -524,7 +614,7 @@ for (const locale of locales) {
       page,
     }) => {
       await page.setViewportSize({ width: 320, height: 640 });
-      await page.goto(path);
+      await page.goto(released);
       await page.evaluate(() => {
         const sheet = new CSSStyleSheet();
         sheet.replaceSync(
@@ -543,7 +633,7 @@ for (const locale of locales) {
       page,
     }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.goto(path);
+      await page.goto(released);
       const id = 'actions-connector-linear';
       const word = control(page, id);
       const name = text.connectName.replace('{name}', 'Linear');
@@ -572,7 +662,7 @@ for (const locale of locales) {
     });
 
     test('Skip goes to the end at once and the focus stays on the button', async ({ page }) => {
-      await page.goto(path);
+      await page.goto(released);
       await bringIntoView(page);
       const skip = button(page, text.skip);
       await skip.focus({ timeout: 15_000 });
@@ -586,7 +676,7 @@ for (const locale of locales) {
     });
 
     test('a card pressed while the story plays takes it over and stays', async ({ page }) => {
-      await page.goto(path);
+      await page.goto(released);
       await bringIntoView(page);
       await expect(demo(page)).toHaveAttribute('data-phase', 'playing', { timeout: 15_000 });
       await control(page, 'actions-connector-linear').click();
@@ -598,7 +688,7 @@ for (const locale of locales) {
     });
 
     test('a card pressed before the story could start stays', async ({ page }) => {
-      await loadWaiting(page, path);
+      await loadWaiting(page, released);
       // Pressed from a script, so the page does not scroll the story into view first.
       await box(page, 'actions-connector-gmail').evaluate((node) => (node as HTMLElement).click());
       await bringIntoView(page);
@@ -611,7 +701,7 @@ for (const locale of locales) {
     test('Pause in the footer ends it in the final state and takes the button away', async ({
       page,
     }) => {
-      await page.goto(path);
+      await page.goto(released);
       await bringIntoView(page);
       await expect(demo(page)).toHaveAttribute('data-phase', 'playing', { timeout: 15_000 });
       await pressMotion(page, 'paused');
@@ -622,7 +712,7 @@ for (const locale of locales) {
 
     for (const stop of ['Pause', 'reduced motion'] as const)
       test(`${stop} while it waits off screen ends it in the final state`, async ({ page }) => {
-        await page.goto(path);
+        await page.goto(released);
         await bringIntoView(page);
         await expect(demo(page)).toHaveAttribute('data-phase', 'playing', { timeout: 15_000 });
         // The cards leave the view while it plays, and the story waits for them to come back.
@@ -642,7 +732,7 @@ for (const locale of locales) {
     test('Pause and Play before it has played leave it free to start on its own in view', async ({
       page,
     }) => {
-      await loadWaiting(page, path);
+      await loadWaiting(page, released);
       await pressMotion(page, 'paused');
       await expect(page.locator('html')).toHaveAttribute('data-motion', 'paused');
       await expectFinal(page);
@@ -656,7 +746,7 @@ for (const locale of locales) {
     test('reduced motion on and off before it has played leave it free to start in view', async ({
       page,
     }) => {
-      await loadWaiting(page, path);
+      await loadWaiting(page, released);
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
       await expectFinal(page);
@@ -671,7 +761,7 @@ for (const locale of locales) {
       page,
     }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      await page.goto(path);
+      await page.goto(released);
       await bringIntoView(page);
       await expect(page.locator('[data-island="integrations-connect"]')).toHaveAttribute(
         'data-ready',
@@ -687,21 +777,9 @@ for (const locale of locales) {
       test('shows all its text and the three connections, and a card still follows a press', async ({
         page,
       }) => {
-        await page.goto(path);
+        await page.goto(released);
         await expect(page.getByText(copy.answer)).toBeVisible();
-        const hidden = await page.$$eval('main *', (nodes) =>
-          nodes
-            // Left out: what is hidden on purpose. The second copy of the strip is inside `aria-hidden`.
-            .filter(
-              (n) => !n.closest('.sr, .hum, [aria-hidden], details > :not(summary), input, svg'),
-            )
-            .filter((n) => {
-              const { opacity, visibility, display } = getComputedStyle(n);
-              return opacity !== '1' || visibility !== 'visible' || display === 'none';
-            })
-            .map((n) => `${n.tagName} ${n.className}`),
-        );
-        expect(hidden).toEqual([]);
+        expect(await hiddenText(page)).toEqual([]);
         await expect(demo(page).locator('.catalog-item')).toHaveCount(32);
         await expectFinal(page);
         await expect(demo(page).getByRole('button')).toHaveCount(0);

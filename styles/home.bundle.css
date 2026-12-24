@@ -2951,10 +2951,6 @@ label.model-card:hover {
   border-color: var(--accent-fill);
   background: var(--tint-window);
 }
-/* No release can connect it yet: the control is a picture of what will come. */
-.int-connect[data-preview] > span {
-  border-style: dashed;
-}
 .int-connect input:hover + span {
   border-color: var(--accent-fill);
 }

@@ -46,7 +46,9 @@ export const viewportFor = (design: Design): Viewport =>
  * Metadata for one page. URLs are paths: `metadataBase` (set in the layout from `SITE_URL`) makes them
  * absolute, so canonical, hreflang, `og:url` and the image all follow the configured origin. `og` is for a
  * page that says something else when it is shared; each missing part falls back to the page's own.
- * `heading` is the title the page shows: the v7 picture has it, so it is that picture's `alt`.
+ * `heading` is the title the page shows: the v7 picture has it, so it is that picture's `alt`. Home is the
+ * exception: its picture takes the name of the tab, not the H1 (`homePictureTitle` in `lib/design-assets.ts`),
+ * and `templates/home.tsx` passes that here.
  * `imageAlt` is the `alt` of the legacy picture.
  */
 export function pageMetadata(args: {
