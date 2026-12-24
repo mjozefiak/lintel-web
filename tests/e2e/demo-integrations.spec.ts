@@ -58,6 +58,8 @@ const hiddenText = (page: Page) =>
     nodes
       // Left out: what is hidden on purpose. The second copy of the strip is inside `aria-hidden`.
       .filter((n) => !n.closest('.sr, .hum, [aria-hidden], details > :not(summary), input, svg'))
+      // The download button has two forms, and a device shows one of them.
+      .filter((n) => !(n.matches('a[data-download]') && getComputedStyle(n).display === 'none'))
       .filter((n) => {
         const { opacity, visibility, display } = getComputedStyle(n);
         return opacity !== '1' || visibility !== 'visible' || display === 'none';

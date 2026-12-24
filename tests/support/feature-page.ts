@@ -145,6 +145,10 @@ export function testFeaturePage(id: FeatureId): void {
           const hidden = await page.$$eval('main *', (nodes) =>
             nodes
               .filter((n) => !n.closest('.sr, .hum, [aria-hidden], details > :not(summary)'))
+              // The download button has two forms, and a device shows one of them.
+              .filter(
+                (n) => !(n.matches('a[data-download]') && getComputedStyle(n).display === 'none'),
+              )
               .filter((n) => {
                 const { opacity, visibility, display } = getComputedStyle(n);
                 return opacity !== '1' || visibility !== 'visible' || display === 'none';
