@@ -5,10 +5,10 @@ export const home: HomeCopy = {
   meta: {
     title: 'Lintel: Notatki ze spotkań. Najpierw lokalnie.',
     description:
-      'Lintel nagrywa spotkania na Twoim Macu, rozróżnia mówców i pisze notatki. Najpierw lokalnie, decyzja jest Twoja.',
+      'Lintel nagrywa spotkania na Twoim Macu, rozróżnia rozmówców i pisze notatki. Najpierw lokalnie, decyzja jest Twoja.',
   },
   title: 'Spotkanie się kończy. Dalsze kroki są gotowe.',
-  lead: 'Nagrywa, rozróżnia mówców, pisze notatki. Domyślnie wszystko na Twoim Macu.',
+  lead: 'Lintel nagrywa, rozróżnia rozmówców i pisze notatki. Domyślnie wszystko na Twoim Macu.',
   howLink: 'Zobacz, jak to działa',
   how: {
     title: 'Od rozmowy do kliknięcia w czterech krokach',
@@ -19,7 +19,7 @@ export const home: HomeCopy = {
       },
       {
         title: 'Pisze notatki',
-        text: 'Tematy, decyzje i zadania. Widać, kto co powiedział. Domyślnie na tym Macu albo modelem, który wybierzesz.',
+        text: 'Tematy, decyzje i zadania, z podziałem na rozmówców. Notatki powstają domyślnie na tym Macu, ale możesz wybrać inny model.',
       },
       {
         title: 'Przygotowuje dalsze kroki',
@@ -80,7 +80,7 @@ export const home: HomeCopy = {
     ],
     consent: 'Gdy nagrywasz spotkanie, uprzedź rozmówców. Lintel o tym przypomni.',
   },
-  launcher: { title: 'Kilka klawiszy szybciej.', link: 'Zobacz launcher' },
+  launcher: { title: 'Kilka klawiszy i masz plik.', link: 'Zobacz launcher' },
   questions: { eyebrow: 'Pytania', title: 'Pytania i odpowiedzi' },
   compare: {
     title: 'Porównaj Lintela',

@@ -18,7 +18,7 @@ export const meetingNotes = {
     { text: 'Nagraj spotkanie bez bota.' },
     { text: 'Zobacz, kto zabrał głos.' },
     { text: 'Lintel rozpoznaje polski i angielski.' },
-    { text: 'Lintel przypomina o poinformowaniu uczestników o nagraniu.' },
+    { text: 'Lintel przypomni, żeby uprzedzić rozmówców o nagrywaniu.' },
   ],
   leaves: [
     'Lokalnie, dopóki nie wybierzesz inaczej. Model w chmurze dostanie transkrypt z imionami, nigdy dźwięk.',

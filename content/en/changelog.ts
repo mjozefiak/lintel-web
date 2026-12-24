@@ -30,7 +30,7 @@ export const changelog = {
       'With notes on, Lintel can name speakers from the conversation.',
       'Lintel recognizes the language of a meeting automatically.',
       'Notes are grouped by day, with a preview beside the list.',
-      'A light cleanup removes “um” and “uh” from dictation.',
+      'Turn on Light cleanup to remove “um” and “uh” from dictation.',
     ],
     '0.1.0-beta.1': [
       'One shortcut opens a panel to find and launch apps.',

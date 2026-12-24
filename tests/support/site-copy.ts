@@ -66,7 +66,7 @@ function badgedProducts(html: string, locale: Locale, demo: boolean): Set<string
         const accepted = [catalogBadge(product, status)];
         if (listed) accepted.push(catalogRoute(product, status));
         return accepted.some((route) =>
-          [product.name, product.polishName].some((name) =>
+          [product.name, product.polishName, product.englishName].some((name) =>
             shown.has([name, route, badgeText[locale][route]].join('|')),
           ),
         );

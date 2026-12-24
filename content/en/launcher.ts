@@ -8,7 +8,7 @@ export const launcher = {
   title: 'Launcher',
   answer: 'Find files by name. Lintel keeps its own file index.',
   steps: [
-    { text: 'Turn on the Files add-on in Settings.' },
+    { text: 'Turn on Files in Settings → Features.' },
     { text: 'Open the panel with your shortcut and type a filename.' },
     { text: 'Type ~/ to browse a folder.' },
   ],
@@ -17,8 +17,11 @@ export const launcher = {
       title: 'Files',
       text: 'Filenames only, from its own index kept fresh by FSEvents.',
     },
-    { title: 'Clipboard', text: 'Encrypted. Skips passwords hidden by a password manager.' },
-    { text: 'Apps, files and the clipboard are add-ons. Turn them on in Settings.' },
+    {
+      title: 'Clipboard',
+      text: 'Encrypted. Skips entries that a password manager marks as hidden.',
+    },
+    { text: 'Turn on apps, files and the clipboard in Settings → Features.' },
     { text: 'Allow Full Disk Access to search Documents, Downloads and Desktop too.' },
   ],
   leaves: [
@@ -47,8 +50,8 @@ export const launcher = {
     replay: 'Replay',
     facts: {
       title: 'Benchmarks on one Mac',
-      open: 'panel opening on cold launch',
-      search: 'search across one million synthetic filenames (p95)',
+      open: 'first panel opening after launch',
+      search: 'search across one million synthetic filenames (95% of searches)',
       memory: 'memory with 510,000 files indexed',
       measured: 'Measured {date}',
     },

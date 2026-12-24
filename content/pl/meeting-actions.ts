@@ -16,7 +16,7 @@ export const meetingActions = {
   details: [
     {
       title: 'Co widać na przykładowej karcie?',
-      text: 'Karta maila pokazuje temat i cytat. Karta zaproszenia pokazuje, czego dotyczy spotkanie. Karta zgłoszenia nazywa błędy do naprawy.',
+      text: 'Karta maila pokazuje temat i cytat. Karta zaproszenia pokazuje, czego dotyczy spotkanie. Karta zgłoszenia wymienia błędy do naprawienia.',
     },
   ],
   leaves: [

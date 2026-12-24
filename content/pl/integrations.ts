@@ -3,11 +3,11 @@ import type { IntegrationsCopy } from '../en/integrations';
 export const integrations: IntegrationsCopy = {
   meta: {
     title: 'Integracje i automatyzacje | Lintel',
-    description:
-      'Zobacz planowane integracje i automatyzacje. Sprawdź, co oznacza każda plakietka trasy.',
+    description: 'Zobacz, z czym Lintel działa i jakie integracje są planowane.',
   },
   title: 'Integracje',
-  answer: 'Tu znajdziesz planowane połączenia. Plakietki przy nazwach opisują trasy.',
+  answer:
+    'Rozmowy, które Lintel nagrywa, i planowane połączenia. Plakietka przy nazwie mówi, jak działa połączenie.',
   steps: [
     { text: 'Połącz konto.' },
     { text: 'Po spotkaniu sprawdź kartę.' },
@@ -17,8 +17,8 @@ export const integrations: IntegrationsCopy = {
     title: 'Co oznaczają plakietki?',
     native: 'Bezpośrednio w Lintelu.',
     zapier: 'Akcja ustawiona w Zapierze.',
-    webhook: 'Przez adres automatyzacji.',
-    coming: 'Na liście planowanych pozycji.',
+    webhook: 'Lintel wysyła dane na adres ustawiony w Make lub n8n.',
+    coming: 'Planowane, jeszcze niedostępne.',
   },
   trademarks: 'Znaki towarowe',
   faq: ['meeting-notes-encrypted', 'license', 'mac', 'free'],
@@ -44,10 +44,10 @@ export const integrations: IntegrationsCopy = {
       'actions-connector-slack': 'Wiadomość na kanał',
       'actions-connector-notion': 'Tworzy stronę przez akcję ustawioną w Zapierze',
       'actions-connector-zapier': 'Wykonuje akcje ustawione przez Ciebie w Zapierze',
-      'actions-connector-make': 'Uruchom scenariusz Make przez webhook',
-      'actions-connector-n8n': 'Uruchom przepływ n8n przez webhook',
-      'actions-connector-webhook': 'Wysyłka karty pod Twój adres URL',
-      'actions-connector-mcp': 'Wybrana lista serwerów MCP',
+      'actions-connector-make': 'Uruchamia scenariusz Make przez webhook',
+      'actions-connector-n8n': 'Uruchamia przepływ n8n przez webhook',
+      'actions-connector-webhook': 'Wysyła kartę pod Twój adres URL',
+      'actions-connector-mcp': 'Wybrane serwery MCP',
     },
     connect: 'Połącz',
     connected: 'Połączone',

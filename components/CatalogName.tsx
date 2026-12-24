@@ -1,4 +1,10 @@
-import { catalogBadge, catalogClaim, catalogRoute, type CatalogProduct } from '@/content/catalog';
+import {
+  catalogBadge,
+  catalogClaim,
+  catalogRoute,
+  catalogName,
+  type CatalogProduct,
+} from '@/content/catalog';
 import { catalogBadges as en } from '@/content/en';
 import { catalogBadges as pl } from '@/content/pl';
 import type { Locale } from '@/lib/i18n';
@@ -21,7 +27,7 @@ export function CatalogName({
   const route = (how ? catalogRoute : catalogBadge)(product, catalogClaim(product).status);
   return (
     <span>
-      {locale === 'pl' ? (product.polishName ?? product.name) : product.name}
+      {catalogName(product, locale)}
       <span className="catalog-badge" data-route={route}>
         {labels[locale][route]}
       </span>

@@ -154,7 +154,10 @@ async function IntegrationsPage({ locale }: { locale: Locale }) {
                     {routeText[route]}{' '}
                     <Soon
                       locale={locale}
-                      claims={isRouted(route) ? pendingClaims([routeClaims[route]]) : []}
+                      claims={[
+                        ...(isRouted(route) ? pendingClaims([routeClaims[route]]) : []),
+                        ...pendingKey(`pages.integrations.routes.${route}`),
+                      ]}
                     />
                   </>
                 ),

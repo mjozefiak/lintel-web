@@ -114,8 +114,8 @@ export const descriptions: Partial<Record<NavId, { text: Text; claims?: readonly
   },
   models: {
     text: {
-      en: 'On this Mac, your own account or your endpoint',
-      pl: 'Na tym Macu, przez Twoje konto albo własny endpoint',
+      en: 'On this Mac, your own account or your own address',
+      pl: 'Na tym Macu, przez Twoje konto albo własny adres',
     },
     claims: ['writer-choice', 'writer-own-endpoint'],
   },
@@ -154,14 +154,14 @@ export const descriptions: Partial<Record<NavId, { text: Text; claims?: readonly
   security: { text: { en: 'Report a vulnerability', pl: 'Zgłoś lukę w zabezpieczeniach' } },
   legal: {
     text: {
-      en: 'Terms, privacy policy and license',
-      pl: 'Warunki, polityka prywatności i licencja',
+      en: 'Publisher, website privacy and license',
+      pl: 'Wydawca, prywatność strony i licencja',
     },
   },
   about: {
     text: {
-      en: 'Who makes Lintel, and how to reach us',
-      pl: 'Kto tworzy Lintela i jak się z nami skontaktować',
+      en: 'Author and contact',
+      pl: 'Autor i kontakt',
     },
   },
   source: {
@@ -243,7 +243,7 @@ export const shellText = {
   /** What the sign is about, where the text around it names released things too. */
   soonFollowUps: { en: 'Follow-ups', pl: 'Dalsze kroki' },
   soonApiKeys: { en: 'API keys', pl: 'Klucze API' },
-  soonOwnEndpoint: { en: 'Your endpoint', pl: 'Własny endpoint' },
+  soonOwnEndpoint: { en: 'Your own address', pl: 'Własny adres' },
   fbrand: {
     en: 'Meeting notes, follow-ups, dictation and a launcher, in one native Mac app.',
     pl: 'Notatki ze spotkań, dalsze kroki, dyktowanie i launcher w jednej natywnej aplikacji na Maca.',

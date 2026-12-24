@@ -7,6 +7,7 @@ import {
   catalogClaim,
   catalogRoute,
   integrationGroups,
+  catalogName,
   type CatalogProduct,
 } from '@/content/catalog';
 import { integrations as en } from '@/content/en/integrations';
@@ -42,9 +43,6 @@ export const connectedInPicture: readonly string[] = [
 export const stripProducts = integrationProducts.filter(
   (product) => canConnect(product) && product.logo,
 );
-
-const nameOf = (product: CatalogProduct, locale: Locale) =>
-  locale === 'pl' ? (product.polishName ?? product.name) : product.name;
 
 const logos = [
   ...integrationProducts.flatMap(({ logo }) => (logo ? [{ slug: logo[0] }] : [])),
@@ -82,7 +80,7 @@ function Card({ product, locale }: { product: CatalogProduct; locale: Locale }) 
             type="checkbox"
             name="connect"
             value={product.id}
-            aria-label={text.connectName.replace('{name}', nameOf(product, locale))}
+            aria-label={text.connectName.replace('{name}', catalogName(product, locale))}
             aria-describedby={product.notInRelease ? `int-${product.group}-soon` : undefined}
             defaultChecked={connectedInPicture.includes(product.id)}
             // A browser must not bring back an earlier choice: the server's picture is the final state.
@@ -125,7 +123,7 @@ export function Integrations({ locale, level = 2 }: { locale: Locale; level?: 2 
                 {stripProducts.map((product) => (
                   <li key={product.id}>
                     <Logo slug={product.logo![0]} className={product.logo![1]} variant="mono" />
-                    <div>{nameOf(product, locale)}</div>
+                    <div>{catalogName(product, locale)}</div>
                   </li>
                 ))}
               </ul>

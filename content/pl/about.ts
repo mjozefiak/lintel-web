@@ -4,14 +4,14 @@
  */
 export const about = {
   meta: {
-    title: 'O aplikacji na Maca | Lintel',
+    title: 'O Lintelu',
     description: 'Kto tworzy Lintela, jego licencja MIT, kod źródłowy i kontakt.',
   },
   title: 'O Lintelu',
-  lead: 'Notatki ze spotkań, dalsze kroki, dyktowanie i launcher w jednej natywnej aplikacji na Maca. Lintel jest na licencji MIT.',
+  lead: 'Notatki ze spotkań, dalsze kroki, dyktowanie i launcher w jednej natywnej aplikacji na Maca. Kod Lintela jest otwarty, na licencji MIT.',
   who: {
     title: 'Kto tworzy Lintela',
-    makers: { title: 'Autor', text: '© 2026 Mikołaj Józefiak.' },
+    makers: { title: 'Autor', text: 'Mikołaj Józefiak.' },
     account: { title: 'Bez konta', text: 'Nie ma czego zakładać i nie ma się gdzie logować.' },
     server: { title: 'Bez serwera Lintela', text: 'Lintel nie ma serwera na Twoje notatki.' },
   },

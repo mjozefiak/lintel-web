@@ -17,9 +17,9 @@ export const models: ModelsCopy = {
   routes: {
     title: 'Co oznaczają plakietki?',
     native: 'Bezpośrednio w Lintelu.',
-    coming: 'Na liście planowanych pozycji.',
+    coming: 'Planowane, jeszcze niedostępne.',
   },
-  followUps: 'Lokalne akcje po spotkaniu wymagają {memory} pamięci.',
+  followUps: 'Lokalne przygotowanie dalszych kroków wymaga {memory} pamięci.',
   leavesCloud: 'Model w chmurze, jeśli go wybierzesz, dostanie tekst, nigdy dźwięk.',
   faq: [
     'models-choose',
@@ -34,25 +34,25 @@ export const models: ModelsCopy = {
     groups: {
       mac: { title: 'Na tym Macu', note: 'Transkrypt zostaje tutaj' },
       acc: { title: 'Twoje konto lub klucz API', note: 'Tylko gdy tak wybierzesz' },
-      own: { title: 'Dowolny endpoint zgodny z OpenAI', note: 'Adres podajesz Ty' },
+      own: { title: 'Dowolny adres zgodny z API OpenAI', note: 'Adres podajesz Ty' },
     },
     about: {
       'writer-llama-cpp': 'Wbudowany. Pobiera się i działa na tym Macu.',
       'writer-ollama': 'Lokalne modele, których już używasz.',
       'writer-lm-studio': 'Modele, które masz w LM Studio.',
-      'writer-claude': 'Przez własne konto Claude w zalogowanym programie claude.',
+      'writer-claude': 'Przez własne konto Claude, z zalogowanym narzędziem „claude” w terminalu.',
       'writer-chatgpt': 'Z kluczem API OpenAI albo planem ChatGPT Plus lub Pro.',
       'writer-openrouter':
         'Z własnym kluczem API. Przekazuje tekst dalej firmie od wybranego modelu.',
       'writer-endpoint': 'Twój serwer albo dowolna usługa z tym API. Podaj adres i swój klucz.',
     },
-    keys: 'Gemini, Groq, Mistral i Grok łączysz własnym kluczem API.',
+    keys: 'Gemini, Groq, Mistral i Grok połączysz własnym kluczem API.',
     window: 'Ustawienia · Spotkania',
     notesLabel: 'Notatki pisze',
     tidyLabel: 'Dyktowanie porządkuje',
     tidyHelp: 'Na poziomie Standardowym',
     builtin: 'Wbudowany model',
-    endpoint: 'Twój endpoint',
+    endpoint: 'Twój adres',
     where: {
       local: 'Transkrypt zostaje na tym Macu. Model działa tutaj.',
       own: 'Transkrypt trafia tylko pod adres, który podasz. Jeśli to adres na tym Macu, transkrypt zostaje tutaj.',

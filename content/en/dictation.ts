@@ -16,7 +16,7 @@ export const dictation = {
   details: [
     {
       title: 'What changes in the message',
-      text: 'With Standard tidying, the finished email has the review on Wednesday.',
+      text: 'At Standard, Lintel applies your correction: the email only says Wednesday.',
     },
     { text: 'Set “Tidy up my text” to Off, Light or Standard.' },
     {

@@ -22,6 +22,11 @@ export type CatalogProduct = {
   text?: string;
   fact?: string;
   polishName?: string;
+  /**
+   * The English name shown on the pages, when it should read otherwise than `name`, which the approved spec,
+   * the launch scope and the claim's `source` pin.
+   */
+  englishName?: string;
   /** Canonical name, aliases, alternate spellings and inflections used in discovery copy. */
   forms: readonly string[];
   /**
@@ -59,6 +64,7 @@ function product(
       | 'native'
       | 'notInRelease'
       | 'polishName'
+      | 'englishName'
       | 'description'
       | 'forms'
       | 'polishStems'
@@ -71,6 +77,7 @@ function product(
     ...new Set([
       name,
       ...(details.polishName ? [details.polishName] : []),
+      ...(details.englishName ? [details.englishName] : []),
       ...(details.forms ?? []),
     ]),
   ];
@@ -136,8 +143,8 @@ export const catalog: readonly CatalogProduct[] = [
     forms: ['Claude’a', 'Claude’em', 'Claudzie'],
     logo: ['claude', 'logo-claude'],
     description: {
-      en: 'Through your own Claude account in the signed-in claude CLI.',
-      pl: 'Przez własne konto Claude w zalogowanym programie claude.',
+      en: 'Through your own Claude account, with the “claude” command-line tool signed in.',
+      pl: 'Przez własne konto Claude, z zalogowanym narzędziem „claude” w terminalu.',
     },
   }),
   product('ChatGPT', 'writer-chatgpt', 'acc', 'native', 1, {
@@ -186,9 +193,15 @@ export const catalog: readonly CatalogProduct[] = [
   product('OpenAI-compatible endpoint', 'writer-endpoint', 'own', 'native', 1, {
     ...ABSENT,
     icon: 'i-globe',
-    polishName: 'Endpoint zgodny z OpenAI',
-    polishStems: ['Endpoin* zgodn* z OpenAI*'],
-    forms: ['OpenAI compatible endpoint', 'Open AI compatible endpoint'],
+    polishName: 'Adres zgodny z API OpenAI',
+    englishName: 'OpenAI-compatible address',
+    polishStems: ['Adres* zgodn* z API OpenAI*', 'Endpoin* zgodn* z OpenAI*'],
+    forms: [
+      'OpenAI compatible address',
+      'OpenAI compatible endpoint',
+      'Open AI compatible endpoint',
+      'Endpoint zgodny z OpenAI',
+    ],
     description: {
       en: 'Your own server, or any service with this API. Add its address and your key.',
       pl: 'Twój serwer albo dowolna usługa z tym API. Podaj adres i swój klucz.',
@@ -331,8 +344,8 @@ export const catalog: readonly CatalogProduct[] = [
     fact: 'make-apps',
     forms: ['Make.com', 'Make’a', 'Make’em'],
     description: {
-      en: 'Trigger a Make scenario through a webhook',
-      pl: 'Uruchom scenariusz Make przez webhook',
+      en: 'Triggers a Make scenario through a webhook',
+      pl: 'Uruchamia scenariusz Make przez webhook',
     },
   }),
   product('n8n', 'actions-connector-n8n', 'automations', 'webhook', 2, {
@@ -340,8 +353,8 @@ export const catalog: readonly CatalogProduct[] = [
     logo: ['n8n', 'logo-n8n'],
     fact: 'n8n-integrations',
     description: {
-      en: 'Trigger an n8n workflow through a webhook',
-      pl: 'Uruchom przepływ n8n przez webhook',
+      en: 'Triggers an n8n workflow through a webhook',
+      pl: 'Uruchamia przepływ n8n przez webhook',
     },
   }),
   product('Webhooks', 'actions-connector-webhook', 'automations', 'native', 1, {
@@ -350,11 +363,11 @@ export const catalog: readonly CatalogProduct[] = [
     polishStems: ['Webhook*'],
     icon: 'i-hook',
     polishName: 'Webhooki',
-    description: { en: 'Sends a card to your own URL', pl: 'Wysyłka karty pod Twój adres URL' },
+    description: { en: 'Sends a card to your own URL', pl: 'Wysyła kartę pod Twój adres URL' },
   }),
   product('MCP', 'actions-connector-mcp', 'automations', 'coming', 2, {
     logo: ['mcp', 'logo-themed'],
-    description: { en: 'A curated list of MCP servers', pl: 'Wybrana lista serwerów MCP' },
+    description: { en: 'Selected MCP servers', pl: 'Wybrane serwery MCP' },
   }),
   product('ClickUp', 'actions-connector-clickup', 'also', 'zapier', 2, {
     ...ABSENT,
@@ -519,6 +532,10 @@ export function catalogClaim(
     ...(note ? { note } : {}),
   };
 }
+
+/** The name a page shows for a product, in the language of the page. */
+export const catalogName = (product: CatalogProduct, locale: 'en' | 'pl'): string =>
+  (locale === 'pl' ? product.polishName : product.englishName) ?? product.name;
 
 /**
  * The groups of the Integrations page, in the order of the catalogue. `calls` is call recording, never an

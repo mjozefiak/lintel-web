@@ -2,7 +2,13 @@ import { CatalogItem } from '@/components/ui/CatalogItem';
 import { GlobeIcon, LockIcon, ProcessorIcon, UpDownIcon } from '@/components/ui/icons';
 import { LogoSprite } from '@/components/ui/Logo';
 import { Soon } from '@/components/ui/Soon';
-import { catalog, catalogClaim, catalogRoute, type CatalogProduct } from '@/content/catalog';
+import {
+  catalog,
+  catalogClaim,
+  catalogRoute,
+  catalogName,
+  type CatalogProduct,
+} from '@/content/catalog';
 import { models as en } from '@/content/en/models';
 import { models as pl } from '@/content/pl/models';
 import { shellText } from '@/content/nav';
@@ -159,11 +165,7 @@ export function Models({ locale }: { locale: Locale }) {
                 <div className="models-swap">
                   {names.map((product) => (
                     <div key={product.id} data-shows={product.id}>
-                      {product.id === BUILT_IN
-                        ? text.builtin
-                        : locale === 'pl'
-                          ? (product.polishName ?? product.name)
-                          : product.name}
+                      {product.id === BUILT_IN ? text.builtin : catalogName(product, locale)}
                     </div>
                   ))}
                   <div data-shows="endpoint">{text.endpoint}</div>

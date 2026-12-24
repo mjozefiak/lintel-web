@@ -93,7 +93,7 @@ const lintelSide = [
 const reviewed: Record<CompetitorId, readonly (readonly string[])[]> = {
   granola: [
     ['transcript', 'no', 'In the cloud'],
-    ['storage', 'no', 'Encrypted, in the US'],
+    ['storage', 'no', 'On US servers, encrypted'],
     ['account', 'no', ''],
     ['open', 'no', ''],
     ['notes', 'no', 'In the cloud'],
@@ -208,7 +208,7 @@ const reviewed: Record<CompetitorId, readonly (readonly string[])[]> = {
     ['open', 'no', ''],
     ['audio', 'no', 'Kept until you delete'],
     ['transcript', 'partly', 'Cloud by default'],
-    ['notes', 'partly', 'Pro, if you choose offline'],
+    ['notes', 'partly', 'Pro, in offline mode'],
     ['storage', 'yes', ''],
     ['account', 'yes', ''],
     ['meeting-notes', 'partly', 'Paid plan after 3,000 words'],

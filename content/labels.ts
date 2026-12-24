@@ -37,11 +37,7 @@ const labelGroups = [
   {
     reason:
       'This text points at the example on the page or says what the example shows. It promises nothing about the app.',
-    paths: [
-      'pages.dictation.answer',
-      'pages.dictation.details.0.title',
-      'pages.dictation.details.0.text',
-    ],
+    paths: ['pages.dictation.answer', 'pages.dictation.details.0.title'],
   },
   {
     reason:
@@ -180,8 +176,10 @@ const labelGroups = [
     reason:
       'This text heads a list of the Integrations page, explains a route badge, links to the legal page, or points at the names on the same page.',
     paths: [
-      'pages.integrations.answer',
-      'pages.integrations.routes.*',
+      'pages.integrations.routes.title',
+      'pages.integrations.routes.native',
+      'pages.integrations.routes.zapier',
+      'pages.integrations.routes.coming',
       'pages.integrations.trademarks',
       'pages.integrations.demo.automations',
       'pages.integrations.demo.also',

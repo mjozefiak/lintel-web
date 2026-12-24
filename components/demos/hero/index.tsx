@@ -1,5 +1,5 @@
 import { Soon } from '@/components/ui/Soon';
-import { catalog, catalogBadge, catalogClaim } from '@/content/catalog';
+import { catalog, catalogBadge, catalogClaim, catalogName } from '@/content/catalog';
 import { catalogBadges as enBadges } from '@/content/en';
 import { meetingActions as en } from '@/content/en/meeting-actions';
 import { catalogBadges as plBadges } from '@/content/pl';
@@ -19,7 +19,7 @@ function meta(locale: Locale, id: string, text: string) {
   const entry = catalog.find((candidate) => candidate.id === id);
   if (!entry) throw new Error(`content/catalog.ts has no product ${id}`);
   const route = catalogBadge(entry, catalogClaim(entry).status);
-  const name = locale === 'pl' ? (entry.polishName ?? entry.name) : entry.name;
+  const name = catalogName(entry, locale);
   if (!text.startsWith(name)) throw new Error(`"${text}" does not start with ${name}`);
   return (
     <>

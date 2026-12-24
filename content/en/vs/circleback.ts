@@ -7,7 +7,7 @@ export const vsCircleback: VsCopy = {
       'Lintel and Circleback side by side: where notes are made, history, code and devices. With sources and the date checked.',
   },
   title: 'Lintel vs Circleback',
-  answer: 'Lintel writes notes on your Mac by default. Its code is open.',
+  answer: 'Lintel writes notes on your Mac by default, and its code is open.',
   caption: 'Each fact about Circleback has a numbered source. Checked {date}.',
   strongerLead: 'Lintel does not support Windows, phones or Intel Macs, and has no team features.',
   choose: {

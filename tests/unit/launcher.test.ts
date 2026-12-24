@@ -99,7 +99,7 @@ describe('the measured facts of the launcher', () => {
 
 describe('the add-on note', () => {
   it('says in both languages that file search is turned on in Settings', () => {
-    expect(featureCopy('en', 'launcher').steps[0]!.text).toMatch(/add-on in Settings/);
-    expect(featureCopy('pl', 'launcher').steps[0]!.text).toMatch(/dodatek .* w Ustawieniach/);
+    expect(featureCopy('en', 'launcher').steps[0]!.text).toMatch(/Settings → Features/);
+    expect(featureCopy('pl', 'launcher').steps[0]!.text).toMatch(/Ustawieniach → Funkcje/);
   });
 });

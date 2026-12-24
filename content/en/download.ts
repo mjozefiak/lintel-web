@@ -23,7 +23,7 @@ export const download = {
   install: {
     title: 'Install in three steps',
     steps: [
-      { title: 'Download', text: 'Get the DMG.' },
+      { title: 'Download', text: 'Click “Download for Mac”.' },
       { title: 'Drag to Applications', text: 'Open the DMG and drop Lintel into Applications.' },
       { title: 'Open Lintel', text: 'Follow the welcome screen.' },
     ],

@@ -3,7 +3,7 @@ import { renderToReadableStream } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
-import { catalog, CHECKED_RELEASE } from '@/content/catalog';
+import { catalog, CHECKED_RELEASE, catalogName } from '@/content/catalog';
 import { allowedInDiscovery, claims, type Claim } from '@/content/claims';
 import { answerBlocks } from '@/content/copy';
 import { direct, menu } from '@/content/nav';
@@ -266,8 +266,7 @@ describe.each(locales)('the sign in %s', (locale) => {
       const wanted = new Set(covered(locale, claim));
       // A page shows the name of a product from the catalogue, which may have a Polish form.
       const product = catalog.find(({ id }) => id === claim.catalogId);
-      if (product)
-        wanted.add(locale === 'pl' ? (product.polishName ?? product.name) : product.name);
+      if (product) wanted.add(catalogName(product, locale));
       for (const [page, tree] of Object.entries(pages)) {
         for (const { value, around } of texts(tree)) {
           if (![...wanted].some((copy) => shows(copy, value)) || bareLink(around)) continue;
@@ -368,7 +367,7 @@ describe.each(locales)('the sign in %s', (locale) => {
     const pages = await trees(locale);
     const names = catalog
       .filter((product) => product.notInRelease)
-      .map((product) => (locale === 'pl' ? (product.polishName ?? product.name) : product.name));
+      .map((product) => catalogName(product, locale));
     const missing: string[] = [];
     for (const [page, tree] of Object.entries(pages)) {
       const main = all(tree).find((node) => node.tag === 'main')!;

@@ -57,7 +57,7 @@ export const home: HomeCopy = {
       'Lintel records your meetings on your Mac, tells speakers apart and writes notes. Local first, your call.',
   },
   title: 'The meeting ends. The follow-ups are ready.',
-  lead: 'Records, tells speakers apart, writes notes. By default, everything stays on your Mac.',
+  lead: 'Lintel records, tells speakers apart and writes notes. By default, everything stays on your Mac.',
   howLink: 'See How It Works',
   how: {
     title: 'From the call to the click, in four steps',
@@ -68,7 +68,7 @@ export const home: HomeCopy = {
       },
       {
         title: 'It writes the notes',
-        text: 'Topics, decisions and next steps, with who said what. On this Mac by default, or with the model you choose.',
+        text: 'Topics, decisions and next steps, with speakers labelled. On this Mac by default, or with the model you choose.',
       },
       {
         title: 'It prepares the follow-ups',

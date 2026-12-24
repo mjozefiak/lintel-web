@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { CatalogItem } from '@/components/ui/CatalogItem';
 import { Logo, LogoSprite } from '@/components/ui/Logo';
-import { catalog, routes } from '@/content/catalog';
+import { catalog, routes, catalogName } from '@/content/catalog';
 import { catalogBadges as en } from '@/content/en';
 import { catalogBadges as pl } from '@/content/pl';
 import { contrast } from '@/lib/contrast';
@@ -183,7 +183,7 @@ describe('v7 catalogue items', () => {
         // The five routes, as each entry will show once a release has it.
         const { notInRelease, ...released } = product;
         const html = renderToStaticMarkup(h(CatalogItem, { product: released, locale }));
-        const name = locale === 'pl' ? (product.polishName ?? product.name) : product.name;
+        const name = catalogName(product, locale);
         // The badge right after the name, with no element between: what the name audit reads.
         const badge = (route: typeof product.route) =>
           `${name}<span class="catalog-badge" data-route="${route}">${labels[route]}</span>`;
@@ -208,7 +208,7 @@ describe('v7 catalogue items', () => {
       ['pl/modele/index.html', 'pl'],
     ] as const)
       for (const product of catalog) {
-        const name = locale === 'pl' ? (product.polishName ?? product.name) : product.name;
+        const name = catalogName(product, locale);
         const item = renderToStaticMarkup(h(CatalogItem, { product, locale }));
         // The badge covers the name elsewhere on the same page too.
         expect(audit(`<body><ul><li>${item}</li></ul><p>${name}</p></body>`, file, locale)).toEqual(
