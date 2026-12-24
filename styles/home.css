@@ -1,8 +1,10 @@
 /* The home page (templates/home.tsx) on top of styles/feature.css and styles/steps.css. The demos have
    files of their own. Ported from docs/redesign/prototypes/v7/src/style.css. The page takes all of
    these in as one file, styles/home.bundle.css (`pnpm home-css` after a change). */
+/* Less room under the hero than between sections: the band belongs to the first screen. */
 .home-hero {
   padding-top: var(--spacing-16);
+  padding-bottom: calc(var(--spacing-8) + var(--spacing-2));
 }
 .home-hero-grid {
   display: grid;
