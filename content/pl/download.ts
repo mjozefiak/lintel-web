@@ -40,6 +40,8 @@ export const download: DownloadCopy = {
       text: 'Aby notatki obejmowały to, co mówią inni.',
     },
   },
+  accessLater:
+    'Wyszukiwanie plików poprosi jeszcze o pełny dostęp do dysku, a historia schowka o dostęp do schowka. Obie funkcje są domyślnie wyłączone.',
   check: {
     title: 'Sprawdź plik',
     text: 'Uruchom to w Terminalu. Wynik ma się zgadzać z sumą SHA-256 powyżej.',

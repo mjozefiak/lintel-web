@@ -2,6 +2,12 @@
 .download-release {
   margin-top: var(--spacing-4);
 }
+/* One sentence under the cards, closer to them than the space that sets a heading apart. */
+.stack > .download-later {
+  max-width: var(--size-text-max);
+  margin-top: var(--spacing-5);
+  color: var(--text-secondary);
+}
 .download-command {
   max-width: var(--size-text-max);
   /* Not the top margin: `.stack` sets the space under the heading. */

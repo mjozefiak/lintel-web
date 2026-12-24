@@ -330,6 +330,20 @@ for (const locale of locales) {
       await expect(demo(page)).toHaveAttribute('data-phase', 'done');
     });
 
+    // No `change` is sent then, so the story would go on and choose over the visitor.
+    for (const how of ['click', 'Space', 'Enter'] as const)
+      test(`${how} on the model that the story has just chosen takes it over`, async ({ page }) => {
+        await page.goto(path);
+        await bringIntoView(page);
+        await expect(chosen(page)).toHaveValue('writer-claude', { timeout: 15_000 });
+        if (how === 'click') await card(page, 'writer-claude').click();
+        else await demo(page).locator('input[value="writer-claude"]').press(how);
+        await expect(demo(page)).toHaveAttribute('data-phase', 'done', { timeout: 500 });
+        await page.waitForTimeout(2200);
+        await expect(chosen(page)).toHaveValue('writer-claude');
+        await expect(demo(page)).toHaveAttribute('data-phase', 'done');
+      });
+
     test('a choice made before the story could start stays', async ({ page }) => {
       // The scripts arrive only after the click.
       let release = () => {};

@@ -38,16 +38,12 @@ const labelGroups = [
   {
     reason:
       'This text points at the example on the page or says what the example shows. It promises nothing about the app.',
-    paths: ['pages.dictation.answer', 'pages.dictation.details.0.title'],
+    paths: ['pages.dictation.details.0.title'],
   },
   {
     reason:
       'This text points at the example on the page or says what the example shows. It promises nothing about the app.',
-    paths: [
-      'pages.meeting-notes.answer',
-      'pages.meeting-notes.steps.*',
-      'pages.meeting-notes.details.0.title',
-    ],
+    paths: ['pages.meeting-notes.details.0.title'],
   },
   {
     reason:
@@ -103,11 +99,7 @@ const labelGroups = [
   {
     reason:
       'This text points at the sample cards on the page or says what they show. It promises nothing about the app.',
-    paths: [
-      'pages.meeting-actions.answer',
-      'pages.meeting-actions.steps.*',
-      'pages.meeting-actions.details.*',
-    ],
+    paths: ['pages.meeting-actions.details.*'],
   },
   {
     reason:
@@ -155,7 +147,7 @@ const labelGroups = [
   {
     reason:
       'This text heads a part of the Models page, explains a route badge, or points at the picker on the same page.',
-    paths: ['pages.models.browse', 'pages.models.steps.*', 'pages.models.routes.*'],
+    paths: ['pages.models.browse', 'pages.models.routes.*'],
   },
   {
     reason:
@@ -270,6 +262,7 @@ const labelGroups = [
     reason:
       'This text is an instruction or says where to find a setting of the released app. It promises nothing more.',
     paths: [
+      'pages.models.steps.*',
       'pages.docs.lead',
       'pages.docs.sections.install.steps.*',
       'pages.docs.sections.install.notes.*',

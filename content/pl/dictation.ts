@@ -6,7 +6,7 @@ export const dictation = {
     description: 'Zobacz przykładowe dyktowanie maila. Porównaj wypowiedź z gotową wiadomością.',
   },
   title: 'Dyktowanie',
-  answer: 'Jak wygląda podyktowany mail? Porównaj wypowiedziane słowa z gotową wiadomością.',
+  answer: 'Mówisz, a tekst trafia do dowolnej aplikacji.',
   steps: [
     { text: 'Przytrzymaj ⌥\u00a0Space, mów, puść.' },
     { text: 'Tekst ląduje tam, gdzie kursor.' },

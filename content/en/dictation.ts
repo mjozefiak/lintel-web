@@ -7,7 +7,7 @@ export const dictation = {
       'See an example of email dictation. Compare the spoken words with the finished message.',
   },
   title: 'Dictation',
-  answer: 'What does a dictated email look like? See the words spoken and the finished message.',
+  answer: 'Speak, and the text lands in any app.',
   steps: [
     { text: 'Hold ⌥\u00a0Space, speak, let go.' },
     { text: 'The text lands where your cursor is.' },

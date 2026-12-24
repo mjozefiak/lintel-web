@@ -746,6 +746,11 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Piątek',
     'Planowanie',
     'Cotygodniowy',
+    'Cotygodniowe',
+    'Doing',
+    'Both',
+    'Obie',
+    'Wyszukiwanie',
     'Rozmowa',
     'Mówcy',
     'Ty',
@@ -805,6 +810,7 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
   ...ordinary(
     'The approved menu description of Meeting actions (nav.page.meeting-actions.desc), in the v7 shell.',
     'Dalsze',
+    'Prepared',
   ),
   ...ordinary(
     'Categories in the approved menu description of Integrations (nav.page.integrations.desc), in the v7 shell.',

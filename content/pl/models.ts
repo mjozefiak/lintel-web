@@ -11,8 +11,9 @@ export const models: ModelsCopy = {
     'Lokalnie, dopóki nie wybierzesz inaczej. Wolisz model w chmurze? Dostanie tekst, nigdy dźwięk.',
   browse: 'Wybierz, kto pisze notatki.',
   steps: [
-    { text: 'Wybierz model na liście.' },
-    { text: 'Zobacz w oknie ustawień, dokąd trafia tekst.' },
+    { text: 'Otwórz Ustawienia → Modele.' },
+    { text: 'Przy potrzebnym modelu kliknij „Pobierz”.' },
+    { text: 'W Ustawieniach → Spotkania wybierz w polu „Notatki pisze”, kto je tworzy.' },
   ],
   routes: {
     title: 'Co oznaczają plakietki?',

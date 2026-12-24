@@ -151,6 +151,7 @@ async function DownloadPage({ locale }: { locale: Locale }) {
                 </li>
               ))}
             </ul>
+            <p className="download-later">{copy.accessLater}</p>
           </div>
         </section>
 

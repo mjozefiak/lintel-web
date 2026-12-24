@@ -7,16 +7,16 @@ import type { FeatureCopy } from '../copy';
  */
 export const meetingActions = {
   meta: {
-    title: 'Meeting Actions | Lintel',
+    title: 'Meeting Follow-ups | Lintel',
     description:
       'Coming soon: an email, a calendar invite, and a ticket after a meeting. See sample cards.',
   },
-  title: 'Meeting actions',
-  answer: 'An email, an invite, a ticket. See what each could look like after a meeting.',
+  title: 'Follow-ups',
+  answer: 'The email, the invite and the ticket, as ready cards.',
   steps: [
-    { text: 'Read what was said in the meeting.' },
-    { text: 'Match each card to the line it came from.' },
-    { text: 'Approve a card in the demo.' },
+    { text: 'Press ⌃⌥M, or choose “Record Meeting / Stop Recording” in the menu bar.' },
+    { text: 'Press ⌃⌥M again to stop.' },
+    { text: 'Check the card, change anything, click.' },
   ],
   details: [
     {
@@ -37,8 +37,8 @@ export const meetingActions = {
     title: 'Harbor sprint planning',
     statusRecording: 'Recording · 30 min',
     statusWriting: 'Writing notes…',
-    statusFinding: 'Finding actions…',
-    statusReady: 'Ready · 3 actions',
+    statusFinding: 'Finding follow-ups…',
+    statusReady: 'Ready · 3 follow-ups',
     statusDone: 'Done · 3 approved',
     transcriptLabel: 'Transcript',
     people: 'You, Ola, Piotr, Kasia',
@@ -55,10 +55,10 @@ export const meetingActions = {
     line4: 'I’ll book the design review for the export.',
     line5Time: '10:15',
     line5: 'I’ll send the freeze notice to support today.',
-    actionsLabel: 'Actions',
+    actionsLabel: 'Follow-ups',
     countListening: 'Listening',
     countWriting: 'Writing notes',
-    countFinding: 'Finding actions',
+    countFinding: 'Finding follow-ups',
     countReview: '{n} to review',
     countAll: 'All approved',
     mailTitle: 'Send the freeze notice to support',

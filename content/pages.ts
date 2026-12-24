@@ -52,7 +52,7 @@ const registry = [
     id: 'meeting-actions',
     template: 'feature',
     path: { en: 'meeting-actions', pl: 'akcje-po-spotkaniu' },
-    label: { en: 'Meeting actions', pl: 'Akcje po spotkaniu' },
+    label: { en: 'Follow-ups', pl: 'Dalsze kroki' },
     published: true,
   },
   {

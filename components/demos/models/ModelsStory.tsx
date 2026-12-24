@@ -83,18 +83,29 @@ export default function ModelsStory({ skip, replay }: { skip: string; replay: st
 
   useEffect(() => {
     const demo = root();
-    // `change` comes from the visitor only, never from the story setting `checked`.
     const takeOver = () => {
       stop.current();
       mark(false);
     };
+    // A click, Space or Enter on the model that is already chosen sends no `change`, and is a choice too.
+    // Like `change`, these come from the visitor only, never from the story setting `checked`.
+    const onChosen = (event: Event) => {
+      const { target } = event;
+      if (!(target instanceof HTMLInputElement) || target.type !== 'radio') return;
+      if (event instanceof KeyboardEvent && event.key !== ' ' && event.key !== 'Enter') return;
+      takeOver();
+    };
     demo?.addEventListener('change', takeOver);
+    demo?.addEventListener('click', onChosen);
+    demo?.addEventListener('keydown', onChosen);
     stop.current = startInOrder('demos', () => {
       // A choice made before the story could start is the visitor's, so it stays.
       if (radio(demo, BUILT_IN)?.checked) play();
     });
     return () => {
       demo?.removeEventListener('change', takeOver);
+      demo?.removeEventListener('click', onChosen);
+      demo?.removeEventListener('keydown', onChosen);
       stop.current();
     };
   }, [mark, play]);

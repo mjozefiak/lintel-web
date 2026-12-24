@@ -1,7 +1,7 @@
 | Page | Menu group (desktop and mobile) | EN label | EN path | PL label | PL path (proposed, Q13) | Source |
 | --- | --- | --- | --- | --- | --- | --- |
 | home | logo | Home | `/en/` | Strona główna | `/pl/` | SHAPE #1 |
-| meeting-actions | Product › Features | Meeting actions | `/en/meeting-actions/` | Akcje po spotkaniu | `/pl/akcje-po-spotkaniu/` | SHAPE #2 |
+| meeting-actions | Product › Features | Follow-ups | `/en/meeting-actions/` | Dalsze kroki | `/pl/akcje-po-spotkaniu/` | SHAPE #2 |
 | meeting-notes | Product › Features | Meeting notes | `/en/meeting-notes/` | Notatki ze spotkań | `/pl/notatki-ze-spotkan/` | SHAPE #3 |
 | dictation | Product › Features | Dictation | `/en/dictation/` | Dyktowanie | `/pl/dyktowanie/` | SHAPE #4 |
 | launcher | Product › Features | Launcher | `/en/launcher/` | Launcher | `/pl/launcher/` | SHAPE #5 |

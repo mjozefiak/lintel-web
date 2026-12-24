@@ -38,6 +38,9 @@ export const download = {
       text: 'So notes include what the others say.',
     },
   },
+  /** Under the three cards: what two features that start switched off ask for, once switched on. */
+  accessLater:
+    'File search will also ask for Full Disk Access, and clipboard history for access to the clipboard. Both are off by default.',
   check: {
     title: 'Check the file',
     text: 'Run this in Terminal. The result should match the SHA-256 above.',
