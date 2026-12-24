@@ -84,6 +84,11 @@ async function FeaturePage({
   const label = (id: PageId) => pageById(id).label[locale];
   const comparisons = compare.filter((id) => pageById(id).published);
   const download = <DownloadButton href={release.dmgUrl} label={shared.download} />;
+  // Cards for two or more pairs of a title and its text; single sentences are rows of one list, and so
+  // is a lone pair, which as a card of its own would stretch over the page.
+  const pairs = copy.details.filter(({ title }) => title);
+  const cards = pairs.length > 1 ? pairs : [];
+  const rows = copy.details.filter((detail) => !cards.includes(detail));
   const date = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pl-PL', {
     dateStyle: 'long',
     timeZone: 'UTC',
@@ -133,14 +138,26 @@ async function FeaturePage({
         <section className="band" data-section="details" aria-labelledby="h-details">
           <div className="wrap stack">
             <SectionHead id="h-details" title={shared.details} />
-            <ul className="feature-cards" aria-labelledby="h-details">
-              {copy.details.map(({ title, text }) => (
-                <li className="rv-s" key={text}>
-                  {title ? <h3>{title}</h3> : null}
-                  <p>{text}</p>
-                </li>
-              ))}
-            </ul>
+            {cards.length ? (
+              <ul className="feature-cards" aria-labelledby="h-details">
+                {cards.map(({ title, text }) => (
+                  <li className="rv-s" key={text}>
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {rows.length ? (
+              <ul className="rows feature-rows" aria-labelledby="h-details">
+                {rows.map(({ title, text }) => (
+                  <li key={text}>
+                    {title ? <h3>{title}</h3> : null}
+                    <p>{text}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
         </section>
 

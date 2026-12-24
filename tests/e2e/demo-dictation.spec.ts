@@ -65,7 +65,8 @@ for (const locale of locales) {
   // The names of the settings and of the permission, as the app writes them in each language.
   test(`${path} names the tidy-up settings and the Accessibility permission`, async ({ page }) => {
     await page.goto(path);
-    const cards = page.locator('[data-section="details"] .feature-cards > li');
+    // Rows of one list since web-s56: a lone pair and two single sentences.
+    const cards = page.locator('[data-section="details"] li');
     await expect(cards).toHaveCount(3);
     await expect(cards.nth(1)).toContainText(
       locale === 'en'

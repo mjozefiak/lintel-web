@@ -39,6 +39,26 @@
   margin-top: var(--spacing-2);
   color: var(--text-secondary);
 }
+/* Three cards stand in one column or in one row, never two and one. */
+.feature-cards:has(> li:nth-child(3):last-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 920px) {
+  .feature-cards:has(> li:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* The single sentences of "Details", as rows of one card (`.rows`). */
+.feature-rows > li {
+  padding: var(--spacing-4) var(--spacing-6);
+}
+.feature-rows h3 + p {
+  margin-top: var(--spacing-1);
+  color: var(--text-secondary);
+}
+.stack > .feature-cards + .feature-rows {
+  margin-top: var(--spacing-5);
+}
 .feature-text > p + p {
   margin-top: var(--spacing-3);
 }
