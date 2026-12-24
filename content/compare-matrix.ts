@@ -565,11 +565,7 @@ export const matrix: readonly MatrixGroup[] = [
         lintel: lintel('dictate', t('On your Mac', 'Na Twoim Macu')),
         others: {
           granola: cell('yes', granola.dictation, inTheCloud),
-          otter: cell(
-            'partly',
-            otter.speech,
-            t('Into its transcripts', 'Tylko w jego transkryptach'),
-          ),
+          otter: cell('partly', otter.speech, t('Into its transcripts', 'Tylko w Otterze')),
           fireflies: cell('yes', fireflies.talk, inTheCloud),
           'wispr-flow': cell('yes', wispr.dataControls, inTheCloud),
           superwhisper: cell('yes', superwhisper.plans),
@@ -661,7 +657,7 @@ export const matrix: readonly MatrixGroup[] = [
       },
       {
         id: 'snippets',
-        label: t('Snippets', 'Gotowe fragmenty tekstu'),
+        label: t('Snippets', 'Gotowe teksty'),
         lintel: missing,
         others: {
           'wispr-flow': cell('yes', wispr.pricing),
