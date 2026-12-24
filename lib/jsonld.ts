@@ -330,7 +330,8 @@ export function comparisonGraph(args: Parameters<typeof pageGraph>[0]): Graph {
       },
       {
         '@type': 'SoftwareApplication',
-        '@id': `${site}${path}#software`,
+        // The app of the home page: one app, one id, whichever page speaks of it.
+        '@id': `${site}${pathFor(locale, 'home')}#software`,
         name: home,
         url: `${site}${pathFor(locale, 'home')}`,
         applicationCategory: 'BusinessApplication',

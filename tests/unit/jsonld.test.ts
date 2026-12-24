@@ -5,6 +5,7 @@ import { en } from '@/content/en';
 import { pl } from '@/content/pl';
 import {
   answerAllowed,
+  comparisonGraph,
   homeGraph,
   legalBreadcrumbs,
   pageGraph,
@@ -50,6 +51,21 @@ const shipped: Claim = {
   items: [7],
   verifiedIn: testProof,
 };
+
+describe('comparison JSON-LD', () => {
+  it.each(localizedMessages)('%s: speaks of the app of the home page, by its id', (locale, m) => {
+    const home = byType(
+      homeGraph({ site, locale, messages: m, release: base }),
+      'SoftwareApplication',
+    );
+    for (const page of ['vs-granola', 'vs-raycast'] as const) {
+      const graph = comparisonGraph({ site, locale, page, home: m.nav.brand, answers: [] });
+      const app = byType(graph, 'SoftwareApplication');
+      expect(app['@id']).toBe(home['@id']);
+      expect(app.url).toBe(`${site}/${locale}/`);
+    }
+  });
+});
 
 describe('home JSON-LD', () => {
   it('has the expected schema types in order, unique ids and parses back as JSON', () => {
