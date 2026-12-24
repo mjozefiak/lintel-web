@@ -746,6 +746,7 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Piątek',
     'Planowanie',
     'Cotygodniowy',
+    'Cotygodniowe',
     'Rozmowa',
     'Mówcy',
     'Ty',
