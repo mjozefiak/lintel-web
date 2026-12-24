@@ -535,3 +535,36 @@ function shortTests(locale: Locale, id: PageId) {
     });
   });
 }
+
+// The links to the comparisons on other pages (spec, Home 10 and Feature pages 6).
+const notes: readonly PageId[] = ['vs-granola', 'vs-otter', 'vs-fireflies', 'vs-circleback'];
+const linking: readonly (readonly [PageId, readonly PageId[]])[] = [
+  ['home', ['vs-granola', 'vs-wispr-flow', 'vs-raycast', 'vs']],
+  ['meeting-actions', notes],
+  ['meeting-notes', notes],
+  [
+    'dictation',
+    [
+      'vs-wispr-flow',
+      'vs-superwhisper',
+      'vs-macwhisper',
+      'vs-aqua-voice',
+      'vs-apple-dictation',
+      'vs-raycast',
+    ],
+  ],
+  ['launcher', ['vs-raycast']],
+];
+
+for (const locale of locales) {
+  test(`${locale}: home and each feature page link to their comparisons`, async ({ page }) => {
+    for (const [from, to] of linking) {
+      await page.goto(pathFor(locale, from));
+      const links = page.locator('section[data-section="compare"] a.row');
+      expect(
+        await links.evaluateAll((all) => all.map((link) => link.getAttribute('href'))),
+        from,
+      ).toEqual(to.map((id) => pathFor(locale, id)));
+    }
+  });
+}

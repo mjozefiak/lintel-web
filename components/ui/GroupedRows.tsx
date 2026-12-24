@@ -11,6 +11,8 @@ export function GroupedRows({ rows, labelledBy }: { rows: readonly Row[]; labell
         const text = (
           <span className="row-text">
             <span className="row-title">{title}</span>
+            {/* The space keeps the two apart where the page is read as text. */}
+            {hint ? ' ' : null}
             {hint ? <span className="row-hint">{hint}</span> : null}
           </span>
         );

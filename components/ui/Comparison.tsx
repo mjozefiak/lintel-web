@@ -79,8 +79,9 @@ export function CompareCards({
               { who: 'other', name: them, side: other, claim: undefined, sources: other.sources },
             ].map(({ who, name, side, claim, sources }) => (
               <li key={who} data-who={who} data-mark={side.mark}>
-                <span className="vs-name">{name}</span>
-                <Sign locale={locale} side={side} claim={claim} />
+                {/* The spaces keep the words apart where the page is read as text. */}
+                <span className="vs-name">{name}</span>{' '}
+                <Sign locale={locale} side={side} claim={claim} />{' '}
                 {side.note ? <span className="vs-note">{side.note[locale]}</span> : null}
                 {/* Last, so a screen reader hears the answer first; the sheet puts it beside the name. */}
                 {sources ? (

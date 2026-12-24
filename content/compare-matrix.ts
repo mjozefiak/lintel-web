@@ -81,15 +81,9 @@ const otter = {
   terms: page('https://otter.ai/terms-of-service', '2026-12-24'),
   desktop: page('https://otter.ai/integrations/desktop', '2026-12-24'),
   speech: page('https://otter.ai/speech-to-text', '2026-12-24'),
-  // The help centre refuses scripts (403); both articles open in a browser.
-  offline: page(
-    'https://help.otter.ai/hc/en-us/articles/44008744581271-Record-with-Otter-offline-or-without-an-internet-connection',
-    '2026-12-24',
-  ),
-  conversation: page(
-    'https://help.otter.ai/hc/en-us/articles/5093228433687-Conversation-Page-Overview',
-    '2026-12-24',
-  ),
+  // The help centre refuses scripts (403); both addresses open in a browser and lead to the articles.
+  offline: page('https://help.otter.ai/hc/en-us/articles/44008744581271', '2026-12-24'),
+  conversation: page('https://help.otter.ai/hc/en-us/articles/5093228433687', '2026-12-24'),
 };
 const firefliesGuide = 'https://guide.fireflies.ai/articles';
 const fireflies = {

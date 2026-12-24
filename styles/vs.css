@@ -451,6 +451,11 @@
   min-height: var(--size-icon-tile);
   max-width: 100%;
 }
+/* Two sources of one answer stand side by side, each with its full 24 px. */
+.vs-refs > .fact-ref,
+.vs-hang > .fact-ref {
+  flex: none;
+}
 .vs-table .fact-ref {
   scroll-margin-top: calc(var(--spacing-16) + var(--spacing-4));
 }

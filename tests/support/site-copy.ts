@@ -80,7 +80,8 @@ const shell = /<(header|footer) class="(?:nav|foot)"[^]*?<\/\1>/g;
 
 // Step 4.1. The only places that may name a competitor: the hub and the comparison pages, the links to them
 // in the header and the footer, and the "Compare" section of a page.
-const compareSection = /<section class="band" data-section="compare"[^]*?<\/section>/g;
+// Home gives its section an id too, so the mark may stand anywhere in the tag.
+const compareSection = /<section\b[^>]*\sdata-section="compare"[^>]*>[^]*?<\/section>/g;
 
 export function comparisons() {
   const registered = pagesOf('v7').filter(
