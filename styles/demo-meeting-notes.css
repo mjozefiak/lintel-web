@@ -291,7 +291,7 @@
     display: none;
   }
   :root[data-motion] .notes-win {
-    height: 600px;
+    height: 608px;
   }
   .notes-det {
     padding: var(--spacing-3) var(--spacing-3) var(--spacing-3);
