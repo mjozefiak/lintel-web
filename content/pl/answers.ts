@@ -156,7 +156,7 @@ export const home: readonly Answer[] = [
     id: 'home-bot',
     question: 'Czy do moich rozmów dołącza bot?',
     answer: 'Nie. Żaden bot nie dołącza do rozmowy.',
-    faq: true,
+    faq: false,
     claims: ['no-bot'],
   },
   {
