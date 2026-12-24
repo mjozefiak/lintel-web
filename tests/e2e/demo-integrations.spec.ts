@@ -4,6 +4,7 @@ import { catalog, catalogClaim, catalogRoute } from '../../content/catalog';
 import { answersFor } from '../../content/copy';
 import { catalogBadges as enBadges } from '../../content/en';
 import { integrations as en } from '../../content/en/integrations';
+import { trademarksAnchor } from '../../content/nav';
 import { catalogBadges as plBadges } from '../../content/pl';
 import { integrations as pl } from '../../content/pl/integrations';
 import { locales, type Locale } from '../../lib/i18n';
@@ -139,7 +140,7 @@ for (const locale of locales) {
       await expect(page.locator('main details')).toHaveCount(answersFor(locale, copy.faq).length);
       await expect(page.getByRole('link', { name: copy.trademarks })).toHaveAttribute(
         'href',
-        pathFor(locale, 'legal'),
+        `${pathFor(locale, 'legal')}#${trademarksAnchor[locale]}`,
       );
       const links = await page.$$eval('a[href^="/"]', (nodes) =>
         nodes.map((node) => node.getAttribute('href') ?? ''),

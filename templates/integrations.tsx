@@ -25,6 +25,7 @@ import { catalogClaim, catalogRoute, isRouted, routeClaims, routes } from '@/con
 import { answersFor, sharedCopy } from '@/content/copy';
 import { catalogBadges as enBadges } from '@/content/en';
 import { integrations as en } from '@/content/en/integrations';
+import { trademarksAnchor } from '@/content/nav';
 import { pageById, type PageId } from '@/content/pages';
 import { catalogBadges as plBadges } from '@/content/pl';
 import { integrations as pl } from '@/content/pl/integrations';
@@ -176,7 +177,9 @@ async function IntegrationsPage({ locale }: { locale: Locale }) {
           <div className="wrap stack">
             <SectionHead id="h-faq" title={shared.faq} />
             <Faq items={withSoon(locale, answers)} />
-            <MoreLink href={pathFor(locale, 'legal')}>{copy.trademarks}</MoreLink>
+            <MoreLink href={`${pathFor(locale, 'legal')}#${trademarksAnchor[locale]}`}>
+              {copy.trademarks}
+            </MoreLink>
           </div>
         </section>
 
