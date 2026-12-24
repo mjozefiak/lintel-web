@@ -121,7 +121,7 @@ function ModelCard({
  * The model picker and the settings picture, for the Models page and home. The radios drive the picture
  * through CSS alone (`styles/demo-models.css`), so choosing works without a script; the script only plays a
  * short story once. It renders one logo sprite, so a page uses it once. `compact` is the picker of home:
- * one row of each group.
+ * one row of each group, without the sentence about the names that only the page has.
  */
 export function Models({ locale, compact }: { locale: Locale; compact?: boolean }) {
   const shown = compact ? homeModelProducts : modelProducts;
@@ -142,7 +142,7 @@ export function Models({ locale, compact }: { locale: Locale; compact?: boolean 
               <GroupSoon locale={locale} group={group} />
               <p>{text.groups[group].note}</p>
             </div>
-            {group === 'acc' ? <p className="models-keys">{text.keys}</p> : null}
+            {group === 'acc' && !compact ? <p className="models-keys">{text.keys}</p> : null}
             <ul aria-labelledby={`models-${group}`}>
               {shown
                 .filter((product) => product.group === group)

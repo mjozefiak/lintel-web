@@ -243,7 +243,8 @@ for (const locale of locales) {
             badge: node.querySelector('.catalog-badge')!.textContent,
           })),
         );
-        expect(shown.length).toBeGreaterThanOrEqual(32);
+        // Home has one row of each list, the page has every name.
+        expect(shown.length).toBeGreaterThanOrEqual(url === path ? 32 : 12);
         for (const { id, text: words } of shown) expect(words, id).not.toMatch(connectWord[locale]);
         for (const native of [
           shown.filter(({ route }) => route === 'native'),
