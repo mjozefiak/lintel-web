@@ -989,7 +989,7 @@ figure figcaption {
   text-align: center;
 }
 .hero-story:has(> .soon) {
-  --hero-sign: 11rem;
+  --hero-sign: 12.5rem;
 }
 .hero-story:has(> .soon) .hero-controls {
   grid-template-columns: 7.5rem minmax(0, 1fr) var(--hero-sign);
