@@ -4,7 +4,7 @@ export const vsMacWhisper: VsCopy = {
   meta: {
     title: 'Lintel vs MacWhisper: porównanie',
     description:
-      'Lintel i MacWhisper obok siebie: spotkania, dyktowanie, launcher, cena i urządzenia. Ze źródłami i datami.',
+      'Lintel i MacWhisper obok siebie: spotkania, dyktowanie, cena i urządzenia. Ze źródłami i datami.',
   },
   title: 'Lintel vs MacWhisper',
   answer: 'Lintel to notatki ze spotkań, dyktowanie i launcher w jednej darmowej aplikacji.',
