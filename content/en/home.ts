@@ -95,7 +95,7 @@ export const home: HomeCopy = {
       recording: 'Recording',
       /** The word of the released pill after a meeting. */
       working: 'Processing…',
-      ready: 'Ready · 3 actions',
+      ready: 'Ready · 3 follow-ups',
       open: 'Open',
       caption: 'The Lintel pill, at the top of your screen',
     },

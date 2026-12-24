@@ -94,7 +94,7 @@ test.describe('the panels on a wide screen', () => {
     for (const start of ['button', 'link'] as const) {
       await trigger(page).focus();
       await page.keyboard.press('ArrowDown');
-      await expect(link(panel(page), 'Meeting actions')).toBeFocused();
+      await expect(link(panel(page), 'Follow-ups')).toBeFocused();
       if (start === 'button') await trigger(page).focus();
       await page.keyboard.press('Escape');
       await expect(panel(page)).toBeHidden();
@@ -115,7 +115,7 @@ test.describe('the panels on a wide screen', () => {
     await expect(panel(page)).toBeHidden();
     await page.keyboard.press('Enter');
     await page.keyboard.press('Tab');
-    await expect(link(panel(page), 'Meeting actions')).toBeFocused();
+    await expect(link(panel(page), 'Follow-ups')).toBeFocused();
     await page.keyboard.press('End');
     await expect(link(panel(page), 'Changelog')).toBeFocused();
     await page.keyboard.press('Tab');
@@ -141,7 +141,7 @@ test.describe('the panels on a wide screen', () => {
     await page.keyboard.press('ArrowUp');
     await expect(inProduct('Changelog')).toBeFocused();
     await page.keyboard.press('ArrowDown');
-    await expect(inProduct('Meeting actions')).toBeFocused();
+    await expect(inProduct('Follow-ups')).toBeFocused();
     await page.keyboard.press('ArrowDown');
     await expect(inProduct('Meeting notes')).toBeFocused();
     await page.keyboard.press('ArrowRight');

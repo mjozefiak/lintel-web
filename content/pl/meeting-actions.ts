@@ -2,11 +2,11 @@ import type { FeatureCopy } from '../copy';
 
 export const meetingActions = {
   meta: {
-    title: 'Akcje po spotkaniu | Lintel',
+    title: 'Dalsze kroki po spotkaniu | Lintel',
     description:
       'Zobacz, jak wyglądają przykładowe karty po spotkaniu: mail, zaproszenie i zgłoszenie.',
   },
-  title: 'Akcje po spotkaniu',
+  title: 'Dalsze kroki',
   answer: 'Mail, zaproszenie, zgłoszenie. Zobacz, jak mogą wyglądać po spotkaniu.',
   steps: [
     { text: 'Przeczytaj, co padło na spotkaniu.' },
@@ -31,8 +31,8 @@ export const meetingActions = {
     title: 'Planowanie sprintu: Harbor',
     statusRecording: 'Nagrywanie · 30 min',
     statusWriting: 'Piszę notatki…',
-    statusFinding: 'Szukam akcji…',
-    statusReady: 'Gotowe · 3 akcje',
+    statusFinding: 'Szukam dalszych kroków…',
+    statusReady: 'Gotowe · 3 dalsze kroki',
     statusDone: 'Zrobione · 3 zatwierdzone',
     transcriptLabel: 'Transkrypt',
     people: 'Ty, Ola, Piotr, Kasia',
@@ -52,7 +52,7 @@ export const meetingActions = {
     actionsLabel: 'Akcje',
     countListening: 'Słucham',
     countWriting: 'Piszę notatki',
-    countFinding: 'Szukam akcji',
+    countFinding: 'Szukam dalszych kroków',
     countReview: '{n} do sprawdzenia',
     countAll: 'Wszystkie zatwierdzone',
     mailTitle: 'Mail do supportu o zamrożeniu wydania',

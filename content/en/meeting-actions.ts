@@ -7,10 +7,10 @@ import type { FeatureCopy } from '../copy';
  */
 export const meetingActions = {
   meta: {
-    title: 'Meeting Actions | Lintel',
+    title: 'Meeting Follow-ups | Lintel',
     description: 'See sample follow-up cards for an email, a calendar invite, and a ticket.',
   },
-  title: 'Meeting actions',
+  title: 'Follow-ups',
   answer: 'An email, an invite, a ticket. See what each could look like after a meeting.',
   steps: [
     { text: 'Read what was said in the meeting.' },
@@ -36,8 +36,8 @@ export const meetingActions = {
     title: 'Harbor sprint planning',
     statusRecording: 'Recording · 30 min',
     statusWriting: 'Writing notes…',
-    statusFinding: 'Finding actions…',
-    statusReady: 'Ready · 3 actions',
+    statusFinding: 'Finding follow-ups…',
+    statusReady: 'Ready · 3 follow-ups',
     statusDone: 'Done · 3 approved',
     transcriptLabel: 'Transcript',
     people: 'You, Ola, Piotr, Kasia',
@@ -57,7 +57,7 @@ export const meetingActions = {
     actionsLabel: 'Actions',
     countListening: 'Listening',
     countWriting: 'Writing notes',
-    countFinding: 'Finding actions',
+    countFinding: 'Finding follow-ups',
     countReview: '{n} to review',
     countAll: 'All approved',
     mailTitle: 'Send the freeze notice to support',

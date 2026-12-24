@@ -44,7 +44,7 @@ export const home: HomeCopy = {
     pill: {
       recording: 'Nagrywanie',
       working: 'Przetwarzanie…',
-      ready: 'Gotowe · 3 akcje',
+      ready: 'Gotowe · 3 dalsze kroki',
       open: 'Otwórz',
       caption: 'Wskaźnik Lintela u góry ekranu',
     },
@@ -85,7 +85,7 @@ export const home: HomeCopy = {
     title: 'Porównaj Lintela',
     lead: 'Zestawienie z innymi aplikacjami, z datą sprawdzenia każdego faktu.',
     rows: {
-      'vs-granola': 'Notatki i akcje po spotkaniu',
+      'vs-granola': 'Notatki i dalsze kroki po spotkaniu',
       'vs-wispr-flow': 'Dyktowanie',
       'vs-raycast': 'Launcher',
     },
