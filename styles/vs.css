@@ -226,9 +226,11 @@
   justify-self: center;
   width: auto;
 }
-/* With no number beside it, a long name has the whole half. */
+/* With no number beside it, a long name has the whole half, and in a wide system font a little of the space
+ * around it too. */
 .vs-card li[data-long] > .vs-name {
   grid-column: 1 / -1;
+  margin-inline: calc(-1 * var(--spacing-2));
 }
 /* A long name breaks rather than runs into the other one when the reader makes the text twice as large. */
 .vs-name {
@@ -308,6 +310,9 @@
   .vs-card li:is([data-mark='yes'], [data-mark='no']) > .vs-note,
   .vs-card li[data-long]:is([data-mark='yes'], [data-mark='no']) > .vs-name {
     grid-column: 2 / -1;
+  }
+  .vs-card li[data-long]:is([data-mark='yes'], [data-mark='no']) > .vs-name {
+    margin-inline-start: 0;
   }
   /* A name with no note under it stands level with the middle of its sign. */
   .vs-card

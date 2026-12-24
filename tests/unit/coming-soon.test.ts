@@ -369,7 +369,7 @@ describe.each(locales)('the sign in %s', (locale) => {
     const title = all(section).find((node) => has(node, 'section-head'))!;
     expect(signed(title, 'actions-prepare')).toBe(true);
     const pill = all(home!).filter((node) => has(node, 'pill-state'));
-    expect(pill.map((state) => signs(state).length)).toEqual([0, 0, 1, 1]);
+    expect(pill.map((state) => signs(state).length)).toEqual([0, 0, 0, 1]);
     const head = all(pages['meeting-actions']!).find((node) => has(node, 'section-head'))!;
     expect(signed(head, 'actions-prepare')).toBe(true);
     const otherHead = all(pages['meeting-notes']!).find((node) => has(node, 'section-head'))!;

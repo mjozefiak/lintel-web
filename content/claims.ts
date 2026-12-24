@@ -128,7 +128,6 @@ export const productClaims: readonly Claim[] = [
   {
     id: 'hero-notes',
     keys: [
-      'pages.home.how.pill.writing',
       'hero.lead',
       'faq.items',
       'hero.demoSummary',
@@ -170,6 +169,8 @@ export const productClaims: readonly Claim[] = [
     keys: [
       'pages.home.how.chips.audio',
       'pages.home.how.pill.recording',
+      // MeetingHUDState.swift:163 on v0.1.0-beta.2: "Processing…" while the meeting is being closed.
+      'pages.home.how.pill.working',
       'features.record.text',
       'features.record.note',
       'demos.record.lines',
@@ -818,7 +819,7 @@ export const productClaims: readonly Claim[] = [
     subject: 'site',
     source: 'docs/specs/2026-12-12-site-redesign.md, spec R15 and motion tests',
     status: 'unreleased',
-    note: 'Unreleased 2026-12-18 (partial, subject: site). Reduced motion is implemented and tested, but the Pause button and its memory across pages (R15) do not exist, and tests/e2e/motion.spec.ts is missing. Stays unreleased until step 06c; then cite the exact passing test title and record the deployed commit and passing CI. Manual check 10 in docs/launch/manual-checks-before-launch.md.',
+    note: 'Unreleased (subject: site). Reduced motion, the Pause button in the footer and its memory across pages (R15) are built, only in a v7 build. Before the launch: cite the exact passing test title and record the deployed commit and passing CI. Manual check 10 in docs/launch/manual-checks-before-launch.md.',
   },
   {
     id: 'local-follow-up-memory',
@@ -837,7 +838,6 @@ export const productClaims: readonly Claim[] = [
       'pages.home.how.chips.mail',
       'pages.home.how.chips.invite',
       'pages.home.how.chips.ticket',
-      'pages.home.how.pill.finding',
       'pages.home.how.pill.ready',
       'pages.meeting-actions.meta.title',
       'pages.meeting-actions.meta.description',

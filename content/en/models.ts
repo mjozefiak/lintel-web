@@ -54,7 +54,7 @@ export const models = {
     },
     /** Under the account group: the providers whose cards say nothing of their own. */
     keys: 'Gemini, Groq, Mistral and Grok will take your own API key.',
-    window: 'Settings · Meetings',
+    window: 'Settings',
     notesLabel: 'Notes are written by',
     tidyLabel: 'Tidy up dictation with',
     tidyHelp: 'Standard level',
@@ -62,7 +62,7 @@ export const models = {
     endpoint: 'Your address',
     where: {
       local: 'The transcript stays on this Mac. The model runs here.',
-      own: 'The transcript goes only to the address you set, because you chose it. If that is on this Mac, it stays here.',
+      own: 'The transcript goes only to the address you set, because you chose it. If the model runs on this Mac, it stays here.',
       /** By product id, for each model that a company runs: whole sentences, so that each name is in the right case. */
       to: {
         'writer-claude': 'The transcript goes to Claude through your own account.',

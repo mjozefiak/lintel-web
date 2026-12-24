@@ -47,7 +47,7 @@ export const models: ModelsCopy = {
       'writer-endpoint': 'Twój serwer albo dowolna usługa z tym API. Podaj adres i swój klucz.',
     },
     keys: 'Gemini, Groq, Mistral i Grok połączysz własnym kluczem API.',
-    window: 'Ustawienia · Spotkania',
+    window: 'Ustawienia',
     notesLabel: 'Notatki pisze',
     tidyLabel: 'Dyktowanie porządkuje',
     tidyHelp: 'Na poziomie Standardowym',
@@ -55,7 +55,7 @@ export const models: ModelsCopy = {
     endpoint: 'Twój adres',
     where: {
       local: 'Transkrypt zostaje na tym Macu. Model działa tutaj.',
-      own: 'Transkrypt trafia tylko pod adres, który podasz. Jeśli to adres na tym Macu, transkrypt zostaje tutaj.',
+      own: 'Transkrypt trafia tylko pod adres, który podasz. Jeśli model działa na tym Macu, transkrypt zostaje tutaj.',
       to: {
         'writer-claude': 'Transkrypt trafia do Claude’a przez Twoje własne konto.',
         'writer-chatgpt':

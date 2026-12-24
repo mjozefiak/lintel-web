@@ -464,9 +464,9 @@ for (const locale of locales) {
         await reach(page, index);
         await expect.poll(() => step(page), `step ${index + 1}`).toBe(String(index + 1));
         expect(await pill(page)).toEqual({ shown: [String(index + 1)], size });
-        // The states that speak of follow-ups keep their sign.
+        // The state that speaks of follow-ups keeps its sign.
         await expect(page.locator(`.pill-state[data-n="${index + 1}"] .soon`)).toHaveCount(
-          index < 2 ? 0 : 1,
+          index < 3 ? 0 : 1,
         );
       }
     });

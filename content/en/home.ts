@@ -33,7 +33,7 @@ export type HomeCopy = {
     /** The short facts under the steps; the last two stand beside pictures of keys. */
     chips: Record<HowChip, string>;
     /** The words of the small Lintel pill beside the steps, a picture and not a control. */
-    pill: Record<'recording' | 'writing' | 'finding' | 'ready' | 'open' | 'caption', string>;
+    pill: Record<'recording' | 'working' | 'ready' | 'open' | 'caption', string>;
   };
   dictation: Section;
   notes: Section;
@@ -93,8 +93,8 @@ export const home: HomeCopy = {
     },
     pill: {
       recording: 'Recording',
-      writing: 'Writing notes…',
-      finding: 'Finding actions…',
+      /** The word of the released pill after a meeting. */
+      working: 'Processing…',
       ready: 'Ready · 3 actions',
       open: 'Open',
       caption: 'The Lintel pill, at the top of your screen',

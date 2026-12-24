@@ -43,8 +43,7 @@ export const home: HomeCopy = {
     },
     pill: {
       recording: 'Nagrywanie',
-      writing: 'Piszę notatki…',
-      finding: 'Szukam akcji…',
+      working: 'Przetwarzanie…',
       ready: 'Gotowe · 3 akcje',
       open: 'Otwórz',
       caption: 'Wskaźnik Lintela u góry ekranu',
