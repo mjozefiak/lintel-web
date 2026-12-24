@@ -8,7 +8,7 @@ export const dictation = {
   title: 'Dyktowanie',
   answer: 'Jak wygląda podyktowany mail? Porównaj wypowiedziane słowa z gotową wiadomością.',
   steps: [
-    { text: 'Przytrzymaj klawisz, mów, puść.' },
+    { text: 'Przytrzymaj ⌥\u00a0Space, mów, puść.' },
     { text: 'Tekst ląduje tam, gdzie kursor.' },
     { text: 'Włącz porządkowanie, a „yyy” zniknie.' },
   ],

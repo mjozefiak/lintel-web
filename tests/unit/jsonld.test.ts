@@ -291,6 +291,7 @@ describe('the JSON-LD of a feature page', () => {
     const all: Claim[] = [
       'license-mit',
       'requirements-processor',
+      'requirements-system',
       'free-mit',
       'encrypted-at-rest',
     ].map((id) => ({ ...shipped, id }));

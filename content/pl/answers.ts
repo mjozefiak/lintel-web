@@ -23,9 +23,9 @@ export const shared: readonly Answer[] = [
   {
     id: 'mac',
     question: 'Na jakim Macu działa Lintel?',
-    answer: 'Lintel wymaga Maca z Apple silicon.',
+    answer: 'Lintel wymaga macOS 26 i Maca z Apple silicon.',
     faq: true,
-    claims: ['requirements-processor'],
+    claims: ['requirements-processor', 'requirements-system'],
   },
   {
     id: 'free',

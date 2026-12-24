@@ -9,7 +9,7 @@ export const launcher = {
   answer: 'Find files by name. Lintel keeps its own file index.',
   steps: [
     { text: 'Turn on Files in Settings → Features.' },
-    { text: 'Open the panel with your shortcut and type a filename.' },
+    { text: 'Open the panel (⌘\u00a0Space or ⌃⌥\u00a0Space) and type a filename.' },
     { text: 'Type ~/ to browse a folder.' },
   ],
   details: [

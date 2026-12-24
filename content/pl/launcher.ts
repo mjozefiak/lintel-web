@@ -10,7 +10,7 @@ export const launcher = {
   answer: 'Szukaj plików po nazwie. Lintel ma własny indeks plików.',
   steps: [
     { text: 'Włącz Pliki w Ustawieniach → Funkcje.' },
-    { text: 'Otwórz panel skrótem i wpisz nazwę pliku.' },
+    { text: 'Otwórz panel (⌘\u00a0Space albo ⌃⌥\u00a0Space) i wpisz nazwę pliku.' },
     { text: 'Wpisz ~/, by przeglądać folder.' },
   ],
   details: [

@@ -113,7 +113,12 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'spotlight-shortcuts',
-    keys: ['faq.items', 'install.steps.2.text', 'pages.docs.sections.shortcuts.rows.0.text'],
+    keys: [
+      'faq.items',
+      'install.steps.2.text',
+      'pages.docs.sections.shortcuts.rows.0.text',
+      'pages.launcher.steps.1.text',
+    ],
     items: [7],
     source:
       'content/en.ts and content/pl.ts, FAQ and install; docs/specs/2026-11-06-landing-page.md',
@@ -706,6 +711,7 @@ export const productClaims: readonly Claim[] = [
     keys: [
       'discovery.operatingSystem',
       'hero.requirements',
+      'pages.shared.requirements',
       'pages.download.requirements.system.text',
       'pages.docs.sections.install.intro',
       'pages.vs-granola.strongerLead',

@@ -9,7 +9,7 @@ export const dictation = {
   title: 'Dictation',
   answer: 'What does a dictated email look like? See the words spoken and the finished message.',
   steps: [
-    { text: 'Hold a key, speak, let go.' },
+    { text: 'Hold ⌥\u00a0Space, speak, let go.' },
     { text: 'The text lands where your cursor is.' },
     { text: 'Turn on tidying up and the “um”s disappear.' },
   ],
