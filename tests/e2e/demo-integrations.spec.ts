@@ -502,7 +502,7 @@ for (const locale of locales) {
     test('Replay plays at once on a small phone, where the last card is below the screen', async ({
       page,
     }) => {
-      await page.setViewportSize({ width: 320, height: 640 });
+      await page.setViewportSize({ width: 320, height: 568 });
       await page.goto(path);
       await bringIntoView(page);
       // The story that plays by itself has to be over, or it waits off screen with Skip in this place.

@@ -2,6 +2,8 @@
 
 Date: 2026-12-12. English: `home.en.md`. The text is Polish; the notes are in English, like the other design documents.
 
+**Since 2026-12-23 the catalogue has 43 names, not 49:** DeepSeek, MLX, OpenCode, Perplexity, Azure OpenAI and AWS Bedrock left it (owner decision). The text below is from before that.
+
 **469 keys, all with Polish text.** It is written for Polish readers, not translated line by line. The header and footer start from the strings in `prototypes/v7/src/sitemap.mjs`; a note marks each one that differs. Nobody but the author has reviewed this Polish yet.
 
 ## How to read the table

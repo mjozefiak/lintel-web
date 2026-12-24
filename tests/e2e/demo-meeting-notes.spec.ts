@@ -190,6 +190,37 @@ for (const locale of locales) {
       await expect(demo(page)).toHaveAttribute('data-tab', 'transcript');
     });
 
+    for (const [width, height] of [
+      [1440, 900],
+      [375, 667],
+    ] as const)
+      test(`the panel keeps the focus that comes before the story, ${width}x${height}`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height });
+        const release = await gotoWithHeldDemo(page, path);
+        const panel = demo(page).locator('[data-pane="notes"]');
+        await panel.focus();
+        release();
+        const island = page.locator('[data-island="meeting-notes"]');
+        await expect(island).toHaveAttribute('data-ready', 'true');
+        // Longer than the story needs to start and to hide the panel.
+        await page.waitForTimeout(1500);
+        await expect(panel).toBeFocused();
+        await expect(demo(page)).toHaveAttribute('data-phase', 'done');
+      });
+
+    test('going into the panel while the story plays takes it over', async ({ page }) => {
+      await page.goto(path);
+      await page.locator('[data-island="meeting-notes"]').scrollIntoViewIfNeeded();
+      await expect(demo(page)).toHaveAttribute('data-phase', 'transcript', { timeout: 15_000 });
+      const panel = demo(page).locator('[data-pane="transcript"]');
+      await panel.focus();
+      await expect(demo(page)).toHaveAttribute('data-phase', 'done', { timeout: 500 });
+      await page.waitForTimeout(3000);
+      await expect(panel).toBeFocused();
+    });
+
     test('loses no text to wider text spacing (WCAG 1.4.12)', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.goto(path);

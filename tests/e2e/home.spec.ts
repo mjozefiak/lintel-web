@@ -111,6 +111,26 @@ for (const locale of locales) {
       await expect(page.locator('[data-demo="hero"]')).toHaveAttribute('data-phase', 'done');
     });
 
+    test('the focus stays on a card of the hero that takes it as soon as it can', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 375, height: 667 });
+      // Before the demo has registered its story, so the focus event cannot stop it.
+      await page.addInitScript(() => {
+        const watch = new MutationObserver(() => {
+          const button = document.querySelector<HTMLElement>('.hero-undo');
+          button?.focus();
+          if (button && button === document.activeElement) watch.disconnect();
+        });
+        watch.observe(document, { childList: true, subtree: true, attributes: true });
+      });
+      await page.goto(`/${locale}/`);
+      await expect(page.locator('.hero-undo').first()).toBeFocused({ timeout: 15_000 });
+      await page.waitForLoadState('networkidle');
+      await page.waitForTimeout(1500);
+      await expect(page.locator('.hero-undo').first()).toBeFocused();
+    });
+
     test('does not scroll sideways with the text spacing of WCAG 1.4.12', async ({ page }) => {
       for (const width of [320, 390]) {
         await page.setViewportSize({ width, height: 800 });

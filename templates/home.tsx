@@ -79,10 +79,6 @@ const STEP_CHIPS: readonly (readonly (readonly [HowChip, ReactNode])[])[] = [
   ],
 ];
 
-/**
- * The home page of the v7 design (step 2.7). A build without the design flag takes `home-v5.tsx` instead
- * (`next.config.ts`). The comparisons section of the spec stays out while no comparison is published.
- */
 /** Browsers may end a line after a hyphen; in the headline, a word such as "follow-ups" stays whole. */
 const unbroken = (text: string): ReactNode[] =>
   text.split(/(\S*-\S*)/).map((part, i) =>
@@ -95,6 +91,10 @@ const unbroken = (text: string): ReactNode[] =>
     ),
   );
 
+/**
+ * The home page of the v7 design (step 2.7). A build without the design flag takes `home-v5.tsx` instead
+ * (`next.config.ts`). The comparisons section of the spec stays out while no comparison is published.
+ */
 export function homeRoute(locale: Locale) {
   return {
     generateMetadata: () => homeMetadata(locale),
