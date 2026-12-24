@@ -278,6 +278,8 @@ export const matrix: readonly MatrixGroup[] = [
             wispr.notetakerStart,
             t('Meetings in its cloud', 'Spotkania w chmurze'),
           ),
+          // Its summary may be written in the cloud, which the row above says; the meetings stay on the Mac.
+          superwhisper: cell('yes', [superwhisper.offline, superwhisper.record]),
           macwhisper: cell('yes', macwhisper.home),
           'aqua-voice': cell(
             'no',
@@ -336,7 +338,7 @@ export const matrix: readonly MatrixGroup[] = [
           superwhisper: cell(
             'partly',
             superwhisper.plans,
-            t('Meetings need Pro', 'Spotkania tylko w Pro'),
+            t('Meetings: 3,000 free words', 'Spotkania: 3000 darmowych słów'),
           ),
           macwhisper: cell(
             'partly',
@@ -391,7 +393,7 @@ export const matrix: readonly MatrixGroup[] = [
           superwhisper: cell(
             'partly',
             [superwhisper.meetings, superwhisper.plans],
-            t('Only in Pro', 'Tylko w Pro'),
+            t('Paid plan after 3,000 words', 'Po 3000 słów płatny plan'),
           ),
           macwhisper: cell(
             'partly',
@@ -577,8 +579,8 @@ export const matrix: readonly MatrixGroup[] = [
         label: t('Many speech models', 'Wiele modeli mowy'),
         lintel: missing,
         others: {
-          superwhisper: cell('yes', superwhisper.plans),
-          macwhisper: cell('yes', macwhisper.store),
+          superwhisper: cell('yes', superwhisper.plans, t('Some need Pro', 'Część w Pro')),
+          macwhisper: cell('yes', macwhisper.store, t('Some need Pro', 'Część w Pro')),
         },
       },
       {
@@ -636,7 +638,7 @@ export const matrix: readonly MatrixGroup[] = [
             aqua.summary,
             t(
               'With its command-line tool\nPaid per hour of audio',
-              'Przez narzędzie w terminalu\nPłatne od godziny nagrania',
+              'Przez narzędzie w terminalu\nPłatne za godzinę nagrania',
             ),
           ),
         },

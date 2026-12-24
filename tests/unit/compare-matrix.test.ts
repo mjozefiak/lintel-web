@@ -200,18 +200,19 @@ const reviewed: Record<CompetitorId, readonly (readonly string[])[]> = {
     ['teamwork', 'yes', 'Paid plans'],
   ],
   superwhisper: [
-    ['free', 'partly', 'Meetings need Pro'],
+    ['free', 'partly', 'Meetings: 3,000 free words'],
     ['open', 'no', ''],
     ['audio', 'no', 'Kept until you delete'],
     ['transcript', 'partly', 'Cloud by default'],
     ['notes', 'partly', 'Pro, if you choose offline'],
+    ['storage', 'yes', ''],
     ['account', 'yes', ''],
-    ['meeting-notes', 'partly', 'Only in Pro'],
+    ['meeting-notes', 'partly', 'Paid plan after 3,000 words'],
     ['bot', 'yes', ''],
     ['emails', 'yes', 'Pro plan'],
     ['dictation', 'yes', ''],
     ['dictation-languages', 'yes', ''],
-    ['speech-models', 'yes', ''],
+    ['speech-models', 'yes', 'Some need Pro'],
     ['modes', 'yes', 'Free: up to 2'],
     ['files', 'yes', 'Pro plan'],
     ['windows', 'yes', ''],
@@ -232,7 +233,7 @@ const reviewed: Record<CompetitorId, readonly (readonly string[])[]> = {
     ['dictation', 'yes', ''],
     ['polish-dictation', 'yes', ''],
     ['dictation-languages', 'yes', ''],
-    ['speech-models', 'yes', ''],
+    ['speech-models', 'yes', 'Some need Pro'],
     ['modes', 'yes', 'Pro plan'],
     ['files', 'yes', ''],
     ['phone', 'partly', 'iPhone, not Android'],
@@ -319,6 +320,28 @@ const notConfirmed: Record<string, readonly CompetitorId[]> = {
   team: apps.filter((app) => app !== 'granola'),
   // Granola has its shared folders in the row above.
   teamwork: ['granola', 'superwhisper', 'macwhisper', 'apple-dictation'],
+  // Rows where Lintel is ahead or equal: a missing cell may hide a draw, so it is listed too. These apps do
+  // not have the feature the row is about, or no page of theirs that was read says whether they do.
+  notes: ['apple-dictation', 'raycast'],
+  storage: ['apple-dictation', 'raycast'],
+  account: ['macwhisper', 'apple-dictation'],
+  open: ['macwhisper'],
+  'meeting-notes': ['apple-dictation'],
+  polish: ['superwhisper', 'aqua-voice', 'apple-dictation', 'raycast'],
+  bot: ['apple-dictation', 'raycast'],
+  audio: ['macwhisper', 'apple-dictation', 'raycast'],
+  dictation: ['circleback'],
+  'polish-dictation': [
+    'granola',
+    'otter',
+    'fireflies',
+    'circleback',
+    'wispr-flow',
+    'superwhisper',
+    'raycast',
+  ],
+  launcher: apps.filter((app) => app !== 'raycast'),
+  clipboard: apps.filter((app) => app !== 'raycast'),
 };
 
 describe('who has what', () => {
@@ -439,9 +462,18 @@ describe('who has what', () => {
     const days = ['2026-12-24', '2026-11-30', '2027-01-02'];
     expect(checkedSince(days.map((checkedOn) => ({ checkedOn })))).toBe('2026-11-30');
     // One cell read earlier than the rest dates the whole page, and one read later does not.
+    // The days are counted from the real ones, so a new reading of every page stays green.
+    const granolaDays = cells
+      .filter(({ app, row }) => app === 'granola' && row.id !== 'team')
+      .flatMap(({ cell }) => cell.sources.map(({ checkedOn }) => checkedOn))
+      .sort();
+    const move = (day: string, by: number) =>
+      new Date(Date.parse(day) + by * 86_400_000).toISOString().slice(0, 10);
+    const older = move(granolaDays[0]!, -20);
+    const newer = move(granolaDays.at(-1)!, 9);
     for (const [day, expected] of [
-      ['2026-11-30', '2026-11-30'],
-      ['2027-01-02', '2026-12-24'],
+      [older, older],
+      [newer, granolaDays[0]!],
     ] as const) {
       const changed = matrix.map((group) => ({
         ...group,
@@ -459,7 +491,7 @@ describe('who has what', () => {
             : row,
         ),
       })) as readonly MatrixGroup[];
-      const later = Date.parse('2027-02-01');
+      const later = Date.parse(newer) + 86_400_000;
       expect(comparisonFor('granola', changed, later).checkedSince).toBe(expected);
     }
   });
@@ -493,7 +525,7 @@ describe('who has what', () => {
       }),
     );
     const text = html.replace(/<[^>]+>/g, '');
-    expect(text).toContain('Częściowo Tylko w Pro');
+    expect(text).toContain('Częściowo Po 3000 słów płatny plan');
     expect(text).toContain('Tak W Pro');
   });
 
@@ -543,9 +575,8 @@ describe('who has what', () => {
     expect(has('meeting-notes')).toEqual([...has('bot'), 'raycast']);
   });
 
-  it('has a cell, or says why not, wherever another app is ahead', () => {
-    for (const { id, lintel, others } of rows) {
-      if (lintel.mark === 'yes') continue;
+  it('has a cell, or says why not, for every row and app', () => {
+    for (const { id, others } of rows) {
       expect(
         apps.filter((app) => !others[app]),
         id,
