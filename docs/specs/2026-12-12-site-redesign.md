@@ -1356,7 +1356,7 @@ Same shared tests. Each step collects its facts from source pages and records th
 
 #### Step 5.5: Launch (risk-high) ⚠
 
-- **Build:** set the remaining claims to `shipped`. All stage 1 names and routes must pass the launch gate. Later names retain their Coming badges. Moving a name between stages or removing it requires an owner decision. **Files:** `content/`.
+- **Build:** set the remaining claims to `shipped`. All stage 1 names and routes must pass the launch gate. Later names retain their Coming badges. Moving a name between stages or removing it requires an owner decision. With the design flag, this step also swaps today's `/og/{en,pl}.png` and icons for the v7 ones that step 5.2 put beside them under `og/v7/` and `icons/v7/`. **Files:** `content/`.
 - **Tests:** the launch gate passes with no blockers. **Depends on:** 5.4 and the app release. **Needs the owner:** Q1.
 - **After the merge, by the owner and not in the pull request:** set the variable `SITE_LIVE=1`, run the deploy, go through the checklist below.
 - **Undo:** remove the variable and deploy again. The site is `noindex` within minutes, and search engines drop it later.

@@ -25,6 +25,7 @@ function legalMetadata(locale: Locale): Metadata {
     title: discovery.legalTitle,
     description: legal.description,
     siteName: nav.brand,
+    heading: legal.title,
     imageAlt: getMessages(locale).meta.title,
     env: process.env,
   });

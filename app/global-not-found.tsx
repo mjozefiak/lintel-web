@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import { isV7 } from '@/lib/design';
+import { design, isV7 } from '@/lib/design';
+import { iconsFor } from '@/lib/design-assets';
 import NotFoundPage from '@/templates/not-found-page';
 import { siteViewport } from '@/lib/seo';
 
@@ -9,6 +10,7 @@ export const viewport: Viewport = isV7 ? siteViewport : {};
 export const metadata: Metadata = {
   title: 'Lintel',
   robots: { index: false, follow: false },
+  ...iconsFor(design),
 };
 
 /** One look per build: see `templates/not-found-page.ts`. */

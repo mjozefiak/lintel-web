@@ -120,23 +120,33 @@ test.describe('built output', () => {
   });
 
   test('has a title, a description, Open Graph and Twitter tags that reference real images', () => {
-    for (const page of pages) {
-      const html = read(page);
-      const locale = page.slice(1, 3);
-      expect(html, page).toMatch(/<title>[^<]{10,}<\/title>/);
-      expect(html).toMatch(/<meta name="description" content="[^"]{40,}"/);
-      expect(html).toContain(
-        `<meta property="og:image" content="https://lintelapp.com/og/${locale}.png"/>`,
-      );
-      expect(html).toContain('<meta property="og:image:width" content="1200"/>');
-      expect(html).toContain('<meta property="og:image:height" content="630"/>');
-      expect(html).toContain('<meta name="twitter:card" content="summary_large_image"/>');
-      expect(html).toContain(
-        `<meta property="og:locale" content="${locale === 'en' ? 'en_US' : 'pl_PL'}"/>`,
-      );
-      expect(existsSync(join(out, 'og', `${locale}.png`))).toBe(true);
-      expect(html.match(/<h1\b/g)?.length, 'one H1').toBe(1);
-    }
+    for (const { page: id, ...urls } of published)
+      for (const locale of ['en', 'pl'] as const) {
+        const page = urls[locale];
+        const html = read(page);
+        const image = v7 ? `/og/v7/${id}-${locale}.png` : `/og/${locale}.png`;
+        expect(html, page).toMatch(/<title>[^<]{10,}<\/title>/);
+        expect(html).toMatch(/<meta name="description" content="[^"]{40,}"/);
+        expect(html).toContain(
+          `<meta property="og:image" content="https://lintelapp.com${image}"/>`,
+        );
+        expect(html).toContain('<meta property="og:image:width" content="1200"/>');
+        expect(html).toContain('<meta property="og:image:height" content="630"/>');
+        expect(html).toContain('<meta name="twitter:card" content="summary_large_image"/>');
+        expect(html).toContain(
+          `<meta property="og:locale" content="${locale === 'en' ? 'en_US' : 'pl_PL'}"/>`,
+        );
+        expect(existsSync(join(out, image))).toBe(true);
+        expect(html.match(/<h1\b/g)?.length, 'one H1').toBe(1);
+        // D1: a build with the legacy look deploys none of the v7 pictures and icons.
+        for (const folder of ['og/v7', 'icons/v7'])
+          expect(existsSync(join(out, folder)), folder).toBe(v7);
+        // In v7 every document names the Hum icons, and none of those of the legacy look.
+        expect(html.includes('href="/icons/v7/icon-small.svg"'), page).toBe(v7);
+        expect(html.includes('href="/icons/v7/apple-icon.png"'), page).toBe(v7);
+        expect(html.includes('href="/icon.svg'), page).toBe(!v7);
+        expect(html.includes('href="/apple-icon.png'), page).toBe(!v7);
+      }
   });
 
   test('embeds JSON-LD that parses, with the home graph on the home pages', () => {

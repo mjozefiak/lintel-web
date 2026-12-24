@@ -72,6 +72,7 @@ function vsMetadata(locale: Locale, page: PageId): Metadata {
     page,
     ...copyOf(locale, page).meta,
     siteName: messages.nav.brand,
+    heading: copyOf(locale, page).title,
     imageAlt: messages.meta.title,
     env: process.env,
   });

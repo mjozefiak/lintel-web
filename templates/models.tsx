@@ -65,6 +65,7 @@ function modelsMetadata(locale: Locale): Metadata {
     page: 'models',
     ...copies[locale].meta,
     siteName: messages.nav.brand,
+    heading: copies[locale].title,
     imageAlt: messages.meta.title,
     env: process.env,
   });

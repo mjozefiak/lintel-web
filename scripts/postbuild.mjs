@@ -2,7 +2,7 @@
 // bundle. Writes `_headers` (one CSP per page, with the hashes of that page's inline scripts),
 // `_redirects` and `.well-known/security.txt`, and removes `sitemap.xml` unless the build is live
 // (SITE_LIVE=1). Moves the test pages to `.next/fixtures/`, so no build can deploy them, and in a build
-// with the legacy look the pages that only v7 has to `.next/v7-only/`.
+// with the legacy look the pages, sharing images and icons that only v7 has to `.next/v7-only/`.
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +10,7 @@ import { readAppcast } from './lib/appcast.mjs';
 import { appRepo, configuredAppRepo } from './lib/app-repo.mjs';
 import { isValidRepo } from './lib/releases.mjs';
 import { sitePaths, v7OnlyPaths } from '../content/pages.ts';
+import { V7_ASSET_FOLDERS } from '../lib/design-assets.ts';
 import { siteUrl } from '../lib/site.ts';
 import {
   MOVED_PAGES,
@@ -83,8 +84,10 @@ for (const locale of ['en', 'pl']) {
 // go next to `out/`, so production cannot serve them. The registry decides which they are.
 const v7Only = join(out, '..', '.next', 'v7-only');
 await rm(v7Only, { recursive: true, force: true });
+// The same goes for the v7 pictures and icons (step 5.2), which `public/` puts into every export.
+const v7OnlyFiles = process.env.NEXT_PUBLIC_SITE_DESIGN === 'v7' ? [] : V7_ASSET_FOLDERS;
 // Sorted, so a folder moves before the pages below it.
-for (const path of [...v7OnlyPaths].sort()) {
+for (const path of [...v7OnlyPaths, ...v7OnlyFiles].sort()) {
   const target = join(v7Only, path);
   await mkdir(dirname(target), { recursive: true });
   try {

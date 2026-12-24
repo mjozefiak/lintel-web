@@ -58,7 +58,7 @@ export function featureRoute(locale: Locale, page: FeatureId, parts: FeaturePart
 }
 
 function featureMetadata(locale: Locale, page: FeatureId): Metadata {
-  const { meta, og } = featureCopy(locale, page);
+  const { meta, og, title } = featureCopy(locale, page);
   const messages = getMessages(locale);
   return pageMetadata({
     locale,
@@ -66,6 +66,7 @@ function featureMetadata(locale: Locale, page: FeatureId): Metadata {
     ...meta,
     og,
     siteName: messages.nav.brand,
+    heading: title,
     imageAlt: messages.meta.title,
     env: process.env,
   });

@@ -115,6 +115,7 @@ function homeMetadata(locale: Locale): Metadata {
     page: 'home',
     ...homeCopy[locale].meta,
     siteName: messages.nav.brand,
+    heading: homeCopy[locale].title,
     imageAlt: messages.meta.title,
     env: process.env,
   });
