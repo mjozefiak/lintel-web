@@ -76,6 +76,8 @@ while (size > 40 && (h1.scrollWidth > h1.clientWidth || h1.offsetHeight > 330))
 </script>`;
 }
 
-/** Recorded per picture in tests/fixtures/og-v7.json: of its HTML, so a changed title asks for `pnpm assets`, and
- * of the file, so a picture of another page does not pass for it. */
+/**
+ * Recorded per picture in tests/fixtures/og-v7.json: of its HTML, so a changed title asks for `pnpm assets`,
+ * and of the file, so a picture of another page does not pass for it.
+ */
 export const digest = (input) => createHash('sha256').update(input).digest('hex').slice(0, 16);

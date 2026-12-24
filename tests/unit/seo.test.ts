@@ -8,7 +8,7 @@ import { locales } from '@/lib/i18n';
 import { languageAlternates, ogImagePath, pageMetadata, pathFor } from '@/lib/seo';
 import { publicPages } from '../support/public-pages';
 
-function meta(locale: (typeof locales)[number], page: PageId, env = {}) {
+function meta(locale: (typeof locales)[number], page: PageId, env = {}, design?: 'v7' | 'legacy') {
   return pageMetadata({
     locale,
     page,
@@ -18,6 +18,7 @@ function meta(locale: (typeof locales)[number], page: PageId, env = {}) {
     heading: 'heading',
     imageAlt: 'alt',
     env,
+    design,
   });
 }
 
@@ -73,7 +74,8 @@ describe('page metadata', () => {
 
   it('describes Open Graph and Twitter cards per locale with the committed image', () => {
     for (const locale of locales) {
-      const m = meta(locale, 'home');
+      // The look is named, because CI runs these tests with the design flag on.
+      const m = meta(locale, 'home', {}, 'legacy');
       const og = m.openGraph as { locale?: string; alternateLocale?: string[]; images?: unknown[] };
       expect(og.locale).toBe(locale === 'en' ? 'en_US' : 'pl_PL');
       expect(og.alternateLocale).toEqual([locale === 'en' ? 'pl_PL' : 'en_US']);
