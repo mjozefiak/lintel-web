@@ -47,7 +47,7 @@ export const menu: readonly MenuGroup[] = [
     hub: 'vs',
     columns: [
       {
-        title: { en: 'Meeting notes and follow-ups', pl: 'Notatki i dalsze kroki po spotkaniu' },
+        title: { en: 'Meeting notes and follow-ups', pl: 'Notatki i akcje po spotkaniu' },
         items: ['vs-granola', 'vs-otter', 'vs-fireflies', 'vs-circleback'],
       },
       {
@@ -89,8 +89,8 @@ export const menu: readonly MenuGroup[] = [
 export const descriptions: Partial<Record<NavId, { text: Text; claims?: readonly string[] }>> = {
   'meeting-actions': {
     text: {
-      en: 'Prepared for you to approve',
-      pl: 'Gotowe do zatwierdzenia',
+      en: 'Follow-ups prepared for you to approve',
+      pl: 'Dalsze kroki gotowe do zatwierdzenia',
     },
     claims: ['actions-prepare', 'actions-approve'],
   },

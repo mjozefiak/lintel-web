@@ -265,8 +265,8 @@ describe('what the released app does not have', () => {
         .map((node) => textOf(node));
       const sign = { en: 'Coming soon', pl: 'Wkrótce' }[locale];
       const names = {
-        en: ['Follow-ups', 'Integrations'],
-        pl: ['Dalsze kroki', 'Integracje'],
+        en: ['Meeting actions', 'Integrations'],
+        pl: ['Akcje po spotkaniu', 'Integracje'],
       };
       expect(marked).toEqual(names[locale].map((name) => `${name}${sign}`));
     }
