@@ -28,6 +28,12 @@ export const modelProducts = catalog.filter((product) =>
 
 const BUILT_IN = 'writer-llama-cpp';
 
+/** The names of one group on home: one row of the picker, which has the models that the story chooses. */
+const HOME_ROW = 2;
+export const homeModelProducts = modelGroups.flatMap((group) =>
+  modelProducts.filter((product) => product.group === group).slice(0, HOME_ROW),
+);
+
 /**
  * What the settings picture shows after a model is chosen, or `null` for a name that is only planned. A
  * model that no release has yet can be chosen too: the picture then carries the sign (`PickSoon`).
@@ -114,17 +120,19 @@ function ModelCard({
 /**
  * The model picker and the settings picture, for the Models page and home. The radios drive the picture
  * through CSS alone (`styles/demo-models.css`), so choosing works without a script; the script only plays a
- * short story once. It renders one logo sprite, so a page uses it once.
+ * short story once. It renders one logo sprite, so a page uses it once. `compact` is the picker of home:
+ * one row of each group.
  */
-export function Models({ locale }: { locale: Locale }) {
+export function Models({ locale, compact }: { locale: Locale; compact?: boolean }) {
+  const shown = compact ? homeModelProducts : modelProducts;
   const text = copy[locale];
   const about: Readonly<Record<string, string>> = text.about;
   const sentTo: Readonly<Record<string, string>> = text.where.to;
-  const names = modelProducts.filter((product) => pickOf(product) === product.id);
-  const own = modelProducts.find(({ group }) => group === 'own')!;
+  const names = shown.filter((product) => pickOf(product) === product.id);
+  const own = shown.find(({ group }) => group === 'own')!;
   return (
     <div className="models-demo" data-demo="models" data-phase="done">
-      <LogoSprite logos={modelProducts.flatMap(({ logo }) => (logo ? [{ slug: logo[0] }] : []))} />
+      <LogoSprite logos={shown.flatMap(({ logo }) => (logo ? [{ slug: logo[0] }] : []))} />
       <fieldset className="models-list">
         <legend>{text.legend}</legend>
         {modelGroups.map((group) => (
@@ -136,7 +144,7 @@ export function Models({ locale }: { locale: Locale }) {
             </div>
             {group === 'acc' ? <p className="models-keys">{text.keys}</p> : null}
             <ul aria-labelledby={`models-${group}`}>
-              {modelProducts
+              {shown
                 .filter((product) => product.group === group)
                 .map((product) => (
                   <li key={product.id} data-product={product.id}>

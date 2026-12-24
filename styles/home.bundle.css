@@ -2965,6 +2965,12 @@ label.model-card:hover {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+/* Home shows four cards of the follow-ups: two and two, never three and one. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .int-demo[data-compact] .int-group[data-group='cards'] ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 639px) {
   .int-groups {
     gap: var(--spacing-8);
