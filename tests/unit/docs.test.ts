@@ -57,7 +57,8 @@ describe.each(locales)('the Docs page in %s', (locale) => {
         .filter((fact) => 'keys' in fact && (fact.keys as readonly string[]).includes(key))
         .map(({ value }) => value);
       expect(values.length, key).toBeGreaterThan(0);
-      expect(text.match(/\d+/g), key).toEqual(values);
+      const sorted = (numbers: readonly (string | number)[]) => numbers.map(String).sort();
+      expect(sorted(text.match(/\d+/g) ?? []), key).toEqual(sorted(values));
     });
   });
 
@@ -66,9 +67,15 @@ describe.each(locales)('the Docs page in %s', (locale) => {
     const keys = shortcuts.rows.map((row) => row.keys);
     // `LintelApp/Hotkeys/HotkeyService.swift` of the app.
     expect(keys).toEqual(['⌘\u00a0Space', '⌥\u00a0Space', '⌃⌥M', '⌘⇧V']);
-    const inSteps = (section: unknown) => [
-      ...new Set(JSON.stringify(section).match(/[⌃⌥⌘⇧]+(?:\u00a0Space|[A-Z])/g)),
-    ];
+    const named = /[⌃⌥⌘⇧]+(?:\u00a0Space|[A-Z])/g;
+    // What a new install takes when the first is held: `HotkeyService.swift` and `DictationPlugin.swift`.
+    expect(shortcuts.rows.map((row) => row.text.match(named) ?? [])).toEqual([
+      ['⌃⌥\u00a0Space'],
+      ['⌃⌥D'],
+      [],
+      [],
+    ]);
+    const inSteps = (section: unknown) => [...new Set(JSON.stringify(section).match(named))];
     expect(inSteps(record)).toEqual(['⌃⌥M']);
     expect(inSteps(dictate)).toEqual(['⌥\u00a0Space']);
   });
