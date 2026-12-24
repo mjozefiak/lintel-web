@@ -548,10 +548,16 @@
     font-size: var(--typography-mock-secondary-font-size);
   }
 }
-/* A long name of an app stays whole in the head of its column. */
-@media (max-width: 411px) {
+/* A long name of an app stays whole in the head of its column, with a wide system font too. */
+@media (min-width: 640px) and (max-width: 767px) {
+  .vs-table thead .vs-app {
+    font-size: var(--typography-style-callout-font-size);
+  }
+}
+@media (max-width: 479px) {
   .vs-table thead .vs-app {
     font-size: var(--typography-mock-secondary-font-size);
+    font-weight: var(--typography-font-weight-medium);
     letter-spacing: 0;
   }
 }
@@ -560,10 +566,6 @@
   .vs-table {
     --vs-topic: 36%;
     --vs-side: 32%;
-  }
-  /* "Superwhisper" stays whole in a wide system font. */
-  .vs-table thead .vs-app {
-    font-weight: var(--typography-font-weight-medium);
   }
   .vs-group span {
     max-width: var(--vs-topic);
