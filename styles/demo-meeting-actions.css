@@ -2,10 +2,17 @@
    has the size of its content, and the content is the same in every state: the story only shows and
    hides it (`data-off`, visibility) and slides it in with transform, so nothing on the page moves and no
    text is ever half transparent. */
+/* The sign lies on the top edge of the window, so it is in the first screen of a phone. */
 .hero-story {
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
+  position: relative;
+}
+.hero-story > .soon {
+  position: absolute;
+  z-index: 1;
+  /* High enough to clear a title of two lines, also with wide text spacing. */
+  top: calc(-1 * var(--spacing-4));
+  left: var(--spacing-4);
+  background: var(--surface-card);
 }
 .hero-demo [data-off] {
   visibility: hidden;
@@ -13,34 +20,12 @@
 
 .hero-win {
   position: relative;
-  overflow: hidden;
-  border: var(--border-hairline);
-  border-radius: var(--radius-xl);
-  background: var(--surface-window);
-  box-shadow: var(--shadow-mock);
-  font-size: var(--typography-mock-row-font-size);
   line-height: var(--typography-mock-row-line-height);
   text-align: left;
 }
 .hero-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-3);
   min-height: var(--spacing-12);
   padding: var(--spacing-2) var(--spacing-3);
-  border-bottom: var(--border-hairline);
-  background: var(--surface-sidebar);
-}
-.hero-dots {
-  display: flex;
-  gap: var(--spacing-2);
-}
-.hero-dots i {
-  width: var(--spacing-3);
-  height: var(--spacing-3);
-  border: var(--border-hairline);
-  border-radius: var(--radius-capsule);
-  background: var(--fill-default);
 }
 .hero-title {
   flex: 1;

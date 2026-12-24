@@ -33,6 +33,12 @@ export type CatalogProduct = {
   shownOnPage?: string;
   ignoreWords?: readonly { word: string; inText: string; reason: string }[];
   description?: Readonly<Record<'en' | 'pl', string>>;
+  /**
+   * The published app release that was read and did not have this product. While it is set, the name
+   * carries the `coming` badge everywhere and stays out of JSON-LD and `llms.txt`; `route`, `stage` and
+   * the claim status stay as they are. Delete it when a release has the product.
+   */
+  notInRelease?: string;
   /** Why a native name is not `shipped` yet; it becomes the catalogue claim's note. */
   native?: { status: 'shipped' | 'shipped-at-launch'; verifiedIn?: string; note?: string };
 };
@@ -51,6 +57,7 @@ function product(
       | 'text'
       | 'fact'
       | 'native'
+      | 'notInRelease'
       | 'polishName'
       | 'description'
       | 'forms'
@@ -72,14 +79,17 @@ function product(
 
 /**
  * A description that names a company outside the catalogue (owner decision 8A, 2026-12-23). The name may
- * stand in these sentences, word for word, and nowhere else (`lib/discovery-names.ts`).
+ * stand in these sentences, and in the sentences of the settings picture that say who gets the transcript
+ * (owner decision of 2026-12-23 on providers), word for word and nowhere else (`lib/discovery-names.ts`).
  */
-function namesCompany(word: string, description: Readonly<Record<'en' | 'pl', string>>) {
-  const reason = 'Approved description of a model card (owner decision 8A, 2026-12-23).';
-  return {
-    description,
-    ignoreWords: Object.values(description).map((inText) => ({ word, inText, reason })),
-  };
+function namesCompany(
+  word: string,
+  description: Readonly<Record<'en' | 'pl', string>>,
+  picture?: Readonly<Record<'en' | 'pl', string>>,
+) {
+  const reason = 'Approved text about a model (owner decisions of 2026-12-23).';
+  const texts = [description, ...(picture ? [picture] : [])].flatMap((text) => Object.values(text));
+  return { description, ignoreWords: texts.map((inText) => ({ word, inText, reason })) };
 }
 
 // Q3: if Google verification misses launch, change this route for both products.
@@ -91,6 +101,13 @@ const google: { route: 'native' | 'zapier' } = { route: 'native' };
 const callCaptureNote =
   'Not verified with a real call (L0 decision 2026-12-18, PR #26). Manual check 2 in docs/launch/manual-checks-before-launch.md: a recorded test call with a second participant, both sides audible in the transcript, on a separate Mac with fictional data. Then set status shipped and verifiedIn.';
 
+/**
+ * The release the catalogue and the claims were read against (web-s28, 2026-12-23): in the app, models are
+ * written by llama.cpp or Claude, calls are captured, and there is no connector at all.
+ */
+export const CHECKED_RELEASE = 'v0.1.0-beta.2';
+const ABSENT = { notInRelease: CHECKED_RELEASE } as const;
+
 // The catalogue follows the prototype's reading order. Route and native stage follow STAGES-PROPOSAL.md, section A and Q1–Q8.
 export const catalog: readonly CatalogProduct[] = [
   product('llama.cpp', 'writer-llama-cpp', 'mac', 'native', 1, {
@@ -101,6 +118,7 @@ export const catalog: readonly CatalogProduct[] = [
     },
   }),
   product('Ollama', 'writer-ollama', 'mac', 'native', 1, {
+    ...ABSENT,
     forms: ['Ollamy', 'Ollamę', 'Ollamą', 'Ollamie'],
     logo: ['ollama', 'logo-themed'],
     description: {
@@ -109,75 +127,64 @@ export const catalog: readonly CatalogProduct[] = [
     },
   }),
   product('LM Studio', 'writer-lm-studio', 'mac', 'native', 1, {
+    ...ABSENT,
     forms: ['LMStudio', 'LM Studia', 'LM Studiem'],
     logo: ['lm-studio', 'logo-themed'],
     description: { en: 'The models you keep in LM Studio.', pl: 'Modele, które masz w LM Studio.' },
   }),
-  product('MLX', 'writer-mlx', 'mac', 'coming', 3, {
-    text: 'MLX',
-    description: {
-      en: 'Models made for Apple silicon.',
-      pl: 'Modele przygotowane dla Apple silicon.',
-    },
-  }),
   product('Claude', 'writer-claude', 'acc', 'native', 1, {
     forms: ['Claude’a', 'Claude’em', 'Claudzie'],
     logo: ['claude', 'logo-claude'],
-    ...namesCompany('Anthropic', {
-      en: 'Through your own Claude account in the signed-in claude CLI, or with an Anthropic API key.',
-      pl: 'Przez własne konto Claude w zalogowanym programie claude albo z kluczem API Anthropic.',
-    }),
+    description: {
+      en: 'Through your own Claude account in the signed-in claude CLI.',
+      pl: 'Przez własne konto Claude w zalogowanym programie claude.',
+    },
   }),
-  product('ChatGPT', 'writer-chatgpt', 'acc', 'endpoint', 2, {
+  product('ChatGPT', 'writer-chatgpt', 'acc', 'native', 1, {
+    ...ABSENT,
     forms: ['Chat GPT', 'Chat-GPT', 'ChatGPTa', 'ChatGPTem', 'ChatGPTcie'],
     logo: ['chatgpt', 'logo-themed'],
-    ...namesCompany('OpenAI', {
-      en: 'With your own OpenAI API key through your endpoint.',
-      pl: 'Z własnym kluczem API OpenAI przez Twój endpoint.',
-    }),
+    ...namesCompany(
+      'OpenAI',
+      {
+        en: 'With an OpenAI API key, or a ChatGPT Plus or Pro plan.',
+        pl: 'Z kluczem API OpenAI albo planem ChatGPT Plus lub Pro.',
+      },
+      {
+        en: 'The transcript goes to OpenAI through the account or API key you chose.',
+        pl: 'Transkrypt trafia do OpenAI przez konto albo klucz API, który wybierzesz.',
+      },
+    ),
   }),
-  product('OpenCode', 'writer-opencode', 'acc', 'coming', 2, {
-    forms: ['Open Code', 'OpenCode’a', 'OpenCode’em'],
-    logo: ['opencode', 'logo-themed'],
-    description: {
-      en: 'Through your own OpenCode setup.',
-      pl: 'Przez Twoją konfigurację OpenCode.',
-    },
-  }),
-  product('Google Gemini', 'writer-gemini', 'acc', 'endpoint', 2, {
+  product('Google Gemini', 'writer-gemini', 'acc', 'native', 1, {
+    ...ABSENT,
     forms: ['Gemini', 'Google Gemini', 'Geminiego', 'Geminim'],
     logo: ['gemini', 'mc'],
+  }),
+  product('Groq', 'writer-groq', 'acc', 'native', 1, {
+    ...ABSENT,
+    logo: ['groq', 'mc'],
+  }),
+  product('OpenRouter', 'writer-openrouter', 'acc', 'native', 1, {
+    ...ABSENT,
+    forms: ['Open Router', 'OpenRoutera', 'OpenRouterem', 'OpenRouterze'],
+    logo: ['openrouter', 'logo-themed'],
     description: {
-      en: 'With your own Gemini API key through your endpoint.',
-      pl: 'Z własnym kluczem API Gemini przez Twój endpoint.',
+      en: 'With your own API key. It passes the text on to the chosen model’s company.',
+      pl: 'Z własnym kluczem API. Przekazuje tekst dalej firmie od wybranego modelu.',
     },
   }),
-  product('Mistral', 'writer-mistral', 'acc', 'coming', 2, { logo: ['mistral', 'mc'] }),
-  product('xAI Grok', 'writer-grok', 'acc', 'coming', 2, {
+  product('Mistral', 'writer-mistral', 'acc', 'native', 1, {
+    ...ABSENT,
+    logo: ['mistral', 'mc'],
+  }),
+  product('xAI Grok', 'writer-grok', 'acc', 'native', 1, {
+    ...ABSENT,
     forms: ['Grok', 'Groka', 'Grokiem', 'Groku'],
     logo: ['grok', 'logo-themed'],
   }),
-  product('DeepSeek', 'writer-deepseek', 'acc', 'coming', 2, {
-    forms: ['Deep Seek', 'DeepSeeka', 'DeepSeekiem'],
-    logo: ['deepseek', 'logo-deepseek'],
-  }),
-  product('Groq', 'writer-groq', 'acc', 'endpoint', 2, { logo: ['groq', 'mc'] }),
-  product('OpenRouter', 'writer-openrouter', 'acc', 'endpoint', 2, {
-    forms: ['Open Router', 'OpenRoutera', 'OpenRouterem', 'OpenRouterze'],
-    logo: ['openrouter', 'logo-themed'],
-  }),
-  product('Perplexity', 'writer-perplexity', 'acc', 'coming', 3, {
-    logo: ['perplexity', 'logo-perplexity'],
-  }),
-  product('Azure OpenAI', 'writer-azure-openai', 'acc', 'coming', 2, {
-    forms: ['Azure Open AI'],
-    logo: ['azure-openai', 'mc'],
-  }),
-  product('AWS Bedrock', 'writer-aws-bedrock', 'acc', 'endpoint', 2, {
-    forms: ['Bedrock'],
-    logo: ['aws-bedrock', 'mc'],
-  }),
   product('OpenAI-compatible endpoint', 'writer-endpoint', 'own', 'native', 1, {
+    ...ABSENT,
     icon: 'i-globe',
     polishName: 'Endpoint zgodny z OpenAI',
     polishStems: ['Endpoin* zgodn* z OpenAI*'],
@@ -230,65 +237,77 @@ export const catalog: readonly CatalogProduct[] = [
     description: { en: 'Calls in the Teams app', pl: 'Rozmowy w aplikacji Teams' },
   }),
   product('Gmail', 'actions-connector-gmail', 'cards', google.route, 1, {
+    ...ABSENT,
     forms: ['Gmaila', 'Gmailem', 'Gmailu'],
     logo: ['gmail', 'mc'],
     description: { en: 'Sends from your address', pl: 'Wysyłka z Twojego adresu' },
   }),
   product('Google Calendar', 'actions-connector-google-calendar', 'cards', google.route, 1, {
+    ...ABSENT,
     logo: ['google-calendar', 'mc'],
     polishName: 'Kalendarz Google',
     polishStems: ['Kalendarz* Google*'],
     description: { en: 'Invites from your account', pl: 'Zaproszenia z Twojego konta' },
   }),
   product('Outlook', 'actions-connector-microsoft', 'cards', 'zapier', 2, {
+    ...ABSENT,
     forms: ['Outlooka', 'Outlookiem', 'Outlooku'],
     logo: ['microsoft-outlook', 'mc'],
     description: { en: 'Mail and calendar', pl: 'Poczta i kalendarz' },
   }),
   product('Apple Calendar', 'actions-connector-calendar-mac', 'cards', 'native', 1, {
+    ...ABSENT,
     logo: ['apple', 'logo-themed'],
     polishName: 'Kalendarz Apple',
     polishStems: ['Kalendarz* Apple*'],
     description: { en: 'Calendar on this Mac', pl: 'Kalendarz na tym Macu' },
   }),
   product('Apple Mail', 'actions-connector-mail-draft', 'cards', 'native', 1, {
+    ...ABSENT,
     logo: ['apple', 'logo-themed'],
     polishName: 'Poczta Apple',
     polishStems: ['Poczt* Apple*', 'Poczc* Apple*'],
     description: { en: 'Opens as a draft', pl: 'Otwiera się jako szkic' },
   }),
   product('Linear', 'actions-connector-linear', 'cards', 'native', 1, {
+    ...ABSENT,
     forms: ['Lineara', 'Linearem', 'Linearze'],
     logo: ['linear', 'logo-linear'],
     description: { en: 'Issues in your team', pl: 'Zgłoszenia w Twoim zespole' },
   }),
   product('Jira', 'actions-connector-jira', 'cards', 'native', 1, {
+    ...ABSENT,
     forms: ['Jirze', 'Jiry', 'Jirę', 'Jirą', 'Jiro', 'Jira Cloud'],
     logo: ['jira', 'logo-jira'],
     description: { en: 'Creates tickets in Jira Cloud', pl: 'Tworzy zgłoszenia w Jira Cloud' },
   }),
   product('Asana', 'actions-connector-asana', 'cards', 'zapier', 2, {
+    ...ABSENT,
     forms: ['Asany', 'Asanę', 'Asaną', 'Asanie'],
     logo: ['asana', 'logo-asana'],
     description: { en: 'Tasks in your projects', pl: 'Zadania w Twoich projektach' },
   }),
   product('HubSpot', 'actions-connector-hubspot', 'cards', 'zapier', 3, {
+    ...ABSENT,
     forms: ['Hub Spot', 'HubSpota', 'HubSpotem', 'HubSpocie'],
     logo: ['hubspot', 'logo-hubspot'],
     description: { en: 'Notes and tasks on a contact', pl: 'Notatki i zadania przy kontakcie' },
   }),
   product('Salesforce', 'actions-connector-salesforce', 'cards', 'zapier', 3, {
+    ...ABSENT,
     forms: ['Sales Force', 'Salesforce’a', 'Salesforce’em'],
     logo: ['salesforce', 'logo-salesforce'],
     description: { en: 'Notes and tasks on a record', pl: 'Notatki i zadania przy rekordzie' },
   }),
   product('Slack', 'actions-connector-slack', 'cards', 'zapier', 2, {
+    ...ABSENT,
     shownOnPage: 'Existing fictional launcher app in content/demos.ts on main (93b9848).',
     forms: ['Slacka', 'Slackiem', 'Slacku', 'Slackowi'],
     logo: ['slack', 'mc'],
     description: { en: 'A message to a channel', pl: 'Wiadomość na kanał' },
   }),
   product('Notion', 'actions-connector-notion', 'cards', 'zapier', 2, {
+    ...ABSENT,
     forms: ['Notiona', 'Notionem', 'Notionie'],
     logo: ['notion', 'logo-themed'],
     description: {
@@ -297,6 +316,7 @@ export const catalog: readonly CatalogProduct[] = [
     },
   }),
   product('Zapier', 'actions-connector-zapier', 'automations', 'native', 1, {
+    ...ABSENT,
     forms: ['Zapierze', 'Zapiera', 'Zapierem'],
     logo: ['zapier', 'logo-zapier'],
     fact: 'zapier-apps',
@@ -306,6 +326,7 @@ export const catalog: readonly CatalogProduct[] = [
     },
   }),
   product('Make', 'actions-connector-make', 'automations', 'webhook', 2, {
+    ...ABSENT,
     logo: ['make', 'logo-make'],
     fact: 'make-apps',
     forms: ['Make.com', 'Make’a', 'Make’em'],
@@ -315,6 +336,7 @@ export const catalog: readonly CatalogProduct[] = [
     },
   }),
   product('n8n', 'actions-connector-n8n', 'automations', 'webhook', 2, {
+    ...ABSENT,
     logo: ['n8n', 'logo-n8n'],
     fact: 'n8n-integrations',
     description: {
@@ -323,6 +345,7 @@ export const catalog: readonly CatalogProduct[] = [
     },
   }),
   product('Webhooks', 'actions-connector-webhook', 'automations', 'native', 1, {
+    ...ABSENT,
     forms: ['Webhook'],
     polishStems: ['Webhook*'],
     icon: 'i-hook',
@@ -334,19 +357,26 @@ export const catalog: readonly CatalogProduct[] = [
     description: { en: 'A curated list of MCP servers', pl: 'Wybrana lista serwerów MCP' },
   }),
   product('ClickUp', 'actions-connector-clickup', 'also', 'zapier', 2, {
+    ...ABSENT,
     forms: ['Click Up', 'ClickUpa', 'ClickUpem', 'ClickUpie'],
   }),
   product('Google Drive and Docs', 'actions-connector-google-drive', 'also', 'zapier', 2, {
+    ...ABSENT,
     forms: ['Google Drive', 'Google Docs', 'Dysk Google', 'Dokumenty Google'],
     polishName: 'Dysk i Dokumenty Google',
     polishStems: ['Dysk* Google*', 'Dokument* Google*', 'Dokumenc* Google*'],
   }),
   product('Trello', 'actions-connector-trello', 'also', 'zapier', 3, {
+    ...ABSENT,
     forms: ['Trella', 'Trellem', 'Trellu'],
   }),
-  product('Monday', 'actions-connector-monday', 'also', 'zapier', 3),
-  product('Todoist', 'actions-connector-todoist', 'also', 'zapier', 2, { forms: ['Todoiście'] }),
+  product('Monday', 'actions-connector-monday', 'also', 'zapier', 3, ABSENT),
+  product('Todoist', 'actions-connector-todoist', 'also', 'zapier', 2, {
+    ...ABSENT,
+    forms: ['Todoiście'],
+  }),
   product('Apple Reminders', 'actions-connector-apple-reminders', 'also', 'native', 1, {
+    ...ABSENT,
     polishName: 'Przypomnienia Apple',
     polishStems: ['Przypomni* Apple*'],
   }),
@@ -355,16 +385,20 @@ export const catalog: readonly CatalogProduct[] = [
     forms: ['Obsidiana', 'Obsidianem', 'Obsidianie'],
   }),
   product('Discord', 'actions-connector-discord', 'also', 'zapier', 3, {
+    ...ABSENT,
     forms: ['Discorda', 'Discordem', 'Discordzie'],
   }),
   product('Teams chat', 'actions-connector-teams-chat', 'also', 'zapier', 3, {
+    ...ABSENT,
     polishName: 'Czat w Teams',
     polishStems: ['Czat* w Teams*', 'Czac* w Teams*'],
   }),
   product('Pipedrive', 'actions-connector-pipedrive', 'also', 'zapier', 3, {
+    ...ABSENT,
     forms: ['Pipe Drive', 'Pipedrive’a'],
   }),
   product('GitHub', 'actions-connector-github', 'also', 'zapier', 3, {
+    ...ABSENT,
     shownOnPage:
       'Existing source and release host in navigation, legal copy and the launcher demo on main (93b9848).',
     forms: ['Git Hub', 'GitHuba', 'GitHubem', 'GitHubie'],
@@ -476,10 +510,26 @@ export function catalogClaim(
     status,
     route: entry.route,
     verifiedIn,
+    ...(entry.notInRelease ? { notInRelease: entry.notInRelease } : {}),
     ...(note ? { note } : {}),
   };
 }
 
-export function catalogBadge(product: CatalogProduct, status: ClaimStatus): CatalogRoute {
+/**
+ * The groups of the Integrations page, in the order of the catalogue. `calls` is call recording, never an
+ * integration; `cards` are the follow-ups.
+ */
+export const integrationGroups = ['calls', 'cards', 'automations', 'also'] as const;
+
+/** How Lintel reaches a product: its route, or `coming` for one that is only planned. */
+export function catalogRoute(product: CatalogProduct, status: ClaimStatus): CatalogRoute {
   return status === 'coming' ? 'coming' : product.route;
+}
+
+/**
+ * The badge beside a name that stands on its own: the route, or `coming` for what nobody can download yet.
+ * A list under a "Coming soon" sign takes `catalogRoute`: the sign says whether, the badge says how.
+ */
+export function catalogBadge(product: CatalogProduct, status: ClaimStatus): CatalogRoute {
+  return product.notInRelease ? 'coming' : catalogRoute(product, status);
 }

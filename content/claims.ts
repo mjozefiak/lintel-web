@@ -1,5 +1,5 @@
 // @ts-expect-error TS5097: The plain Node launch gate resolves this TypeScript file by extension.
-import { catalog, catalogClaim, type CatalogRoute } from './catalog.ts';
+import { catalog, catalogClaim, CHECKED_RELEASE, type CatalogRoute } from './catalog.ts';
 
 // @ts-expect-error TS5097: The plain Node launch gate resolves this TypeScript file by extension.
 import { verifyEvidence, type EvidenceContext } from './evidence.ts';
@@ -27,9 +27,24 @@ export type Claim = {
   source: string;
   status: ClaimStatus;
   note?: string;
+  /**
+   * The published app release that was read and did not have this. While it is set, every section that
+   * shows one of these texts carries the "Coming soon" sign (`components/ui/Soon.tsx`), and the text stays
+   * out of JSON-LD and `llms.txt`. It says nothing about verification: `status`, `verifiedIn` and `source`
+   * do not depend on it. Delete it when a release has the feature, and the sign goes everywhere.
+   */
+  notInRelease?: string;
+  /**
+   * The text was checked for this published app release, and a decided change of the app will make it
+   * wrong. `launch-gate.mjs --freshness` lists the sentences once a newer release is published; a deploy
+   * is never stopped by it.
+   */
+  recheck?: { release: string; change: string };
   /** FAQ indexes the claim covers when it has the `faq.items` key; required to cover a FAQ item. */
   items?: readonly number[];
 };
+
+const ownEndpoint = catalog.find(({ id }) => id === 'writer-endpoint');
 
 export const productClaims: readonly Claim[] = [
   {
@@ -71,6 +86,7 @@ export const productClaims: readonly Claim[] = [
       'hero.line1',
       'hero.line2',
       'discovery.summary',
+      'pages.home.meta',
     ],
     source: 'content/en.ts and content/pl.ts; docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'unreleased',
@@ -88,6 +104,7 @@ export const productClaims: readonly Claim[] = [
   {
     id: 'hero-notes',
     keys: [
+      'pages.home.how.pill.writing',
       'hero.lead',
       'faq.items',
       'hero.demoSummary',
@@ -102,6 +119,10 @@ export const productClaims: readonly Claim[] = [
       'pages.meeting-notes.title',
       'pages.meeting-actions.demo.statusWriting',
       'pages.meeting-actions.demo.caption',
+      'pages.home.meta.description',
+      'pages.home.lead',
+      'pages.home.how.steps.1',
+      'pages.home.notes.text',
     ],
     items: [1],
     source: 'PR #56 (Notes workspace), .ai/specs/2026-11-04-notes-workspace.md',
@@ -119,6 +140,8 @@ export const productClaims: readonly Claim[] = [
   {
     id: 'record',
     keys: [
+      'pages.home.how.chips.audio',
+      'pages.home.how.pill.recording',
       'features.record.text',
       'features.record.note',
       'demos.record.lines',
@@ -128,6 +151,13 @@ export const productClaims: readonly Claim[] = [
       'demos.record.path',
       'demos.ui.modelReady',
       'pages.meeting-notes.details.1.text',
+      'pages.home.meta.description',
+      'pages.home.lead',
+      'pages.home.how.steps.0',
+      'pages.integrations.demo.calls',
+      'pages.integrations.demo.about.capture-zoom',
+      'pages.integrations.demo.about.capture-google-meet',
+      'pages.integrations.demo.about.capture-microsoft-teams',
     ],
     source:
       'app repo .ai/specs/2026-11-03-meeting-notes.md, steps 1.4 and 1.10 (Meetings not registered yet)',
@@ -136,10 +166,16 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'record-audio-deleted',
-    keys: ['features.record.bullets', 'demos.ui.deleted', 'pages.meeting-notes.details.0.text'],
+    keys: [
+      'features.record.bullets',
+      'demos.ui.deleted',
+      'pages.meeting-notes.details.0.text',
+      'pages.home.privacy.items.0',
+    ],
     source:
       'app repo .ai/specs/2026-11-03-meeting-notes.md, Q7 (temporary audio deleted after processing)',
     status: 'unreleased',
+    recheck: { release: 'v0.1.0-beta.2', change: 'LIN-140' },
     note: 'L0 decision 2026-12-18 (PR #26): stays unreleased until `verifiedIn` names a published app release. The text says the audio is encrypted and, by default, deleted after transcription (the user can keep recordings). Candidate evidence on v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701), not yet a verification: Sources/MeetingsPlugin/Recording/MeetingSession.swift:1367-1390 (deleted after the status is ready), Sources/MeetingsPlugin/MeetingsSettings.swift:246 (keepAudio, off by default), Sources/LintelApp/Settings/PermissionsPane.swift:141 (the app says the same), Tests/MeetingsPluginTests/Recording/SessionTests.swift:58. Not covered: an interrupted meeting keeps its audio for 7 days (MeetingsSettings.swift:48), and the first bullet ("every point links to the moment it was said") has no evidence yet.',
   },
   {
@@ -183,6 +219,8 @@ export const productClaims: readonly Claim[] = [
       'pages.dictation.demo.heard',
       'pages.dictation.demo.result',
       'pages.dictation.demo.shortcut',
+      'pages.home.dictation.title',
+      'pages.home.dictation.text',
     ],
     source:
       'v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701): paste Sources/DictationPlugin/TextPaster.swift:99 and Tests/DictationPluginTests/ControllerTests.swift:189; tidying is off by default, Sources/DictationPlugin/DictationSettings.swift:139 with Tests/DictationPluginTests/FormattingSettingsTests.swift:24, and CHANGELOG.md:14 and :16; saved as notes by default, DictationSettings.swift:243 (switch, 30 days and 500 entries by default at :31-32) with Tests/DictationPluginTests/PluginAndSettingsTests.swift:324-332 and DictationNoteSourceTests.swift:86 (DictationPlugin.swift:538).',
@@ -232,6 +270,7 @@ export const productClaims: readonly Claim[] = [
       'demos.panel.keyClip',
       'pages.launcher.details.2.text',
       'pages.launcher.steps.1.text',
+      'pages.home.launcher.title',
     ],
     source:
       'content/en.ts and content/pl.ts, launcher section; content/demos.ts, launcher examples',
@@ -289,6 +328,7 @@ export const productClaims: readonly Claim[] = [
   {
     id: 'local-first',
     keys: [
+      'pages.home.how.steps.1',
       'stats.3',
       'faq.items',
       'privacy.items.1',
@@ -302,6 +342,10 @@ export const productClaims: readonly Claim[] = [
       'pages.models.answer',
       'pages.models.demo.groups.mac.note',
       'pages.models.demo.where.local',
+      'pages.home.meta.description',
+      'pages.home.lead',
+      'pages.home.models.title',
+      'pages.home.privacy.title',
     ],
     items: [0],
     source:
@@ -312,12 +356,14 @@ export const productClaims: readonly Claim[] = [
   {
     id: 'cloud-models',
     keys: [
+      'pages.home.how.steps.1',
       'faq.items',
       'privacy.items.1',
       'pages.dictation.leaves.0',
       'pages.meeting-notes.leaves.0',
       'pages.models.answer',
       'pages.models.leavesCloud',
+      'pages.home.models.text',
     ],
     items: [0, 3],
     source:
@@ -356,14 +402,24 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'no-bot',
-    keys: ['pages.meeting-notes.details.1.text'],
+    keys: [
+      'pages.home.how.steps.0',
+      'pages.meeting-notes.details.1.text',
+      'pages.home.privacy.items.3',
+    ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'unreleased',
     note: 'Unreleased 2026-12-18 (needs a run). The code supports it (system audio from a local process tap, no meeting-join code), but no test or run shows the participant list stays unchanged. Missing: a test call in Zoom, Google Meet and Teams. See manual check 2 in docs/launch/manual-checks-before-launch.md.',
   },
   {
     id: 'languages',
-    keys: ['faq.items', 'features.record.text', 'pages.meeting-notes.details.3.text'],
+    keys: [
+      'pages.home.how.chips.languages',
+      'faq.items',
+      'features.record.text',
+      'pages.meeting-notes.details.3.text',
+      'pages.home.notes.text',
+    ],
     items: [4],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'unreleased',
@@ -371,14 +427,22 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'consent-reminder',
-    keys: ['pages.meeting-notes.details.4.text'],
+    keys: ['pages.meeting-notes.details.4.text', 'pages.home.privacy.consent'],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'unreleased',
     note: 'Unreleased 2026-12-18 (L0 decision, ADR 0005 reading: the sentence promises something the user sees, and a test of a stand-in is not that). On v0.1.0-beta.2 the reminder is on by default and has tests (ControllerTests.swift:496, :524, ConsentCopyTests.swift:12; MeetingsSettings.swift:89), but the HUD in them is a stand-in (`rig.hud`): the tests end at the state of the window, not at what it shows, so nobody has seen the reminder in the app. Missing: a real recording that shows "Tell the participants you are recording" and "Copy message" at the start. See manual check 3 in docs/launch/manual-checks-before-launch.md (step 5 of docs/launch/manual-trial.md). The sentence on the page stays; only the launch is blocked.',
   },
   {
     id: 'speakers',
-    keys: ['features.record.text', 'pages.meeting-notes.details.2.text'],
+    keys: [
+      'pages.home.how.chips.speakers',
+      'features.record.text',
+      'pages.meeting-notes.details.2.text',
+      'pages.home.meta.description',
+      'pages.home.lead',
+      'pages.home.how.steps.1',
+      'pages.home.notes.title',
+    ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P6, P10',
     status: 'unreleased',
     note: 'Unreleased 2026-12-18 (needs a run). The logic has tests, the quality does not. Default labels are Polish in the English UI, and tracks over 90 minutes are not split into people (the page shows a 3-hour recording limit and says nothing about splitting by length). Missing: a test meeting with 3 voices and one longer than 90 minutes. See manual check 4 in docs/launch/manual-checks-before-launch.md.',
@@ -392,6 +456,7 @@ export const productClaims: readonly Claim[] = [
       'pages.dictation.demo.tidying',
       'pages.dictation.steps.2.text',
       'pages.dictation.details.1.text',
+      'pages.home.dictation.text',
     ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P9, P10',
     status: 'unreleased',
@@ -400,6 +465,7 @@ export const productClaims: readonly Claim[] = [
   {
     id: 'encrypted-at-rest',
     keys: [
+      'pages.home.how.chips.encrypted',
       'privacy.items.2',
       'demos.record.encrypted',
       'demos.ui.encrypted',
@@ -407,6 +473,8 @@ export const productClaims: readonly Claim[] = [
       'pages.dictation.leaves.1',
       'pages.meeting-notes.meta.description',
       'pages.meeting-notes.details.0.text',
+      'pages.home.privacy.items.0',
+      'pages.home.privacy.items.1',
     ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'unreleased',
@@ -414,7 +482,12 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'no-account',
-    keys: ['faq.items', 'privacy.items.0'],
+    keys: [
+      'faq.items',
+      'privacy.items.0',
+      'pages.home.privacy.items.2',
+      'pages.home.download.text',
+    ],
     items: [5],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P10',
     status: 'unreleased',
@@ -496,7 +569,8 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'local-follow-up-memory',
-    keys: ['pages.models.followUps'],
+    notInRelease: CHECKED_RELEASE,
+    keys: ['pages.models.followUps', 'pages.meeting-actions.leaves.2'],
     source:
       'docs/redesign/STAGES-PROPOSAL.md, owner decisions of 2026-12-18 (Model na Macu); the number is the fact `local-follow-up-memory`',
     status: 'unreleased',
@@ -505,6 +579,13 @@ export const productClaims: readonly Claim[] = [
   {
     id: 'actions-prepare',
     keys: [
+      // Owner decision of 2026-12-23: the heading of the v7 mock-up.
+      'pages.home.title',
+      'pages.home.how.chips.mail',
+      'pages.home.how.chips.invite',
+      'pages.home.how.chips.ticket',
+      'pages.home.how.pill.finding',
+      'pages.home.how.pill.ready',
       'pages.meeting-actions.meta.title',
       'pages.meeting-actions.meta.description',
       'pages.meeting-actions.title',
@@ -515,9 +596,22 @@ export const productClaims: readonly Claim[] = [
       'pages.meeting-actions.demo.jiraTitle',
       'pages.meeting-actions.demo.caption',
       'pages.models.followUps',
+      'pages.home.how.steps.2',
+      'pages.integrations.meta.title',
+      'pages.integrations.meta.description',
+      'pages.integrations.title',
+      'pages.integrations.demo.followups',
+      // What a product would do; the call apps are under `record`.
+      ...catalog
+        .filter(({ group }) => ['cards', 'automations'].includes(group))
+        .filter(({ description }) => description)
+        .map(({ id }) => `pages.integrations.demo.about.${id}`),
+      'pages.integrations.steps.0',
+      'pages.home.integrations.title',
     ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P1 and P2',
     status: 'shipped-at-launch',
+    notInRelease: CHECKED_RELEASE,
   },
   {
     id: 'actions-evidence',
@@ -531,10 +625,15 @@ export const productClaims: readonly Claim[] = [
     ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P2',
     status: 'shipped-at-launch',
+    notInRelease: CHECKED_RELEASE,
   },
   {
     id: 'actions-approve',
     keys: [
+      'pages.home.how.chips.approve',
+      'pages.home.how.chips.dismiss',
+      'pages.integrations.steps.1',
+      'pages.integrations.steps.2',
       'pages.meeting-actions.demo.statusDone',
       'pages.meeting-actions.demo.mailApprove',
       'pages.meeting-actions.demo.calApprove',
@@ -542,15 +641,19 @@ export const productClaims: readonly Claim[] = [
       'pages.meeting-actions.demo.trust',
       'pages.meeting-actions.leaves.1',
       'pages.meeting-actions.demo.caption',
+      'pages.home.how.steps.3',
+      'pages.home.privacy.items.4',
     ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P3',
     status: 'shipped-at-launch',
+    notInRelease: CHECKED_RELEASE,
   },
   {
     id: 'actions-undo',
     keys: ['pages.meeting-actions.demo.undo'],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, P3',
     status: 'shipped-at-launch',
+    notInRelease: CHECKED_RELEASE,
   },
   {
     id: 'writer-choice',
@@ -568,12 +671,44 @@ export const productClaims: readonly Claim[] = [
     ],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, F9',
     status: 'shipped-at-launch',
+    note: 'Before the launch: Ollama also runs models in the cloud through the same local server (https://ollama.com/blog/cloud-models), and the page says for Ollama that the model runs here. Either the app leaves those models out, or the sentence changes (owner).',
+  },
+  // The parts of the model picker that the release does not have, apart from `writer-choice`, whose
+  // built-in model and Claude it does have.
+  {
+    id: 'writer-own-endpoint',
+    keys: [
+      'pages.models.demo.groups.own.title',
+      'pages.models.demo.groups.own.note',
+      'pages.models.demo.where.own',
+    ],
+    source: 'docs/redesign/APP-LAUNCH-SCOPE.md, F8 and F9 (OpenAI-compatible endpoint)',
+    status: 'shipped-at-launch',
+    // The mark of the catalogue entry: the group of the picker and its card lose the sign together.
+    ...(ownEndpoint?.notInRelease ? { notInRelease: ownEndpoint.notInRelease } : {}),
+  },
+  {
+    id: 'writer-api-key',
+    keys: [
+      'pages.models.demo.groups.acc.title',
+      'pages.models.demo.keys',
+      'pages.models.demo.where.to.writer-chatgpt',
+      'pages.models.demo.where.to.writer-gemini',
+      'pages.models.demo.where.to.writer-groq',
+      'pages.models.demo.where.to.writer-openrouter',
+      'pages.models.demo.where.to.writer-mistral',
+      'pages.models.demo.where.to.writer-grok',
+    ],
+    source: 'docs/redesign/APP-LAUNCH-SCOPE.md, F8 (provider keys)',
+    status: 'shipped-at-launch',
+    notInRelease: CHECKED_RELEASE,
   },
   {
     id: 'suggest-recording',
-    keys: [],
+    keys: ['pages.home.how.steps.0'],
     source: 'docs/redesign/APP-LAUNCH-SCOPE.md, Google Meet and STAGES-PROPOSAL.md Q8',
     status: 'shipped-at-launch',
+    note: 'On v0.1.0-beta.2 suggestions exist but are off by default (MeetingsSettings.swift:199), and a browser, so Google Meet, has to be added by hand (SuggestionPolicy.swift). The sentence says that the user turns them on, and names no app.',
   },
   {
     id: 'competitor-registry',
@@ -598,7 +733,9 @@ export function launchBlockers(list: readonly Claim[] = claims, products = catal
 /** Filter generated discovery content using the same evidence check as the launch gate. */
 export function allowedInDiscovery(claim: Claim, verification: EvidenceContext = {}): boolean {
   return (
-    claim.status === 'shipped' && verifyEvidence(claim.verifiedIn, verification, claim) === null
+    claim.status === 'shipped' &&
+    !claim.notInRelease &&
+    verifyEvidence(claim.verifiedIn, verification, claim) === null
   );
 }
 

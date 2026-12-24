@@ -37,6 +37,12 @@
   color: var(--text-secondary);
   font-size: var(--typography-style-label-font-size);
 }
+/* Under the head of a group: what its cards without a description have in common. */
+.models-keys {
+  margin-top: var(--spacing-1);
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+}
 .models-group ul {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -71,6 +77,11 @@ div.model-card {
 label.model-card {
   cursor: pointer;
 }
+/* A name that no release has yet: it can be tried in the picture, and it looks like what it is. */
+label.model-card:has(input[data-planned]) {
+  border-style: dashed;
+  background: transparent;
+}
 label.model-card:hover {
   border-color: var(--accent-fill);
 }
@@ -102,11 +113,11 @@ label.model-card:hover {
   font-size: var(--typography-style-callout-font-size);
   line-height: var(--typography-style-label-line-height);
 }
-.models-demo .catalog-item > svg {
+.models-demo .catalog-item > .catalog-logo {
   grid-row: 1 / 3;
   grid-column: 1;
 }
-.models-demo .catalog-item:not(:has(> svg))::before {
+.models-demo .catalog-item:not(:has(> .catalog-logo))::before {
   content: '';
   grid-row: 1 / 3;
   grid-column: 1;
@@ -160,35 +171,10 @@ label.model-card:hover {
   top: calc(var(--spacing-24) + var(--spacing-2));
   min-width: 0;
 }
-.models-win {
-  overflow: hidden;
-  border: var(--border-hairline);
-  border-radius: var(--radius-xl);
-  background: var(--surface-window);
-  box-shadow: var(--shadow-mock);
-  font-size: var(--typography-mock-row-font-size);
-  line-height: var(--typography-style-callout-line-height);
-}
 .models-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-3);
   padding: var(--spacing-3);
-  border-bottom: var(--border-hairline);
-  background: var(--surface-sidebar);
   font-size: var(--typography-style-label-font-size);
   font-weight: var(--typography-font-weight-semibold);
-}
-.models-dots {
-  display: flex;
-  gap: var(--spacing-2);
-}
-.models-dots i {
-  width: var(--spacing-3);
-  height: var(--spacing-3);
-  border: var(--border-hairline);
-  border-radius: var(--radius-capsule);
-  background: var(--fill-default);
 }
 .models-rows {
   display: grid;
@@ -245,6 +231,11 @@ label.model-card:hover {
   margin-top: var(--spacing-0-5);
   color: var(--accent-text);
 }
+/* The sign goes under its sentence. */
+.models-where .soon {
+  display: table;
+  margin-top: var(--spacing-2);
+}
 .models-controls {
   display: flex;
   justify-content: flex-end;
@@ -287,6 +278,20 @@ label.model-card:hover {
 .models-demo:has(input[data-pick='writer-claude']:checked)
   .models-swap
   > [data-shows~='writer-claude'],
+.models-demo:has(input[data-pick='writer-chatgpt']:checked)
+  .models-swap
+  > [data-shows~='writer-chatgpt'],
+.models-demo:has(input[data-pick='writer-gemini']:checked)
+  .models-swap
+  > [data-shows~='writer-gemini'],
+.models-demo:has(input[data-pick='writer-groq']:checked) .models-swap > [data-shows~='writer-groq'],
+.models-demo:has(input[data-pick='writer-openrouter']:checked)
+  .models-swap
+  > [data-shows~='writer-openrouter'],
+.models-demo:has(input[data-pick='writer-mistral']:checked)
+  .models-swap
+  > [data-shows~='writer-mistral'],
+.models-demo:has(input[data-pick='writer-grok']:checked) .models-swap > [data-shows~='writer-grok'],
 .models-demo:has(input[data-pick='endpoint']:checked) .models-swap > [data-shows~='endpoint'] {
   visibility: visible;
 }
@@ -303,7 +308,7 @@ label.model-card:hover {
     margin: 0 auto;
   }
 }
-@media (max-width: 379px) {
+@media (max-width: 399px) {
   /* The popup goes under its label, so the Polish names fit at 320 px. */
   .models-row {
     flex-direction: column;
@@ -332,8 +337,8 @@ label.model-card:hover {
     padding-right: var(--spacing-4);
   }
   /* The badge goes under the mark and the name, so a long one stays on one line. */
-  .models-demo .catalog-item > svg,
-  .models-demo .catalog-item:not(:has(> svg))::before {
+  .models-demo .catalog-item > .catalog-logo,
+  .models-demo .catalog-item:not(:has(> .catalog-logo))::before {
     grid-row: 1;
   }
   .models-demo .catalog-item .catalog-badge {
@@ -343,7 +348,7 @@ label.model-card:hover {
   }
 }
 /* Too narrow for two names beside each other. */
-@media (max-width: 379px) {
+@media (max-width: 399px) {
   .models-group ul {
     grid-template-columns: minmax(0, 1fr);
   }

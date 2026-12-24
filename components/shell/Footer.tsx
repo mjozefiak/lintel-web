@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
-import { footer, shellText } from '@/content/nav';
+import { Soon } from '@/components/ui/Soon';
+import { brandClaims, footer, shellText } from '@/content/nav';
 import type { PageId } from '@/content/pages';
 import type { Locale } from '@/lib/i18n';
 import { navItem, visibleFooter } from '@/lib/nav';
+import { pendingClaims } from '@/lib/soon';
 import { Brand } from './Brand';
 import { Corner, TopLink } from './Corner';
 import { LanguageLink } from './LanguageLink';
@@ -36,6 +38,11 @@ export function Footer({
           <div className="foot-brand">
             <Brand locale={locale} />
             <p>{shellText.fbrand[locale]}</p>
+            <Soon
+              locale={locale}
+              claims={pendingClaims(brandClaims)}
+              about={shellText.soonFollowUps[locale]}
+            />
           </div>
           <nav className="foot-map" aria-label={shellText.footNav[locale]}>
             {columns.map(({ id, title, items }) => (

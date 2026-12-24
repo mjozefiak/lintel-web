@@ -5,7 +5,10 @@ import '@/styles/hum.css';
 import '@/styles/steps.css';
 import '@/styles/feature.css';
 import '@/styles/models.css';
-import { Models, modelGroups, modelProducts } from '@/components/demos/models';
+import '@/styles/logos.css';
+import '@/styles/catalog.css';
+import '@/styles/demo-models.css';
+import { GroupSoon, Models, modelGroups, modelProducts } from '@/components/demos/models';
 import { PageSeat } from '@/components/hum/Seat';
 import { Boot } from '@/components/islands/Boot';
 import { JsonLd } from '@/components/JsonLd';
@@ -16,6 +19,7 @@ import { Faq } from '@/components/ui/Faq';
 import { GroupedRows } from '@/components/ui/GroupedRows';
 import { ReleaseLine } from '@/components/ui/ReleaseLine';
 import { SectionHead } from '@/components/ui/SectionHead';
+import { Soon, withSoon } from '@/components/ui/Soon';
 import { StepRail } from '@/components/ui/StepRail';
 import { catalogBadge, catalogClaim, routes } from '@/content/catalog';
 import { answersFor, sharedCopy } from '@/content/copy';
@@ -29,6 +33,7 @@ import { getMessages, type Locale } from '@/lib/i18n';
 import { pageGraph } from '@/lib/jsonld';
 import { getRelease, megabytes } from '@/lib/release';
 import { pageMetadata, pathFor } from '@/lib/seo';
+import { pendingKey } from '@/lib/soon';
 import { siteUrl } from '@/lib/site';
 import { getClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
 
@@ -115,6 +120,7 @@ async function ModelsPage({ locale }: { locale: Locale }) {
             <p className="models-note">
               {copy.followUps.replace('{memory}', `${memory.value} ${memory.unit}`)}
             </p>
+            <Soon locale={locale} claims={pendingKey('pages.models.followUps')} />
           </div>
         </section>
 
@@ -155,6 +161,7 @@ async function ModelsPage({ locale }: { locale: Locale }) {
                 <li className="rv-s" key={group}>
                   <h3>{copy.demo.groups[group].title}</h3>
                   <p>{sent[group]}</p>
+                  <GroupSoon locale={locale} group={group} />
                 </li>
               ))}
             </ul>
@@ -167,7 +174,7 @@ async function ModelsPage({ locale }: { locale: Locale }) {
         <section className="band" data-section="faq" aria-labelledby="h-faq">
           <div className="wrap stack">
             <SectionHead id="h-faq" title={shared.faq} />
-            <Faq items={answers} />
+            <Faq items={withSoon(locale, answers)} />
           </div>
         </section>
 

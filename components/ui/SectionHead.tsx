@@ -10,17 +10,21 @@ export function SectionHead({
   title,
   lead,
   level = 2,
+  sign,
 }: {
   id: string;
   eyebrow?: string;
   title: ReactNode;
   lead?: ReactNode;
   level?: 1 | 2;
+  /** Stands right above the title: the "Coming soon" sign of a page whose feature no release has. */
+  sign?: ReactNode;
 }) {
   const Heading = level === 1 ? 'h1' : 'h2';
   return (
     <div className="section-head">
       {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
+      {sign}
       <Heading id={id}>{title}</Heading>
       {lead ? <p className="lead">{lead}</p> : null}
     </div>

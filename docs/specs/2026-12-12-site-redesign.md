@@ -12,7 +12,7 @@ Short names used below: **v7** is the accepted prototype (`docs/redesign/prototy
 
 - The site grows from 2 pages per language to **33 pages per language** (66 URLs), in the v7 design, with Polish slugs on Polish pages.
 - It stays a Next.js static export on Cloudflare Pages: no third-party requests, no cookies, no inline styles.
-- Each of the 49 catalog names has its own claim and route badge. Launch requires the stage 1 names and routes. Later names carry a Coming badge.
+- Each of the 43 catalog names (49 until 2026-12-23) has its own claim and route badge. Launch requires the stage 1 names and routes. Later names carry a Coming badge.
 - The work is **48 steps** in six phases, grouped in 13 stage PRs (ALT-01 to ALT-13, Q10). Every merge deploys a working `noindex` site.
 - Two parts of today's setup do not survive 66 pages, which I confirmed by building them. The single CSP rule breaks at page 30, and one catch-all route sends every template's CSS and JS to every page. Both have a tested replacement below.
 - The launch date depends on the app. Stage 1 is estimated at 154 to 290 engineer-days in the [stages proposal](../redesign/STAGES-PROPOSAL.md).
@@ -84,7 +84,7 @@ I tested the riskiest assumptions on 2026-12-12 in a throwaway copy of the repos
 
 1. **One page registry** (`content/pages.ts`) holds every page: id, both paths, template, labels, whether it is published. Routes, navigation, `hreflang`, canonical, sitemap, `llms.txt`, Lighthouse URLs and budgets all read it.
 2. **Thin routes over shared templates.** Each URL pattern has a small file per language that calls a template factory.
-3. **One catalog** (`content/catalog.ts`, ported from `catalog.mjs`) holds the 49 names. Each has exactly one claim.
+3. **One catalog** (`content/catalog.ts`, ported from `catalog.mjs`) holds the 43 names. Each has exactly one claim.
 4. **The launch gate runs in the deploy**, so an unshipped claim stops a live build.
 5. **Interactive parts load late.** Every page is complete without JavaScript. Hum, the band and the demos start after load and idle, as in v7.
 
@@ -289,7 +289,7 @@ components/band/            the sound band
 components/demos/           hero story, dictation, notes, models, integrations, launcher
 components/islands/         LazyIsland (exists), boot order
 content/pages.ts            page registry
-content/catalog.ts          49 product names
+content/catalog.ts          43 product names
 content/claims.ts           claims (exists)
 content/competitors.ts      competitor facts
 content/facts.ts            measured numbers (exists)
@@ -566,61 +566,57 @@ The step 0.7 status table reflects the final PR #26 evidence review of the publi
 | `legal-placeholder`                                                      | `unreleased`        | Until the owner accepts the legal page (Q10)                                                                                                                                                                                     |
 | `no-telemetry`                                                           | `assumption`        | Until the owner confirms it (Q9)                                                                                                                                                                                                 |
 
-### Catalog: 49 names, 49 claims
+### Catalog: 43 names, 43 claims
+
+Owner decision 2026-12-23: MLX, OpenCode, DeepSeek, Perplexity, Azure OpenAI and AWS Bedrock left the catalogue, which had 49 names; DeepSeek and any other service stay reachable through the OpenAI-compatible endpoint.
 
 Routes and stages follow [STAGES-PROPOSAL.md, section A and Q1–Q10](../redesign/STAGES-PROPOSAL.md). The stage column is the target for native support. Zapier, webhook and endpoint routes cover names from stage 1. The capture claims for Zoom, Google Meet and Microsoft Teams start as `shipped-at-launch` until each has a recorded check in a published release. The separate Meet recording suggestion remains a stage 1 blocker.
 
-| Name                       | Claim id                            | Stage | Route      | Starting status         | App today or decision                                                                                |
-| -------------------------- | ----------------------------------- | ----- | ---------- | ----------------------- | ---------------------------------------------------------------------------------------------------- |
-| llama.cpp                  | `writer-llama-cpp`                  | 1     | `native`   | shipped-at-launch       | Writes notes and dictation; no follow-ups                                                            |
-| Ollama                     | `writer-ollama`                     | 1     | `native`   | shipped-at-launch       | Dictation only                                                                                       |
-| LM Studio                  | `writer-lm-studio`                  | 1     | `native`   | shipped-at-launch       | Dictation only                                                                                       |
-| MLX                        | `writer-mlx`                        | 3     | `coming`   | coming                  | Not built                                                                                            |
-| Claude                     | `writer-claude`                     | 1     | `native`   | shipped-at-launch       | Signed-in user-owned CLI works for notes and dictation. API key and follow-ups ship in stage 1 (Q7). |
-| ChatGPT                    | `writer-chatgpt`                    | 2     | `endpoint` | Derived (pending route) | Not built                                                                                            |
-| OpenCode                   | `writer-opencode`                   | 2     | `coming`   | coming                  | Not built                                                                                            |
-| Google Gemini              | `writer-gemini`                     | 2     | `endpoint` | Derived (pending route) | Not built                                                                                            |
-| Mistral                    | `writer-mistral`                    | 2     | `coming`   | coming                  | Not built                                                                                            |
-| xAI Grok                   | `writer-grok`                       | 2     | `coming`   | coming                  | Not built                                                                                            |
-| DeepSeek                   | `writer-deepseek`                   | 2     | `coming`   | coming                  | Not built                                                                                            |
-| Groq                       | `writer-groq`                       | 2     | `endpoint` | Derived (pending route) | Not built                                                                                            |
-| OpenRouter                 | `writer-openrouter`                 | 2     | `endpoint` | Derived (pending route) | Not built                                                                                            |
-| Perplexity                 | `writer-perplexity`                 | 3     | `coming`   | coming                  | Not built                                                                                            |
-| Azure OpenAI               | `writer-azure-openai`               | 2     | `coming`   | coming                  | Not built                                                                                            |
-| AWS Bedrock                | `writer-aws-bedrock`                | 2     | `endpoint` | Derived (pending route) | Not built                                                                                            |
-| OpenAI-compatible endpoint | `writer-endpoint`                   | 1     | `native`   | shipped-at-launch       | Dictation only, servers on this Mac only                                                             |
-| Zoom                       | `capture-zoom`                      | 1     | `native`   | shipped-at-launch       | Capture works; release check left                                                                    |
-| Google Meet                | `capture-google-meet`               | 1     | `native`   | shipped-at-launch       | Capture works. The separate recording suggestion must ship in stage 1 (Q8).                          |
-| Microsoft Teams            | `capture-microsoft-teams`           | 1     | `native`   | shipped-at-launch       | Capture works; release check left                                                                    |
-| Gmail                      | `actions-connector-gmail`           | 1     | `native`   | shipped-at-launch       | Not built                                                                                            |
-| Google Calendar            | `actions-connector-google-calendar` | 1     | `native`   | shipped-at-launch       | Not built                                                                                            |
-| Outlook                    | `actions-connector-microsoft`       | 2     | `zapier`   | Derived (pending route) | Not built                                                                                            |
-| Apple Calendar             | `actions-connector-calendar-mac`    | 1     | `native`   | shipped-at-launch       | Not built                                                                                            |
-| Apple Mail                 | `actions-connector-mail-draft`      | 1     | `native`   | shipped-at-launch       | Not built                                                                                            |
-| Linear                     | `actions-connector-linear`          | 1     | `native`   | shipped-at-launch       | Not built                                                                                            |
-| Jira                       | `actions-connector-jira`            | 1     | `native`   | shipped-at-launch       | Jira Cloud in stage 1. Jira Data Center in stage 2 (Q4).                                             |
-| Asana                      | `actions-connector-asana`           | 2     | `zapier`   | Derived (pending route) | Not built                                                                                            |
-| HubSpot                    | `actions-connector-hubspot`         | 3     | `zapier`   | Derived (pending route) | Not built                                                                                            |
-| Salesforce                 | `actions-connector-salesforce`      | 3     | `zapier`   | Derived (pending route) | Not built                                                                                            |
-| Slack                      | `actions-connector-slack`           | 2     | `zapier`   | Derived (pending route) | Managed Zapier in stage 1. Native Slack in stage 2 (Q5).                                             |
-| Notion                     | `actions-connector-notion`          | 2     | `zapier`   | Derived (pending route) | Not built                                                                                            |
-| Zapier                     | `actions-connector-zapier`          | 1     | `native`   | shipped-at-launch       | Managed mode in stage 1. Suggestions in stage 2 (Q6).                                                |
-| Make                       | `actions-connector-make`            | 2     | `webhook`  | Derived (pending route) | Not built                                                                                            |
-| n8n                        | `actions-connector-n8n`             | 2     | `webhook`  | Derived (pending route) | Not built                                                                                            |
-| Webhooks                   | `actions-connector-webhook`         | 1     | `native`   | shipped-at-launch       | Not built                                                                                            |
-| MCP                        | `actions-connector-mcp`             | 2     | `coming`   | coming                  | Not built                                                                                            |
-| ClickUp                    | `actions-connector-clickup`         | 2     | `zapier`   | Derived (pending route) | Not built                                                                                            |
-| Google Drive and Docs      | `actions-connector-google-drive`    | 2     | `zapier`   | Derived (pending route) | Not built                                                                                            |
-| Trello                     | `actions-connector-trello`          | 3     | `zapier`   | Derived (pending route) | Not built                                                                                            |
-| Monday                     | `actions-connector-monday`          | 3     | `zapier`   | Derived (pending route) | Not built                                                                                            |
-| Todoist                    | `actions-connector-todoist`         | 2     | `zapier`   | Derived (pending route) | Not built                                                                                            |
-| Apple Reminders            | `actions-connector-apple-reminders` | 1     | `native`   | shipped-at-launch       | Not built                                                                                            |
-| Things                     | `actions-connector-things`          | 2     | `coming`   | coming                  | Not built                                                                                            |
-| Obsidian                   | `actions-connector-obsidian`        | 2     | `coming`   | coming                  | Not built                                                                                            |
-| Discord                    | `actions-connector-discord`         | 3     | `zapier`   | Derived (pending route) | Not built                                                                                            |
-| Teams chat                 | `actions-connector-teams-chat`      | 3     | `zapier`   | Derived (pending route) | Not built                                                                                            |
-| Pipedrive                  | `actions-connector-pipedrive`       | 3     | `zapier`   | Derived (pending route) | Not built                                                                                            |
-| GitHub                     | `actions-connector-github`          | 3     | `zapier`   | Derived (pending route) | Not built                                                                                            |
+| Name                       | Claim id                            | Stage | Route     | Starting status         | App today or decision                                                                                |
+| -------------------------- | ----------------------------------- | ----- | --------- | ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| llama.cpp                  | `writer-llama-cpp`                  | 1     | `native`  | shipped-at-launch       | Writes notes and dictation; no follow-ups                                                            |
+| Ollama                     | `writer-ollama`                     | 1     | `native`  | shipped-at-launch       | Dictation only                                                                                       |
+| LM Studio                  | `writer-lm-studio`                  | 1     | `native`  | shipped-at-launch       | Dictation only                                                                                       |
+| Claude                     | `writer-claude`                     | 1     | `native`  | shipped-at-launch       | Signed-in user-owned CLI works for notes and dictation. API key and follow-ups ship in stage 1 (Q7). |
+| ChatGPT                    | `writer-chatgpt`                    | 1     | `native`  | shipped-at-launch       | Not built                                                                                            |
+| Google Gemini              | `writer-gemini`                     | 1     | `native`  | shipped-at-launch       | Not built                                                                                            |
+| Groq                       | `writer-groq`                       | 1     | `native`  | shipped-at-launch       | Not built                                                                                            |
+| OpenRouter                 | `writer-openrouter`                 | 1     | `native`  | shipped-at-launch       | Not built                                                                                            |
+| Mistral                    | `writer-mistral`                    | 1     | `native`  | shipped-at-launch       | Not built                                                                                            |
+| xAI Grok                   | `writer-grok`                       | 1     | `native`  | shipped-at-launch       | Not built                                                                                            |
+| OpenAI-compatible endpoint | `writer-endpoint`                   | 1     | `native`  | shipped-at-launch       | Dictation only, servers on this Mac only                                                             |
+| Zoom                       | `capture-zoom`                      | 1     | `native`  | shipped-at-launch       | Capture works; release check left                                                                    |
+| Google Meet                | `capture-google-meet`               | 1     | `native`  | shipped-at-launch       | Capture works. The separate recording suggestion must ship in stage 1 (Q8).                          |
+| Microsoft Teams            | `capture-microsoft-teams`           | 1     | `native`  | shipped-at-launch       | Capture works; release check left                                                                    |
+| Gmail                      | `actions-connector-gmail`           | 1     | `native`  | shipped-at-launch       | Not built                                                                                            |
+| Google Calendar            | `actions-connector-google-calendar` | 1     | `native`  | shipped-at-launch       | Not built                                                                                            |
+| Outlook                    | `actions-connector-microsoft`       | 2     | `zapier`  | Derived (pending route) | Not built                                                                                            |
+| Apple Calendar             | `actions-connector-calendar-mac`    | 1     | `native`  | shipped-at-launch       | Not built                                                                                            |
+| Apple Mail                 | `actions-connector-mail-draft`      | 1     | `native`  | shipped-at-launch       | Not built                                                                                            |
+| Linear                     | `actions-connector-linear`          | 1     | `native`  | shipped-at-launch       | Not built                                                                                            |
+| Jira                       | `actions-connector-jira`            | 1     | `native`  | shipped-at-launch       | Jira Cloud in stage 1. Jira Data Center in stage 2 (Q4).                                             |
+| Asana                      | `actions-connector-asana`           | 2     | `zapier`  | Derived (pending route) | Not built                                                                                            |
+| HubSpot                    | `actions-connector-hubspot`         | 3     | `zapier`  | Derived (pending route) | Not built                                                                                            |
+| Salesforce                 | `actions-connector-salesforce`      | 3     | `zapier`  | Derived (pending route) | Not built                                                                                            |
+| Slack                      | `actions-connector-slack`           | 2     | `zapier`  | Derived (pending route) | Managed Zapier in stage 1. Native Slack in stage 2 (Q5).                                             |
+| Notion                     | `actions-connector-notion`          | 2     | `zapier`  | Derived (pending route) | Not built                                                                                            |
+| Zapier                     | `actions-connector-zapier`          | 1     | `native`  | shipped-at-launch       | Managed mode in stage 1. Suggestions in stage 2 (Q6).                                                |
+| Make                       | `actions-connector-make`            | 2     | `webhook` | Derived (pending route) | Not built                                                                                            |
+| n8n                        | `actions-connector-n8n`             | 2     | `webhook` | Derived (pending route) | Not built                                                                                            |
+| Webhooks                   | `actions-connector-webhook`         | 1     | `native`  | shipped-at-launch       | Not built                                                                                            |
+| MCP                        | `actions-connector-mcp`             | 2     | `coming`  | coming                  | Not built                                                                                            |
+| ClickUp                    | `actions-connector-clickup`         | 2     | `zapier`  | Derived (pending route) | Not built                                                                                            |
+| Google Drive and Docs      | `actions-connector-google-drive`    | 2     | `zapier`  | Derived (pending route) | Not built                                                                                            |
+| Trello                     | `actions-connector-trello`          | 3     | `zapier`  | Derived (pending route) | Not built                                                                                            |
+| Monday                     | `actions-connector-monday`          | 3     | `zapier`  | Derived (pending route) | Not built                                                                                            |
+| Todoist                    | `actions-connector-todoist`         | 2     | `zapier`  | Derived (pending route) | Not built                                                                                            |
+| Apple Reminders            | `actions-connector-apple-reminders` | 1     | `native`  | shipped-at-launch       | Not built                                                                                            |
+| Things                     | `actions-connector-things`          | 2     | `coming`  | coming                  | Not built                                                                                            |
+| Obsidian                   | `actions-connector-obsidian`        | 2     | `coming`  | coming                  | Not built                                                                                            |
+| Discord                    | `actions-connector-discord`         | 3     | `zapier`  | Derived (pending route) | Not built                                                                                            |
+| Teams chat                 | `actions-connector-teams-chat`      | 3     | `zapier`  | Derived (pending route) | Not built                                                                                            |
+| Pipedrive                  | `actions-connector-pipedrive`       | 3     | `zapier`  | Derived (pending route) | Not built                                                                                            |
+| GitHub                     | `actions-connector-github`          | 3     | `zapier`  | Derived (pending route) | Not built                                                                                            |
 
 Gmail and Google Calendar share one route setting. If Google verification misses launch, change it from `native` to `zapier`. Google has received no submission yet. The agent prepares the instructions, and the owner submits once the home and reviewed privacy page are live.
 
@@ -628,8 +624,8 @@ The ids are the ones the copy deck uses (`docs/redesign/copy/home.en.md`), with 
 
 The catalog keeps the prototype's fields (logo, description, group). The texts are the copy deck's, except where the app scope shows that they are wrong. **Step 0.7 settles the model texts, because it is the first to publish them in code**, and updates both decks:
 
-- **Claude.** “Through your own Claude account” uses the existing signed-in `claude` CLI installed by the user. An Anthropic API key is also supported in stage 1. Launch has no Anthropic approval dependency (Q7).
-- **ChatGPT and Gemini.** The first route is the user’s OpenAI or Gemini API key through an OpenAI-compatible endpoint. The signed-in Codex CLI route is stage 2.
+- **Claude.** “Through your own Claude account” uses the existing signed-in `claude` CLI installed by the user. An Anthropic API key is also supported in stage 1, but the card does not name it (2026-12-23): the app has no field for a key yet. Launch has no Anthropic approval dependency (Q7).
+- **ChatGPT, Gemini, Groq, OpenRouter, Mistral and Grok** (owner decision 2026-12-23). The app will have a ready entry for each, so all six are `native`: ChatGPT with an OpenAI API key or a ChatGPT Plus or Pro plan, the others with the user’s API key. Until a release has them they carry the “Coming” badge.
 - **Group title.** "Your account or API key", „Twoje konto lub klucz API”. This is the default of Q4; the owner can change it.
 - **Also to revise:** `faq.models.a` lists Google Gemini under "Through your own account", and `models.where.cloud` says the transcript goes "through your own account".
 - **48 GB.** The page names 48 GB for local follow-ups until a Mac with 32 GB passes a release test. Use the `local-follow-up-memory` fact beside the built-in model. Step 2.5 shows it.
@@ -832,7 +828,7 @@ Sections follow v7 in order. Copy comes from `docs/redesign/copy/home.{en,pl}.md
 ### Models
 
 1. Title and answer: you choose who writes the notes.
-2. The model picker from home, with all 17 names and one route badge per name.
+2. The model picker from home, with all 11 names and one route badge per name.
 3. One block per group: what runs where, what you need, what is sent. On this Mac nothing is sent. With an account, API key or your own endpoint, the transcript goes to the chosen provider or host.
 4. How to set it up, with a link to Docs.
 5. FAQ: which Macs can run the built-in model, whether you can change your mind, what a provider sees.
@@ -1229,7 +1225,8 @@ Each step publishes its page in both languages with copy, claims, metadata and J
 
 - **Build:** the model picker and the settings picture, with the texts settled in step 0.7 and the 48 GB line beside the built-in model. Choosing a model changes only the notes row, because notes and dictation are separate settings in the app (copy deck U6).
 - **Files:** `templates/models.tsx`, `components/demos/models/`, `content/{en,pl}/models.ts`, route files.
-- **Tests also:** the page shows all 17 catalog names with their route badges. **Depends on:** 1.5, 2.1. **Covers also:** R6.
+- **Tests also:** the page shows all 11 model names with their route badges. **Depends on:** 1.5, 2.1. **Covers also:** R6.
+- **Since the owner decision of 2026-12-23:** six providers are native entries, every model can be tried in the settings picture, its sentence names the company that gets the transcript, and what no release has carries the sign beside that sentence.
 
 #### Step 2.6: Integrations
 

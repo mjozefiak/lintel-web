@@ -75,6 +75,7 @@ export function NotesView({
   controls,
   onSelect,
   onKeyDown,
+  onPaneFocus,
 }: {
   copy: NotesCopy;
   phase?: NotesPhase;
@@ -83,6 +84,7 @@ export function NotesView({
   controls?: ReactNode;
   onSelect?: (tab: NotesTab) => void;
   onKeyDown?: (event: KeyboardEvent<HTMLButtonElement>, index: number) => void;
+  onPaneFocus?: () => void;
 }) {
   const labels: Record<NotesTab, string> = {
     notes: copy.tabNotes,
@@ -175,7 +177,7 @@ export function NotesView({
                 );
               })}
             </div>
-            <div className="notes-panes">
+            <div className="notes-panes" onFocus={onPaneFocus}>
               <div
                 className="notes-pane"
                 role="tabpanel"

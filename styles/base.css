@@ -63,6 +63,8 @@ h1 {
   font-weight: var(--typography-style-display-font-weight);
   line-height: var(--typography-style-display-line-height);
   letter-spacing: var(--typography-style-display-letter-spacing);
+  /* One long word with wide text spacing (WCAG 1.4.12) breaks at 320 px instead of running off the page. */
+  overflow-wrap: break-word;
 }
 h2 {
   font-size: var(--typography-style-title1-font-size);
@@ -289,6 +291,83 @@ a.row:hover .ic {
 }
 .chip .ic {
   color: var(--accent-text);
+}
+
+/* ---------- the "Coming soon" sign (components/ui/Soon.tsx) and the route badges of the catalogue ---------- */
+.soon,
+.catalog-item .catalog-badge {
+  display: inline-block;
+  padding: var(--spacing-0-5) var(--spacing-2);
+  border: var(--border-width-hairline) solid currentColor;
+  border-radius: var(--radius-capsule);
+  color: var(--accent-text);
+  font-size: var(--typography-style-label-font-size);
+  font-weight: var(--typography-font-weight-semibold);
+  line-height: var(--typography-style-label-line-height);
+}
+.section-head > .soon {
+  margin-bottom: var(--spacing-3);
+}
+.chips > .soon {
+  align-self: center;
+}
+p + .soon {
+  margin-top: var(--spacing-2);
+}
+.eyebrow + .soon {
+  margin-left: var(--spacing-3);
+}
+/* The entry of the menu is a grid: the sign keeps the width of its words. */
+.mi-text > .soon {
+  justify-self: start;
+}
+.faq details > .soon {
+  margin: calc(-1 * var(--spacing-2)) var(--spacing-4) var(--spacing-4);
+}
+
+/* ---------- the windows that the demos draw, said once for all of them ---------- */
+.hero-story,
+.notes,
+.dict,
+.launch {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+}
+.hero-win,
+.notes-win,
+.compose,
+.models-win {
+  overflow: hidden;
+  border: var(--border-hairline);
+  border-radius: var(--radius-xl);
+  background: var(--surface-window);
+  box-shadow: var(--shadow-mock);
+  font-size: var(--typography-mock-row-font-size);
+  line-height: var(--typography-style-callout-line-height);
+}
+.hero-bar,
+.compose-bar,
+.models-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  border-bottom: var(--border-hairline);
+  background: var(--surface-sidebar);
+}
+.hero-dots,
+.notes-dots,
+.compose-dots,
+.models-dots {
+  display: flex;
+  gap: var(--spacing-2);
+}
+:is(.hero-dots, .notes-dots, .compose-dots, .models-dots) i {
+  width: var(--spacing-3);
+  height: var(--spacing-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-capsule);
+  background: var(--fill-default);
 }
 
 /* ---------- grouped rows and FAQ ---------- */

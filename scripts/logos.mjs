@@ -1,10 +1,20 @@
 // Port the v7 sprite without changing its paths. Run pnpm logos after editing the sources.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export const SOURCE = new URL('../docs/redesign/prototypes/v7/assets/logos/', import.meta.url);
 export const OUTPUT = new URL('../components/ui/logo-sprite.generated.json', import.meta.url);
 export const STYLES = new URL('../styles/logos.css', import.meta.url);
+export const MARKS = new URL('../components/ui/marks/', import.meta.url);
+
+// The largest colour marks. Inline, each one is in the page twice (markup and React data), and home, with
+// both catalogue demos, would pass its HTML budget. They are files of this site instead, loaded near the
+// viewport. A mark whose paints change with the theme cannot be here: an <img> does not see `light-dark`
+// of the page.
+export const FILE_MARKS = ['gemini', 'google-calendar', 'microsoft-outlook', 'microsoft-teams'];
+
+// Marks of the prototype whose names left the catalogue (owner decision 2026-12-23).
+const DROPPED = ['aws-bedrock', 'azure-openai', 'deepseek', 'opencode', 'perplexity'];
 
 const PALETTE_START = '/* Generated SVG paint values. Run pnpm logos to update. */';
 const PALETTE_END = '/* End generated SVG paint values. */';
@@ -51,11 +61,12 @@ export function generate(source = SOURCE) {
   const { logos } = JSON.parse(read('manifest.json'));
   const paints = new Map();
   const entries = {};
+  const marks = {};
 
   for (const { slug, kind, files } of logos.toSorted((a, b) =>
     a.slug.localeCompare(b.slug, 'en'),
   )) {
-    if (kind === 'text-only') continue;
+    if (kind === 'text-only' || DROPPED.includes(slug)) continue;
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || Object.hasOwn(entries, slug)) {
       throw new Error(`Invalid or duplicate logo slug: ${slug}`);
     }
@@ -72,6 +83,12 @@ export function generate(source = SOURCE) {
       if (light.replace(PAINT, '$1=""') !== dark.replace(PAINT, '$1=""')) {
         throw new Error(`${id}: themed variants differ in more than paint`);
       }
+      if (FILE_MARKS.includes(slug)) {
+        if (light !== dark) throw new Error(`${id}: a themed mark cannot be a file`);
+        marks[slug] = `${read(files.color ?? files.colorLight).trim()}\n`;
+        entries[slug] = { kind, mono, brand: null, file: true };
+        continue;
+      }
       const darkPaints = dark.matchAll(PAINT);
       brand = light.replace(PAINT, (_, attr, paint) => {
         const lightPaint = paint.toLowerCase();
@@ -87,8 +104,23 @@ export function generate(source = SOURCE) {
   }
 
   const declarations = [...paints].map(([value, name]) => `  ${name}: ${value};`);
-  const palette = [PALETTE_START, ':root {', ...declarations, '}', PALETTE_END].join('\n');
-  return { entries, sprite: JSON.stringify(entries, null, 2) + '\n', palette };
+  // Forced colours take the dark side of light-dark() on a dark system, whatever `color-scheme` says, and
+  // the chip of these marks stays white there. So a paint with two sides is set to its light one.
+  const light = [...paints].flatMap(([value, name]) => {
+    const side = /^light-dark\(([^,]+), /.exec(value);
+    return side ? [`    ${name}: ${side[1]};`] : [];
+  });
+  const palette = [
+    PALETTE_START,
+    ':root {',
+    ...declarations,
+    '}',
+    ...(light.length
+      ? ['@media (forced-colors: active) {', '  .catalog-logo--multicolor {', ...light, '  }', '}']
+      : []),
+    PALETTE_END,
+  ].join('\n');
+  return { entries, marks, sprite: JSON.stringify(entries, null, 2) + '\n', palette };
 }
 
 export function withPalette(css, palette) {
@@ -99,9 +131,12 @@ export function withPalette(css, palette) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { entries, sprite, palette } = generate();
+  const { entries, marks, sprite, palette } = generate();
   const css = withPalette(readFileSync(STYLES, 'utf8'), palette);
   writeFileSync(OUTPUT, sprite);
+  mkdirSync(MARKS, { recursive: true });
+  for (const [slug, svg] of Object.entries(marks))
+    writeFileSync(new URL(`${slug}.svg`, MARKS), svg);
   writeFileSync(STYLES, css);
   console.log(`Generated ${Object.keys(entries).length} logos: ${Object.keys(entries).join(', ')}`);
 }

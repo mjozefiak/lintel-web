@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 // R18, spec step 1.8: Hum never covers a focused control. The tests press Tab to reach a control, and then
 // scroll so that Hum has to change seats: Hum must not fly over the control, and must not take a seat that lies
 // on it. The test pages are those of `journey.spec.ts` (`/en/fixtures/{journey,page-seat}/`) and the Polish one
-// (`/pl/fixtures/journey/`, the texts of the Polish home: the home of v7 has no Hum before step 2.7).
+// (`/pl/fixtures/journey/`, with the Polish texts of the old home). The home of v7 is in home.spec.ts.
 const HOME = '/en/fixtures/journey/';
 const PAGE = '/en/fixtures/page-seat/';
 const PL = '/pl/fixtures/journey/';
@@ -447,16 +447,5 @@ test.describe('Hum on the page with Polish copy', () => {
       [],
     );
     expect(await where(page)).toMatchObject({ count: 1, air: false, seat: 'mascot-slot' });
-  });
-
-  test('the published Polish home has no Hum yet: the day it gets one, this test moves to it', async ({
-    request,
-  }) => {
-    // Step 2.7 builds the home of v7. Until then `/pl/` is the home of the old design and has no seat for Hum,
-    // so the journey with Polish copy is tested on the test page above. When `/pl/` gets Hum, run the test
-    // above on it (and remove this one).
-    const html = await (await request.get('/pl/')).text();
-    expect(html).not.toMatch(/class="hum"/);
-    expect(html).not.toMatch(/id="(mascot-slot|band-seat|page-seat|corner-seat)"/);
   });
 });

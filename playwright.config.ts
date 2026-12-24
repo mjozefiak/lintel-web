@@ -16,7 +16,7 @@ const engines = process.env.PW_ENGINES === 'all';
  * that is what the tests see: the legacy look is dark from the server on (`data-theme="dark"` on <html>),
  * v7 follows the system and has no `data-theme` there. A deployed preview is built with v7.
  *
- * A v7 export runs every spec but `legacy.spec.ts`. A legacy export runs `legacy.spec.ts` and the specs
+ * A v7 export runs every spec but those of the legacy look alone. A legacy export runs those and the specs
  * that do not depend on the theme (`smoke`, `a11y`, `demos`, `seo`, `nojs`), so a plain `pnpm build` followed by
  * `pnpm test:e2e` checks what production serves. `E2E_DESIGN` names the look that the job built; when
  * the export has the other one the run stops instead of testing the wrong suite (a default build that
@@ -44,18 +44,20 @@ const design = builtDesign();
 // The specs import the page registry, which lists the pages of the look this variable names (D1). Take it
 // from the export, so they test the pages that are there. The test workers inherit it.
 process.env.NEXT_PUBLIC_SITE_DESIGN = design === 'v7' ? 'v7' : '';
-const legacySpec = /legacy\.spec\.ts/;
-const legacySuite = /(legacy|smoke|a11y|demos|seo|nojs)\.spec\.ts/;
+// The specs of the legacy look alone: its document, and the old home page with its demos (step 2.7 gave v7
+// a home of its own, `home.spec.ts`).
+const legacyOnly = /(legacy|old-home|demos|field)\.spec\.ts/;
+const legacySuite = /(legacy|old-home|demos|field|smoke|a11y|seo|nojs)\.spec\.ts/;
 const focused =
   design === 'legacy'
     ? legacySuite
-    : /(layout|header|demos|band|journey|logos|not-found|demo-[\w-]+)\.spec\.ts/;
+    : /(layout|header|home|band|journey|logos|not-found|demo-[\w-]+)\.spec\.ts/;
 
 export default defineConfig({
   testDir: e2eTestDir,
   ...(design === 'legacy'
     ? { testMatch: legacySuite }
-    : { testMatch: e2eTestMatch, testIgnore: legacySpec }),
+    : { testMatch: e2eTestMatch, testIgnore: legacyOnly }),
   globalSetup: './tests/e2e/global-setup.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,

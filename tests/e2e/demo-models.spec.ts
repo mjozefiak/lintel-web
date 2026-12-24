@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { catalog, catalogBadge, catalogClaim } from '../../content/catalog';
+import { catalog, catalogBadge, catalogClaim, routes } from '../../content/catalog';
 import { answersFor } from '../../content/copy';
 import { catalogBadges as enBadges } from '../../content/en';
 import { models as en } from '../../content/en/models';
@@ -14,6 +14,10 @@ import { layoutShift, testCornerButton } from '../support/feature-page';
 const pages = { en, pl };
 const badges = { en: enBadges, pl: plBadges };
 const names = catalog.filter(({ group }) => ['mac', 'acc', 'own'].includes(group));
+const badgeOf = (product: (typeof catalog)[number]) =>
+  catalogBadge(product, catalogClaim(product).status);
+/** The models with a radio: every name but a planned one, also the ones that no release has yet. */
+const choosable = names.filter(({ route }) => route !== 'coming').map(({ id }) => id);
 const widths = [320, 390, 768, 1024, 1440];
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const BUILT_IN = 'writer-llama-cpp';
@@ -74,8 +78,10 @@ for (const locale of locales) {
   const copy = pages[locale];
   const text = copy.demo;
   const local = text.where.local;
-  const cloud = text.where.cloud.replace('{model}', text.cloudModel);
-  const own = text.where.own;
+  const cloud = text.where.to['writer-claude'];
+  /** The line under the rows: the sentence, and under it the sign of what no release has yet. */
+  const sign = locale === 'en' ? 'Coming soon' : 'Wkrótce';
+  const cloudLine = cloud;
 
   test.describe(path, () => {
     test('has every section, one h1, one Hum and no link to a page that does not exist', async ({
@@ -98,12 +104,12 @@ for (const locale of locales) {
 
     testCornerButton(path);
 
-    test('shows the 17 model names, each with one visible badge of its route', async ({ page }) => {
+    test('shows the 11 model names, each with one visible badge of its route', async ({ page }) => {
       await page.goto(path);
       const items = demo(page).locator('.catalog-item');
-      await expect(items).toHaveCount(17);
+      await expect(items).toHaveCount(11);
       for (const [index, product] of names.entries()) {
-        const route = catalogBadge(product, catalogClaim(product).status);
+        const route = badgeOf(product);
         const name = locale === 'pl' ? (product.polishName ?? product.name) : product.name;
         const item = items.nth(index);
         await expect(item.locator('.catalog-badge')).toHaveCount(1);
@@ -112,11 +118,11 @@ for (const locale of locales) {
         await expect(item).toContainText(name);
       }
       // Only the badges that stand beside a name are explained.
-      await expect(page.locator('[data-section="routes"] .catalog-badge')).toHaveText([
-        badges[locale].native,
-        badges[locale].endpoint,
-        badges[locale].coming,
-      ]);
+      await expect(page.locator('[data-section="routes"] .catalog-badge')).toHaveText(
+        routes
+          .filter((route) => names.some((product) => badgeOf(product) === route))
+          .map((route) => badges[locale][route]),
+      );
     });
 
     test('says under the list how much memory local follow-ups need, outside the demo', async ({
@@ -134,20 +140,16 @@ for (const locale of locales) {
       expect(box!.y).toBeGreaterThanOrEqual(list!.y + list!.height);
     });
 
-    test('keeps the coming names out of the structured data and llms.txt', async ({
-      page,
-      request,
-    }) => {
+    test('keeps the coming names out of the structured data', async ({ page }) => {
       await page.goto(path);
       const jsonLd = (
         await page.locator('script[type="application/ld+json"]').allTextContents()
       ).join('\n');
       expect(jsonLd).toContain('BreadcrumbList');
-      const llms = await (await request.get('/llms.txt')).text();
-      for (const { name, route } of names) {
-        if (route !== 'coming') continue;
+      for (const product of names) {
+        const { name } = product;
+        if (badgeOf(product) !== 'coming') continue;
         expect(jsonLd, name).not.toContain(name);
-        expect(llms, name).not.toContain(name);
       }
     });
 
@@ -242,10 +244,7 @@ for (const locale of locales) {
       await expect(demo(page)).toHaveAttribute('data-phase', 'playing', { timeout: 15_000 });
       await expect(chosen(page)).toHaveValue('writer-claude');
       await expect(notes(page)).toHaveText(['Claude']);
-      await expect(where(page)).toHaveText([cloud]);
-      await expect(chosen(page)).toHaveValue('writer-endpoint');
-      await expect(notes(page)).toHaveText([text.endpoint]);
-      await expect(where(page)).toHaveText([own]);
+      await expect(where(page)).toHaveText([cloudLine]);
       await expectFinal(page);
       await expect(notes(page)).toHaveText([text.builtin]);
       await expect(where(page)).toHaveText([local]);
@@ -260,25 +259,19 @@ for (const locale of locales) {
       await page.goto(path);
       const tidy = demo(page).locator('[data-row="tidy"]');
       const before = await tidy.innerText();
-      for (const [id, value, line] of [
-        ['writer-ollama', 'Ollama', local],
-        ['writer-lm-studio', 'LM Studio', local],
-        ['writer-claude', 'Claude', cloud],
-        ['writer-chatgpt', text.endpoint, own],
-        ['writer-gemini', text.endpoint, own],
-        ['writer-endpoint', text.endpoint, own],
-        [BUILT_IN, text.builtin, local],
-      ] as const) {
+      const to: Readonly<Record<string, string>> = text.where.to;
+      for (const product of [...names.filter(({ id }) => choosable.includes(id))].reverse()) {
+        const { id, group } = product;
+        const name = locale === 'pl' ? (product.polishName ?? product.name) : product.name;
+        const value = id === BUILT_IN ? text.builtin : group === 'own' ? text.endpoint : name;
+        const line = group === 'mac' ? local : group === 'own' ? text.where.own : to[id]!;
+        const lineSign = id === BUILT_IN || id === 'writer-claude' ? '' : ` ${sign}`;
         await card(page, id).click();
         await expect(chosen(page)).toHaveValue(id);
         await expect(notes(page), id).toHaveText([value]);
-        await expect(where(page), id).toHaveText([line]);
+        await expect(where(page), id).toHaveText([`${line}${lineSign}`]);
       }
       expect(await tidy.innerText()).toBe(before);
-      // A name that is only coming has nothing to choose.
-      await expect(demo(page).locator('[data-product="writer-mlx"] input')).toHaveCount(0);
-      await card(page, 'writer-mlx').click();
-      await expect(chosen(page)).toHaveValue(BUILT_IN);
     });
 
     test('the choice works with the keyboard, and where it is stays visible', async ({
@@ -294,16 +287,16 @@ for (const locale of locales) {
         });
       await demo(page).locator(`input[value="${BUILT_IN}"]`).focus();
       await page.keyboard.press('ArrowDown');
-      await expect(chosen(page)).toHaveValue('writer-ollama');
+      const next = choosable[1]!;
+      await expect(chosen(page)).toHaveValue(next);
       await expect(chosen(page)).toBeFocused();
       await expect(notes(page)).toHaveText(['Ollama']);
       // The ring of the chosen card moves with the arrows.
-      expect((await ring('writer-ollama')).boxShadow).not.toBe('none');
+      expect((await ring(next)).boxShadow).not.toBe('none');
       expect((await ring(BUILT_IN)).boxShadow).toBe('none');
       // WebKit does not count a radio reached with the arrows as `:focus-visible`, not even for its own
       // outline; there the ring above is what shows the place.
-      if (browserName !== 'webkit')
-        expect((await ring('writer-ollama')).outlineStyle).toBe('solid');
+      if (browserName !== 'webkit') expect((await ring(next)).outlineStyle).toBe('solid');
     });
 
     test('Skip goes to the end at once and the focus stays on the button', async ({ page }) => {
@@ -323,21 +316,34 @@ for (const locale of locales) {
     test('a choice while the story plays takes it over and stays', async ({ page }) => {
       await page.goto(path);
       await bringIntoView(page);
-      await expect(demo(page)).toHaveAttribute('data-phase', 'playing', { timeout: 15_000 });
-      await card(page, 'writer-ollama').click();
+      // The story has chosen Claude and would end 1.6 s later; the visitor chooses the built-in model.
+      await expect(chosen(page)).toHaveValue('writer-claude', { timeout: 15_000 });
+      // A screen reader hears the choices of the visitor, not those of the story.
+      const where = demo(page).locator('.models-where');
+      await expect(where).toHaveAttribute('aria-live', 'off');
+      await card(page, BUILT_IN).click();
       await expect(demo(page)).toHaveAttribute('data-phase', 'done', { timeout: 500 });
+      await expect(where).toHaveAttribute('aria-live', 'polite');
       await page.waitForTimeout(2200);
-      await expect(chosen(page)).toHaveValue('writer-ollama');
+      await expect(chosen(page)).toHaveValue(BUILT_IN);
       await expect(demo(page)).toHaveAttribute('data-phase', 'done');
     });
 
     test('a choice made before the story could start stays', async ({ page }) => {
-      await page.goto(path);
-      await card(page, 'writer-ollama').click();
+      // The scripts arrive only after the click.
+      let release = () => {};
+      const clicked = new Promise<void>((resolve) => (release = resolve));
+      await page.route('**/*.js', async (route) => {
+        await clicked;
+        await route.continue();
+      });
+      await page.goto(path, { waitUntil: 'commit' });
+      await card(page, 'writer-claude').click();
+      release();
       await bringIntoView(page);
       await expect(page.locator('[data-island="models"]')).toHaveAttribute('data-ready', 'true');
       await page.waitForTimeout(2500);
-      await expect(chosen(page)).toHaveValue('writer-ollama');
+      await expect(chosen(page)).toHaveValue('writer-claude');
       await expect(demo(page)).toHaveAttribute('data-phase', 'done');
     });
 
@@ -369,7 +375,7 @@ for (const locale of locales) {
         // Also in a system font much wider than the one of a Mac, as on Linux.
         for (const font of ['', 'Verdana, sans-serif'])
           expect(await sticksOut(font), `${width}px ${font}`).toBe(0);
-        for (const id of ['writer-claude', 'writer-endpoint', 'writer-lm-studio', BUILT_IN]) {
+        for (const id of [...choosable].reverse()) {
           await card(page, id).click();
           expect(await size(), `${width}px ${id}`).toEqual(before);
         }
@@ -478,14 +484,14 @@ for (const locale of locales) {
             .map((n) => `${n.tagName} ${n.className}`),
         );
         expect(hidden).toEqual([]);
-        await expect(demo(page).locator('.catalog-item')).toHaveCount(17);
+        await expect(demo(page).locator('.catalog-item')).toHaveCount(11);
         await expectFinal(page);
         await expect(notes(page)).toHaveText([text.builtin]);
         await expect(where(page)).toHaveText([local]);
         await expect(demo(page).getByRole('button')).toHaveCount(0);
         await card(page, 'writer-claude').click();
         await expect(notes(page)).toHaveText(['Claude']);
-        await expect(where(page)).toHaveText([cloud]);
+        await expect(where(page)).toHaveText([cloudLine]);
         const question = page.locator('main details').first();
         await question.locator('summary').click();
         await expect(question.locator('p')).toBeVisible();

@@ -37,7 +37,7 @@ function LogosPage({ locale }: { locale: Locale }) {
           <ul className="stack">
             {catalog.map((product) => (
               <li key={product.id}>
-                <CatalogItem product={product} locale={locale} />
+                <CatalogItem product={product} locale={locale} how />
               </li>
             ))}
           </ul>

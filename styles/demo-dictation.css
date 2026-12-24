@@ -1,42 +1,15 @@
 /* The dictation demo (components/demos/dictation). Ported from docs/redesign/prototypes/v7/src/style.css.
    The box has one size in every state; playing it changes opacity and transform only. */
-.dict {
-  width: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-}
 .compose {
   display: flex;
   flex-direction: column;
   /* It can grow, so that a visitor's own text spacing cuts nothing off. */
   min-height: 380px;
-  overflow: hidden;
-  border: var(--border-hairline);
-  border-radius: var(--radius-xl);
-  background: var(--surface-window);
-  box-shadow: var(--shadow-mock);
-  font-size: var(--typography-mock-row-font-size);
   line-height: var(--typography-mock-row-line-height);
 }
 .compose-bar {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-3);
   height: var(--size-hit-target);
   padding: 0 var(--spacing-3);
-  border-bottom: var(--border-hairline);
-  background: var(--surface-sidebar);
-}
-.compose-dots {
-  display: flex;
-  gap: var(--spacing-2);
-}
-.compose-dots i {
-  width: var(--spacing-3);
-  height: var(--spacing-3);
-  border: var(--border-hairline);
-  border-radius: var(--radius-capsule);
-  background: var(--fill-default);
 }
 .compose-title {
   font-size: var(--typography-style-label-font-size);

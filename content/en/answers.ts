@@ -151,7 +151,36 @@ export const integrations: readonly Answer[] = [];
  * Home page (step 2.7).
  * ------------------------------------------------------------------
  */
-export const home: readonly Answer[] = [];
+export const home: readonly Answer[] = [
+  {
+    id: 'home-bot',
+    question: 'Does a bot join my calls?',
+    answer: 'No. No bot joins the call.',
+    faq: true,
+    claims: ['no-bot'],
+  },
+  {
+    id: 'home-actions',
+    question: 'What follow-ups does Lintel prepare?',
+    answer: 'The email, the invite and the ticket.',
+    faq: true,
+    claims: ['actions-prepare'],
+  },
+  {
+    id: 'home-languages',
+    question: 'Which languages does it understand?',
+    answer: 'Polish and English.',
+    faq: true,
+    claims: ['languages'],
+  },
+  {
+    id: 'home-motion',
+    question: 'Can I stop the motion on this page?',
+    answer: 'Yes. Use the motion switch in the footer.',
+    faq: true,
+    claims: ['site-motion'],
+  },
+];
 
 /*
  * ------------------------------------------------------------------

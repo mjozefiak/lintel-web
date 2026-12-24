@@ -27,8 +27,9 @@ const light = (root: Element, node: Element | null) => {
  * Plays the notes once when it comes into view: the Transcript tab opens, its lines are read in turn,
  * and the Notes tab comes back with the decision and the next step. Skip goes to the end, Replay
  * starts again, and the two tabs work with the pointer and the keyboard at any time (ArrowLeft,
- * ArrowRight, Home and End move between them). Choosing a tab takes the story over. Every way out ends
- * in the state that the server rendered. Where nothing may move there is nothing to control, so the
+ * ArrowRight, Home and End move between them). Choosing a tab or going into a panel takes the story
+ * over: it would hide the panel that has the focus. Every other way out ends in the state that the
+ * server rendered. Where nothing may move there is nothing to control, so the
  * buttons are only there while motion is on.
  */
 export default function NotesDemo({ copy }: { copy: NotesCopy }) {
@@ -84,8 +85,11 @@ export default function NotesDemo({ copy }: { copy: NotesCopy }) {
   }, []);
 
   useEffect(() => {
-    // A visitor who picks a tab first takes the place of the story that plays by itself.
-    stop.current = startInOrder('demos', () => play());
+    // A visitor who picks a tab or goes into a panel first takes the place of the story that plays by
+    // itself. One who was in the panel before this effect did not stop anything yet.
+    stop.current = startInOrder('demos', () => {
+      if (!box.current?.querySelector('.notes-panes')?.contains(document.activeElement)) play();
+    });
     return () => stop.current();
   }, [play]);
 
@@ -133,6 +137,7 @@ export default function NotesDemo({ copy }: { copy: NotesCopy }) {
       ref={box}
       onSelect={choose}
       onKeyDown={onKeyDown}
+      onPaneFocus={() => choose(tab)}
       controls={
         controllable ? (
           phase === 'done' ? (

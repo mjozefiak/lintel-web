@@ -1,0 +1,253 @@
+/* The home page (templates/home.tsx) on top of styles/feature.css and styles/steps.css. The demos have
+   files of their own. Ported from docs/redesign/prototypes/v7/src/style.css. The page takes all of
+   these in as one file, styles/home.bundle.css (`pnpm home-css` after a change). */
+.home-hero {
+  padding-top: var(--spacing-16);
+}
+.home-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 560px);
+  gap: calc(var(--spacing-12) + var(--spacing-2));
+  align-items: center;
+}
+.home-hero h1 {
+  text-wrap: balance;
+}
+/* A word with a hyphen, such as "follow-ups", stays on one line. */
+.home-hero h1 .nw {
+  white-space: nowrap;
+}
+/* Each sentence of the heading starts its own line where the heading stands beside the window. */
+@media (min-width: 1160px) {
+  .home-hero h1 > span {
+    display: block;
+    text-wrap: balance;
+  }
+}
+.home-actions {
+  margin-top: var(--spacing-8);
+}
+.home-hero .release {
+  margin-top: var(--spacing-4);
+}
+/* The stage of the hero story, with Hum's first seat on top of its window. */
+.home-stage {
+  position: relative;
+}
+.home-stage .hero-story {
+  max-width: 560px;
+}
+.home-stage > .hum-seat {
+  position: absolute;
+  top: -66px;
+  right: 226px;
+  width: 92px;
+  height: 92px;
+}
+/* "How it works": the pill stays in view beside the steps, in a box of one size. */
+.home-how {
+  display: grid;
+  grid-template-columns: 420px minmax(0, 1fr);
+  gap: calc(var(--spacing-12) + var(--spacing-2));
+}
+.how-pill {
+  position: sticky;
+  z-index: 2;
+  top: var(--spacing-32);
+  align-self: start;
+  display: grid;
+  place-items: center;
+  height: 360px;
+  border: var(--border-hairline);
+  border-radius: var(--radius-2xl);
+  background: var(--surface-card);
+}
+/* All states share one cell; the box says which one shows. */
+.pill-state {
+  grid-area: 1 / 1;
+  display: grid;
+  justify-items: center;
+  visibility: hidden;
+  transform: translateY(var(--spacing-2));
+  transition: transform var(--motion-duration-base) var(--motion-easing-spring-approx);
+}
+[data-step='1'] > [data-n='1'],
+[data-step='2'] > [data-n='2'],
+[data-step='3'] > [data-n='3'],
+[data-step='4'] > [data-n='4'] {
+  visibility: visible;
+  transform: none;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-height: var(--size-hit-target);
+  padding: 0 var(--spacing-3);
+  border: var(--border-hairline);
+  border-radius: var(--radius-capsule);
+  background: var(--surface-window);
+  box-shadow: var(--shadow-mock);
+  font-weight: var(--typography-font-weight-medium);
+  white-space: nowrap;
+}
+.pill > svg {
+  width: var(--spacing-5);
+  height: var(--spacing-5);
+  color: var(--accent-text);
+}
+.pill-ring circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 46;
+}
+.pill-ring circle + circle {
+  fill: currentColor;
+  stroke: none;
+}
+:root[data-motion='on'] [data-step]:not([data-step='4']) .pill-ring {
+  animation: pill-turn 2.4s linear infinite;
+}
+@keyframes pill-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.pill-bars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: var(--spacing-4);
+}
+.pill-bars i {
+  width: 3px;
+  height: 50%;
+  border-radius: var(--spacing-0-5);
+  background: var(--accent-fill);
+}
+.pill-bars i:nth-child(2n) {
+  height: 100%;
+}
+.pill-open {
+  padding: var(--spacing-1) var(--spacing-3);
+  border-radius: var(--radius-capsule);
+  background: var(--fill-default);
+  font-weight: var(--typography-font-weight-semibold);
+}
+/* On a narrow phone the words may take two lines, so wide text spacing never pushes the pill off its card. */
+@media (max-width: 479px) {
+  /* The longest Polish state fits at 320 px in a wide system font. */
+  .pill {
+    gap: var(--spacing-1);
+    padding: var(--spacing-1) var(--spacing-2);
+    white-space: normal;
+  }
+  .pill-open {
+    padding: var(--spacing-1) var(--spacing-2);
+  }
+}
+.pill-state > .soon {
+  margin-top: var(--spacing-2);
+}
+.pill-cap {
+  position: absolute;
+  bottom: var(--spacing-5);
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+}
+.how-pill .island {
+  position: absolute;
+}
+.home-more {
+  margin-top: var(--spacing-6);
+}
+.home-wide {
+  display: grid;
+  gap: var(--spacing-8);
+}
+/* The notes window has the width of the page here, as in the prototype. */
+.home-wide .notes {
+  max-width: none;
+}
+.home-cards {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-3);
+}
+.home-consent {
+  margin-top: var(--spacing-6);
+  color: var(--text-secondary);
+}
+.home-two {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: calc(var(--spacing-12) + var(--spacing-2));
+  align-items: start;
+}
+.home-close {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.home-close .section-head,
+.home-close .lead {
+  margin-inline: auto;
+}
+.home-close .actions {
+  margin-top: var(--spacing-8);
+  justify-content: center;
+}
+.home-close .release {
+  margin-top: var(--spacing-4);
+}
+/* The anchors that the header of the old legal page links to (until step 3.8). */
+.home-anchor {
+  display: block;
+}
+/* The section with the demo of the Integrations page: the strip runs from edge to edge under the title. */
+.home-int-head + .int-demo {
+  margin-top: var(--spacing-12);
+}
+@media (max-width: 959px) {
+  .home-how {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-6);
+  }
+  .how-pill {
+    top: calc(var(--spacing-16) + var(--spacing-2));
+    height: 120px;
+  }
+  .pill-cap {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  .pill-bars i {
+    background: CanvasText;
+  }
+}
+@media (max-width: 1079px) {
+  .home-hero-grid,
+  .home-two {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-8);
+  }
+  .home-stage {
+    margin-top: var(--spacing-12);
+  }
+}
+@media (max-width: 639px) {
+  .home-hero {
+    padding-top: var(--spacing-12);
+  }
+  .home-actions .btn-secondary {
+    display: none;
+  }
+  /* At the right of the window: the sign of the demo is at its left. */
+  .home-stage > .hum-seat {
+    top: -62px;
+    right: var(--spacing-2);
+    width: 80px;
+    height: 80px;
+  }
+}

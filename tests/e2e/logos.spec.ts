@@ -3,12 +3,15 @@ import { expect, test, type Page } from '@playwright/test';
 import { catalog, routes } from '../../content/catalog';
 import { catalogBadges as en } from '../../content/en';
 import { catalogBadges as pl } from '../../content/pl';
+import { FILE_MARKS } from '../../scripts/logos.mjs';
 
 test.skip(Boolean(process.env.E2E_BASE_URL), 'Local fixture excluded from the deployed export.');
 
 const labels = { en, pl };
 const widths = [320, 390, 768, 1024, 1440];
 const logoCount = catalog.filter(({ logo }) => logo).length + 1;
+/** The routes that some name of the catalogue has; no name has `endpoint` since 2026-12-23. */
+const shownRoutes = routes.filter((route) => catalog.some((product) => product.route === route));
 
 /** The one-colour marks whose paint is not their own colour, which is the one the palette sets. */
 const wrongPaint = (page: Page) =>
@@ -68,11 +71,22 @@ for (const locale of ['en', 'pl'] as const) {
         );
         expect(broken).toEqual([]);
         expect(await wrongPaint(page)).toEqual([]);
+        // The largest colour marks are lazy files: each must load once it is near the viewport.
+        const files = main.locator('img.catalog-logo');
+        await expect(files).toHaveCount(FILE_MARKS.length);
+        for (const file of await files.all()) {
+          await file.scrollIntoViewIfNeeded();
+          await expect
+            .poll(() => file.evaluate((node) => (node as HTMLImageElement).naturalWidth))
+            .toBeGreaterThan(0);
+          expect(await file.getAttribute('src')).toMatch(/^\/_next\/static\//);
+        }
         const ids = await page.locator('[id]').evaluateAll((nodes) => nodes.map((node) => node.id));
         expect(new Set(ids).size).toBe(ids.length);
         await expect(main.getByRole('img', { name: 'Slack' })).toBeVisible();
 
-        for (const route of routes) {
+        expect(shownRoutes).toEqual(['native', 'zapier', 'webhook', 'coming']);
+        for (const route of shownRoutes) {
           const badge = main.locator(`[data-route="${route}"]`).first();
           await expect(badge).toBeVisible();
           await expect(badge).toHaveText(labels[locale][route]);

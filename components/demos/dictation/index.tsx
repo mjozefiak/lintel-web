@@ -1,4 +1,3 @@
-import '@/styles/demo-dictation.css';
 import { dictation as en } from '@/content/en/dictation';
 import { dictation as pl } from '@/content/pl/dictation';
 import type { Locale } from '@/lib/i18n';

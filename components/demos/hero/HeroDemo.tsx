@@ -149,7 +149,10 @@ export default function HeroDemo({
 
   useEffect(() => {
     // A visitor who presses a button first takes the place of the story that plays by itself.
-    stop.current = startInOrder('demos', () => play());
+    // One whose focus came before this effect did not stop anything yet, so it is looked up here.
+    stop.current = startInOrder('demos', () => {
+      if (!box.current?.querySelector('.hero-cards')?.contains(document.activeElement)) play();
+    });
     const waiting = timers.current;
     return () => {
       stop.current();
@@ -228,9 +231,8 @@ export default function HeroDemo({
       ref={box}
       onApprove={onApprove}
       onUndo={onUndo}
-      onCardFocus={() => {
-        if (running.current) takeOver();
-      }}
+      // Also while the story still waits to be seen: the focus may be what scrolls it into view.
+      onCardFocus={takeOver}
       controls={
         controllable ? (
           mode === 'story' ? (

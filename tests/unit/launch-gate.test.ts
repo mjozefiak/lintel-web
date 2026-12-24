@@ -94,7 +94,8 @@ describe('launch gate', () => {
   });
 
   it('requires a run for each endpoint provider', () => {
-    const groq = catalog.find(({ name }) => name === 'Groq')!;
+    // No name is reached this way since 2026-12-23; the gate keeps the rule.
+    const groq = { ...catalog.find(({ name }) => name === 'Groq')!, route: 'endpoint' as const };
     const endpoint = catalog.find(({ id }) => id === 'writer-endpoint')!;
     const shipped = {
       ...endpoint,
@@ -191,7 +192,9 @@ describe('launch gate', () => {
       'spotlight-shortcuts',
       'suggest-recording',
       'tidy-up',
+      'writer-api-key',
       'writer-choice',
+      'writer-own-endpoint',
     ]);
   });
 
@@ -232,7 +235,7 @@ describe('launch gate', () => {
 
   it.each(badEvidence)('rejects %j in app claims, native names and endpoint runs', (verifiedIn) => {
     const endpoint = catalog.find(({ id }) => id === 'writer-endpoint')!;
-    const groq = catalog.find(({ id }) => id === 'writer-groq')!;
+    const groq = { ...catalog.find(({ id }) => id === 'writer-groq')!, route: 'endpoint' as const };
     const native = { ...endpoint, native: { status: 'shipped', verifiedIn } } as const;
     const provider = { ...native, native: { status: 'shipped', verifiedIn: testProof } } as const;
     const claim = { id: 'x', keys: [], source: 'fixture', status: 'shipped', verifiedIn } as const;
@@ -377,7 +380,7 @@ describe('launch gate', () => {
   });
 
   it('lists a coming name whose badge has no translation', () => {
-    const product = catalog.find(({ name }) => name === 'OpenCode')!;
+    const product = catalog.find(({ name }) => name === 'Things')!;
     const labels = { native: '', zapier: '', webhook: '', endpoint: '', coming: '' };
     expect(
       launchIssues({
@@ -385,7 +388,7 @@ describe('launch gate', () => {
         products: [product],
         badgeLabels: { en: { ...labels, coming: 'Coming' }, pl: labels },
       }),
-    ).toEqual(['OpenCode (writer-opencode): missing pl badge for coming']);
+    ).toEqual(['Things (actions-connector-things): missing pl badge for coming']);
   });
 
   it('checks overdue facts separately and keeps old dates out of the launch calculation', () => {

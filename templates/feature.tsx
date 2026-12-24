@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import type { ComponentType } from 'react';
+import { Fragment, type ComponentType } from 'react';
 import '@/styles/base.css';
 import '@/styles/shell.css';
 import '@/styles/hum.css';
@@ -16,13 +16,16 @@ import { Faq } from '@/components/ui/Faq';
 import { GroupedRows } from '@/components/ui/GroupedRows';
 import { ReleaseLine } from '@/components/ui/ReleaseLine';
 import { SectionHead } from '@/components/ui/SectionHead';
+import { Soon, withSoon } from '@/components/ui/Soon';
 import { StepRail } from '@/components/ui/StepRail';
 import { answersFor, featureCopy, sharedCopy, type FeatureId } from '@/content/copy';
+import { getFact } from '@/content/facts';
 import { pageById, type PageId } from '@/content/pages';
 import { getMessages, type Locale } from '@/lib/i18n';
 import { pageGraph } from '@/lib/jsonld';
 import { getRelease, megabytes } from '@/lib/release';
 import { pageMetadata, pathFor } from '@/lib/seo';
+import { pendingKey } from '@/lib/soon';
 import { siteUrl } from '@/lib/site';
 import { getClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
 
@@ -72,6 +75,7 @@ async function FeaturePage({
   compare = [],
 }: { locale: Locale; page: FeatureId } & FeatureParts) {
   const copy = featureCopy(locale, page);
+  const memory = getFact('local-follow-up-memory');
   const shared = sharedCopy[locale];
   const { brand } = getMessages(locale).nav;
   const answers = answersFor(locale, copy.faq);
@@ -100,7 +104,13 @@ async function FeaturePage({
         <section className="band feature-top" data-section="top" aria-labelledby="h-page">
           <div className="wrap feature-split" data-wide={wide || undefined}>
             <div>
-              <SectionHead level={1} id="h-page" title={copy.title} lead={copy.answer} />
+              <SectionHead
+                level={1}
+                id="h-page"
+                title={copy.title}
+                lead={copy.answer}
+                sign={<Soon locale={locale} claims={pendingKey(`pages.${page}.title`)} />}
+              />
               <div className="actions feature-actions">{download}</div>
             </div>
             <div data-section="demo">
@@ -137,8 +147,11 @@ async function FeaturePage({
           <div className="wrap feature-split">
             <SectionHead id="h-leaves" title={shared.leaves} />
             <div className="feature-text">
-              {copy.leaves.map((text) => (
-                <p key={text}>{text}</p>
+              {copy.leaves.map((text, index) => (
+                <Fragment key={text}>
+                  <p>{text.replace('{memory}', `${memory.value} ${memory.unit}`)}</p>
+                  <Soon locale={locale} claims={pendingKey(`pages.${page}.leaves.${index}`)} />
+                </Fragment>
               ))}
               {pageById('privacy').published ? (
                 <MoreLink href={pathFor(locale, 'privacy')}>{label('privacy')}</MoreLink>
@@ -162,7 +175,7 @@ async function FeaturePage({
         <section className="band" data-section="faq" aria-labelledby="h-faq">
           <div className="wrap stack">
             <SectionHead id="h-faq" title={shared.faq} />
-            <Faq items={answers} />
+            <Faq items={withSoon(locale, answers)} />
           </div>
         </section>
 

@@ -26,6 +26,8 @@ export const meetingActions = {
   leaves: [
     'Local until you choose otherwise. A cloud model gets the transcript with names, never the audio.',
     'Card fields go to the connected app after approval.',
+    /** `{memory}` is the fact `local-follow-up-memory`. */
+    'Local follow-ups need {memory} of memory. With less, choose a cloud model or your own server.',
   ],
   faq: ['meeting-notes-encrypted', 'meeting-recording-encrypted', 'mac', 'free'],
   demo: {

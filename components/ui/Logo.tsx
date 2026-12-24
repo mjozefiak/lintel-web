@@ -1,4 +1,16 @@
 import sprite from './logo-sprite.generated.json';
+import gemini from './marks/gemini.svg';
+import googleCalendar from './marks/google-calendar.svg';
+import microsoftOutlook from './marks/microsoft-outlook.svg';
+import microsoftTeams from './marks/microsoft-teams.svg';
+
+/** The largest colour marks are files, not symbols (`FILE_MARKS` in scripts/logos.mjs, ADR 0009). */
+const files: Readonly<Record<string, { src: string }>> = {
+  gemini,
+  'google-calendar': googleCalendar,
+  'microsoft-outlook': microsoftOutlook,
+  'microsoft-teams': microsoftTeams,
+};
 
 type LogoReference = { slug: string; variant?: 'brand' | 'mono' };
 type LogoProps = LogoReference & {
@@ -8,7 +20,7 @@ type LogoProps = LogoReference & {
 };
 
 function mark({ slug, variant = 'brand' }: LogoReference) {
-  if (!Object.hasOwn(sprite, slug)) return;
+  if (!Object.hasOwn(sprite, slug) || (variant === 'brand' && Object.hasOwn(files, slug))) return;
   const entry = sprite[slug as keyof typeof sprite];
   const multicolor = variant === 'brand' && Boolean(entry.brand);
   const symbol = multicolor ? entry.brand : entry.mono;
@@ -37,6 +49,29 @@ export function LogoSprite({ logos }: { logos: readonly LogoReference[] }) {
 
 /** Server-rendered mark. Import styles/logos.css on pages that use it. */
 export function Logo({ slug, variant = 'brand', className, title }: LogoProps) {
+  const file = variant === 'brand' ? files[slug] : undefined;
+  if (file) {
+    const name = className === `logo-${slug}` ? undefined : className;
+    return (
+      // `images.unoptimized` is on, so next/image would only add its script and an inline style.
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        className={[
+          'catalog-logo catalog-logo--brand catalog-logo--multicolor',
+          `logo-${slug}`,
+          name,
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        src={file.src}
+        alt={title ?? ''}
+        width="28"
+        height="28"
+        loading="lazy"
+        decoding="async"
+      />
+    );
+  }
   const source = mark({ slug, variant });
   if (!source) return title ? <span className={className}>{title}</span> : null;
 

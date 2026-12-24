@@ -62,6 +62,8 @@ export function homeGraph(args: {
   release: ReleaseInfo;
   visibleProducts?: readonly CatalogProduct[];
   verification?: EvidenceContext;
+  /** The answers that the v7 home shows. Without them the questions of the old home (`messages.faq`). */
+  answers?: readonly Answer[];
   /** Override the product claims used to filter FAQ answers. */
   claims?: readonly Claim[];
 }): Graph {
@@ -72,6 +74,7 @@ export function homeGraph(args: {
     release,
     visibleProducts = [],
     verification,
+    answers,
     claims = productClaims,
   } = args;
   const verified = (id: string) =>
@@ -80,9 +83,11 @@ export function homeGraph(args: {
   const url = `${site}${pathFor(locale, 'home')}`;
   const org = `${site}/#organization`;
   const names = shippedCatalogNames(visibleProducts, verification);
-  const faq = faqCandidates(messages.faq.items).filter((_, i) =>
-    allowedInStructuredData('faq.items', i, verification, claims),
-  );
+  const faq = answers
+    ? faqCandidates(answers.filter((answer) => answerAllowed(answer, verification, claims)))
+    : faqCandidates(messages.faq.items).filter((_, i) =>
+        allowedInStructuredData('faq.items', i, verification, claims),
+      );
   return {
     '@context': 'https://schema.org',
     '@graph': [

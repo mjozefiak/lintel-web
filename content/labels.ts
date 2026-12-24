@@ -2,6 +2,24 @@
 const labelGroups = [
   {
     reason:
+      'This text heads a section of home, labels a link to another part of the site, or names the list of questions. It promises nothing about the app.',
+    paths: [
+      'pages.home.howLink',
+      'pages.home.how.title',
+      'pages.home.how.pill.open',
+      'pages.home.how.pill.caption',
+      'pages.home.integrations.link',
+      'pages.home.dictation.link',
+      'pages.home.notes.link',
+      'pages.home.models.link',
+      'pages.home.launcher.link',
+      'pages.home.questions.eyebrow',
+      'pages.home.questions.title',
+      'pages.home.download.title',
+    ],
+  },
+  {
+    reason:
       'This text heads a section of a feature page, labels its download link, or frames the date and size that come from the release data.',
     paths: [
       'pages.shared.how',
@@ -144,17 +162,37 @@ const labelGroups = [
     paths: [
       'pages.models.demo.legend',
       'pages.models.demo.groups.mac.title',
-      'pages.models.demo.groups.acc.title',
-      'pages.models.demo.groups.own.title',
       'pages.models.demo.window',
       'pages.models.demo.notesLabel',
       'pages.models.demo.tidyLabel',
       'pages.models.demo.tidyHelp',
       'pages.models.demo.builtin',
       'pages.models.demo.endpoint',
-      'pages.models.demo.cloudModel',
       'pages.models.demo.skip',
       'pages.models.demo.replay',
+    ],
+  },
+  {
+    reason:
+      'This text heads a list of the Integrations page, explains a route badge, links to the legal page, or points at the names on the same page.',
+    paths: [
+      'pages.integrations.answer',
+      'pages.integrations.routes.*',
+      'pages.integrations.trademarks',
+      'pages.integrations.demo.automations',
+      'pages.integrations.demo.also',
+    ],
+  },
+  {
+    reason: 'This text names a control of the strip of names or of the connection picture.',
+    paths: [
+      'pages.integrations.demo.connect',
+      'pages.integrations.demo.connected',
+      'pages.integrations.demo.connectName',
+      'pages.integrations.demo.pause',
+      'pages.integrations.demo.resume',
+      'pages.integrations.demo.skip',
+      'pages.integrations.demo.replay',
     ],
   },
   {

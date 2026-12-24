@@ -3,22 +3,20 @@ import type { ModelsCopy } from '../en/models';
 /** Strona Modele (krok 2.5). `demo` to napisy wyboru modelu i makiety ustawień, także dla home (D6). */
 export const models: ModelsCopy = {
   meta: {
-    title: 'Modele i ich trasy | Lintel',
-    description: 'Zobacz modele w planach i sprawdź, co znaczą plakietki tras.',
+    title: 'Modele na Macu i w chmurze | Lintel',
+    description: 'Wybierz, kto pisze notatki: model na Twoim Macu albo w chmurze.',
   },
   title: 'Modele',
   answer:
     'Lokalnie, dopóki nie wybierzesz inaczej. Wolisz model w chmurze? Dostanie tekst, nigdy dźwięk.',
-  browse: 'Przejrzyj modele według trasy. Sprawdź, co jest w planach.',
+  browse: 'Wybierz, kto pisze notatki.',
   steps: [
-    { text: 'Wybierz grupę modeli.' },
-    { text: 'Sprawdź plakietkę przy nazwie.' },
-    { text: 'Odczytaj opis trasy w legendzie.' },
+    { text: 'Wybierz model na liście.' },
+    { text: 'Zobacz w oknie ustawień, dokąd trafia tekst.' },
   ],
   routes: {
     title: 'Co oznaczają plakietki?',
     native: 'Bezpośrednio w Lintelu.',
-    endpoint: 'Przez adres usługi.',
     coming: 'Na liście planowanych pozycji.',
   },
   followUps: 'Lokalne akcje po spotkaniu wymagają {memory} pamięci.',
@@ -42,14 +40,13 @@ export const models: ModelsCopy = {
       'writer-llama-cpp': 'Wbudowany. Pobiera się i działa na tym Macu.',
       'writer-ollama': 'Lokalne modele, których już używasz.',
       'writer-lm-studio': 'Modele, które masz w LM Studio.',
-      'writer-mlx': 'Modele przygotowane dla Apple silicon.',
-      'writer-claude':
-        'Przez własne konto Claude w zalogowanym programie claude albo z kluczem API Anthropic.',
-      'writer-chatgpt': 'Z własnym kluczem API OpenAI przez Twój endpoint.',
-      'writer-opencode': 'Przez Twoją konfigurację OpenCode.',
-      'writer-gemini': 'Z własnym kluczem API Gemini przez Twój endpoint.',
+      'writer-claude': 'Przez własne konto Claude w zalogowanym programie claude.',
+      'writer-chatgpt': 'Z kluczem API OpenAI albo planem ChatGPT Plus lub Pro.',
+      'writer-openrouter':
+        'Z własnym kluczem API. Przekazuje tekst dalej firmie od wybranego modelu.',
       'writer-endpoint': 'Twój serwer albo dowolna usługa z tym API. Podaj adres i swój klucz.',
     },
+    keys: 'Gemini, Groq, Mistral i Grok łączysz własnym kluczem API.',
     window: 'Ustawienia · Spotkania',
     notesLabel: 'Notatki pisze',
     tidyLabel: 'Dyktowanie porządkuje',
@@ -58,10 +55,19 @@ export const models: ModelsCopy = {
     endpoint: 'Twój endpoint',
     where: {
       local: 'Transkrypt zostaje na tym Macu. Model działa tutaj.',
-      cloud: 'Transkrypt trafia do {model} przez konto albo klucz API, który wybierzesz.',
-      own: 'Transkrypt trafia tylko pod adres, który podasz. Jeśli to adres na tym Macu, zostaje tutaj.',
+      own: 'Transkrypt trafia tylko pod adres, który podasz. Jeśli to adres na tym Macu, transkrypt zostaje tutaj.',
+      to: {
+        'writer-claude': 'Transkrypt trafia do Claude’a przez Twoje własne konto.',
+        'writer-chatgpt':
+          'Transkrypt trafia do OpenAI przez konto albo klucz API, który wybierzesz.',
+        'writer-gemini': 'Transkrypt trafia do Google przez klucz API, który podasz.',
+        'writer-groq': 'Transkrypt trafia do firmy Groq przez klucz API, który podasz.',
+        'writer-openrouter':
+          'Transkrypt trafia do OpenRoutera, a on przekazuje go firmie od wybranego modelu.',
+        'writer-mistral': 'Transkrypt trafia do firmy Mistral przez klucz API, który podasz.',
+        'writer-grok': 'Transkrypt trafia do xAI przez klucz API, który podasz.',
+      },
     },
-    cloudModel: 'Claude’a',
     skip: 'Pomiń',
     replay: 'Powtórz',
   },

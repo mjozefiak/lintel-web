@@ -8,10 +8,14 @@ const config: NextConfig = {
   images: { unoptimized: true },
   experimental: { globalNotFound: true },
   turbopack: {
-    // The v7 look of the 404 page (step 3.4) takes the place of today's; `templates/not-found-page.ts` says why.
+    // Modules that a v7 build swaps, so production ships nothing of the new look: the 404 page (step 3.4,
+    // `templates/not-found-page.ts` says why) and the home page (step 2.7, `templates/home-route.ts`).
     resolveAlias:
       process.env.NEXT_PUBLIC_SITE_DESIGN === 'v7'
-        ? { '@/templates/not-found-page': './templates/not-found.tsx' }
+        ? {
+            '@/templates/not-found-page': './templates/not-found.tsx',
+            '@/templates/home-route': './templates/home.tsx',
+          }
         : {},
   },
 };

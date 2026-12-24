@@ -3,21 +3,35 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { CatalogName } from '@/components/CatalogName';
-import { Models, pickOf } from '@/components/demos/models';
+import {
+  canConnect,
+  connectedInPicture,
+  integrationGroups,
+  integrationProducts,
+  Integrations,
+  stripProducts,
+} from '@/components/demos/integrations';
+import { Models } from '@/components/demos/models';
 import {
   catalog,
   catalogBadge,
+  catalogRoute,
   catalogClaim,
   catalogDiscoveryNames,
   routes,
+  type CatalogProduct,
 } from '@/content/catalog';
 import { claims, shippedCatalogNames, type Claim } from '@/content/claims';
 import * as demos from '@/content/demos';
 import { answerBlocks, pageCopy } from '@/content/copy';
+import { integrations as integrationsEn } from '@/content/en/integrations';
 import { catalogBadges as enBadges, en } from '@/content/en';
 import { findRouteFact, routeFacts } from '@/content/facts';
+import { models as modelsEn } from '@/content/en/models';
+import { models as modelsPl } from '@/content/pl/models';
 import { descriptions } from '@/content/nav';
 import { catalogBadges as plBadges, pl } from '@/content/pl';
+import { integrations as integrationsPl } from '@/content/pl/integrations';
 import { llmsText } from '@/lib/crawl';
 import { catalogNameMatcher, unshippedCatalogNames } from '@/lib/discovery-names';
 import { locales } from '@/lib/i18n';
@@ -27,14 +41,20 @@ import { copy, translatedCopy } from '../support/discovery-copy';
 import { exportCopyIssues, visibleNameMatcher } from '../support/site-copy';
 import { testProof, verification } from './evidence-fixture';
 
+/** The entry as it will be once a release has it. */
+const released = (entry: CatalogProduct): CatalogProduct => ({ ...entry, notInRelease: undefined });
+
 it('gives each launch-scope name one catalogue claim, route and native stage', () => {
   const scope = readFileSync('docs/redesign/APP-LAUNCH-SCOPE.md', 'utf8')
     .split('## 4. AI models')[1]!
     .split('## 8. Product claims')[0]!;
-  const names = [...scope.matchAll(/^### (?!6\.[12] )(.+)$/gm)].map(([, name]) => name);
-  expect(names).toHaveLength(49);
+  // The scope names 49; six left the catalogue by an owner decision of 2026-12-23.
+  const dropped = ['MLX', 'OpenCode', 'DeepSeek', 'Perplexity', 'Azure OpenAI', 'AWS Bedrock'];
+  const scoped = [...scope.matchAll(/^### (?!6\.[12] )(.+)$/gm)].map(([, name]) => name!);
+  expect(scoped).toHaveLength(49);
+  const names = scoped.filter((name) => !dropped.includes(name));
   expect(catalog.map(({ name }) => name).sort()).toEqual(names.sort());
-  expect(new Set(catalog.map(({ id }) => id)).size).toBe(49);
+  expect(new Set(catalog.map(({ id }) => id)).size).toBe(43);
   expect(claims.filter(({ catalogId }) => catalogId).map(({ id }) => id)).toEqual(
     catalog.map(({ id }) => id),
   );
@@ -45,13 +65,13 @@ it('gives each launch-scope name one catalogue claim, route and native stage', (
   }
 });
 
-it('matches the approved name, claim id, route and native stage of all 49 catalogue entries', () => {
+it('matches the approved name, claim id, route and native stage of all 43 catalogue entries', () => {
   const spec = readFileSync('docs/specs/2026-12-12-site-redesign.md', 'utf8');
-  const section = spec.split('### Catalog: 49 names, 49 claims\n')[1]!.split('\n###')[0]!;
+  const section = spec.split('### Catalog: 43 names, 43 claims\n')[1]!.split('\n###')[0]!;
   const approved = [
     ...section.matchAll(/^\| ([^|]+)\| `([\w-]+)`\s*\| ([123])\s*\| `(\w+)`/gm),
   ].map(([, name, id, stage, route]) => ({ name: name!.trim(), id, stage: Number(stage), route }));
-  expect(approved).toHaveLength(49);
+  expect(approved).toHaveLength(43);
   expect(catalog.map(({ name, id, stage, route }) => ({ name, id, stage, route }))).toEqual(
     approved,
   );
@@ -78,7 +98,8 @@ it('labels and derives Gmail and Google Calendar claims from their active route'
     native: { status: 'shipped', verifiedIn: testProof },
   } as const;
   for (const name of ['Gmail', 'Google Calendar']) {
-    const native = catalog.find((entry) => entry.name === name)!;
+    // The routes are what is tested here; what the release lacks is in tests/unit/coming-soon.test.ts.
+    const native = released(catalog.find((entry) => entry.name === name)!);
     const product = { ...native, route: 'zapier' } as const;
     expect(findRouteFact(routeFacts, product.id, 'zapier')).toBeDefined();
     expect(catalogClaim({ ...native, route: 'native' }).status).toBe('shipped-at-launch');
@@ -94,7 +115,7 @@ it('labels and derives Gmail and Google Calendar claims from their active route'
 });
 
 it('ships each endpoint provider only with its own tagged run once the route ships', () => {
-  const shippedRoute = catalog.map((entry) =>
+  const shippedRoute = catalog.map(released).map((entry) =>
     entry.id === 'writer-endpoint'
       ? {
           ...entry,
@@ -102,9 +123,18 @@ it('ships each endpoint provider only with its own tagged run once the route shi
         }
       : entry,
   );
-  const providers = catalog.filter(({ route }) => route === 'endpoint');
+  // No name is reached this way since 2026-12-23, so two entries stand in: the rule stays for the next.
+  const providers = ['writer-chatgpt', 'writer-gemini'].map((id) => ({
+    ...released(catalog.find((entry) => entry.id === id)!),
+    route: 'endpoint' as const,
+  }));
   for (const product of providers) {
-    const fact = findRouteFact(routeFacts, product.id, 'endpoint')!;
+    const fact = {
+      catalogId: product.id,
+      route: 'endpoint' as const,
+      source: 'Docs',
+      measuredOn: '2026-12-18',
+    };
     const verifiedIn = testProof;
     const evidence = [{ ...fact, verifiedIn }];
     expect(catalogClaim(product, catalog, evidence).status, product.name).toBe('shipped-at-launch');
@@ -662,11 +692,7 @@ it('applies a name exception only with a nonblank reason', () => {
 it('allows name exceptions only in visible copy and catches the legacy model spellings', () => {
   const match = visibleNameMatcher();
   expect(match('Zoomem, Teams, Google Meet, Slack and GitHub')).toEqual([]);
-  expect(match('Works with OpenCode, Gmail and Obsidian.')).toEqual([
-    'OpenCode',
-    'Gmail',
-    'Obsidian',
-  ]);
+  expect(match('Works with Trello, Gmail and Obsidian.')).toEqual(['Trello', 'Gmail', 'Obsidian']);
   expect(match('Runs Qwen and Claude.')).toEqual(expect.arrayContaining(['Qwen', 'Claude']));
   expect(match('macwhisper and autogpt use Phi-3').sort()).toEqual(['GPT', 'MacWhisper', 'Phi']);
   expect(unshippedCatalogNames('Zoom, Slack', catalog, () => false)).toEqual(['Zoom', 'Slack']);
@@ -679,9 +705,9 @@ describe('Models page', () => {
     ['en', enBadges],
     ['pl', plBadges],
   ] as const)(
-    'shows exactly the 17 model names in %s, in catalogue order, each with the badge of its route',
+    'shows exactly the 11 model names in %s, in catalogue order, each with the badge of its route',
     (locale, labels) => {
-      expect(names).toHaveLength(17);
+      expect(names).toHaveLength(11);
       const html = renderToStaticMarkup(createElement(Models, { locale }));
       const shown = [
         ...html.matchAll(
@@ -701,23 +727,20 @@ describe('Models page', () => {
     },
   );
 
-  it('names Anthropic and OpenAI in the two approved descriptions and nowhere else', () => {
+  it('names OpenAI in the approved texts about ChatGPT and nowhere else', () => {
     const match = catalogNameMatcher(catalog, () => true);
-    for (const [id, company] of [
-      ['writer-claude', 'Anthropic'],
-      ['writer-chatgpt', 'OpenAI'],
-    ] as const) {
-      const { en: english, pl: polish } = catalog.find(
-        (product) => product.id === id,
-      )!.description!;
-      for (const sentence of [english, polish]) {
-        expect(sentence).toContain(company);
-        expect(match(sentence), sentence).toEqual([]);
-        // The same words in another sentence, a changed sentence and a second mention are all flagged.
-        expect(match(`${sentence} ${company}.`), sentence).toEqual([company]);
-        expect(match(sentence.replace('API', 'api-key')), sentence).toEqual([company]);
-      }
+    const chatgpt = catalog.find(({ id }) => id === 'writer-chatgpt')!;
+    const { en: english, pl: polish } = chatgpt.description!;
+    // The card, and the sentence of the settings picture that says who gets the transcript.
+    const picture = [modelsEn, modelsPl].map((copy) => copy.demo.where.to['writer-chatgpt']);
+    for (const sentence of [english, polish, ...picture]) {
+      expect(sentence).toContain('OpenAI');
+      expect(match(sentence), sentence).toEqual([]);
+      // The same words in another sentence, a changed sentence and a second mention are all flagged.
+      expect(match(`${sentence} OpenAI.`), sentence).toEqual(['OpenAI']);
+      expect(match(sentence.replace('API', 'api-key')), sentence).toEqual(['OpenAI']);
     }
+    // Since 2026-12-23 no card names Anthropic: a key field of its own is not in the app.
     expect(match('Bring an Anthropic or OpenAI key.').sort()).toEqual(['Anthropic', 'OpenAI']);
     expect(match('Z kluczem API Anthropic.')).toEqual(['Anthropic']);
   });
@@ -732,18 +755,111 @@ describe('Models page', () => {
         audit(`<body><main>${html}</main></body>`, file, locale).filter((issue) =>
           /Anthropic|OpenAI/.test(issue.split(' in "')[0]!),
         );
-      expect(demo).toMatch(/Anthropic[^]*OpenAI/);
+      expect(demo).toContain('OpenAI');
+      expect(demo).not.toContain('Anthropic');
       expect(companies(demo)).toEqual([]);
       expect(companies(`${demo}<p>Anthropic</p>`)).not.toEqual([]);
       expect(companies(`${demo}<p>OpenAI API.</p>`)).not.toEqual([]);
     },
   );
 
-  it('keeps every coming model out of the structured data and llms.txt, and out of the choice', () => {
-    const coming = names.filter(({ route }) => route === 'coming');
-    expect(coming.length).toBeGreaterThan(0);
+  it('keeps every model that no release has out of the structured data and llms.txt', () => {
+    const unreleased = names.filter(({ notInRelease }) => notInRelease);
+    expect(unreleased.length).toBeGreaterThan(0);
+    expect(shippedCatalogNames(unreleased, verification)).toEqual([]);
+  });
+});
+
+describe('Integrations page', () => {
+  const copies = { en: integrationsEn, pl: integrationsPl };
+  const served = (locale: 'en' | 'pl') =>
+    renderToStaticMarkup(createElement(Integrations, { locale }));
+  /** The part of the page that lists one group, without the other groups. */
+  const listOf = (html: string, group: string) =>
+    html.split(`data-group="${group}"`)[1]!.split('data-group="')[0]!;
+
+  it('has the 32 names: three call apps and 29 integrations and automations', () => {
+    expect(
+      integrationGroups.map((group) => catalog.filter((entry) => entry.group === group).length),
+    ).toEqual([3, 12, 5, 12]);
+    expect(integrationProducts).toHaveLength(32);
+    expect(integrationProducts).toEqual(
+      catalog.filter(({ group }) => (integrationGroups as readonly string[]).includes(group)),
+    );
+  });
+
+  it.each([
+    ['en', enBadges],
+    ['pl', plBadges],
+  ] as const)(
+    'lists all 32 names in %s, in catalogue order, each with the badge of its route',
+    (locale, labels) => {
+      const shown = [
+        ...served(locale).matchAll(
+          /([^<>]+)<span class="catalog-badge" data-route="([\w-]+)">([^<]*)<\/span>/g,
+        ),
+      ].map(([, name, route, badge]) => [name, route, badge]);
+      expect(shown).toHaveLength(32);
+      expect(shown).toEqual(
+        integrationProducts.map((product) => {
+          // The sign of the group says whether it is there; the badge says how.
+          const route = catalogRoute(product, catalogClaim(product).status);
+          return [
+            locale === 'pl' ? (product.polishName ?? product.name) : product.name,
+            route,
+            labels[route],
+          ];
+        }),
+      );
+    },
+  );
+
+  it.each(locales)('describes the call apps as recording, never as integrations (%s)', (locale) => {
+    const calls = listOf(served(locale), 'calls');
+    expect(calls).toContain(copies[locale].demo.calls);
+    expect(copies[locale].demo.calls).toMatch(/^(Records|Nagrywa) /);
+    for (const name of ['Zoom', 'Google Meet', 'Microsoft Teams']) expect(calls).toContain(name);
+    const text = calls.replace(/<[^>]*>/g, ' ');
+    expect(text).not.toMatch(/integrat|integracj|connect|połącz/i);
+    expect(calls).not.toContain('<input');
+    for (const product of catalog.filter(({ group }) => group === 'calls')) {
+      expect(canConnect(product)).toBe(false);
+      expect(stripProducts).not.toContain(product);
+    }
+  });
+
+  it.each(locales)('says about a product what the catalogue says (%s)', (locale) => {
+    const described = integrationProducts.filter(({ description }) => description);
+    expect(Object.entries(copies[locale].demo.about)).toEqual(
+      described.map(({ id, description }) => [id, description![locale]]),
+    );
+  });
+
+  it.each(locales)('is served in its final state, with the strip hidden (%s)', (locale) => {
+    const html = served(locale);
+    const inputs = [...html.matchAll(/<input type="checkbox"[^>]*>/g)].map(([tag]) => tag);
+    expect(inputs).toHaveLength(integrationProducts.filter(canConnect).length);
+    expect(
+      inputs
+        .filter((tag) => /\schecked=""/.test(tag))
+        .map((tag) => /value="([^"]+)"/.exec(tag)![1]),
+    ).toEqual(connectedInPicture);
+    expect(html).toContain('data-phase="done"');
+    expect(html).toContain('<div class="int-strip" aria-hidden="true">');
+    expect(html).not.toMatch(/\sstyle\s*=/);
+  });
+
+  it('connects and moves only what is not merely coming', () => {
+    const coming = integrationProducts.filter(({ route }) => route === 'coming');
+    expect(coming.map(({ name }) => name)).toEqual(['MCP', 'Things', 'Obsidian']);
+    for (const product of coming) {
+      expect(canConnect(product), product.name).toBe(false);
+      expect(stripProducts, product.name).not.toContain(product);
+    }
     expect(shippedCatalogNames(coming, verification)).toEqual([]);
-    for (const product of names)
-      expect(pickOf(product) === null, product.name).toBe(product.route === 'coming');
+    for (const id of connectedInPicture) {
+      const product = catalog.find((entry) => entry.id === id)!;
+      expect(canConnect(product), id).toBe(true);
+    }
   });
 });

@@ -127,8 +127,8 @@ describe('titles and descriptions of the v7 pages', () => {
       expect(title.length, where).toBeLessThanOrEqual(60);
       expect(description.length, where).toBeLessThanOrEqual(160);
     }
+    // Not the old home: the v7 home replaces it and keeps its approved title.
     const old = [en, pl].flatMap((m) => [
-      { title: m.meta.title, description: m.meta.description },
       { title: m.discovery.legalTitle, description: m.legal.description },
     ]);
     for (const field of ['title', 'description'] as const) {

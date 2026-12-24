@@ -174,23 +174,6 @@ export const routeFacts: readonly RouteFact[] = [
     'https://zapier.com/apps/pipedrive/integrations',
   ),
   routeFact('actions-connector-github', 'zapier', 'https://zapier.com/apps/github/integrations'),
-  routeFact(
-    'writer-chatgpt',
-    'endpoint',
-    'https://developers.openai.com/api/reference/resources/chat',
-  ),
-  routeFact('writer-gemini', 'endpoint', 'https://ai.google.dev/gemini-api/docs/openai'),
-  routeFact('writer-groq', 'endpoint', 'https://console.groq.com/docs/openai'),
-  routeFact(
-    'writer-openrouter',
-    'endpoint',
-    'https://openrouter.ai/docs/guides/features/compatibility',
-  ),
-  routeFact(
-    'writer-aws-bedrock',
-    'endpoint',
-    'https://docs.aws.amazon.com/bedrock/latest/userguide/inference-chat-completions.html',
-  ),
 
   routeFact('actions-connector-make', 'webhook', 'https://help.make.com/webhooks'),
   routeFact(

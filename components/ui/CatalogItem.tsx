@@ -8,17 +8,20 @@ export function CatalogItem({
   product,
   locale,
   variant,
+  how,
 }: {
   product: CatalogProduct;
   locale: Locale;
   variant?: 'brand' | 'mono';
+  /** See `CatalogName`. */
+  how?: boolean;
 }) {
   return (
     <span className="catalog-item">
       {product.logo && (
         <Logo slug={product.logo[0]} className={product.logo[1]} variant={variant} />
       )}
-      <CatalogName product={product} locale={locale} />
+      <CatalogName product={product} locale={locale} how={how} />
     </span>
   );
 }

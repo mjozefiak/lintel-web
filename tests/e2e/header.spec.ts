@@ -361,6 +361,8 @@ test.describe('the phone menu', () => {
     await page.waitForLoadState('networkidle');
     await menuButton(page).click();
     await page.setViewportSize({ width: 1280, height: 800 });
+    // Before the window gets narrow again: a page that never saw it wide has nothing to close.
+    await expect(phoneMenu(page)).not.toHaveAttribute('open');
     await expect(page.locator('main')).toBeVisible();
     await page.setViewportSize({ width: 390, height: 800 });
     await expect(phoneMenu(page)).not.toHaveAttribute('open');

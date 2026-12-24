@@ -2,6 +2,8 @@
 
 Status: accepted (owner decision of 2026-12-12). The footer credit (step 1.4) and the logos (step 1.5) are built. **Not implemented yet:** steps 2.6 (marquee) and 3.8 (legal page) of the [redesign spec](../specs/2026-12-12-site-redesign.md) deliver it.
 
+**Since 2026-12-23 the catalogue has 43 names, not 49:** DeepSeek, MLX, OpenCode, Perplexity, Azure OpenAI and AWS Bedrock left it (owner decision). The numbers below are from before that.
+
 ## Context
 
 v7 shows other companies' logos to say what Lintel works with. Some uses deviate from their brand guidelines (`docs/redesign/prototypes/v7/assets/logos/LOGOS.md`): the integrations marquee shows them in one colour, and some marks are tinted for contrast. Several owners, for example Zoom, forbid any recolouring.
@@ -40,3 +42,5 @@ Measured on both v7 static fixtures with all 49 catalogue names and badges, incl
 | Of the 80 KiB home budget, left for all other HTML | 41.81 | 41.59 |
 
 A separate file would add 17.42 KiB gzip on a cold load with the fixture's symbols, or 27.33 KiB with all generated variants. Inline fits the 60 KiB logo allowance and leaves over 41 KiB for the rest of the home HTML without an extra request. The redesigned home still needs its own size check in step 2.7.
+
+**The largest colour marks are files (step 2.8).** Home shows both catalogue demos, and with every mark inline its HTML was 83.0 KB (EN) and 85.2 KB (PL) of the 80 KB budget: each symbol is in the page twice, as markup and as React data. The four heaviest marks in use (`FILE_MARKS` in `scripts/logos.mjs`: Gemini, Google Calendar, Outlook, Teams) are now `<img loading="lazy">` files of this site, copied unchanged from the v7 sources. None of them changes with the theme; the generator refuses one that does. Their one-colour versions stay in the sprite.

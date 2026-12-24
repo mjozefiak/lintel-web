@@ -57,7 +57,7 @@ const table: readonly PublicPage[] = [
     en: '/en/integrations/',
     pl: '/pl/integracje/',
     legacy: false,
-    built: false,
+    built: true,
   },
   {
     page: 'legal',

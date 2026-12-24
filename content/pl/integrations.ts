@@ -1,2 +1,60 @@
-/** Empty until its page step fills it. Registered in `content/copy.ts`. */
-export const integrations = {} as const;
+import type { IntegrationsCopy } from '../en/integrations';
+
+export const integrations: IntegrationsCopy = {
+  meta: {
+    title: 'Integracje i automatyzacje | Lintel',
+    description:
+      'Zobacz planowane integracje i automatyzacje. Sprawdź, co oznacza każda plakietka trasy.',
+  },
+  title: 'Integracje',
+  answer: 'Tu znajdziesz planowane połączenia. Plakietki przy nazwach opisują trasy.',
+  steps: [
+    { text: 'Połącz konto.' },
+    { text: 'Po spotkaniu sprawdź kartę.' },
+    { text: 'Zatwierdź.' },
+  ],
+  routes: {
+    title: 'Co oznaczają plakietki?',
+    native: 'Bezpośrednio w Lintelu.',
+    zapier: 'Akcja ustawiona w Zapierze.',
+    webhook: 'Przez adres automatyzacji.',
+    coming: 'Na liście planowanych pozycji.',
+  },
+  trademarks: 'Znaki towarowe',
+  faq: ['meeting-notes-encrypted', 'license', 'mac', 'free'],
+  demo: {
+    calls: 'Nagrywa Twoje rozmowy',
+    followups: 'Twoje dalsze kroki',
+    automations: 'Automatyzacje',
+    also: 'Inne aplikacje',
+    about: {
+      'capture-zoom': 'Rozmowy w aplikacji Zoom',
+      'capture-google-meet': 'Rozmowy w przeglądarce',
+      'capture-microsoft-teams': 'Rozmowy w aplikacji Teams',
+      'actions-connector-gmail': 'Wysyłka z Twojego adresu',
+      'actions-connector-google-calendar': 'Zaproszenia z Twojego konta',
+      'actions-connector-microsoft': 'Poczta i kalendarz',
+      'actions-connector-calendar-mac': 'Kalendarz na tym Macu',
+      'actions-connector-mail-draft': 'Otwiera się jako szkic',
+      'actions-connector-linear': 'Zgłoszenia w Twoim zespole',
+      'actions-connector-jira': 'Tworzy zgłoszenia w Jira Cloud',
+      'actions-connector-asana': 'Zadania w Twoich projektach',
+      'actions-connector-hubspot': 'Notatki i zadania przy kontakcie',
+      'actions-connector-salesforce': 'Notatki i zadania przy rekordzie',
+      'actions-connector-slack': 'Wiadomość na kanał',
+      'actions-connector-notion': 'Tworzy stronę przez akcję ustawioną w Zapierze',
+      'actions-connector-zapier': 'Wykonuje akcje ustawione przez Ciebie w Zapierze',
+      'actions-connector-make': 'Uruchom scenariusz Make przez webhook',
+      'actions-connector-n8n': 'Uruchom przepływ n8n przez webhook',
+      'actions-connector-webhook': 'Wysyłka karty pod Twój adres URL',
+      'actions-connector-mcp': 'Wybrana lista serwerów MCP',
+    },
+    connect: 'Połącz',
+    connected: 'Połączone',
+    connectName: 'Połącz: {name}',
+    pause: 'Wstrzymaj animację',
+    resume: 'Wznów animację',
+    skip: 'Pomiń',
+    replay: 'Powtórz',
+  },
+};

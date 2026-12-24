@@ -2,6 +2,8 @@
 
 Date: 2026-12-12. Source: the accepted v7 prototype (`docs/redesign/prototypes/v7`). Polish: `home.pl.md`.
 
+**Since 2026-12-23 the catalogue has 43 names, not 49:** DeepSeek, MLX, OpenCode, Perplexity, Azure OpenAI and AWS Bedrock left it (owner decision). The text below is from before that.
+
 **469 keys. 18 changed from v7, 6 new (social text).** Everything else is the v7 text. A line changed only where its claim was wrong, or where it described the prototype itself.
 
 Changed keys: `meta.title`, `nav.lang.hint`, `nav.page.dictation.desc`, `nav.page.meeting-notes.desc`, `how.step2.text`, `how.step3.text`, `dictation.lead`, `dictation.step2`, `dictation.demo.key`, `notes.lead`, `notes.demo.topic.title`, `notes.demo.steps.title`, `models.settings.tidy.help`, `int.lead`, `launcher.lead`, `faq.models.a`, `faq.leaves.a`, `download.lead`.

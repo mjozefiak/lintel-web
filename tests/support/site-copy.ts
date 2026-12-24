@@ -1,9 +1,16 @@
-import { catalog, catalogBadge, catalogClaim } from '@/content/catalog';
+import {
+  catalog,
+  catalogBadge,
+  catalogClaim,
+  catalogRoute,
+  integrationGroups,
+} from '@/content/catalog';
 import { allowedInDiscovery, discoveryClaims } from '@/content/claims';
 import { catalogBadges as enBadges } from '@/content/en';
 import type { EvidenceContext } from '@/content/evidence';
 import { descriptions, shellText } from '@/content/nav';
 import { pagesOf, pathFor } from '@/content/pages';
+import { isV7 } from '@/lib/design';
 import { catalogBadges as plBadges } from '@/content/pl';
 import { catalogNameMatcher } from '@/lib/discovery-names';
 import { locales, type Locale } from '@/lib/i18n';
@@ -40,16 +47,23 @@ const named = /([^<>]+)<span class="catalog-badge" data-route="([\w-]+)">([^<]*)
 const badgeText = { en: enBadges, pl: plBadges };
 
 /** The catalogue products that this HTML shows with the badge of their own route, in its language. */
-function badgedProducts(html: string, locale: Locale): Set<string> {
+function badgedProducts(html: string, locale: Locale, demo: boolean): Set<string> {
   const shown = new Set(
     [...html.matchAll(named)].map(([, name, route, text]) => [name!.trim(), route, text].join('|')),
   );
   return new Set(
     catalog
       .filter((product) => {
-        const route = catalogBadge(product, catalogClaim(product).status);
-        return [product.name, product.polishName].some((name) =>
-          shown.has([name, route, badgeText[locale][route]].join('|')),
+        const { status } = catalogClaim(product);
+        // Its own badge. The names of the Integrations demo stand in lists under a "Coming soon" sign,
+        // and there the badge is the route alone (`tests/unit/coming-soon.test.ts` holds the sign).
+        const listed = demo && (integrationGroups as readonly string[]).includes(product.group);
+        const accepted = [catalogBadge(product, status)];
+        if (listed) accepted.push(catalogRoute(product, status));
+        return accepted.some((route) =>
+          [product.name, product.polishName].some((name) =>
+            shown.has([name, route, badgeText[locale][route]].join('|')),
+          ),
         );
       })
       .map(({ id }) => id),
@@ -74,8 +88,15 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
   // stand alone, as in a demo, needs an entry with its exact text and a reason in `ignoreWords`.
   const newPages = new Set(
     pagesOf('v7')
-      .filter((page) => !page.legacy)
+      // Home is in both looks (`legacy`), and a v7 build renders its new one (step 2.7).
+      .filter((page) => !page.legacy || (isV7 && page.id === 'home'))
       .flatMap(({ id }) => locales.map((lang) => `${pathFor(lang, id).slice(1)}index.html`)),
+  );
+  /** The pages with the demo of the Integrations page. */
+  const demoPages = new Set(
+    (['integrations', 'home'] as const).flatMap((id) =>
+      locales.map((lang) => `${pathFor(lang, id).slice(1)}index.html`),
+    ),
   );
   return (html: string, file: string, locale: Locale) => {
     const isNew = newPages.has(file);
@@ -108,7 +129,7 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
       check(html, oldNames);
       return issues;
     }
-    const badged = badgedProducts(html, locale);
+    const badged = badgedProducts(html, locale, demoPages.has(file));
     const named = (id: string) => allowed.has(id) || badged.has(id);
     // Without its badge, which would run into the name (“ObsidianComing”).
     const page = html.replace(badge, ' ');

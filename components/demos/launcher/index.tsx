@@ -1,4 +1,3 @@
-import '@/styles/demo-launcher.css';
 import { launcher as en } from '@/content/en/launcher';
 import { launcher as pl } from '@/content/pl/launcher';
 import type { Locale } from '@/lib/i18n';
