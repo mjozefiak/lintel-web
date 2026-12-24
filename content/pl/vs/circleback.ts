@@ -9,7 +9,8 @@ export const vsCircleback: VsCopy = {
   title: 'Lintel vs Circleback',
   answer: 'Notatki Lintela domyślnie powstają na Macu. Jego kod jest otwarty.',
   caption: 'Przy każdym fakcie o Circlebacku jest numer źródła. Sprawdzone {date}.',
-  strongerLead: 'Lintel nie obsługuje Windows, telefonów ani Maców z Intelem.',
+  strongerLead:
+    'Lintel nie obsługuje Windows, telefonów ani Maców z Intelem i nie ma funkcji dla zespołów.',
   choose: {
     title: 'Którą aplikację wybrać',
     themTitle: 'Wybierz Circlebacka, jeśli',
@@ -23,6 +24,7 @@ export const vsCircleback: VsCopy = {
         text: 'Potrzebujesz automatyzacji, które przekażą notatki do innych narzędzi.',
         rows: ['automations'],
       },
+      { text: 'Twój zespół chce dzielić się notatkami ze spotkań.', rows: ['teamwork'] },
     ],
     usTitle: 'Wybierz Lintela, jeśli',
     us: [

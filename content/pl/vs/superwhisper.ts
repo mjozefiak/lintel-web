@@ -9,12 +9,15 @@ export const vsSuperwhisper: VsCopy = {
   title: 'Lintel vs Superwhisper',
   answer: 'Lintel domyślnie pracuje na Twoim Macu. Notatki ze spotkań są za darmo.',
   caption: 'Przy każdym fakcie o Superwhisperze jest numer źródła. Sprawdzone {date}.',
-  strongerLead: 'Lintel nie obsługuje Windows, telefonów ani Maców z Intelem.',
+  strongerLead: 'Lintel nie obsługuje Windows, Linuksa, telefonów ani Maców z Intelem.',
   choose: {
     title: 'Którą aplikację wybrać',
     themTitle: 'Wybierz Superwhispera, jeśli',
     them: [
-      { text: 'Pracujesz też w Windows albo na telefonie.', rows: ['windows', 'phone'] },
+      {
+        text: 'Pracujesz też w Windows, Linuksie albo na telefonie.',
+        rows: ['windows', 'linux', 'phone'],
+      },
       { text: 'Masz Maca z Intelem.', rows: ['intel'] },
       { text: 'Transkrybujesz gotowe pliki audio.', rows: ['files'] },
       { text: 'Chcesz wybierać spośród wielu modeli mowy.', rows: ['speech-models'] },

@@ -9,7 +9,8 @@ export const vsAquaVoice: VsCopy = {
   title: 'Lintel vs Aqua Voice',
   answer: 'Z Lintelem nagrania i notatki domyślnie nie opuszczają Twojego Maca.',
   caption: 'Przy każdym fakcie o Aqua Voice jest numer źródła. Sprawdzone {date}.',
-  strongerLead: 'Lintel nie ma wersji na Windows ani telefony i nie działa na Macach z Intelem.',
+  strongerLead:
+    'Lintel nie ma wersji na Windows, telefon ani Maca z Intelem, ani funkcji dla zespołów.',
   choose: {
     title: 'Którą aplikację wybrać',
     themTitle: 'Wybierz Aqua Voice, jeśli',

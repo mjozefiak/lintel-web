@@ -9,7 +9,7 @@ export const vsCircleback: VsCopy = {
   title: 'Lintel vs Circleback',
   answer: 'Lintel writes notes on your Mac by default. Its code is open.',
   caption: 'Each fact about Circleback has a numbered source. Checked {date}.',
-  strongerLead: 'Lintel does not support Windows, phones or Intel Macs.',
+  strongerLead: 'Lintel does not support Windows, phones or Intel Macs, and has no team features.',
   choose: {
     title: 'Which app to choose',
     themTitle: 'Choose Circleback if',
@@ -20,6 +20,7 @@ export const vsCircleback: VsCopy = {
       },
       { text: 'You want slides shared on screen in your notes.', rows: ['slides'] },
       { text: 'You need automations that send notes to other tools.', rows: ['automations'] },
+      { text: 'Your team wants to share meeting notes.', rows: ['teamwork'] },
     ],
     usTitle: 'Choose Lintel if',
     us: [

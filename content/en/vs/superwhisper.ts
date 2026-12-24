@@ -9,12 +9,12 @@ export const vsSuperwhisper: VsCopy = {
   title: 'Lintel vs Superwhisper',
   answer: 'Lintel works on your Mac by default. Meeting notes are free.',
   caption: 'Each fact about Superwhisper has a numbered source. Checked {date}.',
-  strongerLead: 'Lintel does not support Windows, phones or Intel Macs.',
+  strongerLead: 'Lintel does not support Windows, Linux, phones or Intel Macs.',
   choose: {
     title: 'Which app to choose',
     themTitle: 'Choose Superwhisper if',
     them: [
-      { text: 'You also work on Windows or a phone.', rows: ['windows', 'phone'] },
+      { text: 'You also work on Windows, Linux or a phone.', rows: ['windows', 'linux', 'phone'] },
       { text: 'You have an Intel Mac.', rows: ['intel'] },
       { text: 'You transcribe existing audio files.', rows: ['files'] },
       { text: 'You want many speech models to choose from.', rows: ['speech-models'] },

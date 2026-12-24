@@ -658,7 +658,11 @@ type Row = {
 };
 ```
 
-A row that one app has is a row of every app whose own pages confirm the function; where they neither confirm it nor rule it out, there is no cell. A "no" needs a page that says so. Each page has its own date, so one rereading is dated on its own, and the date under a table is the oldest of its sources. `comparisonFor` throws, so the build fails, on a source that is not `https`, a missing date or a missing language. A cell is due for review after 90 days. Lintel's side of a row stands on a claim; a claim that no release has shows as "coming soon".
+A row that one app has is a row of every app whose own pages confirm the function; where they neither confirm it nor rule it out, there is no cell. A "no" needs a page that says so.
+
+One measure for paid features (owner lead's ruling of 2026-12-24). Where Lintel's side is `yes` and the other app has a substantial part of the row only on a paid plan, or only after a free allowance that does not renew, the mark is `partly` and the note names the plan. A free allowance that renews (by week or month), or a shorter history, leaves `yes`: the "Free" row names it. Where Lintel's side is `no` or `soon`, the other app stays `yes` and the note names the plan, so that the page shows where it is stronger. A property of a feature that the row does not sell by itself (no bot, Polish) keeps its own mark when the feature is paid: `partly` would read as a bot that sometimes joins.
+
+Each page has its own date, so one rereading is dated on its own, and the date under a table is the oldest of its sources. `comparisonFor` throws, so the build fails, on a source that is not `https`, a missing, impossible or future date, or a missing language. A cell is due for review after 90 days. Lintel's side of a row stands on a claim; a claim that no release has shows as "coming soon".
 
 Other products listed on `alternatives` and `best` pages need the same: a source and a date for every statement.
 
@@ -898,13 +902,13 @@ How facts are collected and how often they are checked, then three lists: one-to
 The page speaks for Lintel first, with every statement still true, sourced and dated (owner decision of 2026-12-23).
 
 1. "Lintel vs X" and one line about Lintel alone. It never sends the reader to the other app; who should pick which is in point 4.
-2. **The biggest differences.** Four cards, each with Lintel's answer and X's side by side. Three where no honest fourth difference can be confirmed. Under them, one line says what Lintel lacks and links to every table group that shows it.
+2. **The biggest differences.** Four cards, each with Lintel's answer and X's side by side. Three where no honest fourth difference can be confirmed. Under them, one line says what Lintel lacks and links to every table group that shows it, also where Lintel has it only soon.
 3. **The full table**, in groups: data, price, in meetings, outside meetings, devices and teams. It holds every row the cards do not. Each cell of X has numbered sources.
 4. When to choose Lintel. When to choose X: every point stands on rows of the page (a test).
 5. The build fails on a page with no row where X has what Lintel lacks.
 6. FAQ (with the oldest macOS Lintel runs on), sources with dates, the next five comparisons, download.
 
-A thing that could not be confirmed has no cell.
+A thing that could not be confirmed has no cell. The line under the cards and "When to choose X" name the same lacks on every page they concern: Windows, Linux, a phone, Intel Macs and team features (a test).
 
 ### Alternatives
 

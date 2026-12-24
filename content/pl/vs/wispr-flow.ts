@@ -9,14 +9,15 @@ export const vsWisprFlow: VsCopy = {
   title: 'Lintel vs Wispr Flow',
   answer: 'Lintel zamienia mowę na tekst na Twoim Macu, nie w chmurze.',
   caption: 'Przy każdym fakcie o Wispr Flow jest numer źródła. Sprawdzone {date}.',
-  strongerLead: 'Lintel nie ma wersji na Windows, Linuksa, telefon ani Maca z Intelem.',
+  strongerLead:
+    'Lintel nie ma wersji na Windows, Linuksa, telefon ani Maca z Intelem, ani funkcji dla zespołów.',
   choose: {
     title: 'Którą aplikację wybrać',
     themTitle: 'Wybierz Wispr Flow, jeśli',
     them: [
       {
-        text: 'Pracujesz też w Windows, Linuksie albo na telefonie.',
-        rows: ['windows', 'linux', 'phone'],
+        text: 'Pracujesz w Windows, Linuksie, na telefonie albo na Macu z Intelem.',
+        rows: ['windows', 'linux', 'phone', 'intel'],
       },
       { text: 'Potrzebujesz ponad 100 języków dyktowania.', rows: ['dictation-languages'] },
       { text: 'Twój zespół chce wspólnego słownika.', rows: ['teamwork'] },

@@ -1,7 +1,9 @@
 // Who has what: Lintel and each other app, row by row, for the comparison pages. Owner decision of
 // 2026-12-23: four big differences on top, then one table with the rest of the rows. What another app does
 // comes from its own pages, each with the day it was read (R9); what cannot be confirmed there is not here,
-// and a page that says nothing about a thing is not a "no". Imports by file name and erasable types only, so the freshness check (`scripts/launch-gate.mjs --freshness`) reads this
+// and a page that says nothing about a thing is not a "no". Where Lintel's side is "yes" and the other app
+// has a substantial part of it only on a paid plan, or after a free allowance that does not renew, the mark
+// is "partly" and the note names the plan; where Lintel has less, it stays "yes" with the plan. Imports by file name and erasable types only, so the freshness check (`scripts/launch-gate.mjs --freshness`) reads this
 // file with plain Node.
 // @ts-expect-error TS5097: The plain Node launch gate resolves this TypeScript file by extension.
 import { claims } from './claims.ts';
@@ -57,6 +59,10 @@ const proPlan = t('Pro plan', 'W Pro');
 const paidPlans = t('Paid plans', 'W płatnych planach');
 const fromBusiness = t('Business plan and up', 'Od planu Business');
 const iPhoneOnly = t('iPhone, not Android', 'iPhone, bez Androida');
+const paidAfterWords = t(
+  'In the cloud\nPaid plan after 2,000 words',
+  'W chmurze\nPo 2000 słów płatny plan',
+);
 /** The oldest macOS that an app runs on, as its maker states it. */
 const fromMacOS = (version: string) => t(`macOS ${version} or later`, `Od macOS ${version}`);
 
@@ -243,8 +249,8 @@ export const matrix: readonly MatrixGroup[] = [
           'wispr-flow': cell('no', wispr.notetaker, inTheCloud),
           superwhisper: cell(
             'partly',
-            superwhisper.offline,
-            t('If you choose offline', 'Gdy wybierzesz offline'),
+            [superwhisper.offline, superwhisper.plans],
+            t('Pro, if you choose offline', 'W Pro, gdy wybierzesz offline'),
           ),
           macwhisper: cell(
             'partly',
@@ -382,13 +388,21 @@ export const matrix: readonly MatrixGroup[] = [
           fireflies: cell('yes', fireflies.noBot),
           circleback: cell('yes', circleback.desktop),
           'wispr-flow': cell('yes', wispr.assistant),
-          superwhisper: cell('yes', superwhisper.meetings, proPlan),
+          superwhisper: cell(
+            'partly',
+            [superwhisper.meetings, superwhisper.plans],
+            t('Only in Pro', 'Tylko w Pro'),
+          ),
           macwhisper: cell(
             'partly',
             [macwhisper.meetings, macwhisper.home],
             t('Notes need Pro', 'Notatki tylko w Pro'),
           ),
-          'aqua-voice': cell('yes', aqua.notetaker),
+          'aqua-voice': cell(
+            'partly',
+            [aqua.notetaker, aqua.pricing],
+            t('Paid plan after 3 meetings', 'Po 3 spotkaniach płatny plan'),
+          ),
           raycast: cell('partly', raycast.calendar, t('Only with Granola', 'Tylko z Granolą')),
         },
       },
@@ -472,7 +486,7 @@ export const matrix: readonly MatrixGroup[] = [
           fireflies: cell('yes', fireflies.pricing, fromPro),
           circleback: cell('yes', circleback.pricing),
           'wispr-flow': cell('yes', wispr.assistant),
-          superwhisper: cell('yes', superwhisper.summaries),
+          superwhisper: cell('yes', [superwhisper.summaries, superwhisper.plans], proPlan),
         },
       },
       {
@@ -529,9 +543,9 @@ export const matrix: readonly MatrixGroup[] = [
           'wispr-flow': cell('yes', wispr.dataControls, inTheCloud),
           superwhisper: cell('yes', superwhisper.plans),
           macwhisper: cell('yes', macwhisper.home),
-          'aqua-voice': cell('yes', aqua.guide, inTheCloud),
+          'aqua-voice': cell('partly', [aqua.guide, aqua.pricing], paidAfterWords),
           'apple-dictation': cell('yes', apple.help),
-          raycast: cell('yes', raycast.aiPrivacy, inTheCloud),
+          raycast: cell('partly', [raycast.aiPrivacy, raycast.billing], paidAfterWords),
         },
       },
       {
@@ -572,7 +586,7 @@ export const matrix: readonly MatrixGroup[] = [
         label: t('Your own dictation modes', 'Własne tryby dyktowania'),
         lintel: missing,
         others: {
-          superwhisper: cell('yes', superwhisper.plans),
+          superwhisper: cell('yes', superwhisper.plans, t('Free: up to 2', 'Za darmo: do 2')),
           macwhisper: cell('yes', macwhisper.home, proPlan),
           'aqua-voice': cell(
             'partly',
@@ -620,7 +634,10 @@ export const matrix: readonly MatrixGroup[] = [
           'aqua-voice': cell(
             'yes',
             aqua.summary,
-            t('With its command-line tool', 'Przez narzędzie w terminalu'),
+            t(
+              'With its command-line tool\nPaid per hour of audio',
+              'Przez narzędzie w terminalu\nPłatne od godziny nagrania',
+            ),
           ),
         },
       },
@@ -735,7 +752,7 @@ export const matrix: readonly MatrixGroup[] = [
           otter: cell('yes', otter.pricing),
           fireflies: cell('yes', fireflies.pricing),
           circleback: cell('yes', circleback.pricing),
-          'wispr-flow': cell('yes', wispr.pricing),
+          'wispr-flow': cell('yes', wispr.pricing, paidPlans),
           'aqua-voice': cell('yes', aqua.pricing, t('Business plan', 'Plan Business')),
           raycast: cell('yes', raycast.pricing, t('Team plans', 'Plany dla zespołów')),
         },
@@ -775,15 +792,22 @@ export type Comparison = {
 };
 
 const isoDay = /^\d{4}-\d{2}-\d{2}$/;
+/** `2026-02-31` parses as a day in March, so it has to come back as it was written. */
+const isDay = (text: string) =>
+  isoDay.test(text) &&
+  !Number.isNaN(Date.parse(text)) &&
+  new Date(text).toISOString().startsWith(text);
+/** A day ahead of UTC is still today east of it. */
+const isAhead = (text: string, today: number) => Date.parse(text) > today + 86_400_000;
 
 /** What stops a cell from being shown: a source that is not https or has no day, or a missing language. */
-function cellProblems(name: string, { sources, note }: Cell): string[] {
+function cellProblems(name: string, { sources, note }: Cell, today: number): string[] {
   const problems: string[] = [];
   for (const { url, checkedOn } of sources) {
     if (URL.parse(url)?.protocol !== 'https:')
       problems.push(`${name}: the source is not an https address`);
-    if (!isoDay.test(checkedOn) || Number.isNaN(Date.parse(checkedOn)))
-      problems.push(`${name}: the check date is not a day`);
+    if (!isDay(checkedOn)) problems.push(`${name}: the check date is not a day`);
+    else if (isAhead(checkedOn, today)) problems.push(`${name}: the check date is in the future`);
   }
   if (note && (!note.en.trim() || !note.pl.trim())) problems.push(`${name}: a language is missing`);
   return problems;
@@ -795,18 +819,19 @@ export const checkedSince = (sources: readonly Pick<Page, 'checkedOn'>[]) =>
 
 /**
  * What the page of one app shows. It throws, so the build fails, on a cell without an https source and the
- * day it was read, and on a card whose row that app does not have.
+ * day it was read, on a day that has not come, and on a card whose row that app does not have.
  */
 export function comparisonFor(
   competitor: CompetitorId,
   groups: readonly MatrixGroup[] = matrix,
+  today = Date.now(),
 ): Comparison {
   const problems: string[] = [];
   const rowsOf = (group: MatrixGroup) =>
     group.rows.flatMap(({ others, ...row }): CompareRow[] => {
       const other = others[competitor];
       if (!other) return [];
-      problems.push(...cellProblems(`${competitor} ${row.id}`, other));
+      problems.push(...cellProblems(`${competitor} ${row.id}`, other, today));
       return [{ ...row, other }];
     });
   const cards = highlights[competitor] ?? [];

@@ -9,7 +9,7 @@ export const vsGranola: VsCopy = {
   title: 'Lintel vs Granola',
   answer: 'Lintel domyślnie robi notatki ze spotkań na Twoim Macu, za darmo.',
   caption: 'Przy każdym fakcie o Granoli jest numer źródła. Sprawdzone {date}.',
-  strongerLead: 'Lintel nie ma wersji na Windows ani na telefon.',
+  strongerLead: 'Lintel nie ma wersji na Windows, na telefon ani dla zespołów.',
   choose: {
     title: 'Którą aplikację wybrać',
     themTitle: 'Wybierz Granolę, jeśli',

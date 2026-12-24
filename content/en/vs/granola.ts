@@ -9,7 +9,7 @@ export const vsGranola: VsCopy = {
   title: 'Lintel vs Granola',
   answer: 'Lintel writes meeting notes on your Mac by default, for free.',
   caption: 'Each fact about Granola has a numbered source. Checked {date}.',
-  strongerLead: 'Lintel has no Windows or phone version.',
+  strongerLead: 'Lintel has no Windows or phone version, and no team features.',
   choose: {
     title: 'Which app to choose',
     themTitle: 'Choose Granola if',

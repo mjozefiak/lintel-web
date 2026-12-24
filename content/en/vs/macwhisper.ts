@@ -9,7 +9,7 @@ export const vsMacWhisper: VsCopy = {
   title: 'Lintel vs MacWhisper',
   answer: 'Lintel is meeting notes, dictation and a launcher in one free app.',
   caption: 'Each fact about MacWhisper has a numbered source. Checked {date}.',
-  strongerLead: 'Lintel does not transcribe audio files or run on Intel Macs.',
+  strongerLead: 'Lintel does not transcribe audio files, run on an iPhone or run on Intel Macs.',
   choose: {
     title: 'Which app to choose',
     themTitle: 'Choose MacWhisper if',

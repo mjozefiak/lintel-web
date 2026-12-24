@@ -1,8 +1,11 @@
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { dictationParts } from '@/components/demos/dictation';
 import { meetingActionsParts } from '@/components/demos/hero';
 import { launcherParts } from '@/components/demos/launcher';
 import { notesParts } from '@/components/demos/notes';
+import { CompareTable } from '@/components/ui/Comparison';
 import { claims } from '@/content/claims';
 import {
   checkedSince,
@@ -194,22 +197,22 @@ const reviewed: Record<CompetitorId, readonly (readonly string[])[]> = {
     ['older-macos', 'yes', 'macOS 12 or later\nMeetings: 13'],
     ['intel', 'yes', ''],
     ['linux', 'yes', ''],
-    ['teamwork', 'yes', ''],
+    ['teamwork', 'yes', 'Paid plans'],
   ],
   superwhisper: [
     ['free', 'partly', 'Meetings need Pro'],
     ['open', 'no', ''],
     ['audio', 'no', 'Kept until you delete'],
     ['transcript', 'partly', 'Cloud by default'],
-    ['notes', 'partly', 'If you choose offline'],
+    ['notes', 'partly', 'Pro, if you choose offline'],
     ['account', 'yes', ''],
-    ['meeting-notes', 'yes', 'Pro plan'],
+    ['meeting-notes', 'partly', 'Only in Pro'],
     ['bot', 'yes', ''],
-    ['emails', 'yes', ''],
+    ['emails', 'yes', 'Pro plan'],
     ['dictation', 'yes', ''],
     ['dictation-languages', 'yes', ''],
     ['speech-models', 'yes', ''],
-    ['modes', 'yes', ''],
+    ['modes', 'yes', 'Free: up to 2'],
     ['files', 'yes', 'Pro plan'],
     ['windows', 'yes', ''],
     ['phone', 'yes', ''],
@@ -243,13 +246,13 @@ const reviewed: Record<CompetitorId, readonly (readonly string[])[]> = {
     ['open', 'no', ''],
     ['notes', 'no', 'In the cloud'],
     ['free', 'partly', '2,000 words, 3 meetings'],
-    ['meeting-notes', 'yes', ''],
+    ['meeting-notes', 'partly', 'Paid plan after 3 meetings'],
     ['bot', 'yes', ''],
     ['audio', 'yes', 'By default'],
-    ['dictation', 'yes', 'In the cloud'],
+    ['dictation', 'partly', 'In the cloud\nPaid plan after 2,000 words'],
     ['polish-dictation', 'yes', ''],
     ['modes', 'partly', 'Custom instructions, in Pro'],
-    ['files', 'yes', 'With its command-line tool'],
+    ['files', 'yes', 'With its command-line tool\nPaid per hour of audio'],
     ['windows', 'yes', ''],
     ['phone', 'yes', ''],
     ['older-macos', 'yes', 'macOS 12.4 or later\nMeetings: 14.2'],
@@ -272,7 +275,7 @@ const reviewed: Record<CompetitorId, readonly (readonly string[])[]> = {
     ['open', 'no', ''],
     ['free', 'partly', 'Dictation: 2,000 words'],
     ['account', 'partly', 'For Pro and dictation'],
-    ['dictation', 'yes', 'In the cloud'],
+    ['dictation', 'partly', 'In the cloud\nPaid plan after 2,000 words'],
     ['launcher', 'yes', ''],
     ['clipboard', 'yes', 'Free: 3 months'],
     ['snippets', 'yes', ''],
@@ -289,6 +292,13 @@ const reviewed: Record<CompetitorId, readonly (readonly string[])[]> = {
  * or the thing makes no sense for it. A new row or app needs a cell or a line here.
  */
 const notConfirmed: Record<string, readonly CompetitorId[]> = {
+  // Only Granola's pages name invites with the emails; the others are in the row below, or say neither.
+  actions: apps.filter((app) => app !== 'granola'),
+  // Granola has its follow-up emails in the row above.
+  emails: ['granola', 'macwhisper', 'aqua-voice', 'apple-dictation', 'raycast'],
+  crm: ['wispr-flow', 'superwhisper', 'macwhisper', 'aqua-voice', 'apple-dictation', 'raycast'],
+  // Sharing by hand, a command line or an agent's access is not an automation.
+  automations: ['wispr-flow', 'superwhisper', 'aqua-voice', 'apple-dictation', 'raycast'],
   slides: apps.filter((app) => !['otter', 'circleback'].includes(app)),
   'dictation-languages': apps.filter(
     (app) => !['wispr-flow', 'superwhisper', 'macwhisper'].includes(app),
@@ -408,6 +418,12 @@ describe('who has what', () => {
     ['no address', { url: '', checkedOn: '2026-12-24' }, 'https'],
     ['no check day', { url: 'https://www.granola.ai/a', checkedOn: '' }, 'check date'],
     ['a month only', { url: 'https://www.granola.ai/a', checkedOn: '2026-12' }, 'check date'],
+    [
+      'an impossible day',
+      { url: 'https://www.granola.ai/a', checkedOn: '2026-02-31' },
+      'not a day',
+    ],
+    ['a day to come', { url: 'https://www.granola.ai/a', checkedOn: '2062-12-24' }, 'future'],
   ] as const)('refuses a page with %s', (_, page: Page, message) => {
     const changed = matrix.map((group) => ({
       ...group,
@@ -443,7 +459,8 @@ describe('who has what', () => {
             : row,
         ),
       })) as readonly MatrixGroup[];
-      expect(comparisonFor('granola', changed).checkedSince).toBe(expected);
+      const later = Date.parse('2027-02-01');
+      expect(comparisonFor('granola', changed, later).checkedSince).toBe(expected);
     }
   });
 
@@ -461,6 +478,25 @@ describe('who has what', () => {
     }
   });
 
+  it('keeps a mark and its note apart where the table is read as text', () => {
+    const html = renderToStaticMarkup(
+      createElement(CompareTable, {
+        locale: 'pl',
+        us: 'Lintel',
+        them: 'Superwhisper',
+        sourceLabel: 'Źródło',
+        numberOf: () => 1,
+        groups: comparisonFor('superwhisper').groups,
+        topic: 'a',
+        labelledBy: 'a',
+        describedBy: 'b',
+      }),
+    );
+    const text = html.replace(/<[^>]+>/g, '');
+    expect(text).toContain('Częściowo Tylko w Pro');
+    expect(text).toContain('Tak W Pro');
+  });
+
   it('says which part of a "partly" is meant, in a few plain words', () => {
     for (const side of [...rows.map((row) => row.lintel), ...cells.map(({ cell }) => cell)]) {
       if (side.mark === 'partly') expect(side.note).toBeDefined();
@@ -471,6 +507,18 @@ describe('who has what', () => {
           expect(line).not.toMatch(/\b(AI|beta|agent)\b|comment|komentarz/i);
         }
     }
+  });
+
+  // Spec, Competitors: one measure for paid features.
+  it('says "partly" where Lintel has it for free and the other app names a plan for it', () => {
+    const plan = /\b(Pro|Business|Enterprise|[Pp]aid)\b|płatn/i;
+    const yes = cells.filter(({ row }) => row.lintel.mark === 'yes');
+    expect(
+      yes
+        .filter(({ cell }) => cell.mark === 'yes')
+        .filter(({ cell }) => Object.values(cell.note ?? {}).some((note) => plan.test(note)))
+        .map(({ app, row }) => `${app} ${row.id}`),
+    ).toEqual([]);
   });
 
   it('puts a claim behind what Lintel has, and says "soon" for what no release has', () => {
@@ -497,7 +545,7 @@ describe('who has what', () => {
 
   it('has a cell, or says why not, wherever another app is ahead', () => {
     for (const { id, lintel, others } of rows) {
-      if (lintel.mark !== 'no') continue;
+      if (lintel.mark === 'yes') continue;
       expect(
         apps.filter((app) => !others[app]),
         id,
@@ -505,20 +553,60 @@ describe('who has what', () => {
     }
   });
 
-  it('asks for a new reading of every cell after 90 days (R8)', () => {
-    const due = (today: string) =>
+  // Each cell by its own day, so rereading one page and changing its date stays green.
+  it('asks for a new reading of a cell 90 days after its oldest reading (R8)', () => {
+    const after = (day: string, days: number) =>
+      new Date(Date.parse(day) + days * 86_400_000).toISOString().slice(0, 10);
+    const reviews = matrixReviews();
+    expect(reviews).toHaveLength(cells.length);
+    expect(new Set(reviews.map((review) => review.id)).size).toBe(cells.length);
+    for (const { row, app, cell } of cells) {
+      const review = reviews.find(({ id }) => id === `matrix.${app}.${row.id}`);
+      expect(review?.reviewOn, `${app} ${row.id}`).toBe(after(checkedSince(cell.sources), 90));
+    }
+    const overdue = (today: string) =>
       overdueFacts(today).flatMap((fact) =>
         'id' in fact && fact.id?.startsWith('matrix.') ? [fact.id] : [],
       );
-    expect(matrixReviews()).toHaveLength(cells.length);
-    expect(new Set(matrixReviews().map((review) => review.id)).size).toBe(cells.length);
-    expect(due('2027-03-24')).toEqual([]);
-    expect(due('2027-03-25')).toHaveLength(cells.length);
+    const first = reviews.map(({ reviewOn }) => reviewOn).sort()[0]!;
+    // Due the day after, not on the day itself.
+    expect(overdue(first)).toEqual([]);
+    expect(overdue(after(first, 1))).toEqual(
+      reviews.filter(({ reviewOn }) => reviewOn === first).map(({ id }) => id),
+    );
     expect(competitorReviews([{ id: 'a', checkedOn: '2026-12-23' }])).toEqual([
       { id: 'a', reviewOn: '2027-03-23' },
     ]);
     // An old reading is a reminder, never a stop for a deploy.
     expect(launchIssues().filter((issue) => /matrix\./.test(issue))).toEqual([]);
+  });
+
+  it('dates a cell of two pages by the older reading', () => {
+    const groups = [
+      {
+        id: 'data',
+        title: { en: 'a', pl: 'a' },
+        rows: [
+          {
+            id: 'account',
+            label: { en: 'a', pl: 'a' },
+            lintel: { mark: 'yes' },
+            others: {
+              granola: {
+                mark: 'no',
+                sources: [
+                  { url: 'https://www.granola.ai/a', checkedOn: '2026-12-20' },
+                  { url: 'https://www.granola.ai/b', checkedOn: '2026-11-01' },
+                ],
+              },
+            },
+          },
+        ],
+      },
+    ] as const satisfies readonly MatrixGroup[];
+    expect(matrixReviews(groups as unknown as readonly MatrixGroup[])).toEqual([
+      { id: 'matrix.granola.account', reviewOn: '2027-01-30' },
+    ]);
   });
 });
 
@@ -534,6 +622,31 @@ describe('which app to choose', () => {
         const row = all.find((candidate) => candidate.id === id);
         expect(row, `${text}: no row ${id}`).toBeDefined();
         expect(['yes', 'partly'], `${text}: ${id}`).toContain(row?.other.mark);
+      }
+    }
+  });
+});
+
+// The platforms and the team features: what Lintel lacks, named the same way on every page it concerns.
+describe('what Lintel lacks, by name', () => {
+  const lacks = [
+    { rows: ['windows'], en: /Windows/, pl: /Windows/ },
+    { rows: ['linux'], en: /Linux/, pl: /Linu(x|ks)/ },
+    { rows: ['phone'], en: /phone|iPhone/, pl: /telefon|iPho/ },
+    { rows: ['intel'], en: /Intel/, pl: /Intel/ },
+    { rows: ['team', 'teamwork'], en: /team/i, pl: /zesp/i },
+  ];
+
+  it.each(apps)('%s: in the line under the cards and in the list', (app) => {
+    const { all } = shownTo(app);
+    for (const locale of locales) {
+      const copy = vsCopy[locale][`vs-${app}` as PageId]!;
+      const named = copy.choose.them.flatMap(({ rows }) => rows);
+      for (const lack of lacks) {
+        const row = all.find(({ id }) => lack.rows.includes(id));
+        if (!row) continue;
+        expect(copy.strongerLead, `${locale} ${row.id}`).toMatch(lack[locale]);
+        expect(named, `${locale}: no point on ${row.id}`).toContain(row.id);
       }
     }
   });

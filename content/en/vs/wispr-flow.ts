@@ -9,12 +9,15 @@ export const vsWisprFlow: VsCopy = {
   title: 'Lintel vs Wispr Flow',
   answer: 'Lintel turns speech into text on your Mac, not in the cloud.',
   caption: 'Each fact about Wispr Flow has a numbered source. Checked {date}.',
-  strongerLead: 'Lintel has no Windows, Linux, phone or Intel Mac version.',
+  strongerLead: 'Lintel has no Windows, Linux, phone or Intel Mac version, and no team features.',
   choose: {
     title: 'Which app to choose',
     themTitle: 'Choose Wispr Flow if',
     them: [
-      { text: 'You also work on Windows, Linux or a phone.', rows: ['windows', 'linux', 'phone'] },
+      {
+        text: 'You work on Windows, Linux, a phone or an Intel Mac.',
+        rows: ['windows', 'linux', 'phone', 'intel'],
+      },
       { text: 'You need over 100 dictation languages.', rows: ['dictation-languages'] },
       { text: 'Your team wants a shared dictionary.', rows: ['teamwork'] },
     ],

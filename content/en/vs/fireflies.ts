@@ -14,7 +14,10 @@ export const vsFireflies: VsCopy = {
     title: 'Which app to choose',
     themTitle: 'Choose Fireflies if',
     them: [
-      { text: 'You also work on Windows or a phone.', rows: ['windows', 'phone'] },
+      {
+        text: 'You work on Windows, a phone or an Intel Mac.',
+        rows: ['windows', 'phone', 'intel'],
+      },
       { text: 'You want meeting notes sent to your CRM.', rows: ['crm'] },
       { text: 'Your team needs shared meeting channels.', rows: ['teamwork'] },
     ],

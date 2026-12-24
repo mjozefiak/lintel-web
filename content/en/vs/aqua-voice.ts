@@ -9,7 +9,7 @@ export const vsAquaVoice: VsCopy = {
   title: 'Lintel vs Aqua Voice',
   answer: 'With Lintel, recordings and notes stay on your Mac by default.',
   caption: 'Each fact about Aqua Voice has a numbered source. Checked {date}.',
-  strongerLead: 'Lintel has no Windows or phone version and does not run on Intel Macs.',
+  strongerLead: 'Lintel has no Windows, phone or Intel Mac version, and no team features.',
   choose: {
     title: 'Which app to choose',
     themTitle: 'Choose Aqua Voice if',
