@@ -755,6 +755,8 @@ export type Comparison = {
   highlights: readonly CompareRow[];
   /** The rest of the rows. A row of the cards is not repeated here, and no group is empty. */
   groups: readonly { id: string; title: Text; rows: readonly CompareRow[] }[];
+  /** The day of the oldest reading among the sources of the page. */
+  checkedSince: string;
 };
 
 const isoDay = /^\d{4}-\d{2}-\d{2}$/;
@@ -771,6 +773,10 @@ function cellProblems(name: string, { sources, note }: Cell): string[] {
   if (note && (!note.en.trim() || !note.pl.trim())) problems.push(`${name}: a language is missing`);
   return problems;
 }
+
+/** The day a page can name for all its facts: that of the oldest reading among its sources. */
+export const checkedSince = (sources: readonly Pick<Page, 'checkedOn'>[]) =>
+  sources.map(({ checkedOn }) => checkedOn).sort()[0]!;
 
 /**
  * What the page of one app shows. It throws, so the build fails, on a cell without an https source and the
@@ -792,6 +798,7 @@ export function comparisonFor(
   const all = groups.flatMap(rowsOf);
   if (problems.length) throw new Error(`content/compare-matrix.ts: ${problems.join('; ')}`);
   return {
+    checkedSince: checkedSince(all.flatMap(({ other }) => other.sources)),
     highlights: cards.map((id) => {
       const row = all.find((candidate) => candidate.id === id);
       if (!row) throw new Error(`content/compare-matrix.ts has no row ${id} for ${competitor}`);
@@ -808,10 +815,6 @@ export function comparisonFor(
       .filter(({ rows }) => rows.length),
   };
 }
-
-/** The day a page can name for all its facts: that of the oldest reading among its sources. */
-export const checkedSince = (sources: readonly Pick<Page, 'checkedOn'>[]) =>
-  sources.map(({ checkedOn }) => checkedOn).sort()[0]!;
 
 /** Every cell with the day it is due for a new reading, for the freshness check (R8). */
 export const matrixReviews = (groups: readonly MatrixGroup[] = matrix) =>

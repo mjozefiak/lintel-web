@@ -415,6 +415,29 @@ describe('who has what', () => {
   it('names the day of the oldest reading on a page', () => {
     const days = ['2026-12-24', '2026-11-30', '2027-01-02'];
     expect(checkedSince(days.map((checkedOn) => ({ checkedOn })))).toBe('2026-11-30');
+    // One cell read earlier than the rest dates the whole page, and one read later does not.
+    for (const [day, expected] of [
+      ['2026-11-30', '2026-11-30'],
+      ['2027-01-02', '2026-12-24'],
+    ] as const) {
+      const changed = matrix.map((group) => ({
+        ...group,
+        rows: group.rows.map((row) =>
+          row.id === 'team'
+            ? {
+                ...row,
+                others: {
+                  granola: {
+                    mark: 'yes',
+                    sources: [{ url: 'https://www.granola.ai/a', checkedOn: day }],
+                  },
+                },
+              }
+            : row,
+        ),
+      })) as readonly MatrixGroup[];
+      expect(comparisonFor('granola', changed).checkedSince).toBe(expected);
+    }
   });
 
   it('has every text in both languages', () => {

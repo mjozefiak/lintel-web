@@ -19,7 +19,7 @@ import { GroupedRows } from '@/components/ui/GroupedRows';
 import { ReleaseLine } from '@/components/ui/ReleaseLine';
 import { SectionHead } from '@/components/ui/SectionHead';
 import { withSoon } from '@/components/ui/Soon';
-import { checkedSince, comparisonFor } from '@/content/compare-matrix';
+import { comparisonFor } from '@/content/compare-matrix';
 import { competitorName, type CompetitorId } from '@/content/competitors';
 import { answersFor, compareCopy, sharedCopy, vsCopy } from '@/content/copy';
 import { pageById, pagesOf, type PageId } from '@/content/pages';
@@ -84,7 +84,7 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
   const competitor = page.replace(/^vs-/, '') as CompetitorId;
   const name = competitorName(competitor, locale);
   if (!name) throw new Error(`content/competitors.ts has no name for ${competitor}`);
-  const { highlights, groups } = comparisonFor(competitor);
+  const { checkedSince, highlights, groups } = comparisonFor(competitor);
   // Throws, so the build fails, without the cards, and without a row where the other app is stronger.
   if (!highlights.length)
     throw new Error(`content/compare-matrix.ts has no cards for ${competitor}`);
@@ -166,7 +166,7 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
                 describedBy="vs-checked"
               />
               <p className="vs-checked" id="vs-checked">
-                {copy.caption.replace('{date}', factDay(locale, checkedSince(sources)))}
+                {copy.caption.replace('{date}', factDay(locale, checkedSince))}
               </p>
             </div>
           </div>
