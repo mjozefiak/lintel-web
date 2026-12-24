@@ -34,6 +34,12 @@ const MADE = [
   'actions-connector-calendar-mac',
 ];
 
+/** The questions come when a release can connect something (`templates/integrations.tsx`). */
+const inApp = [...inGroup('cards'), ...inGroup('automations')].some(
+  (product) =>
+    !product.notInRelease && catalogRoute(product, catalogClaim(product).status) !== 'coming',
+);
+
 const demo = (page: Page) => page.locator('[data-demo="integrations"]');
 const strip = (page: Page) => demo(page).locator('.int-strip');
 const track = (page: Page) => demo(page).locator('.int-strip-track');
@@ -153,12 +159,15 @@ for (const locale of locales) {
     }) => {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.title);
-      for (const name of ['top', 'demo', 'how', 'routes', 'faq', 'download'])
+      for (const name of ['top', 'demo', 'how', 'routes', 'download'])
         await expect(page.locator(`section[data-section="${name}"]`)).toHaveCount(1);
+      await expect(page.locator('section[data-section="faq"]')).toHaveCount(inApp ? 1 : 0);
       await expect(page.locator('.hum')).toHaveCount(1);
       await expect(page.locator('#page-seat .hum')).toHaveCount(1);
       await expect(page.locator('.steps > li')).toHaveCount(copy.steps.length);
-      await expect(page.locator('main details')).toHaveCount(answersFor(locale, copy.faq).length);
+      await expect(page.locator('main details')).toHaveCount(
+        inApp ? answersFor(locale, copy.faq).length : 0,
+      );
       await expect(page.getByRole('link', { name: copy.trademarks })).toHaveAttribute(
         'href',
         `${pathFor(locale, 'legal')}#${trademarksAnchor[locale]}`,

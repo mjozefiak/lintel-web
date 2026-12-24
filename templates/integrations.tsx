@@ -8,7 +8,12 @@ import '@/styles/integrations.css';
 import '@/styles/logos.css';
 import '@/styles/catalog.css';
 import '@/styles/demo-integrations.css';
-import { cardRoute, Integrations, integrationProducts } from '@/components/demos/integrations';
+import {
+  canConnect,
+  cardRoute,
+  Integrations,
+  integrationProducts,
+} from '@/components/demos/integrations';
 import { PageSeat } from '@/components/hum/Seat';
 import { Boot } from '@/components/islands/Boot';
 import { JsonLd } from '@/components/JsonLd';
@@ -78,7 +83,9 @@ async function IntegrationsPage({
   const copy = copies[locale];
   const shared = sharedCopy[locale];
   const { brand } = getMessages(locale).nav;
-  const answers = answersFor(locale, copy.faq);
+  // Until a release can connect something, the page has no questions: they would not be about
+  // integrations, and there is nothing yet to ask about one.
+  const answers = products.some(canConnect) ? answersFor(locale, copy.faq) : [];
   const [release, verification] = await Promise.all([getRelease(), getClaimEvidence()]);
   const label = (id: PageId) => pageById(id).label[locale];
   const download = (
@@ -188,6 +195,9 @@ async function IntegrationsPage({
                 ),
               }))}
             />
+            <MoreLink href={`${pathFor(locale, 'legal')}#${trademarksAnchor[locale]}`}>
+              {copy.trademarks}
+            </MoreLink>
           </div>
         </section>
 
@@ -201,15 +211,14 @@ async function IntegrationsPage({
           </section>
         ) : null}
 
-        <section className="band" data-section="faq" aria-labelledby="h-faq">
-          <div className="wrap stack">
-            <SectionHead id="h-faq" title={shared.faq} />
-            <Faq items={withSoon(locale, answers)} />
-            <MoreLink href={`${pathFor(locale, 'legal')}#${trademarksAnchor[locale]}`}>
-              {copy.trademarks}
-            </MoreLink>
-          </div>
-        </section>
+        {answers.length ? (
+          <section className="band" data-section="faq" aria-labelledby="h-faq">
+            <div className="wrap stack">
+              <SectionHead id="h-faq" title={shared.faq} />
+              <Faq items={withSoon(locale, answers)} />
+            </div>
+          </section>
+        ) : null}
 
         <Closing
           locale={locale}
