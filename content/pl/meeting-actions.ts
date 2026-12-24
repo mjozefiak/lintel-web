@@ -7,11 +7,13 @@ export const meetingActions = {
       'Zobacz, jak wyglądają przykładowe karty po spotkaniu: mail, zaproszenie i zgłoszenie.',
   },
   title: 'Dalsze kroki',
-  answer: 'Mail, zaproszenie, zgłoszenie. Zobacz, jak mogą wyglądać po spotkaniu.',
+  answer: 'Mail, zaproszenie i zgłoszenie jako gotowe karty.',
   steps: [
-    { text: 'Przeczytaj, co padło na spotkaniu.' },
-    { text: 'Porównaj każdą kartę z odpowiadającą jej wypowiedzią.' },
-    { text: 'Zatwierdź kartę w symulacji.' },
+    {
+      text: 'Naciśnij ⌃⌥M albo wybierz „Nagrywaj spotkanie / Zakończ nagrywanie” na pasku menu.',
+    },
+    { text: 'Aby zakończyć, naciśnij ⌃⌥M jeszcze raz.' },
+    { text: 'Sprawdź kartę, zmień, co chcesz, i kliknij.' },
   ],
   details: [
     {

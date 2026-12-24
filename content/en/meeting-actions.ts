@@ -11,11 +11,11 @@ export const meetingActions = {
     description: 'See sample follow-up cards for an email, a calendar invite, and a ticket.',
   },
   title: 'Follow-ups',
-  answer: 'An email, an invite, a ticket. See what each could look like after a meeting.',
+  answer: 'The email, the invite and the ticket, as ready cards.',
   steps: [
-    { text: 'Read what was said in the meeting.' },
-    { text: 'Match each card to the line it came from.' },
-    { text: 'Approve a card in the demo.' },
+    { text: 'Press ⌃⌥M, or choose “Record Meeting / Stop Recording” in the menu bar.' },
+    { text: 'Press ⌃⌥M again to stop.' },
+    { text: 'Check the card, change anything, click.' },
   ],
   details: [
     {

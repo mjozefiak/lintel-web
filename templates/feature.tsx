@@ -94,6 +94,11 @@ async function FeaturePage({
   const pairs = copy.details.filter(({ title }) => title);
   const cards = pairs.length > 1 ? pairs : [];
   const rows = copy.details.filter((detail) => !cards.includes(detail));
+  // A step about what no release has yet carries its own sign.
+  const steps = copy.steps.map((step, index) => {
+    const claims = pendingKey(`pages.${page}.steps.${index}.text`);
+    return { ...step, extra: claims.length ? <Soon locale={locale} claims={claims} /> : null };
+  });
   const date = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pl-PL', {
     dateStyle: 'long',
     timeZone: 'UTC',
@@ -136,7 +141,7 @@ async function FeaturePage({
               <SectionHead id="h-how" title={shared.how} />
               <PageSeat state={pose} />
             </div>
-            <StepRail steps={copy.steps} labelledBy="h-how" />
+            <StepRail steps={steps} labelledBy="h-how" />
           </div>
         </section>
 

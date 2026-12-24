@@ -7,11 +7,11 @@ export const meetingNotes = {
       'Explore sample meeting notes and a transcript. Lintel encrypts your notes on disk.',
   },
   title: 'Meeting notes',
-  answer: 'What did we decide in the meeting? Explore the sample notes and transcript.',
+  answer: 'Lintel records, tells speakers apart and writes notes.',
   steps: [
-    { text: 'Open the Transcript tab.' },
-    { text: 'Read what was said in the meeting.' },
-    { text: 'Go back to Notes. Check the decision and the next step.' },
+    { text: 'Press ⌃⌥M, or choose “Record Meeting / Stop Recording” in the menu bar.' },
+    { text: 'Press ⌃⌥M again to stop.' },
+    { text: 'Choose “Meeting Library” in the menu bar to read the notes.' },
   ],
   details: [
     { title: 'Meeting audio', text: 'Encrypted. Deleted after transcription by default.' },

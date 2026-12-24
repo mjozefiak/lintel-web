@@ -12,8 +12,9 @@ export const models = {
     'Local until you choose otherwise. Prefer a cloud model? It gets the text, never the audio.',
   browse: 'Choose who writes your notes.',
   steps: [
-    { text: 'Choose a model on the list.' },
-    { text: 'See in the settings window where the text goes.' },
+    { text: 'Open Settings → Models.' },
+    { text: 'Click “Download” next to the model you need.' },
+    { text: 'In Settings → Meetings, pick who writes under “Notes are written by”.' },
   ],
   routes: {
     title: 'What the badges mean',

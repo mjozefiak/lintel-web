@@ -7,11 +7,13 @@ export const meetingNotes = {
       'Zobacz przykładowe notatki ze spotkania i transkrypt. Lintel szyfruje Twoje notatki na dysku.',
   },
   title: 'Notatki ze spotkań',
-  answer: 'Co ustaliliśmy na spotkaniu? Przejrzyj przykładowe notatki i transkrypt.',
+  answer: 'Lintel nagrywa, rozróżnia rozmówców i pisze notatki.',
   steps: [
-    { text: 'Otwórz zakładkę „Transkrypt”.' },
-    { text: 'Przeczytaj, co padło na spotkaniu.' },
-    { text: 'Wróć do notatek. Sprawdź decyzję i następny krok.' },
+    {
+      text: 'Naciśnij ⌃⌥M albo wybierz „Nagrywaj spotkanie / Zakończ nagrywanie” na pasku menu.',
+    },
+    { text: 'Aby zakończyć, naciśnij ⌃⌥M jeszcze raz.' },
+    { text: 'Wybierz „Biblioteka spotkań” na pasku menu i przeczytaj notatki.' },
   ],
   details: [
     { title: 'Nagranie spotkania', text: 'Zaszyfrowane. Domyślnie znika po transkrypcji.' },
