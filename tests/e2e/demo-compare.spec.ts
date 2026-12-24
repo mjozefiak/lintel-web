@@ -55,10 +55,16 @@ function testCorner(path: string) {
   });
 }
 
+/** Sources in one order, whatever order they are written in. */
+const byUrl = (sources: readonly { url: string | null; checkedOn: string | null }[]) =>
+  [...sources].sort((a, b) => String(a.url).localeCompare(String(b.url)));
+
 /** The sources that the numbers of an answer lead to: their addresses and their days. */
 const sourcesBehind = async (page: Page, answer: Locator) => {
   const found: { url: string | null; checkedOn: string | null }[] = [];
+  const numbers: number[] = [];
   for (const ref of await answer.locator('a.fact-ref').all()) {
+    numbers.push(Number(await ref.textContent()));
     const item = page.locator(`.fact-sources li${await ref.getAttribute('href')}`);
     await expect(item).toHaveCount(1);
     found.push({
@@ -66,7 +72,8 @@ const sourcesBehind = async (page: Page, answer: Locator) => {
       checkedOn: await item.locator('time').getAttribute('datetime'),
     });
   }
-  return found;
+  expect(numbers).toEqual([...numbers].sort((a, b) => a - b));
+  return byUrl(found);
 };
 
 /** The day under the table, as the page writes it: that of the oldest reading among its sources. */
@@ -294,7 +301,7 @@ function fullTests(locale: Locale, id: PageId) {
         const at = highlights.includes(row)
           ? page.locator(`.vs-card[data-row="${row.id}"] li[data-who="other"]`)
           : page.locator(`tr[data-row="${row.id}"] td[data-who="other"]`);
-        expect(await sourcesBehind(page, at), row.id).toEqual(row.other.sources);
+        expect(await sourcesBehind(page, at), row.id).toEqual(byUrl(row.other.sources));
       }
       await expect(page.locator('#vs-checked')).toContainText(oldestReading(locale, allRows));
       // Numbered as the reader meets them, and every entry is used.
@@ -496,7 +503,7 @@ function shortTests(locale: Locale, id: PageId) {
         await expect(at.locator('.sr, .soon, .vs-word'), row.id).toHaveText(
           answerText(locale, row.other).word,
         );
-        expect(await sourcesBehind(page, at), row.id).toEqual(row.other.sources);
+        expect(await sourcesBehind(page, at), row.id).toEqual(byUrl(row.other.sources));
       }
       await expect(page.locator('#vs-checked')).toContainText(oldestReading(locale, allRows));
       const related = page.locator('section[data-section="related"] a.row');

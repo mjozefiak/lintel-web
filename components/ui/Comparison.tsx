@@ -55,7 +55,11 @@ function Refs({
   numberOf: Sides['numberOf'];
   label: string;
 }) {
-  return sources.map(({ url }) => <SourceRef key={url} number={numberOf(url)} label={label} />);
+  // In the order of the list at the foot of the page, so two never read as "2 1".
+  return sources
+    .map(({ url }) => numberOf(url))
+    .sort((a, b) => a - b)
+    .map((number) => <SourceRef key={number} number={number} label={label} />);
 }
 
 /** The biggest differences, one card each, both answers side by side. */
