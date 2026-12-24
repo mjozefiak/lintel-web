@@ -30,4 +30,4 @@ pnpm lhci           # live build + Lighthouse CI, mobile and desktop; homes 5 ru
 
 `pnpm lhci` uses Chrome: set `CHROME_PATH` if it is not found (on macOS the default install is used automatically).
 
-CI (`.github/workflows/ci.yml`) runs lint, typecheck, test, build, e2e and the byte budgets in the `verify` job, and Lighthouse CI in a separate `lighthouse` job; a final job requires both to pass.
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, test, build and the byte budgets in the `verify` job, the browser tests in the parallel `e2e` and `engines` jobs, the build without the design flag in `legacy`, and Lighthouse CI in `lighthouse`; a final job requires all of them to pass.

@@ -256,6 +256,9 @@ describe('launch and freshness workflows', () => {
     ]);
     expect(block).toContain('      fail-fast: false\n');
     expect(block).not.toMatch(/^ +exclude:/m);
+    // Either would let the job be green without its tests.
+    expect(block).not.toContain('continue-on-error');
+    expect(block.match(/\bif: .*/g)).toEqual(['if: always()']);
     expect(block).toMatch(
       /^ {10}name: reports-[\w-]+-\$\{\{ matrix\.project \}\}-\$\{\{ matrix\.shard \}\}$/m,
     );
