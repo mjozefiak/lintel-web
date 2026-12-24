@@ -147,7 +147,7 @@ const labelGroups = [
   {
     reason:
       'This text heads a part of the Models page, explains a route badge, or points at the picker on the same page.',
-    paths: ['pages.models.browse', 'pages.models.steps.*', 'pages.models.routes.*'],
+    paths: ['pages.models.browse', 'pages.models.routes.*'],
   },
   {
     reason:
@@ -262,6 +262,7 @@ const labelGroups = [
     reason:
       'This text is an instruction or says where to find a setting of the released app. It promises nothing more.',
     paths: [
+      'pages.models.steps.*',
       'pages.docs.lead',
       'pages.docs.sections.install.steps.*',
       'pages.docs.sections.install.notes.*',

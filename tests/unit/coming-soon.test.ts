@@ -251,6 +251,12 @@ describe('what the released app does not have', () => {
       );
   });
 
+  it('keeps the claims of two sentences that would pass with their other claim alone', () => {
+    const keysOf = (id: string) => claims.find((claim) => claim.id === id)!.keys;
+    expect(keysOf('files-full-disk-access')).toContain('pages.download.accessLater');
+    expect(keysOf('local-follow-up-memory')).toContain('pages.home.how.steps.2');
+  });
+
   it('is marked in the menu of phones too, which has names only', async () => {
     for (const locale of locales) {
       const marked = all(await shell(locale))
