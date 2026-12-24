@@ -18,8 +18,7 @@ export type Sides = {
 /** The addresses behind the other app's answers, numbered as the reader meets them: cards, then table. */
 export function sourcesOf(rows: readonly CompareRow[]) {
   const sources: { url: string; checkedOn: string }[] = [];
-  for (const { other } of rows) {
-    const { sourceUrl: url, checkedOn } = other;
+  for (const { url, checkedOn } of rows.flatMap(({ other }) => other.sources)) {
     const source = sources.find((candidate) => candidate.url === url);
     if (!source) sources.push({ url, checkedOn });
     // The oldest reading of a page is the one the reader can rely on.
@@ -46,6 +45,19 @@ function Sign({ locale, side, claim }: { locale: Locale; side: Side; claim?: str
   );
 }
 
+/** The numbers of the sources behind one answer. */
+function Refs({
+  sources,
+  numberOf,
+  label,
+}: {
+  sources: CompareRow['other']['sources'];
+  numberOf: Sides['numberOf'];
+  label: string;
+}) {
+  return sources.map(({ url }) => <SourceRef key={url} number={numberOf(url)} label={label} />);
+}
+
 /** The biggest differences, one card each, both answers side by side. */
 export function CompareCards({
   rows,
@@ -63,18 +75,19 @@ export function CompareCards({
           <h3 id={`card-${id}`}>{label[locale]}</h3>
           <ul aria-labelledby={`card-${id}`}>
             {[
-              { who: 'lintel', name: us, side: lintel, claim: lintel.claim },
-              { who: 'other', name: them, side: other, claim: undefined },
-            ].map(({ who, name, side, claim }) => (
+              { who: 'lintel', name: us, side: lintel, claim: lintel.claim, sources: undefined },
+              { who: 'other', name: them, side: other, claim: undefined, sources: other.sources },
+            ].map(({ who, name, side, claim, sources }) => (
               <li key={who} data-who={who} data-mark={side.mark}>
-                <span className="vs-name">
-                  {name}
-                  {who === 'other' ? (
-                    <SourceRef number={numberOf(other.sourceUrl)} label={sourceLabel} />
-                  ) : null}
-                </span>
+                <span className="vs-name">{name}</span>
                 <Sign locale={locale} side={side} claim={claim} />
                 {side.note ? <span className="vs-note">{side.note[locale]}</span> : null}
+                {/* Last, so a screen reader hears the answer first; the sheet puts it beside the name. */}
+                {sources ? (
+                  <span className="vs-refs">
+                    <Refs sources={sources} numberOf={numberOf} label={sourceLabel} />
+                  </span>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -152,13 +165,15 @@ export function CompareTable({
                     <span className="vs-line">
                       <Sign locale={locale} side={other} />
                       {other.note ? null : (
-                        <SourceRef number={numberOf(other.sourceUrl)} label={sourceLabel} />
+                        <span className="vs-hang">
+                          <Refs sources={other.sources} numberOf={numberOf} label={sourceLabel} />
+                        </span>
                       )}
                     </span>
                     {other.note ? (
                       <span className="vs-note">
                         {other.note[locale]}
-                        <SourceRef number={numberOf(other.sourceUrl)} label={sourceLabel} />
+                        <Refs sources={other.sources} numberOf={numberOf} label={sourceLabel} />
                       </span>
                     ) : null}
                   </span>

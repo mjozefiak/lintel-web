@@ -9,7 +9,6 @@ import {
 } from '../content/catalog.ts';
 import { launchBlockers, productClaims } from '../content/claims.ts';
 import { matrixReviews } from '../content/compare-matrix.ts';
-import { competitorReviews } from '../content/competitors.ts';
 import { en, catalogBadges as enBadges } from '../content/en.ts';
 import { facts, findRouteFact, routeFacts } from '../content/facts.ts';
 import { pages } from '../content/pages.ts';
@@ -101,7 +100,7 @@ export function launchIssues({
   return issues;
 }
 
-const reviewed = [...facts, ...routeFacts, ...competitorReviews(), ...matrixReviews()];
+const reviewed = [...facts, ...routeFacts, ...matrixReviews()];
 
 export function overdueFacts(today, numbers = reviewed) {
   return numbers.filter((fact) => fact.reviewOn && fact.reviewOn < today);

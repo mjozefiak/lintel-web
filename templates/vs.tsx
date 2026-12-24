@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Fragment } from 'react';
 import '@/styles/base.css';
 import '@/styles/shell.css';
 import '@/styles/hum.css';
@@ -18,19 +19,17 @@ import { GroupedRows } from '@/components/ui/GroupedRows';
 import { ReleaseLine } from '@/components/ui/ReleaseLine';
 import { SectionHead } from '@/components/ui/SectionHead';
 import { withSoon } from '@/components/ui/Soon';
-import { comparisonFor } from '@/content/compare-matrix';
+import { checkedSince, comparisonFor } from '@/content/compare-matrix';
 import { competitorName, type CompetitorId } from '@/content/competitors';
 import { answersFor, compareCopy, sharedCopy, vsCopy } from '@/content/copy';
 import { pageById, pagesOf, type PageId } from '@/content/pages';
 import { getMessages, type Locale } from '@/lib/i18n';
 import { comparisonGraph } from '@/lib/jsonld';
 import { getRelease, megabytes } from '@/lib/release';
+import { relatedTo } from '@/lib/related';
 import { pageMetadata, pathFor } from '@/lib/seo';
 import { siteUrl } from '@/lib/site';
 import { getClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
-
-/** How many other comparisons a page links to (spec: three to five). */
-const relatedLimit = 5;
 
 type Props = { params: Promise<{ leaf: string }> };
 
@@ -89,11 +88,11 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
   // Throws, so the build fails, without the cards, and without a row where the other app is stronger.
   if (!highlights.length)
     throw new Error(`content/compare-matrix.ts has no cards for ${competitor}`);
+  // Every group with a row where the other app has what Lintel lacks: what the line under the cards names.
   const behind = groups.filter(({ rows }) =>
     rows.some(({ lintel, other }) => lintel.mark === 'no' && other.mark === 'yes'),
   );
-  const stronger = behind.find(({ id }) => id === 'devices') ?? behind[0];
-  if (!stronger)
+  if (!behind.length)
     throw new Error(`content/compare-matrix.ts has no row where ${name} has what Lintel lacks`);
   const sources = sourcesOf([...highlights, ...groups.flatMap(({ rows }) => rows)]);
   const sides: Sides = {
@@ -103,13 +102,13 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
     sourceLabel: words.table.source,
     numberOf: (url) => sources.findIndex((source) => source.url === url) + 1,
   };
-  const oldest = sources.map(({ checkedOn }) => checkedOn).sort()[0]!;
   const answers = answersFor(locale, copy.faq);
   const [release, verification] = await Promise.all([getRelease(), getClaimEvidence()]);
   const label = (id: PageId) => pageById(id).label[locale];
-  const related = comparisons()
-    .filter(({ id }) => id !== page && pageById(id).published)
-    .slice(0, relatedLimit);
+  const related = relatedTo(
+    comparisons().map(({ id }) => id),
+    page,
+  );
   const download = <DownloadButton href={release.dmgUrl} label={shared.download} />;
   const date = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pl-PL', {
     dateStyle: 'long',
@@ -144,7 +143,13 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
             <CompareCards {...sides} rows={highlights} labelledBy="h-cards" />
             {/* What Lintel lacks, said right under what speaks for it. */}
             <p className="vs-but">
-              {copy.strongerLead} <a href={`#group-${stronger.id}`}>{stronger.title[locale]}</a>
+              {copy.strongerLead}
+              {behind.map(({ id, title }, i) => (
+                <Fragment key={id}>
+                  {i ? ' · ' : ' '}
+                  <a href={`#group-${id}`}>{title[locale]}</a>
+                </Fragment>
+              ))}
             </p>
           </div>
         </section>
@@ -161,7 +166,7 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
                 describedBy="vs-checked"
               />
               <p className="vs-checked" id="vs-checked">
-                {copy.caption.replace('{date}', factDay(locale, oldest))}
+                {copy.caption.replace('{date}', factDay(locale, checkedSince(sources)))}
               </p>
             </div>
           </div>
@@ -173,7 +178,11 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
             <div className="vs-choose">
               {[
                 { id: 'us', title: copy.choose.usTitle, items: copy.choose.us },
-                { id: 'them', title: copy.choose.themTitle, items: copy.choose.them },
+                {
+                  id: 'them',
+                  title: copy.choose.themTitle,
+                  items: copy.choose.them.map(({ text }) => text),
+                },
               ].map(({ id, title, items }) => (
                 <div key={id}>
                   <h3 id={`h-choose-${id}`}>{title}</h3>
@@ -219,7 +228,7 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
               <SectionHead id="h-related" title={words.related} />
               <GroupedRows
                 labelledBy="h-related"
-                rows={related.map(({ id }) => ({ title: label(id), href: pathFor(locale, id) }))}
+                rows={related.map((id) => ({ title: label(id), href: pathFor(locale, id) }))}
               />
             </div>
           </section>

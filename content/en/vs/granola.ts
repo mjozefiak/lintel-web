@@ -13,7 +13,10 @@ export const vsGranola: VsCopy = {
   choose: {
     title: 'Which app to choose',
     themTitle: 'Choose Granola if',
-    them: ['You also work on Windows or a phone.', 'Your team keeps notes in shared folders.'],
+    them: [
+      { text: 'You also work on Windows or a phone.', rows: ['windows', 'phone'] },
+      { text: 'Your team keeps notes in shared folders.', rows: ['team'] },
+    ],
     usTitle: 'Choose Lintel if',
     us: [
       'You want notes made on your Mac by default.',
@@ -23,5 +26,5 @@ export const vsGranola: VsCopy = {
       'Your meetings are in Polish.',
     ],
   },
-  faq: ['free', 'compare-bot', 'models-cloud', 'mac'],
+  faq: ['free', 'compare-bot', 'models-cloud', 'mac', 'faq-macos'],
 };

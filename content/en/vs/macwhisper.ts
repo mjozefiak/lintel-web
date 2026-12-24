@@ -14,9 +14,9 @@ export const vsMacWhisper: VsCopy = {
     title: 'Which app to choose',
     themTitle: 'Choose MacWhisper if',
     them: [
-      'You transcribe existing audio files.',
-      'You have an Intel Mac.',
-      'You need an iPhone version too.',
+      { text: 'You transcribe existing audio files.', rows: ['files'] },
+      { text: 'You have an Intel Mac.', rows: ['intel'] },
+      { text: 'You need an iPhone version too.', rows: ['phone'] },
     ],
     usTitle: 'Choose Lintel if',
     us: [
@@ -26,5 +26,5 @@ export const vsMacWhisper: VsCopy = {
       'You care about open source.',
     ],
   },
-  faq: ['free', 'models-cloud', 'clipboard-history-encrypted', 'mac'],
+  faq: ['free', 'models-cloud', 'clipboard-history-encrypted', 'mac', 'faq-macos'],
 };

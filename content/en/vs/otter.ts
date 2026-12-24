@@ -13,7 +13,10 @@ export const vsOtter: VsCopy = {
   choose: {
     title: 'Which app to choose',
     themTitle: 'Choose Otter if',
-    them: ['You also work on Windows or a phone.', 'Your team shares notes in common channels.'],
+    them: [
+      { text: 'You also work on Windows or a phone.', rows: ['windows', 'phone'] },
+      { text: 'Your team shares notes in common channels.', rows: ['teamwork'] },
+    ],
     usTitle: 'Choose Lintel if',
     us: [
       'You want meeting audio kept out of the cloud.',
@@ -23,5 +26,5 @@ export const vsOtter: VsCopy = {
       'You want dictation and a launcher too.',
     ],
   },
-  faq: ['free', 'faq-retention', 'models-cloud', 'mac'],
+  faq: ['free', 'faq-retention', 'models-cloud', 'mac', 'faq-macos'],
 };

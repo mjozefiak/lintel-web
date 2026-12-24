@@ -14,8 +14,8 @@ export const vsGranola: VsCopy = {
     title: 'Którą aplikację wybrać',
     themTitle: 'Wybierz Granolę, jeśli',
     them: [
-      'Pracujesz też w Windows albo na telefonie.',
-      'Twój zespół trzyma notatki we wspólnych folderach.',
+      { text: 'Pracujesz też w Windows albo na telefonie.', rows: ['windows', 'phone'] },
+      { text: 'Twój zespół trzyma notatki we wspólnych folderach.', rows: ['team'] },
     ],
     usTitle: 'Wybierz Lintela, jeśli',
     us: [
@@ -26,5 +26,5 @@ export const vsGranola: VsCopy = {
       'Twoje spotkania są po polsku.',
     ],
   },
-  faq: ['free', 'compare-bot', 'models-cloud', 'mac'],
+  faq: ['free', 'compare-bot', 'models-cloud', 'mac', 'faq-macos'],
 };

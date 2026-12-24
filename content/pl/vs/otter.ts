@@ -14,8 +14,8 @@ export const vsOtter: VsCopy = {
     title: 'Którą aplikację wybrać',
     themTitle: 'Wybierz Ottera, jeśli',
     them: [
-      'Pracujesz też w Windows albo na telefonie.',
-      'Twój zespół dzieli się notatkami we wspólnych kanałach.',
+      { text: 'Pracujesz też w Windows albo na telefonie.', rows: ['windows', 'phone'] },
+      { text: 'Twój zespół dzieli się notatkami we wspólnych kanałach.', rows: ['teamwork'] },
     ],
     usTitle: 'Wybierz Lintela, jeśli',
     us: [
@@ -26,5 +26,5 @@ export const vsOtter: VsCopy = {
       'Przyda Ci się też dyktowanie i launcher.',
     ],
   },
-  faq: ['free', 'faq-retention', 'models-cloud', 'mac'],
+  faq: ['free', 'faq-retention', 'models-cloud', 'mac', 'faq-macos'],
 };

@@ -7,7 +7,7 @@ export const vsHub: HubCopy = {
       'Lintel side by side with other apps, with the source and check date of each fact.',
   },
   title: 'Compare Lintel',
-  answer: 'Side by side with the apps people ask about, with the date each fact was checked.',
+  answer: 'Side by side with other apps, with the date each fact was checked.',
   method: {
     title: 'How we check the facts',
     points: [

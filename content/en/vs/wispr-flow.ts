@@ -9,14 +9,14 @@ export const vsWisprFlow: VsCopy = {
   title: 'Lintel vs Wispr Flow',
   answer: 'Lintel turns speech into text on your Mac, not in the cloud.',
   caption: 'Each fact about Wispr Flow has a numbered source. Checked {date}.',
-  strongerLead: 'Lintel has no Windows, Linux or phone version.',
+  strongerLead: 'Lintel has no Windows, Linux, phone or Intel Mac version.',
   choose: {
     title: 'Which app to choose',
     themTitle: 'Choose Wispr Flow if',
     them: [
-      'You also work on Windows, Linux or a phone.',
-      'You need over 100 dictation languages.',
-      'Your team wants a shared dictionary.',
+      { text: 'You also work on Windows, Linux or a phone.', rows: ['windows', 'linux', 'phone'] },
+      { text: 'You need over 100 dictation languages.', rows: ['dictation-languages'] },
+      { text: 'Your team wants a shared dictionary.', rows: ['teamwork'] },
     ],
     usTitle: 'Choose Lintel if',
     us: [
@@ -27,5 +27,5 @@ export const vsWisprFlow: VsCopy = {
       'You want a launcher and clipboard history too.',
     ],
   },
-  faq: ['compare-dictation-cloud', 'free', 'models-cloud', 'mac'],
+  faq: ['compare-dictation-cloud', 'free', 'models-cloud', 'mac', 'faq-macos'],
 };

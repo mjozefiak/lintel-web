@@ -14,17 +14,18 @@ export const vsRaycast: VsCopy = {
     title: 'Którą aplikację wybrać',
     themTitle: 'Wybierz Raycasta, jeśli',
     them: [
-      'Potrzebujesz rozszerzeń do launchera.',
-      'Pracujesz też w Windows.',
-      'Twój zespół chce wspólnych poleceń.',
+      { text: 'Potrzebujesz rozszerzeń do launchera.', rows: ['extensions'] },
+      { text: 'Chcesz rozwijać snippety.', rows: ['snippets'] },
+      { text: 'Pracujesz też w Windows.', rows: ['windows'] },
+      { text: 'Twój zespół chce wspólnych poleceń.', rows: ['teamwork'] },
     ],
     usTitle: 'Wybierz Lintela, jeśli',
     us: [
-      'Chcesz notatek ze spotkań.',
+      'Chcesz notatek ze spotkań bez osobnej aplikacji.',
       'Wolisz dyktować bez wysyłania dźwięku do chmury.',
       'Szukasz darmowego dyktowania.',
       'Cenisz otwarty kod.',
     ],
   },
-  faq: ['compare-dictation-cloud', 'free', 'clipboard-history-encrypted', 'mac'],
+  faq: ['compare-dictation-cloud', 'free', 'clipboard-history-encrypted', 'mac', 'faq-macos'],
 };

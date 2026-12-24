@@ -135,7 +135,8 @@ export type VsCopy = {
   choose: {
     title: string;
     themTitle: string;
-    them: readonly string[];
+    /** Each point stands on rows of the page's own table or cards (`rows`, ids of `compare-matrix.ts`). */
+    them: readonly { text: string; rows: readonly string[] }[];
     usTitle: string;
     us: readonly string[];
   };

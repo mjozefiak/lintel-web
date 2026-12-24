@@ -14,9 +14,11 @@ export const vsSuperwhisper: VsCopy = {
     title: 'Którą aplikację wybrać',
     themTitle: 'Wybierz Superwhispera, jeśli',
     them: [
-      'Pracujesz też w Windows albo na telefonie.',
-      'Chcesz wybierać spośród wielu modeli mowy.',
-      'Potrzebujesz własnych trybów dyktowania.',
+      { text: 'Pracujesz też w Windows albo na telefonie.', rows: ['windows', 'phone'] },
+      { text: 'Masz Maca z Intelem.', rows: ['intel'] },
+      { text: 'Transkrybujesz gotowe pliki audio.', rows: ['files'] },
+      { text: 'Chcesz wybierać spośród wielu modeli mowy.', rows: ['speech-models'] },
+      { text: 'Potrzebujesz własnych trybów dyktowania.', rows: ['modes'] },
     ],
     usTitle: 'Wybierz Lintela, jeśli',
     us: [
@@ -26,5 +28,5 @@ export const vsSuperwhisper: VsCopy = {
       'Przyda Ci się też launcher i historia schowka.',
     ],
   },
-  faq: ['free', 'models-cloud', 'faq-retention', 'faq-platforms'],
+  faq: ['free', 'models-cloud', 'faq-retention', 'faq-platforms', 'faq-macos'],
 };

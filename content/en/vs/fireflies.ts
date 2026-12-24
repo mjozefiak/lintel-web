@@ -9,14 +9,14 @@ export const vsFireflies: VsCopy = {
   title: 'Lintel vs Fireflies',
   answer: 'With Lintel, meetings stay on your Mac by default. Dictation is local too.',
   caption: 'Each fact about Fireflies has a numbered source. Checked {date}.',
-  strongerLead: 'Lintel has no Windows or phone version, and no team features.',
+  strongerLead: 'Lintel has no Windows, phone or Intel Mac version, and no team features.',
   choose: {
     title: 'Which app to choose',
     themTitle: 'Choose Fireflies if',
     them: [
-      'You also work on Windows or a phone.',
-      'You want meeting notes sent to your CRM.',
-      'Your team needs shared meeting channels.',
+      { text: 'You also work on Windows or a phone.', rows: ['windows', 'phone'] },
+      { text: 'You want meeting notes sent to your CRM.', rows: ['crm'] },
+      { text: 'Your team needs shared meeting channels.', rows: ['teamwork'] },
     ],
     usTitle: 'Choose Lintel if',
     us: [
@@ -27,5 +27,5 @@ export const vsFireflies: VsCopy = {
       'You want a launcher and clipboard history too.',
     ],
   },
-  faq: ['compare-dictation-cloud', 'free', 'compare-bot', 'mac'],
+  faq: ['compare-dictation-cloud', 'free', 'compare-bot', 'mac', 'faq-macos'],
 };

@@ -9,14 +9,15 @@ export const vsAquaVoice: VsCopy = {
   title: 'Lintel vs Aqua Voice',
   answer: 'With Lintel, recordings and notes stay on your Mac by default.',
   caption: 'Each fact about Aqua Voice has a numbered source. Checked {date}.',
-  strongerLead: 'Lintel has no Windows, iPhone or Android version.',
+  strongerLead: 'Lintel has no Windows or phone version and does not run on Intel Macs.',
   choose: {
     title: 'Which app to choose',
     themTitle: 'Choose Aqua Voice if',
     them: [
-      'You also work on Windows or a phone.',
-      'You need 50 dictation languages.',
-      'Your team wants shared dictionaries.',
+      { text: 'You also work on Windows or a phone.', rows: ['windows', 'phone'] },
+      { text: 'You have an Intel Mac.', rows: ['intel'] },
+      { text: 'You transcribe existing audio files.', rows: ['files'] },
+      { text: 'Your team wants shared dictionaries.', rows: ['teamwork'] },
     ],
     usTitle: 'Choose Lintel if',
     us: [
@@ -27,5 +28,5 @@ export const vsAquaVoice: VsCopy = {
       'You want a launcher and clipboard history too.',
     ],
   },
-  faq: ['compare-notes-where', 'download-account', 'compare-bot', 'mac'],
+  faq: ['compare-notes-where', 'download-account', 'compare-bot', 'mac', 'faq-macos'],
 };

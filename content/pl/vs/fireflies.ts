@@ -9,14 +9,15 @@ export const vsFireflies: VsCopy = {
   title: 'Lintel vs Fireflies',
   answer: 'Z Lintelem spotkania domyślnie zostają na Macu. Dyktujesz też lokalnie.',
   caption: 'Przy każdym fakcie o Fireflies jest numer źródła. Sprawdzone {date}.',
-  strongerLead: 'Lintel nie ma wersji na Windows, na telefon ani dla zespołów.',
+  strongerLead:
+    'Lintel nie ma wersji na Windows, telefon ani Maca z Intelem, ani funkcji dla zespołów.',
   choose: {
     title: 'Którą aplikację wybrać',
     themTitle: 'Wybierz Fireflies, jeśli',
     them: [
-      'Pracujesz też w Windows albo na telefonie.',
-      'Notatki ze spotkań mają trafiać do CRM.',
-      'Twój zespół potrzebuje wspólnych kanałów ze spotkaniami.',
+      { text: 'Pracujesz też w Windows albo na telefonie.', rows: ['windows', 'phone'] },
+      { text: 'Notatki ze spotkań mają trafiać do CRM.', rows: ['crm'] },
+      { text: 'Twój zespół potrzebuje wspólnych kanałów ze spotkaniami.', rows: ['teamwork'] },
     ],
     usTitle: 'Wybierz Lintela, jeśli',
     us: [
@@ -27,5 +28,5 @@ export const vsFireflies: VsCopy = {
       'Przyda Ci się też launcher i historia schowka.',
     ],
   },
-  faq: ['compare-dictation-cloud', 'free', 'compare-bot', 'mac'],
+  faq: ['compare-dictation-cloud', 'free', 'compare-bot', 'mac', 'faq-macos'],
 };

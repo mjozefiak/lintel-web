@@ -14,9 +14,12 @@ export const vsCircleback: VsCopy = {
     title: 'Which app to choose',
     themTitle: 'Choose Circleback if',
     them: [
-      'You work on Windows, a phone or an Intel Mac.',
-      'You want slides shared on screen in your notes.',
-      'You need automations that send notes to other tools.',
+      {
+        text: 'You work on Windows, a phone or an Intel Mac.',
+        rows: ['windows', 'phone', 'intel'],
+      },
+      { text: 'You want slides shared on screen in your notes.', rows: ['slides'] },
+      { text: 'You need automations that send notes to other tools.', rows: ['automations'] },
     ],
     usTitle: 'Choose Lintel if',
     us: [
@@ -27,5 +30,5 @@ export const vsCircleback: VsCopy = {
       'You want a launcher and clipboard history at hand.',
     ],
   },
-  faq: ['faq-retention', 'models-cloud', 'compare-bot', 'faq-platforms'],
+  faq: ['faq-retention', 'models-cloud', 'compare-bot', 'faq-platforms', 'faq-macos'],
 };

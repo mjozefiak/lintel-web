@@ -14,9 +14,11 @@ export const vsSuperwhisper: VsCopy = {
     title: 'Which app to choose',
     themTitle: 'Choose Superwhisper if',
     them: [
-      'You also work on Windows or a phone.',
-      'You want many speech models to choose from.',
-      'You need custom dictation modes.',
+      { text: 'You also work on Windows or a phone.', rows: ['windows', 'phone'] },
+      { text: 'You have an Intel Mac.', rows: ['intel'] },
+      { text: 'You transcribe existing audio files.', rows: ['files'] },
+      { text: 'You want many speech models to choose from.', rows: ['speech-models'] },
+      { text: 'You need custom dictation modes.', rows: ['modes'] },
     ],
     usTitle: 'Choose Lintel if',
     us: [
@@ -26,5 +28,5 @@ export const vsSuperwhisper: VsCopy = {
       'You want a launcher and clipboard history too.',
     ],
   },
-  faq: ['free', 'models-cloud', 'faq-retention', 'faq-platforms'],
+  faq: ['free', 'models-cloud', 'faq-retention', 'faq-platforms', 'faq-macos'],
 };

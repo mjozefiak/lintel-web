@@ -1,11 +1,17 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
-import { comparisonFor, markWords, type CompareRow } from '../../content/compare-matrix';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import {
+  checkedSince,
+  comparisonFor,
+  markWords,
+  type CompareRow,
+} from '../../content/compare-matrix';
 import { competitorForms, competitorName, type CompetitorId } from '../../content/competitors';
 import { compareCopy, hubCopy, vsCopy } from '../../content/copy';
 import { shellText } from '../../content/nav';
 import { publishedPages, type PageId } from '../../content/pages';
 import { locales, type Locale } from '../../lib/i18n';
+import { relatedTo } from '../../lib/related';
 import { pathFor } from '../../lib/seo';
 import { testOwnPage } from '../support/own-page';
 
@@ -49,15 +55,33 @@ function testCorner(path: string) {
   });
 }
 
-/** The source that a number in the text leads to: its address and its day. */
-const sourceOf = async (page: Page, ref: string) => {
-  const item = page.locator(`.fact-sources li${ref}`);
-  await expect(item).toHaveCount(1);
-  return {
-    url: await item.locator('a').getAttribute('href'),
-    day: await item.locator('time').getAttribute('datetime'),
-  };
+/** The sources that the numbers of an answer lead to: their addresses and their days. */
+const sourcesBehind = async (page: Page, answer: Locator) => {
+  const found: { url: string | null; checkedOn: string | null }[] = [];
+  for (const ref of await answer.locator('a.fact-ref').all()) {
+    const item = page.locator(`.fact-sources li${await ref.getAttribute('href')}`);
+    await expect(item).toHaveCount(1);
+    found.push({
+      url: await item.locator('a').getAttribute('href'),
+      checkedOn: await item.locator('time').getAttribute('datetime'),
+    });
+  }
+  return found;
 };
+
+/** The day under the table, as the page writes it: that of the oldest reading among its sources. */
+const oldestReading = (locale: Locale, rows: readonly CompareRow[]) =>
+  new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pl-PL', {
+    dateStyle: 'long',
+    timeZone: 'UTC',
+  }).format(new Date(checkedSince(rows.flatMap(({ other }) => other.sources))));
+
+/** The other comparisons a page links to. */
+const relatedOf = (locale: Locale, id: PageId) =>
+  relatedTo(
+    comparisons.map((page) => page.id),
+    id,
+  ).map((other) => pathFor(locale, other));
 
 /** What one answer shows: its sign, its note, and the word a screen reader gets. */
 function answerText(locale: Locale, side: CompareRow['lintel']) {
@@ -81,7 +105,6 @@ const clipped = (page: Page) =>
       .map((node) => `${node.tagName}.${node.className} ${node.textContent?.slice(0, 40)}`),
   );
 
-/** The words "partly" that take more than one line. */
 /** Words that stand on two lines inside the elements of a selector. A line may end after a hyphen. */
 const brokenWords = (page: Page, selector: string) =>
   page.evaluate((selector) => {
@@ -202,6 +225,13 @@ function fullTests(locale: Locale, id: PageId) {
           await expect(half.locator('.sr, .soon, .vs-word'), row.id).toHaveText(word);
           if (note) await expect(half.locator('.vs-note'), row.id).toHaveText(note);
         }
+        // A screen reader hears the name and the answer before the number of the source.
+        const [name, ref] = [sides.nth(1).locator('.vs-name'), sides.nth(1).locator('.vs-refs')];
+        await expect(sides.nth(1).locator(':scope > *').last()).toHaveClass('vs-refs');
+        // And the eye finds the number beside the name.
+        const [at, beside] = [(await ref.locator('a').boundingBox())!, (await name.boundingBox())!];
+        expect(at.x, row.id).toBeGreaterThanOrEqual(beside.x + beside.width - 2);
+        expect(Math.abs(at.y - beside.y), row.id).toBeLessThan(beside.height);
       }
     });
 
@@ -236,11 +266,15 @@ function fullTests(locale: Locale, id: PageId) {
       await page.goto(path);
       const line = page.locator('section[data-section="cards"] .vs-but');
       await expect(line).toContainText(copy.strongerLead);
-      const devices = groups.find(({ id }) => id === 'devices')!;
-      const link = line.getByRole('link', { name: devices.title[locale] });
-      await expect(link).toHaveAttribute('href', '#group-devices');
-      await link.click();
-      const group = page.locator('#group-devices');
+      // A link to every group with such a row, so nothing the line names is out of reach.
+      const behind = groups.filter(({ rows }) =>
+        rows.some(({ lintel, other }) => lintel.mark === 'no' && other.mark === 'yes'),
+      );
+      await expect(line.getByRole('link')).toHaveText(behind.map(({ title }) => title[locale]));
+      for (const [i, { id }] of behind.entries())
+        await expect(line.getByRole('link').nth(i)).toHaveAttribute('href', `#group-${id}`);
+      await line.getByRole('link').last().click();
+      const group = page.locator(`#group-${behind.at(-1)!.id}`);
       await expect(group).toBeInViewport();
       // Below the column heads, not under them.
       const head = page.locator('.vs-table thead th').first();
@@ -260,18 +294,17 @@ function fullTests(locale: Locale, id: PageId) {
         const at = highlights.includes(row)
           ? page.locator(`.vs-card[data-row="${row.id}"] li[data-who="other"]`)
           : page.locator(`tr[data-row="${row.id}"] td[data-who="other"]`);
-        const ref = await at.locator('a.fact-ref').getAttribute('href');
-        expect(await sourceOf(page, ref!), row.id).toEqual({
-          url: row.other.sourceUrl,
-          day: row.other.checkedOn,
-        });
+        expect(await sourcesBehind(page, at), row.id).toEqual(row.other.sources);
       }
+      await expect(page.locator('#vs-checked')).toContainText(oldestReading(locale, allRows));
       // Numbered as the reader meets them, and every entry is used.
       const used = await page.$$eval('main a.fact-ref', (links) =>
         links.map((link) => Number(link.getAttribute('href')!.replace('#source-', ''))),
       );
       expect([...new Set(used)]).toEqual(
-        [...new Set(allRows.map(({ other }) => other.sourceUrl))].map((_, i) => i + 1),
+        [...new Set(allRows.flatMap(({ other }) => other.sources.map(({ url }) => url)))].map(
+          (_, i) => i + 1,
+        ),
       );
       await expect(page.locator('.fact-sources li')).toHaveCount(new Set(used).size);
     });
@@ -463,12 +496,13 @@ function shortTests(locale: Locale, id: PageId) {
         await expect(at.locator('.sr, .soon, .vs-word'), row.id).toHaveText(
           answerText(locale, row.other).word,
         );
-        const ref = await at.locator('a.fact-ref').getAttribute('href');
-        expect(await sourceOf(page, ref!), row.id).toEqual({
-          url: row.other.sourceUrl,
-          day: row.other.checkedOn,
-        });
+        expect(await sourcesBehind(page, at), row.id).toEqual(row.other.sources);
       }
+      await expect(page.locator('#vs-checked')).toContainText(oldestReading(locale, allRows));
+      const related = page.locator('section[data-section="related"] a.row');
+      expect(
+        await related.evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+      ).toEqual(relatedOf(locale, id));
     });
 
     test('shows the cards in the first screen and fits every width', async ({ page }) => {

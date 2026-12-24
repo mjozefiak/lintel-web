@@ -4,7 +4,7 @@ export const vsAppleDictation: VsCopy = {
   meta: {
     title: 'Lintel vs dyktowanie w macOS: porównanie',
     description:
-      'Lintel i dyktowanie w macOS obok siebie: polski, przetwarzanie i notatki ze spotkań. Ze źródłami i datami.',
+      'Lintel i dyktowanie w macOS obok siebie: polski, przetwarzanie i otwarty kod. Ze źródłami i datami.',
   },
   title: 'Lintel vs dyktowanie w macOS',
   answer: 'Lintel zamienia polską mowę na tekst na Twoim Macu.',
@@ -13,7 +13,10 @@ export const vsAppleDictation: VsCopy = {
   choose: {
     title: 'Którą aplikację wybrać',
     themTitle: 'Wybierz dyktowanie w macOS, jeśli',
-    them: ['Wolisz to, co jest wbudowane w macOS.', 'Dyktujesz też na iPhonie.'],
+    them: [
+      { text: 'Wolisz to, co jest wbudowane w macOS i darmowe.', rows: ['built-in', 'free'] },
+      { text: 'Dyktujesz też na iPhonie.', rows: ['phone'] },
+    ],
     usTitle: 'Wybierz Lintela, jeśli',
     us: [
       'Dyktujesz po polsku i dźwięk ma zostać na Macu.',

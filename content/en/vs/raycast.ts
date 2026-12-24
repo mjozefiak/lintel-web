@@ -14,17 +14,18 @@ export const vsRaycast: VsCopy = {
     title: 'Which app to choose',
     themTitle: 'Choose Raycast if',
     them: [
-      'You need launcher extensions.',
-      'You also work on Windows.',
-      'Your team wants shared commands.',
+      { text: 'You need launcher extensions.', rows: ['extensions'] },
+      { text: 'You want snippets.', rows: ['snippets'] },
+      { text: 'You also work on Windows.', rows: ['windows'] },
+      { text: 'Your team wants shared commands.', rows: ['teamwork'] },
     ],
     usTitle: 'Choose Lintel if',
     us: [
-      'You want meeting notes.',
+      'You want meeting notes without a second app.',
       'You want to dictate without sending audio to the cloud.',
       'You want free dictation.',
       'You care about open source.',
     ],
   },
-  faq: ['compare-dictation-cloud', 'free', 'clipboard-history-encrypted', 'mac'],
+  faq: ['compare-dictation-cloud', 'free', 'clipboard-history-encrypted', 'mac', 'faq-macos'],
 };

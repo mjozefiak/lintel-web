@@ -9,14 +9,15 @@ export const vsAquaVoice: VsCopy = {
   title: 'Lintel vs Aqua Voice',
   answer: 'Z Lintelem nagrania i notatki domyślnie nie opuszczają Twojego Maca.',
   caption: 'Przy każdym fakcie o Aqua Voice jest numer źródła. Sprawdzone {date}.',
-  strongerLead: 'Lintel nie ma wersji na Windows, iPhone’a ani Androida.',
+  strongerLead: 'Lintel nie ma wersji na Windows ani telefony i nie działa na Macach z Intelem.',
   choose: {
     title: 'Którą aplikację wybrać',
     themTitle: 'Wybierz Aqua Voice, jeśli',
     them: [
-      'Pracujesz też w Windows albo na telefonie.',
-      'Potrzebujesz 50 języków dyktowania.',
-      'Twój zespół chce wspólnych słowników.',
+      { text: 'Pracujesz też w Windows albo na telefonie.', rows: ['windows', 'phone'] },
+      { text: 'Masz Maca z Intelem.', rows: ['intel'] },
+      { text: 'Transkrybujesz gotowe pliki audio.', rows: ['files'] },
+      { text: 'Twój zespół chce wspólnych słowników.', rows: ['teamwork'] },
     ],
     usTitle: 'Wybierz Lintela, jeśli',
     us: [
@@ -27,5 +28,5 @@ export const vsAquaVoice: VsCopy = {
       'Przyda Ci się też launcher i historia schowka.',
     ],
   },
-  faq: ['compare-notes-where', 'download-account', 'compare-bot', 'mac'],
+  faq: ['compare-notes-where', 'download-account', 'compare-bot', 'mac', 'faq-macos'],
 };

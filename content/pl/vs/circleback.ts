@@ -14,9 +14,15 @@ export const vsCircleback: VsCopy = {
     title: 'Którą aplikację wybrać',
     themTitle: 'Wybierz Circlebacka, jeśli',
     them: [
-      'Pracujesz w Windows, na telefonie albo na Macu z Intelem.',
-      'Chcesz mieć w notatkach slajdy pokazane na ekranie.',
-      'Potrzebujesz automatyzacji, które przekażą notatki do innych narzędzi.',
+      {
+        text: 'Pracujesz w Windows, na telefonie albo na Macu z Intelem.',
+        rows: ['windows', 'phone', 'intel'],
+      },
+      { text: 'Chcesz mieć w notatkach slajdy pokazane na ekranie.', rows: ['slides'] },
+      {
+        text: 'Potrzebujesz automatyzacji, które przekażą notatki do innych narzędzi.',
+        rows: ['automations'],
+      },
     ],
     usTitle: 'Wybierz Lintela, jeśli',
     us: [
@@ -27,5 +33,5 @@ export const vsCircleback: VsCopy = {
       'Chcesz mieć pod ręką launcher i historię schowka.',
     ],
   },
-  faq: ['faq-retention', 'models-cloud', 'compare-bot', 'faq-platforms'],
+  faq: ['faq-retention', 'models-cloud', 'compare-bot', 'faq-platforms', 'faq-macos'],
 };

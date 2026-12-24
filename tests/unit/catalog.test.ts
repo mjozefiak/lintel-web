@@ -458,7 +458,7 @@ it('names no model, vendor or competitor outside the catalogue in the copy of th
   const issues = locales.flatMap((locale) =>
     copy({ pages: pageCopy[locale], answers: answerBlocks[locale] }, locale).flatMap(
       ({ path, value }) =>
-        (/^pages\.vs(?:-[\w-]+)?\./.test(path) ? compared : match)(value).map(
+        (/^pages\.(?:vs(?:-[\w-]+)?|compare)\./.test(path) ? compared : match)(value).map(
           (name) => `${locale} ${path}: ${name}`,
         ),
     ),
