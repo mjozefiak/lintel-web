@@ -938,9 +938,9 @@ figure figcaption {
   .home-actions .btn-secondary {
     display: none;
   }
-  /* At the right of the window: the sign of the demo is at its left. */
+  /* At the right of the window, beside the sign of the demo, which stands over its left. */
   .home-stage > .hum-seat {
-    top: -62px;
+    top: -31px;
     right: var(--spacing-2);
     width: 80px;
     height: 80px;
@@ -951,17 +951,24 @@ figure figcaption {
    has the size of its content, and the content is the same in every state: the story only shows and
    hides it (`data-off`, visibility) and slides it in with transform, so nothing on the page moves and no
    text is ever half transparent. */
-/* The sign lies on the top edge of the window, so it is in the first screen of a phone. */
+/* The sign of the window stands under it, at the end of the row of its buttons, well away from the one
+   over the title. That row keeps a column free for it (`.hero-controls`). */
 .hero-story {
   position: relative;
 }
 .hero-story > .soon {
   position: absolute;
-  z-index: 1;
-  /* High enough to clear a title of two lines, also with wide text spacing. */
-  top: calc(-1 * var(--spacing-4));
-  left: var(--spacing-4);
-  background: var(--surface-card);
+  right: 0;
+  bottom: calc(var(--size-hit-target) / 2);
+  max-width: var(--hero-sign);
+  transform: translateY(50%);
+  text-align: center;
+}
+.hero-story:has(> .soon) {
+  --hero-sign: 11rem;
+}
+.hero-story:has(> .soon) .hero-controls {
+  grid-template-columns: 7.5rem minmax(0, 1fr) var(--hero-sign);
 }
 .hero-demo [data-off] {
   visibility: hidden;
@@ -1268,6 +1275,17 @@ figure figcaption {
 }
 
 @media (max-width: 639px) {
+  /* No room beside the buttons: over the window, apart from it, so it is in the first screen. */
+  .hero-story > .soon {
+    position: static;
+    display: table;
+    max-width: none;
+    margin-bottom: var(--spacing-2);
+    transform: none;
+  }
+  .hero-story:has(> .soon) .hero-controls {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+  }
   .hero-dots {
     display: none;
   }

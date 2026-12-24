@@ -243,9 +243,9 @@
   .home-actions .btn-secondary {
     display: none;
   }
-  /* At the right of the window: the sign of the demo is at its left. */
+  /* At the right of the window, beside the sign of the demo, which stands over its left. */
   .home-stage > .hum-seat {
-    top: -62px;
+    top: -31px;
     right: var(--spacing-2);
     width: 80px;
     height: 80px;
