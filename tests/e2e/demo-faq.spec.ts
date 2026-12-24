@@ -46,7 +46,13 @@ for (const locale of locales) {
         await page.setViewportSize({ width, height: 900 });
         await page.goto(path);
         for (const font of [false, true]) {
-          if (font) await page.addStyleTag({ content: '* { font-family: Verdana !important; }' });
+          // The CSP refuses a <style>, as it should; a constructed sheet is no inline style.
+          if (font)
+            await page.evaluate(() => {
+              const sheet = new CSSStyleSheet();
+              sheet.replaceSync('* { font-family: Verdana !important; }');
+              document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+            });
           const wrong = await page.locator('.faq-groups section').evaluateAll(
             (sections, side) =>
               sections

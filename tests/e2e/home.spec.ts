@@ -267,9 +267,12 @@ for (const locale of locales) {
         await expect(link, block).toHaveAttribute('href', phone ? download : /\.dmg$/);
       }
       if (phone) await expect(page.locator('a[href$=".dmg"]:visible')).toHaveCount(0);
-      // On the Download page a phone can still fetch the file.
+      // On the Download page a phone can still fetch the file; a build that knows no release leads to the list.
       await page.goto(download);
-      await expect(page.locator('#main a.btn[href$=".dmg"]')).toBeVisible();
+      const file = page.locator('#main .feature-actions a.btn');
+      await expect(file).toHaveCount(1);
+      await expect(file).toBeVisible();
+      await expect(file).toHaveAttribute('href', /\.dmg$|\/releases$/);
     });
 
     test('has no Beta label on a download, and no upload counter', async ({ page }) => {
