@@ -1,20 +1,11 @@
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll } from 'vitest';
 import { loadRelease, type ReleaseFetch } from '@/lib/release';
 import { writeSelection } from '../../../scripts/lib/lookup.mjs';
-
-const dirs: string[] = [];
-afterAll(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
-});
+import { tempDir } from './temp';
 
 /** A path for a selection file in a fresh temporary directory, so no test reads another's. */
 export function selectionFile(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'lintel-selection-'));
-  dirs.push(dir);
-  return join(dir, 'selection.json');
+  return join(tempDir('lintel-selection-'), 'selection.json');
 }
 
 type Env = Record<string, string | undefined>;

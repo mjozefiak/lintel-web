@@ -1,11 +1,11 @@
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { catalog, catalogClaim, type CatalogProduct } from '@/content/catalog';
 import { productClaims } from '@/content/claims';
 import { badEvidence, testProof, manualProof, verification } from './evidence-fixture';
+import { tempDir } from './helpers/temp';
 import { loadClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
 import { siteEvidenceReport } from '@/scripts/lib/site-evidence.mjs';
 import { en } from '@/content/en';
@@ -309,7 +309,7 @@ describe('launch gate', () => {
         ],
       });
     async function verificationFor(report: string | undefined, sha = commit) {
-      const root = await mkdtemp(join(tmpdir(), 'lintel-gate-site-'));
+      const root = tempDir('lintel-gate-site-');
       if (report !== undefined) {
         await mkdir(join(root, dirname(siteEvidenceReport)), { recursive: true });
         await writeFile(join(root, siteEvidenceReport), report);

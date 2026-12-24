@@ -1,6 +1,5 @@
-import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import prettier from 'prettier';
 import { expect, it, vi } from 'vitest';
 import { manualTrialEntries, verifyEvidence } from '@/content/evidence';
@@ -21,6 +20,7 @@ import {
   taggedFileVerification,
   verification,
 } from './evidence-fixture';
+import { tempDir } from './helpers/temp';
 
 it.each(badEvidence)('rejects invalid evidence %j', (entry) => {
   expect(verifyEvidence(entry, verification)).not.toBeNull();
@@ -210,7 +210,7 @@ it('adapts published GitHub releases and exact tagged files into evidence, with 
 });
 
 it('uses the same repository for evidence, selection and fallback download links', async () => {
-  const temp = await mkdtemp(join(tmpdir(), 'lintel-claim-repo-'));
+  const temp = tempDir('lintel-claim-repo-');
   for (const override of [
     { GITHUB_REPO: 'example/renamed-app' },
     { RELEASE_REPO: 'example/renamed-app' },
@@ -251,7 +251,7 @@ it('uses the same repository for evidence, selection and fallback download links
 });
 
 it('binds exact site content and rejects a different content fragment', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'lintel-claim-content-'));
+  const root = tempDir('lintel-claim-content-');
   const rootPath = await import('node:fs/promises').then((fs) => fs.realpath(root));
   await writeFile(
     join(rootPath, 'article.md'),
@@ -314,7 +314,7 @@ const sampleReport = (specs: unknown[], commit: string | null = siteCommit) =>
   });
 
 async function verifySiteReport(raw: string | undefined, env: Record<string, string> = {}) {
-  const root = await mkdtemp(join(tmpdir(), 'lintel-site-report-'));
+  const root = tempDir('lintel-site-report-');
   if (raw !== undefined) {
     await mkdir(join(root, dirname(siteEvidenceReport)), { recursive: true });
     await writeFile(join(root, siteEvidenceReport), raw);
