@@ -102,6 +102,10 @@ const fireflies = {
     `${firefliesGuide}/2973706448-learn-about-fireflies-supported-languages`,
     '2026-12-24',
   ),
+  talkLanguages: page(
+    `${firefliesGuide}/8342456615-fireflies-talk-dictation-settings-desktop-and-mobile-guide`,
+    '2026-12-24',
+  ),
   noBot: page(
     `${firefliesGuide}/6666374717-how-to-record-meetings-without-a-bot-on-the-fireflies-desktop-app`,
     '2026-12-24',
@@ -151,6 +155,10 @@ const wispr = {
     '2026-12-24',
   ),
   languages: page(`${wisprDocs}/3512887047-use-notetaker-with-multiple-languages`, '2026-12-24'),
+  accuracy: page(
+    `${wisprDocs}/4048537120-what-to-expect-from-flow-accuracy-and-known-limitations`,
+    '2026-12-24',
+  ),
   freeLimit: page(
     `${wisprDocs}/4760791189-free-tier-weekly-word-cap-and-bonus-words-remove-desktop-trial-experiment`,
     '2026-12-24',
@@ -162,6 +170,7 @@ const superwhisper = {
   safe: page('https://superwhisper.com/is-superwhisper-safe', '2026-12-24'),
   terms: page('https://superwhisper.com/terms', '2026-12-24'),
   plans: page(`${superwhisperDocs}/billing/plans`, '2026-12-24'),
+  voice: page(`${superwhisperDocs}/models/voice`, '2026-12-24'),
   offline: page(`${superwhisperDocs}/meetings/offline`, '2026-12-24'),
   meetings: page(`${superwhisperDocs}/meetings/overview`, '2026-12-24'),
   record: page(`${superwhisperDocs}/meetings/record`, '2026-12-24'),
@@ -422,6 +431,8 @@ export const matrix: readonly MatrixGroup[] = [
           fireflies: cell('yes', fireflies.languages),
           circleback: cell('yes', circleback.languages),
           'wispr-flow': cell('yes', wispr.languages),
+          // Its offline meetings use Cohere Transcribe, which lists Polish.
+          superwhisper: cell('yes', [superwhisper.voice, superwhisper.offline]),
           macwhisper: cell('yes', macwhisper.store),
         },
       },
@@ -555,6 +566,9 @@ export const matrix: readonly MatrixGroup[] = [
         label: t('Polish in dictation', 'Polski w dyktowaniu'),
         lintel: lintel('languages'),
         others: {
+          fireflies: cell('yes', fireflies.talkLanguages),
+          'wispr-flow': cell('yes', wispr.accuracy),
+          superwhisper: cell('yes', superwhisper.voice),
           macwhisper: cell('yes', macwhisper.store),
           'aqua-voice': cell('yes', aqua.summary),
           'apple-dictation': cell(
@@ -755,6 +769,7 @@ export const matrix: readonly MatrixGroup[] = [
           fireflies: cell('yes', fireflies.pricing),
           circleback: cell('yes', circleback.pricing),
           'wispr-flow': cell('yes', wispr.pricing, paidPlans),
+          superwhisper: cell('yes', superwhisper.plans, t('Enterprise plan', 'Plan Enterprise')),
           'aqua-voice': cell('yes', aqua.pricing, t('Business plan', 'Plan Business')),
           raycast: cell('yes', raycast.pricing, t('Team plans', 'Plany dla zespołów')),
         },

@@ -148,6 +148,7 @@ const reviewed: Record<CompetitorId, readonly (readonly string[])[]> = {
     ['crm', 'yes', 'Paid plans'],
     ['automations', 'yes', 'Paid plans'],
     ['dictation', 'yes', 'In the cloud'],
+    ['polish-dictation', 'yes', ''],
     ['files', 'yes', ''],
     ['windows', 'yes', ''],
     ['phone', 'yes', ''],
@@ -190,6 +191,7 @@ const reviewed: Record<CompetitorId, readonly (readonly string[])[]> = {
     ['audio', 'yes', 'After 7–14 days'],
     ['emails', 'yes', ''],
     ['dictation', 'yes', 'In the cloud'],
+    ['polish-dictation', 'yes', ''],
     ['dictation-languages', 'yes', ''],
     ['snippets', 'yes', ''],
     ['windows', 'yes', ''],
@@ -208,9 +210,11 @@ const reviewed: Record<CompetitorId, readonly (readonly string[])[]> = {
     ['storage', 'yes', ''],
     ['account', 'yes', ''],
     ['meeting-notes', 'partly', 'Paid plan after 3,000 words'],
+    ['polish', 'yes', ''],
     ['bot', 'yes', ''],
     ['emails', 'yes', 'Pro plan'],
     ['dictation', 'yes', ''],
+    ['polish-dictation', 'yes', ''],
     ['dictation-languages', 'yes', ''],
     ['speech-models', 'yes', 'Some need Pro'],
     ['modes', 'yes', 'Free: up to 2'],
@@ -220,6 +224,7 @@ const reviewed: Record<CompetitorId, readonly (readonly string[])[]> = {
     ['older-macos', 'yes', 'macOS 14 or later'],
     ['intel', 'yes', ''],
     ['linux', 'yes', ''],
+    ['teamwork', 'yes', 'Enterprise plan'],
   ],
   macwhisper: [
     ['free', 'partly', 'Pro is a one-time fee'],
@@ -319,7 +324,7 @@ const notConfirmed: Record<string, readonly CompetitorId[]> = {
   intel: ['granola', 'otter', 'apple-dictation', 'raycast'],
   team: apps.filter((app) => app !== 'granola'),
   // Granola has its shared folders in the row above.
-  teamwork: ['granola', 'superwhisper', 'macwhisper', 'apple-dictation'],
+  teamwork: ['granola', 'macwhisper', 'apple-dictation'],
   // Rows where Lintel is ahead or equal: a missing cell may hide a draw, so it is listed too. These apps do
   // not have the feature the row is about, or no page of theirs that was read says whether they do.
   notes: ['apple-dictation', 'raycast'],
@@ -327,19 +332,11 @@ const notConfirmed: Record<string, readonly CompetitorId[]> = {
   account: ['macwhisper', 'apple-dictation'],
   open: ['macwhisper'],
   'meeting-notes': ['apple-dictation'],
-  polish: ['superwhisper', 'aqua-voice', 'apple-dictation', 'raycast'],
+  polish: ['aqua-voice', 'apple-dictation', 'raycast'],
   bot: ['apple-dictation', 'raycast'],
   audio: ['macwhisper', 'apple-dictation', 'raycast'],
   dictation: ['circleback'],
-  'polish-dictation': [
-    'granola',
-    'otter',
-    'fireflies',
-    'circleback',
-    'wispr-flow',
-    'superwhisper',
-    'raycast',
-  ],
+  'polish-dictation': ['granola', 'otter', 'circleback', 'raycast'],
   launcher: apps.filter((app) => app !== 'raycast'),
   clipboard: apps.filter((app) => app !== 'raycast'),
 };
@@ -366,7 +363,8 @@ describe('who has what', () => {
     // Apple Dictation does one thing, so most questions make no sense for it.
     if (app !== 'apple-dictation') {
       expect(all.length).toBeGreaterThanOrEqual(10);
-      expect(all.length).toBeLessThanOrEqual(20);
+      // A guard against a runaway table, never a reason to leave out a row the other app has.
+      expect(all.length).toBeLessThanOrEqual(24);
     }
     // The page never hides where the other app is stronger.
     expect(all.some(({ lintel, other }) => lintel.mark === 'no' && other.mark === 'yes')).toBe(

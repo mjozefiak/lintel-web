@@ -1058,6 +1058,7 @@ export const productClaims: readonly Claim[] = [
       'pages.vs-circleback.choose.them.3',
       'pages.vs-superwhisper.choose.them.3',
       'pages.vs-superwhisper.choose.them.4',
+      'pages.vs-superwhisper.choose.them.5',
       'pages.vs-aqua-voice.choose.them.3',
       'pages.vs-raycast.choose.them.3',
       'pages.compare.matrix.rows.slides',
