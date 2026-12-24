@@ -131,8 +131,8 @@ export function Models({ locale }: { locale: Locale }) {
           <div key={group} className="models-group" data-group={group}>
             <div className="models-group-head">
               <h3 id={`models-${group}`}>{text.groups[group].title}</h3>
-              <p>{text.groups[group].note}</p>
               <GroupSoon locale={locale} group={group} />
+              <p>{text.groups[group].note}</p>
             </div>
             {group === 'acc' ? <p className="models-keys">{text.keys}</p> : null}
             <ul aria-labelledby={`models-${group}`}>
