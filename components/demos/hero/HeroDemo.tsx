@@ -36,8 +36,8 @@ type Focus = { card: Card; to: 'approve' | 'undo' | 'done' };
 
 /**
  * Plays the hero story once when it comes into view: the lines are read, the notes are written, the
- * cards arrive, and a pointer approves one, takes it back and approves all three. Skip goes to the end,
- * Replay starts again. The visitor can approve and undo with the pointer and the keyboard at any time,
+ * cards arrive, and a pointer approves the mail, takes it back and approves it again. The other two
+ * cards wait for the visitor. Skip goes to the end, Replay starts again. The visitor can approve and undo with the pointer and the keyboard at any time,
  * which takes the story over. Every way out of the story ends in the state that the server rendered.
  */
 export default function HeroDemo({
@@ -130,8 +130,6 @@ export default function HeroDemo({
         ...press('mail', 'approve', 400),
         ...press('mail', 'undo', 700),
         ...press('mail', 'approve', 600),
-        ...press('cal', 'approve', 450),
-        ...press('jira', 'approve', 450),
         [
           700,
           () => {
@@ -210,10 +208,12 @@ export default function HeroDemo({
   };
 
   const hint: Hint | null = (() => {
+    const waiting = story.approved.length < CARDS.length;
     // There is a card to try once the story has made one.
-    if (mode === 'story' || mode === 'undone')
-      return story.cards === 0 || story.approved.length === 3 ? null : 'try';
-    if (mode === 'approved' && story.approved.length < CARDS.length) return 'left';
+    if (mode === 'story' || mode === 'undone') return story.cards === 0 || !waiting ? null : 'try';
+    if (mode === 'approved' && waiting) return 'left';
+    // The story ends with cards that wait, so the visitor is asked to try.
+    if (mode === 'end' && waiting) return 'try';
     // These two name Replay, which is only there where motion is allowed.
     if (!controllable) return null;
     return mode === 'skipped' ? 'skipped' : 'done';

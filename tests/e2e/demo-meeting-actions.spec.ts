@@ -20,12 +20,16 @@ const inCard = (page: Page, name: Card, label: string) =>
 const shown = (page: Page, box: 'status' | 'count' | 'hint') =>
   demo(page).locator(`.hero-${box} > :not([data-off])`);
 
-const expectFinal = async (page: Page) => {
-  await expect(demo(page)).toHaveAttribute('data-phase', 'done', { timeout: 25_000 });
+/** The end of the story: the mail is approved and the other two cards wait for a click. */
+const expectFinal = async (page: Page, approved = 1) => {
+  await expect(demo(page)).toHaveAttribute('data-phase', approved === 3 ? 'done' : 'ready', {
+    timeout: 25_000,
+  });
   await expect(demo(page)).not.toHaveAttribute('data-running');
   await expect(demo(page).locator('.hero-line[data-off], .hero-card[data-off]')).toHaveCount(0);
   await expect(demo(page).locator('[data-lit]')).toHaveCount(0);
-  await expect(demo(page).locator('.hero-done:not([data-off])')).toHaveCount(3);
+  await expect(demo(page).locator('.hero-done:not([data-off])')).toHaveCount(approved);
+  await expect(demo(page).locator('.hero-approve:not([data-off])')).toHaveCount(3 - approved);
 };
 
 /** Presses Motion on or Paused in the footer without scrolling, so the demo stays where it is. */
@@ -63,7 +67,7 @@ const loadWaiting = async (page: Page, path: string) => {
     await idle();
     await idle();
   });
-  await expect(demo(page)).toHaveAttribute('data-phase', 'done');
+  await expect(demo(page)).toHaveAttribute('data-phase', 'ready');
   await expect(demo(page)).not.toHaveAttribute('data-running');
 };
 
@@ -113,8 +117,8 @@ for (const locale of locales) {
       await expect(button(page, copy.skip)).toBeVisible();
       await expectFinal(page);
       const { phase, mail, styled } = await seen(page);
-      // It starts from the state of the server (`done`) and goes through the story once.
-      expect(phase).toEqual(['done', 'rec', 'think', 'act', 'ready', 'done']);
+      // It starts from the state of the server (`ready`) and goes through the story once.
+      expect(phase).toEqual(['ready', 'rec', 'think', 'act', 'ready']);
       // Approved, taken back with Undo and approved again.
       expect(mail.slice(mail.indexOf('waiting'))).toEqual([
         'waiting',
@@ -125,8 +129,9 @@ for (const locale of locales) {
       // ADR 0008: nothing in the demo ever gets a `style` attribute.
       expect(styled).toEqual([]);
       await expect(demo(page).locator('[style]')).toHaveCount(0);
-      await expect(shown(page, 'status')).toHaveText(copy.statusDone);
-      await expect(shown(page, 'hint')).toHaveText(copy.hintDone);
+      await expect(shown(page, 'status')).toHaveText(copy.statusReady);
+      await expect(shown(page, 'count')).toHaveText(copy.countReview.replace('{n}', '2'));
+      await expect(shown(page, 'hint')).toHaveText(copy.hint);
       if (browserName === 'chromium') expect(await layoutShift(page)).toBe(0);
       // Nothing goes on, and it does not start again by itself.
       await page.waitForTimeout(1500);
@@ -140,7 +145,7 @@ for (const locale of locales) {
       await page.goto(path);
       await button(page, copy.skip).focus({ timeout: 15_000 });
       await page.keyboard.press('Enter');
-      await expect(demo(page)).toHaveAttribute('data-phase', 'done', { timeout: 500 });
+      await expect(demo(page)).not.toHaveAttribute('data-running', { timeout: 500 });
       await expect(button(page, copy.replay)).toBeFocused();
       await expect(shown(page, 'hint')).toHaveText(copy.hintSkipped);
       await page.waitForTimeout(900);
@@ -157,10 +162,9 @@ for (const locale of locales) {
         if (info.project.use.hasTouch) await target.tap();
         else await target.click();
       };
-      for (const name of cards) {
-        await press(name, copy.undo);
+      await press('mail', copy.undo);
+      for (const name of cards)
         await expect(card(page, name)).toHaveAttribute('data-state', 'waiting');
-      }
       await expect(demo(page)).toHaveAttribute('data-phase', 'ready');
       await expect(shown(page, 'status')).toHaveText(copy.statusReady);
       await expect(shown(page, 'count')).toHaveText(copy.countReview.replace('{n}', '3'));
@@ -172,7 +176,9 @@ for (const locale of locales) {
         const said = left ? copy.hintLeft.replace('{n}', String(left)) : copy.countAll;
         await expect(demo(page).getByRole('status')).toHaveText(said);
       }
-      await expectFinal(page);
+      await expectFinal(page, 3);
+      await expect(shown(page, 'status')).toHaveText(copy.statusDone);
+      await expect(shown(page, 'hint')).toHaveText(copy.hintDone);
     });
 
     test('the keyboard approves and takes back, and the focus is never lost', async ({ page }) => {
@@ -180,6 +186,11 @@ for (const locale of locales) {
       await page.goto(path);
       await button(page, copy.skip).click({ timeout: 15_000 });
       for (const name of cards) {
+        // The story leaves the mail approved; the other two are approved first.
+        if (name !== 'mail') {
+          await inCard(page, name, approveLabel[name]).focus();
+          await page.keyboard.press('Enter');
+        }
         await inCard(page, name, copy.undo).focus();
         await page.keyboard.press('Enter');
         await expect(inCard(page, name, approveLabel[name])).toBeFocused();
@@ -198,7 +209,7 @@ for (const locale of locales) {
       await button(page, copy.skip).click({ timeout: 15_000 });
       await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
       for (const name of cards) {
-        await inCard(page, name, copy.undo).click();
+        if (name === 'mail') await inCard(page, name, copy.undo).click();
         await inCard(page, name, approveLabel[name]).click();
         await expect(inCard(page, name, copy.undo)).toBeVisible();
         await page.clock.runFor(undoSeconds[name] * 1000 - 100);
@@ -250,10 +261,10 @@ for (const locale of locales) {
         expect(await size(), `${width}px playing`).toEqual(before);
         await button(page, copy.skip).click();
         expect(await size(), `${width}px skipped`).toEqual(before);
-        await inCard(page, 'cal', copy.undo).click();
-        expect(await size(), `${width}px undone`).toEqual(before);
         await inCard(page, 'cal', copy.calApprove).click();
         expect(await size(), `${width}px approved`).toEqual(before);
+        await inCard(page, 'cal', copy.undo).click();
+        expect(await size(), `${width}px undone`).toEqual(before);
         await button(page, copy.replay).click();
         expect(await size(), `${width}px replayed`).toEqual(before);
         if (browserName === 'chromium') expect(await layoutShift(page), `${width}px`).toBe(0);
@@ -267,7 +278,6 @@ for (const locale of locales) {
       test.skip(browserName !== 'chromium', 'only Chromium emulates forced colours');
       await page.goto(path);
       await button(page, copy.skip).click({ timeout: 15_000 });
-      await inCard(page, 'cal', copy.undo).click();
       await page.emulateMedia({ forcedColors: 'active' });
       const approve = inCard(page, 'cal', copy.calApprove);
       await expect(approve).toHaveCSS('border-top-style', 'solid');
@@ -324,7 +334,7 @@ for (const locale of locales) {
       await page.goto(path);
       await expect(demo(page)).toHaveAttribute('data-running', 'true', { timeout: 15_000 });
       await pressMotion(page, 'paused');
-      await expect(demo(page)).toHaveAttribute('data-phase', 'done', { timeout: 500 });
+      await expect(demo(page)).not.toHaveAttribute('data-running', { timeout: 500 });
       await expectFinal(page);
       await expect(button(page, copy.skip)).toHaveCount(0);
       await expect(button(page, copy.replay)).toHaveCount(0);
@@ -347,7 +357,7 @@ for (const locale of locales) {
         await page.waitForTimeout(150);
         if (stop === 'Pause') await pressMotion(page, 'paused');
         else await page.emulateMedia({ reducedMotion: 'reduce' });
-        await expect(demo(page)).toHaveAttribute('data-phase', 'done', { timeout: 500 });
+        await expect(demo(page)).not.toHaveAttribute('data-running', { timeout: 500 });
         await demo(page).scrollIntoViewIfNeeded();
         // Nothing starts again.
         await page.waitForTimeout(900);
@@ -361,7 +371,7 @@ for (const locale of locales) {
       await loadWaiting(page, path);
       await pressMotion(page, 'paused');
       await expect(page.locator('html')).toHaveAttribute('data-motion', 'paused');
-      await expect(demo(page)).toHaveAttribute('data-phase', 'done');
+      await expect(demo(page)).toHaveAttribute('data-phase', 'ready');
       await pressMotion(page, 'on');
       await expect(page.locator('html')).toHaveAttribute('data-motion', 'on');
       await demo(page).scrollIntoViewIfNeeded();
@@ -374,7 +384,7 @@ for (const locale of locales) {
       await loadWaiting(page, path);
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
-      await expect(demo(page)).toHaveAttribute('data-phase', 'done');
+      await expect(demo(page)).toHaveAttribute('data-phase', 'ready');
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       await expect(page.locator('html')).toHaveAttribute('data-motion', 'on');
       await demo(page).scrollIntoViewIfNeeded();
@@ -392,7 +402,7 @@ for (const locale of locales) {
       await expect(button(page, copy.skip)).toHaveCount(0);
       await expect(button(page, copy.replay)).toHaveCount(0);
       // No hint that names a button which is not there.
-      await expect(shown(page, 'hint')).toHaveCount(0);
+      await expect(shown(page, 'hint')).toHaveText(copy.hint);
       await inCard(page, 'mail', copy.undo).click();
       await inCard(page, 'mail', copy.mailApprove).click();
       await expectFinal(page);
@@ -410,8 +420,11 @@ for (const locale of locales) {
           await expect(demo(page).getByText(said, { exact: true })).toBeVisible();
         for (const quote of [copy.mailQuote, copy.calQuote, copy.jiraQuote])
           await expect(demo(page).locator('.hero-quote', { hasText: quote })).toBeVisible();
-        for (const done of [copy.mailDone, copy.calDone, copy.jiraDone])
-          await expect(demo(page).getByText(done, { exact: true })).toBeVisible();
+        await expect(demo(page).getByText(copy.mailDone, { exact: true })).toBeVisible();
+        for (const approve of [copy.calApprove, copy.jiraApprove])
+          await expect(demo(page).getByText(approve, { exact: true })).toBeVisible();
+        for (const done of [copy.calDone, copy.jiraDone])
+          await expect(demo(page).getByText(done, { exact: true })).toBeHidden();
         await expect(demo(page).getByText(copy.trust)).toBeVisible();
         await expect(demo(page).getByRole('button')).toHaveCount(0);
       });

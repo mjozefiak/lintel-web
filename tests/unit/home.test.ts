@@ -68,6 +68,29 @@ describe.each(locales)('the v7 home (%s)', (locale) => {
     expect(faq.map(({ name, acceptedAnswer }) => [name, acceptedAnswer.text])).toEqual(shown);
   });
 
+  it('has one row of each group of models and integrations, with what the pictures use', async () => {
+    const page = await html(locale);
+    const names = (from: string, to: string) =>
+      [
+        ...page
+          .slice(page.indexOf(`data-demo="${from}"`), page.indexOf(`id="${to}"`))
+          .matchAll(/<li[^>]* data-product="([^"]+)"/g),
+      ].map((match) => match[1]);
+    expect(names('models', 'integrations')).toEqual([
+      'writer-llama-cpp',
+      'writer-ollama',
+      'writer-claude',
+      'writer-chatgpt',
+      'writer-endpoint',
+    ]);
+    const integrations = names('integrations', 'launcher');
+    expect(integrations).toHaveLength(12);
+    const { connectedInPicture } = await import('@/components/demos/integrations');
+    expect(integrations).toEqual(expect.arrayContaining([...connectedInPicture]));
+    expect(page).not.toContain('int-strip');
+    expect(page).not.toContain('data-group="also"');
+  });
+
   it('renders one Hum, in the seat of the hero, and no style attribute', async () => {
     const page = await html(locale);
     expect(page.match(/class="mx-hum"/g)).toHaveLength(1);

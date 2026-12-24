@@ -1216,6 +1216,12 @@ figure figcaption {
   cursor: pointer;
   white-space: nowrap;
 }
+/* The server's picture of a button: it does nothing until the script has made it one. */
+span.hero-approve {
+  display: grid;
+  place-items: center;
+  cursor: default;
+}
 .hero-done {
   display: inline-flex;
   align-items: center;
@@ -2963,6 +2969,12 @@ label.model-card:hover {
   .int-group ul,
   .int-group[data-group='automations'] ul {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* Home shows four cards of the follow-ups: two and two, never three and one. */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .int-demo[data-compact] .int-group[data-group='cards'] ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 639px) {

@@ -5,7 +5,7 @@ import '@/styles/shell.css';
 import '@/styles/home.bundle.css';
 import { BandSlot } from '@/components/band/BandSlot';
 import { Dictation } from '@/components/demos/dictation';
-import { Integrations, integrationProducts } from '@/components/demos/integrations';
+import { homeIntegrationProducts, Integrations } from '@/components/demos/integrations';
 import { HeroStory } from '@/components/demos/hero';
 import { Launcher } from '@/components/demos/launcher';
 import { Models } from '@/components/demos/models';
@@ -54,9 +54,9 @@ const NUMBERED = [
   'how',
   'dictation',
   'notes',
+  'privacy',
   'models',
   'integrations',
-  'privacy',
   'launcher',
   'compare',
   'faq',
@@ -231,7 +231,8 @@ async function HomePage({ locale }: { locale: Locale }) {
             </div>
             <div className="home-stage" data-section="demo">
               <div id="mascot-slot" className="hum-seat" aria-hidden="true">
-                <Hum state="done" />
+                {/* The pose of the end of the story, where two cards still wait. */}
+                <Hum state="idle" />
               </div>
               <HeroStory locale={locale} />
               <HeroHum />
@@ -287,47 +288,6 @@ async function HomePage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <section className="band" id="models" data-section="models" aria-labelledby="h-models">
-          <div className="wrap home-wide">
-            <div>
-              <SectionHead
-                id="h-models"
-                eyebrow={eyebrow('models', label('models'))}
-                title={copy.models.title}
-                lead={copy.models.text}
-              />
-              {more('models', copy.models.link)}
-            </div>
-            <Models locale={locale} />
-          </div>
-        </section>
-
-        <section
-          className="band"
-          id="integrations"
-          data-section="integrations"
-          aria-labelledby="h-integrations"
-        >
-          <div className="wrap home-int-head">
-            <SectionHead
-              id="h-integrations"
-              eyebrow={eyebrow('integrations', label('integrations'))}
-              sign={
-                <Soon
-                  locale={locale}
-                  claims={[
-                    ...pendingKey('pages.home.integrations.title'),
-                    ...pendingClaims(integrationProducts.map(({ id }) => id)),
-                  ]}
-                />
-              }
-              title={copy.integrations.title}
-            />
-            {more('integrations', copy.integrations.link)}
-          </div>
-          <Integrations locale={locale} level={3} />
-        </section>
-
         <section className="band" id="privacy" data-section="privacy" aria-labelledby="h-privacy">
           <div className="wrap feature-split">
             <div>
@@ -349,6 +309,47 @@ async function HomePage({ locale }: { locale: Locale }) {
               ))}
             </ul>
           </div>
+        </section>
+
+        <section className="band" id="models" data-section="models" aria-labelledby="h-models">
+          <div className="wrap home-wide">
+            <div>
+              <SectionHead
+                id="h-models"
+                eyebrow={eyebrow('models', label('models'))}
+                title={copy.models.title}
+                lead={copy.models.text}
+              />
+              {more('models', copy.models.link)}
+            </div>
+            <Models locale={locale} compact />
+          </div>
+        </section>
+
+        <section
+          className="band"
+          id="integrations"
+          data-section="integrations"
+          aria-labelledby="h-integrations"
+        >
+          <div className="wrap home-int-head">
+            <SectionHead
+              id="h-integrations"
+              eyebrow={eyebrow('integrations', label('integrations'))}
+              sign={
+                <Soon
+                  locale={locale}
+                  claims={[
+                    ...pendingKey('pages.home.integrations.title'),
+                    ...pendingClaims(homeIntegrationProducts.map(({ id }) => id)),
+                  ]}
+                />
+              }
+              title={copy.integrations.title}
+            />
+            {more('integrations', copy.integrations.link)}
+          </div>
+          <Integrations locale={locale} level={3} compact />
         </section>
 
         <section

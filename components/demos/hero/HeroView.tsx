@@ -97,9 +97,10 @@ const icons: Record<Card, () => ReactNode> = {
 
 /**
  * The hero story: the window of a meeting with its transcript and the three cards of its follow-ups.
- * The server renders the final state, with all cards approved; `HeroDemo` renders the same markup and
- * plays it. What changes is only shown or hidden, so the box keeps its size in every state. Undo, the
- * buttons and the hint need JavaScript, so the server leaves them hidden.
+ * The server renders the final state, with the mail approved and two cards that wait; `HeroDemo` renders
+ * the same markup and plays it. What changes is only shown or hidden, so the box keeps its size in every
+ * state. Undo and the hint need JavaScript, so the server leaves them hidden; the button of a waiting card
+ * is then a picture of it, which takes no focus.
  */
 export function HeroView({
   copy,
@@ -285,21 +286,31 @@ export function HeroView({
                   </div>
                   <div className="hero-go">
                     <span className="hero-slot">
-                      <button
-                        className="hero-approve"
-                        type="button"
-                        data-off={waiting ? undefined : ''}
-                        aria-hidden={waiting ? undefined : true}
-                        aria-describedby={`${id}-${card}`}
-                        tabIndex={waiting ? undefined : -1}
-                        onClick={
-                          onApprove
-                            ? (event) => onApprove(card, had(event.currentTarget))
-                            : undefined
-                        }
-                      >
-                        {approve}
-                      </button>
+                      {interactive ? (
+                        <button
+                          className="hero-approve"
+                          type="button"
+                          data-off={waiting ? undefined : ''}
+                          aria-hidden={waiting ? undefined : true}
+                          aria-describedby={`${id}-${card}`}
+                          tabIndex={waiting ? undefined : -1}
+                          onClick={
+                            onApprove
+                              ? (event) => onApprove(card, had(event.currentTarget))
+                              : undefined
+                          }
+                        >
+                          {approve}
+                        </button>
+                      ) : (
+                        <span
+                          className="hero-approve"
+                          data-off={waiting ? undefined : ''}
+                          aria-hidden={waiting ? undefined : true}
+                        >
+                          {approve}
+                        </span>
+                      )}
                       <span
                         className="hero-done"
                         data-off={approved ? undefined : ''}

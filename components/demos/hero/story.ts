@@ -22,12 +22,15 @@ export type Story = Readonly<{
   lit: Card | null;
 }>;
 
-/** The state the server renders: everything has happened and all three cards are approved. */
+/**
+ * The state the server renders and the story ends in: everything has happened, the mail is approved and
+ * the other two cards wait for a click, so it is clear who decides.
+ */
 export const FINAL: Story = {
   step: 'review',
   lines: LINES,
   cards: CARDS.length,
-  approved: CARDS,
+  approved: ['mail'],
   settled: [],
   lit: null,
 };

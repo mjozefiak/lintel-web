@@ -147,6 +147,8 @@ for (const locale of locales) {
       await expect(page.locator('section[data-section="method"] li')).toHaveText([
         ...copy.method.points,
       ]);
+      // The lists come first, then how the facts are checked.
+      expect(await sectionsOf(page)).toEqual(['top', 'list-vs', 'method', 'faq']);
       expect(comparisons.length).toBeGreaterThan(0);
       const links = page.locator('section[data-section="list-vs"] a.row');
       await expect(links).toHaveCount(comparisons.length);

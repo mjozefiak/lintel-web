@@ -14,9 +14,9 @@ const SECTIONS = [
   'how',
   'dictation',
   'notes',
+  'privacy',
   'models',
   'integrations',
-  'privacy',
   'launcher',
   'compare',
   'faq',
@@ -113,7 +113,7 @@ for (const locale of locales) {
       // Longer than the story needs to start and to take the cards away.
       await page.waitForTimeout(1500);
       expect(await focused()).toBe(true);
-      await expect(page.locator('[data-demo="hero"]')).toHaveAttribute('data-phase', 'done');
+      await expect(page.locator('[data-demo="hero"]')).toHaveAttribute('data-phase', 'ready');
     });
 
     test('the focus stays on a card of the hero that takes it as soon as it can', async ({
