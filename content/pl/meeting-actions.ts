@@ -3,8 +3,7 @@ import type { FeatureCopy } from '../copy';
 export const meetingActions = {
   meta: {
     title: 'Akcje po spotkaniu | Lintel',
-    description:
-      'Zobacz, jak wyglądają przykładowe karty po spotkaniu: mail, zaproszenie i zgłoszenie.',
+    description: 'Wkrótce: mail, zaproszenie i zgłoszenie po spotkaniu. Zobacz przykładowe karty.',
   },
   title: 'Akcje po spotkaniu',
   answer: 'Mail, zaproszenie, zgłoszenie. Zobacz, jak mogą wyglądać po spotkaniu.',

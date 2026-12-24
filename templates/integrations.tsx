@@ -8,7 +8,7 @@ import '@/styles/integrations.css';
 import '@/styles/logos.css';
 import '@/styles/catalog.css';
 import '@/styles/demo-integrations.css';
-import { Integrations, integrationProducts } from '@/components/demos/integrations';
+import { cardRoute, Integrations, integrationProducts } from '@/components/demos/integrations';
 import { PageSeat } from '@/components/hum/Seat';
 import { Boot } from '@/components/islands/Boot';
 import { JsonLd } from '@/components/JsonLd';
@@ -22,7 +22,7 @@ import { ReleaseLine } from '@/components/ui/ReleaseLine';
 import { SectionHead } from '@/components/ui/SectionHead';
 import { Soon, withSoon } from '@/components/ui/Soon';
 import { StepRail } from '@/components/ui/StepRail';
-import { catalogClaim, catalogRoute, isRouted, routeClaims, routes } from '@/content/catalog';
+import { isRouted, routeClaims, routes, type CatalogProduct } from '@/content/catalog';
 import { answersFor, sharedCopy } from '@/content/copy';
 import { catalogBadges as enBadges } from '@/content/en';
 import { integrations as en } from '@/content/en/integrations';
@@ -40,20 +40,18 @@ import { getClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
 
 const copies = { en, pl };
 const badges = { en: enBadges, pl: plBadges };
-const badgesShown = new Set(
-  integrationProducts.map((product) => catalogRoute(product, catalogClaim(product).status)),
-);
-/** The badges that stand beside a name on this page, in the order of the catalogue's routes. */
-const routesShown = routes.filter((route) => badgesShown.has(route));
 
 /**
  * The routes of the Integrations page. The copy is `content/<locale>/integrations.ts`, the names and their
- * badges come from `content/catalog.ts`.
+ * badges come from `content/catalog.ts`. `products` is for the test page of the state after a release.
  */
-export function integrationsRoute(locale: Locale) {
+export function integrationsRoute(
+  locale: Locale,
+  products: readonly CatalogProduct[] = integrationProducts,
+) {
   return {
     generateMetadata: () => integrationsMetadata(locale),
-    Page: () => <IntegrationsPage locale={locale} />,
+    Page: () => <IntegrationsPage locale={locale} products={products} />,
   };
 }
 
@@ -70,7 +68,13 @@ function integrationsMetadata(locale: Locale): Metadata {
   });
 }
 
-async function IntegrationsPage({ locale }: { locale: Locale }) {
+async function IntegrationsPage({
+  locale,
+  products,
+}: {
+  locale: Locale;
+  products: readonly CatalogProduct[];
+}) {
   const copy = copies[locale];
   const shared = sharedCopy[locale];
   const { brand } = getMessages(locale).nav;
@@ -83,6 +87,9 @@ async function IntegrationsPage({ locale }: { locale: Locale }) {
     timeZone: 'UTC',
   }).format(new Date(release.publishedAt));
   const routeText: Readonly<Record<string, string>> = copy.routes;
+  // The badges that stand beside a name on this page, in the order of the catalogue's routes.
+  const badgesShown = new Set(products.map(cardRoute));
+  const routesShown = routes.filter((route) => badgesShown.has(route));
   const pending = copy.steps.map((_, index) => pendingKey(`pages.integrations.steps.${index}`));
   // While no step works in a release, one sign by the title says so for all of them.
   const allPending = pendingSection(pending);
@@ -130,7 +137,7 @@ async function IntegrationsPage({ locale }: { locale: Locale }) {
         </section>
 
         <section className="band int-catalog" data-section="demo">
-          <Integrations locale={locale} />
+          <Integrations locale={locale} products={products} />
         </section>
 
         <section className="band" data-section="how" aria-labelledby="h-how">

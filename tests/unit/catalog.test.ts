@@ -777,8 +777,24 @@ describe('Models page', () => {
 
 describe('Integrations page', () => {
   const copies = { en: integrationsEn, pl: integrationsPl };
-  const served = (locale: 'en' | 'pl') =>
-    renderToStaticMarkup(createElement(Integrations, { locale }));
+  const served = (locale: 'en' | 'pl', products?: readonly CatalogProduct[]) =>
+    renderToStaticMarkup(createElement(Integrations, { locale, products }));
+  /** The names as they will be once a release has every one of them. */
+  const after = integrationProducts.map(released);
+  /** What each card holds, by product id, as the server renders it. */
+  const cardsOf = (html: string) =>
+    new Map(
+      [...html.matchAll(/<li class="int-card[^"]*" data-product="([^"]+)">(.*?)<\/li>/g)].map(
+        ([, id, card]) => [id!, card!] as const,
+      ),
+    );
+  const inputsOf = (html: string) =>
+    [...html.matchAll(/<input type="checkbox"[^>]*>/g)].map(([tag]) => ({
+      id: /value="([^"]+)"/.exec(tag)![1]!,
+      checked: /\schecked=""/.test(tag),
+    }));
+  const STORY = 'data-island="integrations-connect"';
+  const CALLS = ['capture-zoom', 'capture-google-meet', 'capture-microsoft-teams'];
   /** The part of the page that lists one group, without the other groups. */
   const listOf = (html: string, group: string) =>
     html.split(`data-group="${group}"`)[1]!.split('data-group="')[0]!;
@@ -807,8 +823,12 @@ describe('Integrations page', () => {
       expect(shown).toHaveLength(32);
       expect(shown).toEqual(
         integrationProducts.map((product) => {
-          // The sign of the group says whether it is there; the badge says how.
-          const route = catalogRoute(product, catalogClaim(product).status);
+          // The sign of the group says whether it is there; the badge says how. "Native" would say that
+          // it is in Lintel, so a native name that no release has is `coming`.
+          const route =
+            product.route === 'native' && product.notInRelease
+              ? 'coming'
+              : catalogRoute(product, catalogClaim(product).status);
           return [catalogName(product, locale), route, labels[route]];
         }),
       );
@@ -836,31 +856,110 @@ describe('Integrations page', () => {
     );
   });
 
+  // Today no release can connect anything. Every card is read, so a new name is held to this too.
+  it.each([
+    ['en', enBadges, /connect/i],
+    ['pl', plBadges, /połącz/i],
+  ] as const)(
+    'shows nothing as connected, and only the call apps as native (%s)',
+    (locale, labels, word) => {
+      const { connect, connected } = copies[locale].demo;
+      expect(connect).toMatch(word);
+      expect(connected).toMatch(word);
+      const cards = cardsOf(served(locale));
+      expect(cards.size).toBe(integrationProducts.length);
+      for (const [id, card] of cards) {
+        expect(card, id).not.toMatch(word);
+        expect(card, id).not.toContain('<input');
+      }
+      expect(
+        [...cards]
+          .filter(([, card]) => card.includes(`data-route="native">${labels.native}<`))
+          .map(([id]) => id),
+      ).toEqual(CALLS);
+    },
+  );
+
   it.each(locales)('is served in its final state, with the strip hidden (%s)', (locale) => {
     const html = served(locale);
-    const inputs = [...html.matchAll(/<input type="checkbox"[^>]*>/g)].map(([tag]) => tag);
-    expect(inputs).toHaveLength(integrationProducts.filter(canConnect).length);
-    expect(
-      inputs
-        .filter((tag) => /\schecked=""/.test(tag))
-        .map((tag) => /value="([^"]+)"/.exec(tag)![1]),
-    ).toEqual(connectedInPicture);
     expect(html).toContain('data-phase="done"');
     expect(html).toContain('<div class="int-strip" aria-hidden="true">');
     expect(html).not.toMatch(/\sstyle\s*=/);
+    // Nothing to connect, so no story and no box for Skip and Replay.
+    expect(inputsOf(html)).toEqual([]);
+    expect(html).not.toContain(STORY);
+    expect(html).not.toContain('int-controls');
+  });
+
+  it.each([
+    ['en', enBadges],
+    ['pl', plBadges],
+  ] as const)(
+    'serves the controls, the three connections and the story once a release has them (%s)',
+    (locale, labels) => {
+      const html = served(locale, after);
+      expect(inputsOf(html).map(({ id }) => id)).toEqual(
+        after.filter(canConnect).map(({ id }) => id),
+      );
+      expect(inputsOf(html)).toHaveLength(16);
+      expect(
+        inputsOf(html)
+          .filter(({ checked }) => checked)
+          .map(({ id }) => id),
+      ).toEqual(connectedInPicture);
+      expect(html).toContain(STORY);
+      expect(cardsOf(html).get('actions-connector-gmail')).toContain(
+        `data-route="native">${labels.native}<`,
+      );
+    },
+  );
+
+  it('gives the control to a released name alone, and the story only to one of the picture', () => {
+    const only = (id: string) =>
+      served(
+        'en',
+        integrationProducts.map((product) => (product.id === id ? released(product) : product)),
+      );
+    const linear = only('actions-connector-linear');
+    expect(inputsOf(linear)).toEqual([{ id: 'actions-connector-linear', checked: false }]);
+    // The story connects the three of the picture, so without one of them Replay would do nothing.
+    expect(linear).not.toContain(STORY);
+    const gmail = only('actions-connector-gmail');
+    expect(inputsOf(gmail)).toEqual([{ id: 'actions-connector-gmail', checked: true }]);
+    expect(gmail).toContain(STORY);
+  });
+
+  it('holds a name that is added to the catalogue to the same rule', () => {
+    const gmail = catalog.find(({ id }) => id === 'actions-connector-gmail')!;
+    const added = { ...gmail, id: 'actions-connector-added', name: 'Added', polishName: undefined };
+    const card = (product: CatalogProduct) =>
+      cardsOf(served('en', [...integrationProducts, product])).get(added.id)!;
+    expect(card(added)).not.toMatch(/connect|<input/i);
+    expect(card(added)).toContain(`data-route="coming">${enBadges.coming}<`);
+    expect(card(released(added))).toContain('<input');
+    expect(card(released(added))).toContain(`data-route="native">${enBadges.native}<`);
   });
 
   it('connects and moves only what is not merely coming', () => {
     const coming = integrationProducts.filter(({ route }) => route === 'coming');
     expect(coming.map(({ name }) => name)).toEqual(['MCP', 'Things', 'Obsidian']);
     for (const product of coming) {
-      expect(canConnect(product), product.name).toBe(false);
+      expect(canConnect(released(product)), product.name).toBe(false);
       expect(stripProducts, product.name).not.toContain(product);
     }
     expect(shippedCatalogNames(coming, verification)).toEqual([]);
     for (const id of connectedInPicture) {
       const product = catalog.find((entry) => entry.id === id)!;
-      expect(canConnect(product), id).toBe(true);
+      expect(canConnect(released(product)), id).toBe(true);
+      expect(canConnect({ ...product, notInRelease: 'v0' }), id).toBe(false);
     }
+    // The strip moves the names with a mark, whether a release has them or not.
+    expect(stripProducts).toEqual(
+      integrationProducts.filter(
+        ({ group, route, logo }) =>
+          ['cards', 'automations'].includes(group) && route !== 'coming' && logo,
+      ),
+    );
+    expect(stripProducts).toHaveLength(15);
   });
 });
