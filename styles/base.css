@@ -151,6 +151,10 @@ kbd {
 .section-head {
   max-width: var(--size-text-max);
 }
+/* Even lines, so no heading of a section ends with one word alone. */
+.section-head :is(h1, h2) {
+  text-wrap: balance;
+}
 .eyebrow {
   display: inline-flex;
   align-items: center;
