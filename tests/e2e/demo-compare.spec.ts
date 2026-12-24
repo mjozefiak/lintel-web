@@ -235,12 +235,12 @@ function fullTests(locale: Locale, id: PageId) {
         // A screen reader hears the name and the answer before the number of the source.
         const [name, ref] = [sides.nth(1).locator('.vs-name'), sides.nth(1).locator('.vs-refs')];
         await expect(sides.nth(1).locator(':scope > *').last()).toHaveClass('vs-refs');
-        // And the eye finds the number beside the name, or under the answer where the name leaves no room.
+        // And the eye finds the number beside the name, or under the words where the name leaves no room.
         const [at, beside] = [(await ref.locator('a').boundingBox())!, (await name.boundingBox())!];
         if (them.length > 7) {
-          const last = sides.nth(1).locator(':is(.vs-note, .vs-mark, .vs-word, .soon)').last();
-          const answer = (await last.boundingBox())!;
-          expect(at.y, row.id).toBeGreaterThanOrEqual(answer.y + answer.height - 1);
+          // On a phone the sign stands beside the words; the number's margin takes up to 4 px of the last line.
+          const words = (await sides.nth(1).locator('.vs-name, .vs-note').last().boundingBox())!;
+          expect(at.y, row.id).toBeGreaterThanOrEqual(words.y + words.height - 4);
         } else {
           expect(at.x, row.id).toBeGreaterThanOrEqual(beside.x + beside.width - 2);
           expect(Math.abs(at.y - beside.y), row.id).toBeLessThan(beside.height);
