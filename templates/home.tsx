@@ -394,6 +394,7 @@ async function HomePage({ locale }: { locale: Locale }) {
 
         <Closing
           locale={locale}
+          meeting
           id="download"
           eyebrow={eyebrow('download', label('download'))}
           download={download}

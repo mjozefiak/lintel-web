@@ -182,6 +182,7 @@ async function ModelsPage({ locale }: { locale: Locale }) {
 
         <Closing
           locale={locale}
+          meeting
           download={download}
           release={
             <ReleaseLine

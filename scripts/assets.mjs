@@ -34,8 +34,9 @@ try {
   for (const { id, published } of pagesOf('v7'))
     for (const locale of published ? locales : []) {
       const html = ogHtml(await pageTitle(locale, id));
-      await shot(html, 1200, 630, served(v7OgImagePath(locale, id)));
-      inputs[`${id}-${locale}`] = digest(html);
+      const file = served(v7OgImagePath(locale, id));
+      await shot(html, 1200, 630, file);
+      inputs[`${id}-${locale}`] = { html: digest(html), png: digest(await readFile(file)) };
     }
   await writeFile(
     join(root, 'tests', 'fixtures', 'og-v7.json'),

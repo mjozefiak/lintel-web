@@ -5,8 +5,8 @@ import { SectionHead } from './SectionHead';
 
 /**
  * The end of a page that asks for the download, the same on every page and in the middle of it. Its title
- * and its sentence are those of home (`pages.home.download`); a page that is not about meetings passes
- * `meeting={false}` for the title without one. `children` stands first in the section.
+ * and its sentence are those of home (`pages.home.download`); a page about a part
+ * that a release already has for meetings passes `meeting` for the title that names one. `children` stands first in the section.
  */
 export function Closing({
   locale,
@@ -14,7 +14,7 @@ export function Closing({
   eyebrow,
   download,
   release,
-  meeting = true,
+  meeting = false,
   children,
 }: {
   locale: Locale;

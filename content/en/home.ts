@@ -45,7 +45,7 @@ export type HomeCopy = {
   questions: { eyebrow: string; title: string };
   /** The links to three comparisons, each with what it compares, above the link to all of them. */
   compare: { title: string; lead: string; rows: Record<HomeComparison, string> };
-  /** `titleOther` closes the pages that are not about meetings: Dictation, Launcher, the comparisons. */
+  /** `titleOther` closes the pages that are not about meetings, or about what no release does in one yet. */
   download: { title: string; titleOther: string; text: string };
   /** Ids of the eight answers in `answers.ts`, in the order of the page. */
   faq: readonly string[];
@@ -124,13 +124,13 @@ export const home: HomeCopy = {
     items: [
       { title: 'Recording', text: 'Encrypted. Deleted after transcription by default.' },
       { title: 'Notes', text: 'Encrypted on disk.' },
-      { title: 'No account', text: 'There is nothing to sign up for and nobody to log in to.' },
+      { title: 'No account', text: 'There is nothing to sign up for and nowhere to log in.' },
       { title: 'No bot', text: 'No bot joins the call.' },
       { title: 'Follow-ups', text: 'Each one waits for your click.' },
     ],
     consent: 'When you record a meeting, tell the other people. Lintel reminds you.',
   },
-  launcher: { title: 'A few keystrokes faster.', link: 'See Launcher' },
+  launcher: { title: 'A few keys and you have the file.', link: 'See Launcher' },
   questions: { eyebrow: 'FAQ', title: 'Questions' },
   compare: {
     title: 'Compare Lintel',

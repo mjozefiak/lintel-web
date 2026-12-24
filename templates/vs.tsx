@@ -242,7 +242,6 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
 
         <Closing
           locale={locale}
-          meeting={false}
           download={download}
           release={
             <ReleaseLine

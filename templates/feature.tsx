@@ -212,7 +212,7 @@ async function FeaturePage({
 
         <Closing
           locale={locale}
-          meeting={page !== 'dictation' && page !== 'launcher'}
+          meeting={page === 'meeting-notes'}
           download={download}
           release={
             <ReleaseLine

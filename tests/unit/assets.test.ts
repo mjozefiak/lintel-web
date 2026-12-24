@@ -23,6 +23,7 @@ const v7Pictures = v7Pages.flatMap(({ id }) => locales.map((locale) => ({ id, lo
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.doUnmock('@/templates/home-route');
+  vi.doUnmock('@/templates/legal-route');
   vi.resetModules();
 });
 
@@ -88,9 +89,12 @@ describe('the v7 sharing images (step 5.2)', () => {
   });
 
   it('show the title of the page as it is now (run pnpm assets)', async () => {
-    const current: Record<string, string> = {};
+    const current: Record<string, { html: string; png: string }> = {};
     for (const { id, locale } of v7Pictures)
-      current[`${id}-${locale}`] = digest(ogHtml(await pageTitle(locale, id)));
+      current[`${id}-${locale}`] = {
+        html: digest(ogHtml(await pageTitle(locale, id))),
+        png: digest(bytesOf(`public${v7OgImagePath(locale, id)}`)),
+      };
     expect(current).toEqual(recorded);
   });
 
@@ -110,6 +114,7 @@ describe('the v7 sharing images (step 5.2)', () => {
   it('are what each page names, with size and an alt that is its title in its language', async () => {
     useDesign('v7');
     vi.doMock('@/templates/home-route', () => import('@/templates/home'));
+    vi.doMock('@/templates/legal-route', () => import('@/templates/legal'));
     type Route = {
       generateMetadata: (props: { params: Promise<{ leaf: string }> }) => Promise<Metadata>;
     };

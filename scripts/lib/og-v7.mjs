@@ -11,7 +11,7 @@ const load = (path) =>
 
 /** The title of a page, from the module of its copy: `content/<locale>/<page id>.ts`, `vs/<name>.ts`. */
 export async function pageTitle(locale, page) {
-  // The legal page is still the old one (step 3.8), so its title is in the messages.
+  // Both looks of the legal page take their title from the messages.
   if (page === 'legal') return (await load(locale))[locale].legal.title;
   const file = page === 'vs' ? 'vs/hub' : page.replace(/^vs-/, 'vs/');
   const exports = Object.values(await load(`${locale}/${file}`));
@@ -76,5 +76,6 @@ while (size > 40 && (h1.scrollWidth > h1.clientWidth || h1.offsetHeight > 330))
 </script>`;
 }
 
-/** Recorded per picture in tests/fixtures/og-v7.json, so a changed title or layout asks for `pnpm assets`. */
-export const digest = (html) => createHash('sha256').update(html).digest('hex').slice(0, 16);
+/** Recorded per picture in tests/fixtures/og-v7.json: of its HTML, so a changed title asks for `pnpm assets`, and
+ * of the file, so a picture of another page does not pass for it. */
+export const digest = (input) => createHash('sha256').update(input).digest('hex').slice(0, 16);
