@@ -380,6 +380,8 @@ for (const locale of locales) {
           const sq = document.querySelector('.hum-sq');
           if (!focus || focus === document.body || !sq || focus.closest('.corner, .hum'))
             return null;
+          // The corner button gives way to a control that it would cover: it is not there to be seen, nor Hum.
+          if (sq.closest('.corner[data-away]')) return null;
           const f = focus.getBoundingClientRect();
           const h = sq.getBoundingClientRect();
           return f.width > 0 &&

@@ -21,7 +21,7 @@ export const meetingActions = {
   ],
   leaves: [
     'Lokalnie, dopóki nie wybierzesz inaczej. Model w chmurze dostanie transkrypt z imionami, nigdy dźwięk.',
-    'Po zatwierdzeniu pola karty trafiają do połączonej aplikacji. Webhook dostaje też tytuł i datę spotkania, cytat i imię mówiącej osoby.',
+    'Po zatwierdzeniu pola karty trafiają do połączonej aplikacji. Jeśli wyślesz kartę pod własny adres, trafi tam też tytuł i data spotkania, cytat i imię mówiącej osoby.',
     'Lokalne przygotowanie dalszych kroków wymaga {memory} pamięci. Przy mniejszej wybierz model w chmurze albo własny serwer.',
   ],
   faq: ['meeting-notes-encrypted', 'meeting-recording-encrypted', 'mac', 'free'],
