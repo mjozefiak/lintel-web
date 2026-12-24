@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { answersFor, homeCopy } from '../../content/copy';
 import { answerAllowed } from '../../lib/jsonld';
+import { pathFor } from '../../lib/seo';
 import { getClaimEvidence } from '../../scripts/lib/claim-evidence.mjs';
 
 /** The home page of v7 (step 2.7). A build without the design flag keeps the old home (legacy.spec.ts). */
@@ -251,6 +252,24 @@ for (const locale of locales) {
           .filter((answer) => answerAllowed(answer, verification))
           .map(({ question, answer }) => [question, answer]),
       );
+    });
+
+    test('fetches the file with a mouse, and leads to the Download page on a phone', async ({
+      page,
+    }, info) => {
+      const phone = info.project.use.hasTouch;
+      const download = pathFor(locale, 'download');
+      await page.goto(`/${locale}/`);
+      for (const block of ['header .nav-bar .tools', '#top .actions', '#download']) {
+        // One link only: the other is not shown, takes no focus and is not read out.
+        const link = page.locator(block).getByRole('link', { name: /^(Download|Pobierz)/ });
+        await expect(link, block).toHaveCount(1);
+        await expect(link, block).toHaveAttribute('href', phone ? download : /\.dmg$/);
+      }
+      if (phone) await expect(page.locator('a[href$=".dmg"]:visible')).toHaveCount(0);
+      // On the Download page a phone can still fetch the file.
+      await page.goto(download);
+      await expect(page.locator('#main a.btn[href$=".dmg"]')).toBeVisible();
     });
 
     test('has no Beta label on a download, and no upload counter', async ({ page }) => {

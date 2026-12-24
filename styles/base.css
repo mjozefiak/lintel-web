@@ -235,6 +235,19 @@ kbd {
   padding: 0 var(--spacing-3);
   font-size: var(--typography-style-callout-font-size);
 }
+/* The two links of a download button (components/ui/Button.tsx): the file for a mouse or a trackpad, the
+   Download page for a touch screen. The one that is not shown takes no focus and is not read out. */
+a.btn[data-download='page'] {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  a.btn[data-download='file'] {
+    display: none;
+  }
+  a.btn[data-download='page'] {
+    display: inline-flex;
+  }
+}
 .actions {
   display: flex;
   flex-wrap: wrap;

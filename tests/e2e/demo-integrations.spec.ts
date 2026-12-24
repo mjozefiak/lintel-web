@@ -463,7 +463,7 @@ for (const locale of locales) {
       const toggle = button(page, text.pause);
       // Off screen until it has the focus, in the same box.
       await expect(toggle).toHaveCSS('clip-path', 'inset(50%)');
-      await page.locator('section[data-section="top"] .actions a').focus();
+      await page.locator('section[data-section="top"] .actions a:visible').focus();
       // WebKit, like Safari, tabs to form controls only; Option+Tab (Alt+Tab here) goes to links as well.
       await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
       await expect(toggle).toBeFocused();

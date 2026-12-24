@@ -132,7 +132,13 @@ async function HomePage({ locale }: { locale: Locale }) {
   const label = (id: PageId) => pageById(id).label[locale];
   const eyebrow = (section: (typeof NUMBERED)[number], name: string) =>
     `${String(NUMBERED.indexOf(section) + 1).padStart(2, '0')} / ${name}`;
-  const download = <DownloadButton href={release.dmgUrl} label={shared.download} />;
+  const download = (
+    <DownloadButton
+      href={release.dmgUrl}
+      label={shared.download}
+      page={pathFor(locale, 'download')}
+    />
+  );
   const comparisons = [
     ...COMPARISONS.filter((id) => pageById(id).published).map((id) => ({
       title: label(id),

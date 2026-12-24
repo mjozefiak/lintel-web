@@ -81,7 +81,13 @@ async function IntegrationsPage({
   const answers = answersFor(locale, copy.faq);
   const [release, verification] = await Promise.all([getRelease(), getClaimEvidence()]);
   const label = (id: PageId) => pageById(id).label[locale];
-  const download = <DownloadButton href={release.dmgUrl} label={shared.download} />;
+  const download = (
+    <DownloadButton
+      href={release.dmgUrl}
+      label={shared.download}
+      page={pathFor(locale, 'download')}
+    />
+  );
   const date = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pl-PL', {
     dateStyle: 'long',
     timeZone: 'UTC',
