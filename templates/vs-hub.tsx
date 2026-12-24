@@ -69,19 +69,6 @@ async function VsHubPage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <section className="band" data-section="method" aria-labelledby="h-method">
-          <div className="wrap stack">
-            <SectionHead id="h-method" title={copy.method.title} />
-            <ul className="feature-cards compare-grid" aria-labelledby="h-method">
-              {copy.method.points.map((point) => (
-                <li key={point}>
-                  <p>{point}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
         {lists.map((template) => {
           const found = publishedPages.filter((page) => page.template === template);
           return found.length > 0 ? (
@@ -104,6 +91,19 @@ async function VsHubPage({ locale }: { locale: Locale }) {
             </section>
           ) : null;
         })}
+
+        <section className="band" data-section="method" aria-labelledby="h-method">
+          <div className="wrap stack">
+            <SectionHead id="h-method" title={copy.method.title} />
+            <ul className="feature-cards compare-grid" aria-labelledby="h-method">
+              {copy.method.points.map((point) => (
+                <li key={point}>
+                  <p>{point}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
         <section className="band" data-section="faq" aria-labelledby="h-faq">
           <div className="wrap stack">
