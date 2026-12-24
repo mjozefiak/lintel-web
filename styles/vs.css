@@ -249,8 +249,9 @@
 }
 
 @media (max-width: 639px) {
+  /* Tight, so that the third card starts in the first screen with a wide system font too. */
   .vs .vs-top {
-    padding: var(--spacing-8) 0;
+    padding: var(--spacing-6) 0 var(--spacing-4);
   }
   .vs-top .lead {
     font-size: var(--typography-style-body-font-size);
@@ -559,6 +560,10 @@
   .vs-table {
     --vs-topic: 36%;
     --vs-side: 32%;
+  }
+  /* "Superwhisper" stays whole in a wide system font. */
+  .vs-table thead .vs-app {
+    font-weight: var(--typography-font-weight-medium);
   }
   .vs-group span {
     max-width: var(--vs-topic);
