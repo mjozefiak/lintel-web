@@ -1804,7 +1804,8 @@ figure figcaption {
   top: 0.18em;
   width: calc(var(--spacing-3) + 1px);
   height: calc(var(--spacing-3) + 1px);
-  border: var(--border-hairline);
+  /* Darker than a hairline, which all but disappears on a light window. */
+  border: var(--border-width-hairline) solid var(--text-secondary);
   border-radius: var(--radius-sm);
 }
 
