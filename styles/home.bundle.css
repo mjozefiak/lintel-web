@@ -688,6 +688,11 @@
 .stack > .feature-cards + .feature-rows {
   margin-top: var(--spacing-5);
 }
+/* The one comparison of a page: a link under the details, with a target of its full height. */
+.stack > .more {
+  min-height: var(--size-hit-target);
+  margin-top: var(--spacing-4);
+}
 .feature-text > p + p {
   margin-top: var(--spacing-3);
 }

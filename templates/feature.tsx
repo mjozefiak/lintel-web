@@ -38,7 +38,10 @@ export type FeatureParts = {
   pose: HumState;
   /** A demo that needs the width of the page stands below the title instead of beside it. */
   wide?: boolean;
-  /** Comparisons that fit the feature. The section is hidden until one of them is published. */
+  /**
+   * Comparisons that fit the feature, shown once published: one as a link under "Details", more as a
+   * section of their own.
+   */
   compare?: readonly PageId[];
 };
 
@@ -158,6 +161,9 @@ async function FeaturePage({
                 ))}
               </ul>
             ) : null}
+            {comparisons.length === 1 ? (
+              <MoreLink href={pathFor(locale, comparisons[0]!)}>{label(comparisons[0]!)}</MoreLink>
+            ) : null}
           </div>
         </section>
 
@@ -178,7 +184,7 @@ async function FeaturePage({
           </div>
         </section>
 
-        {comparisons.length > 0 ? (
+        {comparisons.length > 1 ? (
           <section className="band" data-section="compare" aria-labelledby="h-compare">
             <div className="wrap stack">
               <SectionHead id="h-compare" title={compareLabel[locale]} />
