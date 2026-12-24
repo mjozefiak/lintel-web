@@ -563,7 +563,9 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Snippety',
     'Maile',
     'Pamięć',
+    'Custom',
   ),
+  ...ordinary('The old version of Raycast, as its maker names it on its site.', 'V1'),
   ...ordinary(
     'Platforms, plans and sentence openers of the ten comparisons and of the answers under them.',
     'Enterprise',

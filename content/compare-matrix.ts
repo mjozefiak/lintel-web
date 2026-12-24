@@ -193,6 +193,7 @@ const apple = {
   iphone: page('https://support.apple.com/guide/iphone/dictate-text-iph2c0651d2/ios', '2026-12-24'),
 };
 const raycast = {
+  home: page('https://www.raycast.com/', '2026-12-24'),
   pricing: page('https://www.raycast.com/pricing', '2026-12-24'),
   faq: page('https://www.raycast.com/faq', '2026-12-24'),
   ios: page('https://www.raycast.com/ios', '2026-12-24'),
@@ -504,7 +505,7 @@ export const matrix: readonly MatrixGroup[] = [
           granola: cell('yes', granola.pricing, fromBusiness),
           otter: cell('yes', otter.pricing, paidPlans),
           fireflies: cell('yes', fireflies.pricing, paidPlans),
-          macwhisper: cell('yes', macwhisper.home),
+          macwhisper: cell('yes', macwhisper.store, proPlan),
         },
       },
     ],
@@ -554,19 +555,31 @@ export const matrix: readonly MatrixGroup[] = [
         others: {
           'wispr-flow': cell('yes', wispr.pricing),
           superwhisper: cell('yes', superwhisper.home),
+          macwhisper: cell('yes', macwhisper.home),
         },
       },
       {
         id: 'speech-models',
         label: t('Many speech models', 'Wiele modeli mowy'),
         lintel: missing,
-        others: { superwhisper: cell('yes', superwhisper.plans) },
+        others: {
+          superwhisper: cell('yes', superwhisper.plans),
+          macwhisper: cell('yes', macwhisper.store),
+        },
       },
       {
         id: 'modes',
         label: t('Your own dictation modes', 'Własne tryby dyktowania'),
         lintel: missing,
-        others: { superwhisper: cell('yes', superwhisper.plans) },
+        others: {
+          superwhisper: cell('yes', superwhisper.plans),
+          macwhisper: cell('yes', macwhisper.home, proPlan),
+          'aqua-voice': cell(
+            'partly',
+            aqua.summary,
+            t('Custom instructions, in Pro', 'Własne instrukcje, w Pro'),
+          ),
+        },
       },
       {
         id: 'launcher',
@@ -579,7 +592,10 @@ export const matrix: readonly MatrixGroup[] = [
         label: t('Clipboard history', 'Historia schowka'),
         lintel: lintel(
           'clipboard',
-          t('Up to 90 days\nTurn on in Settings', 'Do 90 dni\nWłączasz w Ustawieniach'),
+          t(
+            'Up to 90 days, 1,000 items\nTurn on in Settings',
+            'Do 90 dni i 1000 wpisów\nWłączasz w Ustawieniach',
+          ),
         ),
         others: {
           raycast: cell('yes', raycast.clipboard, t('Free: 3 months', 'Za darmo: 3 mies.')),
@@ -589,7 +605,7 @@ export const matrix: readonly MatrixGroup[] = [
         id: 'snippets',
         label: t('Snippets', 'Snippety'),
         lintel: missing,
-        others: { raycast: cell('yes', raycast.faq) },
+        others: { raycast: cell('yes', raycast.faq), 'wispr-flow': cell('yes', wispr.pricing) },
       },
       {
         id: 'files',
@@ -661,15 +677,20 @@ export const matrix: readonly MatrixGroup[] = [
           otter: cell('yes', otter.desktop, fromMacOS('13')),
           fireflies: cell('yes', fireflies.download, fromMacOS('12')),
           circleback: cell('yes', circleback.requirements, fromMacOS('14.2')),
-          'wispr-flow': cell('yes', wispr.devices, fromMacOS('12')),
-          superwhisper: cell('yes', superwhisper.safe, fromMacOS('14')),
-          macwhisper: cell(
-            'partly',
-            macwhisper.home,
-            t('Older versions only', 'Tylko starsze wersje'),
+          'wispr-flow': cell(
+            'yes',
+            wispr.devices,
+            t('macOS 12 or later\nMeetings: 13', 'Od macOS 12\nSpotkania: od 13'),
           ),
-          'aqua-voice': cell('yes', aqua.download, fromMacOS('12.4')),
+          superwhisper: cell('yes', superwhisper.safe, fromMacOS('14')),
+          macwhisper: cell('yes', macwhisper.store),
+          'aqua-voice': cell(
+            'yes',
+            aqua.download,
+            t('macOS 12.4 or later\nMeetings: 14.2', 'Od macOS 12.4\nSpotkania: od 14.2'),
+          ),
           'apple-dictation': cell('yes', apple.helpOn12),
+          raycast: cell('partly', raycast.home, t('V1 only', 'Tylko wersja V1')),
         },
       },
       {
