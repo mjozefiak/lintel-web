@@ -8,7 +8,14 @@ import type { Design } from './design';
 
 export const V7_ASSET_FOLDERS = ['/og/v7/', '/icons/v7/'] as const;
 
-/** One picture per page and language: it shows the title of that page. */
+/**
+ * What the sharing image of the home page says, and its alt: the name of the tab without "Lintel:", which the
+ * logo says. Not its H1: that speaks of the follow-ups, and a picture has no room for the "Coming soon" sign
+ * that the page has beside it. The H1 may come back once a release has them.
+ */
+export const homePictureTitle = (metaTitle: string) => metaTitle.replace(/^Lintel: /, '');
+
+/** One picture per page and language: it shows the title of that page, except home. */
 export const v7OgImagePath = (locale: Locale, page: PageId) => `/og/v7/${page}-${locale}.png`;
 
 /** Option B of `docs/brand/hum/HUM.md`, Hum on a dark tile. `logo` is the Lintel mark, never Hum. */

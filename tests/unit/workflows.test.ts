@@ -60,6 +60,7 @@ describe('ci workflow, the check the main ruleset requires', () => {
     const legacy = job(ci, 'legacy');
     expect(legacy).not.toContain('NEXT_PUBLIC_SITE_DESIGN');
     expect(legacy).toContain('\n    env:\n      E2E_DESIGN: legacy\n');
+    expect(legacy).toContain('- run: pnpm test\n');
     expect(legacy).toContain('- run: pnpm build\n');
     expect(legacy).toContain('- run: pnpm test:e2e\n');
     const [, block] = findGate()[0]!;

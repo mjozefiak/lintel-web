@@ -166,6 +166,8 @@ jobs:
       - name: Enable pnpm (version pinned by packageManager)
         run: corepack enable
       - run: pnpm install --frozen-lockfile
+      # The deploy that goes back runs them in this look, so they must not wait until then to fail.
+      - run: pnpm test
       - run: pnpm build
       - name: Byte budgets (eager JS and CSS, HTML, lazy chunks)
         run: pnpm size

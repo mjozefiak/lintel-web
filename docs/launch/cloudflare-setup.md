@@ -28,6 +28,7 @@ Set the deploy secrets and repository variables in `mjozefiak/lintel-web`. The w
 | `RELEASE_REPO`                                  | Set to `mjozefiak/lintel`. The workflow passes it as `GITHUB_REPO` to read the installer and update feed. |
 | `NOTARIZED`                                     | Set to `1` to hide the Gatekeeper note once the app is notarized.                                         |
 | `SITE_LIVE`                                     | Leave unset until cutover. The site is then `noindex` and omits the sitemap.                              |
+| `SITE_DESIGN`                                   | Leave unset: the new look. `legacy` brings the old look back (section 5); any value but `v7` does.        |
 
 ## 3. Deploy trigger (companion change C1)
 
@@ -69,7 +70,7 @@ Production has the new look since 2026-12-24, still `noindex`. The old look come
 gh variable set SITE_DESIGN --repo mjozefiak/lintel-web --body legacy && gh workflow run deploy.yml --repo mjozefiak/lintel-web --ref main
 ```
 
-Every later deploy keeps the old look while the variable is set. To return to the new look: `gh variable delete SITE_DESIGN --repo mjozefiak/lintel-web`, then run the same workflow. The pages that only the new look has (features, comparisons, Docs and others) answer 404 in the old one; `/en/`, `/pl/`, both legal pages and `/appcast.xml` exist in both. If GitHub Actions is down, use "Rollback" in the Pages project ([ADR 0002](../decisions/0002-hosting.md)), but the update feed then comes from that older deployment.
+Every later deploy keeps the old look while the variable is set. To return to the new look: `gh variable delete SITE_DESIGN --repo mjozefiak/lintel-web`, then run the same workflow. The pages that only the new look has (features, comparisons, Docs and others) answer 404 in the old one; `/en/`, `/pl/`, both legal pages and `/appcast.xml` exist in both. If GitHub Actions is down or the deploy stops at a check, use "Rollback" in the Pages project ([ADR 0002](../decisions/0002-hosting.md)), but the update feed then comes from that older deployment.
 
 ## 6. A week after launch
 

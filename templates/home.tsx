@@ -40,6 +40,7 @@ import type { HomeComparison, HowChip } from '@/content/en/home';
 import { compareLabel, shellText } from '@/content/nav';
 import { pageById, type PageId } from '@/content/pages';
 import { getMessages, type Locale } from '@/lib/i18n';
+import { homePictureTitle } from '@/lib/design-assets';
 import { homeGraph } from '@/lib/jsonld';
 import { getRelease, megabytes } from '@/lib/release';
 import { pageMetadata, pathFor } from '@/lib/seo';
@@ -115,7 +116,7 @@ function homeMetadata(locale: Locale): Metadata {
     page: 'home',
     ...homeCopy[locale].meta,
     siteName: messages.nav.brand,
-    heading: homeCopy[locale].title,
+    heading: homePictureTitle(homeCopy[locale].meta.title),
     imageAlt: messages.meta.title,
     env: process.env,
   });
