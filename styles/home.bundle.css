@@ -1216,6 +1216,12 @@ figure figcaption {
   cursor: pointer;
   white-space: nowrap;
 }
+/* The server's picture of a button: it does nothing until the script has made it one. */
+span.hero-approve {
+  display: grid;
+  place-items: center;
+  cursor: default;
+}
 .hero-done {
   display: inline-flex;
   align-items: center;

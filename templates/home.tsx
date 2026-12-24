@@ -231,7 +231,8 @@ async function HomePage({ locale }: { locale: Locale }) {
             </div>
             <div className="home-stage" data-section="demo">
               <div id="mascot-slot" className="hum-seat" aria-hidden="true">
-                <Hum state="done" />
+                {/* The pose of the end of the story, where two cards still wait. */}
+                <Hum state="idle" />
               </div>
               <HeroStory locale={locale} />
               <HeroHum />

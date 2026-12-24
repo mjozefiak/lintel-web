@@ -34,12 +34,13 @@ const shown = (html: string, className: string) =>
   ).length;
 
 describe('the hero story', () => {
-  it('stands in its final state on the server: all lines, all three cards approved, no control', () => {
+  it('stands in its final state on the server: all lines, the mail approved, two cards waiting, no control', () => {
     const html = render();
     const copy = copyOf('en');
-    expect(html).toContain('data-phase="done"');
+    expect(html).toContain('data-phase="ready"');
     expect(html.match(/<li class="hero-card"/g)).toHaveLength(3);
-    expect(html.match(/data-state="done"/g)).toHaveLength(3);
+    expect(html.match(/data-state="done"/g)).toHaveLength(1);
+    expect(html.match(/data-state="waiting"/g)).toHaveLength(2);
     expect(html).not.toMatch(/<li class="hero-(?:card|line)"[^>]*data-off/);
     for (const line of [copy.line1, copy.line2, copy.line3, copy.line4, copy.line5])
       expect(html).toContain(line);
@@ -52,9 +53,11 @@ describe('the hero story', () => {
       expect(html).toContain(quote);
       expect(quote.replace(/^[“„]|[”]$/g, '')).toBe(line);
     }
-    expect(shown(html, 'hero-approve')).toBe(0);
+    // The two buttons are pictures without a script: nothing to press or to focus.
+    expect(shown(html, 'hero-approve')).toBe(2);
+    expect(html).not.toMatch(/<button[^>]*hero-approve/);
     expect(shown(html, 'hero-undo')).toBe(0);
-    expect(shown(html, 'hero-done')).toBe(3);
+    expect(shown(html, 'hero-done')).toBe(1);
     expect(html).toContain('<div class="hero-buttons"></div>');
     expect(html).not.toMatch(/style=|data-running|data-lit=/);
   });
@@ -96,6 +99,7 @@ describe('the hero story', () => {
 
   it('approves, takes back and settles one card without touching the others', () => {
     expect(phaseOf(START)).toBe('rec');
+    expect(phaseOf(FINAL)).toBe('ready');
     const review = { ...FINAL, approved: [] };
     expect(phaseOf(review)).toBe('ready');
     const all = CARDS.reduce(approve, review);
