@@ -206,6 +206,7 @@ const labelGroups = [
       'pages.docs.sections.permissions.rows.1.name',
       'pages.docs.sections.permissions.rows.2.name',
       'pages.docs.sections.permissions.rows.3.name',
+      'pages.docs.sections.permissions.rows.4.name',
       'pages.docs.sections.record.title',
       'pages.docs.sections.dictate.title',
       'pages.docs.sections.models.title',

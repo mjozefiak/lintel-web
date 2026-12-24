@@ -1,6 +1,9 @@
 import { createElement } from 'react';
 import { renderToReadableStream } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
+import { docs as en } from '@/content/en/docs';
+import { facts } from '@/content/facts';
+import { docs as pl } from '@/content/pl/docs';
 import { docsRoute } from '@/templates/docs';
 import { locales, type Locale } from '@/lib/i18n';
 
@@ -8,6 +11,8 @@ vi.mock('@/lib/release', async (importOriginal) => {
   const release = await importOriginal<typeof import('@/lib/release')>();
   return { ...release, getRelease: async () => release.fromSnapshot() };
 });
+
+const copy = { en, pl };
 
 /** The sections of the page as the spec lists them. "Connect an app" has nothing to describe yet. */
 const sections = [
@@ -42,6 +47,30 @@ describe.each(locales)('the Docs page in %s', (locale) => {
     const toc = html.match(/<nav class="docs-toc"[\s\S]*?<\/nav>/)?.[0] ?? '';
     const links = [...toc.matchAll(/href="([^"]+)"/g)].map(([, href]) => href);
     expect(links).toEqual(sections.map((id) => `#${id}`));
+  });
+
+  it('says each number of the data section as its fact has it', () => {
+    const { rows } = copy[locale].sections.data;
+    rows.forEach(({ text }, i) => {
+      const key = `pages.docs.sections.data.rows.${i}.text`;
+      const values = facts
+        .filter((fact) => 'keys' in fact && (fact.keys as readonly string[]).includes(key))
+        .map(({ value }) => value);
+      expect(values.length, key).toBeGreaterThan(0);
+      expect(text.match(/\d+/g), key).toEqual(values);
+    });
+  });
+
+  it('names the shortcuts of a new install, the same in the steps and in the list', () => {
+    const { shortcuts, record, dictate } = copy[locale].sections;
+    const keys = shortcuts.rows.map((row) => row.keys);
+    // `LintelApp/Hotkeys/HotkeyService.swift` of the app.
+    expect(keys).toEqual(['⌘\u00a0Space', '⌥\u00a0Space', '⌃⌥M', '⌘⇧V']);
+    const inSteps = (section: unknown) => [
+      ...new Set(JSON.stringify(section).match(/[⌃⌥⌘⇧]+(?:\u00a0Space|[A-Z])/g)),
+    ];
+    expect(inSteps(record)).toEqual(['⌃⌥M']);
+    expect(inSteps(dictate)).toEqual(['⌥\u00a0Space']);
   });
 
   it('has breadcrumbs as its only structured data', async () => {

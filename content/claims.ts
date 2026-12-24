@@ -368,6 +368,7 @@ export const productClaims: readonly Claim[] = [
       'pages.launcher.details.1.text',
       'pages.launcher.leaves.1',
       'pages.launcher.leaves.0',
+      'pages.docs.sections.permissions.rows.4.text',
       'pages.docs.sections.shortcuts.rows.3.text',
       'pages.docs.sections.data.rows.4.text',
     ],
@@ -636,6 +637,7 @@ export const productClaims: readonly Claim[] = [
   {
     id: 'network-housekeeping',
     keys: [
+      'pages.docs.sections.dictate.notes.2.text',
       'pages.docs.sections.models.notes.0.text',
       'pages.docs.sections.updates.steps.0.text',
       'pages.docs.sections.updates.steps.1.text',

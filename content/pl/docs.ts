@@ -8,7 +8,7 @@ export const docs: typeof en = {
       'Jak zainstalować Lintela i na co zezwolić. Spotkania, dyktowanie, modele, skróty i Twoje dane.',
   },
   title: 'Dokumentacja',
-  lead: 'Instalacja Lintela, codzienne użycie i rozwiązywanie kłopotów. Nazwy ustawień są jak w aplikacji.',
+  lead: 'Instalacja Lintela, codzienne użycie i rozwiązywanie problemów. Nazwy ustawień są jak w aplikacji.',
   toc: 'Na tej stronie',
   sections: {
     install: {
@@ -41,15 +41,18 @@ export const docs: typeof en = {
           name: 'Pełny dostęp do dysku',
           text: 'Do szukania w folderach Biurko, Dokumenty i Pobrane rzeczy.',
         },
+        { name: 'Dostęp do schowka', text: 'Do historii schowka.' },
       ],
     },
     record: {
       title: 'Nagrywanie spotkania',
       steps: [
         { text: 'Uprzedź rozmówców, że nagrywasz. Lintel Ci o tym przypomni.' },
-        { text: 'Naciśnij ⌃⌥M albo wybierz „Nagrywaj spotkanie / Zakończ nagrywanie” w menu.' },
+        {
+          text: 'Naciśnij ⌃⌥M albo wybierz „Nagrywaj spotkanie / Zakończ nagrywanie” na pasku menu.',
+        },
         { text: 'Aby zakończyć, naciśnij ⌃⌥M jeszcze raz.' },
-        { text: 'Otwórz Lintela i przeczytaj notatki.' },
+        { text: 'Wybierz „Biblioteka spotkań” na pasku menu i przeczytaj notatki.' },
       ],
       notes: [
         {
@@ -63,7 +66,7 @@ export const docs: typeof en = {
       steps: [
         { text: 'Ustaw kursor tam, gdzie ma trafić tekst.' },
         {
-          text: 'Przytrzymaj ⌥\u00a0Space, mów i puść. Albo naciśnij raz, by zacząć, i drugi, by skończyć.',
+          text: 'Przytrzymaj ⌥\u00a0Space, mów i puść. Albo naciśnij raz, by zacząć, i drugi raz, by skończyć.',
         },
         { text: 'Tekst ląduje tam, gdzie kursor.' },
       ],
@@ -72,8 +75,9 @@ export const docs: typeof en = {
           text: 'Bez „yyy”: ustaw „Porządkuj mój tekst” na „Lekkie” w Ustawieniach → Dyktowanie.',
         },
         {
-          text: 'Tekst bez poprawek wklei „Wklej surową wersję ostatniego dyktowania” z paska menu.',
+          text: 'Tekst bez poprawek wkleisz poleceniem „Wklej surową wersję ostatniego dyktowania” z paska menu.',
         },
+        { text: 'Dyktowanie potrzebuje modelu mowy. Pobierzesz go w Ustawieniach → Modele.' },
       ],
     },
     models: {
@@ -86,7 +90,7 @@ export const docs: typeof en = {
       notes: [
         { text: 'Przerwane pobieranie zaczyna od miejsca przerwania.' },
         {
-          text: '„Lokalnie” pisze na tym Macu. Model w chmurze dostaje transkrypt z imionami, nigdy dźwięk.',
+          text: 'Po wybraniu „Lokalnie” notatki powstają na tym Macu. Model w chmurze dostaje transkrypt z imionami, nigdy dźwięk.',
         },
       ],
     },
@@ -115,19 +119,19 @@ export const docs: typeof en = {
       rows: [
         {
           name: 'Dźwięk spotkań',
-          text: 'Znika po transkrypcji. Z włączonym „Zachowuj nagrania” zostaje 30 dni.',
+          text: 'Domyślnie znika po transkrypcji. Z włączonym „Zachowuj nagrania” zostaje 30 dni.',
         },
         { name: 'Przerwane spotkania', text: 'Ich dźwięk czeka 7 dni.' },
         {
           name: 'Spotkania',
-          text: 'Usuwane po 90 dniach. Czas zmienisz w „Przechowuj spotkania przez”.',
+          text: 'Domyślnie usuwane po 90 dniach. Czas zmienisz w „Przechowuj spotkania przez”.',
         },
-        { name: 'Historia dyktowania', text: '30 dni, najwyżej 500 wpisów.' },
-        { name: 'Historia schowka', text: '30 dni, najwyżej 1000 wpisów.' },
+        { name: 'Historia dyktowania', text: 'Domyślnie 30 dni, najwyżej 500 wpisów.' },
+        { name: 'Historia schowka', text: 'Domyślnie 30 dni, najwyżej 1000 wpisów.' },
       ],
       notes: [
         {
-          text: 'Spotkania usuwa „Wyczyść bibliotekę…” w Ustawieniach → Spotkania.',
+          text: 'Wszystkie spotkania usuniesz poleceniem „Wyczyść bibliotekę…” w Ustawieniach → Spotkania.',
         },
         { text: '„Wyczyść historię…” jest w ustawieniach Dyktowania i Schowka.' },
         { text: '„Usuń dane…” jest w Ustawieniach → Funkcje → Zaawansowane.' },
@@ -153,7 +157,7 @@ export const docs: typeof en = {
         },
         {
           name: 'Brakuje drugiej strony rozmowy',
-          text: 'Zezwól na dźwięk systemu. Potem „Przetestuj dźwięk systemu” w Ustawieniach → Spotkania.',
+          text: 'Zezwól na dźwięk systemu. Potem „Przetestuj dźwięk systemu” w Ustawieniach → Spotkania → Zaawansowane.',
         },
         {
           name: 'Szukanie pomija pliki',
@@ -166,7 +170,7 @@ export const docs: typeof en = {
       ],
       notes: [
         {
-          text: 'Nadal nie działa? Dodaj zgłoszenie w repozytorium projektu. Podaj wersję macOS, model Maca i wersję Lintela.',
+          text: 'Nadal nie działa? Załóż zgłoszenie w repozytorium projektu. Podaj wersję macOS, model Maca i wersję Lintela.',
         },
         { text: 'Nie wklejaj tekstu ze schowka, transkryptów ani notatek.' },
       ],

@@ -40,6 +40,7 @@ export const docs = {
           text: 'For pasting into your app. Without it, Lintel only copies.',
         },
         { name: 'Full Disk Access', text: 'For searching Desktop, Documents and Downloads.' },
+        { name: 'Clipboard Access', text: 'For clipboard history.' },
       ],
     },
     record: {
@@ -48,7 +49,7 @@ export const docs = {
         { text: 'Tell the others that you are recording. Lintel reminds you.' },
         { text: 'Press ⌃⌥M, or choose “Record Meeting / Stop Recording” in the menu bar.' },
         { text: 'Press ⌃⌥M again to stop.' },
-        { text: 'Open Lintel to read the notes.' },
+        { text: 'Choose “Meeting Library” in the menu bar to read the notes.' },
       ],
       notes: [
         {
@@ -69,6 +70,7 @@ export const docs = {
         {
           text: 'For the text as heard, choose “Paste raw version of the last dictation” in the menu bar.',
         },
+        { text: 'Dictation needs a speech model. Download it in Settings → Models.' },
       ],
     },
     models: {
@@ -81,7 +83,7 @@ export const docs = {
       notes: [
         { text: 'A broken download continues where it stopped.' },
         {
-          text: '“Local” writes on this Mac. A cloud model gets the transcript with names, never the audio.',
+          text: 'With “Local”, notes are written on this Mac. A cloud model gets the transcript with names, never the audio.',
         },
       ],
     },
@@ -110,16 +112,19 @@ export const docs = {
       rows: [
         {
           name: 'Meeting audio',
-          text: 'Deleted after transcription. With “Keep recordings” on, kept for 30 days.',
+          text: 'Deleted after transcription by default. With “Keep recordings” on, kept for 30 days.',
         },
         { name: 'Interrupted meetings', text: 'Their audio stays for 7 days.' },
-        { name: 'Meetings', text: 'Deleted after 90 days. Change it in “Keep meetings for”.' },
-        { name: 'Dictation history', text: '30 days, at most 500 entries.' },
-        { name: 'Clipboard history', text: '30 days, at most 1000 entries.' },
+        {
+          name: 'Meetings',
+          text: 'Deleted after 90 days by default. Change it in “Keep meetings for”.',
+        },
+        { name: 'Dictation history', text: 'By default 30 days, at most 500 entries.' },
+        { name: 'Clipboard history', text: 'By default 30 days, at most 1000 entries.' },
       ],
       notes: [
         {
-          text: 'To delete meetings, use “Clear Library…” in Settings → Meetings.',
+          text: 'To delete all meetings, use “Clear Library…” in Settings → Meetings.',
         },
         { text: '“Clear History…” is in the settings of Dictation and Clipboard.' },
         { text: '“Erase Data…” is in Settings → Features → Advanced.' },
@@ -143,7 +148,7 @@ export const docs = {
         },
         {
           name: 'The other side of a call is missing',
-          text: 'Allow system audio recording. Then use “Test System Audio” in Settings → Meetings.',
+          text: 'Allow system audio recording. Then use “Test System Audio” in Settings → Meetings → Advanced.',
         },
         {
           name: 'File search misses files',

@@ -103,6 +103,14 @@ describe('the groups of the FAQ page', () => {
 });
 
 describe.each(locales)('the FAQ page in %s', (locale) => {
+  it('asks no question twice', () => {
+    const questions = faqGroups(written(locale))
+      .flatMap(({ answers }) => answers)
+      .map(({ question }) => question);
+    expect(questions.length).toBeGreaterThan(20);
+    expect(questions.filter((question, i) => questions.indexOf(question) !== i)).toEqual([]);
+  });
+
   it('shows every answer that is for it, once, and a block added later by itself', async () => {
     state.later = [answer('later-one', 'no-bot'), answer('later-two', 'record', false)];
     const questions = shown(await page(locale)).map(([question]) => question);
