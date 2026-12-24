@@ -185,23 +185,6 @@
   gap: calc(var(--spacing-12) + var(--spacing-2));
   align-items: start;
 }
-.home-close {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.home-close .section-head,
-.home-close .lead {
-  margin-inline: auto;
-}
-.home-close .actions {
-  margin-top: var(--spacing-8);
-  justify-content: center;
-}
-.home-close .release {
-  margin-top: var(--spacing-4);
-}
 /* The anchors that the header of the old legal page links to (until step 3.8). */
 .home-anchor {
   display: block;

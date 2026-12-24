@@ -10,6 +10,7 @@ import { CornerHum } from '@/components/hum/Seat';
 import { Boot } from '@/components/islands/Boot';
 import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
+import { Closing } from '@/components/ui/Closing';
 import { DownloadButton, MoreLink } from '@/components/ui/Button';
 import { CompareCards, CompareTable, sourcesOf, type Sides } from '@/components/ui/Comparison';
 import { FactSources, factDay } from '@/components/ui/FactSources';
@@ -238,24 +239,22 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
           </section>
         ) : null}
 
-        <section className="band" data-section="download" aria-labelledby="h-download">
-          <div className="wrap stack">
-            <SectionHead id="h-download" title={label('download')} />
-            <div className="feature-download">
-              {download}
-              <ReleaseLine
-                version={`${brand} ${release.version}`}
-                details={[
-                  shared.released
-                    .replace('{date}', date)
-                    .replace('{size}', `${megabytes(release.dmgSizeBytes)} MB`),
-                  shared.requirements,
-                ]}
-                sha256={release.sha256}
-              />
-            </div>
-          </div>
-        </section>
+        <Closing
+          locale={locale}
+          download={download}
+          release={
+            <ReleaseLine
+              version={`${brand} ${release.version}`}
+              details={[
+                shared.released
+                  .replace('{date}', date)
+                  .replace('{size}', `${megabytes(release.dmgSizeBytes)} MB`),
+                shared.requirements,
+              ]}
+              sha256={release.sha256}
+            />
+          }
+        />
       </main>
       <Footer locale={locale} page={page} cornerSeat={<CornerHum />} />
       <Boot />

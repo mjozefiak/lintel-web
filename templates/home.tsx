@@ -16,6 +16,7 @@ import { Boot } from '@/components/islands/Boot';
 import { JsonLd } from '@/components/JsonLd';
 import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
+import { Closing } from '@/components/ui/Closing';
 import { DownloadButton, LinkButton, MoreLink } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { Faq } from '@/components/ui/Faq';
@@ -390,24 +391,15 @@ async function HomePage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <section
-          className="band"
+        <Closing
+          locale={locale}
           id="download"
-          data-section="download"
-          aria-labelledby="h-download"
+          eyebrow={eyebrow('download', label('download'))}
+          download={download}
+          release={releaseLine(release.sha256)}
         >
           <span className="home-anchor" id="install" />
-          <div className="wrap home-close">
-            <SectionHead
-              id="h-download"
-              eyebrow={eyebrow('download', label('download'))}
-              title={copy.download.title}
-              lead={copy.download.text}
-            />
-            <div className="actions">{download}</div>
-            {releaseLine(release.sha256)}
-          </div>
-        </section>
+        </Closing>
       </main>
       <Footer locale={locale} page="home" journey />
       <Boot />

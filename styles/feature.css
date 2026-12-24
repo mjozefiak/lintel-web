@@ -71,9 +71,6 @@
 .feature-text > .soon + * {
   margin-top: var(--spacing-6);
 }
-.feature-download .release {
-  margin-top: var(--spacing-4);
-}
 figure figcaption {
   margin-top: var(--spacing-3);
   color: var(--text-secondary);

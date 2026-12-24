@@ -638,10 +638,6 @@
   font-size: var(--typography-style-label-font-size);
 }
 
-.vs [data-section='download'] .feature-download {
-  text-align: center;
-}
-
 @media (forced-colors: active) {
   .vs-card li[data-who='lintel'] {
     border-color: CanvasText;
