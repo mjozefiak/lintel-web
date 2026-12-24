@@ -22,11 +22,11 @@
   font-size: var(--typography-style-callout-font-size);
   font-weight: var(--typography-font-weight-semibold);
 }
+/* The sign follows the name of the group, and the note stays at the right edge. */
 .models-group-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
   gap: var(--spacing-1) var(--spacing-3);
 }
 .models-group-head h3 {
@@ -34,6 +34,7 @@
   line-height: var(--typography-style-callout-line-height);
 }
 .models-group-head p {
+  margin-left: auto;
   color: var(--text-secondary);
   font-size: var(--typography-style-label-font-size);
 }
@@ -54,6 +55,10 @@
 }
 .models-group li {
   display: grid;
+}
+/* A name alone in its row takes the whole row. */
+.models-group li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 /* ---------- a name ---------- */

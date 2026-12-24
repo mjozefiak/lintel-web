@@ -79,7 +79,8 @@ export default function HeroDemo({
   );
 
   const play = useCallback(
-    (threshold?: number) => {
+    // The window is taller than a small phone, which shows no more than this part of it under a title of two lines.
+    (threshold = 0.2) => {
       const root = box.current;
       if (!root) return;
       const moves = (motion.current ??= storyMotion(root));

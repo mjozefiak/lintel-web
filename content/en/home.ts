@@ -33,7 +33,7 @@ export type HomeCopy = {
     /** The short facts under the steps; the last two stand beside pictures of keys. */
     chips: Record<HowChip, string>;
     /** The words of the small Lintel pill beside the steps, a picture and not a control. */
-    pill: Record<'recording' | 'writing' | 'finding' | 'ready' | 'open' | 'caption', string>;
+    pill: Record<'recording' | 'working' | 'ready' | 'open' | 'caption', string>;
   };
   dictation: Section;
   notes: Section;
@@ -45,7 +45,8 @@ export type HomeCopy = {
   questions: { eyebrow: string; title: string };
   /** The links to three comparisons, each with what it compares, above the link to all of them. */
   compare: { title: string; lead: string; rows: Record<HomeComparison, string> };
-  download: { title: string; text: string };
+  /** `titleOther` closes the pages that are not about meetings, or about what no release does in one yet. */
+  download: { title: string; titleOther: string; text: string };
   /** Ids of the eight answers in `answers.ts`, in the order of the page. */
   faq: readonly string[];
 };
@@ -57,7 +58,7 @@ export const home: HomeCopy = {
       'Lintel records your meetings on your Mac, tells speakers apart and writes notes. Local first, your call.',
   },
   title: 'The meeting ends. The follow-ups are ready.',
-  lead: 'Records, tells speakers apart, writes notes. By default, everything stays on your Mac.',
+  lead: 'Lintel records, tells speakers apart and writes notes. By default, everything stays on your Mac.',
   howLink: 'See How It Works',
   how: {
     title: 'From the call to the click, in four steps',
@@ -68,7 +69,7 @@ export const home: HomeCopy = {
       },
       {
         title: 'It writes the notes',
-        text: 'Topics, decisions and next steps, with who said what. On this Mac by default, or with the model you choose.',
+        text: 'Topics, decisions and next steps, with speakers labelled. On this Mac by default, or with the model you choose.',
       },
       {
         title: 'It prepares the follow-ups',
@@ -92,8 +93,8 @@ export const home: HomeCopy = {
     },
     pill: {
       recording: 'Recording',
-      writing: 'Writing notes…',
-      finding: 'Finding actions…',
+      /** The word of the released pill after a meeting. */
+      working: 'Processing…',
       ready: 'Ready · 3 actions',
       open: 'Open',
       caption: 'The Lintel pill, at the top of your screen',
@@ -123,13 +124,13 @@ export const home: HomeCopy = {
     items: [
       { title: 'Recording', text: 'Encrypted. Deleted after transcription by default.' },
       { title: 'Notes', text: 'Encrypted on disk.' },
-      { title: 'No account', text: 'There is nothing to sign up for and nobody to log in to.' },
+      { title: 'No account', text: 'There is nothing to sign up for and nowhere to log in.' },
       { title: 'No bot', text: 'No bot joins the call.' },
       { title: 'Follow-ups', text: 'Each one waits for your click.' },
     ],
     consent: 'When you record a meeting, tell the other people. Lintel reminds you.',
   },
-  launcher: { title: 'A few keystrokes faster.', link: 'See Launcher' },
+  launcher: { title: 'A few keys and you have the file.', link: 'See Launcher' },
   questions: { eyebrow: 'FAQ', title: 'Questions' },
   compare: {
     title: 'Compare Lintel',
@@ -140,7 +141,11 @@ export const home: HomeCopy = {
       'vs-raycast': 'Launcher',
     },
   },
-  download: { title: 'Try it in your next meeting', text: 'No account, no sign-up.' },
+  download: {
+    title: 'Try it in your next meeting',
+    titleOther: 'Try it on your Mac',
+    text: 'No account, no sign-up.',
+  },
   faq: [
     'free',
     'mac',

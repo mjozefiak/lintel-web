@@ -14,6 +14,7 @@ import { Boot } from '@/components/islands/Boot';
 import { JsonLd } from '@/components/JsonLd';
 import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
+import { Closing } from '@/components/ui/Closing';
 import { DownloadButton, MoreLink } from '@/components/ui/Button';
 import { Faq } from '@/components/ui/Faq';
 import { GroupedRows } from '@/components/ui/GroupedRows';
@@ -25,6 +26,7 @@ import { catalogClaim, catalogRoute, isRouted, routeClaims, routes } from '@/con
 import { answersFor, sharedCopy } from '@/content/copy';
 import { catalogBadges as enBadges } from '@/content/en';
 import { integrations as en } from '@/content/en/integrations';
+import { trademarksAnchor } from '@/content/nav';
 import { pageById, type PageId } from '@/content/pages';
 import { catalogBadges as plBadges } from '@/content/pl';
 import { integrations as pl } from '@/content/pl/integrations';
@@ -32,7 +34,7 @@ import { getMessages, type Locale } from '@/lib/i18n';
 import { pageGraph } from '@/lib/jsonld';
 import { getRelease, megabytes } from '@/lib/release';
 import { pageMetadata, pathFor } from '@/lib/seo';
-import { pendingClaims, pendingKey } from '@/lib/soon';
+import { pendingClaims, pendingKey, pendingSection } from '@/lib/soon';
 import { siteUrl } from '@/lib/site';
 import { getClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
 
@@ -62,6 +64,7 @@ function integrationsMetadata(locale: Locale): Metadata {
     page: 'integrations',
     ...copies[locale].meta,
     siteName: messages.nav.brand,
+    heading: copies[locale].title,
     imageAlt: messages.meta.title,
     env: process.env,
   });
@@ -80,9 +83,15 @@ async function IntegrationsPage({ locale }: { locale: Locale }) {
     timeZone: 'UTC',
   }).format(new Date(release.publishedAt));
   const routeText: Readonly<Record<string, string>> = copy.routes;
+  const pending = copy.steps.map((_, index) => pendingKey(`pages.integrations.steps.${index}`));
+  // While no step works in a release, one sign by the title says so for all of them.
+  const allPending = pendingSection(pending);
   const steps = copy.steps.map((step, index) => ({
     ...step,
-    extra: <Soon locale={locale} claims={pendingKey(`pages.integrations.steps.${index}`)} />,
+    extra:
+      !allPending.length && pending[index]!.length ? (
+        <Soon locale={locale} claims={pending[index]!} />
+      ) : null,
   }));
   return (
     <>
@@ -127,7 +136,11 @@ async function IntegrationsPage({ locale }: { locale: Locale }) {
         <section className="band" data-section="how" aria-labelledby="h-how">
           <div className="wrap feature-split feature-how">
             <div>
-              <SectionHead id="h-how" title={shared.how} />
+              <SectionHead
+                id="h-how"
+                title={shared.how}
+                sign={<Soon locale={locale} claims={allPending} />}
+              />
               <PageSeat state="acting" />
             </div>
             <StepRail steps={steps} labelledBy="h-how" />
@@ -153,7 +166,10 @@ async function IntegrationsPage({ locale }: { locale: Locale }) {
                     {routeText[route]}{' '}
                     <Soon
                       locale={locale}
-                      claims={isRouted(route) ? pendingClaims([routeClaims[route]]) : []}
+                      claims={[
+                        ...(isRouted(route) ? pendingClaims([routeClaims[route]]) : []),
+                        ...pendingKey(`pages.integrations.routes.${route}`),
+                      ]}
                     />
                   </>
                 ),
@@ -176,28 +192,28 @@ async function IntegrationsPage({ locale }: { locale: Locale }) {
           <div className="wrap stack">
             <SectionHead id="h-faq" title={shared.faq} />
             <Faq items={withSoon(locale, answers)} />
-            <MoreLink href={pathFor(locale, 'legal')}>{copy.trademarks}</MoreLink>
+            <MoreLink href={`${pathFor(locale, 'legal')}#${trademarksAnchor[locale]}`}>
+              {copy.trademarks}
+            </MoreLink>
           </div>
         </section>
 
-        <section className="band" data-section="download" aria-labelledby="h-download">
-          <div className="wrap stack">
-            <SectionHead id="h-download" title={label('download')} />
-            <div className="feature-download">
-              {download}
-              <ReleaseLine
-                version={`${brand} ${release.version}`}
-                details={[
-                  shared.released
-                    .replace('{date}', date)
-                    .replace('{size}', `${megabytes(release.dmgSizeBytes)} MB`),
-                  shared.requirements,
-                ]}
-                sha256={release.sha256}
-              />
-            </div>
-          </div>
-        </section>
+        <Closing
+          locale={locale}
+          download={download}
+          release={
+            <ReleaseLine
+              version={`${brand} ${release.version}`}
+              details={[
+                shared.released
+                  .replace('{date}', date)
+                  .replace('{size}', `${megabytes(release.dmgSizeBytes)} MB`),
+                shared.requirements,
+              ]}
+              sha256={release.sha256}
+            />
+          }
+        />
       </main>
       <Footer locale={locale} page="integrations" journey />
       <Boot />

@@ -9,6 +9,8 @@ import {
 } from '@/content/claims';
 import type { Answer } from '@/content/copy';
 import type { EvidenceContext } from '@/content/evidence';
+import { isV7 } from '@/lib/design';
+import { V7_ICONS } from '@/lib/design-assets';
 import type { Messages } from '@/content/messages';
 import { pageById, type PageId } from '@/content/pages';
 import type { ReleaseInfo } from '@/lib/release';
@@ -58,7 +60,8 @@ const organization = (site: string, name: string, release: ReleaseInfo) => ({
   '@id': organizationId(site),
   name,
   url: `${site}/`,
-  logo: `${site}/icons/icon-512.png`,
+  // The Lintel mark in a file of its own: the v7 site icon is Hum, and that is not the logo (step 5.2).
+  logo: `${site}${isV7 ? V7_ICONS.logo : '/icons/icon-512.png'}`,
   ...(release.source === 'github' ? { sameAs: [`https://github.com/${release.repo}`] } : {}),
 });
 

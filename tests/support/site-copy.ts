@@ -66,7 +66,7 @@ function badgedProducts(html: string, locale: Locale, demo: boolean): Set<string
         const accepted = [catalogBadge(product, status)];
         if (listed) accepted.push(catalogRoute(product, status));
         return accepted.some((route) =>
-          [product.name, product.polishName].some((name) =>
+          [product.name, product.polishName, product.englishName].some((name) =>
             shown.has([name, route, badgeText[locale][route]].join('|')),
           ),
         );
@@ -115,9 +115,15 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
   // stand alone, as in a demo, needs an entry with its exact text and a reason in `ignoreWords`.
   const newPages = new Set(
     pagesOf('v7')
-      // Home is in both looks (`legacy`), and a v7 build renders its new one (step 2.7).
-      .filter((page) => !page.legacy || (isV7 && page.id === 'home'))
+      // Home and the legal page are in both looks (`legacy`), and a v7 build renders their new ones
+      // (steps 2.7 and 3.8).
+      .filter((page) => !page.legacy || (isV7 && (page.id === 'home' || page.id === 'legal')))
       .flatMap(({ id }) => locales.map((lang) => `${pathFor(lang, id).slice(1)}index.html`)),
+  );
+  // The v7 legal page shows the text of the old one inside the new header and footer. That text keeps the
+  // old page's rules for names; the frame and what the new page adds follow those of the new look.
+  const oldTextPages = new Set(
+    locales.map((lang) => `${pathFor(lang, 'legal').slice(1)}index.html`),
   );
   /** The pages with the demo of the Integrations page. */
   const demoPages = new Set(
@@ -136,17 +142,31 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
       ...jsonLdBlocks(html).flatMap((graph) => graphText(graph, `${file}:JSON-LD`, locale)),
     ];
     const bodyText = pageText.filter(({ path }) => path.startsWith(`${file}:text.`));
+    // The credits that R24 and ADR 0009 ask for, word for word: the only place for a name outside the catalogue.
+    const credits = [
+      shellText.credLlama[locale],
+      shellText.credLlamaFull[locale],
+      shellText.credMarks[locale],
+    ] as string[];
+    const oldText = new Set(
+      oldTextPages.has(file)
+        ? [
+            ...translations
+              .filter(({ path }) => /^(?:legal\.|discovery\.legalTitle$)/.test(path))
+              .map(({ value }) => value),
+            shellText.credLlamaFull[locale],
+          ]
+        : [],
+    );
+    const unchecked = (value: string) => (isNew && !oldText.has(value) ? unknownNames(value) : []);
     const issues = metadata.flatMap((entry) => {
       const { covered } = copyKeys(entry, translations, claims);
       const missing = covered.length ? [] : ['missing claim copy key'];
       // The module scanner and the rendered audit agree on unlisted names (R24, B1).
-      const unchecked = isNew ? unknownNames(entry.value) : [];
-      return [...missing, ...discoveryNames(entry.value), ...unchecked].map(
+      return [...missing, ...discoveryNames(entry.value), ...unchecked(entry.value)].map(
         (issue) => `${entry.path}: ${issue} in ${JSON.stringify(entry.value)}`,
       );
     });
-    // The credits that R24 and ADR 0009 ask for, word for word: the only place for a name outside the catalogue.
-    const credits = [shellText.credLlama[locale], shellText.credMarks[locale]] as string[];
     const check = (part: string, names: (text: string) => string[], skip: string[] = []) => {
       for (const text of visibleHtmlText(part)) {
         if (skip.includes(text)) continue;
@@ -167,17 +187,16 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
     const links = compared.files.has(file) ? [] : (body.match(compareSection) ?? []);
     check(
       links.length ? body.replace(compareSection, '\n') : body,
-      catalogNameMatcher(catalog, named, competitors),
+      oldTextPages.has(file) ? oldNames : catalogNameMatcher(catalog, named, competitors),
+      oldTextPages.has(file) ? credits : [],
     );
     check(
       `<body>${links.join('\n')}</body>`,
       catalogNameMatcher(catalog, named, compared.competitors),
     );
-    // Two approved menu lines read as a name to the audit: the source link names the host, and the About
-    // line says “Who makes Lintel” (the verb, not the product Make). Only their exact text may stay.
-    const approved = [descriptions.source, descriptions.about].flatMap((entry) =>
-      entry ? [entry.text[locale]] : [],
-    );
+    // One approved menu line reads as a name to the audit: the source link names the host. Only its exact
+    // text may stay.
+    const approved = descriptions.source ? [descriptions.source.text[locale]] : [];
     const shellNames = catalogNameMatcher(catalog, named, compared.competitors);
     check(
       `<body>${frame}</body>`,
@@ -185,7 +204,7 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
       credits,
     );
     for (const { value } of bodyText) {
-      for (const name of unknownNames(value))
+      for (const name of unchecked(value))
         issues.push(`${file}: visible name ${name} in ${JSON.stringify(value)}`);
     }
     return issues;

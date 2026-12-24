@@ -7,7 +7,7 @@ export const vsCircleback: VsCopy = {
       'Lintel i Circleback obok siebie: gdzie powstają notatki, historia, kod i urządzenia. Ze źródłami i datą sprawdzenia.',
   },
   title: 'Lintel vs Circleback',
-  answer: 'Notatki Lintela domyślnie powstają na Macu. Jego kod jest otwarty.',
+  answer: 'Notatki Lintela domyślnie powstają na Macu, a jego kod jest otwarty.',
   caption: 'Przy każdym fakcie o Circlebacku jest numer źródła. Sprawdzone {date}.',
   strongerLead:
     'Lintel nie obsługuje Windows, telefonów ani Maców z Intelem i nie ma funkcji dla zespołów.',

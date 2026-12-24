@@ -87,8 +87,10 @@ test.describe('built output', () => {
       const otherLocale = locale === 'en' ? 'pl' : 'en';
       const language = [...html.matchAll(/<a\b[^>]*\bhrefLang="([^"]+)"[^>]*>/g)];
       // An old page has one; a v7 page has one in the bar, in the phone menu and in the footer.
-      // Home is in both looks, and a v7 build has the new one (step 2.7).
-      const isNew = newPages.some((page) => page[locale] === url) || (v7 && url === `/${locale}/`);
+      // Home and the legal page are in both looks, and a v7 build has the new ones (steps 2.7 and 3.8).
+      const isNew =
+        newPages.some((page) => page[locale] === url) ||
+        (v7 && (url === `/${locale}/` || url === legal[locale]));
       expect(language, url).toHaveLength(isNew ? 3 : 1);
       for (const [link, lang] of language) {
         expect(lang, url).toBe(otherLocale);
@@ -118,23 +120,33 @@ test.describe('built output', () => {
   });
 
   test('has a title, a description, Open Graph and Twitter tags that reference real images', () => {
-    for (const page of pages) {
-      const html = read(page);
-      const locale = page.slice(1, 3);
-      expect(html, page).toMatch(/<title>[^<]{10,}<\/title>/);
-      expect(html).toMatch(/<meta name="description" content="[^"]{40,}"/);
-      expect(html).toContain(
-        `<meta property="og:image" content="https://lintelapp.com/og/${locale}.png"/>`,
-      );
-      expect(html).toContain('<meta property="og:image:width" content="1200"/>');
-      expect(html).toContain('<meta property="og:image:height" content="630"/>');
-      expect(html).toContain('<meta name="twitter:card" content="summary_large_image"/>');
-      expect(html).toContain(
-        `<meta property="og:locale" content="${locale === 'en' ? 'en_US' : 'pl_PL'}"/>`,
-      );
-      expect(existsSync(join(out, 'og', `${locale}.png`))).toBe(true);
-      expect(html.match(/<h1\b/g)?.length, 'one H1').toBe(1);
-    }
+    for (const { page: id, ...urls } of published)
+      for (const locale of ['en', 'pl'] as const) {
+        const page = urls[locale];
+        const html = read(page);
+        const image = v7 ? `/og/v7/${id}-${locale}.png` : `/og/${locale}.png`;
+        expect(html, page).toMatch(/<title>[^<]{10,}<\/title>/);
+        expect(html).toMatch(/<meta name="description" content="[^"]{40,}"/);
+        expect(html).toContain(
+          `<meta property="og:image" content="https://lintelapp.com${image}"/>`,
+        );
+        expect(html).toContain('<meta property="og:image:width" content="1200"/>');
+        expect(html).toContain('<meta property="og:image:height" content="630"/>');
+        expect(html).toContain('<meta name="twitter:card" content="summary_large_image"/>');
+        expect(html).toContain(
+          `<meta property="og:locale" content="${locale === 'en' ? 'en_US' : 'pl_PL'}"/>`,
+        );
+        expect(existsSync(join(out, image))).toBe(true);
+        expect(html.match(/<h1\b/g)?.length, 'one H1').toBe(1);
+        // D1: a build with the legacy look deploys none of the v7 pictures and icons.
+        for (const folder of ['og/v7', 'icons/v7'])
+          expect(existsSync(join(out, folder)), folder).toBe(v7);
+        // In v7 every document names the Hum icons, and none of those of the legacy look.
+        expect(html.includes('href="/icons/v7/icon-small.svg"'), page).toBe(v7);
+        expect(html.includes('href="/icons/v7/apple-icon.png"'), page).toBe(v7);
+        expect(html.includes('href="/icon.svg'), page).toBe(!v7);
+        expect(html.includes('href="/apple-icon.png'), page).toBe(!v7);
+      }
   });
 
   test('embeds JSON-LD that parses, with the home graph on the home pages', () => {
@@ -260,15 +272,19 @@ test.describe('built output', () => {
   });
 
   test("links no other template's stylesheet", () => {
-    // The stylesheets of the old pages, each with a rule that only it has.
-    const marker = { home: v7 ? '.home-stage' : '.nw .lights', legal: '.legal .lead' };
+    // The stylesheets of home and the legal page, each with a rule that only it has.
+    const marker = {
+      home: v7 ? '.home-stage' : '.nw .lights',
+      legal: v7 ? '.legal-doc' : '.legal .lead',
+    };
     const css = (page: string) =>
       [...read(page).matchAll(/href="(\/_next\/static\/[^"]+\.css)"/g)]
         .map((m) => readFileSync(join(out, m[1] ?? ''), 'utf8'))
         .join('\n');
     for (const locale of ['en', 'pl'] as const) {
       expect(css(`/${locale}/`)).toContain(marker.home);
-      // the old pages share app/globals.css, which holds the legal rules; only home has the demos
+      // in the legacy look both pages share app/globals.css, which holds the legal rules; only home has
+      // the demos
       expect(css(legal[locale])).toContain(marker.legal);
       expect(css(legal[locale])).not.toContain(marker.home);
     }
@@ -788,10 +804,13 @@ for (const locale of ['en', 'pl'] as const) {
     await expect(
       page.locator('main a[href$="/blob/main/Resources/THIRD_PARTY_NOTICES.txt"]'),
     ).toBeVisible();
-    // the nav on this page links back to the home sections and to the same page in the other language
-    await expect(page.locator(`header a[href="/${locale}/#faq"]`)).toHaveCount(1);
     const other = locale === 'en' ? 'pl' : 'en';
-    await expect(page.locator(`header a[href="${legal[other]}"]`)).toBeVisible();
+    // The old header also links back to the sections of home.
+    if (!v7) await expect(page.locator(`header a[href="/${locale}/#faq"]`)).toHaveCount(1);
+    // On a phone the v7 header keeps the language link in its menu.
+    if (v7 && !(await page.locator(`header a[href="${legal[other]}"]`).first().isVisible()))
+      await page.locator('.mnav > summary').click();
+    await expect(page.locator(`header a[href="${legal[other]}"]:visible`)).toBeVisible();
   });
 }
 

@@ -8,15 +8,17 @@ import { locales } from '@/lib/i18n';
 import { languageAlternates, ogImagePath, pageMetadata, pathFor } from '@/lib/seo';
 import { publicPages } from '../support/public-pages';
 
-function meta(locale: (typeof locales)[number], page: PageId, env = {}) {
+function meta(locale: (typeof locales)[number], page: PageId, env = {}, design?: 'v7' | 'legacy') {
   return pageMetadata({
     locale,
     page,
     title: en.meta.title,
     description: en.meta.description,
     siteName: 'Lintel',
+    heading: 'heading',
     imageAlt: 'alt',
     env,
+    design,
   });
 }
 
@@ -72,16 +74,36 @@ describe('page metadata', () => {
 
   it('describes Open Graph and Twitter cards per locale with the committed image', () => {
     for (const locale of locales) {
-      const m = meta(locale, 'home');
+      // The look is named, because CI runs these tests with the design flag on.
+      const m = meta(locale, 'home', {}, 'legacy');
       const og = m.openGraph as { locale?: string; alternateLocale?: string[]; images?: unknown[] };
       expect(og.locale).toBe(locale === 'en' ? 'en_US' : 'pl_PL');
       expect(og.alternateLocale).toEqual([locale === 'en' ? 'pl_PL' : 'en_US']);
       expect(og.images).toEqual([
-        { url: ogImagePath(locale), width: 1200, height: 630, alt: 'alt' },
+        { url: `/og/${locale}.png`, width: 1200, height: 630, alt: 'alt' },
       ]);
       expect((m.twitter as { card?: string }).card).toBe('summary_large_image');
-      expect(existsSync(new URL(`../../public${ogImagePath(locale)}`, import.meta.url))).toBe(true);
+      expect(existsSync(new URL(`../../public/og/${locale}.png`, import.meta.url))).toBe(true);
     }
+  });
+
+  it('names the picture of the page and its heading in v7, and the one per locale before it', () => {
+    expect(ogImagePath('pl', 'vs-granola', 'v7')).toBe('/og/v7/vs-granola-pl.png');
+    expect(ogImagePath('pl', 'vs-granola', 'legacy')).toBe('/og/pl.png');
+    const m = pageMetadata({
+      locale: 'pl',
+      page: 'dictation',
+      title: 'Tytuł strony',
+      description: 'Opis',
+      siteName: 'Lintel',
+      heading: 'Dyktowanie',
+      imageAlt: 'alt',
+      env: {},
+      design: 'v7',
+    });
+    expect((m.openGraph as { images?: unknown[] }).images).toEqual([
+      { url: '/og/v7/dictation-pl.png', width: 1200, height: 630, alt: 'Dyktowanie' },
+    ]);
   });
 });
 
@@ -94,6 +116,7 @@ describe('the title and text of a shared link', () => {
       description: 'Page description',
       og,
       siteName: 'Lintel',
+      heading: 'heading',
       imageAlt: 'alt',
       env: {},
     });

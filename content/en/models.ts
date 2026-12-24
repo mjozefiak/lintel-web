@@ -18,10 +18,10 @@ export const models = {
   routes: {
     title: 'What the badges mean',
     native: 'Directly in Lintel.',
-    coming: 'On the list of planned options.',
+    coming: 'Planned, not available yet.',
   },
   /** Under the picker, on this page only. `{memory}` is the fact `local-follow-up-memory`. */
-  followUps: 'Local follow-ups require {memory} of memory.',
+  followUps: 'Local follow-ups need {memory} of memory.',
   /** What a cloud account or key receives. The other two groups repeat the lines of the picture. */
   leavesCloud: 'A cloud model, if you choose one, gets the text, never the audio.',
   faq: [
@@ -37,14 +37,15 @@ export const models = {
     groups: {
       mac: { title: 'On this Mac', note: 'The transcript stays here' },
       acc: { title: 'Your account or API key', note: 'Only when you choose it' },
-      own: { title: 'Any OpenAI-compatible endpoint', note: 'You set the address' },
+      own: { title: 'Any OpenAI-compatible address', note: 'You set the address' },
     },
     /** By product id; the same words as `description` in the catalogue (checked by a test). */
     about: {
       'writer-llama-cpp': 'Built in. Downloads and runs on this Mac.',
       'writer-ollama': 'The local models you already run.',
       'writer-lm-studio': 'The models you keep in LM Studio.',
-      'writer-claude': 'Through your own Claude account in the signed-in claude CLI.',
+      'writer-claude':
+        'Through your own Claude account, with the “claude” command-line tool signed in.',
       'writer-chatgpt': 'With an OpenAI API key, or a ChatGPT Plus or Pro plan.',
       'writer-openrouter':
         'With your own API key. It passes the text on to the chosen model’s company.',
@@ -52,16 +53,16 @@ export const models = {
         'Your own server, or any service with this API. Add its address and your key.',
     },
     /** Under the account group: the providers whose cards say nothing of their own. */
-    keys: 'Gemini, Groq, Mistral and Grok take your own API key.',
-    window: 'Settings · Meetings',
+    keys: 'Gemini, Groq, Mistral and Grok will work with your own API key.',
+    window: 'Settings',
     notesLabel: 'Notes are written by',
     tidyLabel: 'Tidy up dictation with',
     tidyHelp: 'Standard level',
     builtin: 'Built-in model',
-    endpoint: 'Your endpoint',
+    endpoint: 'Your address',
     where: {
       local: 'The transcript stays on this Mac. The model runs here.',
-      own: 'The transcript goes only to the address you set, because you chose it. If that is on this Mac, it stays here.',
+      own: 'The transcript goes only to the address you set, because you chose it. If the model runs on this Mac, the transcript stays here.',
       /** By product id, for each model that a company runs: whole sentences, so that each name is in the right case. */
       to: {
         'writer-claude': 'The transcript goes to Claude through your own account.',

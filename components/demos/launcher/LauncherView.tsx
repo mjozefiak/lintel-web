@@ -91,6 +91,9 @@ export function LauncherView({
           ))}
         </p>
       </div>
+      <p className="demo-caption" id="cap-launcher">
+        {copy.caption}
+      </p>
       <div className="launch-controls">{controls}</div>
     </div>
   );

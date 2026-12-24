@@ -35,6 +35,7 @@ function homeMetadata(locale: Locale): Metadata {
     title: messages.meta.title,
     description: messages.meta.description,
     siteName: messages.nav.brand,
+    heading: messages.meta.title,
     imageAlt: messages.meta.title,
     env: process.env,
   });

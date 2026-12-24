@@ -7,5 +7,5 @@ export const shared: SharedCopy = {
   faq: 'Pytania i odpowiedzi',
   download: 'Pobierz na Maca',
   released: 'Wydanie z {date} · {size}',
-  requirements: 'Apple silicon · Za darmo',
+  requirements: 'macOS 26 · Apple silicon · Za darmo',
 };

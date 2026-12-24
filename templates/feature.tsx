@@ -11,6 +11,7 @@ import { PageSeat } from '@/components/hum/Seat';
 import { Boot } from '@/components/islands/Boot';
 import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
+import { Closing } from '@/components/ui/Closing';
 import { DownloadButton, MoreLink } from '@/components/ui/Button';
 import { Faq } from '@/components/ui/Faq';
 import { GroupedRows } from '@/components/ui/GroupedRows';
@@ -38,7 +39,10 @@ export type FeatureParts = {
   pose: HumState;
   /** A demo that needs the width of the page stands below the title instead of beside it. */
   wide?: boolean;
-  /** Comparisons that fit the feature. The section is hidden until one of them is published. */
+  /**
+   * Comparisons that fit the feature, shown once published: one as a link under "Details", more as a
+   * band of their own.
+   */
   compare?: readonly PageId[];
 };
 
@@ -54,7 +58,7 @@ export function featureRoute(locale: Locale, page: FeatureId, parts: FeaturePart
 }
 
 function featureMetadata(locale: Locale, page: FeatureId): Metadata {
-  const { meta, og } = featureCopy(locale, page);
+  const { meta, og, title } = featureCopy(locale, page);
   const messages = getMessages(locale);
   return pageMetadata({
     locale,
@@ -62,6 +66,7 @@ function featureMetadata(locale: Locale, page: FeatureId): Metadata {
     ...meta,
     og,
     siteName: messages.nav.brand,
+    heading: title,
     imageAlt: messages.meta.title,
     env: process.env,
   });
@@ -84,6 +89,11 @@ async function FeaturePage({
   const label = (id: PageId) => pageById(id).label[locale];
   const comparisons = compare.filter((id) => pageById(id).published);
   const download = <DownloadButton href={release.dmgUrl} label={shared.download} />;
+  // Cards for two or more pairs of a title and its text; single sentences are rows of one list, and so
+  // is a lone pair, which as a card of its own would stretch over the page.
+  const pairs = copy.details.filter(({ title }) => title);
+  const cards = pairs.length > 1 ? pairs : [];
+  const rows = copy.details.filter((detail) => !cards.includes(detail));
   const date = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pl-PL', {
     dateStyle: 'long',
     timeZone: 'UTC',
@@ -133,14 +143,34 @@ async function FeaturePage({
         <section className="band" data-section="details" aria-labelledby="h-details">
           <div className="wrap stack">
             <SectionHead id="h-details" title={shared.details} />
-            <ul className="feature-cards" aria-labelledby="h-details">
-              {copy.details.map(({ title, text }) => (
-                <li className="rv-s" key={text}>
-                  {title ? <h3>{title}</h3> : null}
-                  <p>{text}</p>
-                </li>
-              ))}
-            </ul>
+            {cards.length ? (
+              <ul className="feature-cards" aria-labelledby="h-details">
+                {cards.map(({ title, text }) => (
+                  <li className="rv-s" key={text}>
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {rows.length ? (
+              <ul className="rows feature-rows" aria-labelledby="h-details">
+                {rows.map(({ title, text }) => (
+                  <li key={text}>
+                    {title ? <h3>{title}</h3> : null}
+                    <p>{text}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {comparisons.length === 1 ? (
+              // Still the "Compare" section of the page: only there, in a text, a competitor is named.
+              <section data-section="compare" aria-label={compareLabel[locale]}>
+                <MoreLink href={pathFor(locale, comparisons[0]!)}>
+                  {label(comparisons[0]!)}
+                </MoreLink>
+              </section>
+            ) : null}
           </div>
         </section>
 
@@ -161,7 +191,7 @@ async function FeaturePage({
           </div>
         </section>
 
-        {comparisons.length > 0 ? (
+        {comparisons.length > 1 ? (
           <section className="band" data-section="compare" aria-labelledby="h-compare">
             <div className="wrap stack">
               <SectionHead id="h-compare" title={compareLabel[locale]} />
@@ -180,24 +210,23 @@ async function FeaturePage({
           </div>
         </section>
 
-        <section className="band" data-section="download" aria-labelledby="h-download">
-          <div className="wrap stack">
-            <SectionHead id="h-download" title={label('download')} />
-            <div className="feature-download">
-              {download}
-              <ReleaseLine
-                version={`${brand} ${release.version}`}
-                details={[
-                  shared.released
-                    .replace('{date}', date)
-                    .replace('{size}', `${megabytes(release.dmgSizeBytes)} MB`),
-                  shared.requirements,
-                ]}
-                sha256={release.sha256}
-              />
-            </div>
-          </div>
-        </section>
+        <Closing
+          locale={locale}
+          meeting={page === 'meeting-notes'}
+          download={download}
+          release={
+            <ReleaseLine
+              version={`${brand} ${release.version}`}
+              details={[
+                shared.released
+                  .replace('{date}', date)
+                  .replace('{size}', `${megabytes(release.dmgSizeBytes)} MB`),
+                shared.requirements,
+              ]}
+              sha256={release.sha256}
+            />
+          }
+        />
       </main>
       <Footer locale={locale} page={page} journey />
       <Boot />

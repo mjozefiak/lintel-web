@@ -3,7 +3,7 @@ import { renderToReadableStream } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
-import { catalog, CHECKED_RELEASE } from '@/content/catalog';
+import { catalog, CHECKED_RELEASE, catalogName } from '@/content/catalog';
 import { allowedInDiscovery, claims, type Claim } from '@/content/claims';
 import { answerBlocks } from '@/content/copy';
 import { direct, menu } from '@/content/nav';
@@ -118,6 +118,20 @@ function unit(around: Node[]): Node {
     around.at(-1)!
   );
 }
+/**
+ * The sign by the title of a section speaks for its steps only while no release has any of them: every
+ * step's own sentence is then a text of a claim that no release has. One released step ends that.
+ */
+function titleOfUnreleasedSteps(around: Node[], unreleased: readonly string[]): Node | undefined {
+  const section = around.find((node) => node.tag === 'section');
+  if (!section || !around.some((node) => has(node, 'step'))) return;
+  const sentences = all(section)
+    .filter((node) => has(node, 'step'))
+    .flatMap((step) => all(step).filter((node) => node.tag === 'p'));
+  if (!sentences.every((node) => unreleased.some((copy) => shows(copy, textOf(node).trim()))))
+    return;
+  return all(section).find((node) => has(node, 'section-head'));
+}
 const planned = (node: Node) => all(node).some((child) => child.attrs['data-route'] === 'coming');
 const signs = (node: Node) => all(node).filter((child) => child.attrs['data-soon']);
 const signed = (node: Node, claim: string) =>
@@ -137,6 +151,7 @@ const PAGES = {
     changelog: () => import('@/app/en/changelog/page'),
     docs: () => import('@/app/en/docs/page'),
     faq: () => import('@/app/en/faq/page'),
+    legal: () => import('@/templates/legal').then((m) => m.legalRoute('en')),
   },
   pl: {
     home: () => import('@/templates/home').then((m) => m.homeRoute('pl')),
@@ -151,6 +166,7 @@ const PAGES = {
     changelog: () => import('@/app/pl/lista-zmian/page'),
     docs: () => import('@/app/pl/dokumentacja/page'),
     faq: () => import('@/app/pl/pytania/page'),
+    legal: () => import('@/templates/legal').then((m) => m.legalRoute('pl')),
   },
 };
 
@@ -260,19 +276,23 @@ describe.each(locales)('the sign in %s', (locale) => {
     const pages = { ...(await trees(locale)), shell: await shell(locale) };
     const missing: string[] = [];
     const found = new Set<string>();
+    const unreleased = pending.flatMap((claim) => covered(locale, claim));
     for (const claim of pending) {
       const wanted = new Set(covered(locale, claim));
       // A page shows the name of a product from the catalogue, which may have a Polish form.
       const product = catalog.find(({ id }) => id === claim.catalogId);
-      if (product)
-        wanted.add(locale === 'pl' ? (product.polishName ?? product.name) : product.name);
+      if (product) wanted.add(catalogName(product, locale));
       for (const [page, tree] of Object.entries(pages)) {
         for (const { value, around } of texts(tree)) {
           if (![...wanted].some((copy) => shows(copy, value)) || bareLink(around)) continue;
           found.add(claim.id);
           // A name of the catalogue may have the badge "coming" right beside it instead.
           if (claim.catalogId && planned(around[0]!)) continue;
-          if (!signed(titleAbove(tree, around) ?? unit(around), claim.id))
+          const title = titleOfUnreleasedSteps(around, unreleased);
+          if (
+            !signed(titleAbove(tree, around) ?? unit(around), claim.id) &&
+            !(title && signed(title, claim.id))
+          )
             missing.push(`${page}: ${claim.id}: "${value}"`);
         }
       }
@@ -291,6 +311,14 @@ describe.each(locales)('the sign in %s', (locale) => {
       ['automations', 1],
       ['also', 1],
     ]);
+  });
+
+  it('stands once, by the title, over steps that no release has', async () => {
+    const { integrations } = await trees(locale);
+    const how = all(integrations!).find((node) => node.attrs['data-section'] === 'how')!;
+    expect(signs(how)).toHaveLength(1);
+    const title = all(how).find((node) => has(node, 'section-head'))!;
+    expect(signs(title)).toHaveLength(1);
   });
 
   // The window holds one sentence for each choice and shows one at a time, so each needs its own sign.
@@ -341,7 +369,7 @@ describe.each(locales)('the sign in %s', (locale) => {
     const title = all(section).find((node) => has(node, 'section-head'))!;
     expect(signed(title, 'actions-prepare')).toBe(true);
     const pill = all(home!).filter((node) => has(node, 'pill-state'));
-    expect(pill.map((state) => signs(state).length)).toEqual([0, 0, 1, 1]);
+    expect(pill.map((state) => signs(state).length)).toEqual([0, 0, 0, 1]);
     const head = all(pages['meeting-actions']!).find((node) => has(node, 'section-head'))!;
     expect(signed(head, 'actions-prepare')).toBe(true);
     const otherHead = all(pages['meeting-notes']!).find((node) => has(node, 'section-head'))!;
@@ -366,7 +394,7 @@ describe.each(locales)('the sign in %s', (locale) => {
     const pages = await trees(locale);
     const names = catalog
       .filter((product) => product.notInRelease)
-      .map((product) => (locale === 'pl' ? (product.polishName ?? product.name) : product.name));
+      .map((product) => catalogName(product, locale));
     const missing: string[] = [];
     for (const [page, tree] of Object.entries(pages)) {
       const main = all(tree).find((node) => node.tag === 'main')!;
@@ -375,6 +403,10 @@ describe.each(locales)('the sign in %s', (locale) => {
           new RegExp(`(?<![\\p{L}\\p{N}])${candidate}(?![\\p{L}\\p{N}])`, 'u').test(value),
         );
         if (!name || bareLink(around)) continue;
+        // The legal page shows the text of the old page, which names the release host and the repository:
+        // the reason that the catalogue records for them (`shownOnPage`) holds there.
+        const recorded = catalog.find((product) => product.name === 'GitHub')!.shownOnPage;
+        if (page === 'legal' && name === 'GitHub' && recorded) continue;
         const part = titleAbove(tree, around) ?? unit(around);
         if (!signs(part).length && !planned(part)) missing.push(`${page}: ${name}: "${value}"`);
       }

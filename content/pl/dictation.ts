@@ -6,16 +6,16 @@ export const dictation = {
     description: 'Zobacz przykładowe dyktowanie maila. Porównaj wypowiedź z gotową wiadomością.',
   },
   title: 'Dyktowanie',
-  answer: 'Co powiedzieć, żeby powstał mail? Zobacz wypowiedź i gotową wiadomość.',
+  answer: 'Jak wygląda podyktowany mail? Porównaj wypowiedziane słowa z gotową wiadomością.',
   steps: [
-    { text: 'Przytrzymaj klawisz, mów, puść.' },
+    { text: 'Przytrzymaj ⌥\u00a0Space, mów, puść.' },
     { text: 'Tekst ląduje tam, gdzie kursor.' },
     { text: 'Włącz porządkowanie, a „yyy” zniknie.' },
   ],
   details: [
     {
       title: 'Co zmienia się w wiadomości',
-      text: 'Przy porządkowaniu „Standardowe” w gotowej wiadomości przegląd wypada w środę.',
+      text: 'Na poziomie „Standardowe” Lintel uwzględnia Twoją poprawkę: w mailu zostaje tylko środa.',
     },
     { text: '„Porządkuj mój tekst” ustawisz na Wyłączone, Lekkie albo Standardowe.' },
     {

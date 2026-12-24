@@ -920,7 +920,7 @@ A thing that could not be confirmed has no cell. The line under the cards and "W
 
 ### Docs
 
-One page of short task sections with a table of contents: install and first start, permissions, record a meeting, dictate, set up a model, connect an app, shortcuts, where data is and how long it stays, updates, troubleshooting. Each section has a stable anchor in both languages. Settings are named exactly as in the app.
+One page of short task sections with a table of contents: install and first start, permissions, record a meeting, dictate, set up a model, connect an app (from the release that can do it; until then the page has no such section), shortcuts, where data is and how long it stays, updates, troubleshooting. Each section has a stable anchor in both languages. Settings are named exactly as in the app.
 
 ### FAQ
 
@@ -1299,7 +1299,7 @@ Same shared tests as phase 2. All steps depend on 2.1 and can run side by side, 
 
 #### Step 3.8: Legal
 
-- **Build:** the legal page in the new design with the trademark note and the credit. Delete the old legal template, the old header and footer, and `app/globals.css`. The layout of `/` imports that file too; drop the import, because the page only redirects. **Files:** `templates/legal.tsx`, removal of `templates/legal-v5.tsx`, `content/{en,pl}/legal.ts`, route files, `app/(root)/layout.tsx`, `app/globals.css`, `components/{Nav,Footer}.tsx`, `tests/unit/{legal,content,contrast}.test.ts`, `tests/e2e/seo.spec.ts` (it looks for the old header's `/#faq` link).
+- **Build:** the legal page in the new design with the trademark note and the credit. Delete the old legal template, the old header and footer, and `app/globals.css`. The layout of `/` imports that file too; drop the import, because the page only redirects. **Files:** `templates/legal.tsx`, removal of `templates/legal-v5.tsx`, `content/{en,pl}/legal.ts`, route files, `app/(root)/layout.tsx`, `app/globals.css`, `components/{Nav,Footer}.tsx`, `tests/unit/{legal,content,contrast}.test.ts`, `tests/e2e/seo.spec.ts` (it looks for the old header's `/#faq` link). **Changed when the step was built (2026-12-24):** none of the removals happen here; they move to step 5.5, because production without the design flag and its 404 page still use the old template, header, footer and styles.
 - **Tests also:** both notes in both languages. **Depends also on:** 2.7b, 3.4. **Covers also:** R24.
 
 ### Phase 4: comparisons
@@ -1356,7 +1356,7 @@ Same shared tests. Each step collects its facts from source pages and records th
 
 #### Step 5.5: Launch (risk-high) ⚠
 
-- **Build:** set the remaining claims to `shipped`. All stage 1 names and routes must pass the launch gate. Later names retain their Coming badges. Moving a name between stages or removing it requires an owner decision. **Files:** `content/`.
+- **Build:** set the remaining claims to `shipped`. All stage 1 names and routes must pass the launch gate. Later names retain their Coming badges. Moving a name between stages or removing it requires an owner decision. With the design flag, this step also swaps today's `/og/{en,pl}.png` and icons for the v7 ones that step 5.2 put beside them under `og/v7/` and `icons/v7/`. **Files:** `content/`.
 - **Tests:** the launch gate passes with no blockers. **Depends on:** 5.4 and the app release. **Needs the owner:** Q1.
 - **After the merge, by the owner and not in the pull request:** set the variable `SITE_LIVE=1`, run the deploy, go through the checklist below.
 - **Undo:** remove the variable and deploy again. The site is `noindex` within minutes, and search engines drop it later.

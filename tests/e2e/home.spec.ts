@@ -202,12 +202,15 @@ for (const locale of locales) {
         }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-state'] });
       });
       await page.goto(`/${locale}/`);
-      // The story starts when its window is on screen: on a small phone that takes a scroll.
+      // The story starts when its window is on screen: on a small phone that takes a scroll. Where the
+      // window is whole on screen, nothing scrolls: with the band in the first screen a scroll takes Hum there.
       // The demo replaces the server's markup once it has loaded, so wait for that before scrolling to it.
       await page.waitForLoadState('networkidle');
-      await page.evaluate(() =>
-        document.querySelector('[data-demo="hero"]')?.scrollIntoView({ block: 'center' }),
-      );
+      await page.evaluate(() => {
+        const demo = document.querySelector('[data-demo="hero"]');
+        if (demo && demo.getBoundingClientRect().bottom > window.innerHeight)
+          demo.scrollIntoView({ block: 'center' });
+      });
       await expect
         .poll(() => page.evaluate(() => (window as unknown as { poses: string[] }).poses), {
           timeout: 30_000,
@@ -377,6 +380,8 @@ for (const locale of locales) {
           const sq = document.querySelector('.hum-sq');
           if (!focus || focus === document.body || !sq || focus.closest('.corner, .hum'))
             return null;
+          // The corner button gives way to a control that it would cover: it is not there to be seen, nor Hum.
+          if (sq.closest('.corner[data-away]')) return null;
           const f = focus.getBoundingClientRect();
           const h = sq.getBoundingClientRect();
           return f.width > 0 &&
@@ -461,9 +466,9 @@ for (const locale of locales) {
         await reach(page, index);
         await expect.poll(() => step(page), `step ${index + 1}`).toBe(String(index + 1));
         expect(await pill(page)).toEqual({ shown: [String(index + 1)], size });
-        // The states that speak of follow-ups keep their sign.
+        // The state that speaks of follow-ups keeps its sign.
         await expect(page.locator(`.pill-state[data-n="${index + 1}"] .soon`)).toHaveCount(
-          index < 2 ? 0 : 1,
+          index < 3 ? 0 : 1,
         );
       }
     });
@@ -510,18 +515,5 @@ for (const locale of locales) {
         await expect(page.locator(demo), demo).toBeVisible();
       await context.close();
     });
-  });
-}
-
-// Until step 3.8 the legal page has the header of the old design, which links to places on home.
-for (const locale of locales) {
-  test(`every link of the old header leads to a place on /${locale}/`, async ({ page }) => {
-    await page.goto(locale === 'en' ? '/en/legal/' : '/pl/informacje-prawne/');
-    const targets = await page
-      .locator(`header a[href^="/${locale}/#"]`)
-      .evaluateAll((links) => links.map((link) => link.getAttribute('href')!.split('#')[1]!));
-    expect(targets.length).toBeGreaterThan(3);
-    await page.goto(`/${locale}/`);
-    for (const id of targets) await expect(page.locator(`#${id}`), id).toHaveCount(1);
   });
 }

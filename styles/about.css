@@ -13,10 +13,16 @@
 .about-split .section-head {
   flex: 1 1 320px;
 }
+/* Three cards: one under another, or all in one row, never two and one. */
 .about-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--spacing-5);
+}
+@media (min-width: 920px) {
+  .about-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .about-cards > li {
   padding: var(--spacing-5) var(--spacing-6);

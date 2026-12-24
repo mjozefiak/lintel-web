@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import { type Design } from '@/lib/design';
+import { design as buildDesign, type Design } from '@/lib/design';
+import { v7OgImagePath } from '@/lib/design-assets';
 import { locales, otherLocale, type Locale } from '@/lib/i18n';
 import { pathFor, type PageId } from '@/content/pages';
 import { robotsFor } from '@/lib/site';
@@ -20,7 +21,9 @@ export function languageAlternates(page: PageId): Record<string, string> {
   };
 }
 
-export const ogImagePath = (locale: Locale) => `/og/${locale}.png`;
+/** The picture of a shared link: in v7 one per page and language (step 5.2), before it one per language. */
+export const ogImagePath = (locale: Locale, page: PageId, design: Design = buildDesign) =>
+  design === 'v7' ? v7OgImagePath(locale, page) : `/og/${locale}.png`;
 
 /**
  * What the page says about its colour schemes (`color-scheme` meta). The v7 page follows the system, so
@@ -43,6 +46,8 @@ export const viewportFor = (design: Design): Viewport =>
  * Metadata for one page. URLs are paths: `metadataBase` (set in the layout from `SITE_URL`) makes them
  * absolute, so canonical, hreflang, `og:url` and the image all follow the configured origin. `og` is for a
  * page that says something else when it is shared; each missing part falls back to the page's own.
+ * `heading` is the title the page shows: the v7 picture has it, so it is that picture's `alt`.
+ * `imageAlt` is the `alt` of the legacy picture.
  */
 export function pageMetadata(args: {
   locale: Locale;
@@ -51,13 +56,21 @@ export function pageMetadata(args: {
   description: string;
   og?: { title?: string; description?: string };
   siteName: string;
+  heading: string;
   imageAlt: string;
   env: Env;
+  design?: Design;
 }): Metadata {
-  const { locale, page, title, description, og, siteName, imageAlt, env } = args;
+  const { locale, page, title, description, og, siteName, heading, imageAlt, env } = args;
+  const design = args.design ?? buildDesign;
   const shared = { title: og?.title ?? title, description: og?.description ?? description };
   const url = pathFor(locale, page);
-  const image = { url: ogImagePath(locale), width: 1200, height: 630, alt: imageAlt };
+  const image = {
+    url: ogImagePath(locale, page, design),
+    width: 1200,
+    height: 630,
+    alt: design === 'v7' ? heading : imageAlt,
+  };
   return {
     title,
     description,

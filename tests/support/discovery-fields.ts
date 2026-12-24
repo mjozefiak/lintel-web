@@ -85,6 +85,9 @@ const technicalFields: readonly [RegExp, string, (value: string) => boolean][] =
     url,
   ],
   [/^metadata\.authors\.url$/, 'Author profile link', url],
+  [/^metadata\.icons\.(?:icon|apple)\.url$/, 'Icon links', url],
+  [/^metadata\.icons\.(?:icon|apple)\.type$/, 'Icon MIME type', mime],
+  [/^metadata\.icons\.(?:icon|apple)\.sizes$/, 'Icon sizes', iconSizes],
   [
     /^metadata\.(?:openGraph|twitter)\.(?:images|videos|audio)\.(?:width|height)$/,
     'Media dimensions',

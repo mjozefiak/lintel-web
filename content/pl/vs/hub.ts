@@ -12,7 +12,7 @@ export const vsHub: HubCopy = {
     points: [
       'Fakty o innych aplikacjach bierzemy z ich oficjalnych stron.',
       'Każdy fakt ma źródło i datę sprawdzenia.',
-      'Po 90 dniach automat przypomina o ponownym sprawdzeniu.',
+      'Po 90 dniach dostajemy przypomnienie, żeby sprawdzić go ponownie.',
       'Czego nie możemy potwierdzić, tego nie ma w tabeli.',
     ],
   },

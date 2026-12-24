@@ -23,9 +23,9 @@ export const shared: readonly Answer[] = [
   {
     id: 'mac',
     question: 'Na jakim Macu działa Lintel?',
-    answer: 'Lintel wymaga Maca z Apple silicon.',
+    answer: 'Lintel wymaga macOS 26 i Maca z Apple silicon.',
     faq: true,
-    claims: ['requirements-processor'],
+    claims: ['requirements-processor', 'requirements-system'],
   },
   {
     id: 'free',
@@ -89,21 +89,21 @@ export const launcher: readonly Answer[] = [
   {
     id: 'launcher-file-contents',
     question: 'Czy Lintel indeksuje zawartość plików?',
-    answer: 'Indeks zawiera tylko nazwy plików.',
+    answer: 'Nie. W indeksie są tylko nazwy plików.',
     faq: true,
     claims: ['files'],
   },
   {
     id: 'launcher-browse-folder',
     question: 'Jak przejrzeć folder?',
-    answer: 'Wpisz ~/, by przeglądać folder.',
+    answer: 'Otwórz panel i wpisz ~/.',
     faq: true,
     claims: ['files'],
   },
   {
     id: 'launcher-files-add-on',
     question: 'Gdzie włączę wyszukiwanie plików?',
-    answer: 'Włącz dodatek Pliki w Ustawieniach.',
+    answer: 'Włącz Pliki w Ustawieniach → Funkcje.',
     faq: true,
     claims: ['files'],
   },
@@ -168,7 +168,7 @@ export const home: readonly Answer[] = [
   },
   {
     id: 'home-languages',
-    question: 'Jakie języki rozumie?',
+    question: 'Jakie języki rozumie Lintel?',
     answer: 'Polski i angielski.',
     faq: true,
     claims: ['languages'],
@@ -241,7 +241,7 @@ export const comparisons: readonly Answer[] = [
   },
   {
     id: 'compare-polish-dictation',
-    question: 'Czy po polsku dyktuję bez wysyłania dźwięku?',
+    question: 'Czy mogę dyktować po polsku bez wysyłania dźwięku?',
     answer: 'Tak. Lintel zamienia polską mowę na tekst na Twoim Macu.',
     faq: true,
     claims: ['dictate', 'languages', 'local-first'],
@@ -270,7 +270,7 @@ export const faqOnly: readonly Answer[] = [
   },
   {
     id: 'faq-consent',
-    question: 'Czy uprzedzać o nagrywaniu?',
+    question: 'Czy mam uprzedzać rozmówców, że nagrywam?',
     answer: 'Tak. Uprzedź rozmówców. Lintel Ci o tym przypomni.',
     faq: true,
     claims: ['consent-reminder'],

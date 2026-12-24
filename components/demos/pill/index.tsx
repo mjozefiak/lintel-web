@@ -5,7 +5,8 @@ import type { Locale } from '@/lib/i18n';
 import { pendingKey } from '@/lib/soon';
 import { PillIsland } from './Island';
 
-const STATES = ['recording', 'writing', 'finding', 'ready'] as const;
+/** One per step. The released pill has one word while Lintel writes and prepares, so two steps share it. */
+const STATES = ['recording', 'working', 'working', 'ready'] as const;
 
 /** The mark of Lintel, as in `components/shell/Brand.tsx`, turning while the pill works. */
 const Ring = () => (
@@ -18,14 +19,14 @@ const Ring = () => (
 /**
  * The small Lintel pill beside the steps of "How it works": a picture, one state per step, all in one box
  * of a fixed size. The server renders the last state; the script shows the state of the step in view while
- * things may move (`PillFollow.tsx`). The states with follow-ups carry the sign.
+ * things may move (`PillFollow.tsx`). The state with follow-ups carries the sign.
  */
 export function HowPill({ locale }: { locale: Locale }) {
   const { pill } = homeCopy[locale].how;
   return (
     <div className="how-pill" data-step={STATES.length} aria-hidden="true">
       {STATES.map((state, index) => (
-        <div className="pill-state" key={state} data-n={index + 1}>
+        <div className="pill-state" key={index} data-n={index + 1}>
           <span className="pill">
             {state === 'ready' ? <CheckCircleIcon /> : <Ring />}
             {state === 'recording' ? (

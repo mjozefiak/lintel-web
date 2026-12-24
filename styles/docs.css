@@ -81,3 +81,9 @@
 .docs-top h1 {
   overflow-wrap: anywhere;
 }
+/* On the narrowest phones the word fits whole, with a wide system font too. */
+@media (max-width: 359px) {
+  .docs-top h1 {
+    font-size: var(--typography-style-title2-font-size);
+  }
+}

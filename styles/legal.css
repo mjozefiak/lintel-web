@@ -1,0 +1,30 @@
+/* The legal page (templates/legal.tsx): one calm column of sections. The blocks are in styles/base.css. */
+.legal-top {
+  padding-top: var(--spacing-16);
+}
+.legal-doc section {
+  max-width: var(--size-text-max);
+  /* An address in the text must not run off a narrow screen. */
+  overflow-wrap: break-word;
+}
+.legal-doc section + section {
+  margin-top: var(--spacing-12);
+}
+.legal-doc h2 {
+  font-size: var(--typography-style-title3-font-size);
+  font-weight: var(--typography-style-title3-font-weight);
+  line-height: var(--typography-style-title3-line-height);
+  letter-spacing: var(--typography-style-title3-letter-spacing);
+}
+.legal-doc p {
+  margin-top: var(--spacing-3);
+  color: var(--text-secondary);
+}
+@media (max-width: 639px) {
+  .legal-top {
+    padding-top: var(--spacing-12);
+  }
+  .legal-doc section + section {
+    margin-top: var(--spacing-8);
+  }
+}

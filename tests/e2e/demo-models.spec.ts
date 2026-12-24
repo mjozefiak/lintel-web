@@ -1,3 +1,4 @@
+import { catalogName } from '@/content/catalog';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { catalog, catalogBadge, catalogClaim, routes } from '../../content/catalog';
@@ -110,7 +111,7 @@ for (const locale of locales) {
       await expect(items).toHaveCount(11);
       for (const [index, product] of names.entries()) {
         const route = badgeOf(product);
-        const name = locale === 'pl' ? (product.polishName ?? product.name) : product.name;
+        const name = catalogName(product, locale);
         const item = items.nth(index);
         await expect(item.locator('.catalog-badge')).toHaveCount(1);
         await expect(item.locator('.catalog-badge')).toHaveText(badges[locale][route]);
@@ -262,7 +263,7 @@ for (const locale of locales) {
       const to: Readonly<Record<string, string>> = text.where.to;
       for (const product of [...names.filter(({ id }) => choosable.includes(id))].reverse()) {
         const { id, group } = product;
-        const name = locale === 'pl' ? (product.polishName ?? product.name) : product.name;
+        const name = catalogName(product, locale);
         const value = id === BUILT_IN ? text.builtin : group === 'own' ? text.endpoint : name;
         const line = group === 'mac' ? local : group === 'own' ? text.where.own : to[id]!;
         const lineSign = id === BUILT_IN || id === 'writer-claude' ? '' : ` ${sign}`;

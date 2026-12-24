@@ -12,8 +12,8 @@ export const vsHub: HubCopy = {
     title: 'How we check the facts',
     points: [
       'Facts about other apps come from their official pages.',
-      'Each fact shows its source and the day we read it.',
-      'After 90 days, an automatic check asks us to reread it.',
+      'Each fact shows its source and the date we checked it.',
+      'After 90 days, we are reminded to check it again.',
       'What we cannot confirm is not in the table.',
     ],
   },

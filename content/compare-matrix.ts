@@ -247,7 +247,11 @@ export const matrix: readonly MatrixGroup[] = [
           ),
           macwhisper: cell('yes', macwhisper.home, t('Cloud is optional', 'Chmura opcjonalnie')),
           'aqua-voice': cell('no', aqua.summary, inTheCloud),
-          'apple-dictation': cell('partly', apple.features, t('Not for Polish', 'Nie po polsku')),
+          'apple-dictation': cell(
+            'partly',
+            apple.features,
+            t('Not for Polish', 'Ale nie po polsku'),
+          ),
           raycast: cell('no', raycast.aiPrivacy, inTheCloud),
         },
       },
@@ -264,7 +268,7 @@ export const matrix: readonly MatrixGroup[] = [
           superwhisper: cell(
             'partly',
             [superwhisper.offline, superwhisper.plans],
-            t('Pro, if you choose offline', 'W Pro, gdy wybierzesz offline'),
+            t('Pro, in offline mode', 'W Pro, w trybie offline'),
           ),
           macwhisper: cell(
             'partly',
@@ -279,7 +283,11 @@ export const matrix: readonly MatrixGroup[] = [
         label: t('Keeps notes only on your Mac', 'Notatki tylko na Twoim Macu'),
         lintel: lintel('local-first', t('Encrypted', 'Zaszyfrowane')),
         others: {
-          granola: cell('no', granola.storage, t('Encrypted, in the US', 'Zaszyfrowane, w USA')),
+          granola: cell(
+            'no',
+            granola.storage,
+            t('On US servers, encrypted', 'Serwery w USA, zaszyfrowane'),
+          ),
           otter: cell('no', otter.subprocessors, usServers),
           fireflies: cell(
             'no',
@@ -337,7 +345,7 @@ export const matrix: readonly MatrixGroup[] = [
           fireflies: cell(
             'partly',
             fireflies.pricing,
-            t('400 min storage per team', 'Pamięć: 400 min na zespół'),
+            t('400 min storage per team', 'Miejsce na 400 min na zespół'),
           ),
           circleback: cell(
             'partly',
@@ -430,7 +438,7 @@ export const matrix: readonly MatrixGroup[] = [
           granola: cell(
             'partly',
             granola.languages,
-            t('Listed for phones only', 'Na liście tylko w telefonie'),
+            t('Listed for phones only', 'Na liście tylko dla telefonów'),
           ),
           otter: cell('yes', otter.pricing),
           fireflies: cell('yes', fireflies.languages),
@@ -458,7 +466,7 @@ export const matrix: readonly MatrixGroup[] = [
       },
       {
         id: 'audio',
-        label: t('Deletes the audio afterwards', 'Nagranie potem znika'),
+        label: t('Deletes the audio afterwards', 'Usuwa nagranie'),
         lintel: lintel('record-audio-deleted', t('By default', 'Domyślnie')),
         others: {
           granola: cell('yes', granola.security, t('On Mac and Windows', 'Na Macu i w Windows')),
@@ -466,7 +474,7 @@ export const matrix: readonly MatrixGroup[] = [
           fireflies: cell(
             'partly',
             [fireflies.audio, fireflies.autoDelete],
-            t('Without bot, or Enterprise', 'Bez bota lub w Enterprise'),
+            t('Without a bot, or on Enterprise', 'Bez bota lub w Enterprise'),
           ),
           circleback: cell(
             'partly',
@@ -538,11 +546,7 @@ export const matrix: readonly MatrixGroup[] = [
         label: t('Automations to other tools', 'Automatyzacje do innych narzędzi'),
         lintel: lintel('actions-connector-zapier'),
         others: {
-          circleback: cell(
-            'yes',
-            circleback.pricing,
-            t('Limited for free', 'Za darmo ograniczone'),
-          ),
+          circleback: cell('yes', circleback.pricing, t('Limited for free', 'Za darmo z limitem')),
           granola: cell('yes', granola.pricing, fromBusiness),
           otter: cell('yes', otter.pricing, paidPlans),
           fireflies: cell('yes', fireflies.pricing, paidPlans),
@@ -561,11 +565,7 @@ export const matrix: readonly MatrixGroup[] = [
         lintel: lintel('dictate', t('On your Mac', 'Na Twoim Macu')),
         others: {
           granola: cell('yes', granola.dictation, inTheCloud),
-          otter: cell(
-            'partly',
-            otter.speech,
-            t('Into its transcripts', 'Do własnych transkryptów'),
-          ),
+          otter: cell('partly', otter.speech, t('Into its transcripts', 'Tylko w Otterze')),
           fireflies: cell('yes', fireflies.talk, inTheCloud),
           'wispr-flow': cell('yes', wispr.dataControls, inTheCloud),
           superwhisper: cell('yes', superwhisper.plans),
@@ -657,7 +657,7 @@ export const matrix: readonly MatrixGroup[] = [
       },
       {
         id: 'snippets',
-        label: t('Snippets', 'Snippety'),
+        label: t('Snippets', 'Gotowe teksty'),
         lintel: missing,
         others: {
           'wispr-flow': cell('yes', wispr.pricing),

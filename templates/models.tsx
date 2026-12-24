@@ -14,6 +14,7 @@ import { Boot } from '@/components/islands/Boot';
 import { JsonLd } from '@/components/JsonLd';
 import { Footer } from '@/components/shell/Footer';
 import { Header } from '@/components/shell/Header';
+import { Closing } from '@/components/ui/Closing';
 import { DownloadButton, MoreLink } from '@/components/ui/Button';
 import { Faq } from '@/components/ui/Faq';
 import { GroupedRows } from '@/components/ui/GroupedRows';
@@ -64,6 +65,7 @@ function modelsMetadata(locale: Locale): Metadata {
     page: 'models',
     ...copies[locale].meta,
     siteName: messages.nav.brand,
+    heading: copies[locale].title,
     imageAlt: messages.meta.title,
     env: process.env,
   });
@@ -178,24 +180,23 @@ async function ModelsPage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <section className="band" data-section="download" aria-labelledby="h-download">
-          <div className="wrap stack">
-            <SectionHead id="h-download" title={label('download')} />
-            <div className="feature-download">
-              {download}
-              <ReleaseLine
-                version={`${brand} ${release.version}`}
-                details={[
-                  shared.released
-                    .replace('{date}', date)
-                    .replace('{size}', `${megabytes(release.dmgSizeBytes)} MB`),
-                  shared.requirements,
-                ]}
-                sha256={release.sha256}
-              />
-            </div>
-          </div>
-        </section>
+        <Closing
+          locale={locale}
+          meeting
+          download={download}
+          release={
+            <ReleaseLine
+              version={`${brand} ${release.version}`}
+              details={[
+                shared.released
+                  .replace('{date}', date)
+                  .replace('{size}', `${megabytes(release.dmgSizeBytes)} MB`),
+                shared.requirements,
+              ]}
+              sha256={release.sha256}
+            />
+          }
+        />
       </main>
       <Footer locale={locale} page="models" journey />
       <Boot />

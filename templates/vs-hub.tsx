@@ -38,6 +38,7 @@ function vsHubMetadata(locale: Locale): Metadata {
     page: 'vs',
     ...hubCopy[locale].meta,
     siteName: messages.nav.brand,
+    heading: hubCopy[locale].title,
     imageAlt: messages.meta.title,
     env: process.env,
   });

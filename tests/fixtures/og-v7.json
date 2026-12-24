@@ -1,0 +1,194 @@
+{
+  "home-en": {
+    "html": "8442a5e04b1f18b3",
+    "png": "6e6a8b31bc431c9b"
+  },
+  "home-pl": {
+    "html": "e97d587bde5d6f34",
+    "png": "7dd7129903706286"
+  },
+  "meeting-actions-en": {
+    "html": "e2971493c6549937",
+    "png": "27a55350601c8ce6"
+  },
+  "meeting-actions-pl": {
+    "html": "15ff184b3b453555",
+    "png": "f0556646aa6cbc2d"
+  },
+  "meeting-notes-en": {
+    "html": "0c2286d055083608",
+    "png": "8c206ce921f75fdf"
+  },
+  "meeting-notes-pl": {
+    "html": "63a97f44564f0783",
+    "png": "7714cb1b351f831d"
+  },
+  "dictation-en": {
+    "html": "40ad879aebcdb716",
+    "png": "b52bfe08824d78ca"
+  },
+  "dictation-pl": {
+    "html": "0d8c1d601de3cd6d",
+    "png": "d392452f04a87c01"
+  },
+  "launcher-en": {
+    "html": "adf1bb39af7d4fe7",
+    "png": "5f63e2a225f12a43"
+  },
+  "launcher-pl": {
+    "html": "adf1bb39af7d4fe7",
+    "png": "5f63e2a225f12a43"
+  },
+  "models-en": {
+    "html": "f97090997fdc787c",
+    "png": "7e36d43e538ecad8"
+  },
+  "models-pl": {
+    "html": "043621811f7b5b35",
+    "png": "597c1ce94846bcd9"
+  },
+  "integrations-en": {
+    "html": "d66bde1aa488a406",
+    "png": "4c117243cb56f654"
+  },
+  "integrations-pl": {
+    "html": "c4669b57b7ebea80",
+    "png": "20fc1bb2b0de33e9"
+  },
+  "download-en": {
+    "html": "0863d6e28438f124",
+    "png": "f89d689c9b6901a1"
+  },
+  "download-pl": {
+    "html": "373a0b1c10afc362",
+    "png": "3e02cea201a3a9d6"
+  },
+  "changelog-en": {
+    "html": "5b4e3d391d5b3d7b",
+    "png": "767a0545e8fe7ab2"
+  },
+  "changelog-pl": {
+    "html": "aaf05ea0cef811c4",
+    "png": "fe17fa853f4270cd"
+  },
+  "vs-en": {
+    "html": "ebed705e64f68ca9",
+    "png": "b6ae186d1b65df5b"
+  },
+  "vs-pl": {
+    "html": "40b5459f24b1600f",
+    "png": "58b912e5abb67249"
+  },
+  "vs-granola-en": {
+    "html": "bca062813755f09f",
+    "png": "ca9ea7579b442c90"
+  },
+  "vs-granola-pl": {
+    "html": "bca062813755f09f",
+    "png": "ca9ea7579b442c90"
+  },
+  "vs-otter-en": {
+    "html": "c677553aa94d7003",
+    "png": "141160e324a8dc36"
+  },
+  "vs-otter-pl": {
+    "html": "c677553aa94d7003",
+    "png": "141160e324a8dc36"
+  },
+  "vs-fireflies-en": {
+    "html": "acc50722ce55db2e",
+    "png": "f96a08968921b6e6"
+  },
+  "vs-fireflies-pl": {
+    "html": "acc50722ce55db2e",
+    "png": "f96a08968921b6e6"
+  },
+  "vs-circleback-en": {
+    "html": "9afb0909b6a0c49b",
+    "png": "fdec0d4b53e54956"
+  },
+  "vs-circleback-pl": {
+    "html": "9afb0909b6a0c49b",
+    "png": "fdec0d4b53e54956"
+  },
+  "vs-wispr-flow-en": {
+    "html": "ee76aa8371d231fa",
+    "png": "574f32acf3004ef7"
+  },
+  "vs-wispr-flow-pl": {
+    "html": "ee76aa8371d231fa",
+    "png": "574f32acf3004ef7"
+  },
+  "vs-superwhisper-en": {
+    "html": "d561f29ac9588d52",
+    "png": "73632d793abaea0f"
+  },
+  "vs-superwhisper-pl": {
+    "html": "d561f29ac9588d52",
+    "png": "73632d793abaea0f"
+  },
+  "vs-macwhisper-en": {
+    "html": "7369e2adad211a65",
+    "png": "febaab5b55f4e016"
+  },
+  "vs-macwhisper-pl": {
+    "html": "7369e2adad211a65",
+    "png": "febaab5b55f4e016"
+  },
+  "vs-aqua-voice-en": {
+    "html": "fb4a834cf9b1cfe3",
+    "png": "45a5fd36d65c782b"
+  },
+  "vs-aqua-voice-pl": {
+    "html": "fb4a834cf9b1cfe3",
+    "png": "45a5fd36d65c782b"
+  },
+  "vs-apple-dictation-en": {
+    "html": "5eca01edc1f72c15",
+    "png": "bde921b46b66a666"
+  },
+  "vs-apple-dictation-pl": {
+    "html": "d7fbe487338a7050",
+    "png": "93b98c483930b357"
+  },
+  "vs-raycast-en": {
+    "html": "af116d533efad097",
+    "png": "b426b1f847c38d57"
+  },
+  "vs-raycast-pl": {
+    "html": "af116d533efad097",
+    "png": "b426b1f847c38d57"
+  },
+  "docs-en": {
+    "html": "0f5d1074456ff955",
+    "png": "18ea71e41a93afda"
+  },
+  "docs-pl": {
+    "html": "86fee0f83560d87e",
+    "png": "fe675a8a842591d1"
+  },
+  "faq-en": {
+    "html": "1a43777862199018",
+    "png": "fa65d00df30f31fb"
+  },
+  "faq-pl": {
+    "html": "6c2eb088832f0c79",
+    "png": "3d3eface1e5d381e"
+  },
+  "legal-en": {
+    "html": "21fe6a293d91f72f",
+    "png": "5924b20a5ec1f947"
+  },
+  "legal-pl": {
+    "html": "62b71eef843c8db1",
+    "png": "7356fd5d2449266e"
+  },
+  "about-en": {
+    "html": "744ff24db62c55a0",
+    "png": "ae5eb4fbd714d393"
+  },
+  "about-pl": {
+    "html": "767d2f5dc0b898fb",
+    "png": "e3b7786dac46eb7b"
+  }
+}

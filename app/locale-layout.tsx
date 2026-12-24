@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { ThemeColorTags } from '@/components/shell/ThemeColorTags';
 import { BOOT_SCRIPT } from '@/lib/boot';
 import { design, isV7 } from '@/lib/design';
+import { iconsFor } from '@/lib/design-assets';
 import type { Locale } from '@/lib/i18n';
 import { viewportFor } from '@/lib/seo';
 import { siteUrl } from '@/lib/site';
@@ -9,7 +10,10 @@ import { siteUrl } from '@/lib/site';
 export const viewport = viewportFor(design);
 
 /** Only what is the same on every page: each template builds its own title, canonical and alternates. */
-export const metadata: Metadata = { metadataBase: new URL(siteUrl(process.env)) };
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl(process.env)),
+  ...iconsFor(design),
+};
 
 /**
  * The document of one language, shared by `app/en/layout.tsx` and `app/pl/layout.tsx`. It imports no

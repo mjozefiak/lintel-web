@@ -20,6 +20,7 @@ import {
   catalogDiscoveryNames,
   routes,
   type CatalogProduct,
+  catalogName,
 } from '@/content/catalog';
 import { claims, shippedCatalogNames, type Claim } from '@/content/claims';
 import * as demos from '@/content/demos';
@@ -616,7 +617,7 @@ it('lets a v7 page name a product only when it shows the badge of its route', ()
     ['pl/modele/index.html', 'pl'],
   ] as const)
     for (const product of catalog) {
-      const name = locale === 'pl' ? (product.polishName ?? product.name) : product.name;
+      const name = catalogName(product, locale);
       const badged = renderToStaticMarkup(createElement(CatalogName, { product, locale }));
       const page = (body: string) => audit(`<body>${body}</body>`, file, locale);
       expect(page(`<li>${badged}</li><p>${name}</p>`), name).toEqual([]);
@@ -725,11 +726,7 @@ describe('Models page', () => {
       expect(shown).toEqual(
         names.map((product) => {
           const route = catalogBadge(product, catalogClaim(product).status);
-          return [
-            locale === 'pl' ? (product.polishName ?? product.name) : product.name,
-            route,
-            labels[route],
-          ];
+          return [catalogName(product, locale), route, labels[route]];
         }),
       );
     },
@@ -812,11 +809,7 @@ describe('Integrations page', () => {
         integrationProducts.map((product) => {
           // The sign of the group says whether it is there; the badge says how.
           const route = catalogRoute(product, catalogClaim(product).status);
-          return [
-            locale === 'pl' ? (product.polishName ?? product.name) : product.name,
-            route,
-            labels[route],
-          ];
+          return [catalogName(product, locale), route, labels[route]];
         }),
       );
     },

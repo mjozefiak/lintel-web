@@ -16,12 +16,12 @@ export const meetingActions = {
   details: [
     {
       title: 'Co widać na przykładowej karcie?',
-      text: 'Karta maila pokazuje temat i cytat. Karta zaproszenia pokazuje, czego dotyczy spotkanie. Karta zgłoszenia nazywa błędy do naprawy.',
+      text: 'Karta maila pokazuje temat i cytat. Karta zaproszenia pokazuje, czego dotyczy spotkanie. Karta zgłoszenia wymienia błędy do naprawienia.',
     },
   ],
   leaves: [
     'Lokalnie, dopóki nie wybierzesz inaczej. Model w chmurze dostanie transkrypt z imionami, nigdy dźwięk.',
-    'Pola karty trafiają do połączonej aplikacji po zatwierdzeniu.',
+    'Po zatwierdzeniu pola karty trafiają do połączonej aplikacji. Jeśli wyślesz kartę pod własny adres, trafi tam też tytuł i data spotkania, cytat i imię mówiącej osoby.',
     'Lokalne przygotowanie dalszych kroków wymaga {memory} pamięci. Przy mniejszej wybierz model w chmurze albo własny serwer.',
   ],
   faq: ['meeting-notes-encrypted', 'meeting-recording-encrypted', 'mac', 'free'],

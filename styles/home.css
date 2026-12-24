@@ -1,8 +1,10 @@
 /* The home page (templates/home.tsx) on top of styles/feature.css and styles/steps.css. The demos have
    files of their own. Ported from docs/redesign/prototypes/v7/src/style.css. The page takes all of
    these in as one file, styles/home.bundle.css (`pnpm home-css` after a change). */
+/* Less room under the hero than between sections: the band belongs to the first screen. */
 .home-hero {
   padding-top: var(--spacing-16);
+  padding-bottom: calc(var(--spacing-8) + var(--spacing-2));
 }
 .home-hero-grid {
   display: grid;
@@ -183,23 +185,6 @@
   gap: calc(var(--spacing-12) + var(--spacing-2));
   align-items: start;
 }
-.home-close {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.home-close .section-head,
-.home-close .lead {
-  margin-inline: auto;
-}
-.home-close .actions {
-  margin-top: var(--spacing-8);
-  justify-content: center;
-}
-.home-close .release {
-  margin-top: var(--spacing-4);
-}
 /* The anchors that the header of the old legal page links to (until step 3.8). */
 .home-anchor {
   display: block;
@@ -232,8 +217,14 @@
     grid-template-columns: minmax(0, 1fr);
     gap: var(--spacing-8);
   }
+  /* The window starts at the left, as wide as the text over it, and Hum stays on it. */
   .home-stage {
+    max-width: var(--size-text-max);
     margin-top: var(--spacing-12);
+  }
+  .home-stage .hero-story {
+    max-width: none;
+    margin-inline: 0;
   }
 }
 @media (max-width: 639px) {
@@ -243,9 +234,9 @@
   .home-actions .btn-secondary {
     display: none;
   }
-  /* At the right of the window: the sign of the demo is at its left. */
+  /* At the right of the window, beside the sign of the demo, which stands over its left. */
   .home-stage > .hum-seat {
-    top: -62px;
+    top: -31px;
     right: var(--spacing-2);
     width: 80px;
     height: 80px;

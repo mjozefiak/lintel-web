@@ -616,7 +616,13 @@ for (const locale of locales) {
   test(`${locale}: home and each feature page link to their comparisons`, async ({ page }) => {
     for (const [from, to] of linking) {
       await page.goto(pathFor(locale, from));
-      const links = page.locator('section[data-section="compare"] a.row');
+      // One comparison is a link under the details, more make a band of their own.
+      const links = page.locator(
+        to.length > 1
+          ? 'section[data-section="compare"] a.row'
+          : 'section[data-section="details"] section[data-section="compare"] a.more',
+      );
+      await expect(page.locator('section[data-section="compare"]')).toHaveCount(1);
       expect(
         await links.evaluateAll((all) => all.map((link) => link.getAttribute('href'))),
         from,

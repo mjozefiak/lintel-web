@@ -25,7 +25,7 @@ export const meetingActions = {
   ],
   leaves: [
     'Local until you choose otherwise. A cloud model gets the transcript with names, never the audio.',
-    'Card fields go to the connected app after approval.',
+    'After approval, the card fields go to the connected app. If you send a card to your own address, the meeting’s title and date, the quote and the name of the speaker go there too.',
     /** `{memory}` is the fact `local-follow-up-memory`. */
     'Local follow-ups need {memory} of memory. With less, choose a cloud model or your own server.',
   ],

@@ -1,9 +1,11 @@
+import { catalogName } from '@/content/catalog';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { catalog, catalogClaim, catalogRoute } from '../../content/catalog';
 import { answersFor } from '../../content/copy';
 import { catalogBadges as enBadges } from '../../content/en';
 import { integrations as en } from '../../content/en/integrations';
+import { trademarksAnchor } from '../../content/nav';
 import { catalogBadges as plBadges } from '../../content/pl';
 import { integrations as pl } from '../../content/pl/integrations';
 import { locales, type Locale } from '../../lib/i18n';
@@ -14,8 +16,7 @@ const pages = { en, pl };
 const badges = { en: enBadges, pl: plBadges };
 const groups = { calls: 3, cards: 12, automations: 5, also: 12 } as const;
 const inGroup = (group: string) => catalog.filter((product) => product.group === group);
-const nameOf = (product: (typeof catalog)[number], locale: Locale) =>
-  locale === 'pl' ? (product.polishName ?? product.name) : product.name;
+const nameOf = (product: (typeof catalog)[number], locale: Locale) => catalogName(product, locale);
 const widths = [320, 390, 768, 1024, 1440];
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 /** The connections that the server renders as made, and that the story makes one after another. */
@@ -139,7 +140,7 @@ for (const locale of locales) {
       await expect(page.locator('main details')).toHaveCount(answersFor(locale, copy.faq).length);
       await expect(page.getByRole('link', { name: copy.trademarks })).toHaveAttribute(
         'href',
-        pathFor(locale, 'legal'),
+        `${pathFor(locale, 'legal')}#${trademarksAnchor[locale]}`,
       );
       const links = await page.$$eval('a[href^="/"]', (nodes) =>
         nodes.map((node) => node.getAttribute('href') ?? ''),

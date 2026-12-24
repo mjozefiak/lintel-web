@@ -6,10 +6,11 @@
 export const integrations = {
   meta: {
     title: 'Integrations and Automations | Lintel',
-    description: 'See planned integrations and automations. Find out what each route badge means.',
+    description: 'See what Lintel works with and which integrations are planned.',
   },
   title: 'Integrations',
-  answer: 'Explore planned connections. The badges next to each name describe its route.',
+  answer:
+    'The calls Lintel records, and the connections we plan. The badge next to a name says how it connects.',
   steps: [
     { text: 'Connect an account.' },
     { text: 'After the meeting, check the card.' },
@@ -19,8 +20,8 @@ export const integrations = {
     title: 'What the badges mean',
     native: 'Directly in Lintel.',
     zapier: 'An action set up in Zapier.',
-    webhook: 'Through an automation URL.',
-    coming: 'On the list of planned options.',
+    webhook: 'Lintel sends the data to a URL set up in Make or n8n.',
+    coming: 'Planned, not available yet.',
   },
   trademarks: 'Trademarks',
   faq: ['meeting-notes-encrypted', 'license', 'mac', 'free'],
@@ -48,10 +49,10 @@ export const integrations = {
       'actions-connector-slack': 'A message to a channel',
       'actions-connector-notion': 'Creates a page through a configured Zapier action',
       'actions-connector-zapier': 'Runs the actions you set up in Zapier',
-      'actions-connector-make': 'Trigger a Make scenario through a webhook',
-      'actions-connector-n8n': 'Trigger an n8n workflow through a webhook',
+      'actions-connector-make': 'Triggers a Make scenario through a webhook',
+      'actions-connector-n8n': 'Triggers an n8n workflow through a webhook',
       'actions-connector-webhook': 'Sends a card to your own URL',
-      'actions-connector-mcp': 'A curated list of MCP servers',
+      'actions-connector-mcp': 'Selected MCP servers',
     },
     connect: 'Connect',
     connected: 'Connected',

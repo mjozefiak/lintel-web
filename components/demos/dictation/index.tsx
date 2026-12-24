@@ -15,7 +15,6 @@ export function Dictation({ locale }: { locale: Locale }) {
       <DictationIsland locale={locale} copy={text}>
         <DictationView copy={text} />
       </DictationIsland>
-      <figcaption id="cap-dictation">{text.caption}</figcaption>
     </figure>
   );
 }

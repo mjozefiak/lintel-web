@@ -20,7 +20,7 @@ export const download: DownloadCopy = {
   install: {
     title: 'Instalacja w trzech krokach',
     steps: [
-      { title: 'Pobierz', text: 'Pobierz DMG.' },
+      { title: 'Pobierz', text: 'Kliknij „Pobierz na Maca”.' },
       {
         title: 'Przeciągnij do Aplikacji',
         text: 'Otwórz DMG i upuść Lintela na folder Aplikacje.',

@@ -15,7 +15,7 @@ export const vsRaycast: VsCopy = {
     themTitle: 'Wybierz Raycasta, jeśli',
     them: [
       { text: 'Potrzebujesz rozszerzeń do launchera.', rows: ['extensions'] },
-      { text: 'Chcesz rozwijać snippety.', rows: ['snippets'] },
+      { text: 'Chcesz wstawiać gotowe fragmenty tekstu.', rows: ['snippets'] },
       { text: 'Pracujesz też w Windows albo na iPhonie.', rows: ['windows', 'phone'] },
       { text: 'Twój zespół chce wspólnych poleceń.', rows: ['teamwork'] },
     ],

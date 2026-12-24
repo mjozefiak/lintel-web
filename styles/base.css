@@ -151,6 +151,10 @@ kbd {
 .section-head {
   max-width: var(--size-text-max);
 }
+/* Even lines, so no heading of a section ends with one word alone. */
+.section-head :is(h1, h2) {
+  text-wrap: balance;
+}
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -498,6 +502,25 @@ summary.row:hover {
     background: var(--surface-card);
     overflow-wrap: break-word;
   }
+}
+
+/* ---------- the end of a page (components/ui/Closing.tsx) ---------- */
+.closing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.closing .section-head,
+.closing .lead {
+  margin-inline: auto;
+}
+.closing .actions {
+  margin-top: var(--spacing-8);
+  justify-content: center;
+}
+.closing .release {
+  margin-top: var(--spacing-4);
 }
 
 /* ---------- release line ---------- */

@@ -9,14 +9,14 @@ export const dictation = {
   title: 'Dictation',
   answer: 'What does a dictated email look like? See the words spoken and the finished message.',
   steps: [
-    { text: 'Hold a key, speak, let go.' },
+    { text: 'Hold ⌥\u00a0Space, speak, let go.' },
     { text: 'The text lands where your cursor is.' },
     { text: 'Turn on tidying up and the “um”s disappear.' },
   ],
   details: [
     {
       title: 'What changes in the message',
-      text: 'With Standard tidying, the finished email has the review on Wednesday.',
+      text: 'At Standard, Lintel applies your correction: the email only says Wednesday.',
     },
     { text: 'Set “Tidy up my text” to Off, Light or Standard.' },
     {

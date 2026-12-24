@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { keepShortWords } from '@/lib/typography';
 
 /**
  * The heading of a page (`level` 1) or of a section: a label, the title and the first paragraph. Put `id`
@@ -25,7 +26,7 @@ export function SectionHead({
     <div className="section-head">
       {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
       {sign}
-      <Heading id={id}>{title}</Heading>
+      <Heading id={id}>{typeof title === 'string' ? keepShortWords(title) : title}</Heading>
       {lead ? <p className="lead">{lead}</p> : null}
     </div>
   );

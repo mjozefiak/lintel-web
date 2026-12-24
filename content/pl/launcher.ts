@@ -9,8 +9,8 @@ export const launcher = {
   title: 'Launcher',
   answer: 'Szukaj plików po nazwie. Lintel ma własny indeks plików.',
   steps: [
-    { text: 'Włącz dodatek Pliki w Ustawieniach.' },
-    { text: 'Otwórz panel skrótem i wpisz nazwę pliku.' },
+    { text: 'Włącz Pliki w Ustawieniach → Funkcje.' },
+    { text: 'Otwórz panel (⌘\u00a0Space albo ⌃⌥\u00a0Space) i wpisz nazwę pliku.' },
     { text: 'Wpisz ~/, by przeglądać folder.' },
   ],
   details: [
@@ -18,9 +18,14 @@ export const launcher = {
       title: 'Pliki',
       text: 'Tylko nazwy plików, z własnego indeksu odświeżanego przez FSEvents.',
     },
-    { title: 'Schowek', text: 'Zaszyfrowany. Pomija hasła ukryte przez menedżer haseł.' },
-    { text: 'Aplikacje, pliki i schowek to dodatki. Włączysz je w Ustawieniach.' },
-    { text: 'Daj pełny dostęp do dysku, by szukać też w Dokumentach, Pobranych i na Biurku.' },
+    {
+      title: 'Schowek',
+      text: 'Zaszyfrowany. Pomija wpisy, które menedżer haseł oznaczył jako ukryte.',
+    },
+    { text: 'Aplikacje, pliki i schowek włączysz w Ustawieniach → Funkcje.' },
+    {
+      text: 'Przyznaj pełny dostęp do dysku, aby szukać też w folderach Biurko, Dokumenty i Pobrane rzeczy.',
+    },
   ],
   leaves: [
     'Indeks plików i historia schowka zostają na tym Macu.',
@@ -48,8 +53,8 @@ export const launcher = {
     replay: 'Powtórz',
     facts: {
       title: 'Pomiary na jednym Macu',
-      open: 'otwarcie panelu po zimnym starcie',
-      search: 'wyszukiwanie wśród miliona testowych nazw (p95)',
+      open: 'pierwsze otwarcie panelu po uruchomieniu',
+      search: 'wyszukiwanie wśród miliona testowych nazw (95% prób)',
       memory: 'pamięć przy indeksie 510\u00a0000 plików',
       measured: 'Pomiar z {date}',
     },

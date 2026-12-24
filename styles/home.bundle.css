@@ -668,12 +668,43 @@
   margin-top: var(--spacing-2);
   color: var(--text-secondary);
 }
+/* Three cards stand in one column or in one row, never two and one. */
+.feature-cards:has(> li:nth-child(3):last-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 920px) {
+  .feature-cards:has(> li:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* The single sentences of "Details", as rows of one card (`.rows`). */
+.feature-rows > li {
+  padding: var(--spacing-4) var(--spacing-6);
+}
+.feature-rows h3 + p {
+  margin-top: var(--spacing-1);
+  color: var(--text-secondary);
+}
+.stack > .feature-cards + .feature-rows {
+  margin-top: var(--spacing-5);
+}
+/* The one comparison of a page: a link under the details, with a target of its full height. */
+.stack > [data-section='compare']:not(.band) {
+  margin-top: var(--spacing-4);
+}
+.stack > [data-section='compare'] > .more {
+  min-height: var(--size-hit-target);
+  margin-top: 0;
+}
 .feature-text > p + p {
   margin-top: var(--spacing-3);
 }
-.feature-download .release {
-  margin-top: var(--spacing-4);
+/* A sign belongs to the sentence above it, so the next one keeps its distance. */
+.feature-text > .soon + * {
+  margin-top: var(--spacing-6);
 }
+/* The caption of a demo stands right under its window, over the buttons (`demo-caption`, in its view). */
+.demo-caption,
 figure figcaption {
   margin-top: var(--spacing-3);
   color: var(--text-secondary);
@@ -686,6 +717,11 @@ figure figcaption {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--spacing-8);
   }
+  /* In one column a window starts at the left, as wide as the text over it. */
+  .feature-split :is(.hero-story, .dict, .launch, .notes) {
+    max-width: var(--size-text-max);
+    margin-inline: 0;
+  }
 }
 @media (max-width: 639px) {
   .feature-top {
@@ -696,8 +732,10 @@ figure figcaption {
 /* The home page (templates/home.tsx) on top of styles/feature.css and styles/steps.css. The demos have
    files of their own. Ported from docs/redesign/prototypes/v7/src/style.css. The page takes all of
    these in as one file, styles/home.bundle.css (`pnpm home-css` after a change). */
+/* Less room under the hero than between sections: the band belongs to the first screen. */
 .home-hero {
   padding-top: var(--spacing-16);
+  padding-bottom: calc(var(--spacing-8) + var(--spacing-2));
 }
 .home-hero-grid {
   display: grid;
@@ -878,23 +916,6 @@ figure figcaption {
   gap: calc(var(--spacing-12) + var(--spacing-2));
   align-items: start;
 }
-.home-close {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-.home-close .section-head,
-.home-close .lead {
-  margin-inline: auto;
-}
-.home-close .actions {
-  margin-top: var(--spacing-8);
-  justify-content: center;
-}
-.home-close .release {
-  margin-top: var(--spacing-4);
-}
 /* The anchors that the header of the old legal page links to (until step 3.8). */
 .home-anchor {
   display: block;
@@ -927,8 +948,14 @@ figure figcaption {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--spacing-8);
   }
+  /* The window starts at the left, as wide as the text over it, and Hum stays on it. */
   .home-stage {
+    max-width: var(--size-text-max);
     margin-top: var(--spacing-12);
+  }
+  .home-stage .hero-story {
+    max-width: none;
+    margin-inline: 0;
   }
 }
 @media (max-width: 639px) {
@@ -938,9 +965,9 @@ figure figcaption {
   .home-actions .btn-secondary {
     display: none;
   }
-  /* At the right of the window: the sign of the demo is at its left. */
+  /* At the right of the window, beside the sign of the demo, which stands over its left. */
   .home-stage > .hum-seat {
-    top: -62px;
+    top: -31px;
     right: var(--spacing-2);
     width: 80px;
     height: 80px;
@@ -951,17 +978,24 @@ figure figcaption {
    has the size of its content, and the content is the same in every state: the story only shows and
    hides it (`data-off`, visibility) and slides it in with transform, so nothing on the page moves and no
    text is ever half transparent. */
-/* The sign lies on the top edge of the window, so it is in the first screen of a phone. */
+/* The sign of the window stands under it, at the end of the row of its buttons, well away from the one
+   over the title. That row keeps a column free for it (`.hero-controls`). */
 .hero-story {
   position: relative;
 }
 .hero-story > .soon {
   position: absolute;
-  z-index: 1;
-  /* High enough to clear a title of two lines, also with wide text spacing. */
-  top: calc(-1 * var(--spacing-4));
-  left: var(--spacing-4);
-  background: var(--surface-card);
+  right: 0;
+  bottom: calc(var(--size-hit-target) / 2);
+  max-width: var(--hero-sign);
+  transform: translateY(50%);
+  text-align: center;
+}
+.hero-story:has(> .soon) {
+  --hero-sign: 12.5rem;
+}
+.hero-story:has(> .soon) .hero-controls {
+  grid-template-columns: 7.5rem minmax(0, 1fr) var(--hero-sign);
 }
 .hero-demo [data-off] {
   visibility: hidden;
@@ -972,9 +1006,10 @@ figure figcaption {
   line-height: var(--typography-mock-row-line-height);
   text-align: left;
 }
+/* The window is kept low, so the sound band under the hero of home is in the first screen of a laptop. */
 .hero-bar {
-  min-height: var(--spacing-12);
-  padding: var(--spacing-2) var(--spacing-3);
+  min-height: calc(var(--spacing-8) + var(--spacing-2));
+  padding: var(--spacing-1) var(--spacing-3);
 }
 .hero-title {
   flex: 1;
@@ -1037,7 +1072,7 @@ figure figcaption {
 }
 
 .hero-body {
-  padding: var(--spacing-3) var(--spacing-4);
+  padding: var(--spacing-2) var(--spacing-4);
 }
 .hero-label {
   display: flex;
@@ -1065,8 +1100,8 @@ figure figcaption {
 
 .hero-lines {
   display: grid;
-  gap: var(--spacing-1);
-  margin-bottom: var(--spacing-3);
+  gap: var(--spacing-0-5);
+  margin-bottom: var(--spacing-2);
   font-size: var(--typography-style-label-font-size);
   line-height: var(--typography-style-callout-line-height);
 }
@@ -1106,14 +1141,14 @@ figure figcaption {
 
 .hero-cards {
   display: grid;
-  gap: var(--spacing-2);
+  gap: calc(var(--spacing-1) + var(--spacing-0-5));
 }
 .hero-card {
   display: grid;
   grid-template-columns: var(--spacing-8) minmax(0, 1fr) auto;
   gap: var(--spacing-3);
   align-items: center;
-  padding: var(--spacing-2) var(--spacing-3);
+  padding: calc(var(--spacing-1) + var(--spacing-0-5)) var(--spacing-3);
   border: var(--border-width-selected) solid var(--line-hairline);
   border-radius: var(--radius-lg);
   background: var(--surface-card);
@@ -1208,7 +1243,7 @@ figure figcaption {
   display: flex;
   align-items: center;
   gap: var(--spacing-2);
-  margin-top: var(--spacing-3);
+  margin-top: var(--spacing-2);
   color: var(--text-secondary);
   font-size: var(--typography-mock-secondary-font-size);
 }
@@ -1268,11 +1303,22 @@ figure figcaption {
 }
 
 @media (max-width: 639px) {
+  /* No room beside the buttons: over the window, apart from it, so it is in the first screen. */
+  .hero-story > .soon {
+    position: static;
+    display: table;
+    max-width: none;
+    margin-bottom: var(--spacing-2);
+    transform: none;
+  }
+  .hero-story:has(> .soon) .hero-controls {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+  }
   .hero-dots {
     display: none;
   }
   .hero-body {
-    padding: var(--spacing-3);
+    padding: var(--spacing-2) var(--spacing-3);
   }
   .hero-line {
     grid-template-areas:
@@ -1761,7 +1807,8 @@ figure figcaption {
   top: 0.18em;
   width: calc(var(--spacing-3) + 1px);
   height: calc(var(--spacing-3) + 1px);
-  border: var(--border-hairline);
+  /* Darker than a hairline, which all but disappears on a light window. */
+  border: var(--border-width-hairline) solid var(--text-secondary);
   border-radius: var(--radius-sm);
 }
 
@@ -2302,11 +2349,11 @@ figure figcaption {
   font-size: var(--typography-style-callout-font-size);
   font-weight: var(--typography-font-weight-semibold);
 }
+/* The sign follows the name of the group, and the note stays at the right edge. */
 .models-group-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  justify-content: space-between;
   gap: var(--spacing-1) var(--spacing-3);
 }
 .models-group-head h3 {
@@ -2314,6 +2361,7 @@ figure figcaption {
   line-height: var(--typography-style-callout-line-height);
 }
 .models-group-head p {
+  margin-left: auto;
   color: var(--text-secondary);
   font-size: var(--typography-style-label-font-size);
 }
@@ -2334,6 +2382,10 @@ figure figcaption {
 }
 .models-group li {
   display: grid;
+}
+/* A name alone in its row takes the whole row. */
+.models-group li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 /* ---------- a name ---------- */

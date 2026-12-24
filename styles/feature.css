@@ -39,12 +39,43 @@
   margin-top: var(--spacing-2);
   color: var(--text-secondary);
 }
+/* Three cards stand in one column or in one row, never two and one. */
+.feature-cards:has(> li:nth-child(3):last-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 920px) {
+  .feature-cards:has(> li:nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* The single sentences of "Details", as rows of one card (`.rows`). */
+.feature-rows > li {
+  padding: var(--spacing-4) var(--spacing-6);
+}
+.feature-rows h3 + p {
+  margin-top: var(--spacing-1);
+  color: var(--text-secondary);
+}
+.stack > .feature-cards + .feature-rows {
+  margin-top: var(--spacing-5);
+}
+/* The one comparison of a page: a link under the details, with a target of its full height. */
+.stack > [data-section='compare']:not(.band) {
+  margin-top: var(--spacing-4);
+}
+.stack > [data-section='compare'] > .more {
+  min-height: var(--size-hit-target);
+  margin-top: 0;
+}
 .feature-text > p + p {
   margin-top: var(--spacing-3);
 }
-.feature-download .release {
-  margin-top: var(--spacing-4);
+/* A sign belongs to the sentence above it, so the next one keeps its distance. */
+.feature-text > .soon + * {
+  margin-top: var(--spacing-6);
 }
+/* The caption of a demo stands right under its window, over the buttons (`demo-caption`, in its view). */
+.demo-caption,
 figure figcaption {
   margin-top: var(--spacing-3);
   color: var(--text-secondary);
@@ -56,6 +87,11 @@ figure figcaption {
   .feature-split {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--spacing-8);
+  }
+  /* In one column a window starts at the left, as wide as the text over it. */
+  .feature-split :is(.hero-story, .dict, .launch, .notes) {
+    max-width: var(--size-text-max);
+    margin-inline: 0;
   }
 }
 @media (max-width: 639px) {

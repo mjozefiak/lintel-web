@@ -90,6 +90,9 @@ export function DictationView({
           </div>
         </div>
       </div>
+      <p className="demo-caption" id="cap-dictation">
+        {copy.caption}
+      </p>
       <div className="dict-controls">{controls}</div>
     </div>
   );

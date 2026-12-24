@@ -117,6 +117,22 @@
   text-decoration: none;
   vertical-align: top;
 }
+/* Two numbers of one answer read as "5,8": the first stands at the end of its box, and the second brings
+   the comma. Each keeps its own 24 px. */
+.vs .fact-ref:has(+ .fact-ref) {
+  justify-content: flex-end;
+  padding-left: 0;
+}
+.vs .fact-ref + .fact-ref {
+  padding-left: 0;
+}
+.vs .fact-ref + .fact-ref::before {
+  content: ',';
+}
+/* In the table the first box lies over the end of the words, so its number stays by them. */
+.vs .vs-answer .fact-ref:has(+ .fact-ref) {
+  margin-inline-start: calc(-1 * var(--spacing-3));
+}
 .vs .fact-ref:hover {
   background: var(--fill-default);
   color: var(--text-primary);
@@ -210,8 +226,17 @@
   justify-self: center;
   width: auto;
 }
+/* With no number beside it, a long name has the whole half, and in a wide system font a little of the space
+ * around it too. */
+.vs-card li[data-long] > .vs-name {
+  grid-column: 1 / -1;
+  margin-inline: calc(-1 * var(--spacing-2));
+}
+/* A long name breaks rather than runs into the other one when the reader makes the text twice as large. */
 .vs-name {
   display: flex;
+  min-width: 0;
+  overflow-wrap: anywhere;
   align-items: center;
   justify-content: center;
   min-height: var(--spacing-6);
@@ -282,8 +307,14 @@
     width: calc(var(--spacing-8) + var(--spacing-1));
     height: calc(var(--spacing-8) + var(--spacing-1));
   }
-  .vs-card li:is([data-mark='yes'], [data-mark='no']) > .vs-note {
+  .vs-card li:is([data-mark='yes'], [data-mark='no']) > .vs-note,
+  .vs-card li[data-long]:is([data-mark='yes'], [data-mark='no']) > .vs-name {
     grid-column: 2 / -1;
+  }
+  /* Beside its sign a long name has less room, so it is a little smaller. */
+  .vs-card li[data-long]:is([data-mark='yes'], [data-mark='no']) > .vs-name {
+    margin-inline-start: 0;
+    font-size: var(--typography-style-label-font-size);
   }
   /* A name with no note under it stands level with the middle of its sign. */
   .vs-card
@@ -547,6 +578,10 @@
   .vs-table .vs-note {
     font-size: var(--typography-mock-secondary-font-size);
   }
+  /* The number takes its own room, and goes to the next line rather than out of the table. */
+  .vs-answer .vs-note > .fact-ref:last-child {
+    margin-inline-end: 0;
+  }
 }
 /* A long name of an app stays whole in the head of its column, with a wide system font too. */
 @media (min-width: 640px) and (max-width: 767px) {
@@ -563,6 +598,9 @@
 }
 /* The narrowest phones give the answers more of the width, so their words stay whole. */
 @media (max-width: 359px) {
+  .vs-top h1 {
+    font-size: var(--typography-style-title1-font-size);
+  }
   .vs-table {
     --vs-topic: 36%;
     --vs-side: 32%;
@@ -636,10 +674,6 @@
   display: block;
   color: var(--text-secondary);
   font-size: var(--typography-style-label-font-size);
-}
-
-.vs [data-section='download'] .feature-download {
-  text-align: center;
 }
 
 @media (forced-colors: active) {
