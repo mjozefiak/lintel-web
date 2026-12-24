@@ -4,6 +4,7 @@ import { Logo, LogoSprite } from '@/components/ui/Logo';
 import { Soon } from '@/components/ui/Soon';
 import {
   catalog,
+  catalogBadge,
   catalogClaim,
   catalogRoute,
   integrationGroups,
@@ -28,20 +29,33 @@ export const integrationProducts = catalog.filter((product) =>
 
 const routeOf = (product: CatalogProduct) => catalogRoute(product, catalogClaim(product).status);
 
-/** A card with a control to connect it. A call app records; a coming name has nothing to connect. */
-export const canConnect = (product: CatalogProduct) =>
+/** A name that Lintel is to connect to. A call app records; a coming name has nothing to connect. */
+const connects = (product: CatalogProduct) =>
   (product.group === 'cards' || product.group === 'automations') && routeOf(product) !== 'coming';
 
-/** The connections that the picture shows as made. The story makes them one after another. */
+/** A card with a control to connect it: only once a release has the product. */
+export const canConnect = (product: CatalogProduct) => connects(product) && !product.notInRelease;
+
+/**
+ * A card under the "Coming soon" sign of its group says how the name will connect (`CatalogName how`).
+ * "Native" would say that it is in Lintel, so a native name that no release has gets the `coming` badge.
+ */
+const saysHow = (product: CatalogProduct) => product.route !== 'native';
+
+/** The badge that stands on the card of a name. */
+export const cardRoute = (product: CatalogProduct) =>
+  (saysHow(product) ? catalogRoute : catalogBadge)(product, catalogClaim(product).status);
+
+/** The connections that the picture shows as made, once a release has them. The story makes them in turn. */
 export const connectedInPicture: readonly string[] = [
   'actions-connector-gmail',
   'actions-connector-google-calendar',
   'actions-connector-calendar-mac',
 ];
 
-/** The names that move in the strip: what can be connected and has a mark. The lists below hold them all. */
+/** The names that move in the strip: those to connect to that have a mark. The lists below hold them all. */
 export const stripProducts = integrationProducts.filter(
-  (product) => canConnect(product) && product.logo,
+  (product) => connects(product) && product.logo,
 );
 
 const logos = [
@@ -71,17 +85,16 @@ function Card({ product, locale }: { product: CatalogProduct; locale: Locale }) 
           <WebhookIcon />
         </span>
       )}
-      <CatalogItem product={product} locale={locale} how />
+      <CatalogItem product={product} locale={locale} how={saysHow(product)} />
       {about ? <p className="int-about">{about}</p> : null}
       {canConnect(product) ? (
         // A real checkbox, so it works without a script; the word on it follows its state.
-        <label className="int-connect" data-preview={product.notInRelease ? '' : undefined}>
+        <label className="int-connect">
           <input
             type="checkbox"
             name="connect"
             value={product.id}
             aria-label={text.connectName.replace('{name}', catalogName(product, locale))}
-            aria-describedby={product.notInRelease ? `int-${product.group}-soon` : undefined}
             defaultChecked={connectedInPicture.includes(product.id)}
             // A browser must not bring back an earlier choice: the server's picture is the final state.
             autoComplete="off"
@@ -98,11 +111,21 @@ function Card({ product, locale }: { product: CatalogProduct; locale: Locale }) 
 
 /**
  * The moving strip and the four lists of names, for the Integrations page and home. The server renders the
- * final state: three connections made. The scripts only move the strip and play the connections once. It
- * renders one logo sprite, so a page uses it once. `level` is the heading level of the groups. The page
- * that takes it imports `styles/{logos,catalog,demo-integrations}.css`.
+ * final state: of the three connections of the picture, those that a release has are made. The scripts only
+ * move the strip and play those connections once; with none there is no story and no button. It renders one
+ * logo sprite, so a page uses it once. `level` is the heading level of the groups. `products` is for the
+ * tests, which show the lists as they will be after a release. The page that takes it imports
+ * `styles/{logos,catalog,demo-integrations}.css`.
  */
-export function Integrations({ locale, level = 2 }: { locale: Locale; level?: 2 | 3 }) {
+export function Integrations({
+  locale,
+  level = 2,
+  products = integrationProducts,
+}: {
+  locale: Locale;
+  level?: 2 | 3;
+  products?: readonly CatalogProduct[];
+}) {
   const Heading = level === 2 ? 'h2' : 'h3';
   const text = copy[locale];
   const titles: Record<IntegrationGroup, string> = {
@@ -111,6 +134,9 @@ export function Integrations({ locale, level = 2 }: { locale: Locale; level?: 2 
     automations: text.automations,
     also: text.also,
   };
+  const story = products.some(
+    (product) => connectedInPicture.includes(product.id) && canConnect(product),
+  );
   return (
     <div className="int-demo" data-demo="integrations" data-phase="done">
       <LogoSprite logos={logos} />
@@ -138,16 +164,14 @@ export function Integrations({ locale, level = 2 }: { locale: Locale; level?: 2 
             <div className="int-group-head">
               <div className="int-group-title">
                 <Heading id={`int-${group}`}>{titles[group]}</Heading>
-                <span id={`int-${group}-soon`}>
-                  <Soon locale={locale} claims={groupClaims(group)} />
-                </span>
+                <Soon locale={locale} claims={groupClaims(group)} />
               </div>
-              {group === 'cards' ? (
+              {group === 'cards' && story ? (
                 <ConnectIsland locale={locale} skip={text.skip} replay={text.replay} />
               ) : null}
             </div>
             <ul aria-labelledby={`int-${group}`}>
-              {integrationProducts
+              {products
                 .filter((product) => product.group === group)
                 .map((product) => (
                   <li
