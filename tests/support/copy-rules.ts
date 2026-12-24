@@ -950,6 +950,7 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Planned',
     'Planowane',
     'Przyznaj',
+    'Publisher',
     'Selected',
     'Spotkań',
     'Triggers',
@@ -957,6 +958,7 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Uruchamia',
     'Usuwa',
     'Wybrane',
+    'Wydawca',
     'Wysyła',
   ),
   ...ordinary(

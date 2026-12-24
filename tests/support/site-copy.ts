@@ -194,11 +194,9 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
       `<body>${links.join('\n')}</body>`,
       catalogNameMatcher(catalog, named, compared.competitors),
     );
-    // Two approved menu lines read as a name to the audit: the source link names the host, and the About
-    // line says “Who makes Lintel” (the verb, not the product Make). Only their exact text may stay.
-    const approved = [descriptions.source, descriptions.about].flatMap((entry) =>
-      entry ? [entry.text[locale]] : [],
-    );
+    // One approved menu line reads as a name to the audit: the source link names the host. Only its exact
+    // text may stay.
+    const approved = descriptions.source ? [descriptions.source.text[locale]] : [];
     const shellNames = catalogNameMatcher(catalog, named, compared.competitors);
     check(
       `<body>${frame}</body>`,

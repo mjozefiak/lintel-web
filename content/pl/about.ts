@@ -4,7 +4,7 @@
  */
 export const about = {
   meta: {
-    title: 'O Lintelu',
+    title: 'O Lintelu: autor i kontakt',
     description: 'Kto tworzy Lintela, jego licencja MIT, kod źródłowy i kontakt.',
   },
   title: 'O Lintelu',
