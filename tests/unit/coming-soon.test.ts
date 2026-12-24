@@ -118,6 +118,19 @@ function unit(around: Node[]): Node {
     around.at(-1)!
   );
 }
+/**
+ * The sign by the title of a section speaks for its steps only while no release has any of them: every
+ * step's own sentence is then a text of a claim that no release has. One released step ends that.
+ */
+function titleOfUnreleasedSteps(around: Node[], unreleased: readonly string[]): Node | undefined {
+  const section = around.find((node) => node.tag === 'section');
+  if (!section || !around.some((node) => has(node, 'step'))) return;
+  const sentences = all(section)
+    .filter((node) => has(node, 'step'))
+    .flatMap((step) => all(step).filter((node) => node.tag === 'p'));
+  if (!sentences.every((node) => unreleased.some((copy) => shows(copy, textOf(node).trim())))) return;
+  return all(section).find((node) => has(node, 'section-head'));
+}
 const planned = (node: Node) => all(node).some((child) => child.attrs['data-route'] === 'coming');
 const signs = (node: Node) => all(node).filter((child) => child.attrs['data-soon']);
 const signed = (node: Node, claim: string) =>
@@ -262,6 +275,7 @@ describe.each(locales)('the sign in %s', (locale) => {
     const pages = { ...(await trees(locale)), shell: await shell(locale) };
     const missing: string[] = [];
     const found = new Set<string>();
+    const unreleased = pending.flatMap((claim) => covered(locale, claim));
     for (const claim of pending) {
       const wanted = new Set(covered(locale, claim));
       // A page shows the name of a product from the catalogue, which may have a Polish form.
@@ -273,7 +287,11 @@ describe.each(locales)('the sign in %s', (locale) => {
           found.add(claim.id);
           // A name of the catalogue may have the badge "coming" right beside it instead.
           if (claim.catalogId && planned(around[0]!)) continue;
-          if (!signed(titleAbove(tree, around) ?? unit(around), claim.id))
+          const title = titleOfUnreleasedSteps(around, unreleased);
+          if (
+            !signed(titleAbove(tree, around) ?? unit(around), claim.id) &&
+            !(title && signed(title, claim.id))
+          )
             missing.push(`${page}: ${claim.id}: "${value}"`);
         }
       }
@@ -292,6 +310,14 @@ describe.each(locales)('the sign in %s', (locale) => {
       ['automations', 1],
       ['also', 1],
     ]);
+  });
+
+  it('stands once, by the title, over steps that no release has', async () => {
+    const { integrations } = await trees(locale);
+    const how = all(integrations!).find((node) => node.attrs['data-section'] === 'how')!;
+    expect(signs(how)).toHaveLength(1);
+    const title = all(how).find((node) => has(node, 'section-head'))!;
+    expect(signs(title)).toHaveLength(1);
   });
 
   // The window holds one sentence for each choice and shows one at a time, so each needs its own sign.

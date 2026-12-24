@@ -42,6 +42,10 @@
 .feature-text > p + p {
   margin-top: var(--spacing-3);
 }
+/* A sign belongs to the sentence above it, so the next one keeps its distance. */
+.feature-text > .soon + * {
+  margin-top: var(--spacing-6);
+}
 .feature-download .release {
   margin-top: var(--spacing-4);
 }

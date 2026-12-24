@@ -33,7 +33,7 @@ import { getMessages, type Locale } from '@/lib/i18n';
 import { pageGraph } from '@/lib/jsonld';
 import { getRelease, megabytes } from '@/lib/release';
 import { pageMetadata, pathFor } from '@/lib/seo';
-import { pendingClaims, pendingKey } from '@/lib/soon';
+import { pendingClaims, pendingKey, pendingSection } from '@/lib/soon';
 import { siteUrl } from '@/lib/site';
 import { getClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
 
@@ -81,9 +81,15 @@ async function IntegrationsPage({ locale }: { locale: Locale }) {
     timeZone: 'UTC',
   }).format(new Date(release.publishedAt));
   const routeText: Readonly<Record<string, string>> = copy.routes;
+  const pending = copy.steps.map((_, index) => pendingKey(`pages.integrations.steps.${index}`));
+  // While no step works in a release, one sign by the title says so for all of them.
+  const allPending = pendingSection(pending);
   const steps = copy.steps.map((step, index) => ({
     ...step,
-    extra: <Soon locale={locale} claims={pendingKey(`pages.integrations.steps.${index}`)} />,
+    extra:
+      !allPending.length && pending[index]!.length ? (
+        <Soon locale={locale} claims={pending[index]!} />
+      ) : null,
   }));
   return (
     <>
@@ -128,7 +134,11 @@ async function IntegrationsPage({ locale }: { locale: Locale }) {
         <section className="band" data-section="how" aria-labelledby="h-how">
           <div className="wrap feature-split feature-how">
             <div>
-              <SectionHead id="h-how" title={shared.how} />
+              <SectionHead
+                id="h-how"
+                title={shared.how}
+                sign={<Soon locale={locale} claims={allPending} />}
+              />
               <PageSeat state="acting" />
             </div>
             <StepRail steps={steps} labelledBy="h-how" />

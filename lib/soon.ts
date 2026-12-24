@@ -18,3 +18,10 @@ export const pendingUnder = (path: string): string[] =>
   claims
     .filter((claim) => claim.notInRelease && claim.keys.some((key) => key.startsWith(`${path}.`)))
     .map(({ id }) => id);
+
+/**
+ * For a list whose items are signed one by one: when no release has any of them, the claims for one sign
+ * by the title of the section instead, else none. `items` holds the pending claims of each item.
+ */
+export const pendingSection = (items: readonly (readonly string[])[]): string[] =>
+  items.every((claims) => claims.length) ? [...new Set(items.flat())] : [];
