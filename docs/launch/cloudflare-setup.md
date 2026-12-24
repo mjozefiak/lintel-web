@@ -61,6 +61,16 @@ If a header differs from `out/_headers` (merged, truncated, or ignored), fix `sc
 
 Rollback: unset the GitHub repository variable `SITE_LIVE` and run the Deploy workflow on `main` (pages go `noindex` again; ask Search Console to remove URLs if they were already indexed).
 
+### Back to the old look
+
+Production has the new look since 2026-12-24, still `noindex`. The old look comes back without a commit, in about two minutes:
+
+```sh
+gh variable set SITE_DESIGN --repo mjozefiak/lintel-web --body legacy && gh workflow run deploy.yml --repo mjozefiak/lintel-web --ref main
+```
+
+Every later deploy keeps the old look while the variable is set. To return to the new look: `gh variable delete SITE_DESIGN --repo mjozefiak/lintel-web`, then run the same workflow. The pages that only the new look has (features, comparisons, Docs and others) answer 404 in the old one; `/en/`, `/pl/`, both legal pages and `/appcast.xml` exist in both. If GitHub Actions is down, use "Rollback" in the Pages project ([ADR 0002](../decisions/0002-hosting.md)), but the update feed then comes from that older deployment.
+
 ## 6. A week after launch
 
 Search Console coverage and Core Web Vitals (field data when available), a broken-link check, and publish a test release to verify that the app’s `release-published` dispatch runs `deploy.yml` and uploads a fresh build to Cloudflare Pages.

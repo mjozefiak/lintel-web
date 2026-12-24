@@ -133,7 +133,7 @@ export const models: readonly Answer[] = [
     id: 'models-cloud',
     question: 'Is my meeting audio uploaded anywhere?',
     answer:
-      'No. A cloud model, if you choose one, gets the transcript with names, never the audio.',
+      'Not by default. A cloud model, if you choose one, gets the transcript with names, never the audio.',
     faq: true,
     claims: ['local-first', 'cloud-models'],
   },

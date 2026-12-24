@@ -133,7 +133,7 @@ export const models: readonly Answer[] = [
     id: 'models-cloud',
     question: 'Czy dźwięk ze spotkań gdzieś trafia?',
     answer:
-      'Nie. Model w chmurze, jeśli go wybierzesz, dostanie transkrypt z imionami, nigdy dźwięk.',
+      'Domyślnie nie. Model w chmurze, jeśli go wybierzesz, dostanie transkrypt z imionami, nigdy dźwięk.',
     faq: true,
     claims: ['local-first', 'cloud-models'],
   },
