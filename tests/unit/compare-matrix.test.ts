@@ -144,7 +144,7 @@ const reviewed: Record<CompetitorId, readonly (readonly string[])[]> = {
     ['meeting-notes', 'yes', ''],
     ['polish', 'yes', ''],
     ['bot', 'yes', ''],
-    ['audio', 'partly', 'Without bot, or Enterprise'],
+    ['audio', 'partly', 'Without a bot, or on Enterprise'],
     ['emails', 'yes', 'Pro plan and up'],
     ['crm', 'yes', 'Paid plans'],
     ['automations', 'yes', 'Paid plans'],
