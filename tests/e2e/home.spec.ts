@@ -512,16 +512,3 @@ for (const locale of locales) {
     });
   });
 }
-
-// Until step 3.8 the legal page has the header of the old design, which links to places on home.
-for (const locale of locales) {
-  test(`every link of the old header leads to a place on /${locale}/`, async ({ page }) => {
-    await page.goto(locale === 'en' ? '/en/legal/' : '/pl/informacje-prawne/');
-    const targets = await page
-      .locator(`header a[href^="/${locale}/#"]`)
-      .evaluateAll((links) => links.map((link) => link.getAttribute('href')!.split('#')[1]!));
-    expect(targets.length).toBeGreaterThan(3);
-    await page.goto(`/${locale}/`);
-    for (const id of targets) await expect(page.locator(`#${id}`), id).toHaveCount(1);
-  });
-}

@@ -87,8 +87,10 @@ test.describe('built output', () => {
       const otherLocale = locale === 'en' ? 'pl' : 'en';
       const language = [...html.matchAll(/<a\b[^>]*\bhrefLang="([^"]+)"[^>]*>/g)];
       // An old page has one; a v7 page has one in the bar, in the phone menu and in the footer.
-      // Home is in both looks, and a v7 build has the new one (step 2.7).
-      const isNew = newPages.some((page) => page[locale] === url) || (v7 && url === `/${locale}/`);
+      // Home and the legal page are in both looks, and a v7 build has the new ones (steps 2.7 and 3.8).
+      const isNew =
+        newPages.some((page) => page[locale] === url) ||
+        (v7 && (url === `/${locale}/` || url === legal[locale]));
       expect(language, url).toHaveLength(isNew ? 3 : 1);
       for (const [link, lang] of language) {
         expect(lang, url).toBe(otherLocale);
@@ -260,15 +262,19 @@ test.describe('built output', () => {
   });
 
   test("links no other template's stylesheet", () => {
-    // The stylesheets of the old pages, each with a rule that only it has.
-    const marker = { home: v7 ? '.home-stage' : '.nw .lights', legal: '.legal .lead' };
+    // The stylesheets of home and the legal page, each with a rule that only it has.
+    const marker = {
+      home: v7 ? '.home-stage' : '.nw .lights',
+      legal: v7 ? '.legal-doc' : '.legal .lead',
+    };
     const css = (page: string) =>
       [...read(page).matchAll(/href="(\/_next\/static\/[^"]+\.css)"/g)]
         .map((m) => readFileSync(join(out, m[1] ?? ''), 'utf8'))
         .join('\n');
     for (const locale of ['en', 'pl'] as const) {
       expect(css(`/${locale}/`)).toContain(marker.home);
-      // the old pages share app/globals.css, which holds the legal rules; only home has the demos
+      // in the legacy look both pages share app/globals.css, which holds the legal rules; only home has
+      // the demos
       expect(css(legal[locale])).toContain(marker.legal);
       expect(css(legal[locale])).not.toContain(marker.home);
     }
@@ -788,10 +794,13 @@ for (const locale of ['en', 'pl'] as const) {
     await expect(
       page.locator('main a[href$="/blob/main/Resources/THIRD_PARTY_NOTICES.txt"]'),
     ).toBeVisible();
-    // the nav on this page links back to the home sections and to the same page in the other language
-    await expect(page.locator(`header a[href="/${locale}/#faq"]`)).toHaveCount(1);
     const other = locale === 'en' ? 'pl' : 'en';
-    await expect(page.locator(`header a[href="${legal[other]}"]`)).toBeVisible();
+    // The old header also links back to the sections of home.
+    if (!v7) await expect(page.locator(`header a[href="/${locale}/#faq"]`)).toHaveCount(1);
+    // On a phone the v7 header keeps the language link in its menu.
+    if (v7 && !(await page.locator(`header a[href="${legal[other]}"]`).first().isVisible()))
+      await page.locator('.mnav > summary').click();
+    await expect(page.locator(`header a[href="${legal[other]}"]:visible`)).toBeVisible();
   });
 }
 
