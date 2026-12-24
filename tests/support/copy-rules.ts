@@ -101,6 +101,7 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
   ...ordinary('macOS processor architecture in requirements copy.', 'Apple'),
   ...ordinary('First-person pronoun in demo and product copy.', 'I'),
   ...ordinary('License name in the approved copy (MIT).', 'MIT'),
+  ...ordinary('Polish preposition that starts a fact of the release line (Za darmo).', 'Za'),
   ...ordinary('Message window label and preview in the dictation demo.', 'Message'),
   ...ordinary('Weekday in the dictation demo and approved copy.', 'Tuesday', 'Wednesday'),
   ...ordinary('Weekday in the approved meeting-notes copy.', 'Thursday'),
