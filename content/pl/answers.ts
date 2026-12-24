@@ -156,7 +156,7 @@ export const home: readonly Answer[] = [
     id: 'home-bot',
     question: 'Czy do moich rozmów dołącza bot?',
     answer: 'Nie. Żaden bot nie dołącza do rozmowy.',
-    faq: true,
+    faq: false,
     claims: ['no-bot'],
   },
   {
@@ -213,7 +213,44 @@ export const download: readonly Answer[] = [
 
 /*
  * ------------------------------------------------------------------
- * Answers that only the FAQ page shows.
+ * Comparison pages (step 4.1).
+ * ------------------------------------------------------------------
+ */
+export const comparisons: readonly Answer[] = [
+  {
+    id: 'compare-bot',
+    question: 'Czy do moich rozmów dołącza bot?',
+    answer:
+      'Nie. Lintel słucha na Twoim Macu dźwięku z mikrofonu i z rozmowy. Gdy nagrywasz spotkanie, uprzedź rozmówców. Lintel Ci o tym przypomni.',
+    faq: true,
+    claims: ['no-bot', 'record', 'consent-reminder'],
+  },
+  {
+    id: 'compare-dictation-cloud',
+    question: 'Czy moje dyktowanie trafia do chmury?',
+    answer: 'Domyślnie nie. Wybrany model w chmurze dostanie tekst, nigdy dźwięk.',
+    faq: true,
+    claims: ['local-first', 'cloud-models', 'dictate'],
+  },
+  {
+    id: 'compare-notes-where',
+    question: 'Gdzie Lintel trzyma notatki ze spotkań?',
+    answer: 'Na Twoim Macu, zaszyfrowane na dysku.',
+    faq: true,
+    claims: ['encrypted-at-rest', 'local-first'],
+  },
+  {
+    id: 'compare-polish-dictation',
+    question: 'Czy po polsku dyktuję bez wysyłania dźwięku?',
+    answer: 'Tak. Lintel zamienia polską mowę na tekst na Twoim Macu.',
+    faq: true,
+    claims: ['dictate', 'languages', 'local-first'],
+  },
+];
+
+/*
+ * ------------------------------------------------------------------
+ * Answers written for the FAQ page. A comparison may show one of them too.
  * ------------------------------------------------------------------
  */
 export const faqOnly: readonly Answer[] = [

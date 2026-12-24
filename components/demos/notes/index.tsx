@@ -20,4 +20,8 @@ export function Notes({ locale }: { locale: Locale }) {
   );
 }
 
-export const notesParts: FeatureParts = { Demo: Notes, pose: 'thinking' };
+export const notesParts: FeatureParts = {
+  Demo: Notes,
+  pose: 'thinking',
+  compare: ['vs-granola', 'vs-otter', 'vs-fireflies', 'vs-circleback'],
+};

@@ -1,3 +1,4 @@
+import { matrixWords } from './compare-words';
 import type { Locale, PageId } from './pages';
 import { about as enAbout } from './en/about';
 import * as enAnswers from './en/answers';
@@ -14,6 +15,18 @@ import { meetingNotes as enMeetingNotes } from './en/meeting-notes';
 import { models as enModels } from './en/models';
 import { shared as enShared } from './en/shared';
 import { about as plAbout } from './pl/about';
+import { vsGranola as enVsGranola } from './en/vs/granola';
+import { vsOtter as enVsOtter } from './en/vs/otter';
+import { vsFireflies as enVsFireflies } from './en/vs/fireflies';
+import { vsCircleback as enVsCircleback } from './en/vs/circleback';
+import { vsWisprFlow as enVsWisprFlow } from './en/vs/wispr-flow';
+import { vsSuperwhisper as enVsSuperwhisper } from './en/vs/superwhisper';
+import { vsMacWhisper as enVsMacWhisper } from './en/vs/macwhisper';
+import { vsAquaVoice as enVsAquaVoice } from './en/vs/aqua-voice';
+import { vsAppleDictation as enVsAppleDictation } from './en/vs/apple-dictation';
+import { vsRaycast as enVsRaycast } from './en/vs/raycast';
+import { vsHub as enVsHub } from './en/vs/hub';
+import { compare as enCompare } from './en/vs/shared';
 import * as plAnswers from './pl/answers';
 import { changelog as plChangelog } from './pl/changelog';
 import { dictation as plDictation } from './pl/dictation';
@@ -27,6 +40,18 @@ import { meetingActions as plMeetingActions } from './pl/meeting-actions';
 import { meetingNotes as plMeetingNotes } from './pl/meeting-notes';
 import { models as plModels } from './pl/models';
 import { shared as plShared } from './pl/shared';
+import { vsGranola as plVsGranola } from './pl/vs/granola';
+import { vsOtter as plVsOtter } from './pl/vs/otter';
+import { vsFireflies as plVsFireflies } from './pl/vs/fireflies';
+import { vsCircleback as plVsCircleback } from './pl/vs/circleback';
+import { vsWisprFlow as plVsWisprFlow } from './pl/vs/wispr-flow';
+import { vsSuperwhisper as plVsSuperwhisper } from './pl/vs/superwhisper';
+import { vsMacWhisper as plVsMacWhisper } from './pl/vs/macwhisper';
+import { vsAquaVoice as plVsAquaVoice } from './pl/vs/aqua-voice';
+import { vsAppleDictation as plVsAppleDictation } from './pl/vs/apple-dictation';
+import { vsRaycast as plVsRaycast } from './pl/vs/raycast';
+import { vsHub as plVsHub } from './pl/vs/hub';
+import { compare as plCompare } from './pl/vs/shared';
 
 /**
  * The copy of the v7 pages: one module per page and language (`content/<locale>/<page id>.ts`), registered
@@ -81,6 +106,53 @@ export type Answer = {
   claims: readonly string[];
 };
 
+/** The words that the one-to-one comparisons share (`compare`); the rows are in `compare-matrix.ts`. */
+export type CompareCopy = {
+  /** The heading of the cards, for a screen reader. */
+  cards: string;
+  table: {
+    title: string;
+    topic: string;
+    /** Before the number of a source, for a screen reader. */
+    source: string;
+  };
+  sources: { title: string; checked: string };
+  related: string;
+  /** The name of the hub, on the link back to it. */
+  all: string;
+};
+
+/** One comparison page (`vs-<competitor>`); who has what is in `compare-matrix.ts`. */
+export type VsCopy = {
+  meta: Summary;
+  title: string;
+  /** The line under the title. It speaks of Lintel alone; who should pick which is in `choose`. */
+  answer: string;
+  /** `{date}` is the oldest check of the facts about the other app. */
+  caption: string;
+  /** What Lintel lacks, said under the cards, before the link to the rows where the other app is stronger. */
+  strongerLead: string;
+  choose: {
+    title: string;
+    themTitle: string;
+    /** Each point stands on rows of the page's own table or cards (`rows`, ids of `compare-matrix.ts`). */
+    them: readonly { text: string; rows: readonly string[] }[];
+    usTitle: string;
+    us: readonly string[];
+  };
+  faq: readonly string[];
+};
+
+/** The comparison hub (`vs`): how the facts are checked, and the lists of the published comparisons. */
+export type HubCopy = {
+  meta: Summary;
+  title: string;
+  answer: string;
+  method: { title: string; points: readonly string[] };
+  lists: { vs: string; alternatives: string; best: string };
+  faq: readonly string[];
+};
+
 /** A page whose step has not written its copy yet. */
 export type Unwritten = Readonly<Record<string, never>>;
 
@@ -118,6 +190,18 @@ export const pageCopy: Record<Locale, Readonly<Record<string, object>>> = {
     changelog: enChangelog,
     docs: enDocs,
     faq: enFaq,
+    compare: { ...enCompare, matrix: matrixWords('en') },
+    vs: enVsHub,
+    'vs-granola': enVsGranola,
+    'vs-otter': enVsOtter,
+    'vs-fireflies': enVsFireflies,
+    'vs-circleback': enVsCircleback,
+    'vs-wispr-flow': enVsWisprFlow,
+    'vs-superwhisper': enVsSuperwhisper,
+    'vs-macwhisper': enVsMacWhisper,
+    'vs-aqua-voice': enVsAquaVoice,
+    'vs-apple-dictation': enVsAppleDictation,
+    'vs-raycast': enVsRaycast,
   },
   pl: {
     shared: plShared,
@@ -130,6 +214,48 @@ export const pageCopy: Record<Locale, Readonly<Record<string, object>>> = {
     changelog: plChangelog,
     docs: plDocs,
     faq: plFaq,
+    compare: { ...plCompare, matrix: matrixWords('pl') },
+    vs: plVsHub,
+    'vs-granola': plVsGranola,
+    'vs-otter': plVsOtter,
+    'vs-fireflies': plVsFireflies,
+    'vs-circleback': plVsCircleback,
+    'vs-wispr-flow': plVsWisprFlow,
+    'vs-superwhisper': plVsSuperwhisper,
+    'vs-macwhisper': plVsMacWhisper,
+    'vs-aqua-voice': plVsAquaVoice,
+    'vs-apple-dictation': plVsAppleDictation,
+    'vs-raycast': plVsRaycast,
+  },
+};
+
+export const compareCopy: Record<Locale, CompareCopy> = { en: enCompare, pl: plCompare };
+export const hubCopy: Record<Locale, HubCopy> = { en: enVsHub, pl: plVsHub };
+/** By page id. A comparison page without copy here fails the build. */
+export const vsCopy: Record<Locale, Partial<Record<PageId, VsCopy>>> = {
+  en: {
+    'vs-granola': enVsGranola,
+    'vs-otter': enVsOtter,
+    'vs-fireflies': enVsFireflies,
+    'vs-circleback': enVsCircleback,
+    'vs-wispr-flow': enVsWisprFlow,
+    'vs-superwhisper': enVsSuperwhisper,
+    'vs-macwhisper': enVsMacWhisper,
+    'vs-aqua-voice': enVsAquaVoice,
+    'vs-apple-dictation': enVsAppleDictation,
+    'vs-raycast': enVsRaycast,
+  },
+  pl: {
+    'vs-granola': plVsGranola,
+    'vs-otter': plVsOtter,
+    'vs-fireflies': plVsFireflies,
+    'vs-circleback': plVsCircleback,
+    'vs-wispr-flow': plVsWisprFlow,
+    'vs-superwhisper': plVsSuperwhisper,
+    'vs-macwhisper': plVsMacWhisper,
+    'vs-aqua-voice': plVsAquaVoice,
+    'vs-apple-dictation': plVsAppleDictation,
+    'vs-raycast': plVsRaycast,
   },
 };
 

@@ -258,18 +258,19 @@ describe('scripts/postbuild.mjs', () => {
     expect(result.stderr).toContain('en/about.html: expected index.html files');
   });
 
-  it.each(['en/privacy/index.html', 'pl/prywatnosc/index.html', 'en/vs/index.html'])(
-    'fails on %s, a page of the registry that is not published',
-    (file) => {
-      const dir = fixture();
-      mkdirSync(join(dir, dirname(file)), { recursive: true });
-      writeFileSync(join(dir, file), '<script>payload()</script>');
-      const result = tryRun(dir);
-      expect(result.status).not.toBe(0);
-      expect(result.stderr).toContain(`must not be deployed: ${file}`);
-      expect(existsSync(join(dir, '_headers'))).toBe(false);
-    },
-  );
+  it.each([
+    'en/privacy/index.html',
+    'pl/prywatnosc/index.html',
+    'en/alternatives/otter/index.html',
+  ])('fails on %s, a page of the registry that is not published', (file) => {
+    const dir = fixture();
+    mkdirSync(join(dir, dirname(file)), { recursive: true });
+    writeFileSync(join(dir, file), '<script>payload()</script>');
+    const result = tryRun(dir);
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toContain(`must not be deployed: ${file}`);
+    expect(existsSync(join(dir, '_headers'))).toBe(false);
+  });
 
   it('fails on an HTML file of a path that is not in the registry at all', () => {
     const dir = fixture();

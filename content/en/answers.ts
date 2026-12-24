@@ -156,7 +156,7 @@ export const home: readonly Answer[] = [
     id: 'home-bot',
     question: 'Does a bot join my calls?',
     answer: 'No. No bot joins the call.',
-    faq: true,
+    faq: false,
     claims: ['no-bot'],
   },
   {
@@ -213,7 +213,44 @@ export const download: readonly Answer[] = [
 
 /*
  * ------------------------------------------------------------------
- * Answers that only the FAQ page shows.
+ * Comparison pages (step 4.1).
+ * ------------------------------------------------------------------
+ */
+export const comparisons: readonly Answer[] = [
+  {
+    id: 'compare-bot',
+    question: 'Does a bot join my calls?',
+    answer:
+      'No. Lintel listens on your Mac, to your microphone and the call’s audio. When you record a meeting, tell the other people; Lintel reminds you.',
+    faq: true,
+    claims: ['no-bot', 'record', 'consent-reminder'],
+  },
+  {
+    id: 'compare-dictation-cloud',
+    question: 'Does my dictation go to the cloud?',
+    answer: 'Not by default. A cloud model you choose gets text, never audio.',
+    faq: true,
+    claims: ['local-first', 'cloud-models', 'dictate'],
+  },
+  {
+    id: 'compare-notes-where',
+    question: 'Where does Lintel keep meeting notes?',
+    answer: 'On your Mac, encrypted on disk.',
+    faq: true,
+    claims: ['encrypted-at-rest', 'local-first'],
+  },
+  {
+    id: 'compare-polish-dictation',
+    question: 'Can I dictate in Polish without sending audio?',
+    answer: 'Yes. Lintel turns Polish speech into text on your Mac.',
+    faq: true,
+    claims: ['dictate', 'languages', 'local-first'],
+  },
+];
+
+/*
+ * ------------------------------------------------------------------
+ * Answers written for the FAQ page. A comparison may show one of them too.
  * ------------------------------------------------------------------
  */
 export const faqOnly: readonly Answer[] = [

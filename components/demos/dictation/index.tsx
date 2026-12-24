@@ -20,4 +20,15 @@ export function Dictation({ locale }: { locale: Locale }) {
   );
 }
 
-export const dictationParts: FeatureParts = { Demo: Dictation, pose: 'listening' };
+export const dictationParts: FeatureParts = {
+  Demo: Dictation,
+  pose: 'listening',
+  compare: [
+    'vs-wispr-flow',
+    'vs-superwhisper',
+    'vs-macwhisper',
+    'vs-aqua-voice',
+    'vs-apple-dictation',
+    'vs-raycast',
+  ],
+};

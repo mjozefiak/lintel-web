@@ -1,0 +1,7 @@
+/* The comparison hub (`templates/vs-hub.tsx`). The layout is in styles/feature.css; a one-to-one page has
+   styles/vs.css. */
+
+/* Four short statements: two in a row, so none is left alone. */
+.compare-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+}

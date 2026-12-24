@@ -181,7 +181,7 @@ The reason is the update feed: `/appcast.xml` is part of every deploy, so a depl
 
 #### ADDED Requirement R9: Comparisons use sourced facts only
 
-- WHEN a comparison page shows something about a competitor THEN it comes from the competitor registry with an `https` source and a check date, both visible on the page.
+- WHEN a comparison page shows something about a competitor THEN it comes from the comparison data (`content/compare-matrix.ts`) with an `https` source and a check date, both visible on the page. A page that says nothing about a thing is not evidence that the app lacks it.
 
 ### Capability: release-data
 
@@ -291,7 +291,8 @@ components/islands/         LazyIsland (exists), boot order
 content/pages.ts            page registry
 content/catalog.ts          43 product names
 content/claims.ts           claims (exists)
-content/competitors.ts      competitor facts
+content/competitors.ts      competitor ids and names, review dates
+content/compare-matrix.ts   who has what, with sources and dates
 content/facts.ts            measured numbers (exists)
 content/{en,pl}/…           copy, one module per page
 styles/                     tokens.css (generated), base.css, one file per template or demo
@@ -640,29 +641,30 @@ The catalog keeps the prototype's fields (logo, description, group). The texts a
 
 ### Competitors
 
+`content/competitors.ts` has the ten ids, the names in their forms and the review period. What the pages say about them is one table, `content/compare-matrix.ts`:
+
 ```ts
-// content/competitors.ts
-export type CompetitorFact = {
-  id: string; // 'granola.bot'
-  competitor: CompetitorId;
-  field:
-    | 'processing'
-    | 'bot'
-    | 'actions'
-    | 'dictation'
-    | 'launcher'
-    | 'platforms'
-    | 'price'
-    | 'licence'
-    | 'polish'
-    | 'strength';
-  value: { en: string; pl: string };
-  sourceUrl: string; // https, the competitor's own page if possible
-  checkedOn: string; // ISO date
+type Page = { url: string; checkedOn: string }; // https, the maker's own page; the day it was read
+type Cell = {
+  mark: 'yes' | 'no' | 'partly';
+  note?: { en: string; pl: string };
+  sources: [Page, ...Page[]];
+};
+type Row = {
+  id: string; // 'bot'
+  label: { en: string; pl: string };
+  lintel: { mark: 'yes' | 'no' | 'soon'; claim?: string; note?: { en: string; pl: string } };
+  others: Partial<Record<CompetitorId, Cell>>;
 };
 ```
 
-`CompetitorId` covers the ten `vs` pages. Other products listed on `alternatives` and `best` pages are added to the same registry with the same fields. Facts are collected from the source pages when the page is written, never from memory. A fact is due for review after 90 days and overdue after 120.
+A row that one app has is a row of every app whose own pages confirm the function; where they neither confirm it nor rule it out, there is no cell. A "no" needs a page that says so.
+
+One measure for paid features (ruling of 2026-12-24). Where Lintel's side is `yes` and the other app has a substantial part of the row only on a paid plan, or only after a free allowance that does not renew, the mark is `partly` and the note names the plan. A free allowance that renews (by week or month), or a shorter history, leaves `yes`: the "Free" row names it. Where Lintel's side is `no` or `soon`, the other app stays `yes` and the note names the plan, so that the page shows where it is stronger. A property of a feature that the row does not sell by itself (no bot, Polish, audio deleted afterwards) keeps its own mark when the feature is paid: `partly` would read as a bot that sometimes joins. Where the maker does not say whether a free limit renews (Fireflies, "Limited AI summaries"), the mark stays `yes`, in the other app's favour.
+
+Each page has its own date, so one rereading is dated on its own, and the date under a table is the oldest of its sources. `comparisonFor` throws, so the build fails, on a source that is not `https`, a missing, impossible or future date, or a missing language. A cell is due for review after 90 days. Lintel's side of a row stands on a claim; a claim that no release has shows as "coming soon".
+
+Other products listed on `alternatives` and `best` pages need the same: a source and a date for every statement.
 
 ## API Contracts
 
@@ -897,13 +899,16 @@ How facts are collected and how often they are checked, then three lists: one-to
 
 ### One-to-one comparison
 
-1. "Lintel vs X" and the direct answer: who should pick which.
-2. A table: where audio is processed, bot, follow-ups and approval, dictation, launcher, platforms, price, licence, Polish. Each competitor cell has a numbered source.
-3. **Where X is stronger.** Required. The build fails if a `vs` page has no sourced `strength` fact.
-4. When to choose X. When to choose Lintel.
-5. FAQ, sources with dates, three to five related comparisons, download.
+The page speaks for Lintel first, with every statement still true, sourced and dated (owner decision of 2026-12-23).
 
-A cell we could not verify says "Not stated" with the date. On a phone the table scrolls inside its own box, with the first column fixed.
+1. "Lintel vs X" and one line about Lintel alone. It never sends the reader to the other app; who should pick which is in point 4.
+2. **The biggest differences.** Four cards, each with Lintel's answer and X's side by side. Three where no honest fourth difference can be confirmed. Under them, one line says what Lintel lacks and links to every table group that shows it, also where Lintel has it only soon.
+3. **The full table**, in groups: data, price, in meetings, outside meetings, devices and teams. It holds every row the cards do not. Each cell of X has numbered sources.
+4. When to choose Lintel. When to choose X: every point stands on rows of the page (a test).
+5. The build fails on a page with no row where X has what Lintel lacks.
+6. FAQ (with the oldest macOS Lintel runs on), sources with dates, the next five comparisons, download.
+
+A thing that could not be confirmed has no cell. The line under the cards and "When to choose X" name the same lacks on every page they concern: Windows, Linux, a phone, Intel Macs and team features (a test).
 
 ### Alternatives
 
@@ -1303,12 +1308,12 @@ Same shared tests. Each step collects its facts from source pages and records th
 
 #### Step 4.1: Comparison hub, template and Granola
 
-- **Build:** `content/competitors.ts`, the fact table, sources, the `vs` template, the hub and one page. The hub comes first because breadcrumbs and the menu link to it. **Files:** `content/competitors.ts`, `components/ui/FactTable.tsx`, `templates/{vs,vs-hub}.tsx`, `content/{en,pl}/vs/granola.ts`, route files.
-- **Tests also:** the hub lists every published comparison; every competitor cell has a source; a page without a strength fact fails; competitor names appear only on comparison pages, in menu labels, in the footer and in the Compare sections of home and feature pages. **Depends on:** 2.1. **Covers also:** R9.
+- **Build:** `content/competitors.ts`, `content/compare-matrix.ts`, the cards and the table, sources, the `vs` template, the hub and one page. The hub comes first because breadcrumbs and the menu link to it. **Files:** those, `components/ui/Comparison.tsx`, `templates/{vs,vs-hub}.tsx`, `content/{en,pl}/vs/granola.ts`, route files.
+- **Tests also:** the hub lists every published comparison; every competitor cell has a source; a page with no row where the other app is stronger fails; competitor names appear only on comparison pages, in menu labels, in the footer and in the Compare sections of home and feature pages. **Depends on:** 2.1. **Covers also:** R9.
 
 #### Step 4.2: Otter, Fireflies, Circleback
 
-- **Build:** three pages. **Files:** `content/competitors.ts`, `content/{en,pl}/vs/*.ts`. **Depends on:** 4.1. **Covers also:** R9.
+- **Build:** three pages. **Files:** `content/compare-matrix.ts`, `content/{en,pl}/vs/*.ts`. **Depends on:** 4.1. **Covers also:** R9.
 
 #### Step 4.3: Wispr Flow, Superwhisper, MacWhisper, Aqua Voice, Apple Dictation
 
@@ -1406,7 +1411,7 @@ Each step that changes a surface updates `BACKWARD_COMPATIBILITY.md` in the same
 | R26 B1 badges               | 0.7, 0.8, 2.5, 2.6      | `tests/unit/catalog.test.ts`, `tests/unit/launch-gate.test.ts`                                    |
 | R7 `shipped-at-launch`      | 0.7, 0.8, 3.7           | `tests/unit/content.test.ts`, `tests/unit/jsonld.test.ts`, `tests/unit/launch-gate.test.ts` (new) |
 | R8 Dates never stop deploys | 0.8                     | `tests/unit/workflows.test.ts`                                                                    |
-| R9 Sourced comparisons      | 4.1 – 4.6               | `tests/unit/competitors.test.ts` (new)                                                            |
+| R9 Sourced comparisons      | 4.1 – 4.6               | `tests/unit/compare-matrix.test.ts`                                                               |
 | R10 Betas                   | 0.2, 0.10, 3.2          | `tests/unit/release.test.ts`                                                                      |
 | R11 Changelog               | 0.10, 3.3               | `tests/unit/changelog.test.ts` (new)                                                              |
 | R12 Update feed             | 0.2                     | `tests/unit/appcast.test.ts` (on the branch), SHA-256 after each deploy that touches it           |

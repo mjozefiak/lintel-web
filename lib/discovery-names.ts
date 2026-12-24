@@ -44,10 +44,16 @@ function matching(keys: Iterable<string>, suffix = '') {
   return new RegExp(`(?<!${word})(${pattern})${suffix}(?!${word})`, 'gu');
 }
 
-/** Compile once per audit. Only the longest registered form owns an occurrence. */
+/**
+ * Compile once per audit. Only the longest registered form owns an occurrence.
+ *
+ * `shownCompetitors` are the competitors that the text may name, each with its forms, the name first
+ * (`competitorForms` in `content/competitors.ts`). Only comparison pages and the links to them name one.
+ */
 export function catalogNameMatcher(
   products: readonly CatalogProduct[],
   isAllowed: (id: string) => boolean,
+  shownCompetitors: readonly (readonly string[])[] = [],
 ): (value: string) => string[] {
   type Named = {
     name: string;
@@ -82,7 +88,8 @@ export function catalogNameMatcher(
     }
   };
   for (const [name, ...aliases] of competitors) {
-    const entry = { name, allowed: false, ignores: [] };
+    const shown = shownCompetitors.find(([first]) => first === name);
+    const entry = { name, allowed: shown !== undefined, ignores: [] };
     const variants: string[] = [];
     for (const form of [name, ...aliases]) {
       const normalized = normalize(form);
@@ -92,6 +99,7 @@ export function catalogNameMatcher(
       names.set(variant, entry);
       addStem(entry, [variant]);
     }
+    for (const form of shown ?? []) names.set(normalize(form), entry);
   }
   for (const { id, name, forms, polishStems = [], ignoreWords = [] } of products) {
     const entry = { name, allowed: isAllowed(id), ignores: ignoreWords };

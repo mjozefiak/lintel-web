@@ -7,7 +7,7 @@ import { getClaimEvidence } from '../../scripts/lib/claim-evidence.mjs';
 /** The home page of v7 (step 2.7). A build without the design flag keeps the old home (legacy.spec.ts). */
 const locales = ['en', 'pl'] as const;
 
-/** The sections in the order of the spec; comparisons join them once one is published. */
+/** The sections in the order of the spec. */
 const SECTIONS = [
   'top',
   'band',
@@ -18,6 +18,7 @@ const SECTIONS = [
   'integrations',
   'privacy',
   'launcher',
+  'compare',
   'faq',
   'download',
 ];

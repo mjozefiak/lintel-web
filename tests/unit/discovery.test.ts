@@ -26,7 +26,7 @@ import {
 } from '../support/discovery-copy';
 import { isTechnical } from '../support/discovery-fields';
 import { taggedFileVerification } from './evidence-fixture';
-import { visibleNameMatcher } from '../support/site-copy';
+import { comparisons, visibleNameMatcher } from '../support/site-copy';
 import type { EvidenceContext } from '@/content/evidence';
 
 const state = vi.hoisted(() => ({ release: undefined as ReleaseInfo | undefined, tagged: false }));
@@ -52,10 +52,12 @@ vi.mock('@/scripts/lib/claim-evidence.mjs', () => ({
 afterEach(() => vi.unstubAllEnvs());
 
 const site = 'https://lintelapp.com';
+type RouteProps = { children?: ReactNode; params?: Promise<Record<string, string>> };
 type RouteModule = {
-  default: ComponentType<{ children?: ReactNode }>;
+  default: ComponentType<RouteProps>;
   metadata?: Metadata;
-  generateMetadata?: () => Metadata | Promise<Metadata>;
+  generateStaticParams?: () => Record<string, string>[];
+  generateMetadata?: (props: RouteProps) => Metadata | Promise<Metadata>;
   viewport?: Viewport;
   generateViewport?: () => Viewport | Promise<Viewport>;
 };
@@ -98,25 +100,44 @@ async function collectDiscovery(verification: EvidenceContext): Promise<Text[]> 
   ]);
   const visibleNames = visibleNameMatcher(verification);
   const files = import.meta.glob<RouteModule>('/app/**/{page,layout,global-not-found}.tsx');
+  // A leaf route (`[leaf]`) serves one page for each of its static params.
+  const routes = await Promise.all(
+    Object.entries(files).map(async ([file, load]) => {
+      const route = await load();
+      if (!route.generateStaticParams) return [{ path: file, route, props: {} as RouteProps }];
+      return route.generateStaticParams().map((params) => ({
+        path: Object.entries(params).reduce(
+          (path, [name, value]) => path.replace(`[${name}]`, value),
+          file,
+        ),
+        route,
+        props: { params: Promise.resolve(params) } as RouteProps,
+      }));
+    }),
+  ).then((all) => all.flat());
   for (const locale of locales) {
     for (const { id } of pagesOf('v7').filter(({ published }) => published)) {
-      const route = `/app${pathFor(locale, id)}`;
-      expect(files[`${route}page.tsx`], route).toBeDefined();
+      const path = `/app${pathFor(locale, id)}`;
+      expect(
+        routes.map((route) => route.path),
+        path,
+      ).toContain(`${path}page.tsx`);
     }
   }
   // Walk the actual route modules, also covering root, error and layout metadata.
   const routeCopy = await Promise.all(
-    Object.entries(files).map(async ([path, load]) => {
+    routes.map(async ({ path, route, props }) => {
       const locale = locales.find((lang) => path.startsWith(`/app/${lang}/`)) ?? 'en';
-      const route = await load();
-      const metadata = route.generateMetadata ? await route.generateMetadata() : route.metadata;
+      const metadata = route.generateMetadata
+        ? await route.generateMetadata(props)
+        : route.metadata;
       const viewport = route.generateViewport ? await route.generateViewport() : route.viewport;
       const texts = metadata
         ? metadataText(metadata, locale).map((text) => ({ ...text, path: `${path}:${text.path}` }))
         : [];
       texts.push(...strings(viewport, `${path}:viewport`, locale, 'viewport'));
       if (route.default) {
-        const stream = await renderToReadableStream(createElement(route.default));
+        const stream = await renderToReadableStream(createElement(route.default, props));
         await stream.allReady;
         const html = await new Response(stream).text();
         // The old home shows no product name yet. The v7 home shows the catalogue (B1, ADR 0010).
@@ -199,8 +220,20 @@ it.each(modes)('binds every discovery string in $name', async ({ design, live, r
   for (const key of Object.values(ogCopyKeys))
     expect(claimsForKey(claims, key), `OG copy key ${key}`).not.toHaveLength(0);
 
+  // Step 4.1: a comparison page names its competitor, and so does the line that links it in llms.txt.
+  const compared = comparisons();
+  const links = new Set(compared.pages.flatMap(({ label }) => [label.en, label.pl]));
+  const routes = new Set(
+    compared.pages.flatMap(({ id }) => locales.map((l) => `/app${pathFor(l, id)}page.tsx`)),
+  );
   const names = catalogNameMatcher(catalog, (id) =>
     claims.some((claim) => claim.catalogId === id && allowedInDiscovery(claim, verification)),
+  );
+  const competitorNames = catalogNameMatcher(
+    catalog,
+    (id) =>
+      claims.some((claim) => claim.catalogId === id && allowedInDiscovery(claim, verification)),
+    compared.competitors,
   );
   const reviewedCopy = new Set<string>();
   const missing: string[] = [];
@@ -243,7 +276,9 @@ it.each(modes)('binds every discovery string in $name', async ({ design, live, r
       const address = index === undefined ? key : `${key}.${index}`;
       reviewedCopy.add(`${locale} ${path} ← ${address} ${value}`);
     }
-    for (const name of names(value)) unshipped.push(`${locale} ${path}: ${name}`);
+    const linked = path.startsWith('llms.txt:') && links.has(value);
+    const named = linked || routes.has(path.split(':')[0]!) ? competitorNames : names;
+    for (const name of named(value)) unshipped.push(`${locale} ${path}: ${name}`);
   }
   expect({ missing, unshipped }).toEqual({ missing: [], unshipped: [] });
   expect([...reviewedCopy].sort()).toMatchSnapshot();

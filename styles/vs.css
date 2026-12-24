@@ -1,0 +1,652 @@
+/* A one-to-one comparison (`templates/vs.tsx`): the biggest differences as cards, then one table in which
+   Lintel's column is a raised card. Both speak one language of signs (`components/ui/Comparison.tsx`).
+   Colours and sizes come from the tokens only. */
+
+/* One column down the page under the cards, so the table, the two choices and the questions line up. */
+.vs-column {
+  max-width: calc(880px + 2 * var(--gutter));
+}
+.vs .section-head {
+  margin-inline: auto;
+  text-align: center;
+}
+
+/* ---------- the top: short, so the cards are in the first screen ---------- */
+.vs-top {
+  padding: var(--spacing-16) 0 var(--spacing-12);
+  text-align: center;
+}
+.vs-top .lead {
+  max-width: 46ch;
+  margin-inline: auto;
+  text-wrap: balance;
+}
+/* A long name takes two even lines, without one word alone on the second. */
+.vs-top h1 {
+  text-wrap: balance;
+}
+.vs-top .actions {
+  justify-content: center;
+  margin-top: var(--spacing-6);
+}
+/* The cards belong to the line above them, and the table to the cards: no lines between the three. */
+.vs .vs-poster {
+  padding: 0 0 var(--spacing-16);
+  border-top: 0;
+}
+.vs [data-section='table'] {
+  padding-top: 0;
+  border-top: 0;
+}
+.vs [data-section='table'] h2 {
+  font-size: var(--typography-style-title2-font-size);
+}
+.vs [data-section='table'] .stack > * + * {
+  margin-top: var(--spacing-6);
+}
+
+/* ---------- the signs ---------- */
+/* The transparent border draws the circle in forced colours, where backgrounds disappear. */
+.vs-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon-tile);
+  height: var(--size-icon-tile);
+  border: var(--border-width-focus) solid transparent;
+  border-radius: var(--radius-capsule);
+  background: var(--fill-default);
+  color: var(--text-primary);
+}
+.vs [data-who='lintel'] .vs-mark {
+  background: var(--accent-fill);
+  color: var(--accent-on);
+}
+.vs [data-mark='no'] .vs-mark {
+  border-color: var(--line-hairline);
+  background: none;
+  color: var(--text-secondary);
+}
+.vs-word,
+.vs .soon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-icon-tile);
+  padding: var(--spacing-0-5) var(--spacing-3);
+  border: var(--border-width-hairline) solid transparent;
+  border-radius: var(--radius-lg);
+  font-size: var(--typography-style-label-font-size);
+  font-weight: var(--typography-font-weight-semibold);
+  line-height: var(--typography-style-label-line-height);
+  text-align: center;
+}
+/* The word never breaks, also in a wide font. */
+.vs-word {
+  background: var(--fill-default);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.vs .soon {
+  border-color: currentColor;
+  border-style: dashed;
+}
+.vs-note {
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+  line-height: var(--typography-style-callout-line-height);
+  /* A note of two parts breaks between them. */
+  white-space: pre-line;
+  text-wrap: balance;
+}
+
+/* The number of a source: small to the eye, 24 px to the finger. */
+.vs .fact-ref {
+  display: inline-flex;
+  align-items: flex-start;
+  width: var(--spacing-6);
+  height: var(--spacing-6);
+  margin-block: calc(-1 * var(--spacing-1)) calc(-1 * var(--spacing-2));
+  padding: var(--spacing-0-5) 0 0 var(--spacing-0-5);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: var(--typography-mock-secondary-font-size);
+  font-weight: var(--typography-font-weight-regular);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--typography-mock-secondary-line-height);
+  text-decoration: none;
+  vertical-align: top;
+}
+.vs .fact-ref:hover {
+  background: var(--fill-default);
+  color: var(--text-primary);
+}
+
+/* ---------- the cards: all in one row, two in a row, or one under another ---------- */
+.vs-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--spacing-4);
+}
+@media (min-width: 640px) {
+  .vs-cards:not([data-count='3']) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Three or four in a row only where half a card holds a long note word, also in a wide font. */
+@media (min-width: 900px) {
+  .vs-cards[data-count='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1120px) {
+  .vs-cards[data-count='4'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* The subgrid keeps the titles of a row of cards at one height, and so the answers under them. */
+.vs-card {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  row-gap: var(--spacing-3);
+  min-width: 0;
+  padding: var(--spacing-2);
+  border: var(--border-hairline);
+  border-radius: var(--radius-2xl);
+  background: var(--surface-card);
+}
+.vs-card h3 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-3) var(--spacing-2) 0;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.vs-card ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-2);
+}
+/* The name stands in the middle and the number of its source beside it, after the note in the document. */
+.vs-card li {
+  display: grid;
+  grid-template-columns: minmax(var(--spacing-3), 1fr) minmax(0, auto) minmax(var(--spacing-3), 1fr);
+  grid-auto-rows: max-content;
+  align-content: start;
+  justify-items: center;
+  gap: var(--spacing-3) 0;
+  min-width: 0;
+  padding: var(--spacing-2) var(--spacing-1) var(--spacing-4);
+  border: var(--border-width-hairline) solid transparent;
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+.vs-card li[data-who='lintel'] {
+  background: var(--tint-window);
+}
+.vs-card li > * {
+  grid-column: 1 / -1;
+}
+.vs-card li > .vs-name {
+  grid-column: 2;
+  grid-row: 1;
+}
+.vs-card li > .vs-refs {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: start;
+  align-self: center;
+  display: flex;
+  /* It takes no width of its own, so it pushes nothing off the middle. */
+  width: 0;
+}
+/* A long name, or two numbers, leave no room beside the name: they take a line at the foot of the half. */
+.vs-card li:is([data-long], :has(.fact-ref ~ .fact-ref)) > .vs-refs {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  justify-self: center;
+  width: auto;
+}
+.vs-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--spacing-6);
+  font-size: var(--typography-style-callout-font-size);
+  font-weight: var(--typography-font-weight-semibold);
+}
+.vs-cards .vs-mark {
+  width: var(--spacing-16);
+  height: var(--spacing-16);
+}
+.vs-cards .vs-mark .ic {
+  width: 60%;
+  height: 60%;
+}
+.vs-cards .vs-word,
+.vs-cards .soon {
+  min-height: var(--spacing-16);
+}
+.vs-card .vs-note {
+  max-width: 100%;
+  font-size: var(--typography-style-label-font-size);
+  font-weight: var(--typography-font-weight-medium);
+  overflow-wrap: anywhere;
+}
+.vs-card li[data-who='lintel'] .vs-note {
+  color: var(--text-primary);
+}
+
+.vs-but {
+  margin-top: var(--spacing-6);
+  color: var(--text-secondary);
+  font-size: var(--typography-style-callout-font-size);
+  text-align: center;
+  text-wrap: balance;
+}
+
+@media (max-width: 639px) {
+  /* Tight, so that the third card starts in the first screen with a wide system font too. */
+  .vs .vs-top {
+    padding: var(--spacing-6) 0 var(--spacing-4);
+  }
+  .vs-top .lead {
+    font-size: var(--typography-style-body-font-size);
+  }
+}
+/* A phone: the sign stands beside the name, so that all the cards fit the first screen. */
+@media (min-width: 375px) and (max-width: 639px) {
+  .vs-cards {
+    gap: var(--spacing-2);
+  }
+  .vs-card {
+    row-gap: var(--spacing-2);
+  }
+  .vs-card h3 {
+    padding-top: var(--spacing-1);
+  }
+  .vs-card li:is([data-mark='yes'], [data-mark='no']) {
+    grid-template-columns: auto minmax(0, auto) minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    justify-items: start;
+    gap: 0 var(--spacing-2);
+    padding: var(--spacing-2) var(--spacing-1);
+    text-align: left;
+  }
+  .vs-card li:is([data-mark='yes'], [data-mark='no']) > .vs-mark {
+    grid-area: 1 / 1 / span 2;
+    width: calc(var(--spacing-8) + var(--spacing-1));
+    height: calc(var(--spacing-8) + var(--spacing-1));
+  }
+  .vs-card li:is([data-mark='yes'], [data-mark='no']) > .vs-note {
+    grid-column: 2 / -1;
+  }
+  /* A name with no note under it stands level with the middle of its sign. */
+  .vs-card
+    li:is([data-mark='yes'], [data-mark='no']):not(:has(.vs-note))
+    > :is(.vs-name, .vs-refs) {
+    grid-row: 1 / span 2;
+  }
+  /* The number takes its own room beside the name here. */
+  .vs-card li:is([data-mark='yes'], [data-mark='no']) > .vs-refs {
+    width: auto;
+    margin-inline-start: calc(-1 * var(--spacing-1));
+  }
+  .vs-card
+    li:is([data-mark='yes'], [data-mark='no']):is([data-long], :has(.fact-ref ~ .fact-ref))
+    > .vs-refs {
+    grid-column: 2 / -1;
+    grid-row: auto;
+    justify-self: start;
+    margin-inline-start: 0;
+  }
+  .vs-cards .vs-word,
+  .vs-cards .soon {
+    min-height: calc(var(--spacing-8) + var(--spacing-2));
+  }
+  .vs-card li {
+    gap: var(--spacing-2);
+    padding-bottom: var(--spacing-2);
+  }
+}
+
+/* ---------- the table ---------- */
+.vs-table {
+  --vs-topic: 44%;
+  --vs-side: 28%;
+  position: relative;
+}
+.vs-table table {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: var(--typography-style-callout-font-size);
+  line-height: var(--typography-style-callout-line-height);
+}
+.vs-col-topic {
+  width: var(--vs-topic);
+}
+.vs-col-side {
+  width: var(--vs-side);
+}
+/* One card behind Lintel's cells, from the logo to below the last row. */
+.vs-raised {
+  position: absolute;
+  top: 0;
+  bottom: calc(-1 * var(--spacing-3));
+  left: var(--vs-topic);
+  width: var(--vs-side);
+  border: var(--border-hairline);
+  border-radius: var(--radius-2xl);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-mock);
+}
+.vs-table th,
+.vs-table td {
+  padding: var(--spacing-3);
+  text-align: center;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  /* Only a long word is hyphenated; a short one moves to the next line whole. */
+  hyphenate-limit-chars: 9 4 3;
+}
+.vs-table tr > th:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+/* The heads stay under the header of the site. */
+.vs-table thead th {
+  position: sticky;
+  top: var(--nav-height);
+  z-index: 2;
+  height: calc(var(--spacing-16) + var(--spacing-4));
+  border-bottom: var(--border-hairline);
+  background: var(--surface-page);
+  vertical-align: middle;
+  hyphens: manual;
+}
+/* The head of the card, drawn again so the rows pass below it. */
+.vs-table thead th[data-who='lintel']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: var(--border-hairline);
+  border-bottom: 0;
+  border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  background: var(--surface-card);
+}
+/* The head of Lintel's card is tinted, so the eye starts there. */
+.vs-table thead th[data-who='lintel']::after {
+  content: '';
+  position: absolute;
+  inset: var(--border-width-hairline) var(--border-width-hairline) 0;
+  z-index: -1;
+  border-radius: calc(var(--radius-2xl) - var(--border-width-hairline))
+    calc(var(--radius-2xl) - var(--border-width-hairline)) 0 0;
+  background: var(--tint-window);
+}
+.vs-app {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-2);
+  color: var(--text-secondary);
+  font-size: var(--typography-style-title3-font-size);
+  font-weight: var(--typography-font-weight-semibold);
+  letter-spacing: var(--typography-style-title3-letter-spacing);
+  line-height: var(--typography-style-title3-line-height);
+}
+.vs-table [data-who='lintel'] .vs-app {
+  color: var(--text-primary);
+  font-weight: var(--typography-font-weight-bold);
+}
+.vs-app svg {
+  width: var(--size-icon-tile);
+  height: var(--size-icon-tile);
+}
+.vs-app path {
+  fill: currentColor;
+}
+.vs-app circle {
+  fill: var(--accent-fill);
+}
+
+.vs-table .vs-group th {
+  padding: var(--spacing-6) 0 var(--spacing-2);
+  text-align: left;
+  /* Clear of the column heads, when the link under the cards leads here. */
+  scroll-margin-top: calc(var(--spacing-16) + var(--spacing-4));
+}
+/* As wide as the first column, so a title never runs into the card. */
+.vs-group span {
+  display: block;
+  max-width: var(--vs-topic);
+  color: var(--accent-text);
+  font-size: var(--typography-style-label-font-size);
+  font-weight: var(--typography-font-weight-semibold);
+  letter-spacing: 0.06em;
+  line-height: var(--typography-style-label-line-height);
+  text-transform: uppercase;
+}
+.vs-table tbody tr:not(.vs-group) > * {
+  border-top: var(--border-hairline);
+}
+/* The first line of a row's name stands level with its signs. */
+.vs-table tbody th[scope='row'] {
+  padding-top: calc(var(--spacing-3) + var(--spacing-0-5) + var(--spacing-0-5));
+  font-weight: var(--typography-font-weight-medium);
+}
+/* The eye keeps its row on the way from the name to the second answer. */
+@media (hover: hover) {
+  .vs-table tbody tr:not(.vs-group):hover > * {
+    background: var(--fill-default);
+  }
+}
+
+.vs-answer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-1);
+}
+.vs-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-icon-tile);
+  max-width: 100%;
+}
+/* Two sources of one answer stand side by side, each with its full 24 px. */
+.vs-refs > .fact-ref,
+.vs-hang > .fact-ref {
+  flex: none;
+}
+.vs-table .fact-ref {
+  scroll-margin-top: calc(var(--spacing-16) + var(--spacing-4));
+}
+.vs-hang {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  display: flex;
+}
+.vs-hang > .fact-ref {
+  margin: 0;
+}
+/* It hangs out of the note, so the words stand in the middle under their sign. */
+.vs-answer .vs-note > .fact-ref:last-child {
+  margin-inline-end: calc(-1 * var(--spacing-4));
+}
+/* Two numbers may part onto two lines, so each takes its full height there. */
+.vs-answer .vs-note:has(> .fact-ref ~ .fact-ref) > .fact-ref {
+  margin-block: 0;
+}
+
+.vs-checked {
+  margin-top: var(--spacing-8);
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+  line-height: var(--typography-style-callout-line-height);
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* A phone: the same three columns, closer. */
+@media (max-width: 639px) {
+  .vs-table {
+    --vs-topic: 40%;
+    --vs-side: 30%;
+  }
+  .vs-table th,
+  .vs-table td {
+    padding-inline: var(--spacing-1);
+  }
+  .vs-table table {
+    font-size: var(--typography-mock-row-font-size);
+  }
+  .vs-table thead th {
+    height: var(--spacing-16);
+  }
+  .vs-raised {
+    border-radius: var(--radius-xl);
+  }
+  .vs-table thead th[data-who='lintel']::before {
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  }
+  .vs-table thead th[data-who='lintel']::after {
+    border-radius: calc(var(--radius-xl) - var(--border-width-hairline))
+      calc(var(--radius-xl) - var(--border-width-hairline)) 0 0;
+  }
+  .vs-app {
+    gap: var(--spacing-1);
+    font-size: var(--typography-style-callout-font-size);
+  }
+  .vs-app svg {
+    width: var(--spacing-4);
+    height: var(--spacing-4);
+  }
+  .vs-group span {
+    max-width: calc(var(--vs-topic) - var(--spacing-1));
+    letter-spacing: 0.03em;
+  }
+  .vs-table .vs-word,
+  .vs-table .soon {
+    padding-inline: var(--spacing-1);
+  }
+  .vs-table .vs-note {
+    font-size: var(--typography-mock-secondary-font-size);
+  }
+}
+/* A long name of an app stays whole in the head of its column, with a wide system font too. */
+@media (min-width: 640px) and (max-width: 767px) {
+  .vs-table thead .vs-app {
+    font-size: var(--typography-style-callout-font-size);
+  }
+}
+@media (max-width: 479px) {
+  .vs-table thead .vs-app {
+    font-size: var(--typography-mock-secondary-font-size);
+    font-weight: var(--typography-font-weight-medium);
+    letter-spacing: 0;
+  }
+}
+/* The narrowest phones give the answers more of the width, so their words stay whole. */
+@media (max-width: 359px) {
+  .vs-table {
+    --vs-topic: 36%;
+    --vs-side: 32%;
+  }
+  .vs-group span {
+    max-width: var(--vs-topic);
+    font-size: var(--typography-mock-secondary-font-size);
+    letter-spacing: 0;
+  }
+  .vs-table th,
+  .vs-table td {
+    padding-inline: var(--spacing-0-5);
+  }
+  .vs-table .vs-word,
+  .vs-table .soon {
+    font-size: var(--typography-mock-secondary-font-size);
+  }
+}
+
+/* ---------- which app to choose ---------- */
+.vs-choose {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: var(--spacing-5);
+}
+.vs-choose > div {
+  padding: var(--spacing-8) var(--spacing-6) var(--spacing-6);
+  border: var(--border-hairline);
+  border-radius: var(--radius-2xl);
+}
+.vs-choose > div:first-child {
+  background: var(--surface-card);
+  box-shadow: var(--shadow-mock);
+}
+.vs-choose ul {
+  margin-top: var(--spacing-5);
+}
+.vs-choose li {
+  display: flex;
+  gap: var(--spacing-3);
+}
+.vs-choose li + li {
+  margin-top: var(--spacing-3);
+}
+.vs-choose .ic {
+  margin-top: var(--spacing-1);
+  color: var(--text-secondary);
+}
+.vs-choose > div:first-child .ic {
+  color: var(--accent-text);
+}
+
+/* ---------- sources: there to be checked, not to be read first ---------- */
+.fact-sources {
+  list-style: decimal;
+  padding-left: var(--spacing-6);
+  font-size: var(--typography-style-callout-font-size);
+  line-height: var(--typography-style-callout-line-height);
+  overflow-wrap: anywhere;
+}
+.fact-sources li {
+  padding: var(--spacing-1) 0;
+}
+.fact-sources li:target {
+  background: var(--fill-default);
+}
+.fact-sources a {
+  color: var(--text-secondary);
+}
+.fact-sources span {
+  display: block;
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+}
+
+.vs [data-section='download'] .feature-download {
+  text-align: center;
+}
+
+@media (forced-colors: active) {
+  .vs-card li[data-who='lintel'] {
+    border-color: CanvasText;
+  }
+  .vs-app circle {
+    fill: CanvasText;
+  }
+}

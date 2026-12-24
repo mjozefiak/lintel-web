@@ -114,6 +114,12 @@ export const CheckIcon = () => (
   </Icon>
 );
 
+export const DashIcon = () => (
+  <Icon>
+    <path d="M6 10h8" />
+  </Icon>
+);
+
 export const DownIcon = () => (
   <Icon>
     <path d="M5.5 8l4.5 4.5L14.5 8" />

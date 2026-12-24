@@ -25,6 +25,7 @@ import { claims, shippedCatalogNames, type Claim } from '@/content/claims';
 import * as demos from '@/content/demos';
 import { answerBlocks, pageCopy } from '@/content/copy';
 import { integrations as integrationsEn } from '@/content/en/integrations';
+import { competitorForms } from '@/content/competitors';
 import { catalogBadges as enBadges, en } from '@/content/en';
 import { findRouteFact, routeFacts } from '@/content/facts';
 import { models as modelsEn } from '@/content/en/models';
@@ -450,9 +451,16 @@ it('keeps unavailable catalogue names and unlisted models out of localized page 
 it('names no model, vendor or competitor outside the catalogue in the copy of the v7 pages', () => {
   const match = catalogNameMatcher(catalog, () => true);
   expect(match('Runs Qwen next to Claude and Obsidian.')).toEqual(['Qwen']);
+  // Step 4.1: only the hub and the comparison pages name a competitor of the registry.
+  const compared = catalogNameMatcher(catalog, () => true, Object.values(competitorForms));
+  const granola = catalogNameMatcher(catalog, () => true, [competitorForms.granola!]);
+  expect(granola('Granola i Granoli, not Otter.')).toEqual(['Otter']);
   const issues = locales.flatMap((locale) =>
     copy({ pages: pageCopy[locale], answers: answerBlocks[locale] }, locale).flatMap(
-      ({ path, value }) => match(value).map((name) => `${locale} ${path}: ${name}`),
+      ({ path, value }) =>
+        (/^pages\.(?:vs(?:-[\w-]+)?|compare)\./.test(path) ? compared : match)(value).map(
+          (name) => `${locale} ${path}: ${name}`,
+        ),
     ),
   );
   expect(issues).toEqual([]);

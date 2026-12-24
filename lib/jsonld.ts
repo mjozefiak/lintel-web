@@ -11,9 +11,9 @@ import type { Answer } from '@/content/copy';
 import type { EvidenceContext } from '@/content/evidence';
 import type { Messages } from '@/content/messages';
 import { pageById, type PageId } from '@/content/pages';
-import type { Locale } from '@/lib/i18n';
 import type { ReleaseInfo } from '@/lib/release';
 import { pathFor } from '@/lib/seo';
+import { getMessages, type Locale } from '@/lib/i18n';
 
 /** Serialises for an inline `<script type="application/ld+json">`: `<` is escaped so no text can close the tag. */
 export function serializeJsonLd(data: unknown): string {
@@ -304,4 +304,43 @@ export function legalBreadcrumbs(args: {
     { name: home, path: pathFor(locale, 'home') },
     { name: legal, path: pathFor(locale, 'legal') },
   ]);
+}
+
+/**
+ * The graph of a one-to-one comparison: breadcrumbs through the hub, the app Lintel, and `FAQPage` as on a
+ * feature page. Nothing about the other app, and no rating (spec, "Structured data").
+ */
+export function comparisonGraph(args: Parameters<typeof pageGraph>[0]): Graph {
+  const { site, locale, page, home, verification, claims = productClaims } = args;
+  const path = pathFor(locale, page);
+  const [, ...rest] = pageGraph(args)['@graph'];
+  const verified = (id: string) =>
+    claims.some((claim) => claim.id === id && allowedInDiscovery(claim, verification));
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${site}${path}#breadcrumbs`,
+        itemListElement: listItems(site, [
+          { name: home, path: pathFor(locale, 'home') },
+          { name: pageById('vs').label[locale], path: pathFor(locale, 'vs') },
+          { name: pageById(page).label[locale], path },
+        ]),
+      },
+      {
+        '@type': 'SoftwareApplication',
+        // The app of the home page: one app, one id, whichever page speaks of it.
+        '@id': `${site}${pathFor(locale, 'home')}#software`,
+        name: home,
+        url: `${site}${pathFor(locale, 'home')}`,
+        applicationCategory: 'BusinessApplication',
+        ...(allowedInStructuredData('discovery.operatingSystem', undefined, verification, claims)
+          ? { operatingSystem: getMessages(locale).discovery.operatingSystem }
+          : {}),
+        ...(verified('license-mit') ? { license: MIT } : {}),
+      },
+      ...rest,
+    ],
+  };
 }

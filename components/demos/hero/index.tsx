@@ -62,4 +62,8 @@ export function HeroStory({ locale, id = 'hero-story' }: { locale: Locale; id?: 
   );
 }
 
-export const meetingActionsParts: FeatureParts = { Demo: HeroStory, pose: 'acting' };
+export const meetingActionsParts: FeatureParts = {
+  Demo: HeroStory,
+  pose: 'acting',
+  compare: ['vs-granola', 'vs-otter', 'vs-fireflies', 'vs-circleback'],
+};
