@@ -404,6 +404,7 @@ export const productClaims: readonly Claim[] = [
       'pages.about.lead',
       'pages.docs.sections.permissions.rows.3.text',
       'pages.vs-granola.choose.us.3',
+      'pages.download.accessLater',
     ],
     source: 'app repo AGENTS.md, FilesPlugin (own index, FSEvents)',
     status: 'unreleased',
@@ -411,7 +412,7 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'files-full-disk-access',
-    keys: ['pages.launcher.details.3.text'],
+    keys: ['pages.launcher.details.3.text', 'pages.download.accessLater'],
     source:
       'v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701): without Full Disk Access the index skips Desktop, Documents, Downloads and iCloud Drive unless the user adds them one at a time, Sources/FilesPlugin/FilesPlugin.swift:20-23, and the panel says so, :282.',
     status: 'unreleased',
@@ -436,6 +437,7 @@ export const productClaims: readonly Claim[] = [
       'pages.vs-aqua-voice.choose.us.4',
       'pages.vs-apple-dictation.choose.us.3',
       'pages.compare.matrix.rows.clipboard',
+      'pages.download.accessLater',
     ],
     source:
       'v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701): SQLCipher Sources/ClipboardPlugin/ClipStore.swift:47 with Tests/ClipboardPluginTests/ClipStoreTests.swift:82 and :175; entries with a marker type are skipped, Sources/ClipboardPlugin/CaptureFilter.swift:44 and Sources/LintelKit/Ports.swift:50, with Tests/ClipboardPluginTests/CaptureTests.swift:62-72; nothing is saved without the clipboard permission, Sources/ClipboardPlugin/PasteboardWatcher.swift:124; CHANGELOG.md [0.1.0-beta.1].',
