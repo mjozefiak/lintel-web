@@ -405,6 +405,9 @@ a.nav-top {
     var(--typography-style-button-line-height) var(--typography-font-family-sans);
   text-decoration: none;
 }
+.mnav-link > .soon {
+  margin-left: var(--spacing-3);
+}
 .mnav-hub {
   margin-top: var(--spacing-3);
 }

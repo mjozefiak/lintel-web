@@ -89,7 +89,7 @@ export const launcher: readonly Answer[] = [
   {
     id: 'launcher-file-contents',
     question: 'Czy Lintel indeksuje zawartość plików?',
-    answer: 'Nie. W indeksie są tylko nazwy plików.',
+    answer: 'Nie. W indeksie są nazwy i ścieżki, bez treści plików.',
     faq: true,
     claims: ['files'],
   },
@@ -133,7 +133,7 @@ export const models: readonly Answer[] = [
     id: 'models-cloud',
     question: 'Czy dźwięk ze spotkań gdzieś trafia?',
     answer:
-      'Nie. Model w chmurze, jeśli go wybierzesz, dostanie transkrypt z imionami, nigdy dźwięk.',
+      'Domyślnie nie. Model w chmurze, jeśli go wybierzesz, dostanie transkrypt z imionami, nigdy dźwięk.',
     faq: true,
     claims: ['local-first', 'cloud-models'],
   },

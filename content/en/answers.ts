@@ -89,7 +89,7 @@ export const launcher: readonly Answer[] = [
   {
     id: 'launcher-file-contents',
     question: 'Does Lintel index file contents?',
-    answer: 'No. The index stores filenames only.',
+    answer: 'No. The index holds file names and paths, not file contents.',
     faq: true,
     claims: ['files'],
   },
@@ -133,7 +133,7 @@ export const models: readonly Answer[] = [
     id: 'models-cloud',
     question: 'Is my meeting audio uploaded anywhere?',
     answer:
-      'No. A cloud model, if you choose one, gets the transcript with names, never the audio.',
+      'Not by default. A cloud model, if you choose one, gets the transcript with names, never the audio.',
     faq: true,
     claims: ['local-first', 'cloud-models'],
   },

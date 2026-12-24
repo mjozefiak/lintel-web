@@ -54,12 +54,13 @@ describe('ci workflow, the check the main ruleset requires', () => {
     expect(listed).toEqual([...jobs.keys()].filter((job) => job !== id).sort());
   });
 
-  // The build that production gets has no design flag (lib/design.ts), and one job tests exactly that
-  // build. Every job that tests the redesign sets the flag, and pins the look it expects.
+  // The way back to the old look is a build without the design flag (lib/design.ts), and one job tests
+  // exactly that build. Every job that tests the look of production sets the flag, and pins the look it expects.
   it('tests the build without the design flag in a job the gate needs', () => {
     const legacy = job(ci, 'legacy');
     expect(legacy).not.toContain('NEXT_PUBLIC_SITE_DESIGN');
     expect(legacy).toContain('\n    env:\n      E2E_DESIGN: legacy\n');
+    expect(legacy).toContain('- run: pnpm test\n');
     expect(legacy).toContain('- run: pnpm build\n');
     expect(legacy).toContain('- run: pnpm test:e2e\n');
     const [, block] = findGate()[0]!;
@@ -148,10 +149,14 @@ describe('deploy workflow invariants', () => {
     expect(deploy).toMatch(/pages deploy out --project-name lintel-web --branch main/);
   });
 
-  // Production keeps today's look until the launch (lib/design.ts), so no variable of the repository or of
-  // the environment may switch the redesign on for the build that is deployed.
-  it('never sets the design flag, so production builds the legacy look', () => {
-    expect(deploy).not.toContain('NEXT_PUBLIC_SITE_DESIGN');
+  // Production has the new look since 2026-12-24. The variable SITE_DESIGN is the way back, for every step of
+  // the job, so the gate tests the look that is deployed.
+  it('builds the new look unless the SITE_DESIGN variable asks for the old one', () => {
+    const [head] = job(deploy, 'deploy').split('\n    steps:\n');
+    expect(head!.split('\n')).toContain(
+      "      NEXT_PUBLIC_SITE_DESIGN: ${{ vars.SITE_DESIGN || 'v7' }}",
+    );
+    expect(deploy.match(/NEXT_PUBLIC_SITE_DESIGN:/g)).toHaveLength(1);
     expect(deploy).not.toContain('E2E_DESIGN');
   });
 

@@ -1,9 +1,11 @@
 // The v7 sharing images (step 5.2): one per published v7 page and language. The text is the title that
-// the page shows, so the picture promises nothing that the page does not say. The drawings are the files
+// the page shows, on home the name of the tab (`homePictureTitle`), so the picture promises nothing that
+// the page does not say. The drawings are the files
 // of `docs/brand/hum/assets/`, the colours and the font stack are the tokens. `scripts/assets.mjs`
 // renders them; tests/unit/assets.test.ts checks that the committed pictures match this.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { homePictureTitle } from '../../lib/design-assets.ts';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const load = (path) =>
@@ -18,7 +20,7 @@ export async function pageTitle(locale, page) {
   const titled = exports.filter((value) => typeof value?.title === 'string');
   if (titled.length !== 1)
     throw new Error(`content/${locale}/${file}.ts: expected one export with a title`);
-  return titled[0].title;
+  return page === 'home' ? homePictureTitle(titled[0].meta.title) : titled[0].title;
 }
 
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');

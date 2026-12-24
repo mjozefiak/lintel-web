@@ -76,6 +76,22 @@ function PanelLink({ id, ...place }: Place & { id: NavId }) {
   );
 }
 
+/**
+ * An entry of the phone menu, which has no room for the line of the panel. It keeps the sign of an entry
+ * that no release has yet; "Models" alone promises nothing, so the sign of its line stays in the panel.
+ */
+function PhoneLink({ id, ...place }: Place & { id: NavId }) {
+  const claims = pendingClaims(descriptions[id]?.claims ?? []);
+  return (
+    <MenuLink {...place} id={id} className="mnav-link">
+      {navItem(place.locale, id).label}
+      {claims.includes('writer-own-endpoint') ? null : (
+        <Soon locale={place.locale} claims={claims} />
+      )}
+    </MenuLink>
+  );
+}
+
 /** The lists of one group, each under its title. `prefix` keeps the ids of the two menus apart. */
 function Columns({
   group,
@@ -197,7 +213,7 @@ export function Header({
                       </MenuLink>
                     ) : null}
                     <Columns group={group} prefix="phone" className="mnav-col" locale={locale}>
-                      {(id) => <MenuLink {...place} id={id} className="mnav-link" />}
+                      {(id) => <PhoneLink {...place} id={id} />}
                     </Columns>
                   </details>
                 ))}

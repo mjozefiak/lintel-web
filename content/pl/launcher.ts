@@ -16,7 +16,7 @@ export const launcher = {
   details: [
     {
       title: 'Pliki',
-      text: 'Tylko nazwy plików, z własnego indeksu odświeżanego przez FSEvents.',
+      text: 'Nazwy i ścieżki, bez treści plików, z własnego indeksu odświeżanego przez FSEvents.',
     },
     {
       title: 'Schowek',
