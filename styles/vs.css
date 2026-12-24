@@ -226,8 +226,11 @@
   justify-self: center;
   width: auto;
 }
+/* A long name breaks rather than runs into the other one when the reader makes the text twice as large. */
 .vs-name {
   display: flex;
+  min-width: 0;
+  overflow-wrap: anywhere;
   align-items: center;
   justify-content: center;
   min-height: var(--spacing-6);
