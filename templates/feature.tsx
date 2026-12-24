@@ -41,7 +41,7 @@ export type FeatureParts = {
   wide?: boolean;
   /**
    * Comparisons that fit the feature, shown once published: one as a link under "Details", more as a
-   * section of their own.
+   * band of their own.
    */
   compare?: readonly PageId[];
 };
@@ -163,7 +163,12 @@ async function FeaturePage({
               </ul>
             ) : null}
             {comparisons.length === 1 ? (
-              <MoreLink href={pathFor(locale, comparisons[0]!)}>{label(comparisons[0]!)}</MoreLink>
+              // Still the "Compare" section of the page: only there, in a text, a competitor is named.
+              <section data-section="compare" aria-label={compareLabel[locale]}>
+                <MoreLink href={pathFor(locale, comparisons[0]!)}>
+                  {label(comparisons[0]!)}
+                </MoreLink>
+              </section>
             ) : null}
           </div>
         </section>

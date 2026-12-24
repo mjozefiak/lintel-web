@@ -202,12 +202,15 @@ for (const locale of locales) {
         }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-state'] });
       });
       await page.goto(`/${locale}/`);
-      // The story starts when its window is on screen: on a small phone that takes a scroll.
+      // The story starts when its window is on screen: on a small phone that takes a scroll. Where the
+      // window is whole on screen, nothing scrolls: with the band in the first screen a scroll takes Hum there.
       // The demo replaces the server's markup once it has loaded, so wait for that before scrolling to it.
       await page.waitForLoadState('networkidle');
-      await page.evaluate(() =>
-        document.querySelector('[data-demo="hero"]')?.scrollIntoView({ block: 'center' }),
-      );
+      await page.evaluate(() => {
+        const demo = document.querySelector('[data-demo="hero"]');
+        if (demo && demo.getBoundingClientRect().bottom > window.innerHeight)
+          demo.scrollIntoView({ block: 'center' });
+      });
       await expect
         .poll(() => page.evaluate(() => (window as unknown as { poses: string[] }).poses), {
           timeout: 30_000,

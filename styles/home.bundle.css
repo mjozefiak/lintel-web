@@ -689,9 +689,12 @@
   margin-top: var(--spacing-5);
 }
 /* The one comparison of a page: a link under the details, with a target of its full height. */
-.stack > .more {
-  min-height: var(--size-hit-target);
+.stack > [data-section='compare']:not(.band) {
   margin-top: var(--spacing-4);
+}
+.stack > [data-section='compare'] > .more {
+  min-height: var(--size-hit-target);
+  margin-top: 0;
 }
 .feature-text > p + p {
   margin-top: var(--spacing-3);
