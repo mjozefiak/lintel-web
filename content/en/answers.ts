@@ -46,7 +46,7 @@ export const dictation: readonly Answer[] = [
     id: 'dictations-encrypted',
     question: 'Are saved dictations encrypted?',
     answer: 'Yes. Saved dictations are encrypted on disk.',
-    faq: true,
+    faq: false,
     claims: ['encrypted-at-rest'],
   },
 ];
@@ -61,14 +61,14 @@ export const meetingNotes: readonly Answer[] = [
     id: 'meeting-recording-encrypted',
     question: 'Is a saved meeting recording encrypted?',
     answer: 'Yes. Saved meeting recordings are encrypted on disk.',
-    faq: true,
+    faq: false,
     claims: ['encrypted-at-rest'],
   },
   {
     id: 'meeting-notes-encrypted',
     question: 'Are saved meeting notes encrypted?',
     answer: 'Yes. Saved notes are encrypted on disk.',
-    faq: true,
+    faq: false,
     claims: ['encrypted-at-rest'],
   },
 ];
@@ -111,7 +111,7 @@ export const launcher: readonly Answer[] = [
     id: 'clipboard-history-encrypted',
     question: 'Is clipboard history encrypted?',
     answer: 'Yes. Saved clipboard history is encrypted on disk.',
-    faq: true,
+    faq: false,
     claims: ['encrypted-at-rest'],
   },
 ];
@@ -295,5 +295,14 @@ export const faqOnly: readonly Answer[] = [
     answer: '90 days by default. You can change it in Settings.',
     faq: true,
     claims: ['notes-retention'],
+  },
+  /** The FAQ page asks about encryption once; the four answers above it stay on their feature pages. */
+  {
+    id: 'faq-encrypted',
+    question: 'Are saved dictations, meetings and clipboard history encrypted?',
+    answer:
+      'Yes. Saved dictations, meeting recordings, notes and clipboard history are encrypted on disk.',
+    faq: true,
+    claims: ['encrypted-at-rest'],
   },
 ];

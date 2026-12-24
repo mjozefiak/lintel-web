@@ -46,7 +46,7 @@ export const dictation: readonly Answer[] = [
     id: 'dictations-encrypted',
     question: 'Czy zapisane dyktowania są szyfrowane?',
     answer: 'Tak. Zapisane dyktowania są szyfrowane na dysku.',
-    faq: true,
+    faq: false,
     claims: ['encrypted-at-rest'],
   },
 ];
@@ -61,14 +61,14 @@ export const meetingNotes: readonly Answer[] = [
     id: 'meeting-recording-encrypted',
     question: 'Czy zapisane nagranie spotkania jest szyfrowane?',
     answer: 'Tak. Zapisane nagrania spotkań są szyfrowane na dysku.',
-    faq: true,
+    faq: false,
     claims: ['encrypted-at-rest'],
   },
   {
     id: 'meeting-notes-encrypted',
     question: 'Czy zapisane notatki ze spotkań są szyfrowane?',
     answer: 'Tak. Zapisane notatki są szyfrowane na dysku.',
-    faq: true,
+    faq: false,
     claims: ['encrypted-at-rest'],
   },
 ];
@@ -111,7 +111,7 @@ export const launcher: readonly Answer[] = [
     id: 'clipboard-history-encrypted',
     question: 'Czy historia schowka jest szyfrowana?',
     answer: 'Tak. Zapisana historia schowka jest szyfrowana na dysku.',
-    faq: true,
+    faq: false,
     claims: ['encrypted-at-rest'],
   },
 ];
@@ -295,5 +295,14 @@ export const faqOnly: readonly Answer[] = [
     answer: 'Domyślnie 90 dni. Zmienisz to w Ustawieniach.',
     faq: true,
     claims: ['notes-retention'],
+  },
+  /** The FAQ page asks about encryption once; the four answers above it stay on their feature pages. */
+  {
+    id: 'faq-encrypted',
+    question: 'Czy zapisane dyktowania, spotkania i historia schowka są szyfrowane?',
+    answer:
+      'Tak. Zapisane dyktowania, nagrania spotkań, notatki i historia schowka są szyfrowane na dysku.',
+    faq: true,
+    claims: ['encrypted-at-rest'],
   },
 ];
