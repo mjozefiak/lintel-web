@@ -58,7 +58,10 @@ describe.each(locales)('the header in %s', (locale) => {
 
   it('gives every entry a real link in the panels and in the phone menu', () => {
     const html = header(locale, 'home', whole);
-    const found = anchors(html).map(href);
+    // The download buttons lead to a page on a phone; the entries of the menus are counted without them.
+    const found = anchors(html)
+      .filter((tag) => !tag.includes('data-download='))
+      .map(href);
     const ids: NavId[] = [...pages.map((page) => page.id), ...(Object.keys(links) as NavId[])];
     for (const id of ids) {
       const { href: address, label } = navItem(locale, id);
@@ -69,6 +72,17 @@ describe.each(locales)('the header in %s', (locale) => {
       if (id !== 'home') expect(text(html)).toContain(label);
     }
     expect(found.filter((address) => address === '' || address === '#')).toEqual([]);
+  });
+
+  it('has a button for a phone beside each that fetches the file, where the page exists', () => {
+    const phone = (page: PageId) =>
+      anchors(header(locale, page))
+        .filter((tag) => tag.includes('data-download="page"'))
+        .map(href);
+    // In the bar and in the phone menu.
+    const page = pathFor(locale, 'download');
+    expect(phone('home')).toEqual(isVisible('download') ? [page, page] : []);
+    expect(phone('download')).toEqual([]);
   });
 
   it('has the theme control in the bar and in the phone menu, and leaves motion to the footer', () => {

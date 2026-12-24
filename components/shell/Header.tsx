@@ -5,7 +5,8 @@ import { Soon } from '@/components/ui/Soon';
 import { descriptions, shellText, type MenuGroup, type NavId } from '@/content/nav';
 import type { PageId } from '@/content/pages';
 import { getMessages, type Locale } from '@/lib/i18n';
-import { navItem, visibleDirect, visibleMenu } from '@/lib/nav';
+import { isVisible, navItem, visibleDirect, visibleMenu } from '@/lib/nav';
+import { pathFor } from '@/lib/seo';
 import { pendingClaims } from '@/lib/soon';
 import { Brand } from './Brand';
 import { LanguageLink } from './LanguageLink';
@@ -144,6 +145,9 @@ export function Header({
   const place = { locale, page };
   const label = shellText.mainNav[locale];
   const downloadLabel = shellText.download[locale];
+  // On a phone the button that fetches the file leads here; the Download page itself keeps the file.
+  const phone =
+    page !== 'download' && isVisible('download') ? pathFor(locale, 'download') : undefined;
   return (
     <>
       <a className="skip" href="#main">
@@ -184,7 +188,7 @@ export function Header({
           <div className="tools">
             <LanguageLink {...place} />
             <ThemeControl locale={locale} />
-            <DownloadButton {...download} label={downloadLabel} small />
+            <DownloadButton {...download} label={downloadLabel} page={phone} small />
             <MobileMenu
               button={
                 <>
@@ -221,7 +225,7 @@ export function Header({
                   <MenuLink key={id} {...place} id={id} className="mnav-row" />
                 ))}
                 <div className="mnav-download">
-                  <DownloadButton {...download} label={downloadLabel} />
+                  <DownloadButton {...download} label={downloadLabel} page={phone} />
                 </div>
                 <div className="mnav-tools">
                   <LanguageLink {...place} />

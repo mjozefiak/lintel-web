@@ -19,20 +19,34 @@ export function LinkButton({
   );
 }
 
-/** The download link. It carries no Beta label (owner decision 2026-12-19). */
+/**
+ * The download link. It carries no Beta label (owner decision 2026-12-19). On a phone or a tablet a file
+ * for a Mac is of no use, so a button that fetches one leads to `page`, the Download page, there. Both links
+ * are in the markup and `styles/base.css` shows one, without a script and without asking for the browser.
+ */
 export function DownloadButton({
   href,
   label,
   small,
+  page,
 }: {
   href: string;
   label: string;
   small?: boolean;
+  page?: string;
 }) {
-  return (
-    <LinkButton href={href} small={small} rel="noopener">
+  const phone = page && href.endsWith('.dmg') ? page : undefined;
+  const button = (to: string, shows?: 'file' | 'page') => (
+    <LinkButton href={to} small={small} rel="noopener" data-download={shows}>
       <span>{label}</span>
     </LinkButton>
+  );
+  if (!phone) return button(href);
+  return (
+    <>
+      {button(href, 'file')}
+      {button(phone, 'page')}
+    </>
   );
 }
 

@@ -33,6 +33,43 @@ for (const locale of locales) {
       await expect(first.locator('p')).toBeVisible();
     });
 
+    test('has the name of a group beside its questions on a wide screen, over them on a narrow one', async ({
+      page,
+    }) => {
+      // Also with a font as wide as the one a Linux runner has.
+      for (const [width, beside] of [
+        [1440, true],
+        [1080, true],
+        [1079, false],
+        [320, false],
+      ] as const) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(path);
+        for (const font of [false, true]) {
+          // The CSP refuses a <style>, as it should; a constructed sheet is no inline style.
+          if (font)
+            await page.evaluate(() => {
+              const sheet = new CSSStyleSheet();
+              sheet.replaceSync('* { font-family: Verdana !important; }');
+              document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+            });
+          const wrong = await page.locator('.faq-groups section').evaluateAll(
+            (sections, side) =>
+              sections
+                .filter((section) => {
+                  const title = section.querySelector('h2')!.getBoundingClientRect();
+                  const list = section.querySelector('details')!.getBoundingClientRect();
+                  return side ? title.right > list.left : title.bottom > list.top;
+                })
+                .map((section) => section.id),
+            beside,
+          );
+          expect(wrong, `${width}px`).toEqual([]);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+        }
+      }
+    });
+
     test('has in its structured data only questions that it shows, word for word', async ({
       page,
     }) => {

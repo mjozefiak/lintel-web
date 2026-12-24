@@ -1,15 +1,23 @@
-/* The FAQ page (templates/faq.tsx): one column of groups, each a card of questions. */
+/* The FAQ page (templates/faq.tsx): the name of each group on the left, its card of questions on the right,
+   as the questions of home are laid out (`.home-two`). */
 .faq-top {
   padding-top: var(--spacing-16);
 }
 .faq-groups section {
-  max-width: var(--size-text-max);
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: calc(var(--spacing-12) + var(--spacing-2));
+  align-items: start;
 }
 .faq-groups section + section {
   margin-top: var(--spacing-12);
 }
-.faq-groups h2 {
-  margin-bottom: var(--spacing-5);
+@media (max-width: 1079px) {
+  .faq-groups section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-5);
+    max-width: var(--size-text-max);
+  }
 }
 @media (max-width: 639px) {
   .faq-top {

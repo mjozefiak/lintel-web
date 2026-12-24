@@ -167,6 +167,10 @@ for (const locale of locales) {
             .filter((n) => !n.closest('.sr, .hum, [aria-hidden]'))
             // The shared rows leave a link's hint out on a phone (`styles/base.css`).
             .filter((n) => !(innerWidth < 640 && n.matches('a.row .row-hint')))
+            // The download button has two forms, and a device shows one of them.
+            .filter(
+              (n) => !(n.matches('a[data-download]') && getComputedStyle(n).display === 'none'),
+            )
             .filter((n) => {
               const { opacity, visibility, display } = getComputedStyle(n);
               return opacity !== '1' || visibility !== 'visible' || display === 'none';

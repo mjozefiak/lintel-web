@@ -115,7 +115,13 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
     comparisons().map(({ id }) => id),
     page,
   );
-  const download = <DownloadButton href={release.dmgUrl} label={shared.download} />;
+  const download = (
+    <DownloadButton
+      href={release.dmgUrl}
+      label={shared.download}
+      page={pathFor(locale, 'download')}
+    />
+  );
   const date = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'pl-PL', {
     dateStyle: 'long',
     timeZone: 'UTC',

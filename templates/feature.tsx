@@ -88,7 +88,13 @@ async function FeaturePage({
   const [release, verification] = await Promise.all([getRelease(), getClaimEvidence()]);
   const label = (id: PageId) => pageById(id).label[locale];
   const comparisons = compare.filter((id) => pageById(id).published);
-  const download = <DownloadButton href={release.dmgUrl} label={shared.download} />;
+  const download = (
+    <DownloadButton
+      href={release.dmgUrl}
+      label={shared.download}
+      page={pathFor(locale, 'download')}
+    />
+  );
   // Cards for two or more pairs of a title and its text; single sentences are rows of one list, and so
   // is a lone pair, which as a card of its own would stretch over the page.
   const pairs = copy.details.filter(({ title }) => title);

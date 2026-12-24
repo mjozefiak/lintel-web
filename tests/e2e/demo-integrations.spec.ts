@@ -34,6 +34,12 @@ const MADE = [
   'actions-connector-calendar-mac',
 ];
 
+/** The questions come when a release can connect something (`templates/integrations.tsx`). */
+const inApp = [...inGroup('cards'), ...inGroup('automations')].some(
+  (product) =>
+    !product.notInRelease && catalogRoute(product, catalogClaim(product).status) !== 'coming',
+);
+
 const demo = (page: Page) => page.locator('[data-demo="integrations"]');
 const strip = (page: Page) => demo(page).locator('.int-strip');
 const track = (page: Page) => demo(page).locator('.int-strip-track');
@@ -52,6 +58,8 @@ const hiddenText = (page: Page) =>
     nodes
       // Left out: what is hidden on purpose. The second copy of the strip is inside `aria-hidden`.
       .filter((n) => !n.closest('.sr, .hum, [aria-hidden], details > :not(summary), input, svg'))
+      // The download button has two forms, and a device shows one of them.
+      .filter((n) => !(n.matches('a[data-download]') && getComputedStyle(n).display === 'none'))
       .filter((n) => {
         const { opacity, visibility, display } = getComputedStyle(n);
         return opacity !== '1' || visibility !== 'visible' || display === 'none';
@@ -153,12 +161,15 @@ for (const locale of locales) {
     }) => {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(copy.title);
-      for (const name of ['top', 'demo', 'how', 'routes', 'faq', 'download'])
+      for (const name of ['top', 'demo', 'how', 'routes', 'download'])
         await expect(page.locator(`section[data-section="${name}"]`)).toHaveCount(1);
+      await expect(page.locator('section[data-section="faq"]')).toHaveCount(inApp ? 1 : 0);
       await expect(page.locator('.hum')).toHaveCount(1);
       await expect(page.locator('#page-seat .hum')).toHaveCount(1);
       await expect(page.locator('.steps > li')).toHaveCount(copy.steps.length);
-      await expect(page.locator('main details')).toHaveCount(answersFor(locale, copy.faq).length);
+      await expect(page.locator('main details')).toHaveCount(
+        inApp ? answersFor(locale, copy.faq).length : 0,
+      );
       await expect(page.getByRole('link', { name: copy.trademarks })).toHaveAttribute(
         'href',
         `${pathFor(locale, 'legal')}#${trademarksAnchor[locale]}`,
@@ -464,7 +475,7 @@ for (const locale of locales) {
       const toggle = button(page, text.pause);
       // Off screen until it has the focus, in the same box.
       await expect(toggle).toHaveCSS('clip-path', 'inset(50%)');
-      await page.locator('section[data-section="top"] .actions a').focus();
+      await page.locator('section[data-section="top"] .actions a:visible').focus();
       // WebKit, like Safari, tabs to form controls only; Option+Tab (Alt+Tab here) goes to links as well.
       await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
       await expect(toggle).toBeFocused();
