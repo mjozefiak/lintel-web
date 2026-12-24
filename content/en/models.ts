@@ -62,7 +62,7 @@ export const models = {
     endpoint: 'Your address',
     where: {
       local: 'The transcript stays on this Mac. The model runs here.',
-      own: 'The transcript goes only to the address you set, because you chose it. If the model runs on this Mac, it stays here.',
+      own: 'The transcript goes only to the address you set, because you chose it. If the model runs on this Mac, the transcript stays here.',
       /** By product id, for each model that a company runs: whole sentences, so that each name is in the right case. */
       to: {
         'writer-claude': 'The transcript goes to Claude through your own account.',

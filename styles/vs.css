@@ -311,8 +311,10 @@
   .vs-card li[data-long]:is([data-mark='yes'], [data-mark='no']) > .vs-name {
     grid-column: 2 / -1;
   }
+  /* Beside its sign a long name has less room, so it is a little smaller. */
   .vs-card li[data-long]:is([data-mark='yes'], [data-mark='no']) > .vs-name {
     margin-inline-start: 0;
+    font-size: var(--typography-style-label-font-size);
   }
   /* A name with no note under it stands level with the middle of its sign. */
   .vs-card
