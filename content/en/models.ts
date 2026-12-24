@@ -53,7 +53,7 @@ export const models = {
         'Your own server, or any service with this API. Add its address and your key.',
     },
     /** Under the account group: the providers whose cards say nothing of their own. */
-    keys: 'Gemini, Groq, Mistral and Grok will take your own API key.',
+    keys: 'Gemini, Groq, Mistral and Grok will work with your own API key.',
     window: 'Settings',
     notesLabel: 'Notes are written by',
     tidyLabel: 'Tidy up dictation with',

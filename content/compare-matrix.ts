@@ -474,7 +474,7 @@ export const matrix: readonly MatrixGroup[] = [
           fireflies: cell(
             'partly',
             [fireflies.audio, fireflies.autoDelete],
-            t('Without bot, or Enterprise', 'Bez bota lub w Enterprise'),
+            t('Without a bot, or on Enterprise', 'Bez bota lub w Enterprise'),
           ),
           circleback: cell(
             'partly',
