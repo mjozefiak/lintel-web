@@ -107,6 +107,7 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Screenshots',
     'Zrzuty',
   ),
+  ...ordinary('First word of a sentence about logos (Loga pokazują).', 'Loga'),
   ...ordinary(
     'Names of the app and a sentence opener on the Polish Docs page.',
     'Dostęp',

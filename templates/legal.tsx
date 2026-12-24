@@ -21,7 +21,8 @@ import { siteUrl } from '@/lib/site';
 
 const copies = { en, pl };
 
-/** The two sections of the shared text that name another place, so a link to it stands under them. */
+/** The section that lists what the browser keeps, then the two whose text names another place, with a link to it. */
+const THIS_WEBSITE = 1;
 const APP_AND_DATA = 4;
 const LICENSE = 5;
 
@@ -79,6 +80,7 @@ async function LegalPage({ locale }: { locale: Locale }) {
               <section key={heading} aria-labelledby={`h-legal-${index}`}>
                 <h2 id={`h-legal-${index}`}>{heading}</h2>
                 <p>{text}</p>
+                {index === THIS_WEBSITE ? <p>{copy.motion}</p> : null}
                 {index === APP_AND_DATA ? (
                   <MoreLink href={`${pathFor(locale, 'home')}#privacy`}>
                     {copy.privacyLink}

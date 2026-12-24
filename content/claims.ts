@@ -534,7 +534,7 @@ export const productClaims: readonly Claim[] = [
   },
   {
     id: 'legal-placeholder',
-    keys: ['legal.sections', 'legal.intro', 'pages.legal.marks'],
+    keys: ['legal.sections', 'legal.intro', 'pages.legal.marks', 'pages.legal.motion'],
     source:
       'docs/specs/2026-11-06-landing-page.md, step 1.9 (placeholder; real text is a Phase 3.1 gate item)',
     status: 'unreleased',

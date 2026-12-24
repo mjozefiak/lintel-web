@@ -83,6 +83,9 @@ describe('legal text', () => {
     for (const locale of locales)
       expect(credLlamaFull[locale].startsWith(`${credLlama[locale]} (`)).toBe(true);
     expect(enV7.marks.note).toMatch(/belong to their owners.*None of those companies endorses/);
+    // The names of other apps in the comparisons are not products that Lintel works with; the logos are.
+    expect(enV7.marks.note).toContain('The logos show what Lintel works with or is planned to');
+    expect(plV7.marks.note).toContain('Loga pokazują, z czym Lintel działa lub ma działać');
     expect(plV7.marks.note).toMatch(/należą do swoich właścicieli.*Żadna z tych firm nie/);
   });
 });
@@ -97,6 +100,19 @@ describe.each(locales)('the v7 legal page (%s)', (locale) => {
     expect(headings).toEqual([...text.sections.map((s) => s.heading), copy.marks.title]);
     for (const { heading, text: body } of text.sections)
       expect(section(content, heading), heading).toContain(`<p>${body}</p>`);
+  });
+
+  it('starts with what the page is about', async () => {
+    expect(main(await render('legal', locale))).toContain(text.intro);
+  });
+
+  it('names both things the browser keeps, where it says what the website stores', async () => {
+    const browser = text.sections.find((s) => /local storage|pamięć lokalna/.test(s.text))!;
+    const html = await render('legal', locale);
+    expect(section(html, browser.heading)).toContain(`<p>${copy.motion}</p>`);
+    expect(main(html).split(copy.motion)).toHaveLength(2);
+    // The old look has no button for motion, so its page does not speak of one.
+    expect(await render('legal-v5', locale)).not.toContain(copy.motion);
   });
 
   it('has the trademark note and the credit under their anchor', async () => {
