@@ -199,10 +199,20 @@ export async function checkFreshness(env = process.env, pagesOf = releasePages) 
   }
 }
 
+/**
+ * The `Review dates` check: both halves always run, and either one fails it.
+ * @param {Record<string, string | undefined>} env
+ */
+export async function checkReviewDates(
+  env,
+  { freshness = checkFreshness, summaries = checkSummaries } = {},
+) {
+  await freshness(env);
+  if (!(await summaries(env))) process.exitCode = 1;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  if (process.argv[2] === '--freshness') {
-    await checkFreshness();
-    if (!(await checkSummaries(process.env))) process.exitCode = 1;
-  } else if (process.env.SITE_LIVE === '1') await checkLaunch();
+  if (process.argv[2] === '--freshness') await checkReviewDates(process.env);
+  else if (process.env.SITE_LIVE === '1') await checkLaunch();
   else console.log('Launch gate skipped (SITE_LIVE is off).');
 }

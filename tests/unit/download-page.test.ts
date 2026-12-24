@@ -9,7 +9,11 @@ import { locales, type Locale } from '@/lib/i18n';
 import type { ReleaseInfo } from '@/lib/release';
 import { downloadRoute } from '@/templates/download';
 
-const state = vi.hoisted(() => ({ release: undefined as ReleaseInfo | undefined }));
+const state = vi.hoisted(() => {
+  // A time zone ahead of UTC, also in CI, so a day in local time would show.
+  process.env.TZ = 'Europe/Warsaw';
+  return { release: undefined as ReleaseInfo | undefined };
+});
 vi.mock('@/lib/release', async (importOriginal) => {
   const release = await importOriginal<typeof import('@/lib/release')>();
   return { ...release, getRelease: async () => state.release ?? release.fromSnapshot() };
@@ -21,7 +25,8 @@ const found: ReleaseInfo = {
   repo: 'mjozefiak/lintel',
   source: 'github',
   version: '1.2.3',
-  publishedAt: '2026-12-19T10:00:00Z',
+  // Already the next day in Poland: the page shows the day in UTC, like the Changelog.
+  publishedAt: '2026-12-19T23:30:00Z',
   notesUrl: `${releases}/tag/v1.2.3`,
   dmgUrl: `${releases}/download/v1.2.3/Lintel.dmg`,
   dmgSizeBytes: 18791971,

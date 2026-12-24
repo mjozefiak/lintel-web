@@ -10,7 +10,7 @@ import { loadClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
 import { siteEvidenceReport } from '@/scripts/lib/site-evidence.mjs';
 import { en } from '@/content/en';
 import { pl } from '@/content/pl';
-import { launchIssues, overdueFacts } from '../../scripts/launch-gate.mjs';
+import { checkReviewDates, launchIssues, overdueFacts } from '../../scripts/launch-gate.mjs';
 
 const empty = { claims: [], products: [], registry: [] };
 const legalCopy = {
@@ -20,6 +20,25 @@ const legalCopy = {
 const ready = { ...empty, legalCopy, verification };
 
 describe('launch gate', () => {
+  it.each([
+    [true, undefined],
+    [false, 1],
+  ])(
+    'fails Review dates when the changelog summaries are not all there (%s)',
+    async (all, code) => {
+      const before = process.exitCode;
+      const freshness = vi.fn(async () => {});
+      try {
+        process.exitCode = undefined;
+        await checkReviewDates({}, { freshness, summaries: async () => all });
+        expect(process.exitCode).toBe(code);
+        expect(freshness).toHaveBeenCalledOnce();
+      } finally {
+        process.exitCode = before;
+      }
+    },
+  );
+
   it('exits with a reported launch blocker when SITE_LIVE is 1', () => {
     const result = spawnSync(process.execPath, ['scripts/launch-gate.mjs'], {
       encoding: 'utf8',
