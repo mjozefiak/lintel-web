@@ -89,7 +89,7 @@ export const launcher: readonly Answer[] = [
   {
     id: 'launcher-file-contents',
     question: 'Czy Lintel indeksuje zawartość plików?',
-    answer: 'Nie. W indeksie są tylko nazwy plików.',
+    answer: 'Nie. W indeksie są nazwy i ścieżki, bez treści plików.',
     faq: true,
     claims: ['files'],
   },

@@ -89,7 +89,7 @@ export const launcher: readonly Answer[] = [
   {
     id: 'launcher-file-contents',
     question: 'Does Lintel index file contents?',
-    answer: 'No. The index stores filenames only.',
+    answer: 'No. The index holds file names and paths, not file contents.',
     faq: true,
     claims: ['files'],
   },
