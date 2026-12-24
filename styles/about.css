@@ -1,0 +1,38 @@
+/* The About page (`templates/about.tsx`). The blocks are in styles/base.css, Hum's seat in styles/hum.css. */
+.about-top {
+  padding-top: var(--spacing-16);
+}
+.about-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-8) var(--spacing-12);
+}
+/* The heading and the seat of Hum share a row where there is room for both. */
+.about-split .section-head {
+  flex: 1 1 320px;
+}
+.about-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--spacing-5);
+}
+.about-cards > li {
+  padding: var(--spacing-5) var(--spacing-6);
+  border: var(--border-hairline);
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+}
+.about-cards h3 + p {
+  margin-top: var(--spacing-2);
+  color: var(--text-secondary);
+}
+.about-rows {
+  max-width: var(--size-text-max);
+}
+@media (max-width: 639px) {
+  .about-top {
+    padding-top: var(--spacing-12);
+  }
+}

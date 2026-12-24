@@ -1,0 +1,34 @@
+import type { ChangelogCopy } from '../en/changelog';
+
+/** Strona Lista zmian (krok 3.3). Zasady tekstów: `content/en/changelog.ts`. */
+export const changelog: ChangelogCopy = {
+  meta: {
+    title: 'Lista zmian Lintela',
+    description: 'Co nowego w każdej wersji Lintela na Maca.',
+  },
+  name: 'Lista zmian',
+  title: 'Lista zmian',
+  lead: 'Co nowego w każdej wersji.',
+  summaries: {
+    '0.1.0-beta.2': [
+      'Każde spotkanie ma kartę na Twoje własne notatki.',
+      'Notatki ze spotkań dzielą się na tematy, decyzje i następne kroki.',
+      'Przy włączonych notatkach Lintel może podpisać mówiących imionami z rozmowy.',
+      'Lintel sam rozpoznaje język spotkania.',
+      'Notatki są pogrupowane według dni, z podglądem obok listy.',
+      'Lekkie porządkowanie usuwa z dyktowania „yyy” i „eee”.',
+    ],
+    '0.1.0-beta.1': [
+      'Jeden skrót otwiera panel do wyszukiwania i uruchamiania aplikacji.',
+      'W tym samym panelu znajdziesz pliki po nazwie.',
+      'Z historii schowka wkleisz ponownie to, co zostało wcześniej skopiowane.',
+      'Po włączeniu dyktowania mówisz, a tekst trafia tam, gdzie piszesz.',
+      'Po włączeniu nagrasz spotkanie: siebie i innych, z podziałem na mówiących.',
+      'Notatki ze spotkania może napisać model na Twoim Macu.',
+    ],
+  },
+  notes: 'Pełne notatki',
+  empty: 'Notatki o wydaniu pojawią się tutaj po następnym wydaniu.',
+  releases: 'Wszystkie wydania',
+  faq: [],
+};

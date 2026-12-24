@@ -95,14 +95,14 @@ const registry = [
     template: 'download',
     path: { en: 'download', pl: 'pobierz' },
     label: { en: 'Download', pl: 'Pobierz' },
-    published: false,
+    published: true,
   },
   {
     id: 'changelog',
     template: 'changelog',
     path: { en: 'changelog', pl: 'lista-zmian' },
     label: { en: 'Changelog', pl: 'Lista zmian' },
-    published: false,
+    published: true,
   },
   {
     id: 'vs',
@@ -277,7 +277,7 @@ const registry = [
     template: 'about',
     path: { en: 'about', pl: 'o-lintelu' },
     label: { en: 'About', pl: 'O Lintelu' },
-    published: false,
+    published: true,
   },
 ] as const satisfies readonly Page[];
 

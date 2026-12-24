@@ -63,6 +63,11 @@ const technicalFields: readonly [RegExp, string, (value: string) => boolean][] =
     (value) => /^\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?$/.test(value),
   ],
   [
+    /^graph\.SoftwareApplication\.fileSize$/,
+    'File size in megabytes',
+    (value) => /^\d+ MB$/.test(value),
+  ],
+  [
     /^graph\.(SoftwareApplication|WebSite)\.date(?:Published|Modified)$/,
     'Schema calendar date or ISO UTC date-time',
     (value) =>

@@ -1,0 +1,33 @@
+/* The Changelog page (`templates/changelog.tsx`). The other blocks are in styles/base.css and feature.css. */
+.changelog-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--spacing-4);
+  text-align: center;
+  color: var(--text-secondary);
+}
+.changelog-list {
+  display: grid;
+  gap: var(--spacing-16);
+}
+.changelog-list article {
+  max-width: var(--size-text-max);
+}
+/* In a column of its own the link needs no space of its own. */
+.changelog-empty .more,
+.changelog-list > p .more {
+  margin-top: 0;
+}
+.changelog-date {
+  margin-top: var(--spacing-2);
+  color: var(--text-secondary);
+  font-size: var(--typography-style-callout-font-size);
+}
+.changelog-points {
+  margin-top: var(--spacing-5);
+  padding-left: var(--spacing-5);
+  list-style: disc;
+}
+.changelog-points li + li {
+  margin-top: var(--spacing-2);
+}

@@ -19,9 +19,10 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 24
-      - name: Check fact review dates and claims past their app release
+      - name: Check fact review dates, claims past their app release and changelog summaries
         continue-on-error: ${{ github.event_name == 'pull_request' }}
         env:
+          # Repository variables cannot start with GITHUB_, hence RELEASE_REPO.
           GITHUB_REPO: ${{ vars.RELEASE_REPO }}
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/launch-gate.mjs --freshness

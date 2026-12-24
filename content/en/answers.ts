@@ -184,6 +184,35 @@ export const home: readonly Answer[] = [
 
 /*
  * ------------------------------------------------------------------
+ * Download page (step 3.2).
+ * ------------------------------------------------------------------
+ */
+export const download: readonly Answer[] = [
+  {
+    id: 'download-account',
+    question: 'Do I need an account?',
+    answer: 'No. Lintel has no account and no subscription.',
+    faq: true,
+    claims: ['no-account', 'free-mit'],
+  },
+  {
+    id: 'download-models',
+    question: 'Are the models in the download?',
+    answer: 'No. Lintel downloads its models separately.',
+    faq: true,
+    claims: ['network-housekeeping'],
+  },
+  {
+    id: 'download-updates',
+    question: 'Does Lintel check for updates?',
+    answer: 'Only if you allow it.',
+    faq: true,
+    claims: ['network-housekeeping'],
+  },
+];
+
+/*
+ * ------------------------------------------------------------------
  * Answers that only the FAQ page shows.
  * ------------------------------------------------------------------
  */

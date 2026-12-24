@@ -690,10 +690,10 @@ export type ReleaseInfo = {
   prerelease: boolean; // as GitHub reports it; no "Beta" label is shown
   notesUrl: string; // the release page on GitHub
 };
-export type ChangelogEntry = { version: string; date: string; beta: boolean; blocks: Block[] };
+export type ChangelogEntry = { version: string; date: string };
 ```
 
-- The changelog comes from the `CHANGELOG.md` asset of that release, which every release carries. A small parser turns headings, lists, bold text, code and `https` links into data that React renders. Anything else is shown as text. The "Unreleased" section is skipped.
+- The changelog comes from the `CHANGELOG.md` asset of that release, which every release carries. Only the versions and their dates are read from it; the "Unreleased" section is skipped. The page writes its own summary of each version (owner decision of 2026-12-23, see [Changelog](#changelog)).
 - A changelog that cannot be read gives the empty state and a warning. It never fails a build, not even with `RELEASE_STRICT`.
 - **The sources disagree on two points.** The branch says pre-releases get no label, following an owner decision of 2026-11-21. The app's updates spec (D17) and v7 show "Beta", and D17 also switches to the newest stable release once one exists. The owner answered Q2 on 2026-12-19: no "Beta" label on the download button and the release line, so the 2026-11-21 decision stands and the Beta chip of v7 is not built (this spec first labelled betas, because v7 was accepted later). The branch's selection rule of 2026-11-21 (the feed may fall back to an older release, the download skips a release without a finished DMG) was replaced by the owner's decision of 2026-12-19: the download and the feed come from the newest published release, which is validated unconditionally, and the build never falls back to an older one (BC §2), so a download is never older than the update feed. Offering the newest stable release instead is not only a display choice: BC §2 protects the rule that the button and the feed come from the same release, so the owner would have to change that rule or let the two differ. See open question Q2: the label is settled; which release to offer once a stable one exists is still open.
 
@@ -882,14 +882,14 @@ It never says that Lintel "asks first" before using a provider. In the app, choo
 3. Requirements: macOS 26, Apple silicon, free space for models (a new fact, measured in step 3.2).
 4. Install in three steps.
 5. What Lintel asks for: microphone, typing into other apps, hearing a call.
-6. How to check the file: `shasum -a 256 Lintel.dmg`.
+6. How to check the file: `shasum -a 256 ~/Downloads/Lintel.dmg`.
 7. Hum, done. FAQ.
 
 **States:** release found; release whose checksum file gives no usable SHA-256 (line hidden outside a strict build); only the snapshot (the button leads to the GitHub releases page, with no version shown).
 
 ### Changelog
 
-Versions newest first, each with a date and a Beta label where it applies. On the Polish page the chrome is Polish and the notes are marked `lang="en"`. **Empty state:** Hum and "Release notes appear here after the next release." Release notes are a record and not marketing copy, so they need no claims; the product name test skips them.
+Versions newest first, each with its date, three to six sentences about what the user notices and a "Full notes" link to the GitHub release (owner decision of 2026-12-23: the app's notes are not shown). The sentences are written per language in `content/{en,pl}/changelog.ts` under the version number, say only what works in that version, carry the claim `changelog-summaries` and never name the app's old name. A release without a summary shows its number, date and link; it never fails a build or a deploy, and the `Review dates` check reports it. **Empty state:** Hum and "Release notes appear here after the next release."
 
 ### Comparison hub
 

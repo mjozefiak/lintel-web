@@ -16,7 +16,8 @@ The first public builds are betas. The owner confirmed on 2026-12-12 that a publ
 - A claim can be `shipped` when its feature is in a published release, betas included, **and** someone has checked it there (`verifiedIn`). A site claim (`subject: 'site'`) cites a test tagged with `[claim-id]` whose result passed in the Playwright JSON report for the same commit, or exact claim-bound content, in `verifiedIn`; an empty or weak test is judged in review. Record the deployed commit and passing CI in the PR.
 - A passing test on the release tag is enough if it covers the whole claim. Claims about real operation with another app, sound, an external service or a model need a recorded manual check on the released build. A static fact that a file directly states can use an exact fragment on the tag with `statedBy: 'file'`. The [claims audit](../launch/claims-audit.md) defines the references for each kind.
 - A pre-release is shown like any release: no "Beta" label in either locale (owner answer to Q2, 2026-12-19). The release version still links to its GitHub notes.
-- The changelog uses the selected download release’s uploaded `CHANGELOG.md` asset. The parser emits headings, lists, bold, code, HTTPS links and plain text. An unreadable changelog yields an empty state and a warning, including in strict mode.
+- The changelog uses the selected download release’s uploaded `CHANGELOG.md` asset. An unreadable changelog yields an empty state and a warning, including in strict mode.
+- Since the owner decision of 2026-12-23 only the versions and their dates are read from it. The page shows its own short summary of each version (`content/{en,pl}/changelog.ts`) and a link to the release on GitHub, not the app’s notes. A release without a summary shows its date and link and never fails a build or a deploy; `launch-gate.mjs --freshness` (`Review dates`) reports it.
 
 ## Consequences
 

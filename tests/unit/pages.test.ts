@@ -229,11 +229,18 @@ describe('navigation', () => {
     expect(inMenu).toEqual(v7 ? expect.arrayContaining(['dictation']) : undefined);
     expect(visibleMenu().map((g) => ({ id: g.id, hub: g.hub, items: items(g.columns) }))).toEqual([
       ...(inMenu ? [{ id: 'product', hub: undefined, items: inMenu }] : []),
-      { id: 'resources', hub: undefined, items: ['security', 'legal'] },
+      {
+        id: 'resources',
+        hub: undefined,
+        items: v7 ? ['security', 'legal', 'about', 'source'] : ['security', 'legal'],
+      },
     ]);
     expect(visibleFooter().map((c) => ({ id: c.id, items: c.items }))).toEqual([
       ...(inFooter ? [{ id: 'prod', items: inFooter }] : []),
-      { id: 'res', items: ['security', 'legal'] },
+      {
+        id: 'res',
+        items: v7 ? ['security', 'legal', 'about', 'source'] : ['security', 'legal'],
+      },
     ]);
     expect(direct).toEqual(['privacy']);
     expect(visibleDirect()).toEqual([]);

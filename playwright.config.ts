@@ -8,7 +8,7 @@ const port = Number(process.env.E2E_PORT ?? 4173);
 // Set by the `csp` job of preview.yml to test a deployed preview; otherwise the tests serve `out/`.
 const deployed = process.env.E2E_BASE_URL;
 const baseURL = deployed || `http://127.0.0.1:${port}`;
-// WebKit and Firefox run a focused subset (layout, header, demos, the sound band, Hum's journey, the logos, 404 and every feature demo); `pnpm test:e2e:engines` turns them on.
+// WebKit and Firefox run a focused subset (layout, header, demos, the sound band, Hum's journey, the logos, 404, About and every feature demo); `pnpm test:e2e:engines` turns them on.
 const engines = process.env.PW_ENGINES === 'all';
 
 /**
@@ -51,7 +51,7 @@ const legacySuite = /(legacy|old-home|demos|field|smoke|a11y|seo|nojs)\.spec\.ts
 const focused =
   design === 'legacy'
     ? legacySuite
-    : /(layout|header|home|band|journey|logos|not-found|demo-[\w-]+)\.spec\.ts/;
+    : /(layout|header|home|band|journey|logos|not-found|about|demo-[\w-]+)\.spec\.ts/;
 
 export default defineConfig({
   testDir: e2eTestDir,

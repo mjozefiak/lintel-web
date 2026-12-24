@@ -1,16 +1,22 @@
 import type { Locale, PageId } from './pages';
+import { about as enAbout } from './en/about';
 import * as enAnswers from './en/answers';
+import { changelog as enChangelog } from './en/changelog';
 import { dictation as enDictation } from './en/dictation';
 import { home as enHome, type HomeCopy } from './en/home';
+import { download as enDownload } from './en/download';
 import { integrations as enIntegrations } from './en/integrations';
 import { launcher as enLauncher } from './en/launcher';
 import { meetingActions as enMeetingActions } from './en/meeting-actions';
 import { meetingNotes as enMeetingNotes } from './en/meeting-notes';
 import { models as enModels } from './en/models';
 import { shared as enShared } from './en/shared';
+import { about as plAbout } from './pl/about';
 import * as plAnswers from './pl/answers';
+import { changelog as plChangelog } from './pl/changelog';
 import { dictation as plDictation } from './pl/dictation';
 import { home as plHome } from './pl/home';
+import { download as plDownload } from './pl/download';
 import { integrations as plIntegrations } from './pl/integrations';
 import { launcher as plLauncher } from './pl/launcher';
 import { meetingActions as plMeetingActions } from './pl/meeting-actions';
@@ -103,6 +109,9 @@ export const pageCopy: Record<Locale, Readonly<Record<string, object>>> = {
     models: enModels,
     integrations: enIntegrations,
     home: enHome,
+    about: enAbout,
+    download: enDownload,
+    changelog: enChangelog,
   },
   pl: {
     shared: plShared,
@@ -110,6 +119,9 @@ export const pageCopy: Record<Locale, Readonly<Record<string, object>>> = {
     models: plModels,
     integrations: plIntegrations,
     home: plHome,
+    about: plAbout,
+    download: plDownload,
+    changelog: plChangelog,
   },
 };
 

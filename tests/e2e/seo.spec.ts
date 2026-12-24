@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { type APIResponse, type Page, expect, test } from '@playwright/test';
 import {
@@ -42,6 +42,18 @@ const read = (path: string) => readFileSync(join(out, path, 'index.html'), 'utf8
 // These read the built export, so one project is enough (the other would repeat them).
 test.describe('built output', () => {
   test.skip(({ isMobile }) => isMobile, 'run once');
+
+  // The old name of the app stands in its release notes, which no page shows. `appcast.xml` is left out: it is
+  // the app's signed feed, copied byte for byte.
+  test('no file names the app by its old name', () => {
+    const files = readdirSync(out, { recursive: true, encoding: 'utf8' }).filter(
+      (file) => file !== 'appcast.xml' && statSync(join(out, file)).isFile(),
+    );
+    expect(files.length).toBeGreaterThan(20);
+    expect(
+      files.filter((file) => /pounce/i.test(file + readFileSync(join(out, file), 'utf8'))),
+    ).toEqual([]);
+  });
 
   test('every page names a self canonical and the same reciprocal hreflang set', () => {
     for (const { url, other, en, pl } of publicUrls) {
@@ -134,10 +146,18 @@ test.describe('built output', () => {
         .flatMap((d) => d['@graph'] ?? [d])
         .map((n: { '@type': string }) => n['@type']);
       if (page === legal.en || page === legal.pl) expect(types).toEqual(['BreadcrumbList']);
-      else if (newPages.some(({ en, pl }) => page === en || page === pl))
+      else if (/\/(about|o-lintelu)\/$/.test(page))
+        expect(types).toEqual(['BreadcrumbList', 'Organization']);
+      else if (newPages.some(({ en, pl }) => page === en || page === pl)) {
+        // The Download page also names the application, when the build has a release from GitHub.
+        const download = newPages.find((row) => row.page === 'download');
+        const rest =
+          page === download?.en || page === download?.pl
+            ? types.filter((type) => type !== 'SoftwareApplication')
+            : types;
         // FAQPage only with a verified answer, which a build without the release data does not have.
-        expect([['BreadcrumbList'], ['BreadcrumbList', 'FAQPage']]).toContainEqual(types);
-      else {
+        expect([['BreadcrumbList'], ['BreadcrumbList', 'FAQPage']]).toContainEqual(rest);
+      } else {
         const home = ['Organization', 'WebSite', 'SoftwareApplication', 'BreadcrumbList'];
         // FAQPage only with a verified answer, which a build without the release data does not have.
         expect([home, [...home.slice(0, 3), 'FAQPage', 'BreadcrumbList']]).toContainEqual(types);
@@ -149,15 +169,17 @@ test.describe('built output', () => {
     const { answerAllowed } = await import('../../lib/jsonld');
     const { answersFor, pageCopy } = await import('../../content/copy');
     const verification = await getClaimEvidence();
+    const faqOf = (locale: 'en' | 'pl', page: string) =>
+      (pageCopy[locale] as Record<string, { faq?: readonly string[] }>)[page]!.faq;
     for (const { page, locale, url } of newPages.flatMap(({ page, en, pl }) => [
       { page, locale: 'en' as const, url: en },
       { page, locale: 'pl' as const, url: pl },
     ])) {
+      // A page without questions (About) has no FAQPage; `about.spec.ts` checks its graph.
+      const ids = faqOf(locale, page);
+      if (!ids) continue;
       const html = read(url);
-      const answers = answersFor(
-        locale,
-        (pageCopy[locale] as Record<string, { faq: readonly string[] }>)[page]!.faq,
-      );
+      const answers = answersFor(locale, ids);
       const shown = [
         ...html.matchAll(/<summary class="row">([^<]+)<svg[\s\S]*?<\/summary><p>([^<]+)<\/p>/g),
       ].map(([, question, answer]) => [question, answer]);

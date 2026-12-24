@@ -29,6 +29,18 @@ describe('the download button and the release line', () => {
     expect(line(null, 'Version 0.1.0-beta.2')).not.toContain('Beta');
   });
 
+  it('may end a line only after a dot, never inside a fact', () => {
+    const html = renderToStaticMarkup(
+      h(ReleaseLine, {
+        version: 'Lintel 1.0',
+        details: ['18 MB', 'macOS 26 · Free'],
+        sha256: null,
+      }),
+    );
+    const facts = [...html.matchAll(/<span class="fact">([^<]*)<\/span>/g)].map((m) => m[1]);
+    expect(facts).toEqual(['Lintel 1.0 ·', '18 MB ·', 'macOS 26 ·', 'Free']);
+  });
+
   it('hides the checksum line when there is no checksum', () => {
     expect(line(null)).not.toContain('SHA-256');
     expect(text(line('ab12'))).toContain('SHA-256 ab12');

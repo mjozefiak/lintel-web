@@ -15,6 +15,7 @@ import { pl, catalogBadges as plBadges } from '../content/pl.ts';
 
 import { verifyEvidence } from '../content/evidence.ts';
 import { appRepo, configuredAppRepo } from './lib/app-repo.mjs';
+import { checkSummaries } from './lib/changelog-summaries.mjs';
 import { loadClaimEvidence } from './lib/claim-evidence.mjs';
 import { publishedNewestFirst, releasePages } from './lib/releases.mjs';
 
@@ -199,7 +200,9 @@ export async function checkFreshness(env = process.env, pagesOf = releasePages) 
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  if (process.argv[2] === '--freshness') await checkFreshness();
-  else if (process.env.SITE_LIVE === '1') await checkLaunch();
+  if (process.argv[2] === '--freshness') {
+    await checkFreshness();
+    if (!(await checkSummaries(process.env))) process.exitCode = 1;
+  } else if (process.env.SITE_LIVE === '1') await checkLaunch();
   else console.log('Launch gate skipped (SITE_LIVE is off).');
 }

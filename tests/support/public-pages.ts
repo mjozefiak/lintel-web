@@ -60,10 +60,31 @@ const table: readonly PublicPage[] = [
     built: true,
   },
   {
+    page: 'download',
+    en: '/en/download/',
+    pl: '/pl/pobierz/',
+    legacy: false,
+    built: true,
+  },
+  {
+    page: 'changelog',
+    en: '/en/changelog/',
+    pl: '/pl/lista-zmian/',
+    legacy: false,
+    built: true,
+  },
+  {
     page: 'legal',
     en: '/en/legal/',
     pl: '/pl/informacje-prawne/',
     legacy: true,
+    built: true,
+  },
+  {
+    page: 'about',
+    en: '/en/about/',
+    pl: '/pl/o-lintelu/',
+    legacy: false,
     built: true,
   },
 ];
