@@ -4,7 +4,7 @@ import { e2eTestDir } from './site-test-paths.mjs';
 /** The single location of the Playwright JSON report read by the launch gate. */
 export const siteEvidenceReport = '.site-evidence/playwright-report.json';
 export const siteEvidenceCommand = 'pnpm test:e2e';
-/** Default projects of playwright.config.ts; ci.yml and deploy.yml both run them. */
+/** Default projects of playwright.config.ts; ci.yml runs them in parts, and in one report once live, as deploy.yml. */
 export const siteEvidenceProjects = ['desktop', 'mobile'];
 
 /** The SHA of the checkout under test: GITHUB_SHA in CI, otherwise HEAD. */
