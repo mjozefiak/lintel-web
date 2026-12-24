@@ -5,7 +5,8 @@ import { SectionHead } from './SectionHead';
 
 /**
  * The end of a page that asks for the download, the same on every page and in the middle of it. Its title
- * and its sentence are those of home (`pages.home.download`). `children` stands first in the section.
+ * and its sentence are those of home (`pages.home.download`); a page that is not about meetings passes
+ * `meeting={false}` for the title without one. `children` stands first in the section.
  */
 export function Closing({
   locale,
@@ -13,6 +14,7 @@ export function Closing({
   eyebrow,
   download,
   release,
+  meeting = true,
   children,
 }: {
   locale: Locale;
@@ -20,6 +22,7 @@ export function Closing({
   eyebrow?: string;
   download: ReactNode;
   release: ReactNode;
+  meeting?: boolean;
   children?: ReactNode;
 }) {
   const copy = homeCopy[locale].download;
@@ -27,7 +30,12 @@ export function Closing({
     <section className="band" id={id} data-section="download" aria-labelledby="h-download">
       {children}
       <div className="wrap closing">
-        <SectionHead id="h-download" eyebrow={eyebrow} title={copy.title} lead={copy.text} />
+        <SectionHead
+          id="h-download"
+          eyebrow={eyebrow}
+          title={meeting ? copy.title : copy.titleOther}
+          lead={copy.text}
+        />
         <div className="actions">{download}</div>
         {release}
       </div>

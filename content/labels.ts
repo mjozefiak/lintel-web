@@ -20,6 +20,7 @@ const labelGroups = [
       'pages.home.compare.rows.vs-wispr-flow',
       'pages.home.compare.rows.vs-raycast',
       'pages.home.download.title',
+      'pages.home.download.titleOther',
     ],
   },
   {

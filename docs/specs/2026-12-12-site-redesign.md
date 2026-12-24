@@ -920,7 +920,7 @@ A thing that could not be confirmed has no cell. The line under the cards and "W
 
 ### Docs
 
-One page of short task sections with a table of contents: install and first start, permissions, record a meeting, dictate, set up a model, connect an app, shortcuts, where data is and how long it stays, updates, troubleshooting. Each section has a stable anchor in both languages. Settings are named exactly as in the app.
+One page of short task sections with a table of contents: install and first start, permissions, record a meeting, dictate, set up a model, connect an app (from the release that can do it; until then the page has no such section), shortcuts, where data is and how long it stays, updates, troubleshooting. Each section has a stable anchor in both languages. Settings are named exactly as in the app.
 
 ### FAQ
 

@@ -45,7 +45,8 @@ export type HomeCopy = {
   questions: { eyebrow: string; title: string };
   /** The links to three comparisons, each with what it compares, above the link to all of them. */
   compare: { title: string; lead: string; rows: Record<HomeComparison, string> };
-  download: { title: string; text: string };
+  /** `titleOther` closes the pages that are not about meetings: Dictation, Launcher, the comparisons. */
+  download: { title: string; titleOther: string; text: string };
   /** Ids of the eight answers in `answers.ts`, in the order of the page. */
   faq: readonly string[];
 };
@@ -140,7 +141,11 @@ export const home: HomeCopy = {
       'vs-raycast': 'Launcher',
     },
   },
-  download: { title: 'Try it in your next meeting', text: 'No account, no sign-up.' },
+  download: {
+    title: 'Try it in your next meeting',
+    titleOther: 'Try it on your Mac',
+    text: 'No account, no sign-up.',
+  },
   faq: [
     'free',
     'mac',

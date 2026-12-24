@@ -91,7 +91,11 @@ export const home: HomeCopy = {
       'vs-raycast': 'Launcher',
     },
   },
-  download: { title: 'Wypróbuj na następnym spotkaniu', text: 'Bez konta i bez rejestracji.' },
+  download: {
+    title: 'Wypróbuj na następnym spotkaniu',
+    titleOther: 'Wypróbuj na swoim Macu',
+    text: 'Bez konta i bez rejestracji.',
+  },
   faq: [
     'free',
     'mac',
