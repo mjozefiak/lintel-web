@@ -5,6 +5,8 @@ import { changelog as enChangelog } from './en/changelog';
 import { dictation as enDictation } from './en/dictation';
 import { home as enHome, type HomeCopy } from './en/home';
 import { download as enDownload } from './en/download';
+import { docs as enDocs } from './en/docs';
+import { faq as enFaq } from './en/faq';
 import { integrations as enIntegrations } from './en/integrations';
 import { launcher as enLauncher } from './en/launcher';
 import { meetingActions as enMeetingActions } from './en/meeting-actions';
@@ -17,6 +19,8 @@ import { changelog as plChangelog } from './pl/changelog';
 import { dictation as plDictation } from './pl/dictation';
 import { home as plHome } from './pl/home';
 import { download as plDownload } from './pl/download';
+import { docs as plDocs } from './pl/docs';
+import { faq as plFaq } from './pl/faq';
 import { integrations as plIntegrations } from './pl/integrations';
 import { launcher as plLauncher } from './pl/launcher';
 import { meetingActions as plMeetingActions } from './pl/meeting-actions';
@@ -112,6 +116,8 @@ export const pageCopy: Record<Locale, Readonly<Record<string, object>>> = {
     about: enAbout,
     download: enDownload,
     changelog: enChangelog,
+    docs: enDocs,
+    faq: enFaq,
   },
   pl: {
     shared: plShared,
@@ -122,6 +128,8 @@ export const pageCopy: Record<Locale, Readonly<Record<string, object>>> = {
     about: plAbout,
     download: plDownload,
     changelog: plChangelog,
+    docs: plDocs,
+    faq: plFaq,
   },
 };
 

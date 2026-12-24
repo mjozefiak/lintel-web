@@ -5,21 +5,26 @@ import { changelog as en } from '@/content/en/changelog';
 import { changelog as pl } from '@/content/pl/changelog';
 import { parseChangelog, type ChangelogEntry } from '@/lib/changelog';
 import { locales, type Locale } from '@/lib/i18n';
+import { fromSnapshot, type ReleaseInfo } from '@/lib/release';
 import { changelogRoute, SHOWN_VERSIONS } from '@/templates/changelog';
 
-const state = vi.hoisted(() => ({ entries: [] as ChangelogEntry[] }));
+const state = vi.hoisted(() => ({
+  entries: [] as ChangelogEntry[],
+  release: undefined as ReleaseInfo | undefined,
+}));
 vi.mock('@/lib/changelog', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/changelog')>()),
   getChangelog: async () => state.entries,
 }));
 vi.mock('@/lib/release', async (importOriginal) => {
   const release = await importOriginal<typeof import('@/lib/release')>();
-  return { ...release, getRelease: async () => release.fromSnapshot() };
+  return { ...release, getRelease: async () => state.release ?? release.fromSnapshot() };
 });
 
 const copy = { en, pl };
 
-async function page(locale: Locale, markdown: string) {
+async function page(locale: Locale, markdown: string, release?: ReleaseInfo) {
+  state.release = release;
   state.entries = parseChangelog(markdown);
   const stream = await renderToReadableStream(createElement(changelogRoute(locale).Page));
   await stream.allReady;
@@ -62,6 +67,19 @@ describe.each(locales)('the Changelog page (%s)', (locale) => {
     expect(content).not.toContain(copy[locale].empty);
     // The version names a beta; there is no label beside it.
     expect(content).not.toMatch(/>Beta</i);
+  });
+
+  it('shows the day GitHub published a new release, not the day in its notes', async () => {
+    const release: ReleaseInfo = {
+      ...fromSnapshot(),
+      source: 'github',
+      version: '9.9.9',
+      publishedAt: '2027-01-05T23:30:00Z',
+    };
+    const content = main(await page(locale, '## [9.9.9] - 2027-01-02\n\n- One.\n', release));
+    expect(content).toContain(
+      `<time dateTime="2027-01-05">${locale === 'en' ? '5 January 2027' : '5 stycznia 2027'}</time>`,
+    );
   });
 
   it('links each version to the full notes of its release, named by the version', async () => {

@@ -133,7 +133,7 @@ export const models: readonly Answer[] = [
     id: 'models-cloud',
     question: 'Is my meeting audio uploaded anywhere?',
     answer:
-      'Not by default. A cloud model, if you choose one, gets the transcript with names, never the audio.',
+      'No. A cloud model, if you choose one, gets the transcript with names, never the audio.',
     faq: true,
     claims: ['local-first', 'cloud-models'],
   },
@@ -216,4 +216,47 @@ export const download: readonly Answer[] = [
  * Answers that only the FAQ page shows.
  * ------------------------------------------------------------------
  */
-export const faqOnly: readonly Answer[] = [];
+export const faqOnly: readonly Answer[] = [
+  {
+    id: 'faq-macos',
+    question: 'Which macOS version do I need?',
+    answer: 'macOS 26 or later.',
+    faq: true,
+    claims: ['requirements-system'],
+  },
+  {
+    id: 'faq-platforms',
+    question: 'Does Lintel run on Intel Macs, Windows or iPhone?',
+    answer: 'No. Intel Macs, Windows and iPhone are not supported.',
+    faq: true,
+    claims: ['requirements', 'requirements-processor'],
+  },
+  {
+    id: 'faq-consent',
+    question: 'Should I tell people that I’m recording?',
+    answer: 'Yes. Tell them. Lintel reminds you.',
+    faq: true,
+    claims: ['consent-reminder'],
+  },
+  {
+    id: 'faq-length',
+    question: 'How long can a recording be?',
+    answer: 'Up to 3 hours. Then it stops by itself.',
+    faq: true,
+    claims: ['record'],
+  },
+  {
+    id: 'faq-audio',
+    question: 'Is the meeting audio kept?',
+    answer: 'Not by default. It is deleted after transcription.',
+    faq: true,
+    claims: ['record-audio-deleted'],
+  },
+  {
+    id: 'faq-retention',
+    question: 'How long are meetings kept?',
+    answer: '90 days by default. You can change it in Settings.',
+    faq: true,
+    claims: ['notes-retention'],
+  },
+];

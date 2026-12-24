@@ -23,7 +23,12 @@ export type Fact = {
 export const facts = [
   {
     id: 'meeting-length',
-    keys: ['stats.0.label', 'stats.0.caption'],
+    keys: [
+      'stats.0.label',
+      'stats.0.caption',
+      'pages.docs.sections.record.notes.1.text',
+      'answers.faqOnly.3',
+    ],
     value: '3',
     unit: 'h',
     source:
@@ -40,7 +45,13 @@ export const facts = [
   },
   {
     id: 'retention-days',
-    keys: ['stats.2.label', 'stats.2.unit', 'demos.ui.keptValue'],
+    keys: [
+      'stats.2.label',
+      'stats.2.unit',
+      'demos.ui.keptValue',
+      'pages.docs.sections.data.rows.2.text',
+      'answers.faqOnly.5',
+    ],
     value: '90',
     source: 'app repo .ai/specs/2026-11-03-meeting-notes.md, Q12 (default retention 90 days)',
     measuredOn: '2026-11-03',
@@ -90,6 +101,54 @@ export const facts = [
       'app v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701), Sources/LintelSpeech/ModelCatalog.swift (parakeetUltra with sileroVAD 633,226,389 B and diarizationCommunity1 21,599,417 B), Sources/LintelSpeech/LLMModelCatalog.swift (qwen3Small, the default notes model, 2,497,281,120 B), Sources/LintelSpeech/ModelManager.swift (spaceCheck: the missing bytes plus 10%)',
     measuredOn: '2026-12-23',
     note: 'The default models for English and Polish: 3,152,106,926 B, with the 10% margin 3.47 GB (decimal, as macOS counts). Whisper (other languages, 0.65 GB) and the larger notes model (18.6 GB, Macs with 32 GB or more) are optional downloads on top.',
+  },
+  {
+    id: 'kept-audio-days',
+    keys: ['pages.docs.sections.data.rows.0.text'],
+    value: '30',
+    source:
+      'app v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701), Sources/MeetingsPlugin/MeetingsSettings.swift:49 (defaultKeptAudioDays)',
+    measuredOn: '2026-12-23',
+  },
+  {
+    id: 'orphan-audio-days',
+    keys: ['pages.docs.sections.data.rows.1.text'],
+    value: '7',
+    source:
+      'app v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701), Sources/MeetingsPlugin/MeetingsSettings.swift:48 (defaultOrphanAudioDays)',
+    measuredOn: '2026-12-23',
+  },
+  {
+    id: 'dictation-history-days',
+    keys: ['pages.docs.sections.data.rows.3.text'],
+    value: '30',
+    source:
+      'app v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701), Sources/DictationPlugin/DictationSettings.swift:31 (defaultRetentionDays)',
+    measuredOn: '2026-12-23',
+  },
+  {
+    id: 'dictation-history-entries',
+    keys: ['pages.docs.sections.data.rows.3.text'],
+    value: '500',
+    source:
+      'app v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701), Sources/DictationPlugin/DictationSettings.swift:32 (defaultMaximumEntries)',
+    measuredOn: '2026-12-23',
+  },
+  {
+    id: 'clipboard-history-days',
+    keys: ['pages.docs.sections.data.rows.4.text'],
+    value: '30',
+    source:
+      'app v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701), Sources/ClipboardPlugin/ClipboardSettings.swift:12-13 and Sources/ClipboardPlugin/ClipboardViews.swift:351',
+    measuredOn: '2026-12-23',
+  },
+  {
+    id: 'clipboard-history-entries',
+    keys: ['pages.docs.sections.data.rows.4.text'],
+    value: '1000',
+    source:
+      'app v0.1.0-beta.2 (15c7768d83024f792179bff2bf979344a12c7701), Sources/ClipboardPlugin/ClipboardSettings.swift:14-15 and Sources/ClipboardPlugin/ClipboardViews.swift:351',
+    measuredOn: '2026-12-23',
   },
   {
     id: 'local-follow-up-memory',

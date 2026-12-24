@@ -134,6 +134,8 @@ const PAGES = {
     about: () => import('@/app/en/about/page'),
     download: () => import('@/app/en/download/page'),
     changelog: () => import('@/app/en/changelog/page'),
+    docs: () => import('@/app/en/docs/page'),
+    faq: () => import('@/app/en/faq/page'),
   },
   pl: {
     home: () => import('@/templates/home').then((m) => m.homeRoute('pl')),
@@ -146,6 +148,8 @@ const PAGES = {
     about: () => import('@/app/pl/o-lintelu/page'),
     download: () => import('@/app/pl/pobierz/page'),
     changelog: () => import('@/app/pl/lista-zmian/page'),
+    docs: () => import('@/app/pl/dokumentacja/page'),
+    faq: () => import('@/app/pl/pytania/page'),
   },
 };
 

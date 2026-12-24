@@ -248,14 +248,14 @@ const registry = [
     template: 'docs',
     path: { en: 'docs', pl: 'dokumentacja' },
     label: { en: 'Docs', pl: 'Dokumentacja' },
-    published: false,
+    published: true,
   },
   {
     id: 'faq',
     template: 'faq',
     path: { en: 'faq', pl: 'pytania' },
     label: { en: 'FAQ', pl: 'Pytania i odpowiedzi' },
-    published: false,
+    published: true,
   },
   {
     id: 'privacy',
