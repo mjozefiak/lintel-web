@@ -824,7 +824,7 @@ export const productClaims: readonly Claim[] = [
   {
     id: 'local-follow-up-memory',
     notInRelease: CHECKED_RELEASE,
-    keys: ['pages.models.followUps', 'pages.meeting-actions.leaves.2'],
+    keys: ['pages.models.followUps', 'pages.meeting-actions.leaves.2', 'pages.home.how.steps.2'],
     source:
       'docs/redesign/STAGES-PROPOSAL.md, owner decisions of 2026-12-18 (Model na Macu); the number is the fact `local-follow-up-memory`',
     status: 'unreleased',

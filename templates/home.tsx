@@ -37,6 +37,7 @@ import {
 } from '@/components/ui/icons';
 import { answersFor, compareCopy, featureCopy, homeCopy, sharedCopy } from '@/content/copy';
 import type { HomeComparison, HowChip } from '@/content/en/home';
+import { getFact } from '@/content/facts';
 import { compareLabel, shellText } from '@/content/nav';
 import { pageById, type PageId } from '@/content/pages';
 import { getMessages, type Locale } from '@/lib/i18n';
@@ -141,6 +142,7 @@ async function HomePage({ locale }: { locale: Locale }) {
       ? [{ title: compareCopy[locale].all, href: pathFor(locale, 'vs') }]
       : []),
   ];
+  const memory = getFact('local-follow-up-memory');
   const steps = copy.how.steps.map((step, index) => {
     const chips = STEP_CHIPS[index] ?? [];
     const claims = pendingKey(
@@ -149,6 +151,7 @@ async function HomePage({ locale }: { locale: Locale }) {
     );
     return {
       ...step,
+      text: step.text.replace('{memory}', `${memory.value} ${memory.unit}`),
       extra: (
         <>
           <Soon locale={locale} claims={claims} />

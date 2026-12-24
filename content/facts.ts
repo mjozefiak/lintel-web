@@ -152,7 +152,7 @@ export const facts = [
   },
   {
     id: 'local-follow-up-memory',
-    keys: ['pages.models.followUps'],
+    keys: ['pages.models.followUps', 'pages.home.how.steps.2'],
     value: '48',
     unit: 'GB',
     source: 'docs/redesign/STAGES-PROPOSAL.md, owner decisions of 2026-12-18 (Model na Macu)',

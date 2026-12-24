@@ -73,7 +73,7 @@ export const home: HomeCopy = {
       },
       {
         title: 'It prepares the follow-ups',
-        text: 'The email, the invite and the ticket, as ready cards.',
+        text: 'The email, the invite and the ticket, as ready cards. Doing this locally needs {memory} of memory.',
       },
       {
         title: 'You approve',

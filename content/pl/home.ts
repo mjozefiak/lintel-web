@@ -23,7 +23,7 @@ export const home: HomeCopy = {
       },
       {
         title: 'Przygotowuje dalsze kroki',
-        text: 'Mail, zaproszenie i zgłoszenie jako gotowe karty.',
+        text: 'Mail, zaproszenie i zgłoszenie jako gotowe karty. Lokalnie wymaga to {memory} pamięci.',
       },
       {
         title: 'Ty zatwierdzasz',
