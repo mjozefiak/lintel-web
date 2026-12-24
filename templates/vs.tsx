@@ -88,9 +88,13 @@ async function VsPage({ locale, page }: { locale: Locale; page: PageId }) {
   // Throws, so the build fails, without the cards, and without a row where the other app is stronger.
   if (!highlights.length)
     throw new Error(`content/compare-matrix.ts has no cards for ${competitor}`);
-  // Every group with a row where the other app has what Lintel lacks: what the line under the cards names.
+  // Every group with a row where the other app has what Lintel lacks, or only has soon: what the line under
+  // the cards leads to.
   const behind = groups.filter(({ rows }) =>
-    rows.some(({ lintel, other }) => lintel.mark === 'no' && other.mark === 'yes'),
+    rows.some(
+      ({ lintel, other }) =>
+        (lintel.mark === 'no' || lintel.mark === 'soon') && other.mark === 'yes',
+    ),
   );
   if (!behind.length)
     throw new Error(`content/compare-matrix.ts has no row where ${name} has what Lintel lacks`);

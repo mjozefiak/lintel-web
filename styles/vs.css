@@ -203,6 +203,13 @@
   /* It takes no width of its own, so it pushes nothing off the middle. */
   width: 0;
 }
+/* A long name, or two numbers, leave no room beside the name: they take a line at the foot of the half. */
+.vs-card li:is([data-long], :has(.fact-ref ~ .fact-ref)) > .vs-refs {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  justify-self: center;
+  width: auto;
+}
 .vs-name {
   display: flex;
   align-items: center;
@@ -287,6 +294,14 @@
   .vs-card li:is([data-mark='yes'], [data-mark='no']) > .vs-refs {
     width: auto;
     margin-inline-start: calc(-1 * var(--spacing-1));
+  }
+  .vs-card
+    li:is([data-mark='yes'], [data-mark='no']):is([data-long], :has(.fact-ref ~ .fact-ref))
+    > .vs-refs {
+    grid-column: 2 / -1;
+    grid-row: auto;
+    justify-self: start;
+    margin-inline-start: 0;
   }
   .vs-cards .vs-word,
   .vs-cards .soon {
@@ -472,6 +487,10 @@
 .vs-answer .vs-note > .fact-ref:last-child {
   margin-inline-end: calc(-1 * var(--spacing-4));
 }
+/* Two numbers may part onto two lines, so each takes its full height there. */
+.vs-answer .vs-note:has(> .fact-ref ~ .fact-ref) > .fact-ref {
+  margin-block: 0;
+}
 
 .vs-checked {
   margin-top: var(--spacing-8);
@@ -528,6 +547,13 @@
     font-size: var(--typography-mock-secondary-font-size);
   }
 }
+/* A long name of an app stays whole in the head of its column. */
+@media (max-width: 411px) {
+  .vs-table thead .vs-app {
+    font-size: var(--typography-mock-secondary-font-size);
+    letter-spacing: 0;
+  }
+}
 /* The narrowest phones give the answers more of the width, so their words stay whole. */
 @media (max-width: 359px) {
   .vs-table {
@@ -543,7 +569,6 @@
   .vs-table td {
     padding-inline: var(--spacing-0-5);
   }
-  .vs-app,
   .vs-table .vs-word,
   .vs-table .soon {
     font-size: var(--typography-mock-secondary-font-size);

@@ -275,7 +275,9 @@ function fullTests(locale: Locale, id: PageId) {
       await expect(line).toContainText(copy.strongerLead);
       // A link to every group with such a row, so nothing the line names is out of reach.
       const behind = groups.filter(({ rows }) =>
-        rows.some(({ lintel, other }) => lintel.mark === 'no' && other.mark === 'yes'),
+        rows.some(
+          ({ lintel, other }) => ['no', 'soon'].includes(lintel.mark) && other.mark === 'yes',
+        ),
       );
       await expect(line.getByRole('link')).toHaveText(behind.map(({ title }) => title[locale]));
       for (const [i, { id }] of behind.entries())
@@ -476,6 +478,40 @@ function fullTests(locale: Locale, id: PageId) {
   });
 }
 
+/**
+ * Where the numbers of the sources are wrong: on the name of the app, past the half of a card that names it,
+ * or on one another.
+ */
+const misplacedNumbers = (page: Page) =>
+  page.evaluate(() => {
+    const textBox = (node: Node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      return range.getBoundingClientRect();
+    };
+    const overlap = (a: DOMRect, b: DOMRect) =>
+      Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 &&
+      Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+    const wrong: string[] = [];
+    for (const half of document.querySelectorAll('.vs-card li[data-who="other"]')) {
+      const name = textBox(half.querySelector('.vs-name')!);
+      const edge = half.getBoundingClientRect();
+      const row = half.closest('.vs-card')!.getAttribute('data-row');
+      for (const ref of half.querySelectorAll('a.fact-ref')) {
+        if (overlap(name, textBox(ref))) wrong.push(`${row}: on the name`);
+        const box = ref.getBoundingClientRect();
+        if (box.left < edge.left - 0.5 || box.right > edge.right + 0.5)
+          wrong.push(`${row}: past its half`);
+      }
+    }
+    const refs = [...document.querySelectorAll('main a.fact-ref')];
+    for (const [i, ref] of refs.entries())
+      for (const other of refs.slice(i + 1))
+        if (overlap(ref.getBoundingClientRect(), other.getBoundingClientRect()))
+          wrong.push(`${ref.textContent} on ${other.textContent}`);
+    return wrong;
+  });
+
 /** For the pages that only bring their own words and data to the template. */
 function shortTests(locale: Locale, id: PageId) {
   const { path, copy, them, forms, highlights, tableRows, allRows } = partsOf(locale, id);
@@ -515,8 +551,14 @@ function shortTests(locale: Locale, id: PageId) {
     test('shows the cards in the first screen and fits every width', async ({ page }) => {
       for (const { width, height, first } of [
         { width: 320, height: 844, first: false },
+        { width: 360, height: 844, first: false },
+        { width: 375, height: 844, first: false },
         { width: 390, height: 844, first: true },
+        { width: 393, height: 844, first: false },
+        { width: 412, height: 844, first: false },
         { width: 768, height: 900, first: false },
+        { width: 1120, height: 900, first: false },
+        { width: 1280, height: 900, first: false },
         { width: 1440, height: 900, first: true },
       ]) {
         await page.setViewportSize({ width, height });
@@ -524,9 +566,10 @@ function shortTests(locale: Locale, id: PageId) {
         expect(await overflowsSideways(page), `${width}px`).toBe(0);
         expect(await clipped(page), `${width}px`).toEqual([]);
         expect(
-          await brokenWords(page, '.vs-word, .vs-card :is(h3, .vs-name, .vs-note)'),
+          await brokenWords(page, '.vs-app, .vs-word, .vs-card :is(h3, .vs-name, .vs-note)'),
           `${width}px`,
         ).toEqual([]);
+        expect(await misplacedNumbers(page), `${width}px`).toEqual([]);
         if (first) await expectCardsAtOnce(page, id);
       }
     });

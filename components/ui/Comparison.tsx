@@ -62,6 +62,9 @@ function Refs({
     .map((number) => <SourceRef key={number} number={number} label={label} />);
 }
 
+/** A name of more letters than this leaves no room in half a card for a source number beside it. */
+const longName = 7;
+
 /** The biggest differences, one card each, both answers side by side. */
 export function CompareCards({
   rows,
@@ -82,7 +85,12 @@ export function CompareCards({
               { who: 'lintel', name: us, side: lintel, claim: lintel.claim, sources: undefined },
               { who: 'other', name: them, side: other, claim: undefined, sources: other.sources },
             ].map(({ who, name, side, claim, sources }) => (
-              <li key={who} data-who={who} data-mark={side.mark}>
+              <li
+                key={who}
+                data-who={who}
+                data-mark={side.mark}
+                data-long={sources && name.length > longName ? '' : undefined}
+              >
                 {/* The spaces keep the words apart where the page is read as text. */}
                 <span className="vs-name">{name}</span>{' '}
                 <Sign locale={locale} side={side} claim={claim} />{' '}
@@ -159,8 +167,9 @@ export function CompareTable({
               <tr key={id} data-row={id}>
                 <th scope="row">{label[locale]}</th>
                 <td data-who="lintel" data-mark={lintel.mark}>
+                  {/* The spaces keep the words apart where the page is read as text. */}
                   <span className="vs-answer">
-                    <Sign locale={locale} side={lintel} claim={lintel.claim} />
+                    <Sign locale={locale} side={lintel} claim={lintel.claim} />{' '}
                     {lintel.note ? <span className="vs-note">{lintel.note[locale]}</span> : null}
                   </span>
                 </td>
@@ -174,7 +183,7 @@ export function CompareTable({
                           <Refs sources={other.sources} numberOf={numberOf} label={sourceLabel} />
                         </span>
                       )}
-                    </span>
+                    </span>{' '}
                     {other.note ? (
                       <span className="vs-note">
                         {other.note[locale]}
