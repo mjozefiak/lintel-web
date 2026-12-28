@@ -103,7 +103,7 @@ export const privacy = {
       [
         'Meeting transcript, speaker names and timestamps',
         'Anthropic, through your Claude Code installation and account',
-        'When Claude writes notes for the first time or again, including when Lintel retries by itself or when you change the speakers or your own name while the notes are being written',
+        'When Claude writes notes for the first time or again, including when Lintel retries by itself or when you change the Claude model, the speakers or your own name while the notes are being written',
         'You choose Claude in Meetings settings',
         'Switch back to **Local**',
       ],

@@ -905,7 +905,7 @@ export const productClaims: readonly Claim[] = [
     id: 'privacy-dictation-provider',
     keys: ['pages.privacy.leave.rows.3'],
     source:
-      'privacy page, row 4 of "What can leave your Mac, and when"; app repo DictationPlugin/DictationSession.swift:445-455, ProviderFormatter.swift:64-78',
+      'privacy page, row 4 of "What can leave your Mac, and when"; app repo DictationPlugin/DictationSession.swift:503-527, ProviderFormatter.swift:64-78',
     status: 'unreleased',
     note: 'Prior record (v0.1.0-beta.2): Tests/DictationPluginTests/ProviderSourceSettingsTests.swift and CleanupLevelTests.swift on the tag; ProviderSessionContextTests (lintel#504) and ProviderOffPrivacyTests (lintel#505) run on a worktree of the tag, but they are in no release. Missing: a run of these tests from a release that has them, and manual check 14 (a real Claude run).',
   },

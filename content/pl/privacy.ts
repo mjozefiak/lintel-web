@@ -106,7 +106,7 @@ export const privacy = {
       [
         'Transkrypt spotkania, imiona rozmówców i znaczniki czasu',
         'Do Anthropic, przez Claude Code na Twoim Macu i Twoje konto',
-        'Gdy Claude pisze notatki pierwszy raz lub od nowa, także gdy Lintel sam ponawia próbę albo gdy w tym czasie zmienisz mówców lub swoje imię',
+        'Gdy Claude pisze notatki pierwszy raz lub od nowa, także gdy Lintel sam ponawia próbę albo gdy w tym czasie zmienisz model Claude, mówców lub swoje imię',
         'Ty, wybierając Claude w ustawieniach Spotkań',
         'Wróć do opcji **Lokalnie**',
       ],
