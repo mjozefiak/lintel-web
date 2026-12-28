@@ -272,6 +272,7 @@ a.btn[data-download='page'] {
 .more {
   display: inline-flex;
   align-items: center;
+  min-height: 24px;
   gap: calc(var(--spacing-1) + var(--spacing-0-5));
   margin-top: var(--spacing-4);
   font-size: var(--typography-style-callout-font-size);
