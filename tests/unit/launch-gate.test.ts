@@ -411,7 +411,8 @@ describe('launch gate', () => {
   });
 
   it('lists missing release evidence and remaining pages, and the legal pages have no empty field', () => {
-    const issues = launchIssues();
+    // No date, whatever the day in content/privacy.ts: the policy may be published by now.
+    const issues = launchIssues({ privacyDate: '' });
     expect(issues).toContain('Claim hero-notes: unreleased');
     expect(issues).toContain('Claim record: unreleased');
     expect(issues).toContain('Claim record-audio-deleted: unreleased');
