@@ -1,0 +1,207 @@
+/* The privacy policy in the v7 look (`templates/privacy.tsx`): the sections and headings of the legal page
+   (styles/legal.css), with cards and a table. The blocks are in styles/base.css. */
+.policy {
+  overflow-wrap: break-word;
+}
+.policy-top {
+  padding-top: var(--spacing-16);
+}
+.policy-answer {
+  max-width: var(--size-text-max);
+  margin-top: var(--spacing-8);
+}
+.policy-facts {
+  margin-top: var(--spacing-8);
+  color: var(--text-secondary);
+  font-size: var(--typography-style-callout-font-size);
+  line-height: var(--typography-style-callout-line-height);
+}
+.policy-facts > li + li {
+  margin-top: var(--spacing-1);
+}
+
+/* The sections under the top, spaced as on the legal page. */
+.policy-doc > section + section {
+  margin-top: var(--spacing-12);
+}
+.policy-doc > section > .section-head + * {
+  margin-top: var(--spacing-3);
+}
+.policy-doc h2 {
+  font-size: var(--typography-style-title3-font-size);
+  font-weight: var(--typography-style-title3-font-weight);
+  line-height: var(--typography-style-title3-line-height);
+  letter-spacing: var(--typography-style-title3-letter-spacing);
+}
+/* One level under a section: the size of the text, set apart by its weight. */
+.policy-doc h3 {
+  font-size: var(--typography-style-body-font-size);
+  font-weight: var(--typography-font-weight-semibold);
+  line-height: var(--typography-style-body-line-height);
+  letter-spacing: normal;
+}
+.policy-doc > section > .policy-text {
+  max-width: var(--size-text-max);
+}
+
+/* Paragraphs and lists of the text. */
+.policy-text > * + * {
+  margin-top: var(--spacing-3);
+}
+.policy-text > * + h3 {
+  margin-top: var(--spacing-8);
+}
+.policy-text ul {
+  padding-left: var(--spacing-5);
+  list-style: disc;
+}
+.policy-text li + li {
+  margin-top: var(--spacing-2);
+}
+.policy-text :is(p, li) {
+  color: var(--text-secondary);
+}
+.policy-text strong {
+  color: var(--text-primary);
+  font-weight: var(--typography-font-weight-semibold);
+}
+.policy code,
+.policy .ph {
+  padding: var(--spacing-0-5) var(--spacing-1);
+  border: var(--border-hairline);
+  border-radius: var(--radius-sm);
+  font-family: var(--typography-font-family-mono);
+  font-size: var(--typography-style-mono-font-size);
+  overflow-wrap: anywhere;
+}
+/* A field that the publisher has not filled in yet. */
+.policy .ph {
+  background: var(--fill-default);
+  color: var(--accent-text);
+}
+
+.policy-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--spacing-5);
+}
+.policy-table-box + .policy-cards {
+  margin-top: var(--spacing-5);
+}
+/* An odd card at the end takes the whole row. */
+.policy-cards > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.policy-card {
+  padding: var(--spacing-5) var(--spacing-6);
+  border: var(--border-hairline);
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+}
+
+/* "What can leave your Mac": one card for each row, and a table from 1080px. */
+.policy-table,
+.policy-table tbody,
+.policy-table tr,
+.policy-table td {
+  display: block;
+}
+.policy-table {
+  width: 100%;
+  font-size: var(--typography-style-callout-font-size);
+  line-height: var(--typography-style-callout-line-height);
+}
+.policy-table thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.policy-table tr {
+  padding: var(--spacing-1) var(--spacing-5);
+  border: var(--border-hairline);
+  border-radius: var(--radius-xl);
+  background: var(--surface-card);
+}
+.policy-table tr + tr {
+  margin-top: var(--spacing-3);
+}
+.policy-table td {
+  padding: var(--spacing-3) 0;
+}
+.policy-table td + td {
+  border-top: var(--border-hairline);
+}
+.policy-table td::before {
+  content: attr(data-label);
+  display: block;
+  margin-bottom: var(--spacing-1);
+  color: var(--text-secondary);
+  font-size: var(--typography-style-label-font-size);
+  font-weight: var(--typography-font-weight-semibold);
+}
+.policy-table td:first-child {
+  font-weight: var(--typography-font-weight-semibold);
+}
+
+@media (min-width: 1080px) {
+  .policy-table-box {
+    border: var(--border-hairline);
+    border-radius: var(--radius-xl);
+    background: var(--surface-card);
+  }
+  .policy-table {
+    display: table;
+    border-spacing: 0;
+  }
+  .policy-table thead {
+    display: table-header-group;
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+  .policy-table tbody {
+    display: table-row-group;
+  }
+  .policy-table tr {
+    display: table-row;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .policy-table th,
+  .policy-table td {
+    display: table-cell;
+    padding: var(--spacing-3) var(--spacing-4);
+    text-align: left;
+    vertical-align: top;
+  }
+  .policy-table th {
+    color: var(--text-secondary);
+    font-size: var(--typography-style-label-font-size);
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  .policy-table tbody td {
+    border-top: var(--border-hairline);
+  }
+  .policy-table td::before {
+    content: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .policy-top {
+    padding-top: var(--spacing-12);
+  }
+  .policy-doc > section + section {
+    margin-top: var(--spacing-8);
+  }
+  .policy-card {
+    padding: var(--spacing-4) var(--spacing-5);
+  }
+}

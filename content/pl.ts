@@ -63,7 +63,7 @@ export const pl = {
     {
       fact: 'retention-days',
       label: 'tyle domyślnie',
-      caption: 'Sam wybierasz, jak długo. Edytowane notatki nigdy się nie kasują.',
+      caption: 'Sam wybierasz, jak długo. Edytowane notatki zostają, dopóki ich nie usuniesz.',
       unit: 'dni',
     },
     {
@@ -215,7 +215,7 @@ export const pl = {
       {
         question: 'Czy dźwięk ze spotkań gdzieś trafia?',
         answer:
-          'Domyślnie nie. Model w chmurze, jeśli go wybierzesz, dostanie transkrypt z imionami, nigdy dźwięk.',
+          'Nie. Model w chmurze, jeśli go wybierzesz, dostanie transkrypt z imionami, nigdy dźwięk.',
       },
       {
         question: 'Czy mogę edytować notatki, które pisze Lintel?',
@@ -265,7 +265,7 @@ export const pl = {
   },
   legal: {
     title: 'Informacje prawne',
-    description: 'Wydawca, prywatność tej strony i licencja Lintel.',
+    description: 'Wydawca, prywatność tej strony i licencja Lintela.',
     eyebrow: 'prawne',
     intro: 'Kto wydaje tę stronę, co ona zapisuje i na jakiej licencji jest Lintel.',
     sections: [
@@ -287,7 +287,7 @@ export const pl = {
       },
       {
         heading: 'Aplikacja i Twoje dane',
-        text: 'Lintel działa na Twoim Macu. Nagrania, transkrypty i notatki, które tworzy, zostają na Twoim Macu. Model w chmurze, jeśli go wybierzesz, dostanie tekst, nigdy dźwięk. Co aplikacja zapisuje i gdzie, opisuje sekcja o prywatności na stronie głównej oraz repozytorium projektu.',
+        text: 'Lintel działa na Twoim Macu. Nagrania, transkrypty i notatki, które tworzy, domyślnie zostają na Twoim Macu. Model w chmurze, jeśli go wybierzesz, dostanie tekst, także transkrypt, nigdy dźwięk. Co aplikacja zapisuje i gdzie, opisuje polityka prywatności.',
       },
       {
         heading: 'Licencja i gwarancja',
@@ -295,11 +295,11 @@ export const pl = {
       },
       {
         heading: 'Kontakt',
-        text: 'Pytania o prywatność lub tę informację: załóż zgłoszenie w repozytorium projektu na GitHubie. Zgłoszenia są publiczne, więc nie podawaj w nich prywatnych danych.',
+        text: 'W sprawach prywatności napisz: contact@lintelapp.com. Inne pytania o tę informację: załóż zgłoszenie w repozytorium projektu na GitHubie. Zgłoszenia są publiczne, więc nie podawaj w nich prywatnych danych.',
       },
     ],
     notices: 'Licencje komponentów',
-    back: 'Wróć do Lintel',
+    back: 'Wróć do Lintela',
   },
   notFound: {
     title: 'Nie znaleziono strony',

@@ -27,6 +27,9 @@ const out = join(process.cwd(), 'out');
 const v7 = process.env.NEXT_PUBLIC_SITE_DESIGN === 'v7';
 const published = publicPages(v7);
 const legal = published.find(({ page }) => page === 'legal')!;
+const privacy = published.find(({ page }) => page === 'privacy')!;
+/** The two pages about rules, whose structured data is breadcrumbs only. */
+const policies = [legal.en, legal.pl, privacy.en, privacy.pl];
 /** The pages that only v7 has: they end in questions (JSON-LD: breadcrumbs and FAQ). */
 const newPages = v7 ? v7Pages : [];
 const comparisonUrls = registry
@@ -87,10 +90,11 @@ test.describe('built output', () => {
       const otherLocale = locale === 'en' ? 'pl' : 'en';
       const language = [...html.matchAll(/<a\b[^>]*\bhrefLang="([^"]+)"[^>]*>/g)];
       // An old page has one; a v7 page has one in the bar, in the phone menu and in the footer.
-      // Home and the legal page are in both looks, and a v7 build has the new ones (steps 2.7 and 3.8).
+      // Home, the legal page and the privacy policy are in both looks, and a v7 build has the new ones
+      // (steps 2.7, 3.8 and 3.1).
       const isNew =
         newPages.some((page) => page[locale] === url) ||
-        (v7 && (url === `/${locale}/` || url === legal[locale]));
+        (v7 && [`/${locale}/`, legal[locale], privacy[locale]].includes(url));
       expect(language, url).toHaveLength(isNew ? 3 : 1);
       for (const [link, lang] of language) {
         expect(lang, url).toBe(otherLocale);
@@ -160,7 +164,7 @@ test.describe('built output', () => {
       const types = parsed
         .flatMap((d) => d['@graph'] ?? [d])
         .map((n: { '@type': string }) => n['@type']);
-      if (page === legal.en || page === legal.pl) expect(types).toEqual(['BreadcrumbList']);
+      if (policies.includes(page)) expect(types).toEqual(['BreadcrumbList']);
       else if (/\/(about|o-lintelu)\/$/.test(page))
         expect(types).toEqual(['BreadcrumbList', 'Organization']);
       else if (newPages.some(({ en, pl }) => page === en || page === pl)) {
@@ -278,10 +282,11 @@ test.describe('built output', () => {
   });
 
   test("links no other template's stylesheet", () => {
-    // The stylesheets of home and the legal page, each with a rule that only it has.
+    // The stylesheets of home, the legal page and the privacy policy, each with a rule that only it has.
     const marker = {
       home: v7 ? '.home-stage' : '.nw .lights',
       legal: v7 ? '.legal-doc' : '.legal .lead',
+      privacy: v7 ? '.policy-table' : '.privacy .tbl',
     };
     const css = (page: string) =>
       [...read(page).matchAll(/href="(\/_next\/static\/[^"]+\.css)"/g)]
@@ -293,6 +298,11 @@ test.describe('built output', () => {
       // the demos
       expect(css(legal[locale])).toContain(marker.legal);
       expect(css(legal[locale])).not.toContain(marker.home);
+      expect(css(legal[locale])).not.toContain(marker.privacy);
+      // the privacy policy has its table: on top of the old rules today, on the v7 base in a v7 build
+      expect(css(privacy[locale])).toContain(marker.privacy);
+      expect(css(privacy[locale])).not.toContain(marker.home);
+      if (v7) expect(css(privacy[locale])).not.toContain(marker.legal);
     }
   });
 
@@ -787,9 +797,6 @@ test(
       '/en/informacje-prawne/',
       '/en/vs/dyktowanie-macos/',
       '/pl/porownania/apple-dictation/',
-      '/en/privacy/',
-      '/en/privacy/index.html',
-      '/pl/prywatnosc/',
     ])
       expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(404);
   },

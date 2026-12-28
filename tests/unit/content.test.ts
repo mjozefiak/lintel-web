@@ -186,10 +186,10 @@ describe('copy about models and privacy', () => {
 
   it('answers the audio and model-choice FAQ in one or two short sentences', () => {
     expect(en.faq.items[0]?.answer).toBe(
-      'Not by default. A cloud model, if you choose one, gets the transcript with names, never the audio.',
+      'No. A cloud model, if you choose one, gets the transcript with names, never the audio.',
     );
     expect(pl.faq.items[0]?.answer).toBe(
-      'Domyślnie nie. Model w chmurze, jeśli go wybierzesz, dostanie transkrypt z imionami, nigdy dźwięk.',
+      'Nie. Model w chmurze, jeśli go wybierzesz, dostanie transkrypt z imionami, nigdy dźwięk.',
     );
     expect(en.faq.items[3]?.answer).toBe(
       'Yes. Download one to your Mac, or connect a cloud model through your own account.',
@@ -201,9 +201,11 @@ describe('copy about models and privacy', () => {
 
   it('names the exception to "stays on your Mac" on the legal page in one sentence: a cloud model gets text, never audio', () => {
     const text = (messages: Messages) => messages.legal.sections.map((s) => s.text).join(' ');
-    expect(text(en)).toContain('A cloud model, if you choose one, gets the text, never the audio.');
+    expect(text(en)).toContain(
+      'stay on your Mac by default. A cloud model, if you choose one, gets the text, including the transcript, never the audio.',
+    );
     expect(text(pl)).toContain(
-      'Model w chmurze, jeśli go wybierzesz, dostanie tekst, nigdy dźwięk.',
+      'domyślnie zostają na Twoim Macu. Model w chmurze, jeśli go wybierzesz, dostanie tekst, także transkrypt, nigdy dźwięk.',
     );
   });
 

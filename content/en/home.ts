@@ -77,7 +77,7 @@ export const home: HomeCopy = {
       },
       {
         title: 'You approve',
-        text: 'Check the card, change anything, click. Nothing is sent, booked or created until you do.',
+        text: 'Check the card, change anything, click. Only then does the email, invite or ticket go out.',
       },
     ],
     chips: {

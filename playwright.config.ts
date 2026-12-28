@@ -17,7 +17,7 @@ const engines = process.env.PW_ENGINES === 'all';
  * v7 follows the system and has no `data-theme` there. A deployed preview is built with v7.
  *
  * A v7 export runs every spec but those of the legacy look alone. A legacy export runs those and the specs
- * that do not depend on the theme (`smoke`, `a11y`, `demos`, `seo`, `nojs`), so a plain `pnpm build` followed by
+ * that do not depend on the theme (`smoke`, `a11y`, `demos`, `seo`, `nojs`, `privacy`), so a plain `pnpm build` followed by
  * `pnpm test:e2e` checks what production serves. `E2E_DESIGN` names the look that the job built; when
  * the export has the other one the run stops instead of testing the wrong suite (a default build that
  * turned v7 by mistake would otherwise pass as a v7 build).
@@ -47,7 +47,7 @@ process.env.NEXT_PUBLIC_SITE_DESIGN = design === 'v7' ? 'v7' : '';
 // The specs of the legacy look alone: its document, and the old home page with its demos (step 2.7 gave v7
 // a home of its own, `home.spec.ts`).
 const legacyOnly = /(legacy|old-home|demos|field)\.spec\.ts/;
-const legacySuite = /(legacy|old-home|demos|field|smoke|a11y|seo|nojs)\.spec\.ts/;
+const legacySuite = /(legacy|old-home|demos|field|smoke|a11y|seo|nojs|privacy)\.spec\.ts/;
 const focused =
   design === 'legacy'
     ? legacySuite

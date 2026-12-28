@@ -7,6 +7,7 @@ import { shellText } from '@/content/nav';
 import { pl } from '@/content/pl';
 import { legal as plV7 } from '@/content/pl/legal';
 import { locales, type Locale } from '@/lib/i18n';
+import { pathFor } from '@/lib/seo';
 
 vi.mock('@/lib/release', async (importOriginal) => {
   const release = await importOriginal<typeof import('@/lib/release')>();
@@ -122,11 +123,13 @@ describe.each(locales)('the v7 legal page (%s)', (locale) => {
     expect(part).toContain(`<p>${shellText.credLlamaFull[locale]}</p>`);
   });
 
-  it('links the privacy section of the home page where the text speaks of it', async () => {
+  it('links the privacy policy where the text speaks of it', async () => {
     const html = await render('legal', locale);
-    const app = text.sections.find((s) => /privacy section|sekcja o prywatności/.test(s.text))!;
-    expect(section(html, app.heading)).toContain(`href="/${locale}/#privacy"`);
-    expect([...main(html).matchAll(/\/#privacy"/g)]).toHaveLength(1);
+    const app = text.sections.find((s) =>
+      /privacy policy\.$|polityka prywatności\.$/.test(s.text),
+    )!;
+    expect(section(html, app.heading)).toContain(`href="${pathFor(locale, 'privacy')}"`);
+    expect(main(html)).not.toContain('/#privacy"');
   });
 
   it('keeps the third-party notices under the sentence that says they are below', async () => {

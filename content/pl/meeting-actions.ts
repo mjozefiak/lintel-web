@@ -76,7 +76,7 @@ export const meetingActions = {
     chipMail: 'Mail',
     chipCal: 'Zaproszenie',
     chipJira: 'Zgłoszenie',
-    trust: 'Nic nie zostanie wysłane, umówione ani założone, dopóki nie klikniesz.',
+    trust: 'Mail, zaproszenie i zgłoszenie wychodzą dopiero po Twoim kliknięciu.',
     hint: 'Spróbuj: zatwierdź kartę.',
     hintSkipped: 'Stan końcowy. Kliknij Powtórz, żeby obejrzeć jeszcze raz.',
     hintLeft: 'Zatwierdzone. Zostało: {n}.',

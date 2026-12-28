@@ -27,7 +27,7 @@ export const home: HomeCopy = {
       },
       {
         title: 'Ty zatwierdzasz',
-        text: 'Sprawdź kartę, zmień, co chcesz, i kliknij. Bez tego nic nie zostanie wysłane, umówione ani założone.',
+        text: 'Sprawdź kartę, zmień, co chcesz, i kliknij. Dopiero wtedy wyjdzie mail, zaproszenie albo zgłoszenie.',
       },
     ],
     chips: {

@@ -81,7 +81,7 @@ export const meetingActions = {
     chipMail: 'Email',
     chipCal: 'Invite',
     chipJira: 'Ticket',
-    trust: 'Nothing is sent, booked or created until you click.',
+    trust: 'The email, invite and ticket go out only after you click.',
     hint: 'Try it: approve a card.',
     hintSkipped: 'Final state. Press Replay to watch again.',
     hintLeft: 'Approved. {n} left.',

@@ -16,6 +16,7 @@ import { catalogBadges as plBadges } from '@/content/pl';
 import { catalogNameMatcher } from '@/lib/discovery-names';
 import { locales, type Locale } from '@/lib/i18n';
 import { unknownNames } from './copy-rules';
+import { disclosedNames, isDisclosed, privacyFile, privacyWords } from './privacy-words';
 import {
   copyKeys,
   graphText,
@@ -132,7 +133,9 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
     ),
   );
   return (html: string, file: string, locale: Locale) => {
-    const isNew = newPages.has(file);
+    // The privacy policy is a page of both looks: its v7 build has the new shell (LIN-117, step 3.1).
+    const isNew = newPages.has(file) || (privacyFile.test(file) && html.includes('class="foot"'));
+    const also = privacyFile.test(file) ? new Set([...privacyWords, ...disclosedNames]) : undefined;
     const competitors = compared.files.has(file) ? compared.competitors : [];
     const discoveryNames = catalogNameMatcher(catalog, isAllowed, competitors);
     const translations = translatedCopy(locale);
@@ -158,7 +161,8 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
           ]
         : [],
     );
-    const unchecked = (value: string) => (isNew && !oldText.has(value) ? unknownNames(value) : []);
+    const unchecked = (value: string) =>
+      isNew && !oldText.has(value) ? unknownNames(value, also) : [];
     const issues = metadata.flatMap((entry) => {
       const { covered } = copyKeys(entry, translations, claims);
       const missing = covered.length ? [] : ['missing claim copy key'];
@@ -170,8 +174,11 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
     const check = (part: string, names: (text: string) => string[], skip: string[] = []) => {
       for (const text of visibleHtmlText(part)) {
         if (skip.includes(text)) continue;
-        for (const name of names(text))
+        for (const name of names(text)) {
+          // The privacy policy names who receives data (privacy-words.ts).
+          if (privacyFile.test(file) && isDisclosed(name)) continue;
           issues.push(`${file}: visible name ${name} in ${JSON.stringify(text)}`);
+        }
       }
     };
     if (!isNew) {

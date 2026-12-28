@@ -41,15 +41,19 @@ describe('claims that a decided app change will make wrong', () => {
 
   it('says nothing while the checked release is the newest', async () => {
     const older = release('v0.1.0-beta.1', '2026-11-23');
-    expect(await recheckIssues([older, checked])).toEqual([]);
+    const same = claims.filter(({ recheck }) => recheck?.release === checked.tag_name);
+    expect(same.length).toBeGreaterThan(0);
+    expect(await recheckIssues([older, checked], same)).toEqual([]);
     expect(
-      await recheckIssues([{ ...release('v9.0.0', '2027-01-01'), draft: true }, checked]),
+      await recheckIssues([{ ...release('v9.0.0', '2027-01-01'), draft: true }, checked], same),
     ).toEqual([]);
   });
 
   it('lists the sentences once a newer release is published', async () => {
-    const issues = await recheckIssues([checked, release('v0.1.0-beta.3', '2027-01-10')]);
-    expect(issues).toHaveLength(1);
+    const beta3 = release('v0.1.0-beta.3', '2027-01-10');
+    expect(await recheckIssues([checked, beta3])).toHaveLength(1);
+    const issues = await recheckIssues([checked, beta3, release('v0.1.0-beta.4', '2027-02-10')]);
+    expect(issues).toHaveLength(2);
     expect(issues[0]).toContain('checked for v0.1.0-beta.2, changes with LIN-140');
     for (const line of [
       'en features.record.bullets: "Encrypted. Deleted after transcription by default."',
@@ -60,6 +64,10 @@ describe('claims that a decided app change will make wrong', () => {
       'pl pages.compare.matrix.rows.audio: "Usuwa nagranie"',
     ])
       expect(issues[0]).toContain(line);
+    // The policy and Docs say when the time limits apply, which a planned app change makes wrong.
+    expect(issues[1]).toContain('Review data-time-limits: checked for v0.1.0-beta.3');
+    for (const path of ['stays.blocks.12', 'rest.2.blocks.1.items.1'])
+      expect(issues[1]).toContain(`pl pages.privacy.${path}`);
   });
 });
 
