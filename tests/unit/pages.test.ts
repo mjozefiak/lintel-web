@@ -237,7 +237,9 @@ describe('navigation', () => {
       {
         id: 'resources',
         hub: undefined,
-        items: v7 ? ['docs', 'faq', 'security', 'legal', 'about', 'source'] : ['security', 'legal'],
+        items: v7
+          ? ['docs', 'faq', 'privacy', 'security', 'legal', 'about', 'source']
+          : ['privacy', 'security', 'legal'],
       },
     ]);
     expect(visibleFooter().map((c) => ({ id: c.id, items: c.items }))).toEqual([
@@ -245,10 +247,12 @@ describe('navigation', () => {
       ...(comparedInFooter ? [{ id: 'cmp', items: comparedInFooter }] : []),
       {
         id: 'res',
-        items: v7 ? ['docs', 'faq', 'security', 'legal', 'about', 'source'] : ['security', 'legal'],
+        items: v7
+          ? ['docs', 'faq', 'privacy', 'security', 'legal', 'about', 'source']
+          : ['privacy', 'security', 'legal'],
       },
     ]);
     expect(direct).toEqual(['privacy']);
-    expect(visibleDirect()).toEqual([]);
+    expect(visibleDirect()).toEqual(['privacy']);
   });
 });

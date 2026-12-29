@@ -281,7 +281,7 @@ export const matrix: readonly MatrixGroup[] = [
       {
         id: 'storage',
         label: t('Keeps notes only on your Mac', 'Notatki tylko na Twoim Macu'),
-        lintel: lintel('local-first', t('Encrypted', 'Zaszyfrowane')),
+        lintel: lintel('local-first', t('By default, encrypted', 'Domyślnie, zaszyfrowane')),
         others: {
           granola: cell(
             'no',

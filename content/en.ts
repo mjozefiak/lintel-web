@@ -63,7 +63,7 @@ export const en = {
     {
       fact: 'retention-days',
       label: 'kept, by default',
-      caption: 'You choose how long. Edited notes are never deleted.',
+      caption: 'You choose how long. Notes you edited stay until you delete them.',
       unit: 'days',
     },
     {
@@ -215,7 +215,7 @@ export const en = {
       {
         question: 'Is my meeting audio uploaded anywhere?',
         answer:
-          'Not by default. A cloud model, if you choose one, gets the transcript with names, never the audio.',
+          'No. A cloud model, if you choose one, gets the transcript with names, never the audio.',
       },
       {
         question: 'Can I edit the notes Lintel writes?',
@@ -288,7 +288,7 @@ export const en = {
       },
       {
         heading: 'The app and your data',
-        text: 'Lintel runs on your Mac. The recordings, transcripts and notes it creates stay on your Mac. A cloud model, if you choose one, gets the text, never the audio. What the app stores, and where, is described in the privacy section of the home page and in the project repository.',
+        text: 'Lintel runs on your Mac. The recordings, transcripts and notes it creates stay on your Mac by default. A cloud model, if you choose one, gets the text, including the transcript, never the audio. What the app stores, and where, is described in the privacy policy.',
       },
       {
         heading: 'License and warranty',
@@ -296,7 +296,7 @@ export const en = {
       },
       {
         heading: 'Contact',
-        text: 'Questions about privacy or this notice: open an issue in the project repository on GitHub. Issues are public, so leave out private data.',
+        text: 'Questions about privacy: write to contact@lintelapp.com. Other questions about this notice: open an issue in the project repository on GitHub. Issues are public, so leave out private data.',
       },
     ],
     notices: 'Third-party notices',

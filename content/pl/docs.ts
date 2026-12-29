@@ -121,7 +121,10 @@ export const docs: typeof en = {
           name: 'Dźwięk spotkań',
           text: 'Domyślnie znika po transkrypcji. Z włączonym „Zachowuj nagrania” zostaje 30 dni.',
         },
-        { name: 'Przerwane spotkania', text: 'Ich dźwięk czeka 7 dni.' },
+        {
+          name: 'Przerwane spotkania',
+          text: 'Ich dźwięk czeka 7 dni. Nagranie, które po awarii straciło swoje spotkanie, czeka co najmniej 30 dni.',
+        },
         {
           name: 'Spotkania',
           text: 'Domyślnie usuwane po 90 dniach. Czas zmienisz w „Przechowuj spotkania przez”.',
@@ -137,6 +140,9 @@ export const docs: typeof en = {
         { text: '„Usuń dane…” jest w Ustawieniach → Funkcje → Zaawansowane.' },
         {
           text: 'Kopie edytowane w Notatkach zostają, chyba że zaznaczysz „Usuń też zachowane kopie”.',
+        },
+        {
+          text: 'Terminy działają tylko przy włączonej funkcji. Zanim wyłączysz historię dyktowania, wyczyść ją: stare wpisy same nie znikną.',
         },
       ],
     },

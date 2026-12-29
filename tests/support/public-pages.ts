@@ -165,6 +165,13 @@ const table: readonly PublicPage[] = [
     built: true,
   },
   {
+    page: 'privacy',
+    en: '/en/privacy/',
+    pl: '/pl/prywatnosc/',
+    legacy: true,
+    built: true,
+  },
+  {
     page: 'legal',
     en: '/en/legal/',
     pl: '/pl/informacje-prawne/',

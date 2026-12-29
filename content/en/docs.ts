@@ -114,7 +114,10 @@ export const docs = {
           name: 'Meeting audio',
           text: 'Deleted after transcription by default. With “Keep recordings” on, kept for 30 days.',
         },
-        { name: 'Interrupted meetings', text: 'Their audio stays for 7 days.' },
+        {
+          name: 'Interrupted meetings',
+          text: 'Their audio stays for 7 days. If a crash leaves a recording without its meeting, it stays for at least 30 days.',
+        },
         {
           name: 'Meetings',
           text: 'Deleted after 90 days by default. Change it in “Keep meetings for”.',
@@ -129,6 +132,9 @@ export const docs = {
         { text: '“Clear History…” is in the settings of Dictation and Clipboard.' },
         { text: '“Erase Data…” is in Settings → Features → Advanced.' },
         { text: 'Copies you edited in Notes stay, unless you tick “Also delete kept copies”.' },
+        {
+          text: 'Time limits apply only while the feature is on. Clear dictation history before you turn it off: old entries won’t go away by themselves.',
+        },
       ],
     },
     updates: {

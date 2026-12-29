@@ -13,6 +13,7 @@ import { en, catalogBadges as enBadges } from '../content/en.ts';
 import { facts, findRouteFact, routeFacts } from '../content/facts.ts';
 import { pages } from '../content/pages.ts';
 import { pl, catalogBadges as plBadges } from '../content/pl.ts';
+import { privacyUpdatedOn, publicationDateProblem } from '../content/privacy.ts';
 
 import { verifyEvidence } from '../content/evidence.ts';
 import { appRepo, configuredAppRepo } from './lib/app-repo.mjs';
@@ -36,6 +37,7 @@ export function launchIssues({
   registry = pages,
   legalCopy = legal,
   badgeLabels = badges,
+  privacyDate = privacyUpdatedOn,
   verification = {},
   repository = appRepo(process.env),
 } = {}) {
@@ -84,6 +86,11 @@ export function launchIssues({
   for (const page of registry) {
     if (!page.published) issues.push(`Page ${page.id}: unpublished`);
   }
+
+  const privacy = registry.find(({ id }) => id === 'privacy');
+  const dateProblem = privacy?.published && publicationDateProblem(privacyDate);
+  if (dateProblem)
+    issues.push(`Privacy page: the publication date ${dateProblem} (content/privacy.ts)`);
 
   for (const [locale, copy] of Object.entries(legalCopy)) {
     const { title, description, intro, sections } = copy;

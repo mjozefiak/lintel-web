@@ -62,6 +62,10 @@ const honestSentences: ReadonlyMap<string, string> = new Map([
     'Approved copy (`how.step4.text`): it follows “click the card”, so the condition is in the sentence before.',
   ],
   [
+    'It cannot recall text already sent.',
+    'Approved privacy text (LIN-117): a warning that text a provider has received stays with it, the opposite of the promise.',
+  ],
+  [
     'On this Mac nothing is sent.',
     'Spec, Models page: it describes only the group of models that run on the Mac.',
   ],
@@ -587,6 +591,7 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Last',
     'Needed',
     'Weekly',
+    'Dopiero',
     'Dopóki',
     'Działa',
     'Potrzebne',
@@ -820,6 +825,7 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
   ...ordinary('Polish prepositions and pronouns in labels.', 'W', 'Na', 'Co'),
   ...ordinary('Language switch codes in the shell.', 'EN', 'PL'),
   ...ordinary('Licence noun in the approved Polish source-link text.', 'Licencja'),
+  ...ordinary('The link from the Polish legal page to the privacy policy.', 'Polityka'),
   ...ordinary(
     'Sentence-initial and UI words in the approved copy of the Models page (step 2.5).',
     'Prefer',
@@ -978,6 +984,7 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Every',
     'Show',
     'Again',
+    'Time',
     'Permissions',
     'Allow',
     'Microphone',
@@ -1062,6 +1069,8 @@ const ordinaryWords: readonly { word: string; reason: string }[] = [
     'Dźwięk',
     'Zachowuj',
     'Znika',
+    'Terminy',
+    'Zanim',
     'Ich',
     'Przechowuj',
     'Przechowywane',
@@ -1135,7 +1144,7 @@ const known = new RegExp(
  * counts too ("Deepgram transcribes your meetings."), so ordinary sentence openers live in `ordinaryWords`;
  * a lone capitalised word or a label of capitalised words is a name candidate.
  */
-export function unknownNames(value: string): string[] {
+export function unknownNames(value: string, also: ReadonlySet<string> = new Set()): string[] {
   const found = new Set<string>();
   const trimmed = value.trim();
   const label = trimmed.split(/\s+/u).filter(Boolean);
@@ -1158,5 +1167,5 @@ export function unknownNames(value: string): string[] {
   // or a pronoun there. Checked after a full stop too: "Bring your own key. Deepgram works too."
   const sentenceStart = /(?:^|[.!?…]\s+)[«„“"'‘(\[]*\s*(\p{Lu}[\p{L}\p{N}]+)/gmu;
   for (const match of value.matchAll(sentenceStart)) found.add(match[1]!);
-  return [...found].filter((word) => !known.test(word));
+  return [...found].filter((word) => !known.test(word) && !also.has(word));
 }

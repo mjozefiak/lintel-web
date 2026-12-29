@@ -9,6 +9,7 @@ import { tempDir } from './helpers/temp';
 import { loadClaimEvidence } from '@/scripts/lib/claim-evidence.mjs';
 import { siteEvidenceReport } from '@/scripts/lib/site-evidence.mjs';
 import { en } from '@/content/en';
+import { pages } from '@/content/pages';
 import { pl } from '@/content/pl';
 import { checkReviewDates, launchIssues, overdueFacts } from '../../scripts/launch-gate.mjs';
 
@@ -159,6 +160,25 @@ describe('launch gate', () => {
     expect(launchIssues({ ...ready, claims: [claim] })).toEqual(['Claim x: unreleased']);
   });
 
+  it('keeps the launch closed until the privacy policy has a publication date (LIN-117)', () => {
+    const page = pages.find(({ id }) => id === 'privacy')!;
+    const gate = (privacyDate: string, published = true) =>
+      launchIssues({ ...ready, registry: [{ ...page, published }], privacyDate });
+    const issue = (problem: string) => [
+      `Privacy page: the publication date ${problem} (content/privacy.ts)`,
+    ];
+    const missing = issue('is empty or not a real date');
+    for (const date of ['', '[PUBLICATION DATE]', '2026-13-01', '2026-02-30', '23.12.2026'])
+      expect(gate(date), date).toEqual(missing);
+    expect(gate('2026-12-28')).toEqual([]);
+    expect(gate('2099-01-01')).toEqual(issue('is in the future'));
+    expect(gate('2020-01-01')).toEqual(
+      issue('is before the day the text was approved (2026-12-28)'),
+    );
+    // A page that the build does not have needs no date.
+    expect(gate('', false)).toEqual(['Page privacy: unpublished']);
+  });
+
   it('keeps the approved product claim IDs on the launch checklist', () => {
     expect(productClaims.map(({ id }) => id).sort()).toEqual([
       'actions-approve',
@@ -171,6 +191,7 @@ describe('launch gate', () => {
       'competitor-registry',
       'consent-reminder',
       'correct',
+      'data-time-limits',
       'dictate',
       'dictation-audio-memory',
       'dictation-raw-shortcut',
@@ -200,6 +221,16 @@ describe('launch gate', () => {
       'no-telemetry',
       'notes-retention',
       'plugin-catalog',
+      'privacy-dictation-provider',
+      'privacy-external-links',
+      'privacy-meeting-provider',
+      'privacy-model-download',
+      'privacy-notes-merge',
+      'privacy-policy',
+      'privacy-provider-test',
+      'privacy-speaker-excerpts',
+      'privacy-update-check',
+      'privacy-update-download',
       'record',
       'record-audio-deleted',
       'record-points-checked',
@@ -380,12 +411,16 @@ describe('launch gate', () => {
   });
 
   it('lists missing release evidence and remaining pages, and the legal pages have no empty field', () => {
-    const issues = launchIssues();
+    // No date, whatever the day in content/privacy.ts: the policy may be published by now.
+    const issues = launchIssues({ privacyDate: '' });
     expect(issues).toContain('Claim hero-notes: unreleased');
     expect(issues).toContain('Claim record: unreleased');
     expect(issues).toContain('Claim record-audio-deleted: unreleased');
     expect(issues).toContain('Claude (writer-claude): shipped-at-launch');
-    expect(issues).toContain('Page privacy: unpublished');
+    expect(issues).toContain('Page alt-granola: unpublished');
+    expect(issues).toContain(
+      'Privacy page: the publication date is empty or not a real date (content/privacy.ts)',
+    );
     expect(issues.filter((issue) => issue.startsWith('Legal page'))).toEqual([]);
   });
 

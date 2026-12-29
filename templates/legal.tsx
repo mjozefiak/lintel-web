@@ -82,9 +82,7 @@ async function LegalPage({ locale }: { locale: Locale }) {
                 <p>{text}</p>
                 {index === THIS_WEBSITE ? <p>{copy.motion}</p> : null}
                 {index === APP_AND_DATA ? (
-                  <MoreLink href={`${pathFor(locale, 'home')}#privacy`}>
-                    {copy.privacyLink}
-                  </MoreLink>
+                  <MoreLink href={pathFor(locale, 'privacy')}>{copy.privacyLink}</MoreLink>
                 ) : null}
                 {index === LICENSE ? (
                   <MoreLink href={notices} rel="noopener">

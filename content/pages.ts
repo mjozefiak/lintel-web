@@ -262,7 +262,9 @@ const registry = [
     template: 'privacy',
     path: { en: 'privacy', pl: 'prywatnosc' },
     label: { en: 'Privacy', pl: 'Prywatność' },
-    published: false,
+    published: true,
+    // LIN-117: on production before the redesign launches, because Google's verification asks for it.
+    legacy: true,
   },
   {
     id: 'legal',

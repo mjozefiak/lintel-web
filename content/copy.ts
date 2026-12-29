@@ -1,5 +1,6 @@
 import { matrixWords } from './compare-words';
 import type { Locale, PageId } from './pages';
+import type { PrivacyCopy } from './privacy';
 import { about as enAbout } from './en/about';
 import * as enAnswers from './en/answers';
 import { changelog as enChangelog } from './en/changelog';
@@ -14,6 +15,7 @@ import { legal as enLegal } from './en/legal';
 import { meetingActions as enMeetingActions } from './en/meeting-actions';
 import { meetingNotes as enMeetingNotes } from './en/meeting-notes';
 import { models as enModels } from './en/models';
+import { privacy as enPrivacy } from './en/privacy';
 import { shared as enShared } from './en/shared';
 import { about as plAbout } from './pl/about';
 import { vsGranola as enVsGranola } from './en/vs/granola';
@@ -41,6 +43,7 @@ import { legal as plLegal } from './pl/legal';
 import { meetingActions as plMeetingActions } from './pl/meeting-actions';
 import { meetingNotes as plMeetingNotes } from './pl/meeting-notes';
 import { models as plModels } from './pl/models';
+import { privacy as plPrivacy } from './pl/privacy';
 import { shared as plShared } from './pl/shared';
 import { vsGranola as plVsGranola } from './pl/vs/granola';
 import { vsOtter as plVsOtter } from './pl/vs/otter';
@@ -177,6 +180,8 @@ export type FeatureId = keyof (typeof features)['en'];
 
 export const sharedCopy: Record<Locale, SharedCopy> = { en: enShared, pl: plShared };
 
+/** The privacy policy (LIN-117, step 3.1), which both looks show. */
+export const privacyCopy: Record<Locale, PrivacyCopy> = { en: enPrivacy, pl: plPrivacy };
 export const homeCopy: Record<Locale, HomeCopy> = { en: enHome, pl: plHome };
 
 /** Every module by page id, as the tests and the claims registry see it. */
@@ -186,6 +191,7 @@ export const pageCopy: Record<Locale, Readonly<Record<string, object>>> = {
     ...features.en,
     models: enModels,
     integrations: enIntegrations,
+    privacy: enPrivacy,
     home: enHome,
     about: enAbout,
     download: enDownload,
@@ -211,6 +217,7 @@ export const pageCopy: Record<Locale, Readonly<Record<string, object>>> = {
     ...features.pl,
     models: plModels,
     integrations: plIntegrations,
+    privacy: plPrivacy,
     home: plHome,
     about: plAbout,
     download: plDownload,

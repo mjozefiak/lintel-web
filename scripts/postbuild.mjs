@@ -10,6 +10,7 @@ import { readAppcast } from './lib/appcast.mjs';
 import { appRepo, configuredAppRepo } from './lib/app-repo.mjs';
 import { isValidRepo } from './lib/releases.mjs';
 import { sitePaths, v7OnlyPaths } from '../content/pages.ts';
+import { publicationDateProblem } from '../content/privacy.ts';
 import { V7_ASSET_FOLDERS } from '../lib/design-assets.ts';
 import { siteUrl } from '../lib/site.ts';
 import {
@@ -139,9 +140,22 @@ const pages = [];
 let notFoundHashes = [];
 let scripts = 0;
 for (const file of htmlFiles) {
-  const hashes = inlineScriptHashes(await readFile(file, 'utf8'));
+  const html = await readFile(file, 'utf8');
+  const hashes = inlineScriptHashes(html);
   scripts += hashes.length;
   const rel = relative(out, file).split(sep).join('/');
+  // LIN-117: the privacy policy may not go out without its date, or with a day that cannot be right. Only
+  // the production deploy sets RELEASE_STRICT (deploy.yml), so previews and local builds show what they have.
+  if (process.env.RELEASE_STRICT === '1') {
+    const date = html.includes('data-missing-date')
+      ? ''
+      : html.match(/<time data-publication-date="" dateTime="([^"]*)"/i)?.[1];
+    const problem = date !== undefined && publicationDateProblem(date);
+    if (problem)
+      throw new Error(
+        `${rel}: the publication date of the privacy policy ${problem} (privacyUpdatedOn in content/privacy.ts), so this production build stops.`,
+      );
+  }
   // 404.html is served for unknown paths, so its policy is the `/*` one and it gets no path rule.
   if (rel === '404.html') {
     notFoundHashes = hashes;

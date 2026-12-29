@@ -56,7 +56,7 @@ const threeCards: readonly CompetitorId[] = ['apple-dictation', 'macwhisper'];
 const lintelSide = [
   ['transcript', 'yes', 'record', ''],
   ['notes', 'yes', 'local-first', 'By default'],
-  ['storage', 'yes', 'local-first', 'Encrypted'],
+  ['storage', 'yes', 'local-first', 'By default, encrypted'],
   ['account', 'yes', 'no-account', ''],
   ['free', 'yes', 'free-mit', ''],
   ['open', 'yes', 'license-mit', 'MIT license'],

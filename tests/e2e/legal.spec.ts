@@ -61,11 +61,10 @@ for (const locale of locales) {
       for (const link of new Set(found)) expect((await request.get(link)).status(), link).toBe(200);
     });
 
-    test('leads to the privacy section of the home page', async ({ page }) => {
+    test('leads to the privacy policy', async ({ page }) => {
       await page.goto(path);
-      await page.getByRole('link', { name: copy.privacyLink }).click();
-      await expect(page).toHaveURL(new RegExp(`/${locale}/#privacy$`));
-      await expectAt(page, 'privacy');
+      await page.locator('main').getByRole('link', { name: copy.privacyLink }).click();
+      await expect(page).toHaveURL(new RegExp(`${pathFor(locale, 'privacy')}$`));
     });
 
     test('has the trademarks under their anchor, also from the Integrations page', async ({

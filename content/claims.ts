@@ -235,6 +235,10 @@ export const productClaims: readonly Claim[] = [
       'pages.docs.sections.data.rows.0.text',
       'pages.docs.sections.data.rows.1.text',
       'pages.compare.matrix.rows.audio',
+      // The privacy policy's sentences about removing recordings, to be read again with the others.
+      'pages.privacy.stays.blocks.1.items.1',
+      'pages.privacy.stays.blocks.1.items.2',
+      'pages.privacy.rest.2.blocks.1.items.0',
     ],
     source:
       'app repo .ai/specs/2026-11-03-meeting-notes.md, Q7 (temporary audio deleted after processing)',
@@ -840,6 +844,110 @@ export const productClaims: readonly Claim[] = [
       'docs/redesign/STAGES-PROPOSAL.md, owner decisions of 2026-12-18 (Model na Macu); the number is the fact `local-follow-up-memory`',
     status: 'unreleased',
     note: 'Apart from the actions claims, so that it cannot go live with them unproven. Missing: local follow-ups in a released app on a Mac with 48 GB, and what the app does on a Mac with less.',
+  },
+  {
+    id: 'data-time-limits',
+    keys: [
+      'pages.privacy.stays.blocks.3.items.1',
+      'pages.privacy.stays.blocks.12.text',
+      'pages.privacy.rest.2.blocks.1.items.1',
+      'pages.docs.sections.data.notes.4.text',
+    ],
+    source:
+      'app repo Sources/DictationPlugin/DictationHistory.swift (open, historyEnabledChanged), Sources/ClipboardPlugin/ClipboardPlugin.swift and Sources/MeetingsPlugin/MeetingsPlugin.swift (deactivate), Sources/LintelApp/PluginHost.swift (eraseData)',
+    status: 'unreleased',
+    recheck: {
+      release: 'v0.1.0-beta.3',
+      change: 'the app change to time limits while a feature or its history is off',
+    },
+    note: 'When the time limits of saved data apply, and how to delete it otherwise. Read in the code of app commit 684b6276 (2026-12-28), before v0.1.0-beta.3 was published. Missing: a check in a released app. Once the app removes old entries while history or a feature is off, these sentences are wrong: change them on the day of that release.',
+  },
+  {
+    id: 'privacy-policy',
+    // The first key covers the whole page; the others are the texts that also stand in the metadata.
+    keys: [
+      'pages.privacy',
+      'pages.privacy.meta.title',
+      'pages.privacy.meta.description',
+      'pages.privacy.eyebrow',
+      'pages.privacy.title',
+    ],
+    source:
+      'content/en/privacy.ts and content/pl/privacy.ts; LIN-117; docs/redesign/SHAPE-v6.md 3.3',
+    status: 'unreleased',
+    note: 'The text of the privacy page, approved by the owner on 2026-12-19 and, with later additions, on 2026-12-28. Every sentence about the app was compared with app commit 684b6276. Each row of "What can leave your Mac" also has a claim of its own. The paragraph on what the Claude program adds describes v0.1.0-beta.3 (owner, 2026-12-23): do not publish the page before that release. Missing: the publication date (content/privacy.ts) and a check of every sentence against the release that is current on that day.',
+  },
+  {
+    id: 'privacy-meeting-provider',
+    keys: ['pages.privacy.leave.rows.0'],
+    source:
+      'privacy page, row 1 of "What can leave your Mac, and when"; app repo MeetingsPlugin/Notes/WholeNotesPrompt.swift:127-139, ProviderNotesGenerator.swift:53-71',
+    status: 'unreleased',
+    note: 'Prior record (v0.1.0-beta.2): Tests/MeetingsPluginTests/Notes/ProviderNotesTests.swift on the tag; ProviderRetryPrivacyTests, ProviderRewritePrivacyTests (lintel#504, 5e09c7c) and ProviderSelfNamePrivacyTests (lintel#505, 2ecd3345) run on a worktree of the tag, but they are in no release. Missing: a run of these tests from a release that has them, and manual check 14 (a real Claude run).',
+  },
+  {
+    id: 'privacy-speaker-excerpts',
+    keys: ['pages.privacy.leave.rows.1'],
+    source:
+      'privacy page, row 2 of "What can leave your Mac, and when"; app repo MeetingsPlugin/Names/SpeakerNamePass.swift:119-148, MeetingsSettings.swift:105-108',
+    status: 'unreleased',
+    note: 'Prior record (v0.1.0-beta.2): Tests/MeetingsPluginTests/Names/SpeakerNamePromptTests.swift and SpeakerNamesWiringTests.swift on the tag. Missing: manual check 14 (a real Claude run).',
+  },
+  {
+    id: 'privacy-notes-merge',
+    keys: ['pages.privacy.leave.rows.2'],
+    source:
+      'privacy page, row 3 of "What can leave your Mac, and when"; app repo MeetingsPlugin/Notes/WholeNotesPipeline.swift:81-97, WholeNotesPrompt.swift:157-161',
+    status: 'unreleased',
+    note: 'Prior record (v0.1.0-beta.2): Tests/MeetingsPluginTests/Notes/WholeNotesTests.swift on the tag. Missing: manual check 14 (a real Claude run).',
+  },
+  {
+    id: 'privacy-dictation-provider',
+    keys: ['pages.privacy.leave.rows.3'],
+    source:
+      'privacy page, row 4 of "What can leave your Mac, and when"; app repo DictationPlugin/DictationSession.swift:503-527, ProviderFormatter.swift:64-78',
+    status: 'unreleased',
+    note: 'Prior record (v0.1.0-beta.2): Tests/DictationPluginTests/ProviderSourceSettingsTests.swift and CleanupLevelTests.swift on the tag; ProviderSessionContextTests (lintel#504) and ProviderOffPrivacyTests (lintel#505) run on a worktree of the tag, but they are in no release. Missing: a run of these tests from a release that has them, and manual check 14 (a real Claude run).',
+  },
+  {
+    id: 'privacy-provider-test',
+    keys: ['pages.privacy.leave.rows.4'],
+    source:
+      'privacy page, row 5 of "What can leave your Mac, and when"; app repo MeetingsPlugin/Notes/ProviderChoiceViews.swift:449-463, LintelProviders/ProviderRunner.swift:134-138',
+    status: 'unreleased',
+    note: 'Prior record (v0.1.0-beta.2): Tests/LintelProvidersTests/ProviderProcessTests.swift on the tag. Missing: manual check 14 (a real Claude run).',
+  },
+  {
+    id: 'privacy-model-download',
+    keys: ['pages.privacy.leave.rows.5'],
+    source:
+      'privacy page, row 6 of "What can leave your Mac, and when"; app repo LintelSpeech/ModelCatalog.swift:43-45,390-398, ModelDownloader.swift:38-57',
+    status: 'unreleased',
+    note: 'Prior record (v0.1.0-beta.2): Tests/LintelSpeechTests/ModelManagerTests.swift on the tag, with a stubbed network. Missing: manual check 9 (a network monitor).',
+  },
+  {
+    id: 'privacy-update-check',
+    keys: ['pages.privacy.leave.rows.6'],
+    source:
+      'privacy page, row 7 of "What can leave your Mac, and when"; app repo Resources/Info.plist:92-99, LintelApp/Updates/SparkleUpdateChecker.swift:27-33',
+    status: 'unreleased',
+    note: 'Prior record (v0.1.0-beta.2): Tests/LintelAppTests/Updates/UpdateTests.swift on the tag. Missing: manual check 9 (a network monitor).',
+  },
+  {
+    id: 'privacy-update-download',
+    keys: ['pages.privacy.leave.rows.7'],
+    source:
+      'privacy page, row 8 of "What can leave your Mac, and when"; app repo scripts/make-appcast.sh:89, LintelApp/Settings/UpdatesSection.swift:48-56',
+    status: 'unreleased',
+    note: 'Prior record (v0.1.0-beta.2): Tests/LintelAppTests/Updates/UpdateTests.swift on the tag, and the appcast.xml of the release, whose enclosure is on GitHub Releases. Missing: manual check 9 (a network monitor).',
+  },
+  {
+    id: 'privacy-external-links',
+    keys: ['pages.privacy.leave.rows.8'],
+    source:
+      'privacy page, row 9 of "What can leave your Mac, and when"; app repo LintelApp/About/AboutWindowController.swift:7-8,125-135, MeetingsPlugin/Notes/ProviderChoiceModel.swift:343-353',
+    status: 'unreleased',
+    note: 'Prior record (v0.1.0-beta.2): ExternalLinksPrivacyTests, ProviderLinksPrivacyTests, NoteInlineLinksPrivacyTests, NoteEditorLinksPrivacyTests and UserTextLinksPrivacyTests (lintel#504, lintel#505) run on a worktree of the tag, but they are in no release. Missing: a run of these tests from a release that has them, and a click through every link in the running app.',
   },
   {
     id: 'actions-prepare',

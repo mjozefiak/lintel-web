@@ -119,6 +119,15 @@ export const facts = [
     measuredOn: '2026-12-23',
   },
   {
+    id: 'set-aside-audio-days',
+    keys: ['pages.docs.sections.data.rows.1.text'],
+    value: '30',
+    source:
+      'app main 684b6276 (2026-12-28, in no release yet), Sources/LintelAudio/SetAsideAudio.swift:19 (SetAsideAudio.retention)',
+    measuredOn: '2026-12-28',
+    note: 'At least 30 days: audio that no meeting owns after a crash, longer when the app is rarely open. v0.1.0-beta.2 does not have it, so read it again on the tag of beta 3 before the sentence goes out.',
+  },
+  {
     id: 'dictation-history-days',
     keys: ['pages.docs.sections.data.rows.3.text'],
     value: '30',

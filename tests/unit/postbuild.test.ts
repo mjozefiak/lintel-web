@@ -259,9 +259,9 @@ describe('scripts/postbuild.mjs', () => {
   });
 
   it.each([
-    'en/privacy/index.html',
-    'pl/prywatnosc/index.html',
     'en/alternatives/otter/index.html',
+    'pl/alternatywy/otter/index.html',
+    'en/best/dictation-apps-mac/index.html',
   ])('fails on %s, a page of the registry that is not published', (file) => {
     const dir = fixture();
     mkdirSync(join(dir, dirname(file)), { recursive: true });
@@ -280,6 +280,35 @@ describe('scripts/postbuild.mjs', () => {
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain('must not be deployed: en/no-such-page/index.html');
   });
+
+  // LIN-117: the privacy policy marks its page while its publication date is empty.
+  it.each(['en/privacy/index.html', 'pl/prywatnosc/index.html'])(
+    'stops a production build whose %s has no publication date',
+    (file) => {
+      const dir = fixture();
+      const strict = () =>
+        spawnSync('node', [script], {
+          env: { ...process.env, ...clean, OUT_DIR: dir, RELEASE_STRICT: '1' },
+          encoding: 'utf8',
+        });
+      expect(strict().status).toBe(0);
+      writeFileSync(join(dir, file), '<span class="ph" data-missing-date="">[DATE]</span>');
+      const stopped = strict();
+      expect(stopped.status).not.toBe(0);
+      expect(stopped.stderr).toContain(
+        `${file}: the publication date of the privacy policy is empty or not a real date`,
+      );
+      // As `templates/privacy-parts.tsx` renders it (tests/unit/privacy.test.ts).
+      const dated = (day: string) => `<time data-publication-date="" dateTime="${day}">day</time>`;
+      writeFileSync(join(dir, file), dated('2099-01-01'));
+      expect(strict().stderr).toContain('privacy policy is in the future');
+      writeFileSync(join(dir, file), dated('2026-12-28'));
+      expect(strict().status).toBe(0);
+      writeFileSync(join(dir, file), '<span class="ph" data-missing-date="">[DATE]</span>');
+      // A preview or a local build, without RELEASE_STRICT, shows the placeholder.
+      run(dir, { RELEASE_STRICT: '' });
+    },
+  );
 
   it('writes a stub at the old address of each moved page, with no rule of its own', () => {
     const dir = fixture();
