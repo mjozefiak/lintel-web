@@ -84,6 +84,10 @@ describe('the model picker', () => {
     expect(html).toContain('<fieldset');
     expect(html).not.toMatch(/\sstyle\s*=/);
     expect(html).toContain(`<div data-shows="writer-llama-cpp">${copy[locale].demo.builtin}</div>`);
+    // The app names its own model differently in the two rows, so each has its own text.
+    expect(html.split('data-row="tidy"')[1]).toContain(
+      `<span>${copy[locale].demo.tidyBuiltin}</span>`,
+    );
   });
 
   // The app finds follow-ups with a model on this Mac only with 48 GB (fact `local-follow-up-memory`), and

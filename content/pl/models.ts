@@ -53,6 +53,7 @@ export const models: ModelsCopy = {
     tidyLabel: 'Dyktowanie porządkuje',
     tidyHelp: 'Na poziomie „Standardowe”',
     builtin: 'Lokalnie',
+    tidyBuiltin: 'Wbudowany model',
     endpoint: 'Twój adres',
     where: {
       local: 'Transkrypt zostaje na tym Macu. Model działa tutaj.',
