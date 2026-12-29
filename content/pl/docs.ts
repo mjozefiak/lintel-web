@@ -142,7 +142,7 @@ export const docs: typeof en = {
           text: 'Kopie edytowane w Notatkach zostają, chyba że zaznaczysz „Usuń też zachowane kopie”.',
         },
         {
-          text: 'Terminy działają tylko przy włączonej funkcji. Zanim wyłączysz historię dyktowania, wyczyść ją: stare wpisy same nie znikną.',
+          text: 'Terminy działają tylko przy włączonej funkcji.',
         },
       ],
     },
