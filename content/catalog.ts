@@ -112,7 +112,7 @@ const callCaptureNote =
  * The release the catalogue and the claims were read against (web-s28, 2026-12-23): in the app, models are
  * written by llama.cpp or Claude, calls are captured, and there is no connector at all.
  */
-export const CHECKED_RELEASE = 'v0.1.0-beta.2';
+export const CHECKED_RELEASE = 'v0.1.0-beta.3';
 const ABSENT = { notInRelease: CHECKED_RELEASE } as const;
 
 // The catalogue follows the prototype's reading order. Route and native stage follow STAGES-PROPOSAL.md, section A and Q1–Q8.

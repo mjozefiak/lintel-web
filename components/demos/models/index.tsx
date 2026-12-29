@@ -187,7 +187,7 @@ export function Models({ locale, compact }: { locale: Locale; compact?: boolean 
                 <p className="models-help">{text.tidyHelp}</p>
               </div>
               <div className="models-popup">
-                <span>{text.builtin}</span>
+                <span>{text.tidyBuiltin}</span>
                 <UpDownIcon />
               </div>
             </div>

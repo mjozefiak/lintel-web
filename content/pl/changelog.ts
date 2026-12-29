@@ -10,6 +10,14 @@ export const changelog: ChangelogCopy = {
   title: 'Lista zmian',
   lead: 'Co nowego w każdej wersji.',
   summaries: {
+    '0.1.0-beta.3': [
+      'Lintel rozpoznaje rozmówców także w długich spotkaniach, do 3 godzin.',
+      'Gdy zamkniesz Lintela podczas nagrywania, dźwięk spotkania zostaje zapisany.',
+      'Escape przy starcie dyktowania zostawia mikrofon wyłączony.',
+      'Cofnięcie zmiany w notatce jest teraz zapisywane.',
+      'Strony Ustawień przełączysz też przez VoiceOver i Sterowanie głosem.',
+      'Lintel dokładniej wyjaśnia, co dostaje Anthropic, gdy wybierzesz Claude.',
+    ],
     '0.1.0-beta.2': [
       'Każde spotkanie ma zakładkę na Twoje własne notatki.',
       'Notatki ze spotkań dzielą się na tematy, decyzje i następne kroki.',

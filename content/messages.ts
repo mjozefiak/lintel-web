@@ -10,6 +10,8 @@ export type Messages = {
   discovery: {
     catalogNames: Readonly<Record<string, string>>;
     legalTitle: string;
+    /** One page speaks both languages, so both files have the same title. */
+    notFoundTitle: string;
     language: string;
     homeLabel: string;
     supportedProducts: string;

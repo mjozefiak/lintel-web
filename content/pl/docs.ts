@@ -163,7 +163,7 @@ export const docs: typeof en = {
         },
         {
           name: 'Brakuje drugiej strony rozmowy',
-          text: 'Zezwól na dźwięk systemu. Potem „Przetestuj dźwięk systemu” w Ustawieniach → Spotkania → Zaawansowane.',
+          text: 'Zezwól na nagrywanie dźwięku systemu. Potem „Przetestuj dźwięk systemu” w Ustawieniach → Spotkania → Zaawansowane.',
         },
         {
           name: 'Szukanie pomija pliki',

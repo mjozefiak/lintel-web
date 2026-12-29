@@ -11,6 +11,7 @@ export const pl = {
   discovery: {
     catalogNames: catalogDiscoveryNames,
     legalTitle: 'Informacje prawne | Lintel',
+    notFoundTitle: 'Page not found / Nie znaleziono strony | Lintel',
     language: 'Polski',
     homeLabel: 'Strona główna',
     supportedProducts: 'Obsługiwane produkty',

@@ -59,7 +59,9 @@ export const models = {
     notesLabel: 'Notes are written by',
     tidyLabel: 'Tidy up dictation with',
     tidyHelp: 'Standard level',
-    builtin: 'Built-in model',
+    /** The option in the app under “Notes are written by”. */
+    builtin: 'Local',
+    tidyBuiltin: 'Built-in model',
     endpoint: 'Your address',
     where: {
       local: 'The transcript stays on this Mac. The model runs here.',

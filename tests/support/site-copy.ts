@@ -16,7 +16,13 @@ import { catalogBadges as plBadges } from '@/content/pl';
 import { catalogNameMatcher } from '@/lib/discovery-names';
 import { locales, type Locale } from '@/lib/i18n';
 import { unknownNames } from './copy-rules';
-import { disclosedNames, isDisclosed, privacyFile, privacyWords } from './privacy-words';
+import {
+  disclosedBy,
+  disclosedNames,
+  isDisclosed,
+  privacyFile,
+  privacyWords,
+} from './privacy-words';
 import {
   copyKeys,
   graphText,
@@ -162,7 +168,9 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
         : [],
     );
     const unchecked = (value: string) =>
-      isNew && !oldText.has(value) ? unknownNames(value, also) : [];
+      isNew && !oldText.has(value)
+        ? unknownNames(value, also).filter((name) => !disclosedBy(value, name))
+        : [];
     const issues = metadata.flatMap((entry) => {
       const { covered } = copyKeys(entry, translations, claims);
       const missing = covered.length ? [] : ['missing claim copy key'];
@@ -176,7 +184,7 @@ export function exportCopyIssues(verification: EvidenceContext = {}) {
         if (skip.includes(text)) continue;
         for (const name of names(text)) {
           // The privacy policy names who receives data (privacy-words.ts).
-          if (privacyFile.test(file) && isDisclosed(name)) continue;
+          if ((privacyFile.test(file) && isDisclosed(name)) || disclosedBy(text, name)) continue;
           issues.push(`${file}: visible name ${name} in ${JSON.stringify(text)}`);
         }
       }

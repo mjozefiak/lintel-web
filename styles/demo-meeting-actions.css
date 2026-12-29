@@ -132,7 +132,8 @@
 .hero-line {
   display: grid;
   grid-template-areas: 'who time said';
-  grid-template-columns: 44px 46px minmax(0, 1fr);
+  /* 44 px and 46 px at the usual text size; in rem they grow with a larger browser font. */
+  grid-template-columns: 2.75rem 2.875rem minmax(0, 1fr);
   gap: 0 var(--spacing-2);
   align-items: baseline;
   transition: transform var(--motion-duration-base) var(--motion-easing-spring-approx);

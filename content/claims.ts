@@ -49,7 +49,7 @@ const ownEndpoint = catalog.find(({ id }) => id === 'writer-endpoint');
 export const productClaims: readonly Claim[] = [
   {
     id: 'discovery-brand',
-    keys: ['nav.brand'],
+    keys: ['nav.brand', 'discovery.notFoundTitle'],
     subject: 'site',
     source: 'content/en.ts and content/pl.ts, nav.brand; docs/decisions/0007-design-v7.md',
     status: 'unreleased',

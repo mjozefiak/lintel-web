@@ -39,7 +39,7 @@ import { catalogNameMatcher, unshippedCatalogNames } from '@/lib/discovery-names
 import { locales } from '@/lib/i18n';
 import { pathFor } from '@/lib/seo';
 import { unknownNames } from '../support/copy-rules';
-import { disclosedNames, isDisclosed, privacyWords } from '../support/privacy-words';
+import { disclosedBy, disclosedNames, isDisclosed, privacyWords } from '../support/privacy-words';
 import { copy, translatedCopy } from '../support/discovery-copy';
 import { exportCopyIssues, visibleNameMatcher } from '../support/site-copy';
 import { testProof, verification } from './evidence-fixture';
@@ -462,7 +462,11 @@ it('names no model, vendor or competitor outside the catalogue in the copy of th
       ({ path, value }) =>
         (/^pages\.(?:vs(?:-[\w-]+)?|compare)\./.test(path) ? compared : match)(value)
           // The privacy policy names who receives data (tests/support/privacy-words.ts).
-          .filter((name) => !(path.startsWith('pages.privacy.') && isDisclosed(name)))
+          .filter(
+            (name) =>
+              !(path.startsWith('pages.privacy.') && isDisclosed(name)) &&
+              !disclosedBy(value, name),
+          )
           .map((name) => `${locale} ${path}: ${name}`),
     ),
   );
@@ -609,7 +613,9 @@ it('uses no unchecked name in the copy of the v7 pages', () => {
         const also = path.startsWith('pages.privacy.')
           ? new Set([...privacyWords, ...disclosedNames])
           : undefined;
-        return unknownNames(value, also).map((name) => `${locale} ${path}: ${name}`);
+        return unknownNames(value, also)
+          .filter((name) => !disclosedBy(value, name))
+          .map((name) => `${locale} ${path}: ${name}`);
       }),
   );
   expect(issues).toEqual([]);

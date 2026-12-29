@@ -160,6 +160,7 @@ const labelGroups = [
       'pages.models.demo.tidyLabel',
       'pages.models.demo.tidyHelp',
       'pages.models.demo.builtin',
+      'pages.models.demo.tidyBuiltin',
       'pages.models.demo.endpoint',
       'pages.models.demo.skip',
       'pages.models.demo.replay',

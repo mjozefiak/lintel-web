@@ -129,7 +129,7 @@ describe.each(locales)('the Changelog page (%s)', (locale) => {
 
 describe('the summaries', () => {
   it('cover the two released versions, the same in both languages', () => {
-    expect(Object.keys(en.summaries)).toEqual(['0.1.0-beta.2', '0.1.0-beta.1']);
+    expect(Object.keys(en.summaries)).toEqual(['0.1.0-beta.3', '0.1.0-beta.2', '0.1.0-beta.1']);
     expect(Object.keys(pl.summaries)).toEqual(Object.keys(en.summaries));
     for (const [id, points] of Object.entries(en.summaries))
       expect(pl.summaries[id], id).toHaveLength(points.length);
