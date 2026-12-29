@@ -102,6 +102,18 @@ export function nothingLeaves(value: string, locale: Locale): string[] {
 const ordinary = (reason: string, ...list: string[]) => list.map((word) => ({ word, reason }));
 
 const ordinaryWords: readonly { word: string; reason: string }[] = [
+  ...ordinary(
+    'A key, features of macOS and sentence openers in the changelog of beta 3.',
+    'Escape',
+  ),
+  ...ordinary(
+    'Features of macOS in the changelog of beta 3.',
+    'VoiceOver',
+    'Control',
+    'Sterowanie',
+  ),
+  ...ordinary('First word of a changelog sentence.', 'Pressing', 'Undoing', 'Cofnięcie', 'Strony'),
+  ...ordinary('The app’s Settings, in the genitive (Strony Ustawień).', 'Ustawień'),
   ...ordinary('macOS processor architecture in requirements copy.', 'Apple'),
   ...ordinary('First-person pronoun in demo and product copy.', 'I'),
   ...ordinary('License name in the approved copy (MIT).', 'MIT'),

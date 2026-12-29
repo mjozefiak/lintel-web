@@ -11,6 +11,19 @@ export const disclosedNames: readonly string[] = [
   'Google Calendar',
 ];
 
+/**
+ * Sentences outside the policy that say who receives data, word for word. Approved for the changelog of
+ * beta 3 (owner, 2026-12-29).
+ */
+export const disclosingSentences: readonly string[] = [
+  'Lintel explains more clearly what Anthropic gets when you choose Claude.',
+  'Lintel dokładniej wyjaśnia, co dostaje Anthropic, gdy wybierzesz Claude.',
+];
+
+/** Whether `name` is a recipient that this very text discloses. */
+export const disclosedBy = (text: string, name: string) =>
+  disclosingSentences.includes(text) && isDisclosed(name);
+
 /** The exported files of the page. */
 export const privacyFile = /^(?:en\/privacy|pl\/prywatnosc)\/index\.html$/;
 
