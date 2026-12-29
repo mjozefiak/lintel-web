@@ -102,6 +102,7 @@ export function nothingLeaves(value: string, locale: Locale): string[] {
 const ordinary = (reason: string, ...list: string[]) => list.map((word) => ({ word, reason }));
 
 const ordinaryWords: readonly { word: string; reason: string }[] = [
+  ...ordinary('Option of the app under “Tidy up dictation with” (This Mac).', 'This'),
   ...ordinary(
     'A key, features of macOS and sentence openers in the changelog of beta 3.',
     'Escape',
