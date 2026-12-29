@@ -3,6 +3,7 @@
  * `CHANGELOG.md` can be some days older; a version that is not here falls back to it.
  */
 export const releasedOn: Readonly<Record<string, string>> = {
+  '0.1.0-beta.3': '2026-12-29',
   '0.1.0-beta.2': '2026-12-13',
   '0.1.0-beta.1': '2026-11-23',
 };
@@ -24,6 +25,14 @@ export const changelog = {
   title: 'Changelog',
   lead: 'What shipped in each version.',
   summaries: {
+    '0.1.0-beta.3': [
+      'Lintel now tells speakers apart in meetings up to 3 hours.',
+      'If you quit Lintel while recording, the meeting’s audio is saved.',
+      'Pressing Escape as dictation starts leaves the microphone off.',
+      'Undoing a change in a note is now saved.',
+      'You can switch Settings pages with VoiceOver and Voice Control.',
+      'Lintel explains more clearly what Anthropic gets when you choose Claude.',
+    ],
     '0.1.0-beta.2': [
       'Each meeting has a tab for your own notes.',
       'Meeting notes are arranged into topics, decisions and next steps.',

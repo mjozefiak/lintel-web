@@ -59,7 +59,7 @@ export const models = {
     notesLabel: 'Notes are written by',
     tidyLabel: 'Tidy up dictation with',
     tidyHelp: 'Standard level',
-    builtin: 'Built-in model',
+    builtin: 'Local',
     endpoint: 'Your address',
     where: {
       local: 'The transcript stays on this Mac. The model runs here.',

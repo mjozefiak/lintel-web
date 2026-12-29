@@ -8,7 +8,7 @@ import { siteViewport } from '@/lib/seo';
 export const viewport: Viewport = isV7 ? siteViewport : {};
 
 export const metadata: Metadata = {
-  title: 'Lintel',
+  title: 'Page not found / Nie znaleziono strony | Lintel',
   robots: { index: false, follow: false },
   ...iconsFor(design),
 };
