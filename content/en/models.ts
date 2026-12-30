@@ -61,7 +61,7 @@ export const models = {
     tidyHelp: 'Standard level',
     /** The option in the app under “Notes are written by”. */
     builtin: 'Local',
-    tidyBuiltin: 'Built-in model',
+    tidyBuiltin: 'This Mac',
     endpoint: 'Your address',
     where: {
       local: 'The transcript stays on this Mac. The model runs here.',
