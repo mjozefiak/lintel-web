@@ -25,6 +25,14 @@ export const changelog = {
   title: 'Changelog',
   lead: 'What shipped in each version.',
   summaries: {
+    '0.1.0-beta.4': [
+      'Dictation history limits now apply while history is off, too.',
+      'You can clear dictation history even after turning it off.',
+      'File search no longer misses files after an interrupted scan.',
+      'Files added just before Lintel starts now show up in search.',
+      'Meeting notes say how many points Lintel left out after checking.',
+      'A deleted note no longer stays on screen.',
+    ],
     '0.1.0-beta.3': [
       'Lintel now tells speakers apart in meetings up to 3 hours.',
       'If you quit Lintel while recording, the meeting’s audio is saved.',

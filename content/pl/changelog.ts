@@ -10,6 +10,14 @@ export const changelog: ChangelogCopy = {
   title: 'Lista zmian',
   lead: 'Co nowego w każdej wersji.',
   summaries: {
+    '0.1.0-beta.4': [
+      'Limity historii dyktowania działają też, gdy historia jest wyłączona.',
+      'Historię dyktowania wyczyścisz także po jej wyłączeniu.',
+      'Wyszukiwanie nie gubi już plików po przerwanym skanowaniu.',
+      'Pliki dodane tuż przed startem Lintela są teraz w wyszukiwaniu.',
+      'Notatki ze spotkania mówią, ile punktów Lintel pominął po sprawdzeniu.',
+      'Skasowana notatka nie zostaje już na ekranie.',
+    ],
     '0.1.0-beta.3': [
       'Lintel rozpoznaje rozmówców także w długich spotkaniach, do 3 godzin.',
       'Gdy zamkniesz Lintela podczas nagrywania, dźwięk spotkania zostaje zapisany.',

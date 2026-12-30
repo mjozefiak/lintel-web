@@ -49,7 +49,7 @@ export const privacy = {
         t: 'ul',
         items: [
           'Lintel przetwarza dźwięk dyktowania w pamięci komputera. Nie zapisuje nagrania.',
-          'Historia dyktowania jest domyślnie włączona. Może zawierać pierwotny transkrypt i uporządkowany tekst. Domyślne limity to 30 dni i 500 wpisów. Gdy wyłączysz historię, Lintel nie zapisuje nowych wpisów, a stare dalej usuwa według tych samych limitów. Dyktowania, które zmienisz lub skomentujesz w Notatkach, zostają tam dłużej, dopóki ich nie usuniesz.',
+          'Historia dyktowania jest domyślnie włączona. Może zawierać pierwotny transkrypt i uporządkowany tekst. Domyślne limity to 30 dni i 500 wpisów. Gdy wyłączysz historię, Lintel nie zapisuje nowych wpisów, a stare dalej usuwa według tych samych limitów. Jeśli historia była wyłączona przed tą wersją, Lintel najpierw uprzedzi Cię w oknie wyszukiwania, co najmniej 7 dni wcześniej. Dyktowania, które zmienisz lub skomentujesz w Notatkach, zostają tam dłużej, dopóki ich nie usuniesz.',
           'Twój słownik jest zapisany osobno, w pliku JSON na Macu.',
         ],
       },

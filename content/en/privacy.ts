@@ -46,7 +46,7 @@ export const privacy = {
         t: 'ul',
         items: [
           'Lintel processes dictation audio in memory. It does not save a recording of your dictation.',
-          'Dictation history is on by default. It can contain the original transcript and the tidied text. The default limits are 30 days and 500 entries. If you turn history off, Lintel stops saving new entries and still removes old ones by the same limits. Dictations you edited or commented on in Notes stay there longer, until you delete them.',
+          'Dictation history is on by default. It can contain the original transcript and the tidied text. The default limits are 30 days and 500 entries. If you turn history off, Lintel stops saving new entries and still removes old ones by the same limits. If history was already off before this version, Lintel first tells you in the search window, at least 7 days ahead. Dictations you edited or commented on in Notes stay there longer, until you delete them.',
           'Your personal dictionary is stored separately, in a JSON file on your Mac.',
         ],
       },
