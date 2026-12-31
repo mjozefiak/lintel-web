@@ -133,7 +133,7 @@ export const docs = {
         { text: '“Erase Data…” is in Settings → Features → Advanced.' },
         { text: 'Copies you edited in Notes stay, unless you tick “Also delete kept copies”.' },
         {
-          text: 'Time limits apply only while the feature is on. Clear dictation history before you turn it off: old entries won’t go away by themselves.',
+          text: 'Time limits apply only while the feature is on.',
         },
       ],
     },

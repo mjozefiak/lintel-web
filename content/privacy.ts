@@ -6,7 +6,7 @@
  * the page shows a placeholder, a production build stops (`scripts/postbuild.mjs`) and so does the launch
  * gate. Both also stop at a day that cannot be right (`publicationDateProblem`).
  */
-export const privacyUpdatedOn: string = '2026-12-29';
+export const privacyUpdatedOn: string = '2026-12-31';
 
 /** A real calendar day in the form `YYYY-MM-DD`. */
 export function isPublicationDate(value: string): boolean {

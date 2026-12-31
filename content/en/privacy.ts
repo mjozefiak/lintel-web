@@ -46,7 +46,7 @@ export const privacy = {
         t: 'ul',
         items: [
           'Lintel processes dictation audio in memory. It does not save a recording of your dictation.',
-          'Dictation history is on by default. It can contain the original transcript and the tidied text. The default limits are 30 days and 500 entries. If you turn history off, Lintel stops saving new entries, but the old ones stay on your disk with no time limit. Dictations you edited or commented on in Notes stay there longer, until you delete them.',
+          'Dictation history is on by default. It can contain the original transcript and the tidied text. The default limits are 30 days and 500 entries. If you turn history off, Lintel stops saving new entries and still removes old ones by the same limits. If history was already off before this version, Lintel first tells you in the search window, at least 7 days ahead. Dictations you edited or commented on in Notes stay there longer, until you delete them.',
           'Your personal dictionary is stored separately, in a JSON file on your Mac.',
         ],
       },
@@ -288,7 +288,7 @@ export const privacy = {
           t: 'ul',
           items: [
             '**Meetings.** **Clear Library** removes all meetings except any being recorded or processed. **Delete Kept Recordings** removes saved audio and keeps the transcripts.',
-            '**Dictation and Clipboard.** Use **Clear History** in the relevant settings. If you want to turn off dictation history, clear it first. The button doesn’t work while history is off.',
+            '**Dictation and Clipboard.** Use **Clear History** in the relevant settings. You can also turn off dictation history.',
             '**Search.** Use **Settings → Advanced → Reset Ranking** to clear learned ranking data. Use **Reset Suggestions** in Apps settings to clear app activity.',
             '**Models.** You can remove a downloaded model in Models settings when it’s no longer in use.',
           ],

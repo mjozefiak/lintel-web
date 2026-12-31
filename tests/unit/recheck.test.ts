@@ -14,7 +14,7 @@ const release = (tag: string, date: string) => ({
   draft: false,
   published_at: `${date}T12:00:00Z`,
 });
-const checked = release('v0.1.0-beta.2', '2026-12-13');
+const checked = release('v0.1.0-beta.4', '2026-12-30');
 
 describe('claims that a decided app change will make wrong', () => {
   it.each(locales)('covers every sentence about deleting the audio (%s)', (locale) => {
@@ -40,7 +40,7 @@ describe('claims that a decided app change will make wrong', () => {
   });
 
   it('says nothing while the checked release is the newest', async () => {
-    const older = release('v0.1.0-beta.1', '2026-11-23');
+    const older = release('v0.1.0-beta.3', '2026-12-29');
     const same = claims.filter(({ recheck }) => recheck?.release === checked.tag_name);
     expect(same.length).toBeGreaterThan(0);
     expect(await recheckIssues([older, checked], same)).toEqual([]);
@@ -50,11 +50,9 @@ describe('claims that a decided app change will make wrong', () => {
   });
 
   it('lists the sentences once a newer release is published', async () => {
-    const beta3 = release('v0.1.0-beta.3', '2027-01-10');
-    expect(await recheckIssues([checked, beta3])).toHaveLength(1);
-    const issues = await recheckIssues([checked, beta3, release('v0.1.0-beta.4', '2027-02-10')]);
+    const issues = await recheckIssues([checked, release('v0.1.0-beta.5', '2027-01-10')]);
     expect(issues).toHaveLength(2);
-    expect(issues[0]).toContain('checked for v0.1.0-beta.2, changes with LIN-140');
+    expect(issues[0]).toContain('checked for v0.1.0-beta.4, changes with LIN-140');
     for (const line of [
       'en features.record.bullets: "Encrypted. Deleted after transcription by default."',
       'pl features.record.bullets: "Zaszyfrowane. Domyślnie znika po transkrypcji."',
@@ -65,7 +63,7 @@ describe('claims that a decided app change will make wrong', () => {
     ])
       expect(issues[0]).toContain(line);
     // The policy and Docs say when the time limits apply, which a planned app change makes wrong.
-    expect(issues[1]).toContain('Review data-time-limits: checked for v0.1.0-beta.3');
+    expect(issues[1]).toContain('Review data-time-limits: checked for v0.1.0-beta.4');
     for (const path of ['stays.blocks.12', 'rest.2.blocks.1.items.1'])
       expect(issues[1]).toContain(`pl pages.privacy.${path}`);
   });

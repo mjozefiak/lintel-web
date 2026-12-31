@@ -103,6 +103,7 @@ const ordinary = (reason: string, ...list: string[]) => list.map((word) => ({ wo
 
 const ordinaryWords: readonly { word: string; reason: string }[] = [
   ...ordinary('Option of the app under “Tidy up dictation with” (This Mac).', 'This'),
+  ...ordinary('First word of a changelog sentence of beta 4.', 'Limity', 'Historię', 'Skasowana'),
   ...ordinary(
     'A key, features of macOS and sentence openers in the changelog of beta 3.',
     'Escape',

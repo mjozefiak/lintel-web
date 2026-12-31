@@ -49,7 +49,7 @@ export const privacy = {
         t: 'ul',
         items: [
           'Lintel przetwarza dźwięk dyktowania w pamięci komputera. Nie zapisuje nagrania.',
-          'Historia dyktowania jest domyślnie włączona. Może zawierać pierwotny transkrypt i uporządkowany tekst. Domyślne limity to 30 dni i 500 wpisów. Gdy wyłączysz historię, Lintel nie zapisuje nowych wpisów, ale stare zostają na dysku bez terminu. Dyktowania, które zmienisz lub skomentujesz w Notatkach, zostają tam dłużej, dopóki ich nie usuniesz.',
+          'Historia dyktowania jest domyślnie włączona. Może zawierać pierwotny transkrypt i uporządkowany tekst. Domyślne limity to 30 dni i 500 wpisów. Gdy wyłączysz historię, Lintel nie zapisuje nowych wpisów, a stare dalej usuwa według tych samych limitów. Jeśli historia była wyłączona przed tą wersją, Lintel najpierw uprzedzi Cię w oknie wyszukiwania, co najmniej 7 dni wcześniej. Dyktowania, które zmienisz lub skomentujesz w Notatkach, zostają tam dłużej, dopóki ich nie usuniesz.',
           'Twój słownik jest zapisany osobno, w pliku JSON na Macu.',
         ],
       },
@@ -291,7 +291,7 @@ export const privacy = {
           t: 'ul',
           items: [
             '**Spotkania.** **Wyczyść bibliotekę** usuwa wszystkie spotkania oprócz tych, które są właśnie nagrywane lub przetwarzane. **Usuń zachowane nagrania** usuwa zapisany dźwięk i zostawia transkrypty.',
-            '**Dyktowanie i Schowek.** Użyj **Wyczyść historię** w ustawieniach danej funkcji. Jeśli chcesz wyłączyć historię dyktowania, najpierw ją wyczyść. Przy wyłączonej historii ten przycisk nie działa.',
+            '**Dyktowanie i Schowek.** Użyj **Wyczyść historię** w ustawieniach danej funkcji. Historię dyktowania możesz też wyłączyć.',
             '**Wyszukiwanie.** **Ustawienia → Zaawansowane → Zresetuj ranking** usuwa zapamiętane dane rankingu. **Zresetuj podpowiedzi** w ustawieniach Aplikacji usuwa aktywność aplikacji.',
             '**Modele.** Pobrany model możesz usunąć w ustawieniach Modeli, gdy nic już z niego nie korzysta.',
           ],
