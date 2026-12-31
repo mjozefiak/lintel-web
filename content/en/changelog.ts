@@ -3,6 +3,7 @@
  * `CHANGELOG.md` can be some days older; a version that is not here falls back to it.
  */
 export const releasedOn: Readonly<Record<string, string>> = {
+  '0.1.0-beta.4': '2026-12-31',
   '0.1.0-beta.3': '2026-12-29',
   '0.1.0-beta.2': '2026-12-13',
   '0.1.0-beta.1': '2026-11-23',
